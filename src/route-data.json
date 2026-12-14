@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Av. Héroes del Chaco",
+    "lat": -17.95875,
+    "lng": -67.10514,
+    "description": "La peregrinación comienza cerca de la cancha 21 de Enero. Los conjuntos avanzan hacia el sur junto al muro de la antigua maestranza ferroviaria.",
+    "via": [[-17.9591985, -67.1052612]]
+  },
+  {
+    "name": "Av. 6 de Agosto",
+    "lat": -17.9602795,
+    "lng": -67.1055653,
+    "description": "Al cruzar la avenida Villarroel, la entrada sigue por la 6 de Agosto. A la derecha queda el parque con el monumento al compositor Jach’a Flores.",
+    "via": [[-17.9604571, -67.1056192]]
+  },
+  {
+    "name": "Cruce de Aroma",
+    "lat": -17.9612831,
+    "lng": -67.1058621,
+    "description": "Hasta 2023 los conjuntos venían por Aroma para tomar esta avenida. Desde 2024 llegan de frente por Héroes del Chaco y siguen hacia Rodríguez y León.",
+    "via": [[-17.96161, -67.105999], [-17.9623506, -67.1061877], [-17.963568, -67.1065426]]
+  },
+  {
+    "name": "1.º de Noviembre",
+    "lat": -17.9645804,
+    "lng": -67.1068301,
+    "description": "Las filas de danzantes y las bandas ocupan la larga recta entre las graderías. Por delante quedan los cruces de Herrera, Montesinos y Caro.",
+    "via": [[-17.9652873, -67.1070264], [-17.9660347, -67.1072384], [-17.9665608, -67.1073967], [-17.9676535, -67.1076802]]
+  },
+  {
+    "name": "Av. del Ejército",
+    "lat": -17.9681681,
+    "lng": -67.1078158,
+    "description": "La entrada cruza la avenida del Ejército y continúa por la 6 de Agosto. Tras Ayacucho, Junín y Adolfo Mier llega el primer gran giro hacia el centro.",
+    "via": [[-17.9683111, -67.1078536], [-17.969369, -67.1081446], [-17.9701982, -67.1083864], [-17.9707777, -67.10854]]
+  },
+  {
+    "name": "Calle Bolívar",
+    "lat": -17.971683,
+    "lng": -67.108817,
+    "description": "La columna gira a la derecha, deja atrás la avenida y sube por Bolívar. La primera esquina es Velasco Galvarro y la siguiente, Pagador.",
+    "via": [[-17.9713977, -67.1098461]]
+  },
+  {
+    "name": "Bolívar y Pagador",
+    "lat": -17.9711769,
+    "lng": -67.1106335,
+    "description": "En esta parte de Bolívar, el recorrido atraviesa las calles Potosí, 6 de Octubre y Soria Galvarro antes de llegar a la plaza principal.",
+    "via": [[-17.9708666, -67.1117985], [-17.9706311, -67.1126145], [-17.9703539, -67.1135449]]
+  },
+  {
+    "name": "Calle La Plata",
+    "lat": -17.9701046,
+    "lng": -67.1144021,
+    "description": "La entrada dobla a la derecha por La Plata. Comienza la vuelta por tres costados de la plaza 10 de Febrero, con los jardines a la izquierda."
+  },
+  {
+    "name": "Plaza 10 de Febrero",
+    "lat": -17.9693136,
+    "lng": -67.1140984,
+    "description": "Desde La Plata se gira a la izquierda por Adolfo Mier. En el extremo opuesto de la plaza, otro giro a la izquierda lleva a Presidente Montes.",
+    "via": [[-17.9690663, -67.114961]]
+  },
+  {
+    "name": "Presidente Montes",
+    "lat": -17.9699043,
+    "lng": -67.1152311,
+    "description": "Al terminar de bordear la plaza, los conjuntos vuelven a Bolívar con un giro a la derecha. La subida continúa por Washington y Camacho hasta Petot.",
+    "via": [[-17.9696378, -67.1161036], [-17.9693804, -67.116967]]
+  },
+  {
+    "name": "Calle Petot",
+    "lat": -17.9691215,
+    "lng": -67.1178226,
+    "description": "La columna gira a la derecha por Petot y avanza una cuadra. En Adolfo Mier dobla a la izquierda para entrar en la avenida Cívica.",
+    "via": [[-17.9686258, -67.1176586], [-17.9684813, -67.1176171], [-17.9682645, -67.1175516]]
+  },
+  {
+    "name": "Avenida Cívica",
+    "lat": -17.9680793,
+    "lng": -67.1181127,
+    "description": "Un giro a la derecha abre el tramo de la avenida Cívica Sanjinés Vincenti. Frente a las graderías de cemento, los conjuntos avanzan hacia la estación del teleférico."
+  },
+  {
+    "name": "Calle Junín",
+    "lat": -17.9671616,
+    "lng": -67.1178305,
+    "description": "Al final de la avenida Cívica se gira a la izquierda por Junín. El recorrido rodea la estación del teleférico y atraviesa la plaza del Folklore rumbo al atrio.",
+    "via": [[-17.9670523, -67.1181269], [-17.9670489, -67.1182759], [-17.967102, -67.1183686], [-17.9671707, -67.1184368], [-17.9673032, -67.1185296], [-17.9674082, -67.1185329], [-17.967518, -67.118563]]
+  },
+  {
+    "name": "Santuario del Socavón",
+    "lat": -17.96749,
+    "lng": -67.118839,
+    "description": "La peregrinación termina ante la Basílica Menor de Nuestra Señora del Socavón. Muchos danzantes ingresan de rodillas para cumplir su promesa ante la Virgen."
+  }
+]

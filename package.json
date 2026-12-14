@@ -1,0 +1,33 @@
+{
+  "name": "oruro-2026",
+  "version": "1.0.0",
+  "description": "Recorrido interactivo del Sábado de Peregrinación, Oruro 2026",
+  "scripts": {
+    "test": "node scripts/test.js",
+    "dev": "vite --port 4260",
+    "build": "vite build && node scripts/web-gallery.js",
+    "preview": "vite preview --port 4261",
+    "portable": "node scripts/portable.js",
+    "test:facades": "node scripts/test-facades.js && node scripts/test-comparison.js",
+    "test:references": "node scripts/test-facades.js --references",
+    "gallery": "npm run test:references && npm run test:references -- izquierda && npm run test:references -- derecha && npm run test:references -- atras && node scripts/gallery.js",
+    "test:heritage": "node scripts/test-heritage.js",
+    "test:map": "node scripts/test-map.js",
+    "test:walk": "node scripts/test-walk.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}

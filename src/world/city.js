@@ -1,0 +1,587 @@
+import { locateStores, storeAtlas, shopSigns } from './comercio'
+import { surfaceFinish } from './patina'
+import { streetWalls, windowGlass } from './glass'
+import { crearLetras } from './letreros'
+import { divideGrade, gradedPavement } from './grade'
+import { streetSurface } from './ground'
+import { createMierAtlas, mierFacade } from './mier'
+import { marketAtlas, marketFacade } from './pagador'
+import * as T from 'three'
+import data from './startBlocks'
+import { obstacles as colonnade } from './centro'
+import { splitFrontage } from './frontage'
+import { facades, pavement, masonrySurface } from './textures'
+import { random, nearest, sample, meters, project } from './path'
+import { roofAtlas, rooftop, subdivide, interior } from './roofs'
+import { atlas, dressLot, frontFace, relief } from './architecture'
+import { streetscape } from './streetscape'
+import { softenDistance } from './oruroHorizon'
+
+const white = new T.Color()
+const wallPalette = [
+  0xc98462, 0xa7583b, 0xc5785b, 0xd78b68, 0xf4ddc0, 0xe1c388, 0xd9ddd7, 0x9cbac2, 0xf1ce99,
+  0xffdcd3, 0xf4b66b, 0xe0d7d2, 0xe7dbb4, 0x8facb3, 0xe8af9b, 0xede3d3,
+]
+const boxes = new T.BoxGeometry()
+const leaves = new T.DodecahedronGeometry(1, 0)
+const cylinder = new T.CylinderGeometry(0.9, 1, 1, 6)
+const stone = new T.Color()
+const v = new T.Vector3(),
+  matrix = new T.Matrix4(),
+  quat = new T.Quaternion(),
+  sc = new T.Vector3()
+const euler = new T.Euler()
+
+// Geometry batched by neighbourhood to keep one draw call per material per block.
+class Batch {
+  p = []
+  c = []
+  u = []
+  i = []
+  quad(a, b, c, d, color = white, left = 0, right = 1, bot = 0, top = 1) {
+    const n = this.p.length / 3
+    this.p.push(...a, ...b, ...c, ...d)
+    this.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
+    this.u.push(left, bot, right, bot, right, top, left, top)
+    for (let i = 0; i < 4; i++) this.c.push(color.r, color.g, color.b)
+  }
+  model(g, x, y, z, sx, sy, sz, color, yaw = 0, pitch = 0) {
+    const n = this.p.length / 3,
+      pts = g.attributes.position
+    matrix.compose(
+      v.set(x, y, z),
+      quat.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ')),
+      sc.set(sx, sy, sz),
+    )
+    stone.set(color)
+    for (let i = 0; i < pts.count; i++) {
+      v.fromBufferAttribute(pts, i).applyMatrix4(matrix)
+      this.p.push(v.x, v.y, v.z)
+      this.c.push(stone.r, stone.g, stone.b)
+      if (!g.index) this.i.push(n + i)
+    }
+    if (g.index) for (const i of g.index.array) this.i.push(n + i)
+  }
+  box(...args) {
+    this.model(boxes, ...args)
+  }
+  mesh(mat) {
+    const g = new T.BufferGeometry()
+    g.setIndex(this.i)
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
+    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
+    if (mat.map) g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
+    g.computeVertexNormals()
+    const mesh = new T.Mesh(g, mat)
+    mesh.receiveShadow = true
+    mesh.castShadow = true
+    return mesh
+  }
+}
+
+function inside(x, z, ring) {
+  let value = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = ring[i],
+      [c, d] = ring[j]
+    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) value = !value
+  }
+  return value
+}
+
+function streetDetails(models, wall, front, sides, mier, shops, market, w) {
+  const { x, z, u, v, width, style, h, seed } = w
+  const rand = random(seed),
+    yaw = Math.atan2(-v, u)
+  // Local X follows the lot boundary. Positive depth points out into the street.
+  const pt = (a, b, d) => [x + u * a + v * d, b, z + v * a - u * d]
+  const box = (a, b, d, sx, sy, sz, col, rot = 0) =>
+    models.box(...pt(a, b, d), sx, sy, sz, col, yaw, rot)
+  const s = width / 2
+  if (w.front) {
+    if (w.shops) shopSigns(shops, w, pt, box)
+    if (w.front.pagador) marketFacade(market, models, w, pt, box)
+    else if (w.front.feature) mierFacade(mier, models, w, pt, box)
+    else frontFace(front, pt, w)
+    if (w.front.customBlock) return
+    const dz = w.m < 170 && w.m > 76 && w.side < 0 && w.dist < 14 ? 0.32 : Math.min(7.5, s * 1.6)
+    // Mitre the party walls at street corners. A full rectangular extrusion can
+    // protrude through the shopfront on the next street, hiding its windows.
+    const inset = Math.min(s * 0.83, dz * 0.44)
+    const footprint = [
+      [-s, -0.035],
+      [s, -0.035],
+      [s - (w.end ? inset : 0), -dz],
+      [-s + (w.start ? inset : 0), -dz],
+    ]
+    const raw = w.front.h > 9 && w.zone !== 2 && !w.front.warehouse && (w.seed % 3 || w.zone === 0)
+    const fill = stone.set(raw ? [0xce7758, 0xe09c81, 0xc0785c, 0xe09670][seed % 4] : w.front.color)
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = footprint[i],
+        [c, d] = footprint[(i + 1) % 4]
+      const face = i > 0 && raw ? sides : models
+      face.quad(
+        pt(a, 0, b),
+        pt(c, 0, d),
+        pt(c, h, d),
+        pt(a, h, b),
+        fill,
+        0,
+        Math.hypot(a - c, b - d) / 6.8,
+        0,
+        h / 6.8,
+      )
+    }
+    rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850)
+    return
+  }
+  const trim = style < 4 ? 0xb8aca4 : 0xffebcf
+  const left = (style % 4) * 0.25 + 0.0005,
+    bot = (3 - Math.floor(style / 4)) * 0.25 + 0.0005
+  const len = Math.max(1, Math.round(width / 12))
+  for (let j = 0; j < len; j++) {
+    const lo = -s + (width * j) / len,
+      hi = lo + width / len
+    wall.quad(
+      pt(hi, 0.12, 0),
+      pt(lo, 0.12, 0),
+      pt(lo, h, 0),
+      pt(hi, h, 0),
+      white,
+      left,
+      left + 0.249,
+      0.2 + bot * 0.8,
+      0.2 + (bot + (0.249 * h) / 13.6) * 0.8,
+    )
+  }
+  const dz = Math.min(7, s * 1.6)
+  box(0, h / 2, -dz / 2 - 0.12, width, h, dz, wallPalette[style])
+  rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850)
+  box(0, h - 0.1, 0.16, width, 0.24, 0.45, trim)
+  if (width < 5) return
+  for (let b = 3.4; b < h - 0.1; b += 3.4) {
+    box(0, b, 0.05, width, 0.13, 0.29, trim)
+    if (rand() < 0.42 && style > 3) {
+      const bw = width * 0.66
+      box(0, b + 0.1, 0.53, bw, 0.22, 1.18, trim)
+      box(0, b + 1.05, 1.06, bw, 0.08, 0.09, 0x34363c)
+      for (let a = -bw / 2; a < bw / 2 + 0.01; a += 0.45)
+        models.quad(
+          pt(a + 0.025, b + 0.09, 1.06),
+          pt(a - 0.025, b + 0.09, 1.06),
+          pt(a - 0.025, b + 1.09, 1.06),
+          pt(a + 0.025, b + 1.09, 1.06),
+          stone.set(0x424047),
+        )
+      if (rand() < 0.48) {
+        for (let i = 0; i < 3; i++)
+          box(0, b + 0.92 - i * 0.27, 1.13, 1.8, 0.275, 0.04, [0xcd2b21, 0xffbd20, 0x33884a][i])
+      }
+    }
+  }
+  if (rand() < 0.68) {
+    const col = [0x208792, 0x993635, 0x2d5b7b, 0xd78a22][seed % 4]
+    for (let i = 0; i < 9; i++) {
+      const a = ((i - 4) * width) / 10
+      const l = a - width / 20,
+        r = a + width / 20,
+        tone = stone.set(i % 2 ? 0xfff2cb : col)
+      models.quad(pt(l, 2.59, 1.19), pt(r, 2.59, 1.19), pt(r, 2.89, 0), pt(l, 2.89, 0), tone)
+      models.quad(pt(l, 2.37, 1.19), pt(r, 2.37, 1.19), pt(r, 2.59, 1.19), pt(l, 2.59, 1.19), tone)
+    }
+  }
+  if (seed % 3 === 0) {
+    models.model(cylinder, ...pt(-s + 0.8, 3.8, 1.55), 0.116, 7.6, 0.116, 0x605754)
+    box(-s + 0.8, 7.6, 2.23, 0.1, 0.1, 1.45, 0x454448)
+    box(-s + 0.8, 7.5, 3, 0.38, 0.16, 0.74, 0xfff4c8)
+    box(-s + 0.8, 6.35, 1.55, 1.2, 0.1, 0.14, 0x444144)
+  }
+  if (seed % 9 === 0) {
+    const pos = pt(s - 1, 0, 1.34)
+    tree(models, pos[0], pos[2], 0.68, seed)
+  }
+}
+
+function tree(out, x, z, scale, seed) {
+  const rand = random(seed)
+  out.model(cylinder, x, 1.63 * scale, z, 0.19 * scale, 3.25 * scale, 0.19 * scale, 0x684e38)
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4,
+      s = scale * (1.1 + rand() * 0.9)
+    out.model(
+      leaves,
+      x + Math.cos(a) * scale,
+      scale * (3.4 + rand() * 1.65),
+      z + Math.sin(a) * scale,
+      s * 0.86,
+      s,
+      s,
+      [0x60824b, 0x5e7843, 0x839849, 0x83994e, 0x526c37][Math.floor(rand() * 5)],
+      a,
+    )
+  }
+}
+
+export function createCity(scene) {
+  const r = random(74255)
+  const wallMat = new T.MeshLambertMaterial({
+    map: roofAtlas(facades()),
+    side: T.DoubleSide,
+    vertexColors: true,
+  })
+  const masonry = new T.MeshLambertMaterial({
+    map: masonrySurface(),
+    vertexColors: true,
+    side: T.DoubleSide,
+  })
+  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const lettering = crearLetras()
+  const finish = surfaceFinish()
+  finish.finish(material)
+  finish.finish(wallMat)
+  let mierMat, marketMat
+  const frontMat = new T.MeshLambertMaterial({ map: atlas(), side: T.DoubleSide })
+  finish.finish(frontMat)
+  windowGlass(scene, frontMat)
+  const walkMat = new T.MeshLambertMaterial({
+    map: pavement(true),
+    side: T.DoubleSide,
+    vertexColors: true,
+  })
+  const groundMat = new T.MeshLambertMaterial({ map: pavement() })
+  groundMat.map.repeat.set(300, 300)
+  const ground = new T.Mesh(gradedPavement(), groundMat)
+  ground.receiveShadow = true
+  scene.add(ground)
+
+  const cells = new Map()
+  const pillars = []
+  const buildings = [],
+    size = 92
+  const cell = (x, z) => {
+    const i = Math.floor(x / size),
+      j = Math.floor(z / size),
+      k = i + ':' + j
+    if (!cells.has(k))
+      cells.set(k, {
+        x: (i + 0.5) * size,
+        z: (j + 0.5) * size,
+        items: [],
+        trees: [],
+        yards: [],
+        group: null,
+      })
+    return cells.get(k)
+  }
+  const paving = new Batch()
+  const kerbs = new Batch()
+  // Cast concrete kerb, bevel and sunken gutter. Follow the actual block polygon
+  // so the stripes stop at corners and leave the side streets unobstructed.
+  const kerb = (ring) => {
+    ring.forEach(([x, z], i) => {
+      const [a, b] = ring[(i + 1) % ring.length]
+      const d = Math.hypot(a - x, b - z)
+      if (d < 0.11) return
+      const u = (a - x) / d,
+        v = (b - z) / d
+      const n = nearest((x + a) / 2, (z + b) / 2)
+      if (n.dist > 54 || n.meter > 2839) return
+      const p = (t, h, o) => [x + u * t + v * o, h, z + v * t - u * o]
+      const strip = (start, end, y, dy, z1, z2, col) =>
+        kerbs.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
+      strip(0, d, 0.001, 0.11, 0, 0, 0x60595a)
+      strip(0, d, 0.004, 0.003, 0.01, 0.41, 0x827a70)
+      strip(0, d, 0.004, 0.004, 0.406, 0.43, 0x635d56)
+      const mier = n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8
+      const count = Math.max(1, Math.round(d / (mier ? 1.5 : 1.35))),
+        size = d / count
+      for (let k = 0; k < count; k++) {
+        const t = k * size,
+          end = t + size - 0.011
+        const yellow =
+          n.meter < 170
+            ? false
+            : mier
+              ? k % 2 === 0
+              : (n.meter < 1480 && k % 5 < 2) || (k === 0 && d > 10)
+        strip(t, end, 0.02, 0.094, 0.026, 0.026, yellow ? 0xc4984d : mier ? 0x33302e : 0x948779)
+        strip(t, end, 0.094, 0.13, 0.026, -0.016, yellow ? 0xe0b559 : mier ? 0x393834 : 0xbbb1a2)
+        strip(
+          t,
+          end,
+          0.13,
+          0.13,
+          -0.016,
+          -0.17,
+          yellow ? 0xe7bb62 : mier ? 0x454240 : k % 3 === 0 ? 0xb5aba2 : 0xc2b7aa,
+        )
+      }
+    })
+  }
+  const plaza = project([-17.96957, -67.11473])
+  function floor(rings, y, tint = white) {
+    const pts = rings.map((r) => r.map((p) => new T.Vector2(...p)))
+    const triangles = T.ShapeUtils.triangulateShape(pts[0], pts.slice(1))
+    const n = paving.p.length / 3
+    for (const p of pts.flat()) {
+      paving.p.push(p.x, y, p.y)
+      paving.u.push(p.x / 9, p.y / 9)
+      paving.c.push(tint.r, tint.g, tint.b)
+    }
+    for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
+  }
+  for (const [t, ...rings] of data.blocks) {
+    // The bank's corner is clipped more deeply in the two views from
+    // Mier. Keep its kerb, footprint, roof and collision polygon together.
+    if (rings[0].some(([x, z]) => Math.hypot(x + 1043, z - 1140) < 2)) {
+      rings[0] = rings[0].map(([x, z]) => {
+        if (Math.abs(x + 1042.55) < 0.025 && Math.abs(z - 1139.25) < 0.025)
+          return [-1041.23, 1134.56]
+        if (Math.abs(x + 1044.06) < 0.025 && Math.abs(z - 1140.06) < 0.025)
+          return [-1044.76, 1136.88]
+        if (Math.abs(x + 1041.28) < 0.025 && Math.abs(z - 1140.28) < 0.025)
+          return [-1039.98, 1135.64]
+        if (Math.abs(x + 1043.7) < 0.025 && Math.abs(z - 1141.77) < 0.025)
+          return [-1044.46, 1138.53]
+        return [x, z]
+      })
+    }
+    if (!t) {
+      floor(rings, 0.115)
+      for (const ring of rings) kerb(ring)
+      continue
+    }
+    // The gap between the mapped garden and La Plata is a sidewalk, not a row of houses.
+    if (rings[0].every(([x, z]) => Math.hypot(x - plaza.x, z - plaza.z) < 62)) continue
+    const xs = rings[0].map((p) => p[0]),
+      zs = rings[0].map((p) => p[1])
+    floor(rings, 0.13, stone.set(0xb3907a))
+    subdivide(rings, inside, cell, 934595 + buildings.length * 6337)
+    buildings.push({
+      minX: Math.min(...xs),
+      maxX: Math.max(...xs),
+      minZ: Math.min(...zs),
+      maxZ: Math.max(...zs),
+      rings,
+    })
+    for (const ring of rings)
+      ring.forEach(([x, z], i) => {
+        const [a, b] = ring[(i + 1) % ring.length]
+        const d = Math.hypot(a - x, b - z)
+        if (d < 0.05) return
+        const u = (a - x) / d,
+          v = (b - z) / d,
+          edges = splitFrontage(x, z, u, v, d),
+          n = edges.length - 1
+        for (let j = 0; j < n; j++) {
+          const t = (edges[j] + edges[j + 1]) / 2,
+            X = x + t * u,
+            Z = z + t * v
+          const warehouse = X < -0.24 * Z && X > -0.4 * Z - 44 && Z < 170
+          const style = warehouse ? 6 : Math.floor(r() * (X < -850 ? 12 : 16)) + (X < -850 ? 4 : 0)
+          const h = 3.4 * (warehouse ? 2 : r() < 0.09 ? 1 : 2 + Math.floor(r() * 3))
+          const lot = {
+            x: X,
+            z: Z,
+            u,
+            v,
+            start: j === 0,
+            end: j === n - 1,
+            width: edges[j + 1] - edges[j],
+            style,
+            h,
+            warehouse,
+            seed: Math.floor(r() * 1e6),
+          }
+          dressLot(lot)
+          // The 1.50 m bevel of the cathedral garden is carried by the iron
+          // fence. Do not extrude a separate sliver of shopfront through it.
+          if (Math.hypot(X + 939.585, Z - 1171) < 0.1) continue
+          // The custom corner brick building includes this rear roof on Mier.
+          if (Math.hypot(X + 1400.725, Z - 1039.555) < 0.12) continue
+          // The three overlapping eaves at this triangular block are replaced
+          // by the public baths, retaining wall and exterior steps in juninCorner.
+          if (lot.front?.painted === 'terracing' || Math.hypot(X + 1396.95, Z - 920.44) < 0.12)
+            continue
+          // Low stepped retaining walls behind the Junín stairway.
+          if (
+            Math.hypot(X + 1425.1, Z - 921.03) < 0.12 ||
+            Math.hypot(X + 1427.57, Z - 921.59) < 0.12 ||
+            Math.hypot(X + 1407.52, Z - 913.62) < 0.12
+          ) {
+            lot.h = X < -1420 ? 1.86 : 2.07
+            lot.plainRoof = true
+            lot.front = { h: lot.h, tile: 7, color: 0xc3b2a3, roof: 'flat', painted: 'terracing' }
+          }
+          // Low houses on the south-west rim of the plaza del Folklore.
+          if (X < -1413 && X > -1470 && Z > 1011 && Z < 1029) {
+            lot.h = 3.65
+            lot.style = 5
+            if (lot.front) lot.front = { h: lot.h, tile: 4, color: 0xdaceab, roof: 'zinc' }
+          }
+          if (lot.zone === 2) pillars.push(...colonnade(lot))
+          if (
+            lot.front &&
+            lot.m > 1498 &&
+            lot.m < 1595 &&
+            lot.side < 0 &&
+            lot.dist >= 16 &&
+            lot.dist < 45
+          ) {
+            lot.h = Math.min(lot.h, 4.18)
+            lot.front = { ...lot.front, tile: 8, warehouse: true, roof: 'zinc', deep: false }
+            lot.warehouse = true
+          }
+          cell(X, Z).items.push(lot)
+        }
+      })
+  }
+  for (const ring of data.parks) {
+    if (ring.every(([x, z]) => nearest(x, z).dist > 9)) floor([ring], 0.06, stone.set(0xaede7e))
+    if (Math.hypot(ring[0][0] + 80.71, ring[0][1] - 270.45) < 0.1) continue
+    const xs = ring.map((p) => p[0]),
+      zs = ring.map((p) => p[1])
+    const width = Math.max(...xs) - Math.min(...xs),
+      height = Math.max(...zs) - Math.min(...zs)
+    for (let i = 0; i < Math.min(65, (width * height) / 58); i++) {
+      const x = Math.min(...xs) + r() * width,
+        z = Math.min(...zs) + r() * height
+      if (inside(x, z, ring) && nearest(x, z).dist > 10)
+        cell(x, z).trees.push([x, z, 0.65 + r() * 0.75, Math.floor(r() * 9999)])
+    }
+  }
+  const lots = [...cells.values()].flatMap((c) => c.items)
+  streetWalls(scene, lots)
+  const groundMask = streetSurface(lots, groundMat, walkMat, finish.texture)
+  for (const m of [material, wallMat, masonry, frontMat, groundMat, walkMat]) softenDistance(m)
+  const storeCount = locateStores(lots)
+  const shopMat = new T.MeshLambertMaterial({ map: storeAtlas(), side: T.DoubleSide })
+  divideGrade(paving.p, paving.i, paving.u, paving.c)
+  const groundWalk = paving.mesh(walkMat)
+  groundWalk.castShadow = false
+  scene.add(groundWalk)
+  const edging = kerbs.mesh(material)
+  edging.castShadow = false
+  scene.add(edging)
+  const paint = new Batch()
+  streetscape(scene, paint, cylinder, blocked)
+  const markings = paint.mesh(material)
+  markings.castShadow = false
+  scene.add(markings)
+  let lastX = Infinity,
+    lastZ = Infinity
+  const release = (c) => {
+    if (c.group) {
+      scene.remove(c.group)
+      c.group.children.forEach((m) => m.geometry.dispose())
+      c.group = null
+      c.details = null
+      c.letters = null
+    }
+  }
+  function update(x, z) {
+    if (Math.hypot(lastX - x, lastZ - z) < 10) return
+    lastX = x
+    lastZ = z
+    for (const c of cells.values()) {
+      const d = Math.hypot(c.x - x, c.z - z)
+      if (d > 346) release(c)
+      if (d > 308) continue
+      if (!c.group) {
+        const f = new Batch(),
+          mier = new Batch(),
+          shops = new Batch(),
+          market = new Batch(),
+          walls = new Batch(),
+          b = new Batch(),
+          a = new Batch()
+        for (const w of c.items) streetDetails(b, a, f, walls, mier, shops, market, w)
+        for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
+        for (const t of c.trees) tree(b, ...t)
+        c.group = new T.Group()
+        if (b.p.length) c.group.add(b.mesh(material))
+        if (a.p.length) c.group.add(a.mesh(wallMat))
+        if (shops.p.length) c.group.add(shops.mesh(shopMat))
+        if (market.p.length) {
+          marketMat ??= windowGlass(
+            scene,
+            finish.finish(new T.MeshLambertMaterial({ map: marketAtlas(), side: T.DoubleSide })),
+          )
+          c.group.add(market.mesh(marketMat))
+        }
+        if (mier.p.length) {
+          mierMat ??= windowGlass(
+            scene,
+            finish.finish(
+              new T.MeshLambertMaterial({ map: createMierAtlas(), side: T.DoubleSide }),
+            ),
+            true,
+          )
+          c.group.add(mier.mesh(mierMat))
+        }
+        if (f.p.length) c.group.add(f.mesh(frontMat))
+        if (walls.p.length) c.group.add(walls.mesh(masonry))
+        scene.add(c.group)
+      }
+      if (d < 158 && !c.details && c.items.some((w) => w.front)) {
+        const detail = new Batch(),
+          signs = new Batch()
+        for (const w of c.items) if (w.front) relief(detail, w, signs, lettering.texto)
+        if (signs.p.length) {
+          c.letters = signs.mesh(lettering.mat)
+          c.letters.castShadow = false
+          c.group.add(c.letters)
+        }
+        if (detail.p.length) {
+          c.details = detail.mesh(material)
+          c.group.add(c.details)
+        }
+      }
+      if (c.details) c.details.visible = d < 178
+      if (c.letters) c.letters.visible = d < 168
+    }
+  }
+  function blocked(x, z) {
+    if (
+      x < -1030 &&
+      x > -1150 &&
+      pillars.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (p.r + 0.17) ** 2)
+    )
+      return true
+    if (x < -394 && x > -500 && z > 1390 && z < 1450) {
+      const { meter, dist } = nearest(x, z)
+      if (meter > 1503 && meter < 1594) {
+        const p = sample(meter)
+        if (dist > (z < p.z ? 8.94 : 4.05) && dist < 13) return true
+      }
+    }
+    for (const b of buildings) {
+      if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) continue
+      if (inside(x, z, b.rings[0]) && !b.rings.slice(1).some((r) => inside(x, z, r))) return true
+    }
+    return false
+  }
+  return {
+    storeCount,
+    update,
+    blocked,
+    dispose() {
+      for (const c of cells.values()) release(c)
+      masonry.map.dispose()
+      masonry.dispose()
+      wallMat.map.dispose()
+      wallMat.dispose()
+      shopMat.map.dispose()
+      shopMat.dispose()
+      finish.dispose()
+      lettering.dispose()
+      groundMask.dispose()
+      mierMat?.map.dispose()
+      mierMat?.dispose()
+      marketMat?.map.dispose()
+      marketMat?.dispose()
+      frontMat.map.dispose()
+      frontMat.dispose()
+    },
+  }
+}

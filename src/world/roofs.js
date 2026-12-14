@@ -1,0 +1,331 @@
+import * as T from 'three'
+import { random, nearest, sample } from './path'
+
+// All roof finishes share the façade atlas so the entire block still uses two draws.
+export function roofAtlas(texture) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 2048
+  const c = canvas.getContext('2d')
+  c.drawImage(texture.image, 0, 0, 2048, 1638)
+  const r = random(551)
+  for (let type = 0; type < 4; type++) {
+    c.save()
+    c.translate(512 * type, 1638)
+    c.beginPath()
+    c.rect(0, 0, 512, 410)
+    c.clip()
+    c.fillStyle = '#f9f6ef'
+    c.fillRect(0, 0, 512, 410)
+    if (type < 2) {
+      // Courses of overlapping clay tiles, and corrugated zinc sheets.
+      const period = type ? 7 : 11
+      const stripHeight = type ? 130 : 26
+      for (let x = 0; x < 512; x += period) {
+        const g = c.createLinearGradient(x, 0, x + period, 0)
+        g.addColorStop(0, '#3726276b')
+        g.addColorStop(0.36, '#50433e0d')
+        g.addColorStop(0.65, '#fffbf4a6')
+        g.addColorStop(1, '#5a454c28')
+        c.fillStyle = g
+        c.fillRect(x, 0, period, 410)
+      }
+      for (let y = 0; y < 410; y += stripHeight) {
+        for (let x = 0; x < 512; x += type ? period * 6 : period) {
+          const w = type ? period * 6 : period
+          c.fillStyle = 'rgba(79,37,12,' + r() * 0.16 + ')'
+          c.fillRect(x, y, w, stripHeight)
+          c.fillStyle = '#2d191859'
+          c.fillRect(x, y, w, type ? 1.6 : 3)
+          c.fillStyle = '#fffdee6e'
+          c.fillRect(x, y + 3, w, 0.92)
+          if (type) {
+            c.fillStyle = '#663a2250'
+            c.fillRect(x, y, 1.2, stripHeight)
+            for (let k = 0; k < 3; k++) c.fillRect(x + k * 14 + 2, y + 4, 2, 2.3)
+          }
+        }
+      }
+    } else {
+      // Weathered concrete terraces and translucent skylights.
+      const cell = type === 2 ? 88 : 48
+      if (type === 3) {
+        c.fillStyle = '#6a8ca0'
+        c.fillRect(0, 0, 512, 410)
+      }
+      for (let x = 0; x < 512; x += cell)
+        for (let y = 0; y < 410; y += cell) {
+          c.fillStyle = 'rgba(37,29,26,' + r() * 0.14 + ')'
+          c.fillRect(x, y, cell, cell)
+          c.lineWidth = type === 2 ? 1.1 : 3
+          c.strokeStyle = type === 2 ? '#635a5666' : '#deddd3'
+          c.strokeRect(x, y, cell, cell)
+        }
+    }
+    for (let i = 0; i < 200; i++) {
+      c.fillStyle = 'rgba(47,24,11,' + r() * 0.06 + ')'
+      c.fillRect(r() * 512, r() * 410, 1 + r() * 12, 1 + r() * 58)
+    }
+    for (const y of [0, 410]) {
+      const edge = c.createLinearGradient(0, y, 0, y === 0 ? 25 : 385)
+      edge.addColorStop(0, '#2a15134a')
+      edge.addColorStop(1, '#2a151300')
+      c.fillStyle = edge
+      c.fillRect(0, y === 0 ? 0 : 385, 512, 25)
+    }
+    c.restore()
+  }
+  texture.image = canvas
+  texture.needsUpdate = true
+  return texture
+}
+
+const clay = [0xc57551, 0xcc6247, 0xc36e58, 0xad5845, 0xcd7757, 0xc05e3e]
+const zinc = [0xb8bcc1, 0xbcbab2, 0xa39d98, 0xd2cbbf, 0x899eab, 0x92b1be, 0xbb6346, 0xb88470]
+const concrete = [0xb8afa1, 0xd6c4ac, 0xbdb7b2, 0xcab9b4]
+const walls = [0xc68267, 0xcc8861, 0xce9578, 0x996650, 0xe6be95, 0xcfbba6, 0xd4b9ab]
+const dark = new T.Color()
+const color = new T.Color()
+function pick(palette, r) {
+  return palette[Math.floor(r() * palette.length)]
+}
+
+// Fit a sloped or flat cap over each lot. All local coordinates run from the street
+// edge (depth 0) toward the courtyard (negative depths).
+export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west) {
+  const { seed, h, width, warehouse } = w
+  const r = random(seed ^ 0x699b)
+  const kind = r()
+  const surface =
+    { tile: 0, zinc: 1, flat: 2 }[w.front?.roof] ??
+    (warehouse ? 1 : kind < (west ? 0.49 : 0.27) ? 0 : kind < 0.71 ? 1 : 2)
+  const col = pick([clay, zinc, concrete][surface], r)
+  color.set(col).multiplyScalar(0.92 + 0.17 * r())
+  const base = h + 0.12 + r() * 0.16
+  const s = width * 0.5
+  const box = (x, y, z, sw, sh, sd, material) =>
+    models.box(...pt(x, y, z), sw, sh, sd, material, yaw)
+  if (w.front?.customRoof) return
+  // A slim overhanging fascia closes the top wall.
+  box(0, (base + h - 0.08) / 2, -dz * 0.5, width + 0.12, base - h + 0.08, dz + 0.62, col)
+  if (width < 3) return
+  const edgeA = 0.33,
+    edgeB = -dz - 0.33
+  const xm = s + 0.08
+  const plane = (a, b, ya, yb, type = surface, tint = color, lo = -xm, hi = xm) => {
+    const u = type * 0.25
+    faces.quad(
+      pt(hi, ya, a),
+      pt(lo, ya, a),
+      pt(lo, yb, b),
+      pt(hi, yb, b),
+      tint,
+      u + 0.001,
+      u + 0.249,
+      0.001,
+      0.199,
+    )
+  }
+  if (surface < 2) {
+    const ridge = -dz * (0.44 + r() * 0.13)
+    const top = base + (0.14 + r() * 0.12) * dz
+    plane(edgeA, ridge, base, top)
+    plane(edgeB, ridge, base, top)
+    dark.copy(color).multiplyScalar(0.78)
+    for (const x of [-xm, xm]) {
+      models.quad(
+        pt(x, base, edgeB),
+        pt(x, base, edgeA),
+        pt(x, top, ridge),
+        pt(x, top, ridge),
+        dark,
+      )
+    }
+    box(0, top, ridge, width + 0.16, 0.13, 0.24, col)
+    if (surface === 1 && (warehouse || r() < 0.44)) {
+      const shift = (r() - 0.5) * s
+      const end = -dz * 0.34
+      plane(
+        -0.45,
+        end,
+        base + 0.065 + ((top - base) * (0.45 + edgeA)) / (edgeA - ridge),
+        base + 0.065 + ((top - base) * (edgeA - end)) / (edgeA - ridge),
+        3,
+        color.set(0xeeeeee),
+        shift - 1.21,
+        shift + 1.21,
+      )
+    }
+    if (!warehouse && r() < 0.35) {
+      const x = (r() - 0.5) * width * 0.68
+      box(x, base + 0.92, -1.26, 0.56, 1.94, 0.65, 0x995944)
+      box(x, base + 1.89, -1.26, 0.69, 0.16, 0.77, 0xcdc6b8)
+    }
+  } else {
+    plane(edgeA, edgeB, base + 0.012, base + 0.012)
+    if (w.plainRoof) return
+    const trim = pick(walls, r)
+    for (const side of [-1, 1]) {
+      box(side * (s - 0.12), base + 0.24, -dz * 0.5, 0.24, 0.51, dz + 0.46, trim)
+      box(0, base + 0.24, -dz * 0.5 + side * (dz * 0.5 + 0.14), width, 0.51, 0.21, trim)
+    }
+    if (width < 6) return
+    const side = r() < 0.5 ? -1 : 1
+    const px = side * (s - 1.67)
+    const pz = -dz + 1.55
+    const canopy = r() < 0.45 ? 2.19 : 0.48
+    box(px, base + canopy / 2, pz, 2.38, canopy, 2.32, 0xb69885)
+    box(px, base + canopy, pz, 2.56, 0.16, 2.62, 0xd1cbc1)
+    models.model(cylinder, ...pt(px, base + canopy + 0.9, pz), 0.79, 1.63, 0.79, 0x46505a)
+    models.model(cylinder, ...pt(px, base + canopy + 1.76, pz), 0.51, 0.14, 0.51, 0x303338)
+    if (r() < 0.38) {
+      box(-px, base + 0.54, -2.1, 2.18, 0.83, 2.1, 0xada79a)
+      plane(-0.94, -3.24, base + 0.84, base + 1.37, 3, color.set(0x8692ae), -px - 1.19, -px + 1.19)
+    }
+  }
+}
+
+// Infill is restricted to the non-walkable polygon, including its courtyard holes.
+// Use its longest edge as the local axis, with a circular clearance test that keeps
+// the full footprint away from streets regardless of their angle to the block.
+export function subdivide(rings, inside, cell, seed) {
+  let longest = 0,
+    ox = 0,
+    oz = 0,
+    u = 0,
+    v = 0
+  const edges = []
+  for (const ring of rings)
+    for (let i = 0; i < ring.length; i++) {
+      const [x, z] = ring[i],
+        [a, b] = ring[(i + 1) % ring.length]
+      const dx = a - x,
+        dz = b - z,
+        d = Math.hypot(dx, dz)
+      if (d > 0.001) edges.push([x, z, dx / d, dz / d, d])
+      if (d > longest) {
+        longest = d
+        ox = x
+        oz = z
+        u = dx / d
+        v = dz / d
+      }
+    }
+  if (longest < 9) return
+  const tx = [],
+    tz = []
+  for (const [x, z] of rings[0]) {
+    tx.push((x - ox) * u + (z - oz) * v)
+    tz.push(-(x - ox) * v + (z - oz) * u)
+  }
+  const x0 = Math.min(...tx),
+    z0 = Math.min(...tz)
+  const width = Math.max(...tx) - x0,
+    depth = Math.max(...tz) - z0
+  const nx = Math.round((width - 9) / 12),
+    nz = Math.round((depth - 9) / 11)
+  if (nx <= 0 || nz <= 0) return
+  const sw = (width - 9) / nx,
+    sd = (depth - 9) / nz
+  const r = random(seed)
+  const safe = Math.hypot(sw, sd) * 0.5 + 0.15
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < nz; j++) {
+      const a = x0 + 4.5 + (i + 0.5) * sw,
+        b = z0 + 4.5 + (j + 0.5) * sd
+      const x = ox + a * u - b * v,
+        z = oz + a * v + b * u
+      if (!inside(x, z, rings[0]) || rings.slice(1).some((h) => inside(x, z, h))) continue
+      let clear = true
+      for (const [ex, ez, eu, ev, d] of edges) {
+        const along = Math.max(0, Math.min(d, (x - ex) * eu + (z - ez) * ev))
+        const deltaX = x - ex - eu * along,
+          deltaZ = z - ez - ev * along
+        if (deltaX * deltaX + deltaZ * deltaZ < safe * safe) {
+          clear = false
+          break
+        }
+      }
+      if (!clear) continue
+      const rotate = r() < 0.34
+      cell(x, z).yards.push({
+        x,
+        z,
+        u: rotate ? -v : u,
+        v: rotate ? u : v,
+        sw: rotate ? sd : sw,
+        sd: rotate ? sw : sd,
+        seed: 1 + Math.floor(r() * 1e8),
+      })
+    }
+}
+
+export function interior(models, faces, lot, leaves, cylinder) {
+  const { x, z, u, v, sw, sd, seed } = lot
+  if (z > 40 && z < 162 && x + 0.26 * z < 0 && x + 0.26 * z > -45) return
+  if (z > 0 && z < 47 && x + 0.26 * z > 8 && x + 0.26 * z < 45) {
+    models.box(x, 1.67, z, sw, 3.24, sd, 0xa38f7b, Math.atan2(-v, u))
+    return
+  }
+  if (x > -590 && x < -462 && z > 1290 && z < 1410) {
+    const { meter } = nearest(x, z)
+    if (meter > 1610 && meter < 1687 && z < sample(meter).z) {
+      models.box(x, 1.76, z, sw + 0.03, 3.5, sd + 0.03, 0xa29b90, Math.atan2(-v, u))
+      return
+    }
+  }
+  const r = random(seed),
+    yaw = Math.atan2(-v, u)
+  const pt = (a, y, b) => [x + a * u + b * v, y, z + a * v - b * u]
+  const box = (a, y, b, w, h, d, col) => models.box(...pt(a, y, b), w, h, d, col, yaw)
+  const courtyard = r() < 0.235
+  const w = sw * (courtyard ? 0.44 : 0.77 + 0.22 * r()),
+    d = sd * (0.68 + 0.31 * r())
+  const h =
+    x > -1034 && x < -1016 && z > 1120 && z < 1148
+      ? 5.78
+      : (r() < 0.52 ? 3.1 : r() < 0.81 ? 6.35 : 9.57) + r() * 0.53
+  const cx = (sw - w) * 0.48,
+    cz = (sd - d) * 0.5
+  const col = pick(walls, r)
+  box(cx, h * 0.5, cz, w, h, d, col)
+  const flat = r() < 0.18
+  const peak = flat ? h : h + 0.84 + 0.68 * r()
+  const roof = r() < 0.52 ? 0 : 1
+  color.set(pick(roof ? zinc : clay, r))
+  const lo = cx - w * 0.5,
+    hi = cx + w * 0.5
+  const mid = cz + d * (r() - 0.5) * 0.18
+  for (const side of [-1, 1]) {
+    const edge = cz + side * d * 0.5
+    faces.quad(
+      pt(hi, h + 0.065, edge),
+      pt(lo, h + 0.065, edge),
+      pt(lo, peak + 0.065, mid),
+      pt(hi, peak + 0.065, mid),
+      color,
+      roof * 0.25 + 0.001,
+      roof * 0.25 + 0.249,
+      0.001,
+      0.199,
+    )
+    if (!flat) {
+      const end = cx + side * w * 0.5
+      models.quad(
+        pt(end, h, cz - d * 0.5),
+        pt(end, h, cz + d * 0.5),
+        pt(end, peak + 0.065, mid),
+        pt(end, peak + 0.065, mid),
+        dark.set(col),
+      )
+    }
+  }
+  if (courtyard) {
+    const tx = -sw * 0.27,
+      tz = -sd * 0.04
+    box(tx, 0.17, 0, sw * 0.5, 0.04, sd * 0.92, pick(concrete, r))
+    if (r() < 0.63) {
+      models.model(cylinder, ...pt(tx, 1.62, tz), 0.19, 3.2, 0.19, 0x694d3d)
+      models.model(leaves, ...pt(tx, 3.6, tz), 2.31, 2.19, 2.47, 0x748247, yaw)
+    } else box(tx, 1.52, -sd * 0.34, sw * 0.45, 3, sd * 0.26, pick(zinc, r))
+  }
+}

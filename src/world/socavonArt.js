@@ -1,0 +1,239 @@
+import * as T from 'three'
+
+// Original vector and tempera-style studies for the retablo and Marian banners.
+// These are drawn at load time and do not require a network or a Street View image.
+export function sacredArt() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 2048
+  canvas.height = 1536
+  const c = canvas.getContext('2d')
+  let seed = 61355
+  const r = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+  function grad(a, b, x = 0, y = 0, u = 512, v = 768) {
+    const g = c.createLinearGradient(x, y, u, v)
+    g.addColorStop(0, a)
+    g.addColorStop(1, b)
+    return g
+  }
+  const gilt = grad('#fff39d', '#b26a24'),
+    umber = '#4c2a23',
+    gold = '#f6d774',
+    ivory = '#fff5ca'
+  function oval(x, y, w, h, col) {
+    c.fillStyle = col
+    c.beginPath()
+    c.ellipse(x, y, w, h, 0, 0, Math.PI * 2)
+    c.fill()
+  }
+  function path(d, col, stroke, w = 2) {
+    const p = new Path2D(d)
+    if (col) {
+      c.fillStyle = col
+      c.fill(p)
+    }
+    if (stroke) {
+      c.lineWidth = w
+      c.strokeStyle = stroke
+      c.stroke(p)
+    }
+  }
+  function star(x, y, r, col) {
+    c.save()
+    c.translate(x, y)
+    c.fillStyle = col
+    for (let i = 0; i < 4; i++) {
+      c.rotate(Math.PI / 4)
+      c.beginPath()
+      c.moveTo(-r, 0)
+      c.lineTo(0, -r * 0.18)
+      c.lineTo(r, 0)
+      c.lineTo(0, r * 0.18)
+      c.fill()
+    }
+    c.restore()
+  }
+  function face(x, y, k, child = false) {
+    c.save()
+    c.translate(x, y)
+    c.rotate(child ? -0.18 : 0.16)
+    c.scale(k, k)
+    oval(0, -5, 53, 62, umber)
+    oval(-2, 8, 44, 54, grad('#ffe2b1', '#a75d41', -20, 0, 38, 26))
+    path('M-47 -13 Q-20 -61 -4 -48 Q9 -24 48 -14 L30 -58 -22 -60 Z', umber)
+    for (const s of [-1, 1]) {
+      c.save()
+      c.scale(s, 1)
+      path('M8 -1 Q18 -10 32 -1 M8 6 Q20 12 30 4', null, '#553328', 2.3)
+      oval(18, 9, 2.7, 2.3, '#281a13')
+      oval(42, 24, 3, 8, gold)
+      c.restore()
+    }
+    path('M-3 6 L-9 23 Q-6 26 2 25', null, '#955838')
+    path('M-14 37 Q-3 32 11 37 Q-2 45 -14 37', '#993928')
+    if (!child) {
+      path(
+        'M-46 -39 L-59 -81 -31 -63 -22 -91 -3 -70 14 -98 30 -65 55 -84 44 -39 Q0 -53 -46 -39',
+        gilt,
+        '#ab6221',
+      )
+      for (let j = -2; j <= 2; j++)
+        oval(j * 17, -54 + Math.abs(j) * 2, 5, 6, j % 2 ? '#a72c1b' : ivory)
+    }
+    c.restore()
+  }
+  function icon() {
+    const g = c.createRadialGradient(234, 270, 22, 257, 288, 445)
+    g.addColorStop(0, '#fff3bc')
+    g.addColorStop(0.65, '#eab677')
+    g.addColorStop(1, '#9f502e')
+    c.fillStyle = g
+    c.fillRect(0, 0, 512, 768)
+    for (let j = 0; j < 110; j++) {
+      const a = j * 2.4
+      path(
+        'M245 258 L' + (245 + 550 * Math.cos(a)) + ' ' + (258 + 550 * Math.sin(a)),
+        null,
+        '#ffebad4a',
+        r() * 3,
+      )
+    }
+    for (const s of [-1, 1]) {
+      c.save()
+      c.translate(256 + s * 146, 122)
+      c.scale(s, 1)
+      path('M0 35 Q-80 3 -92 -46 Q-34 -36 0 -12 Q45 -63 86 -52 Q80 -8 15 24', ivory, '#a26a38')
+      face(0, -2, 0.42, true)
+      path('M-36 18 Q-7 21 -6 26 L29 14 50 108 Q16 102 7 75 L-65 66 Z', '#b25740', '#702f23')
+      c.restore()
+    }
+    for (let j = 0; j < 24; j++)
+      star(
+        245 + 112 * Math.cos((j * Math.PI) / 12),
+        226 + 117 * Math.sin((j * Math.PI) / 12),
+        j % 2 ? 6 : 12,
+        ivory,
+      )
+    path('M132 620 Q166 760 313 730 Q392 700 411 591 Q365 680 253 655 Z', '#482b23', gold, 6)
+    path(
+      'M99 658 Q126 496 126 379 Q132 320 204 264 L279 251 Q366 283 396 456 L383 620 Q278 716 99 658',
+      grad('#cc4934', '#531d22'),
+      umber,
+      4,
+    )
+    path('M122 660 L208 456 161 636 297 486 217 676 341 480 284 667 358 625 320 662 Z', '#e675465e')
+    path(
+      'M110 379 Q147 230 193 204 Q217 152 290 193 L345 279 388 480 306 405 276 264 Q219 289 110 379',
+      grad('#374358', '#160e1f'),
+      gilt,
+      6,
+    )
+    face(241, 223, 0.95)
+    path('M208 287 Q235 325 283 274 L255 327 Z', ivory, gilt, 4)
+    face(329, 299, 0.71, true)
+    path('M308 333 Q352 356 363 323 L392 428 327 459 285 373 Z', grad('#fff8cf', '#a8815d'), gilt, 5)
+    path('M148 347 Q195 365 225 396 L190 437 114 398 Z', '#ad3932', gilt, 6)
+    path(
+      'M117 364 L98 351 89 323 74 329 83 361 114 384 M280 422 Q326 436 342 404 L356 421 Q308 464 276 438',
+      '#f3be87',
+      umber,
+    )
+    path('M87 440 L87 234 M71 253 L103 253', null, gold, 6)
+    star(88, 232, 13, ivory)
+    const mantle = 'M96 419 Q201 460 330 397 L368 579 Q270 624 132 661 Z'
+    path(mantle, grad('#304562', '#102133', 110, 421, 355, 575), gold, 11)
+    c.save()
+    c.clip(new Path2D(mantle))
+    for (let i = 0; i < 7; i++)
+      for (let j = 0; j < 7; j++) star(125 + i * 35 + (j % 2) * 15, 471 + 32 * j - i * 6, 6, gold)
+    c.restore()
+    for (let i = 0; i < 21000; i++)
+      oval(r() * 512, r() * 768, 1 + r() * 1.2, 1 + r() * 2, r() < 0.5 ? '#68290d18' : '#ffedba28')
+  }
+  for (let tile = 0; tile < 8; tile++) {
+    c.save()
+    c.translate((tile % 4) * 512, Math.floor(tile / 4) * 768)
+    c.beginPath()
+    c.rect(0, 0, 512, 768)
+    c.clip()
+    if (tile === 0) icon()
+    if (tile === 1 || tile === 2) {
+      c.fillStyle = grad('#263e9d', '#13215e')
+      c.fillRect(0, 0, 512, 768)
+      for (let i = 0; i < 512; i++) {
+        c.fillStyle = 'rgba(3,4,18,' + (0.105 + 0.092 * Math.sin(i * 0.051)) + ')'
+        c.fillRect(i, 0, 1, 768)
+      }
+      c.fillStyle = gold
+      c.fillRect(12, 0, 6, 768)
+      c.fillRect(494, 0, 6, 768)
+      c.textAlign = 'center'
+      c.font = 'bold 42px Georgia'
+      const phrases =
+        tile === 1
+          ? ['HAGAN TODO LO QUE', 'ÉL LES DIGA']
+          : ['BENDITA ERES ENTRE', 'TODAS LAS MUJERES']
+      phrases.forEach((txt, j) => {
+        c.save()
+        c.translate(137 + j * 235, 51)
+        c.scale(3.84, 0.871)
+        for (let i = 0; i < txt.length; i++) c.fillText(txt[i], 0, 45 * i, 44)
+        c.restore()
+      })
+      c.fillRect(0, 747, 512, 9)
+    }
+    if (tile === 3) {
+      c.fillStyle = '#302e35'
+      c.fillRect(0, 0, 512, 768)
+      for (let i = -2; i < 12; i++)
+        for (let j = -2; j < 16; j++) {
+          const x = i * 54 + (j % 2) * 27,
+            y = j * 54
+          path(
+            'M' + x + ' ' + y + 'l24 51 -24 51 -24 -51 Z',
+            ['#779a8f', '#d1b275', '#81b1cc', '#ccddcd', '#495f80'][Math.floor(r() * 5)],
+          )
+        }
+      for (const y of [196, 570]) {
+        for (let j = 0; j < 10; j++) {
+          const a = (j * Math.PI) / 5
+          oval(256 + 105 * Math.cos(a), y + 105 * Math.sin(a), 42, 42, '#403435')
+          oval(256 + 105 * Math.cos(a), y + 105 * Math.sin(a), 34, 34, '#dfa968')
+        }
+        oval(256, y, 112, 112, '#3e2933')
+        oval(256, y, 103, 103, '#306499')
+        star(256, y, 89, gold)
+        oval(256, y, 23, 23, '#d95a34')
+      }
+    }
+    if (tile >= 4) {
+      // Processional panels and scenes set among the hills.
+      c.fillStyle = grad(['#7497b1', '#ffc679', '#3e5076', '#dbb375'][tile - 4], '#472933')
+      c.fillRect(0, 0, 512, 768)
+      oval(181, 167, 97, 97, '#ffe4aa9f')
+      for (let j = 0; j < 16; j++) {
+        const x = r() * 670 - 90,
+          y = r() * 193 + 240
+        path('M' + x + ' ' + y + 'l320 360 -610 0 Z', j % 2 ? '#ae7551' : '#875235')
+      }
+      for (let j = 0; j < 5; j++) {
+        const x = 40 + r() * 430,
+          y = 279 + r() * 185
+        oval(x, y, 55, 55, '#eed166')
+        face(x, y, 0.59, true)
+        path(
+          'M' + x + ' ' + (y + 29) + 'q40 -20 72 43l44 319 -210 0 47 -302Z',
+          grad(['#d56533', '#f2bb59', '#6f8297'][j % 3], '#261927'),
+          gilt,
+          3,
+        )
+      }
+      for (let i = 0; i < 2800; i++)
+        oval(r() * 512, r() * 768, 2, 3, r() < 0.5 ? '#43170119' : '#f5cd7021')
+    }
+    c.restore()
+  }
+  const t = new T.CanvasTexture(canvas)
+  t.colorSpace = T.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
