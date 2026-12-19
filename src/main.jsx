@@ -1,7 +1,6 @@
-import { nearbyView, views } from './world/references'
-import { streetViews } from './world/vistasCentro'
 import React, { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import { VIEW_COUNT, STREET_VIEW_COUNT } from './world/counts.js'
 import {
   Route,
   Map,
@@ -32,8 +31,21 @@ import './responsive.css'
 import './world/walk.css'
 import './world/animated-map.css'
 
+let referencesPromise = null
+let referencesModule = null
+function loadReferences() {
+  if (referencesModule) return Promise.resolve(referencesModule)
+  referencesPromise ??= import('./world/references').then((mod) => {
+    referencesModule = mod
+    return mod
+  })
+  return referencesPromise
+}
+
+const loadWalk = () => import('./world/Walk.jsx')
+const initialWalk = location.hash !== '#guia' ? loadWalk() : null
 const RouteMap = lazy(() => import('./Map.jsx'))
-const Walk = lazy(() => import('./world/Walk.jsx'))
+const Walk = lazy(() => initialWalk ?? loadWalk())
 const modes = [
   ['paseo', 'Mapa 3D', Box],
   ['mapa', 'Plano', Map],
@@ -113,7 +125,13 @@ function Deck({ active, select }) {
             onClick={() => select(i)}
             aria-current={active === i ? 'step' : undefined}
           >
-            <img alt="" src={s.image} draggable="false" />
+            <img
+              alt=""
+              src={s.image}
+              draggable="false"
+              loading={i === 0 || globalThis.oruroAssets ? 'eager' : 'lazy'}
+              decoding="async"
+            />
             <span className="badge">{pad(i + 1)}</span>
             <strong>{s.name}</strong>
           </button>
@@ -192,10 +210,23 @@ function Header({ change, mode, openInfo, home }) {
 
 function Dialog({ kind, stop, close }) {
   const el = useRef(null)
+  const about = kind === 'about'
+  const [counts, setCounts] = useState({ views: VIEW_COUNT, streetViews: STREET_VIEW_COUNT })
   useEffect(() => {
     el.current.showModal()
   }, [])
-  const about = kind === 'about'
+  useEffect(() => {
+    if (!about) return
+    let mounted = true
+    Promise.all([loadReferences(), import('./world/vistasCentro')]).then(
+      ([{ views }, { streetViews }]) => {
+        if (mounted) setCounts({ views: views.length, streetViews: streetViews.length })
+      },
+    )
+    return () => {
+      mounted = false
+    }
+  }, [about])
   return (
     <dialog
       ref={el}
@@ -236,8 +267,8 @@ function Dialog({ kind, stop, close }) {
             </p>
             <p>
               El botón de la casa despeja la calle para ver las fachadas. «Comparar con Street View»
-              busca una referencia cercana entre {views.length} vistas del recorrido y{' '}
-              {streetViews.length} encuadres de las calles del centro. Las flechas pasan de un punto
+              busca una referencia cercana entre {counts.views} vistas del recorrido y{' '}
+              {counts.streetViews} encuadres de las calles del centro. Las flechas pasan de un punto
               a otro. «Alinear» acerca la cámara 3D al punto de captura. Mientras comparas, se
               ocultan los dos viaductos ausentes en las panorámicas antiguas. Al caminar reaparecen.
             </p>
@@ -447,15 +478,25 @@ function App() {
   const [dialog, setDialog] = useState(null)
   const [playing, setPlaying] = useState(false)
   const [hidden, setHidden] = useState(document.hidden)
+  const [refs, setRefs] = useState(() => referencesModule)
   const step = Math.max(0, active),
     stop = stops[step]
   const intro = active < 0,
     last = active === count - 1
   const lastWalk = walked.current
-  const nearStreet =
-    mode === 'calle' && !playing && lastWalk?.houses && lastWalk.index === step
-      ? nearbyView(lastWalk)
-      : null
+  const needsNearStreet =
+    mode === 'calle' && !playing && !!lastWalk?.houses && lastWalk.index === step
+  useEffect(() => {
+    if (!needsNearStreet || refs) return
+    let mounted = true
+    loadReferences().then((mod) => {
+      if (mounted) setRefs(mod)
+    })
+    return () => {
+      mounted = false
+    }
+  }, [needsNearStreet, refs])
+  const nearStreet = needsNearStreet && refs ? refs.nearbyView(lastWalk) : null
   const streetStop = nearStreet
     ? {
         ...stop,
@@ -486,7 +527,12 @@ function App() {
     if (mode === id) return
     setPlaying(false)
     if (id !== 'recorrido' && intro) setActive(0)
-    if (mode === 'paseo' && walked.current) setActive(walked.current.index)
+    if (mode === 'paseo' && walked.current) {
+      setActive(walked.current.index)
+      if (id === 'calle' && walked.current.houses && !refs) {
+        loadReferences().then(setRefs)
+      }
+    }
     if (id === 'paseo' || mode === 'paseo')
       history.replaceState(null, '', id === 'paseo' ? '#mapa-3d' : '#guia')
     setMode(id)
@@ -616,16 +662,19 @@ function App() {
           <RouteMap index={step} go={select} change={change} timer={timer} running={running} />
         </Suspense>
       )}
-      {mode === 'calle' && (
-        <Street
-          stop={streetStop}
-          step={step}
-          go={select}
-          change={change}
-          timer={timer}
-          playing={playing}
-        />
-      )}
+      {mode === 'calle' &&
+        (needsNearStreet && !refs ? (
+          <div className="loading">Preparando Street View…</div>
+        ) : (
+          <Street
+            stop={streetStop}
+            step={step}
+            go={select}
+            change={change}
+            timer={timer}
+            playing={playing}
+          />
+        ))}
       {mode === 'paseo' && (
         <Suspense fallback={<div className="loading">Preparando las calles de Oruro…</div>}>
           <Walk index={step} remember={walked} change={change} paused={Boolean(dialog)} />

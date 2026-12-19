@@ -10,9 +10,38 @@
     />
     <link rel="icon" type="image/svg+xml" href="/mascara.svg" />
     <title>Carnaval de Oruro 2026 · Sábado de Peregrinación</title>
+    <style>
+      body{margin:0;background:#100f0f;color:#fffaf2}
+      .boot-shell{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 50% 42%,#241c16 0%,#100f0f 62%)}
+      .boot-card{display:grid;justify-items:center;gap:12px;max-width:340px}
+      .boot-eyebrow{display:flex;align-items:center;gap:10px;color:#ffcb54;font-size:11px;font-weight:700;letter-spacing:.19em;text-transform:uppercase}
+      .boot-title{margin:0;font-family:Georgia,serif;font-size:clamp(28px,6vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.08}
+      .boot-status{margin:2px 0 0;color:#e1dbd5;font-size:14px;opacity:.85}
+      .boot-bar{width:132px;height:2px;margin-top:6px;border-radius:99px;background:#ffffff24;overflow:hidden;position:relative}
+      .boot-bar::after{content:"";position:absolute;inset:0;width:45%;background:#ffcb54;border-radius:99px;animation:bootSlide 1.15s ease-in-out infinite alternate}
+      @keyframes bootSlide{from{transform:translateX(-15%)}to{transform:translateX(140%)}}
+      @media(prefers-reduced-motion:reduce){.boot-bar::after{animation:none;width:100%;opacity:.65}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-shell" role="status" aria-live="polite">
+        <div class="boot-card">
+          <div class="boot-eyebrow">
+            <svg viewBox="0 0 63 16" width="48" height="12" fill="currentColor" aria-hidden="true">
+              <path
+                d="M0 7.5h33v1H0zM27 8l5-5 5 5-5 5zm9 0 8-8 8 8-8 8zm15 0 5-5 5 5-5 5zM40 8l4 4 4-4-4-4z"
+                fill-rule="evenodd"
+              />
+            </svg>
+            Oruro · Bolivia
+          </div>
+          <p class="boot-title">Carnaval de Oruro</p>
+          <p class="boot-status">Preparando las calles de Oruro…</p>
+          <div class="boot-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
