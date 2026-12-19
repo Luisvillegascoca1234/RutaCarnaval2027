@@ -1,18 +1,83 @@
-import * as central from './centralStudies'
 import { utilities } from './comercio'
 import * as T from 'three'
 import { nearest, sample, nodes } from './path'
-import * as bolivar from './bolivar'
-import { marketProfile } from './pagador'
 import * as norte from './norte'
-import * as centro from './centro'
-import * as oeste from './oeste'
+import {
+  bolivarBottom,
+  bolivarProfile,
+  centralProfile,
+  centroProfile,
+  colonnade,
+  marketProfile,
+  oesteProfile,
+} from './archProfiles'
 
-// Each neighbourhood owns a strip of 12 hand-drawn façades. UVs are local to
-// this atlas, independently of the roof texture on the back of each block.
-const districts = [norte, bolivar, centro, oeste]
+export { colonnade }
+
+// Zone 0 (norte) is eager so Stop 0 paints immediately on Frame 1.
+// Zones 1–3 (bolivar+pagador, centro+centralStudies, oeste) load on demand.
+const districts = [norte, null, null, null]
+let centralMod = null
+let pagadorMod = null
+const pendingZones = [null, null, null, null]
+
 const white = new T.Color()
 const tint = new T.Color()
+
+const ZONE_META = [
+  { count: 12, cols: 4, rows: 3 },
+  { count: 12, cols: 4, rows: 3 },
+  { count: 12, cols: 4, rows: 3 },
+  { count: 12, cols: 4, rows: 3 },
+  { count: 16, cols: 4, rows: 4 },
+]
+
+export function zoneOfKey(key) {
+  return key === 4 ? 2 : key
+}
+
+export function isZoneLoaded(key) {
+  const z = zoneOfKey(key)
+  return z === 0 || districts[z] !== null
+}
+
+export function getPagador() {
+  return pagadorMod
+}
+
+export function ensureZone(key) {
+  const z = zoneOfKey(key)
+  if (z === 0 || districts[z]) return null
+  if (pendingZones[z]) return pendingZones[z]
+  let loader
+  if (z === 1) {
+    loader = import('./archBolivar.js').then((m) => {
+      districts[1] = m.bolivar
+      pagadorMod = m.pagador
+    })
+  } else if (z === 2) {
+    loader = import('./archCentro.js').then((m) => {
+      districts[2] = m.centro
+      centralMod = m.central
+    })
+  } else if (z === 3) {
+    loader = import('./archOeste.js').then((m) => {
+      districts[3] = m.oeste
+    })
+  } else {
+    return null
+  }
+  const p = loader.finally(() => {
+    pendingZones[z] = null
+  })
+  pendingZones[z] = p
+  return p
+}
+
+export function preloadAllZones() {
+  const list = [ensureZone(1), ensureZone(2), ensureZone(3)].filter(Boolean)
+  return list.length ? Promise.all(list) : Promise.resolve()
+}
 
 export function dressLot(w) {
   if (w.width < 1.5) return
@@ -40,22 +105,57 @@ export function dressLot(w) {
       index: w.m > 1468 ? 3 : 0,
     }) ||
     (w.zone === 1 && marketProfile(w)) ||
-    (w.zone === 2 && central.centralProfile(w)) ||
-    districts[w.zone].profile(w)
+    (w.zone === 2 && centralProfile(w)) ||
+    (w.zone === 0
+      ? norte.profile(w)
+      : w.zone === 1
+        ? bolivarProfile(w)
+        : w.zone === 2
+          ? centroProfile(w)
+          : oesteProfile(w))
   if (!front) return
   w.h = front.h
   w.warehouse = !!front.warehouse
   w.plainRoof = !!front.plainRoof || (w.zone === 3 && (front.tile === 7 || front.tile === 8))
   w.front = front
 }
+
+// Bake a single zone's strip at identical per-tile resolution (512px desktop / 320px coarse).
+// Stop 0 only paints Zone 0 (12 tiles) instead of all 64 tiles upfront.
+export function zoneAtlas(key) {
+  const mod = key === 4 ? centralMod : districts[key]
+  if (!mod) return null
+  const { count, cols, rows } = ZONE_META[key]
+  const canvas = document.createElement('canvas')
+  const edge = matchMedia('(pointer:coarse)').matches ? 320 : 512
+  canvas.width = edge * cols
+  canvas.height = edge * rows
+  const context = canvas.getContext('2d')
+  for (let i = 0; i < count; i++) {
+    context.save()
+    context.translate((i % cols) * edge, Math.floor(i / cols) * edge)
+    context.scale(edge / 512, edge / 512)
+    context.beginPath()
+    context.rect(0, 0, 512, 512)
+    context.clip()
+    mod.paint(context, i)
+    context.restore()
+  }
+  const tex = new T.CanvasTexture(canvas)
+  tex.anisotropy = 4
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
 export function atlas() {
   const canvas = document.createElement('canvas')
   const edge = matchMedia('(pointer:coarse)').matches ? 320 : 512
   canvas.width = edge * 8
   canvas.height = edge * 8
   const context = canvas.getContext('2d')
-  for (const [k, d] of [...districts, central].entries())
-    for (let i = 0; i < (d === central ? 16 : 12); i++) {
+  for (const [k, d] of [...districts, centralMod].entries()) {
+    if (!d) continue
+    for (let i = 0; i < (k === 4 ? 16 : 12); i++) {
       const slot = k * 12 + i
       context.save()
       context.translate((slot % 8) * edge, Math.floor(slot / 8) * edge)
@@ -66,23 +166,35 @@ export function atlas() {
       d.paint(context, i)
       context.restore()
     }
+  }
   const tex = new T.CanvasTexture(canvas)
   tex.anisotropy = 4
   tex.colorSpace = T.SRGBColorSpace
   return tex
 }
+
+export function frontKey(w) {
+  return w.front.centerStudy != null ? 4 : w.zone
+}
+
 export function frontFace(batch, pt, w) {
-  const id = w.front.centerStudy != null ? 48 + w.front.centerStudy : w.zone * 12 + w.front.tile
+  const key = frontKey(w)
+  const tile = key === 4 ? w.front.centerStudy : w.front.tile
+  const { cols, rows } = ZONE_META[key]
   const s = w.width / 2
-  const l = (id % 8) / 8,
-    b = 1 - (1 + Math.floor(id / 8)) / 8
+  const l = (tile % cols) / cols
+  const r = l + 1 / cols
+  const b = 1 - (1 + Math.floor(tile / cols)) / rows
+  const t = b + 1 / rows
+  const dx = (0.00048 * 8) / cols
+  const dy = (0.00063 * 8) / rows
   // Keep the lower shop leaf at street scale even if an individually
   // modelled upper storey differs in height from the base painting.
   if (w.zone === 1 && w.front.elevation) {
-    const seam = b + bolivar.specs(w.front.tile).bottom / 4096
+    const seam = b + bolivarBottom(w.front.tile) / (rows * 512)
     for (const [low, high, from, to] of [
-      [0.115, 3.3, b + 0.00063, seam],
-      [3.3, w.h, seam, b + 0.12437],
+      [0.115, 3.3, b + dy, seam],
+      [3.3, w.h, seam, t - dy],
     ])
       batch.quad(
         pt(s, low, 0),
@@ -90,8 +202,8 @@ export function frontFace(batch, pt, w) {
         pt(-s, high, 0),
         pt(s, high, 0),
         white,
-        l + 0.00048,
-        l + 0.12452,
+        l + dx,
+        r - dx,
         from,
         to,
       )
@@ -103,14 +215,17 @@ export function frontFace(batch, pt, w) {
     pt(-s, w.h, 0),
     pt(s, w.h, 0),
     white,
-    l + 0.00048,
-    l + 0.12452,
-    b + 0.00063,
-    b + 1 / 8 - 0.00063,
+    l + dx,
+    r - dx,
+    b + dy,
+    t - dy,
   )
 }
+
 export function relief(models, w, signs, text) {
-  if (w.front.pagador) return
+  if (w.front.pagador) return true
+  const district = w.front.centerStudy != null ? centralMod : districts[w.zone]
+  if (!district) return false
   const { x, z, u, v } = w
   const yaw = Math.atan2(-v, u)
   const pt = (a, b, d) => [x + u * a + v * d, b, z + v * a - u * d]
@@ -122,6 +237,6 @@ export function relief(models, w, signs, text) {
     quad.texto = (word, width, height, local, color) =>
       text(signs, word, width, height, local, color, pt)
   utilities(w, box, quad)
-  const district = w.front.centerStudy != null ? central : districts[w.zone]
   if (w.width > 3.1) district.detail({ w, profile: w.front, box, quad })
+  return true
 }
