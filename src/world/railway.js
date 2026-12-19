@@ -8,6 +8,26 @@ const scale = 112,
   height = 1536
 const sides = [-1, 1]
 
+let gritTile = null
+function getGritTile() {
+  if (gritTile) return gritTile
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = 128
+  const g = cv.getContext('2d')
+  const img = g.createImageData(128, 128)
+  const d = img.data
+  const rnd = random(98173)
+  for (let i = 0; i < d.length; i += 4) {
+    const v = (rnd() + rnd() - 1) * 44
+    const bright = v >= 0
+    d[i] = d[i + 1] = d[i + 2] = bright ? 255 : 0
+    d[i + 3] = Math.min(255, Math.round(Math.abs(v) * 1.45))
+  }
+  g.putImageData(img, 0, 0)
+  gritTile = cv
+  return gritTile
+}
+
 function paving(c, id) {
   const r = random(3480 + id * 2071)
   const pick = (a) => a[Math.floor(r() * a.length)]
@@ -124,28 +144,41 @@ function paving(c, id) {
         }
       }
   }
-  // Blend the worn perimeter into the existing asphalt using scattered alpha
-  // coverage. Depth still writes where the textured rail bed covers the road.
-  const im = c.getImageData(id * width, 0, width, height),
-    pixels = im.data
-  for (let y = 0; y < height; y++) {
-    const sideVariation = 4 * Math.sin(y * 0.012) + 2 * Math.cos(y * 0.118)
-    for (let x = 0; x < width; x++) {
-      const k = 4 * (y * width + x),
-        a = x - width / 2
-      const core = yard ? 95 : pavers ? 111 : slabs ? 77 : 68
-      const amount = Math.min(
-        1,
-        Math.max(0, 1 - (Math.abs(a) - core - sideVariation - r() * 13) / (yard || pavers ? 61 : 41)),
-      )
-      const grit = (r() + r() - 1) * (Math.abs(Math.abs(a) - 58) < 4 ? 17 : 44)
-      pixels[k] += grit
-      pixels[k + 1] += grit
-      pixels[k + 2] += grit
-      pixels[k + 3] = 255 * amount * (0.75 + 0.25 * amount)
-    }
+  // Blend the worn perimeter into the existing asphalt using GPU-accelerated
+  // compositing instead of per-pixel getImageData/putImageData readbacks.
+  const pat = c.createPattern(getGritTile(), 'repeat')
+  if (pat) {
+    c.fillStyle = pat
+    c.fillRect(-width / 2, 0, width, height)
   }
-  c.putImageData(im, id * width, 0)
+  const core = yard ? 95 : pavers ? 111 : slabs ? 77 : 68
+  const fade = yard || pavers ? 61 : 41
+  const halfW = width / 2
+  c.save()
+  c.globalCompositeOperation = 'destination-in'
+  for (let y = 0; y < height; y += 4) {
+    const sv = 4 * Math.sin(y * 0.012) + 2 * Math.cos(y * 0.118) + r() * 13
+    const inner = Math.min(halfW - 1, Math.max(8, core + sv))
+    const outer = Math.min(halfW, inner + fade)
+    const g = c.createLinearGradient(-halfW, 0, halfW, 0)
+    const oL = Math.max(0, (halfW - outer) / width)
+    const iL = Math.max(oL, (halfW - inner) / width)
+    const iR = Math.min(1, (halfW + inner) / width)
+    const oR = Math.min(1, (halfW + outer) / width)
+    const mL = (oL + iL) * 0.5
+    const mR = (iR + oR) * 0.5
+    g.addColorStop(0, 'rgba(0,0,0,0)')
+    g.addColorStop(oL, 'rgba(0,0,0,0)')
+    g.addColorStop(mL, 'rgba(0,0,0,0.44)')
+    g.addColorStop(iL, 'rgba(0,0,0,1)')
+    g.addColorStop(iR, 'rgba(0,0,0,1)')
+    g.addColorStop(mR, 'rgba(0,0,0,0.44)')
+    g.addColorStop(oR, 'rgba(0,0,0,0)')
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    c.fillStyle = g
+    c.fillRect(-halfW, y, width, 4)
+  }
+  c.restore()
 }
 
 const crossings = [177, 280, 401, 536, 646, 732, 870, 989, 1061, 1180, 1272, 1440]
@@ -167,7 +200,7 @@ export function railway(track) {
   const canvas = document.createElement('canvas')
   canvas.width = width * 4
   canvas.height = height
-  const c = canvas.getContext('2d', { willReadFrequently: true })
+  const c = canvas.getContext('2d')
   for (let i = 0; i < 4; i++) {
     c.save()
     c.translate(width * (i + 0.5), 0)
@@ -214,7 +247,7 @@ export function railway(track) {
     .reverse()
     .map(([x, y, k]) => [-x, y, k])
     .concat(half)
-  return (i, d) => {
+  const makeSegment = (i, d) => {
     const positions = [],
       colors = [],
       indices = [],
@@ -252,4 +285,9 @@ export function railway(track) {
     mesh.receiveShadow = true
     return mesh
   }
+  makeSegment.dispose = () => {
+    tex.dispose()
+    material.dispose()
+  }
+  return makeSegment
 }

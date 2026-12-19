@@ -600,9 +600,12 @@ export function createStands(scene, sample, length, clear) {
     return mesh
   }
   const contact = pool(new THREE.PlaneGeometry(9.34, 4.26).rotateX(-PI / 2), 120, shaded)
-  const stands = [0, 1, 2].map((level) =>
-    Array.from({ length: 8 }, (_, n) => pool(grandstand(n, level), 44, cloth, level !== 2)),
-  )
+  const stands = [[], [], []]
+  function standPool(level, variant) {
+    if (!stands[level][variant])
+      stands[level][variant] = pool(grandstand(variant, level), 44, cloth, level !== 2)
+    return stands[level][variant]
+  }
   const fixtures = [[], [], []]
   function marketPool(level, variant) {
     if (!fixtures[level][variant]) {
@@ -612,8 +615,14 @@ export function createStands(scene, sample, length, clear) {
     }
     return fixtures[level][variant]
   }
-  const ropes = Array.from({ length: 4 }, (_, n) => pool(garland(n), 32, cloth, true))
-  const scraps = Array.from({ length: 3 }, (_, n) => pool(confettiFloor(n), 32))
+  const ropes = []
+  function ropePool(n) {
+    return (ropes[n] ??= pool(garland(n), 32, cloth, true))
+  }
+  const scraps = []
+  function scrapPool(n) {
+    return (scraps[n] ??= pool(confettiFloor(n), 32))
+  }
   const airborne = makePaper(root)
   const sections = [],
     spans = [],
@@ -624,7 +633,7 @@ export function createStands(scene, sample, length, clear) {
   }
   for (let m = 4.6, n = 0; m < length; m += 8.85, n++) {
     const { x, z, yaw } = sample(m)
-    loose.push({ x, z, mat: matrix(x, 0, z, yaw), pool: scraps[n % 3] })
+    loose.push({ x, z, mat: matrix(x, 0, z, yaw), variant: n % 3 })
     if ((m > 2833 && m < 2959) || m > 2986 || underBridge(m)) continue
     const { stand, depth } = profileAt(m)
     if (n % 2 === 0 && m < 2949 && !underBridge(m + 4.425)) {
@@ -636,7 +645,7 @@ export function createStands(scene, sample, length, clear) {
         x: a.x,
         z: a.z,
         mat: matrix(a.x, 0, a.z, a.yaw).scale(new THREE.Vector3(span / 5.08, 1, 1)),
-        pool: ropes[(n / 2) % 4],
+        variant: (n / 2) % 4,
       })
     }
     if (m > length - 95 || (m > 2289 && m < 2399)) continue
@@ -732,11 +741,11 @@ export function createStands(scene, sample, length, clear) {
       const d = (s.x - x) ** 2 + (s.z - z) ** 2
       if (d > 104 ** 2) continue
       const level = d < 12.5 ** 2 ? 0 : d < 39 ** 2 ? 1 : 2
-      add(s.market ? marketPool(level, s.variant) : stands[level][s.variant], s.mat)
+      add(s.market ? marketPool(level, s.variant) : standPool(level, s.variant), s.mat)
       add(contact, s.shade)
     }
-    for (const s of spans) if ((s.x - x) ** 2 + (s.z - z) ** 2 < 107 ** 2) add(s.pool, s.mat)
-    for (const s of loose) if ((s.x - x) ** 2 + (s.z - z) ** 2 < 28 ** 2) add(s.pool, s.mat)
+    for (const s of spans) if ((s.x - x) ** 2 + (s.z - z) ** 2 < 107 ** 2) add(ropePool(s.variant), s.mat)
+    for (const s of loose) if ((s.x - x) ** 2 + (s.z - z) ** 2 < 28 ** 2) add(scrapPool(s.variant), s.mat)
     for (const pool of pools) {
       pool.visible = pool.count > 0
       if (pool.visible) pool.instanceMatrix.needsUpdate = true

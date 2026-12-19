@@ -19,6 +19,8 @@ const PI = Math.PI
 const { sin, cos } = Math
 const sides = [-1, 1]
 const iron = 0x26413e
+const noopMasonry = { box() {}, orb() {}, round() {}, beam() {} }
+const noopBlock = () => {}
 
 // Bake each architectural ensemble into one indexed vertex-colour mesh.
 function masonry() {
@@ -113,7 +115,7 @@ function masonry() {
 }
 
 function summit(b) {
-  const { round, orb, beam, box } = b
+  const { round, orb, beam } = b
   // The crown, terraced neighbourhoods and Santa Bárbara relief are in hill.js.
   const pale = 0xe7dfd5,
     amber = 0xe3b565
@@ -142,30 +144,40 @@ function summit(b) {
   orb(0xd7ad91, 5.6, 191.6, 5.4, 1.56, 1.83, 1.52)
 }
 
-export function createLandmarks(scene, project, festival) {
+function buildCoreLandmarks(scene, project, festival, progressive) {
   const material = new T.MeshLambertMaterial({ vertexColors: true })
   const distant = new T.MeshLambertMaterial({ vertexColors: true, fog: false })
   const obstacles = [],
     clusters = [],
-    pieces = []
-  function add(coord, yaw, build, far = false) {
+    pieces = [],
+    cleanups = []
+  function add(coord, yaw, build, far = false, onBuild = null) {
     const { x, z } = Array.isArray(coord) ? project(coord) : coord
-    const b = masonry()
-    build(b, (u, v, r) =>
-      obstacles.push({ x: x + u * cos(yaw) + v * sin(yaw), z: z - u * sin(yaw) + v * cos(yaw), r }),
-    )
-    const mesh = b.mesh(far ? distant : material)
-    mesh.rotation.y = yaw
-    mesh.position.set(x, 0, z)
-    mesh.receiveShadow = true
-    mesh.castShadow = !far
-    scene.add(mesh)
-    pieces.push(mesh)
-    if (!far) clusters.push(mesh)
-    return mesh
+    const block = (u, v, r) =>
+      obstacles.push({ x: x + u * cos(yaw) + v * sin(yaw), z: z - u * sin(yaw) + v * cos(yaw), r })
+    if (far) {
+      const b = masonry()
+      build(b, block)
+      const mesh = b.mesh(distant)
+      mesh.rotation.y = yaw
+      mesh.position.set(x, 0, z)
+      mesh.receiveShadow = true
+      mesh.castShadow = false
+      scene.add(mesh)
+      pieces.push(mesh)
+      return mesh
+    }
+    build(noopMasonry, block)
+    const holder = new T.Group()
+    holder.rotation.y = yaw
+    holder.position.set(x, 0, z)
+    holder.visible = false
+    scene.add(holder)
+    pieces.push(holder)
+    clusters.push({ holder, build, built: false, onBuild })
+    return holder
   }
-  const northPaint = createNorthPaint(scene)
-  const bolivarPaint = createBolivarPaint(scene)
+  const northPaint = createNorthPaint(scene, { progressive })
   const lamps = railLamps(track, add)
   flowerCarts(add)
   const pm = sample(2294.8)
@@ -178,7 +190,9 @@ export function createLandmarks(scene, project, festival) {
     puestoMier,
   )
   arbolesSeis(add)
-  const dropMural = muralJacha(add({ x: -82.25, z: 238.91 }, -0.054, estacionJacha))
+  add({ x: -82.25, z: 238.91 }, -0.054, estacionJacha, false, (holder) => {
+    cleanups.push(muralJacha(holder))
+  })
   const cruce = sample(187.22)
   add(
     { x: cruce.x - 24.35 * cos(cruce.yaw), z: cruce.z + 24.35 * sin(cruce.yaw) },
@@ -186,21 +200,15 @@ export function createLandmarks(scene, project, festival) {
     medianVillarroel,
   )
   add({ x: -72.92, z: 196.371 }, -Math.atan2(5.11, 8.32), panelVillarroel)
-  const cloister = createConvento(scene, project)
-  const hill = createHill(scene, masonry)
+  const hill = createHill(scene, masonry, { progressive })
   const crossings = createCrossings(scene, masonry, festival)
-  const church = createSocavon(scene, project)
   obstacles.push(...crossings.obstacles)
-  const plaza = createPlaza(scene, project)
-  obstacles.push(...plaza.obstacles)
   add([-17.9746967, -67.1205356], PI - 0.3, summit, true)
   const station = [-17.96724, -67.11815]
   const start = project(station),
     end = project([-17.9745098, -67.1206075])
   const yaw = Math.atan2(end.x - start.x, end.z - start.z)
   const reach = Math.hypot(end.x - start.x, end.z - start.z)
-  const avenue = createCivica(scene, project, festival)
-  obstacles.push(...avenue.obstacles)
   // The paired cables rise along the actual line between its mapped termini.
   const elevation = (t) => 7 + 161 * t - 8 * sin(PI * t)
   const cableway = add(
@@ -240,55 +248,107 @@ export function createLandmarks(scene, project, festival) {
   scene.add(gondolas)
   pieces.push(gondolas)
   const pose = new T.Matrix4()
+  const lampSet = new Set(lamps)
+
+  function updateCore(time, x, z, aerial, aligned, { firstFrame = false, urgent = false } = {}) {
+    if (!progressive || !firstFrame || (urgent && x < -1200)) hill.ensureBuilt()
+    northPaint.update(x, z)
+    // Las panoramicas historicas son anteriores al teleferico.
+    gondolas.visible = cableway.visible = !aligned
+    crossings.update(x, z, aerial, aligned)
+    for (const item of clusters) {
+      const g = item.holder
+      const near = Math.hypot(g.position.x - x, g.position.z - z) < 302
+      const visible = near && (!lampSet.has(g) || (!aerial && !festival.visible))
+      if (visible && !item.built) {
+        item.built = true
+        const b = masonry()
+        item.build(b, noopBlock)
+        const built = b.mesh(material)
+        built.receiveShadow = true
+        built.castShadow = true
+        g.add(built)
+        item.onBuild?.(g)
+        item.build = item.onBuild = null
+      }
+      g.visible = visible
+    }
+    for (let i = 0; i < 18; i++) {
+      const side = i < 9 ? 1 : -1
+      let t = (time / 192 + i / 9) % 1
+      if (side < 0) t = 1 - t
+      pose
+        .makeRotationY(yaw)
+        .setPosition(
+          start.x + (end.x - start.x) * t + side * 2 * cos(yaw),
+          elevation(t),
+          start.z + (end.z - start.z) * t - side * 2 * sin(yaw),
+        )
+      gondolas.setMatrixAt(i, pose)
+    }
+    gondolas.instanceMatrix.needsUpdate = true
+  }
+
+  function disposeCore() {
+    for (const fn of cleanups) fn()
+    northPaint.dispose()
+    hill.dispose()
+    crossings.dispose()
+    for (const obj of pieces) {
+      scene.remove(obj)
+      obj.traverse((child) => child.geometry?.dispose())
+    }
+    gondolas.dispose()
+    material.dispose()
+    distant.dispose()
+  }
+
   return {
     obstacles,
-    church,
     hill,
+    northPaint,
+    updateCore,
+    disposeCore,
+  }
+}
+
+export function createLandmarks(scene, project, festival, { progressive = false } = {}) {
+  const core = buildCoreLandmarks(scene, project, festival, progressive)
+  const bolivarPaint = createBolivarPaint(scene)
+  const cloister = createConvento(scene, project)
+  const church = createSocavon(scene, project)
+  const plaza = createPlaza(scene, project)
+  core.obstacles.push(...plaza.obstacles)
+  const avenue = createCivica(scene, project, festival)
+  core.obstacles.push(...avenue.obstacles)
+  return {
+    obstacles: core.obstacles,
+    church,
+    hill: core.hill,
     plaza,
     cloister,
     festivalObstacles: avenue.festivalObstacles,
-    update(time, x, z, aerial, aligned) {
-      // Las panoramicas historicas son anteriores al teleferico.
-      gondolas.visible = cableway.visible = !aligned
-      crossings.update(x, z, aerial, aligned)
+    preloadAt(x, z) {
+      core.northPaint.preloadAt(x, z)
+    },
+    hasPending() {
+      return !core.hill.isBuilt()
+    },
+    update(time, x, z, aerial, aligned, opts) {
+      core.updateCore(time, x, z, aerial, aligned, opts)
+      bolivarPaint.update(x, z)
       cloister.update(time, x, z)
       church.update(time, x, z, aerial)
       plaza.update(time, x, z)
       avenue.update(time, x, z)
-      for (const g of clusters) g.visible = Math.hypot(g.position.x - x, g.position.z - z) < 302
-      for (const lamp of lamps) lamp.visible = lamp.visible && !aerial && !festival.visible
-      for (let i = 0; i < 18; i++) {
-        const side = i < 9 ? 1 : -1
-        let t = (time / 192 + i / 9) % 1
-        if (side < 0) t = 1 - t
-        pose
-          .makeRotationY(yaw)
-          .setPosition(
-            start.x + (end.x - start.x) * t + side * 2 * cos(yaw),
-            elevation(t),
-            start.z + (end.z - start.z) * t - side * 2 * sin(yaw),
-          )
-        gondolas.setMatrixAt(i, pose)
-      }
-      gondolas.instanceMatrix.needsUpdate = true
     },
     dispose() {
-      dropMural()
-      northPaint.dispose()
       bolivarPaint.dispose()
       cloister.dispose()
-      hill.dispose()
-      crossings.dispose()
       church.dispose()
       plaza.dispose()
       avenue.dispose()
-      for (const mesh of pieces) {
-        scene.remove(mesh)
-        mesh.geometry.dispose()
-      }
-      gondolas.dispose()
-      material.dispose()
-      distant.dispose()
+      core.disposeCore()
     },
   }
 }

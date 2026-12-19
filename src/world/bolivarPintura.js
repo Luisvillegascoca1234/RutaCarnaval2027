@@ -635,97 +635,116 @@ function elevation(c, id) {
 }
 
 export function createBolivarPaint(scene) {
-  const coarse = matchMedia('(pointer:coarse)').matches
-  const signs = bolivarSigns(scene, coarse)
-  const disposeCamacho = createCamachoArt(scene, coarse)
-  const canvas = document.createElement('canvas'),
-    columns = 6,
-    rows = Math.ceil(plots.length / columns)
-  canvas.width = canvas.height = coarse ? 1024 : 2048
-  const cx = canvas.getContext('2d'),
-    cw = canvas.width / columns,
-    ch = canvas.height / rows
-  for (let i = 0; i < plots.length; i++) {
-    cx.save()
-    cx.translate((i % columns) * cw, Math.floor(i / columns) * ch)
-    cx.scale(cw / 512, ch / 256)
-    cx.beginPath()
-    cx.rect(0, 0, 512, 256)
-    cx.clip()
-    elevation(cx, i)
-    cx.restore()
-  }
-  const positions = [],
-    uv = [],
-    indices = []
-  for (const [kind, ...rings] of city.blocks) {
-    if (!kind) continue
-    for (const ring of rings)
-      ring.forEach(([x, z], i) => {
-        const [u2, v2] = ring[(i + 1) % ring.length],
-          len = Math.hypot(u2 - x, v2 - z)
-        if (
-          len < 3 ||
-          Math.min(x, u2) > -543 ||
-          Math.max(x, u2) < -937 ||
-          Math.max(z, v2) < 1230 ||
-          Math.min(z, v2) > 1450
-        )
-          return
-        const u = (u2 - x) / len,
-          v = (v2 - z) / len,
-          edges = splitFrontage(x, z, u, v, len)
-        for (let j = 1; j < edges.length; j++) {
-          const mid = (edges[j - 1] + edges[j]) * 0.5,
-            width = edges[j] - edges[j - 1],
-            a = x + mid * u,
-            b = z + mid * v
-          const { meter: m, dist } = nearest(a, b)
-          if (m < 1695 || m > 2010 || dist > 12.01) continue
-          const s = sample(m)
-          const side = (a - s.x) * Math.cos(s.yaw) - (b - s.z) * Math.sin(s.yaw) >= 0 ? 1 : -1
-          const id = locate({ m, side, dist })
-          signs.attach(wallKey({ m, side }), a, b, u, v, width)
-          if (id === undefined) continue
-          function print(X, Y, W, H, D) {
-            const k = positions.length / 3
-            for (const [xx, yy] of [
-              [X, Y + H],
-              [X + W, Y + H],
-              [X + W, Y],
-              [X, Y],
-            ]) {
-              const t = (0.5 - xx / 512) * width
-              positions.push(a + u * t + v * D, 3.423 - (yy / 256) * 3.307, b + v * t - u * D)
-              uv.push(
-                ((id % columns) + (1.86 + xx * 0.9927) / 512) / columns,
-                1 - (Math.floor(id / columns) + (1.37 + yy * 0.9893) / 256) / rows,
-              )
+  let built = false,
+    disposeSigns = null,
+    disposeCamacho = null,
+    mesh = null,
+    geometry = null,
+    texture = null,
+    material = null
+
+  function ensureBuilt() {
+    if (built) return
+    built = true
+    const coarse = matchMedia('(pointer:coarse)').matches
+    const signs = bolivarSigns(scene, coarse)
+    disposeCamacho = createCamachoArt(scene, coarse)
+    const canvas = document.createElement('canvas'),
+      columns = 6,
+      rows = Math.ceil(plots.length / columns)
+    canvas.width = canvas.height = coarse ? 1024 : 2048
+    const cx = canvas.getContext('2d'),
+      cw = canvas.width / columns,
+      ch = canvas.height / rows
+    for (let i = 0; i < plots.length; i++) {
+      cx.save()
+      cx.translate((i % columns) * cw, Math.floor(i / columns) * ch)
+      cx.scale(cw / 512, ch / 256)
+      cx.beginPath()
+      cx.rect(0, 0, 512, 256)
+      cx.clip()
+      elevation(cx, i)
+      cx.restore()
+    }
+    const positions = [],
+      uv = [],
+      indices = []
+    for (const [kind, ...rings] of city.blocks) {
+      if (!kind) continue
+      for (const ring of rings)
+        ring.forEach(([x, z], i) => {
+          const [u2, v2] = ring[(i + 1) % ring.length],
+            len = Math.hypot(u2 - x, v2 - z)
+          if (
+            len < 3 ||
+            Math.min(x, u2) > -543 ||
+            Math.max(x, u2) < -937 ||
+            Math.max(z, v2) < 1230 ||
+            Math.min(z, v2) > 1450
+          )
+            return
+          const u = (u2 - x) / len,
+            v = (v2 - z) / len,
+            edges = splitFrontage(x, z, u, v, len)
+          for (let j = 1; j < edges.length; j++) {
+            const mid = (edges[j - 1] + edges[j]) * 0.5,
+              width = edges[j] - edges[j - 1],
+              a = x + mid * u,
+              b = z + mid * v
+            const { meter: m, dist } = nearest(a, b)
+            if (m < 1695 || m > 2010 || dist > 12.01) continue
+            const s = sample(m)
+            const side = (a - s.x) * Math.cos(s.yaw) - (b - s.z) * Math.sin(s.yaw) >= 0 ? 1 : -1
+            const id = locate({ m, side, dist })
+            signs.attach(wallKey({ m, side }), a, b, u, v, width)
+            if (id === undefined) continue
+            function print(X, Y, W, H, D) {
+              const k = positions.length / 3
+              for (const [xx, yy] of [
+                [X, Y + H],
+                [X + W, Y + H],
+                [X + W, Y],
+                [X, Y],
+              ]) {
+                const t = (0.5 - xx / 512) * width
+                positions.push(a + u * t + v * D, 3.423 - (yy / 256) * 3.307, b + v * t - u * D)
+                uv.push(
+                  ((id % columns) + (1.86 + xx * 0.9927) / 512) / columns,
+                  1 - (Math.floor(id / columns) + (1.37 + yy * 0.9893) / 256) / rows,
+                )
+              }
+              indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
             }
-            indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
+            print(0, 0, 512, 256, 0.068)
+            for (const [xx, yy, ww, hh, d] of plans.get(id)) print(xx, yy, ww, hh, d + 0.009)
           }
-          print(0, 0, 512, 256, 0.068)
-          for (const [xx, yy, ww, hh, d] of plans.get(id)) print(xx, yy, ww, hh, d + 0.009)
-        }
-      })
+        })
+    }
+    geometry = new T.BufferGeometry()
+    geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+    geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    geometry.setIndex(indices)
+    geometry.computeVertexNormals()
+    texture = new T.CanvasTexture(canvas)
+    texture.colorSpace = T.SRGBColorSpace
+    texture.anisotropy = 4
+    material = new T.MeshLambertMaterial({ map: texture, side: T.DoubleSide })
+    windowGlass(scene, material)
+    mesh = new T.Mesh(geometry, material)
+    mesh.receiveShadow = true
+    mesh.name = 'Vitrinas de la calle Bolívar'
+    scene.add(mesh)
+    disposeSigns = signs.finish()
   }
-  const geometry = new T.BufferGeometry()
-  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geometry.setIndex(indices)
-  geometry.computeVertexNormals()
-  const texture = new T.CanvasTexture(canvas)
-  texture.colorSpace = T.SRGBColorSpace
-  texture.anisotropy = 4
-  const material = new T.MeshLambertMaterial({ map: texture, side: T.DoubleSide })
-  windowGlass(scene, material)
-  const mesh = new T.Mesh(geometry, material)
-  mesh.receiveShadow = true
-  mesh.name = 'Vitrinas de la calle Bolívar'
-  scene.add(mesh)
-  const disposeSigns = signs.finish()
+
   return {
+    update(x, z) {
+      const dx = Math.max(0, -937 - x, x + 543)
+      const dz = Math.max(0, 1230 - z, z - 1450)
+      if (Math.hypot(dx, dz) < 360) ensureBuilt()
+    },
     dispose() {
+      if (!built) return
       disposeSigns()
       disposeCamacho()
       scene.remove(mesh)

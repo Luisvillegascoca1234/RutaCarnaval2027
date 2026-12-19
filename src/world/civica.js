@@ -244,9 +244,17 @@ function pisal() {
       c.restore()
     }
     const rnd = random(417)
-    for (let k = 0; k < 115000; k++) {
-      c.fillStyle = k % 2 ? '#ffe4c43c' : '#22212a35'
-      c.fillRect(rnd() * 3072, rnd() * 640, rnd() * 3 + 1, rnd() * 2 + 1)
+    const grit = document.createElement('canvas')
+    grit.width = grit.height = 128
+    const gc = grit.getContext('2d')
+    for (let k = 0; k < 960; k++) {
+      gc.fillStyle = k % 2 ? '#ffe4c43c' : '#22212a35'
+      gc.fillRect(rnd() * 128, rnd() * 128, rnd() * 3 + 1, rnd() * 2 + 1)
+    }
+    const gpat = c.createPattern(grit, 'repeat')
+    if (gpat) {
+      c.fillStyle = gpat
+      c.fillRect(0, 0, 3072, 640)
     }
   })
 }
@@ -483,9 +491,17 @@ function plaza(g, block) {
         c.fillStyle = edge ? '#9d5c49' : bands ? '#b08d76' : rnd() < 0.44 ? '#d9c4ae' : '#d3c0aa'
         c.fillRect(i * h, j * h, h - 0.82, h - 0.81)
       }
-    for (let j = 0; j < 65000; j++) {
-      c.fillStyle = rnd() < 0.5 ? '#6a543b22' : '#fff2c624'
-      c.fillRect(rnd() * 640, rnd() * 2048, 1.45, 1.41)
+    const grit = document.createElement('canvas')
+    grit.width = grit.height = 128
+    const gc = grit.getContext('2d')
+    for (let j = 0; j < 810; j++) {
+      gc.fillStyle = rnd() < 0.5 ? '#6a543b22' : '#fff2c624'
+      gc.fillRect(rnd() * 128, rnd() * 128, 1.45, 1.41)
+    }
+    const gpat = c.createPattern(grit, 'repeat')
+    if (gpat) {
+      c.fillStyle = gpat
+      c.fillRect(0, 0, 640, 2048)
     }
   })
   panel(33.35, 0.032, 55.82, 23.11, 89.77, 0, paving, true)
@@ -830,73 +846,157 @@ function crowd(g) {
   return { seat, clock }
 }
 
+function makeBlocker(origin, angle, out) {
+  return (x0, x1, z0, z1) => {
+    const r = Math.max(0.15, Math.min(1.57, (x1 - x0) / 2, (z1 - z0) / 2))
+    const w = Math.max(0, x1 - x0 - 2 * r),
+      d = Math.max(0, z1 - z0 - 2 * r)
+    const nx = Math.ceil(w / (1.47 * r)),
+      nz = Math.ceil(d / (1.47 * r))
+    for (let i = 0; i <= nx; i++)
+      for (let j = 0; j <= nz; j++) {
+        if (i && j && i < nx && j < nz) continue
+        const x = x0 + r + (w * i) / (nx || 1),
+          z = z0 + r + (d * j) / (nz || 1)
+        out.push({
+          x: origin.x + cos(angle) * x + sin(angle) * z,
+          z: origin.z - sin(angle) * x + cos(angle) * z,
+          r,
+        })
+      }
+  }
+}
+
+function collectCivicaObstacles(start, yaw, cable, cableYaw) {
+  const obstacles = [],
+    festivalObstacles = []
+  const block = makeBlocker(start, yaw, obstacles)
+  const temp = makeBlocker(start, yaw, festivalObstacles)
+  const terminalBlock = makeBlocker(cable, cableYaw, obstacles)
+  // terraces
+  block(10.11, 21.62, 10.5, 92)
+  for (const z of [10.57, 92]) block(10.3, 13.45, z < 50 ? 6.87 : 92, z < 50 ? 10.55 : 95.67)
+  block(22.609, 23.18, 62.45, 63.011)
+  // westEnd (civicaMier)
+  for (const z of [-5.45, 5.57]) block(10.29, 46.25, z - 0.077, z + 0.094)
+  block(45.76, 46.19, -5.5, 5.59)
+  for (const [x, z, w] of [
+    [17.29, -9.143, 13.18],
+    [29.58, -9.143, 11.337],
+    [41.67, -9.143, 12.764],
+  ])
+    block(x - w * 0.5, x + w * 0.5, z - 3.341, z + 3.341)
+  block(10.056, 11.93, 3.859, 5.151)
+  // east + obelisk
+  block(-20.05, -18.52, 6.5, 95.7)
+  block(-12.1 - 3.45, -12.1 + 3.43, 50.17 - 7.21, 50.17 + 7.21)
+  for (const v of signs)
+    block(-12.1 - 2.825, -12.1 + 2.825, 50.17 + v * 8.38 - 1.5, 50.17 + v * 8.38 + 1.5)
+  for (const z of [7.24, 26, 35.36, 64.63, 75.571, 91.78]) block(-14.535, -14.25, z - 0.144, z + 0.144)
+  block(-13.54, -12.348, 12.42, 14.16)
+  // civicaDetalles
+  for (const dx of [-16, -6, 6, 18]) block(dx - 0.12, dx + 0.12, 109.501, 109.739)
+  block(4.474, 5.961, 111.372, 111.749)
+  for (const [x, z] of [
+    [28.51, 55.71],
+    [26.33, 60.34],
+    [29.86, 65.72],
+  ])
+    block(x - 0.71, x + 0.71, z - 0.71, z + 0.71)
+  // plaza
+  for (const z of [17, 35, 54, 71, 91]) {
+    const x = 41.64
+    block(x - 1.277, x + 1.277, z - 2.99, z + 2.99)
+    block(x - 2.12, x - 1.542, z - 1.24, z + 1.24)
+  }
+  block(22.047, 24.59, 60.818, 64.603)
+  // terminal
+  terminalBlock(-6.7, 6.7, -10, 10)
+  terminalBlock(-0.86, 0.86, 11.25, 13.09)
+  terminalBlock(-0.55, 0.55, 22.1 - 0.55, 22.1 + 0.55)
+  // temporary bleachers
+  for (const side of signs) {
+    const starts = side === 1 ? [12, 25.46, 38.92, 52.38, 65.84, 79.3] : [12, 25.46, 67.4, 80.86]
+    const length = 12.47,
+      rows = side === 1 ? 5 : 8,
+      front = side === 1 ? 7.265 : 8.021,
+      edge = front + rows * 0.529
+    for (const a of starts) {
+      temp(
+        ...(side === 1 ? [front - 0.428, edge] : [-edge, -front + 0.428]),
+        a - 0.077,
+        a + length + 0.079,
+      )
+    }
+  }
+  return { obstacles, festivalObstacles }
+}
+
 export function createCivica(scene, project, festival = scene) {
-  const avenue = kit(scene),
-    station = kit(scene),
-    lower = kit(festival),
-    people = kit(festival)
   const start = project([-17.9680793, -67.1181127]),
     end = project([-17.9671616, -67.1178305])
   const cable = project([-17.96724, -67.11815]),
     summit = project([-17.9745098, -67.1206075])
   const yaw = Math.atan2(end.x - start.x, end.z - start.z)
-  const obstacles = [],
-    festivalObstacles = []
-  function place(g, origin, angle, out) {
-    g.root.position.set(origin.x, 0, origin.z)
-    g.root.rotation.y = angle
-    return (x0, x1, z0, z1) => {
-      const r = Math.max(0.15, Math.min(1.57, (x1 - x0) / 2, (z1 - z0) / 2))
-      const w = Math.max(0, x1 - x0 - 2 * r),
-        d = Math.max(0, z1 - z0 - 2 * r)
-      const nx = Math.ceil(w / (1.47 * r)),
-        nz = Math.ceil(d / (1.47 * r))
-      for (let i = 0; i <= nx; i++)
-        for (let j = 0; j <= nz; j++) {
-          if (i && j && i < nx && j < nz) continue
-          const x = x0 + r + (w * i) / (nx || 1),
-            z = z0 + r + (d * j) / (nz || 1)
-          out.push({
-            x: origin.x + cos(angle) * x + sin(angle) * z,
-            z: origin.z - sin(angle) * x + cos(angle) * z,
-            r,
-          })
-        }
+  const cableYaw = Math.atan2(summit.x - cable.x, summit.z - cable.z)
+  const { obstacles, festivalObstacles } = collectCivicaObstacles(start, yaw, cable, cableYaw)
+
+  let built = false,
+    avenue = null,
+    station = null,
+    lower = null,
+    people = null,
+    locals = null,
+    paint = null,
+    clock = null,
+    all = []
+
+  function ensureBuilt() {
+    if (built) return
+    built = true
+    avenue = kit(scene)
+    station = kit(scene)
+    lower = kit(festival)
+    people = kit(festival)
+    locals = kit(scene)
+    const noop = () => {}
+    for (const [g, origin, angle] of [
+      [avenue, start, yaw],
+      [lower, start, yaw],
+      [people, start, yaw],
+      [locals, start, yaw],
+      [station, cable, cableYaw],
+    ]) {
+      g.root.position.set(origin.x, 0, origin.z)
+      g.root.rotation.y = angle
     }
+    const c = crowd(people)
+    clock = c.clock
+    const art = pisal()
+    avenue.panel(0.221, 0.008, 53.015, 69.4, 16.48, -PI / 2, art, true)
+    paint = avenue.root.children.at(-1)
+    paint.material.transparent = true
+    paint.material.depthWrite = false
+    terraces(avenue, noop, c.seat)
+    westEnd(avenue, noop, texture)
+    east(avenue, noop, texture, obelisk, flood)
+    civicaDetalles(avenue, noop, texture)
+    resting(locals)
+    plaza(avenue, noop)
+    terminal(station, noop)
+    temporary(lower, noop, c.seat)
+    all = [avenue, station, people, lower, locals]
+    for (const g of all) g.finish()
+    for (const mesh of people.root.children) mesh.castShadow = false
   }
-  const block = place(avenue, start, yaw, obstacles)
-  const temp = place(lower, start, yaw, festivalObstacles)
-  place(people, start, yaw, festivalObstacles)
-  const terminalBlock = place(
-    station,
-    cable,
-    Math.atan2(summit.x - cable.x, summit.z - cable.z),
-    obstacles,
-  )
-  const { seat, clock } = crowd(people)
-  const art = pisal()
-  avenue.panel(0.221, 0.008, 53.015, 69.4, 16.48, -PI / 2, art, true)
-  const paint = avenue.root.children.at(-1)
-  paint.material.transparent = true
-  paint.material.depthWrite = false
-  terraces(avenue, block, seat)
-  westEnd(avenue, block, texture)
-  east(avenue, block, texture, obelisk, flood)
-  civicaDetalles(avenue, block, texture)
-  const locals = kit(scene)
-  place(locals, start, yaw, obstacles)
-  resting(locals)
-  plaza(avenue, block)
-  terminal(station, terminalBlock)
-  temporary(lower, temp, seat)
-  const all = [avenue, station, people, lower, locals]
-  for (const g of all) g.finish()
-  for (const mesh of people.root.children) mesh.castShadow = false
+
   return {
     obstacles,
     festivalObstacles,
     update(time, x, z) {
       const d = Math.hypot((start.x + end.x) / 2 - x, (start.z + end.z) / 2 - z)
+      if (d < 360) ensureBuilt()
+      if (!built) return
       station.root.visible = avenue.root.visible = d < 329
       lower.root.visible = d < 236
       people.root.visible = d < 159

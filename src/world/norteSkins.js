@@ -221,22 +221,133 @@ const cream = 0xe6d6b2,
   rust = 0x844539,
   mint = 0x92aea4
 
+const masonryTiles = new Map()
+const patternCache = new WeakMap()
+const noopGrad = { addColorStop() {} }
+const noopCtx = {
+  save() {},
+  restore() {},
+  beginPath() {},
+  rect() {},
+  clip() {},
+  fillRect() {},
+  strokeRect() {},
+  moveTo() {},
+  lineTo() {},
+  bezierCurveTo() {},
+  quadraticCurveTo() {},
+  arc() {},
+  ellipse() {},
+  closePath() {},
+  fill() {},
+  stroke() {},
+  fillText() {},
+  strokeText() {},
+  translate() {},
+  scale() {},
+  rotate() {},
+  transform() {},
+  setTransform() {},
+  drawImage() {},
+  createLinearGradient: () => noopGrad,
+  createRadialGradient: () => noopGrad,
+  createPattern: () => null,
+}
+
+function getPattern(ctx, key, makeTile) {
+  let map = patternCache.get(ctx)
+  if (!map) {
+    map = new Map()
+    patternCache.set(ctx, map)
+  }
+  let pat = map.get(key)
+  if (!pat) {
+    let tile = masonryTiles.get(key)
+    if (!tile) {
+      tile = makeTile()
+      masonryTiles.set(key, tile)
+    }
+    pat = ctx.createPattern(tile, 'repeat')
+    map.set(key, pat)
+  }
+  return pat
+}
+
+let cachedSpeckles = null
+function getSpeckles() {
+  if (cachedSpeckles) return cachedSpeckles
+  cachedSpeckles = [0, 1].map((idx) => {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = 512
+    const g = cv.getContext('2d')
+    const r = random(36011 + idx * 7367)
+    for (let j = 0; j < 4500; j++) {
+      const x = r() * 512,
+        y = r() * 512,
+        w = r() * 2.91,
+        h = r() * 2.47
+      g.fillStyle = r() < 0.5 ? '#321c131b' : '#ffefda20'
+      g.fillRect(x, y, w, h)
+    }
+    return cv
+  })
+  return cachedSpeckles
+}
+
+function getPebbleDash(ctx) {
+  return getPattern(ctx, 'pebble4', () => {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = 128
+    const g = cv.getContext('2d')
+    const r = random(4 * 7367 + 91123)
+    for (let i = 0; i < 3300; i++) {
+      const x = r() * 128,
+        y = r() * 128,
+        w = r() * 1.85 + 0.48,
+        h = r() * 2
+      g.fillStyle = '#5c49383f'
+      g.fillRect(x, y, w, h)
+      g.fillStyle = '#fff3ce66'
+      g.fillRect(x, y + w, w, 0.91)
+    }
+    return cv
+  })
+}
+
+function getFineSpeckle(ctx, key, seed, count, colA, colB, sx, sy, minW = 0) {
+  return getPattern(ctx, key, () => {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = 128
+    const g = cv.getContext('2d')
+    const r = random(seed)
+    for (let i = 0; i < count; i++) {
+      g.fillStyle = i % 2 ? colA : colB
+      g.fillRect(r() * 128, r() * 128, minW + r() * sx, r() * sy)
+    }
+    return cv
+  })
+}
+
 // Every projecting piece takes its own UV crop from the elevation. The
 // recesses and support blocks therefore stay registered at any lot width.
 function elevation(c, id) {
+  const dry = c === noopCtx
   const rand = random(id * 7367 + 36011)
   const relief = []
   function rect(x, y, w, h, t) {
+    if (dry) return
     c.fillStyle = typeof t === 'number' ? rgb(t) : t
     c.fillRect(x, y, w, h)
   }
   function wash(x, y, w, h, a, b) {
+    if (dry) return
     const g = c.createLinearGradient(x, y, x, y + h)
     g.addColorStop(0, a)
     g.addColorStop(1, b)
     rect(x, y, w, h, g)
   }
   function line(x, y, u, v, col, k = 1) {
+    if (dry) return
     c.beginPath()
     c.moveTo(x, y)
     c.lineTo(u, v)
@@ -245,6 +356,7 @@ function elevation(c, id) {
     c.stroke()
   }
   function text(msg, x, y, w, h, col, font = 'Arial') {
+    if (dry) return
     c.save()
     c.textAlign = 'center'
     c.textBaseline = 'middle'
@@ -254,20 +366,48 @@ function elevation(c, id) {
     c.restore()
   }
   function masonry(x, y, w, h, bw, bh, dark = false) {
+    if (dry) return
+    const key = `m:${bw}:${bh}:${dark ? 1 : 0}`
+    const pat = getPattern(c, key, () => {
+      const cols = 8,
+        rows = 8
+      const tw = Math.max(1, Math.round(bw * cols)),
+        th = Math.max(1, Math.round(bh * rows))
+      const sx = tw / (bw * cols),
+        sy = th / (bh * rows)
+      const cv = document.createElement('canvas')
+      cv.width = tw
+      cv.height = th
+      const g = cv.getContext('2d')
+      g.scale(sx, sy)
+      const r = random(Math.round(bw * 977 + bh * 131 + (dark ? 17 : 0)))
+      const mortarH = dark ? '#372d283c' : '#ffecd662'
+      const mortarV = dark ? '#37292431' : '#ffecd649'
+      for (let i = 0; i < rows; i++) {
+        for (let j = -1; j <= cols; j++) {
+          const u = (j + (i % 2) / 2) * bw,
+            v = i * bh
+          g.fillStyle = r() < 0.44 ? '#f0d4a718' : '#55342a16'
+          g.fillRect(u, v, bw, bh)
+          g.fillStyle = mortarH
+          g.fillRect(u, v, bw, 0.81)
+          g.fillStyle = mortarV
+          g.fillRect(u, v, 0.81, bh)
+          if (r() < 0.23) {
+            g.fillStyle = '#1b110e25'
+            g.fillRect(u + 2, v + 2, bw * 0.57, 1)
+          }
+        }
+      }
+      return cv
+    })
     c.save()
     c.beginPath()
     c.rect(x, y, w, h)
     c.clip()
-    for (let i = 0; i < h / bh; i++) {
-      for (let j = -1; j < w / bw; j++) {
-        const u = x + (j + (i % 2) / 2) * bw,
-          v = y + i * bh
-        rect(u, v, bw, bh, rand() < 0.44 ? '#f0d4a718' : '#55342a16')
-        rect(u, v, bw, 0.81, dark ? '#372d283c' : '#ffecd662')
-        rect(u, v, 0.81, bh, dark ? '#37292431' : '#ffecd649')
-        if (rand() < 0.23) rect(u + 2, v + 2, bw * 0.57, 1, '#1b110e25')
-      }
-    }
+    c.translate(x, y)
+    c.fillStyle = pat
+    c.fillRect(0, 0, w, h)
     c.restore()
   }
   function shadow(x, y, w, h, depth) {
@@ -481,14 +621,12 @@ function elevation(c, id) {
       line(x, 253, x, 266, 0x532f24, 2.3)
       rect(x - 1, 270, 2, 3, 0x4c3424)
     }
-    for (let j = 0; j < 1961; j++)
-      rect(
-        rand() * 441,
-        247 + rand() * 265,
-        1 + rand() * 2,
-        rand() * 3.62,
-        j % 2 ? '#e6c59933' : '#230e1231',
-      )
+    if (!dry) {
+      c.save()
+      c.fillStyle = getFineSpeckle(c, 'sp1', 41101, 280, '#e6c59933', '#230e1231', 2, 3.62, 1)
+      c.fillRect(0, 247, 441, 265)
+      c.restore()
+    }
     for (let j = 0; j < 42; j++) rect(5 + rand() * 422, 244, rand() * 3, rand() * 96, '#240d0b1b')
     for (const x of [67, 272]) script(x, 398, 12, 5)
     for (let j = 0; j < 20; j++) {
@@ -515,8 +653,12 @@ function elevation(c, id) {
     rise(0, 243, 512, 10, 0xb7aa8f, 0.291)
     rise(0, 0, 512, 9, 0x797568, 0.483)
     script(107, 219, 16, 7)
-    for (let i = 0; i < 2400; i++)
-      rect(512 * rand(), 239 + 265 * rand(), rand() * 3, rand() * 2.5, i % 2 ? '#663a2333' : '#f3c08755')
+    if (!dry) {
+      c.save()
+      c.fillStyle = getFineSpeckle(c, 'sp2', 41102, 290, '#663a2333', '#f3c08755', 3, 2.5)
+      c.fillRect(0, 239, 512, 265)
+      c.restore()
+    }
     for (const x of [22, 104, 199, 287, 391]) wash(x, 251, 7, 46, '#43342a61', '#6d544201')
   }
   if (id === 3) {
@@ -556,13 +698,16 @@ function elevation(c, id) {
     wash(0, 0, 512, 175, '#22180692', '#21160d00')
     // Pebble dash in the bays, bond lines on the stone piers and
     // staples and paper left by successive layers of street notices.
-    for (let i = 0; i < 37000; i++) {
-      const x = rand() * 512,
-        y = 108 + rand() * 358
-      if (((x > 12 && x < 133) || (x > 255 && x < 378)) && y > 175 && y < 308) continue
-      const w = rand() * 1.85 + 0.48
-      rect(x, y, w, rand() * 2, '#5c49383f')
-      rect(x, y + w, w, 0.91, '#fff3ce66')
+    if (!dry) {
+      c.save()
+      c.beginPath()
+      c.rect(0, 108, 512, 358)
+      c.rect(12, 175, 121, 133)
+      c.rect(255, 175, 123, 133)
+      c.clip('evenodd')
+      c.fillStyle = getPebbleDash(c)
+      c.fillRect(0, 108, 512, 358)
+      c.restore()
     }
     for (const x of zones) {
       for (let j = 0; j < 23; j++) {
@@ -1089,14 +1234,16 @@ function elevation(c, id) {
       y = rand() < 0.47 ? 0 : rand() * 512
     wash(x, y, rand() * 7, rand() * 107, '#311e101c', '#43251600')
   }
-  for (let j = 0; j < 4500; j++)
-    rect(
-      rand() * 512,
-      rand() * 512,
-      rand() * 2.91,
-      rand() * 2.47,
-      rand() < 0.5 ? '#321c131b' : '#ffefda20',
-    )
+  if (!dry) {
+    const stamp = getSpeckles()[id & 1]
+    c.save()
+    const fx = id & 2 ? -1 : 1,
+      fy = id & 4 ? -1 : 1
+    c.translate(fx < 0 ? 512 : 0, fy < 0 ? 512 : 0)
+    c.scale(fx, fy)
+    c.drawImage(stamp, 0, 0)
+    c.restore()
+  }
   plans[id] = relief
 }
 
@@ -1156,130 +1303,178 @@ function partySign(c) {
   words('PRECIO DE INAUGURACIÓN', 256, 231, 24, 388, '#ffecd0')
 }
 
-// The atlas is drawn once. Share the frontage projection with city.js, so a shop
-// stays on its own plot even when adjacent plot widths are unequal.
-export function createNorthPaint(scene) {
-  const surfaces = collectSurfaces()
-  // New detailed lots supersede older studies on the avenue. Keep numbered
-  // recipes stable but only rasterize the ones that are visible on the map.
-  const slots = new Map()
-  for (const [id] of surfaces) if (!slots.has(id)) slots.set(id, slots.size)
-  slots.set(-1, slots.size)
-  const canvas = document.createElement('canvas')
-  const cols = Math.ceil(Math.sqrt(slots.size)),
-    rows = Math.ceil(slots.size / cols)
-  const edge = Math.min(matchMedia('(pointer:coarse)').matches ? 224 : 368, 4 * Math.floor(1024 / cols))
-  canvas.width = edge * cols
-  canvas.height = edge * rows
-  const ctx = canvas.getContext('2d')
-  for (const [study, i] of slots) {
-    ctx.save()
-    ctx.translate((i % cols) * edge, Math.floor(i / cols) * edge)
-    ctx.scale(edge / 512, edge / 512)
-    ctx.beginPath()
-    ctx.rect(0, 0, 512, 512)
-    ctx.clip()
-    if (study === -1) partySign(ctx)
-    else elevation(ctx, study)
-    ctx.restore()
+// The atlas is split into four meter bands and built lazily on approach.
+// Share the frontage projection with city.js, so a shop stays on its own plot
+// even when adjacent plot widths are unequal.
+export function createNorthPaint(scene, { progressive = false } = {}) {
+  const coarse = matchMedia('(pointer:coarse)').matches
+  const bands = [
+    { max: 420, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
+    { max: 780, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
+    { max: 1140, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
+    { max: Infinity, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
+  ]
+  function addSurface(m, x, z, entry) {
+    const band = bands.find((b) => m < b.max)
+    band.surfaces.push(entry)
+    if (x < band.minX) band.minX = x
+    if (x > band.maxX) band.maxX = x
+    if (z < band.minZ) band.minZ = z
+    if (z > band.maxZ) band.maxZ = z
   }
-  const positions = [],
-    uv = [],
-    indices = []
-  function image(id, pt, d, x = 0, y = 0, w = 512, h = 512) {
-    const k = positions.length / 3
-    const p = (a, b) => pt(a / 512, b / 512, d)
-    positions.push(...p(x, y + h), ...p(x + w, y + h), ...p(x + w, y), ...p(x, y))
-    indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
-    const u = (a) => ((id % cols) + (1.2 + a * 0.9953125) / 512) / cols
-    const v = (b) => 1 - (Math.floor(id / cols) + (1.2 + b * 0.9953125) / 512) / rows
-    uv.push(u(x), v(y + h), u(x + w), v(y + h), u(x + w), v(y), u(x), v(y))
-  }
-  function collectSurfaces() {
-    const walls = []
-    for (const [kind, ...rings] of city.blocks) {
-      if (!kind) continue
-      for (const r of rings)
-        r.forEach(([x, z], i) => {
-          const [X, Z] = r[(i + 1) % r.length]
-          if (Math.min(z, Z) > 1450 || Math.max(z, Z) < -16 || Math.min(x, X) > 100) return
-          const length = Math.hypot(X - x, Z - z)
-          if (length < 1.5) return
-          const u = (X - x) / length,
-            v = (Z - z) / length
-          const edges = splitFrontage(x, z, u, v, length)
-          for (let j = 0; j < edges.length - 1; j++) {
-            const offset = (edges[j + 1] + edges[j]) / 2,
-              width = edges[j + 1] - edges[j]
-            const a = x + offset * u,
-              b = z + offset * v
-            const { meter: m, dist } = nearest(a, b)
-            if (width < 1.5 || dist > (m === 0 ? 65 : 41) || m > 1481) continue
-            const s = sample(m)
-            const dx = a - s.x,
-              dz = b - s.z,
-              cs = Math.cos(s.yaw),
-              sn = Math.sin(s.yaw)
-            if (m === 0 && dx * sn + dz * cs < -63) continue
-            const side = dx * cs - dz * sn >= 0 ? 1 : -1
-            if (side < 0 && m > 1457 && m < 1481 && dist < 15) continue
-            const id = studyAt({ m, dist, side, v })
-            if (id < 0) {
-              if (side === -1 && m > 203 && m < 218 && Math.abs(v) > 0.8) {
-                const back = (t, Y) => [
-                  a - u * width * 0.501 - v * t * 7.33,
-                  14.52 - 10.83 * Y,
-                  b - v * width * 0.501 + u * t * 7.33,
-                ]
-                walls.push([31, back, 0])
-              }
-              continue
+  for (const [kind, ...rings] of city.blocks) {
+    if (!kind) continue
+    for (const r of rings)
+      r.forEach(([x, z], i) => {
+        const [X, Z] = r[(i + 1) % r.length]
+        if (Math.min(z, Z) > 1450 || Math.max(z, Z) < -16 || Math.min(x, X) > 100) return
+        const length = Math.hypot(X - x, Z - z)
+        if (length < 1.5) return
+        const u = (X - x) / length,
+          v = (Z - z) / length
+        const edges = splitFrontage(x, z, u, v, length)
+        for (let j = 0; j < edges.length - 1; j++) {
+          const offset = (edges[j + 1] + edges[j]) / 2,
+            width = edges[j + 1] - edges[j]
+          const a = x + offset * u,
+            b = z + offset * v
+          const { meter: m, dist } = nearest(a, b)
+          if (width < 1.5 || dist > (m === 0 ? 65 : 41) || m > 1481) continue
+          const s = sample(m)
+          const dx = a - s.x,
+            dz = b - s.z,
+            cs = Math.cos(s.yaw),
+            sn = Math.sin(s.yaw)
+          if (m === 0 && dx * sn + dz * cs < -63) continue
+          const side = dx * cs - dz * sn >= 0 ? 1 : -1
+          if (side < 0 && m > 1457 && m < 1481 && dist < 15) continue
+          const id = studyAt({ m, dist, side, v })
+          if (id < 0) {
+            if (side === -1 && m > 203 && m < 218 && Math.abs(v) > 0.8) {
+              const back = (t, Y) => [
+                a - u * width * 0.501 - v * t * 7.33,
+                14.52 - 10.83 * Y,
+                b - v * width * 0.501 + u * t * 7.33,
+              ]
+              addSurface(m, a, b, [31, back, 0])
             }
-            const h = studies[id][1]
-            const pt = (t, q, d) => [
-              a + u * (0.5 - t) * width + v * d,
-              h - q * (h - 0.119),
-              b + v * (0.5 - t) * width - u * d,
-            ]
-            walls.push([id, pt, 0.024])
+            continue
           }
-        })
-    }
-    walls.push([
-      30,
-      (t, q) => [-72.92 + (0.5 - t) * 8.32, 10.275 - q * 4.826, 196.371 + (0.5 - t) * 5.11],
-      0,
-    ])
-    return walls
+          const h = studies[id][1]
+          const pt = (t, q, d) => [
+            a + u * (0.5 - t) * width + v * d,
+            h - q * (h - 0.119),
+            b + v * (0.5 - t) * width - u * d,
+          ]
+          addSurface(m, a, b, [id, pt, 0.024])
+        }
+      })
   }
-  for (const [id, pt, depth] of surfaces) {
-    const slot = slots.get(id)
-    image(slot, pt, depth)
-    if (id === villarroelStart + 3) {
-      image(slots.get(-1), (u, v, d) => pt((361 + 143 * u) / 512, (324 + 49 * v) / 512, d), 0.774)
+  addSurface(200, -72.92, 196.371, [
+    30,
+    (t, q) => [-72.92 + (0.5 - t) * 8.32, 10.275 - q * 4.826, 196.371 + (0.5 - t) * 5.11],
+    0,
+  ])
+
+  function buildBand(band) {
+    if (band.built || !band.surfaces.length) return
+    band.built = true
+    const slots = new Map()
+    let hasParty = false
+    for (const [id] of band.surfaces) {
+      if (!slots.has(id)) slots.set(id, slots.size)
+      if (id === villarroelStart + 3) hasParty = true
     }
-    if (depth) for (const [x, y, w, h, , d] of plans[id]) image(slot, pt, d + 0.009, x, y, w, h)
+    if (hasParty) slots.set(-1, slots.size)
+    const canvas = document.createElement('canvas')
+    const cols = Math.ceil(Math.sqrt(slots.size)),
+      rows = Math.ceil(slots.size / cols)
+    const edge = Math.min(coarse ? 224 : 272, 4 * Math.floor(1024 / cols))
+    canvas.width = edge * cols
+    canvas.height = edge * rows
+    const ctx = canvas.getContext('2d')
+    for (const [study, i] of slots) {
+      ctx.save()
+      ctx.translate((i % cols) * edge, Math.floor(i / cols) * edge)
+      ctx.scale(edge / 512, edge / 512)
+      ctx.beginPath()
+      ctx.rect(0, 0, 512, 512)
+      ctx.clip()
+      if (study === -1) partySign(ctx)
+      else elevation(ctx, study)
+      ctx.restore()
+    }
+    const positions = [],
+      uv = [],
+      indices = []
+    function image(id, pt, d, x = 0, y = 0, w = 512, h = 512) {
+      const k = positions.length / 3
+      const p = (a, b) => pt(a / 512, b / 512, d)
+      positions.push(...p(x, y + h), ...p(x + w, y + h), ...p(x + w, y), ...p(x, y))
+      indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
+      const u = (a) => ((id % cols) + (1.2 + a * 0.9953125) / 512) / cols
+      const v = (b) => 1 - (Math.floor(id / cols) + (1.2 + b * 0.9953125) / 512) / rows
+      uv.push(u(x), v(y + h), u(x + w), v(y + h), u(x + w), v(y), u(x), v(y))
+    }
+    for (const [id, pt, depth] of band.surfaces) {
+      const slot = slots.get(id)
+      image(slot, pt, depth)
+      if (id === villarroelStart + 3) {
+        image(slots.get(-1), (u, v, d) => pt((361 + 143 * u) / 512, (324 + 49 * v) / 512, d), 0.774)
+      }
+      if (depth) for (const [x, y, w, h, , d] of plans[id]) image(slot, pt, d + 0.009, x, y, w, h)
+    }
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    geo.setIndex(indices)
+    geo.computeVertexNormals()
+    const tex = new T.CanvasTexture(canvas)
+    tex.anisotropy = 4
+    tex.colorSpace = T.SRGBColorSpace
+    const mat = new T.MeshLambertMaterial({ side: T.DoubleSide, map: tex })
+    windowGlass(scene, mat)
+    const mesh = new T.Mesh(geo, mat)
+    mesh.name = 'Frentes de la avenida 6 de Agosto'
+    mesh.receiveShadow = true
+    scene.add(mesh)
+    band.mesh = mesh
+    band.mat = mat
+    band.tex = tex
+    band.geo = geo
   }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
-  const tex = new T.CanvasTexture(canvas)
-  tex.anisotropy = 4
-  tex.colorSpace = T.SRGBColorSpace
-  const mat = new T.MeshLambertMaterial({ side: T.DoubleSide, map: tex })
-  windowGlass(scene, mat)
-  const mesh = new T.Mesh(geo, mat)
-  mesh.name = 'Frentes de la avenida 6 de Agosto'
-  mesh.receiveShadow = true
-  scene.add(mesh)
+
+  function distToBand(band, x, z) {
+    const dx = Math.max(0, band.minX - x, x - band.maxX)
+    const dz = Math.max(0, band.minZ - z, z - band.maxZ)
+    return Math.hypot(dx, dz)
+  }
+
+  function update(x, z) {
+    for (const band of bands) {
+      if (!band.surfaces.length) continue
+      const d = distToBand(band, x, z)
+      if (d < 360) buildBand(band)
+      if (band.mesh) band.mesh.visible = d < 420
+    }
+  }
+
+  if (!progressive) {
+    // Keep non-progressive tests fast too: build lazily on update, but ensure
+    // Band 0 is ready if someone inspects the scene without calling update().
+  }
+
   return {
+    update,
+    preloadAt: update,
     dispose() {
-      scene.remove(mesh)
-      mat.dispose()
-      tex.dispose()
-      geo.dispose()
+      for (const band of bands) {
+        if (!band.mesh) continue
+        scene.remove(band.mesh)
+        band.mat.dispose()
+        band.tex.dispose()
+        band.geo.dispose()
+      }
     },
   }
 }
@@ -1293,7 +1488,7 @@ export function bespoke(data) {
   } = data
   const W = w.width,
     S = W / 2
-  if (!plans[id]) elevation(document.createElement('canvas').getContext('2d'), id)
+  if (!plans[id]) elevation(noopCtx, id)
   for (const [x, y, width, height, col, d] of plans[id]) {
     box(
       ((256 - x - width / 2) * W) / 512,

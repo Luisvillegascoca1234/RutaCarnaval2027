@@ -1425,74 +1425,117 @@ function lightBloom(parent) {
 
 export function createSocavon(scene, project) {
   const o = project(origin)
-  const root = new T.Group(),
-    nave = new T.Group()
+  const root = new T.Group()
   root.position.set(o.x, 0, o.z)
   root.rotation.y = az
   root.name = 'Santuario del Socavón'
-  nave.rotation.y = PI / 2
-  nave.position.z = -centre
-  root.add(nave)
-  const disposeShadows = shadowApron(T, root)
-  const outside = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  const inside = chapelMaterial()
-  const lamps = lightBloom(nave)
-  const lit = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
-  const art = new T.MeshBasicMaterial({ map: sacredArt(), side: T.DoubleSide })
-  const front = layer(root, outside, 'Portadas y campanario')
-  const exteriorGlass = new T.MeshBasicMaterial({ map: art.map, color: 0x777c83, side: T.DoubleSide })
-  const windows = layer(root, exteriorGlass, 'Vitrales del atrio')
-  const shell = layer(nave, inside, 'Muros del templo')
-  const decor = layer(nave, art, 'Vitrales y cuadros')
-  const cover = layer(nave, outside, 'Cubierta')
-  const furniture = layer(nave, inside, 'Pisos y bancos')
-  const columns = layer(nave, inside, 'Arcadas')
-  const gilding = layer(nave, inside, 'Presbiterio')
-  const icon = layer(nave, art, 'Imagen de la Candelaria')
-  const rays = layer(nave, lit, 'Dorado y velas')
-  const ceiling = layer(nave, inside, 'Bóveda')
-  const fresco = layer(nave, art, 'Pinturas del cielo raso')
-  const stars = layer(nave, lit, 'Estrellas y lámparas')
-  forecourt(front, windows)
-  chapelShell(shell, decor)
-  sideAltars(gilding, icon, rays)
-  roof(cover)
-  naveFloor(furniture)
-  colonnade(columns)
-  vault(ceiling, fresco, stars)
-  retablo(gilding, icon, rays)
-  sanctuary(gilding, icon, rays)
-  const facade = [front.finish(), windows.finish()]
-  const attrs = facade[0].geometry.attributes
-  // Warm weathering in the cut stone and the covered arcade's permanent shade.
-  for (let i = 0; i < attrs.position.count; i++) {
-    const x = attrs.position.getX(i),
-      y = attrs.position.getY(i),
-      z = attrs.position.getZ(i)
-    if (z > 2.3 || z < -0.5 || x > 23.3 || x < -24.5) continue
-    const lower = 0.83 + 0.17 * Math.min(1, y * 0.37)
-    const shade = lower * (x > 20 ? 0.66 : x > 16 ? 0.82 : 0.91) * (0.95 + 0.05 * cos(2 * x + 3 * y))
-    attrs.color.setXYZ(
-      i,
-      attrs.color.getX(i) * shade,
-      attrs.color.getY(i) * shade,
-      attrs.color.getZ(i) * shade,
-    )
-  }
-  shell.finish()
-  const upper = [ceiling.finish(), stars.finish(), fresco.finish()]
-  const outerRoof = cover.finish()
-  const inner = [
-    columns.finish(),
-    decor.finish(),
-    furniture.finish(),
-    gilding.finish(),
-    icon.finish(),
-    rays.finish(),
-  ]
-  for (const g of geometryCache.values()) g.dispose()
-  geometryCache.clear()
+  root.visible = false
   scene.add(root)
+
+  let exteriorBuilt = false,
+    interiorBuilt = false
+  let nave = null,
+    disposeShadows = null,
+    outside = null,
+    insideMat = null,
+    exteriorGlass = null,
+    lamps = null,
+    lit = null,
+    art = null,
+    artMap = null
+  let facade = [],
+    upper = [],
+    outerRoof = null,
+    inner = [],
+    pendingDecor = []
+
+  function ensureExterior() {
+    if (exteriorBuilt) return
+    exteriorBuilt = true
+    nave = new T.Group()
+    nave.rotation.y = PI / 2
+    nave.position.z = -centre
+    root.add(nave)
+    disposeShadows = shadowApron(T, root)
+    outside = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+    insideMat = chapelMaterial()
+    exteriorGlass = new T.MeshBasicMaterial({ color: 0x3a3e48, side: T.DoubleSide })
+    const front = layer(root, outside, 'Portadas y campanario')
+    const windows = layer(root, exteriorGlass, 'Vitrales del atrio')
+    const shell = layer(nave, insideMat, 'Muros del templo')
+    const cover = layer(nave, outside, 'Cubierta')
+    const captureDecor = {
+      panel(...args) {
+        pendingDecor.push(args)
+      },
+    }
+    forecourt(front, windows)
+    chapelShell(shell, captureDecor)
+    roof(cover)
+    facade = [front.finish(), windows.finish()]
+    const attrs = facade[0].geometry.attributes
+    // Warm weathering in the cut stone and the covered arcade's permanent shade.
+    for (let i = 0; i < attrs.position.count; i++) {
+      const x = attrs.position.getX(i),
+        y = attrs.position.getY(i),
+        z = attrs.position.getZ(i)
+      if (z > 2.3 || z < -0.5 || x > 23.3 || x < -24.5) continue
+      const lower = 0.83 + 0.17 * Math.min(1, y * 0.37)
+      const shade = lower * (x > 20 ? 0.66 : x > 16 ? 0.82 : 0.91) * (0.95 + 0.05 * cos(2 * x + 3 * y))
+      attrs.color.setXYZ(
+        i,
+        attrs.color.getX(i) * shade,
+        attrs.color.getY(i) * shade,
+        attrs.color.getZ(i) * shade,
+      )
+    }
+    shell.finish()
+    outerRoof = cover.finish()
+    for (const g of geometryCache.values()) g.dispose()
+    geometryCache.clear()
+  }
+
+  function ensureInterior() {
+    if (interiorBuilt) return
+    ensureExterior()
+    interiorBuilt = true
+    artMap = sacredArt()
+    exteriorGlass.map = artMap
+    exteriorGlass.color.setHex(0x777c83)
+    exteriorGlass.needsUpdate = true
+    lamps = lightBloom(nave)
+    lit = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
+    art = new T.MeshBasicMaterial({ map: artMap, side: T.DoubleSide })
+    const decor = layer(nave, art, 'Vitrales y cuadros')
+    for (const args of pendingDecor) decor.panel(...args)
+    pendingDecor = []
+    const furniture = layer(nave, insideMat, 'Pisos y bancos')
+    const columns = layer(nave, insideMat, 'Arcadas')
+    const gilding = layer(nave, insideMat, 'Presbiterio')
+    const icon = layer(nave, art, 'Imagen de la Candelaria')
+    const rays = layer(nave, lit, 'Dorado y velas')
+    const ceiling = layer(nave, insideMat, 'Bóveda')
+    const fresco = layer(nave, art, 'Pinturas del cielo raso')
+    const stars = layer(nave, lit, 'Estrellas y lámparas')
+    sideAltars(gilding, icon, rays)
+    naveFloor(furniture)
+    colonnade(columns)
+    vault(ceiling, fresco, stars)
+    retablo(gilding, icon, rays)
+    sanctuary(gilding, icon, rays)
+    upper = [ceiling.finish(), stars.finish(), fresco.finish()]
+    inner = [
+      columns.finish(),
+      decor.finish(),
+      furniture.finish(),
+      gilding.finish(),
+      icon.finish(),
+      rays.finish(),
+    ]
+    for (const g of geometryCache.values()) g.dispose()
+    geometryCache.clear()
+  }
+
   const test = (fn, x, z) => fn(...toLocal(x, z, o))
   return {
     plan(c, x, z, yaw) {
@@ -1561,22 +1604,24 @@ export function createSocavon(scene, project) {
     update(time, x, z, aerial) {
       const [a, b] = toLocal(x, z, o),
         d = hypot(a, b)
-      root.visible = d < 321
+      if (d < 340) ensureExterior()
+      if (d < 140) ensureInterior()
+      root.visible = exteriorBuilt && d < 321
       if (!root.visible) return
       const cut = aerial && insideAt(a, b)
-      lamps.lights.visible = !cut && d < 64
-      outerRoof.visible = !cut
+      if (lamps) lamps.lights.visible = !cut && d < 64
+      if (outerRoof) outerRoof.visible = !cut
       for (const m of upper) m.visible = !cut && d < 111
       for (const m of facade) m.visible = !cut
       for (const m of inner) m.visible = d < 111
     },
     dispose() {
       scene.remove(root)
-      lamps.dispose()
-      disposeShadows()
+      lamps?.dispose()
+      disposeShadows?.()
       root.traverse((m) => m.geometry?.dispose())
-      art.map.dispose()
-      for (const m of [art, exteriorGlass, lit, inside, outside]) m.dispose()
+      artMap?.dispose()
+      for (const m of [art, exteriorGlass, lit, insideMat, outside]) m?.dispose()
     },
   }
 }

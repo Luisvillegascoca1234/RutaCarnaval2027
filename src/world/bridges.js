@@ -36,27 +36,30 @@ const concrete = 0xada99f,
   blue = 0x175172,
   yellow = 0xe8b443
 const sides = [-1, 1]
+const noopMasonry = { box() {}, orb() {}, round() {}, beam() {} }
+const noopBlock = () => {}
+
 export function createCrossings(scene, masonry, festival) {
   const material = new T.MeshLambertMaterial({ vertexColors: true })
   const features = [],
     obstacles = []
-  function place({ x, z, yaw }, build, range = 242, ordinary = false) {
-    const b = masonry()
+  let railBed = null
+  function place({ x, z, yaw }, build, range = 242, ordinary = false, onBuild = null) {
     const block = (a, d, r) =>
       obstacles.push({
         x: x + a * Math.cos(yaw) + d * Math.sin(yaw),
         z: z - a * Math.sin(yaw) + d * Math.cos(yaw),
         r,
       })
-    build(b, block)
-    const mesh = b.mesh(material)
-    mesh.position.set(x, 0, z)
-    mesh.rotation.y = yaw
-    mesh.castShadow = !ordinary
-    mesh.receiveShadow = true
-    scene.add(mesh)
-    features.push({ mesh, range, ordinary })
-    return mesh
+    build(noopMasonry, block)
+    const holder = new T.Group()
+    holder.position.set(x, 0, z)
+    holder.rotation.y = yaw
+    holder.castShadow = !ordinary
+    holder.visible = false
+    scene.add(holder)
+    features.push({ mesh: holder, range, ordinary, build, built: false, onBuild })
+    return holder
   }
   // The railway sits in the road surface. Its cover disappears in the everyday street view.
   marketAisle(place)
@@ -95,12 +98,11 @@ export function createCrossings(scene, masonry, festival) {
       200,
     )
   }
-  const railBed = railway(track)
   for (let i = 1; i < track.length; i++) {
     const [x, z] = track[i - 1],
       [u, v] = track[i]
     const d = Math.hypot(x - u, z - v)
-    const joints = place(
+    place(
       { x: (x + u) / 2, z: (z + v) / 2, yaw: Math.atan2(u - x, v - z) },
       ({ box }) => {
         // Short drainage span with open timber ties approaching Villarroel.
@@ -137,8 +139,11 @@ export function createCrossings(scene, masonry, festival) {
       },
       274,
       true,
+      (holder) => {
+        railBed ??= railway(track)
+        holder.add(railBed(i, d))
+      },
     )
-    joints.add(railBed(i, d))
   }
   function viaduct(x, z, yaw, width, reach, dual) {
     const deck = place({ x, z, yaw }, ({ box, round, beam }, block) => {
@@ -287,8 +292,7 @@ export function createCrossings(scene, masonry, festival) {
         box(0xf0eee5, 0, h + 1.05, -1.234, 19.9, 3.78, 0.06)
         box(0xa42548, 0, h + 0.99, -1.27, 15, 1.54, 0.041)
       }
-    })
-    if (!spiral) {
+    }, 242, false, !spiral ? (bridge) => {
       const canvas = document.createElement('canvas')
       canvas.width = 1536
       canvas.height = 160
@@ -305,7 +309,7 @@ export function createCrossings(scene, masonry, festival) {
       sign.rotation.y = Math.PI
       sign.position.set(0, h + 0.99, -1.301)
       bridge.add(sign)
-    }
+    } : null)
   }
   leonBridge(place)
   footbridge(market, false)
@@ -526,29 +530,48 @@ export function createCrossings(scene, masonry, festival) {
   return {
     obstacles,
     update(x, z, aerial, aligned) {
-      for (const { mesh, range, ordinary } of features) {
+      for (const f of features) {
+        const { mesh, range, ordinary } = f
         const onTop =
           aerial &&
           !ordinary &&
           Math.abs(mesh.position.z - z) < 10 &&
           Math.abs(mesh.position.x - x) < 15
-        mesh.visible =
+        const visible =
           !onTop &&
           !(aligned && mesh.userData.viaduct) &&
           (aligned || !mesh.userData.historic) &&
           (!ordinary || !festival.visible) &&
           (mesh.position.x - x) ** 2 + (mesh.position.z - z) ** 2 < range ** 2
+        if (visible && !f.built) {
+          f.built = true
+          const b = masonry()
+          f.build(b, noopBlock)
+          const built = b.mesh(material)
+          built.castShadow = mesh.castShadow
+          built.receiveShadow = true
+          mesh.add(built)
+          f.onBuild?.(mesh)
+          f.build = f.onBuild = null
+        }
+        mesh.visible = visible
       }
     },
     dispose() {
+      const mats = new Set()
       for (const { mesh } of features) {
         scene.remove(mesh)
-        mesh.geometry.dispose()
-        for (const sign of mesh.children) {
-          sign.geometry.dispose()
-          sign.material.map.dispose()
-          sign.material.dispose()
-        }
+        mesh.traverse((child) => {
+          if (child.isMesh) {
+            child.geometry.dispose()
+            if (child.material !== material) mats.add(child.material)
+          }
+        })
+      }
+      railBed?.dispose()
+      for (const m of mats) {
+        m.map?.dispose()
+        m.dispose?.()
       }
       material.dispose()
     },

@@ -2228,8 +2228,8 @@ function shadowMaterial() {
   })
 }
 
-export function createTraffic(scene, city) {
-  const street = createStreetSurface(scene)
+export function createTraffic(scene, city, { streetSurface = true } = {}) {
+  const street = streetSurface ? createStreetSurface(scene) : null
   const chunks = new Map(),
     grid = new Map(),
     root = new T.Group()
@@ -2322,7 +2322,7 @@ export function createTraffic(scene, city) {
     },
     dispose() {
       pedestrians?.dispose()
-      street.dispose()
+      street?.dispose()
       root.removeFromParent()
       for (const chunk of chunks.values()) if (chunk.mesh) release(chunk)
       plane.dispose()

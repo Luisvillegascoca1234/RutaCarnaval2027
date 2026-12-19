@@ -411,9 +411,17 @@ function paintedWall() {
     arc(-6, -7, 5, '#edf7cf')
     c.restore()
   }
-  for (let j = 0; j < 14500; j++) {
-    c.fillStyle = j % 2 ? '#f6e3c423' : '#40364b1d'
-    c.fillRect(1024 * rnd(), 256 * rnd(), rnd() * 4, rnd() * 4)
+  const tile = document.createElement('canvas')
+  tile.width = tile.height = 128
+  const tg = tile.getContext('2d')
+  for (let j = 0; j < 900; j++) {
+    tg.fillStyle = j % 2 ? '#f6e3c423' : '#40364b1d'
+    tg.fillRect(128 * rnd(), 128 * rnd(), rnd() * 4, rnd() * 4)
+  }
+  const pat = c.createPattern(tile, 'repeat')
+  if (pat) {
+    c.fillStyle = pat
+    c.fillRect(0, 0, 1024, 256)
   }
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
@@ -501,25 +509,38 @@ export function createConvento(scene, project) {
   const center = project([-17.967477, -67.118897]),
     ca = cos(angle),
     sa = sin(angle)
-  const root = new T.Group()
-  root.name = 'Galería norte y escalinata'
-  root.position.set(center.x, 0, center.z)
-  root.rotation.y = angle
-  const g = workshop()
-  gallery(g)
-  courtyard(g)
-  stairs(g)
-  const stone = stretch(g.finish()),
+  const holder = new T.Group()
+  holder.name = 'Galería norte y escalinata'
+  holder.visible = false
+  scene.add(holder)
+  let built = false,
+    stone = null,
+    art = null,
+    corner = null,
+    road = null
+  function ensureBuilt() {
+    if (built) return
+    built = true
+    const root = new T.Group()
+    root.position.set(center.x, 0, center.z)
+    root.rotation.y = angle
+    const g = workshop()
+    gallery(g)
+    courtyard(g)
+    stairs(g)
+    stone = stretch(g.finish())
     art = stretch(paintedWall())
-  root.add(stone, art)
-  const street = workshop()
-  const road = juninSlope(street)
-  const corner = juninCorner(street)
-  scene.add(root, corner, road)
+    root.add(stone, art)
+    const street = workshop()
+    road = juninSlope(street)
+    corner = juninCorner(street)
+    holder.add(root, corner, road)
+  }
   return {
     update(time, x, z) {
-      root.visible = (x - center.x) ** 2 + (z - center.z) ** 2 < 321 ** 2
-      corner.visible = road.visible = root.visible
+      const near = (x - center.x) ** 2 + (z - center.z) ** 2 < 321 ** 2
+      if (near) ensureBuilt()
+      holder.visible = built && near
     },
     blocked(x, z) {
       if (boundary(x, z)) return true
@@ -538,9 +559,8 @@ export function createConvento(scene, project) {
       return a > 22.851 && a < 53.11 && d > -27.571 && d < 19.39
     },
     dispose() {
-      root.removeFromParent()
-      corner.removeFromParent()
-      road.removeFromParent()
+      holder.removeFromParent()
+      if (!built) return
       road.material.map.dispose()
       art.material.map.dispose()
       for (const mesh of [stone, art, corner, road]) {
