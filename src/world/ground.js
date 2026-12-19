@@ -1,10 +1,10 @@
-import { rodaduras } from './pavimentoCentro'
 import * as T from 'three'
 import { sample, profileAt, meters, random } from './path'
 
 // A map in world metres ties the asphalt wear and the long-range shadows to
 // this route. Red stores diffuse light, green and blue the two sun directions.
-export function streetSurface(lots, ground, sidewalk, grain) {
+export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
+  const { progressive = false, x: focusX = 0, z: focusZ = 0, rodaduras = null } = options
   const coarse = matchMedia('(pointer:coarse)').matches
   const scale = coarse ? 1 : 2
   const canvas = document.createElement('canvas')
@@ -27,6 +27,10 @@ export function streetSurface(lots, ground, sidewalk, grain) {
   bandB.addColorStop(1, '#ffffff')
   const ox = 1750 * scale,
     oz = 256 * scale
+  const nearRadius = 300
+  const nearR2 = nearRadius * nearRadius
+  const deferredStrips = progressive ? [] : null
+  const deferredPatches = progressive ? [] : null
   for (let m = 0; m < meters; m += 5) {
     const { x, z, yaw } = sample(m)
     const { left, right } = profileAt(m)
@@ -34,25 +38,38 @@ export function streetSurface(lots, ground, sidewalk, grain) {
       s = Math.sin(-yaw) * scale
     const ex = x * scale + ox,
       ez = z * scale + oz
+    const near = !progressive || (x - focusX) ** 2 + (z - focusZ) ** 2 <= nearR2
     const lane =
       m < 170 ? [0.17] : m < 1487 ? [4.5, -4.45] : m < 1600 ? [-2.3] : m < 2842 ? [0] : []
     for (const d of lane) {
       for (const k of [-1, 1]) {
         const strip = d + k * 0.79 + (r() - 0.5) * 0.16
-        ctx.setTransform(c, s, -s, c, ex + c * strip, ez + s * strip)
-        ctx.fillStyle = r() > 0.5 ? bandA : bandB
-        ctx.fillRect(-0.79, -1, 1.58, 7)
+        const useA = r() > 0.5
+        if (near) {
+          ctx.setTransform(c, s, -s, c, ex + c * strip, ez + s * strip)
+          ctx.fillStyle = useA ? bandA : bandB
+          ctx.fillRect(-0.79, -1, 1.58, 7)
+        } else {
+          deferredStrips.push([c, s, ex + c * strip, ez + s * strip, useA])
+        }
       }
     }
     if (m < 2842 && r() < 0.085) {
-      ctx.setTransform(c, s, -s, c, ex, ez)
       const width = 1.2 + 2.6 * r()
-      ctx.fillStyle = r() > 0.3 ? '#c8ffff' : '#b4ffff'
-      ctx.fillRect(-right + 1.4 + (right + left - width - 2.8) * r(), -1, width, 1 + 6 * r())
+      const light = r() > 0.3
+      const rx = -right + 1.4 + (right + left - width - 2.8) * r()
+      const rh = 1 + 6 * r()
+      if (near) {
+        ctx.setTransform(c, s, -s, c, ex, ez)
+        ctx.fillStyle = light ? '#c8ffff' : '#b4ffff'
+        ctx.fillRect(rx, -1, width, rh)
+      } else {
+        deferredPatches.push([c, s, ex, ez, light, rx, width, rh])
+      }
     }
   }
   ctx.setTransform(scale, 0, 0, scale, ox, oz)
-  rodaduras(ctx)
+  if (!progressive && rodaduras) rodaduras(ctx)
   // Reuse one unit-height wall occlusion gradient scaled per lot via setTransform,
   // and batch both sun-direction shadow passes into 2 world-space Path2D fills.
   const wallAO = ctx.createLinearGradient(0, 0, 0, -1)
@@ -60,63 +77,110 @@ export function streetSurface(lots, ground, sidewalk, grain) {
   wallAO.addColorStop(0.17, '#acffff')
   wallAO.addColorStop(0.55, '#d8ffff')
   wallAO.addColorStop(1, '#ffffff')
-  const shadow1 = new Path2D()
-  const shadow2 = new Path2D()
   const a2 = 0.72 / 0.37,
     b2 = -0.63 / 0.37
-  ctx.fillStyle = wallAO
-  for (const w of lots) {
-    if (w.dist > 48 && !w.front?.calle && !w.front?.plaza) continue
-    const len = Math.hypot(w.u, w.v)
-    const cu = w.u / len,
-      sv = w.v / len
-    const width = w.width
-    const radius = Math.min(5, w.h * 0.39)
-    if (radius > 0) {
-      ctx.setTransform(
-        scale * cu,
-        scale * sv,
-        -scale * sv * radius,
-        scale * cu * radius,
-        scale * w.x + ox,
-        scale * w.z + oz,
-      )
-      ctx.fillRect(-width * 0.5, -1, width, 1 + 0.15 / radius)
+  const drawnLots = progressive ? new WeakSet() : null
+  function drawLotBatch(list, onlyNear) {
+    const shadow1 = new Path2D()
+    const shadow2 = new Path2D()
+    ctx.fillStyle = wallAO
+    let any = false
+    for (const w of list) {
+      if (w.dist > 48 && !w.front?.calle && !w.front?.plaza) continue
+      if (onlyNear && (w.x - focusX) ** 2 + (w.z - focusZ) ** 2 > nearR2) continue
+      if (drawnLots) {
+        if (drawnLots.has(w)) continue
+        drawnLots.add(w)
+      }
+      any = true
+      const len = Math.hypot(w.u, w.v)
+      const cu = w.u / len,
+        sv = w.v / len
+      const width = w.width
+      const radius = Math.min(5, w.h * 0.39)
+      if (radius > 0) {
+        ctx.setTransform(
+          scale * cu,
+          scale * sv,
+          -scale * sv * radius,
+          scale * cu * radius,
+          scale * w.x + ox,
+          scale * w.z + oz,
+        )
+        ctx.fillRect(-width * 0.5, -1, width, 1 + 0.15 / radius)
+      }
+      const hw = width * 0.5
+      const x0 = w.x - hw * cu,
+        z0 = w.z - hw * sv
+      const x1 = w.x + hw * cu,
+        z1 = w.z + hw * sv
+      const a1 = w.m < 175 ? -0.46 : -0.24,
+        b1 = w.m < 175 ? 0.85 : 0.796
+      if ((-a1 * w.v + b1 * w.u) * w.h <= 0) {
+        const wx = a1 * w.h,
+          wz = b1 * w.h
+        shadow1.moveTo(x0, z0)
+        shadow1.lineTo(x1, z1)
+        shadow1.lineTo(x1 + wx, z1 + wz)
+        shadow1.lineTo(x0 + wx, z0 + wz)
+        shadow1.closePath()
+      }
+      if ((-a2 * w.v + b2 * w.u) * w.h <= 0) {
+        const wx = a2 * w.h,
+          wz = b2 * w.h
+        shadow2.moveTo(x0, z0)
+        shadow2.lineTo(x1, z1)
+        shadow2.lineTo(x1 + wx, z1 + wz)
+        shadow2.lineTo(x0 + wx, z0 + wz)
+        shadow2.closePath()
+      }
     }
-    const hw = width * 0.5
-    const x0 = w.x - hw * cu,
-      z0 = w.z - hw * sv
-    const x1 = w.x + hw * cu,
-      z1 = w.z + hw * sv
-    const a1 = w.m < 175 ? -0.46 : -0.24,
-      b1 = w.m < 175 ? 0.85 : 0.796
-    if ((-a1 * w.v + b1 * w.u) * w.h <= 0) {
-      const wx = a1 * w.h,
-        wz = b1 * w.h
-      shadow1.moveTo(x0, z0)
-      shadow1.lineTo(x1, z1)
-      shadow1.lineTo(x1 + wx, z1 + wz)
-      shadow1.lineTo(x0 + wx, z0 + wz)
-      shadow1.closePath()
-    }
-    if ((-a2 * w.v + b2 * w.u) * w.h <= 0) {
-      const wx = a2 * w.h,
-        wz = b2 * w.h
-      shadow2.moveTo(x0, z0)
-      shadow2.lineTo(x1, z1)
-      shadow2.lineTo(x1 + wx, z1 + wz)
-      shadow2.lineTo(x0 + wx, z0 + wz)
-      shadow2.closePath()
-    }
+    if (!any) return
+    ctx.setTransform(scale, 0, 0, scale, ox, oz)
+    ctx.fillStyle = '#ff62ff'
+    ctx.fill(shadow1)
+    ctx.fillStyle = '#ffff72'
+    ctx.fill(shadow2)
   }
-  ctx.setTransform(scale, 0, 0, scale, ox, oz)
-  ctx.fillStyle = '#ff62ff'
-  ctx.fill(shadow1)
-  ctx.fillStyle = '#ffff72'
-  ctx.fill(shadow2)
+  drawLotBatch(lots, progressive)
   const mask = new T.CanvasTexture(canvas)
   mask.flipY = false
   mask.anisotropy = 4
+  let fullDone = !progressive
+  let rodadurasDone = !progressive && !!rodaduras
+  mask.finishFull = (allLots, rodadurasFn) => {
+    let changed = false
+    if (!fullDone) {
+      fullDone = true
+      ctx.globalCompositeOperation = 'darken'
+      for (const [c, s, tx, tz, useA] of deferredStrips) {
+        ctx.setTransform(c, s, -s, c, tx, tz)
+        ctx.fillStyle = useA ? bandA : bandB
+        ctx.fillRect(-0.79, -1, 1.58, 7)
+      }
+      deferredStrips.length = 0
+      for (const [c, s, tx, tz, light, rx, width, rh] of deferredPatches) {
+        ctx.setTransform(c, s, -s, c, tx, tz)
+        ctx.fillStyle = light ? '#c8ffff' : '#b4ffff'
+        ctx.fillRect(rx, -1, width, rh)
+      }
+      deferredPatches.length = 0
+      changed = true
+    }
+    if (!rodadurasDone && rodadurasFn) {
+      rodadurasDone = true
+      ctx.globalCompositeOperation = 'darken'
+      ctx.setTransform(scale, 0, 0, scale, ox, oz)
+      rodadurasFn(ctx)
+      changed = true
+    }
+    if (allLots?.length) {
+      ctx.globalCompositeOperation = 'darken'
+      drawLotBatch(allLots, false)
+      changed = true
+    }
+    if (changed) mask.needsUpdate = true
+  }
   for (const mat of [ground, sidewalk]) {
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.streetMap = { value: mask }

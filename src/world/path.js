@@ -60,15 +60,40 @@ export function nearest(x, z) {
   const inPlaza = Math.hypot(x - plaza.x, z - plaza.z) < 36
   return { meter: m, dist: Math.sqrt(best), index: inPlaza ? 8 : node.i, inPlaza }
 }
-const streets = city.roads.flatMap(([name, type, pts]) =>
-  pts.slice(1).map(([x, z], i) => {
-    const [a, b] = pts[i],
-      dx = x - a,
-      dz = z - b
-    const d = Math.hypot(dx, dz) || 0.01
-    return { name, type, x: a, z: b, dx: dx / d, dz: dz / d, d }
-  }),
-)
+const GRID = 64
+const PAD = 42
+let streetGrid = null
+function getStreetGrid() {
+  if (!streetGrid) {
+    streetGrid = new Map()
+    for (const [name, type, pts] of city.roads) {
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = pts[i - 1],
+          [x, z] = pts[i],
+          dx = x - a,
+          dz = z - b
+        const d = Math.hypot(dx, dz) || 0.01
+        const seg = { name, type, x: a, z: b, dx: dx / d, dz: dz / d, d }
+        const minX = Math.floor((Math.min(a, x) - PAD) / GRID)
+        const maxX = Math.floor((Math.max(a, x) + PAD) / GRID)
+        const minZ = Math.floor((Math.min(b, z) - PAD) / GRID)
+        const maxZ = Math.floor((Math.max(b, z) + PAD) / GRID)
+        for (let cx = minX; cx <= maxX; cx++) {
+          for (let cz = minZ; cz <= maxZ; cz++) {
+            const key = cx * 1024 + cz
+            let list = streetGrid.get(key)
+            if (!list) {
+              list = []
+              streetGrid.set(key, list)
+            }
+            list.push(seg)
+          }
+        }
+      }
+    }
+  }
+  return streetGrid
+}
 function streetDistance(x, z, s) {
   const t = clamp((x - s.x) * s.dx + (z - s.z) * s.dz, 0, s.d)
   return (x - s.x - s.dx * t) ** 2 + (z - s.z - s.dz * t) ** 2
@@ -76,7 +101,9 @@ function streetDistance(x, z, s) {
 export function streetName(x, z) {
   let best = 1600,
     name = ''
-  for (const s of streets)
+  const nearby = getStreetGrid().get(Math.floor(x / GRID) * 1024 + Math.floor(z / GRID))
+  if (!nearby) return name
+  for (const s of nearby)
     if (s.name) {
       const d = streetDistance(x, z, s)
       if (d < best) {
@@ -89,8 +116,10 @@ export function streetName(x, z) {
 export function clear(x, z) {
   const a = nearest(x, z)
   if (a.dist < 2.65) return false
+  const nearby = getStreetGrid().get(Math.floor(x / GRID) * 1024 + Math.floor(z / GRID))
+  if (!nearby) return true
   const { yaw } = sample(a.meter)
-  return !streets.some(
+  return !nearby.some(
     (s) =>
       Math.abs(s.dx * Math.sin(yaw) + s.dz * Math.cos(yaw)) < 0.78 &&
       streetDistance(x, z, s) < (s.type === 6 ? 110 : 72),

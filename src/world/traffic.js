@@ -8,6 +8,7 @@ import { streetEnamel } from './vehiclePaint'
 import { rearPanel, rearLens, windowDetails } from './trafficFinish'
 import { plazaParking, plazaPoint } from './frentePlaza'
 import { northTraffic } from './northTraffic'
+import { marcasCentro } from './pavimentoCentro'
 import { createStreetSurface, plazaBays } from './textures'
 import { createPedestrians } from './pedestrians'
 import { clear, nearest, nodes, profileAt, random, sample, underBridge } from './path'
@@ -2229,7 +2230,7 @@ function shadowMaterial() {
 }
 
 export function createTraffic(scene, city, { streetSurface = true } = {}) {
-  const street = streetSurface ? createStreetSurface(scene) : null
+  const street = streetSurface ? createStreetSurface(scene, marcasCentro) : null
   const chunks = new Map(),
     grid = new Map(),
     root = new T.Group()

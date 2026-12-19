@@ -1,4 +1,3 @@
-import { marcasCentro } from './pavimentoCentro'
 import { pintarPlaza } from './frentePlaza'
 import { divideGrade } from './grade'
 import * as T from 'three'
@@ -686,7 +685,7 @@ export const plazaBays = [
 ]
 
 // Ground decals are one draw call, independent of both cars and carnival mode.
-export function createStreetSurface(scene) {
+export function createStreetSurface(scene, marcasCentro) {
   const rects = [],
     r = random(97311),
     atlas = roadwayAtlas(rects, r)
@@ -789,7 +788,7 @@ export function createStreetSurface(scene) {
       )
   }
   pintarPlaza(stampAt)
-  marcasCentro(stampAt)
+  if (marcasCentro) marcasCentro(stampAt)
   divideGrade(positions, indices, uv, colors)
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))

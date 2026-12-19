@@ -1,13 +1,12 @@
 import { enBelzu, nivelPasarela, alturaBelzu, sobrePasarela, rutaPasarela } from './pisoPasarela'
-import { pisoUnion } from './pisoUnion'
-import { zonaPaseo } from './ejesCentro'
+import { pisoUnion, enUnion } from './pisoUnion'
+import { enPlaya } from './playaEstacion'
 import { isViewHash, loadViewData, getViewData } from './viewLinks'
 import { createRetryTracker } from './chunkLoader'
 import { altitude } from './grade'
 import * as T from 'three'
 import { createParade } from './parade'
 import { createStands } from './stands'
-import { createHill, hillFloor } from './hill'
 import { createCrossings, track } from './bridges'
 import { createNorthPaint } from './norteSkins'
 import { muralJacha, medianVillarroel } from './jardinJacha'
@@ -16,7 +15,7 @@ import { puestoMier } from './montes'
 import { flowerCarts } from './flowerCarts'
 import { estacionJacha, panelVillarroel, railLamps } from './nortePlazuela'
 import { createStreetSurface } from './textures'
-import { createCity } from './city'
+import { createCityCore } from './cityCore'
 import { createSky } from './sky'
 import { createOptics } from './optics'
 import { createFiesta } from './fiesta'
@@ -493,7 +492,34 @@ function createProgressiveLandmarks(scene, proj, festival) {
     medianVillarroel,
   )
   add({ x: -72.92, z: 196.371 }, -Math.atan2(5.11, 8.32), panelVillarroel)
-  const hill = createHill(scene, landmarkMasonry, { progressive: true })
+  let hillMod = null,
+    hillPromise = null,
+    hillFloorFn = null
+  const hill = {
+    blocked: (x, z) => (hillMod ? hillMod.blocked(x, z) : false),
+    isBuilt: () => !!hillMod?.isBuilt(),
+    ensureBuilt() {
+      if (hillMod) return hillMod.ensureBuilt()
+      if (hillPromise || landmarkRetries.blocked('hill')) return
+      pendingLoads++
+      hillPromise = import('./hill')
+        .then(({ createHill, hillFloor }) => {
+          landmarkRetries.clear('hill')
+          if (disposed) return
+          hillFloorFn = hillFloor
+          hillMod = createHill(scene, landmarkMasonry, { progressive: true })
+          hillMod.ensureBuilt()
+        })
+        .catch(() => {
+          landmarkRetries.markFailed('hill')
+          hillPromise = null
+        })
+        .finally(() => pendingLoads--)
+    },
+    dispose() {
+      hillMod?.dispose()
+    },
+  }
   const crossings = createCrossings(scene, landmarkMasonry, festival)
   obstacles.push(...crossings.obstacles)
   add([-17.9746967, -67.1205356], PI - 0.3, summitSculpture, true)
@@ -705,6 +731,7 @@ function createProgressiveLandmarks(scene, proj, festival) {
     cloister,
     festivalObstacles,
     civicaFloor: (x, z) => (civicaFloorFn ? civicaFloorFn(x, z) : 0),
+    hillFloor: (x, z) => (hillFloorFn ? hillFloorFn(x, z) : 0),
     preloadAt(x, z) {
       lastX = x
       lastZ = z
@@ -785,24 +812,27 @@ const margin = [
   [0, 3],
   [0, -3],
 ]
-function nearEdge(x, z, dist) {
-  return dist > 237 && margin.some(([a, b]) => !zonaPaseo(x + a, z + b, nearest(x + a, z + b).dist))
-}
-
-const routes = city.roads.map(([name, type, pts]) => {
-  const xs = pts.map(([x]) => x),
-    zs = pts.map(([, z]) => z)
-  return {
-    name,
-    pts,
-    w: type === 6 ? 13 : 9,
-    minX: Math.min(...xs) - 175,
-    maxX: Math.max(...xs) + 175,
-    minZ: Math.min(...zs) - 134,
-    maxZ: Math.max(...zs) + 134,
+let routesCache = null
+function getRoutes() {
+  if (!routesCache) {
+    routesCache = city.roads.map(([name, type, pts]) => {
+      const xs = pts.map(([x]) => x),
+        zs = pts.map(([, z]) => z)
+      return {
+        name,
+        pts,
+        w: type === 6 ? 13 : 9,
+        minX: Math.min(...xs) - 175,
+        maxX: Math.max(...xs) + 175,
+        minZ: Math.min(...zs) - 134,
+        maxZ: Math.max(...zs) + 134,
+      }
+    })
   }
-})
+  return routesCache
+}
 function radar(canvas, x, z, yaw, street) {
+  const routes = getRoutes()
   const c = canvas.getContext('2d')
   c.setTransform(1, 0, 0, 1, 0, 0)
   c.fillStyle = '#26313b'
@@ -869,12 +899,19 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       'WebGL 2 no está disponible. Activa la aceleración gráfica del navegador o utiliza Street View.',
     )
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: false })
+  renderer.debug.checkShaderErrors = false
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(68, 1, 0.065, 5600)
   const sky = createSky(scene, renderer)
   const optics = createOptics(renderer)
-  const city = createCity(scene, { progressive: true })
-  let streetSurface = null
+  const focusPos = sample(nodes[index].meter + (index === 0 ? 1.45 : 0.05))
+  const city = createCityCore(scene, { progressive: true, focusX: focusPos.x, focusZ: focusPos.z })
+  const zonaPaseo = (a, b, dist) =>
+    dist <= 240 || enUnion(a, b) || enPlaya(a, b) || city.zonaPaseo(a, b, dist)
+  const nearEdge = (a, b, dist) =>
+    dist > 237 && margin.some(([dx, dz]) => !zonaPaseo(a + dx, b + dz, nearest(a + dx, b + dz).dist))
+  let streetSurface = null,
+    streetSurfaceStarted = false
   let traffic = null,
     trafficLoading = null,
     disposed = false
@@ -886,7 +923,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   const landmarks = createProgressiveLandmarks(scene, project, festival)
   const { church } = landmarks
   const surface = (x, z) =>
-    hillFloor(x, z) || church.floor(x, z) || pisoUnion(x, z) || landmarks.civicaFloor(x, z)
+    landmarks.hillFloor(x, z) || church.floor(x, z) || pisoUnion(x, z) || landmarks.civicaFloor(x, z)
   const visitors = createVisitors(festival, project, city, landmarks, fiesta)
   const walker = createWalker(scene)
   const guide = createGuide(scene, camera, overlay, troupe, fiesta, inspect)
@@ -995,7 +1032,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     until = 0
     nextHud = 0
   }
-  function teleport(i) {
+  function teleport(i, initial = false) {
     nivel=0
     reset()
     stopWalking()
@@ -1029,11 +1066,13 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     heading = yaw
     if (targetDistance && i < 13) yaw += canvas.clientWidth < 600 ? 0.19 : 0.46
     tilt = i === 13 ? -0.26 : 0
-    urgent = true
-    city.preloadAt?.(x, z)
-    landmarks.preloadAt?.(x, z)
+    if (!initial || i > 0) {
+      urgent = true
+      city.preloadAt?.(x, z)
+      landmarks.preloadAt?.(x, z)
+    }
   }
-  teleport(index)
+  teleport(index, true)
   if (remember.current?.index === index) {
     ;({ x, z, yaw, pitch, heading, nivel=0 } = remember.current)
     if (remember.current.houses) {
@@ -1476,13 +1515,19 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     sky.update(clock, x, z)
     city.update(x, z, {
       firstFrame,
-      budgetMs: 8,
+      budgetMs: 6,
       urgent,
       forwardX: sin(yaw),
       forwardZ: cos(yaw),
       onChunkReady: poke,
     })
-    if (!firstFrame && !streetSurface) streetSurface = createStreetSurface(scene)
+    if (!firstFrame && !streetSurface && !streetSurfaceStarted) {
+      streetSurfaceStarted = true
+      city.ensureCentroGrid().then((cg) => {
+        if (disposed || streetSurface) return
+        streetSurface = createStreetSurface(scene, cg?.marcasCentro)
+      })
+    }
     if (!festival.visible) ensureTraffic()
     traffic?.update(clock, x, z, !festival.visible, camera, landmarks)
     if (festival.visible) {
@@ -1561,17 +1606,11 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   if (hasInitialView) {
     festival.visible = false
     ensureTraffic()
-    const vd = getViewData()
-    if (vd) {
-      const v = vd.linkedView(initialHash)
+    Promise.all([loadViewData(), city.ensureCentroGrid()]).then(([loaded]) => {
+      if (disposed || !loaded) return
+      const v = loaded.linkedView(initialHash)
       if (v) matchView(v, initialHash)
-    } else {
-      loadViewData().then((loaded) => {
-        if (disposed || !loaded) return
-        const v = loaded.linkedView(initialHash)
-        if (v) matchView(v, initialHash)
-      })
-    }
+    })
   } else if (['#mercado', '#velasco'].includes(location.hash)) {
     const cross = location.hash === '#velasco'
     festival.visible = false

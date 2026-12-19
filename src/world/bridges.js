@@ -4,8 +4,31 @@ import { montesFixtures } from './montes'
 import { salidaPostes } from './salidaPostes'
 import * as T from 'three'
 import { nodes, sample, profileAt } from './path'
-import { railway } from './railway'
+import { createRetryTracker } from './chunkLoader'
 import { leonBridge } from './leonPuente'
+
+let railwayFn = null
+let railwayPending = null
+const railwayRetries = createRetryTracker()
+function loadRailway() {
+  if (railwayFn) return Promise.resolve(railwayFn)
+  if (railwayPending) return railwayPending
+  if (railwayRetries.blocked('railway')) return Promise.resolve(null)
+  railwayPending = import('./railway')
+    .then((m) => {
+      railwayRetries.clear('railway')
+      railwayFn = m.railway
+      return railwayFn
+    })
+    .catch(() => {
+      railwayRetries.markFailed('railway')
+      return null
+    })
+    .finally(() => {
+      railwayPending = null
+    })
+  return railwayPending
+}
 
 // Positions follow the rail and elevated ways in OpenStreetMap. The cross
 // sections and pier details are reconstructions, not surveyed clearances.
@@ -43,7 +66,8 @@ export function createCrossings(scene, masonry, festival) {
   const material = new T.MeshLambertMaterial({ vertexColors: true })
   const features = [],
     obstacles = []
-  let railBed = null
+  let railBed = null,
+    disposed = false
   function place({ x, z, yaw }, build, range = 242, ordinary = false, onBuild = null) {
     const block = (a, d, r) =>
       obstacles.push({
@@ -140,8 +164,16 @@ export function createCrossings(scene, masonry, festival) {
       274,
       true,
       (holder) => {
-        railBed ??= railway(track)
-        holder.add(railBed(i, d))
+        if (railwayFn) {
+          railBed ??= railwayFn(track)
+          holder.add(railBed(i, d))
+        } else {
+          loadRailway().then((fn) => {
+            if (disposed || !fn) return
+            railBed ??= fn(track)
+            holder.add(railBed(i, d))
+          })
+        }
       },
     )
   }
@@ -558,6 +590,7 @@ export function createCrossings(scene, masonry, festival) {
       }
     },
     dispose() {
+      disposed = true
       const mats = new Set()
       for (const { mesh } of features) {
         scene.remove(mesh)
