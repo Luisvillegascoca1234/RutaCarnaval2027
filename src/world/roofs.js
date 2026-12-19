@@ -4,11 +4,7 @@ import * as T from 'three'
 import { random, nearest, sample } from './path'
 
 // All roof finishes share the façade atlas so the entire block still uses two draws.
-export function roofAtlas(texture) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 2048
-  const c = canvas.getContext('2d')
-  c.drawImage(texture.image, 0, 0, 2048, 1638)
+function drawRoofs(c) {
   const r = random(551)
   for (let type = 0; type < 4; type++) {
     c.save()
@@ -22,30 +18,42 @@ export function roofAtlas(texture) {
       // Courses of overlapping clay tiles, and corrugated zinc sheets.
       const period = type ? 7 : 11
       const stripHeight = type ? 130 : 26
-      for (let x = 0; x < 512; x += period) {
-        const g = c.createLinearGradient(x, 0, x + period, 0)
-        g.addColorStop(0, '#3726276b')
-        g.addColorStop(0.36, '#50433e0d')
-        g.addColorStop(0.65, '#fffbf4a6')
-        g.addColorStop(1, '#5a454c28')
-        c.fillStyle = g
-        c.fillRect(x, 0, period, 410)
-      }
+      const rib = document.createElement('canvas')
+      rib.width = period
+      rib.height = 1
+      const rc = rib.getContext('2d')
+      const g = rc.createLinearGradient(0, 0, period, 0)
+      g.addColorStop(0, '#3726276b')
+      g.addColorStop(0.36, '#50433e0d')
+      g.addColorStop(0.65, '#fffbf4a6')
+      g.addColorStop(1, '#5a454c28')
+      rc.fillStyle = g
+      rc.fillRect(0, 0, period, 1)
+      c.fillStyle = c.createPattern(rib, 'repeat')
+      c.fillRect(0, 0, 512, 410)
+      const w = type ? period * 6 : period
+      const darkLine = new Path2D(),
+        lightLine = new Path2D(),
+        zincSeam = type ? new Path2D() : null
       for (let y = 0; y < 410; y += stripHeight) {
-        for (let x = 0; x < 512; x += type ? period * 6 : period) {
-          const w = type ? period * 6 : period
+        for (let x = 0; x < 512; x += w) {
           c.fillStyle = 'rgba(79,37,12,' + r() * 0.16 + ')'
           c.fillRect(x, y, w, stripHeight)
-          c.fillStyle = '#2d191859'
-          c.fillRect(x, y, w, type ? 1.6 : 3)
-          c.fillStyle = '#fffdee6e'
-          c.fillRect(x, y + 3, w, 0.92)
           if (type) {
-            c.fillStyle = '#663a2250'
-            c.fillRect(x, y, 1.2, stripHeight)
-            for (let k = 0; k < 3; k++) c.fillRect(x + k * 14 + 2, y + 4, 2, 2.3)
+            for (let k = 0; k < 3; k++) zincSeam.rect(x + k * 14 + 2, y + 4, 2, 2.3)
           }
         }
+        darkLine.rect(0, y, 512, type ? 1.6 : 3)
+        lightLine.rect(0, y + 3, 512, 0.92)
+      }
+      c.fillStyle = '#2d191859'
+      c.fill(darkLine)
+      c.fillStyle = '#fffdee6e'
+      c.fill(lightLine)
+      if (type) {
+        for (let x = 0; x < 512; x += w) zincSeam.rect(x, 0, 1.2, 410)
+        c.fillStyle = '#663a2250'
+        c.fill(zincSeam)
       }
     } else {
       // Weathered concrete terraces and translucent skylights.
@@ -54,14 +62,16 @@ export function roofAtlas(texture) {
         c.fillStyle = '#6a8ca0'
         c.fillRect(0, 0, 512, 410)
       }
+      const grid = new Path2D()
       for (let x = 0; x < 512; x += cell)
         for (let y = 0; y < 410; y += cell) {
           c.fillStyle = 'rgba(37,29,26,' + r() * 0.14 + ')'
           c.fillRect(x, y, cell, cell)
-          c.lineWidth = type === 2 ? 1.1 : 3
-          c.strokeStyle = type === 2 ? '#635a5666' : '#deddd3'
-          c.strokeRect(x, y, cell, cell)
+          grid.rect(x, y, cell, cell)
         }
+      c.lineWidth = type === 2 ? 1.1 : 3
+      c.strokeStyle = type === 2 ? '#635a5666' : '#deddd3'
+      c.stroke(grid)
     }
     for (let i = 0; i < 200; i++) {
       c.fillStyle = 'rgba(47,24,11,' + r() * 0.06 + ')'
@@ -76,6 +86,46 @@ export function roofAtlas(texture) {
     }
     c.restore()
   }
+}
+
+export function roofAtlas(texture) {
+  if (texture._drawFacades && !texture._baked) {
+    const drawFacades = texture._drawFacades
+    let canvas = null
+    Object.defineProperty(texture.source, 'data', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        if (!canvas) {
+          texture._baked = true
+          canvas = document.createElement('canvas')
+          canvas.width = canvas.height = 2048
+          const c = canvas.getContext('2d')
+          c.save()
+          c.beginPath()
+          c.rect(0, 0, 2048, 1638)
+          c.clip()
+          c.scale(1, 1638 / 2048)
+          drawFacades(c)
+          c.restore()
+          drawRoofs(c)
+        }
+        return canvas
+      },
+      set(v) {
+        canvas = v
+      },
+    })
+    texture.addEventListener('dispose', () => {
+      canvas = null
+    })
+    return texture
+  }
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 2048
+  const c = canvas.getContext('2d')
+  c.drawImage(texture.image, 0, 0, 2048, 1638)
+  drawRoofs(c)
   texture.image = canvas
   texture.needsUpdate = true
   return texture

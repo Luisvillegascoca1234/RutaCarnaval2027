@@ -34,42 +34,58 @@ const accents = new Map([
   ['FOTOGRAFIA', 'FOTOGRAFÍA'],
 ])
 export function crearLetras() {
-  const canvas = document.createElement('canvas')
   const scale = matchMedia('(pointer:coarse)').matches ? 0.5 : 1
-  canvas.width = canvas.height = cell * side * scale
-  const ctx = canvas.getContext('2d')
-  ctx.scale(scale, scale)
-  const rows = []
-  for (const [f, font] of fonts.entries()) {
-    ctx.font = font
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillStyle = 'white'
-    let row = (rows[f] = {})
-    for (const [i, char] of [...alphabet].entries()) {
-      const tile = f * alphabet.length + i
-      const x = (tile % side) * cell,
-        y = Math.floor(tile / side) * cell
-      const metrics = ctx.measureText(char)
-      const l = Math.min(0, -metrics.actualBoundingBoxLeft)
-      const w = Math.max(metrics.width, metrics.actualBoundingBoxRight) - l
+  let sheet = null
+  function ensureSheet() {
+    if (sheet) return sheet
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = cell * side * scale
+    const ctx = canvas.getContext('2d')
+    ctx.scale(scale, scale)
+    const rows = []
+    for (const [f, font] of fonts.entries()) {
+      ctx.font = font
+      ctx.textBaseline = 'alphabetic'
+      ctx.fillStyle = 'white'
       const cap = ctx.measureText('H').actualBoundingBoxAscent
-      const base = y + 102
-      ctx.fillText(char, x + 10 - l, base)
-      row[char] = {
-        width: metrics.width / cap,
-        left: (l - 3) / cap,
-        right: (l + w + 3) / cap,
-        u: (x + 7) / (cell * side),
-        v: (x + 13 + w) / (cell * side),
-        bottom: 1 - (base + 10) / (cell * side),
-        top: 1 - (y + 2) / (cell * side),
-        ascent: 100 / cap,
-        descent: 10 / cap,
+      let row = (rows[f] = {})
+      for (const [i, char] of [...alphabet].entries()) {
+        const tile = f * alphabet.length + i
+        const x = (tile % side) * cell,
+          y = Math.floor(tile / side) * cell
+        const metrics = ctx.measureText(char)
+        const l = Math.min(0, -metrics.actualBoundingBoxLeft)
+        const w = Math.max(metrics.width, metrics.actualBoundingBoxRight) - l
+        const base = y + 102
+        ctx.fillText(char, x + 10 - l, base)
+        row[char] = {
+          width: metrics.width / cap,
+          left: (l - 3) / cap,
+          right: (l + w + 3) / cap,
+          u: (x + 7) / (cell * side),
+          v: (x + 13 + w) / (cell * side),
+          bottom: 1 - (base + 10) / (cell * side),
+          top: 1 - (y + 2) / (cell * side),
+          ascent: 100 / cap,
+          descent: 10 / cap,
+        }
       }
     }
+    sheet = { canvas, rows }
+    return sheet
   }
-  const map = new T.CanvasTexture(canvas)
+  const map = new T.CanvasTexture(null)
   map.anisotropy = 4
+  Object.defineProperty(map.source, 'data', {
+    configurable: true,
+    enumerable: true,
+    get() {
+      return ensureSheet().canvas
+    },
+    set(v) {
+      if (sheet) sheet.canvas = v
+    },
+  })
   const mat = new T.MeshLambertMaterial({
     map,
     vertexColors: true,
@@ -81,6 +97,7 @@ export function crearLetras() {
   })
   const rgb = new T.Color()
   function texto(batch, word, width, height, pt, color, project) {
+    const { rows } = ensureSheet()
     const f = fontFor(word)
     const chars = [...(accents.get(word) || word).toUpperCase()].map((c) => rows[f][c])
     const tracking = f === 2 ? 0.089 : 0.068
@@ -116,6 +133,7 @@ export function crearLetras() {
     dispose() {
       map.dispose()
       mat.dispose()
+      sheet = null
     },
   }
 }

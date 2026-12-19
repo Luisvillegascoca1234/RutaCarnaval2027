@@ -147,30 +147,45 @@ export function createOptics(renderer) {
     frustum: { value: new T.Vector2() },
     viewSun: { value: new T.Vector3() },
   }
-  const material = (fragmentShader) =>
-    new T.ShaderMaterial({
-      uniforms,
-      defines: coarse ? {} : { LENS: 1 },
-      vertexShader,
-      fragmentShader,
-      depthTest: false,
-      depthWrite: false,
-    })
-  const occlude = material(ambient),
-    compose = material(composite)
+  const occludeUniforms = {
+    zbuf: uniforms.zbuf,
+    clipRange: uniforms.clipRange,
+    px: uniforms.px,
+    frustum: uniforms.frustum,
+  }
+  const occlude = new T.ShaderMaterial({
+    uniforms: occludeUniforms,
+    vertexShader,
+    fragmentShader: ambient,
+    depthTest: false,
+    depthWrite: false,
+  })
+  const compose = new T.ShaderMaterial({
+    uniforms,
+    defines: coarse ? {} : { LENS: 1 },
+    vertexShader,
+    fragmentShader: composite,
+    depthTest: false,
+    depthWrite: false,
+  })
   const eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
-  const screen = new T.Mesh(new T.PlaneGeometry(2, 2), occlude)
+  const tri = new T.BufferGeometry()
+  tri.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
+  tri.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2))
+  const screen = new T.Mesh(tri, occlude)
   screen.frustumCulled = false
+  const divisor = coarse ? 3 : 2
   return {
     render(scene, camera) {
       renderer.getDrawingBufferSize(size)
       const w = size.x,
         h = size.y
-      target.setSize(w, h)
-      const divisor = coarse ? 3 : 2
-      half.setSize(Math.ceil(w / divisor), Math.ceil(h / divisor))
-      uniforms.px.value.set(1 / w, 1 / h)
-      uniforms.stepAO.value.set(1 / half.width, 1 / half.height)
+      if (w !== target.width || h !== target.height) {
+        target.setSize(w, h)
+        half.setSize(Math.ceil(w / divisor), Math.ceil(h / divisor))
+        uniforms.px.value.set(1 / w, 1 / h)
+        uniforms.stepAO.value.set(1 / half.width, 1 / half.height)
+      }
       uniforms.clipRange.value.set(camera.near, 1 - camera.near / camera.far)
       const e = camera.projectionMatrix.elements
       uniforms.frustum.value.set(1 / e[0], 1 / e[5])

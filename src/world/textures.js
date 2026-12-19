@@ -16,141 +16,238 @@ function texture(w, h, draw, repeat = false) {
   if (repeat) tex.wrapS = tex.wrapT = T.RepeatWrapping
   return tex
 }
-function grit(c, w, h, rand, strength) {
-  const d = c.getImageData(0, 0, w, h)
-  for (let i = 0; i < d.data.length; i += 4) {
-    const k = (rand() - 0.5) * strength
-    d.data[i] += k
-    d.data[i + 1] += k
-    d.data[i + 2] += k
-  }
-  c.putImageData(d, 0, 0)
+
+function lazyTexture(w, h, draw, repeat = false) {
+  const tex = new T.CanvasTexture(null)
+  tex.colorSpace = T.SRGBColorSpace
+  tex.anisotropy = 4
+  if (repeat) tex.wrapS = tex.wrapT = T.RepeatWrapping
+  let canvas = null
+  Object.defineProperty(tex.source, 'data', {
+    configurable: true,
+    enumerable: true,
+    get() {
+      if (!canvas) {
+        tex._baked = true
+        canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        draw(canvas.getContext('2d'))
+      }
+      return canvas
+    },
+    set(v) {
+      canvas = v
+    },
+  })
+  tex.addEventListener('dispose', () => {
+    canvas = null
+  })
+  return tex
 }
 
-export const facades = () =>
-  texture(2048, 2048, (c) => {
-    const r = random(391)
-    const tones = [
-      '#d78b5f',
-      '#c3694a',
-      '#d78c62',
-      '#d19175',
-      '#fff0c9',
-      '#e6be79',
-      '#d8e5d9',
-      '#9bbec6',
-      '#ffdfac',
-      '#ffdccb',
-      '#f2b66b',
-      '#e7dcd1',
-      '#f0e8bf',
-      '#8cb9bd',
-      '#edb5a3',
-      '#faf3df',
-    ]
-    const shops = [
-      'FERRETERÍA',
-      'SALTEÑAS',
-      'MERCADO',
-      'SASTRERÍA',
-      'LA ORUREÑA',
-      'ALTIPLANO',
-      'HOSTAL',
-      'ARTESANÍAS',
-      'FARMACIA',
-      'PANADERÍA',
-      'CAFÉ ORURO',
-      'LA VILLA',
-      'EL SOCAVÓN',
-      'BORDADOS',
-      'HELADERÍA',
-      'CONFITERÍA',
-    ]
-    const box = (color, x, y, w, h) => {
-      c.fillStyle = color
-      c.fillRect(x, y, w, h)
+// Cached 256×256 tileable noise stamp replaces getImageData/putImageData GPU readbacks.
+// 256 divides 512, 1024 and 2048 evenly so wrapped repeats remain seamless.
+let gritTile = null
+function getGritTile() {
+  if (gritTile) return gritTile
+  const n = 256
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = n
+  const ctx = cv.getContext('2d')
+  const img = ctx.createImageData(n, n)
+  const data = img.data
+  const rand = random(91827)
+  for (let i = 0; i < data.length; i += 4) {
+    const u = rand() * 2 - 1
+    const v = u >= 0 ? 255 : 0
+    data[i] = v
+    data[i + 1] = v
+    data[i + 2] = v
+    data[i + 3] = Math.round(Math.abs(u) * 255)
+  }
+  ctx.putImageData(img, 0, 0)
+  gritTile = cv
+  return cv
+}
+
+function grit(c, w, h, rand, strength) {
+  const ox = Math.floor(rand() * 256)
+  const oy = Math.floor(rand() * 256)
+  c.save()
+  c.globalCompositeOperation = 'source-atop'
+  c.globalAlpha = Math.min(1, strength / 255)
+  c.translate(ox, oy)
+  c.fillStyle = c.createPattern(getGritTile(), 'repeat')
+  c.fillRect(-ox, -oy, w, h)
+  c.restore()
+}
+
+// Reusable 112×96 staggered brick stamp (8 bricks × 16 rows = 128 varied bricks + mortar).
+let brickTile = null
+function getBrickTile() {
+  if (brickTile) return brickTile
+  const w = 112,
+    h = 96
+  const cv = document.createElement('canvas')
+  cv.width = w
+  cv.height = h
+  const c = cv.getContext('2d')
+  const r = random(3910)
+  for (let y = 0; y < h; y += 6) {
+    const shift = -(y % 12)
+    for (let x = shift; x < w; x += 14) {
+      c.fillStyle = 'rgba(70,22,8,' + r() * 0.2 + ')'
+      c.fillRect(x, y, 13, 5)
     }
-    for (let i = 0; i < 16; i++) {
+  }
+  c.fillStyle = '#f9ddd65c'
+  c.beginPath()
+  for (let y = 0; y < h; y += 6) c.rect(0, y, w, 0.65)
+  c.fill()
+  c.fillStyle = '#ffe5d345'
+  c.beginPath()
+  for (let y = 0; y < h; y += 6) {
+    for (let x = -(y % 12); x < w; x += 14) c.rect(x, y, 1, 6)
+  }
+  c.fill()
+  brickTile = cv
+  return cv
+}
+
+function drawFacades(c) {
+  const r = random(391)
+  const tones = [
+    '#d78b5f',
+    '#c3694a',
+    '#d78c62',
+    '#d19175',
+    '#fff0c9',
+    '#e6be79',
+    '#d8e5d9',
+    '#9bbec6',
+    '#ffdfac',
+    '#ffdccb',
+    '#f2b66b',
+    '#e7dcd1',
+    '#f0e8bf',
+    '#8cb9bd',
+    '#edb5a3',
+    '#faf3df',
+  ]
+  const shops = [
+    'FERRETERÍA',
+    'SALTEÑAS',
+    'MERCADO',
+    'SASTRERÍA',
+    'LA ORUREÑA',
+    'ALTIPLANO',
+    'HOSTAL',
+    'ARTESANÍAS',
+    'FARMACIA',
+    'PANADERÍA',
+    'CAFÉ ORURO',
+    'LA VILLA',
+    'EL SOCAVÓN',
+    'BORDADOS',
+    'HELADERÍA',
+    'CONFITERÍA',
+  ]
+  const box = (color, x, y, w, h) => {
+    c.fillStyle = color
+    c.fillRect(x, y, w, h)
+  }
+  const brickPattern = c.createPattern(getBrickTile(), 'repeat')
+  for (let i = 0; i < 16; i++) {
+    c.save()
+    c.translate(512 * (i % 4), 512 * Math.floor(i / 4))
+    c.beginPath()
+    c.rect(0, 0, 512, 512)
+    c.clip()
+    const brick = i < 4
+    const trim = brick ? '#c2ab95' : i % 3 ? '#fff3db' : '#e3cead'
+    const dark = ['#493333', '#1e3540', '#394446', '#423a34'][i % 4]
+    box(tones[i], 0, 0, 512, 512)
+    if (brick) {
+      const ox = (i * 28) % 112
+      const oy = (i * 24) % 96
       c.save()
-      c.translate(512 * (i % 4), 512 * Math.floor(i / 4))
-      c.beginPath()
-      c.rect(0, 0, 512, 512)
-      c.clip()
-      const brick = i < 4
-      const trim = brick ? '#c2ab95' : i % 3 ? '#fff3db' : '#e3cead'
-      const dark = ['#493333', '#1e3540', '#394446', '#423a34'][i % 4]
-      box(tones[i], 0, 0, 512, 512)
-      if (brick) {
-        for (let y = 0; y < 512; y += 6) {
-          for (let x = -(y % 12); x < 512; x += 14) {
-            box('rgba(70,22,8,' + r() * 0.2 + ')', x, y, 13, 5)
-            box('#f9ddd65c', x, y, 14, 0.65)
-            box('#ffe5d345', x, y, 1, 6)
-          }
-        }
-      }
-      for (let j = 0; j < 80; j++)
-        box('rgba(70,35,11,' + r() * 0.06 + ')', r() * 512, r() * 512, 2 + r() * 9, r() * 80)
-      for (let f = 0; f < 4; f++) {
-        const y = f * 128
-        box('#493a3040', 0, y, 512, 11)
-        box(trim, 0, y, 512, 5)
-        for (const x of [0, 496]) box(trim, x, y, 16, 128)
-        if (f === 3) break
-        const n = i % 3 === 1 ? 3 : 4
-        const w = n === 3 ? 112 : 74
-        for (let j = 0; j < n; j++) {
-          const x = ((j + 0.5) * 512) / n - w / 2
-          const yy = y + 24
-          box('#2d201c4b', x + 3, yy + 4, w + 8, 89)
-          box(trim, x - 5, yy - 5, w + 10, 88)
-          box(dark, x, yy, w, 79)
-          const g = c.createLinearGradient(x, yy, x + w / 3, yy + 76)
-          g.addColorStop(0, '#4e708b')
-          g.addColorStop(0.5, '#395363')
-          g.addColorStop(0.51, '#20333c')
-          g.addColorStop(1, '#393d3a')
-          box(g, x + 4, yy + 3, w - 8, 72)
-          if (r() < 0.5) {
-            box('#fff7db9c', x + 5, yy + 4, w * 0.18, 71)
-            box('#fff7db9c', x + w * 0.78, yy + 4, w * 0.18, 71)
-          }
-          box(dark, x + w / 2 - 2, yy, 4, 79)
-          box(dark, x, yy + 24, w, 3)
-          box('#f9e7ce', x - 8, yy + 80, w + 16, 6)
-          if (i > 7) {
-            box(trim, x - 9, yy - 12, w + 18, 8)
-            for (let k = 0; k < w; k += 8) box('#30282a', x + k, yy + 55, 2.5, 24)
-            box('#292427', x - 2, yy + 54, w + 5, 4)
-          }
-        }
-      }
-      const accent = ['#9a2824', '#1c6c68', '#21476b', '#255a3b', '#a9452a'][i % 5]
-      box('#74665e', 0, 469, 512, 43)
-      box('#302e2c', 24, 424, 464, 88)
-      for (let j = 0; j < 4; j++) {
-        const xx = 30 + j * 115
-        if (r() < 0.46) {
-          box('#8d8883', xx, 425, 110, 86)
-          for (let y = 428; y < 510; y += 4) box('#3a333375', xx, y, 110, 1)
-        } else {
-          box('#273442', xx, 425, 109, 87)
-          for (let k = 0; k < 12; k++) box('#8fada628', xx + 5 + r() * 90, 439 + r() * 45, 5, 22)
-          box('#929391', xx + 51, 425, 3, 87)
-          box('#536472', xx, 429, 109, 11)
-        }
-      }
-      box('#403530', 18, 390, 476, 38)
-      box(accent, 21, 392, 470, 31)
-      c.textAlign = 'center'
-      c.font = 'bold 26px Georgia'
-      c.fillStyle = '#fff3c3'
-      c.fillText(shops[i], 256, 417)
-      box('#17181559', 0, 498, 512, 14)
+      c.translate(ox, oy)
+      c.fillStyle = brickPattern
+      c.fillRect(-ox, -oy, 512, 512)
       c.restore()
     }
-    grit(c, 2048, 2048, r, 14)
-  })
+    for (let j = 0; j < 80; j++)
+      box('rgba(70,35,11,' + r() * 0.06 + ')', r() * 512, r() * 512, 2 + r() * 9, r() * 80)
+    for (let f = 0; f < 4; f++) {
+      const y = f * 128
+      box('#493a3040', 0, y, 512, 11)
+      box(trim, 0, y, 512, 5)
+      for (const x of [0, 496]) box(trim, x, y, 16, 128)
+      if (f === 3) break
+      const n = i % 3 === 1 ? 3 : 4
+      const w = n === 3 ? 112 : 74
+      for (let j = 0; j < n; j++) {
+        const x = ((j + 0.5) * 512) / n - w / 2
+        const yy = y + 24
+        box('#2d201c4b', x + 3, yy + 4, w + 8, 89)
+        box(trim, x - 5, yy - 5, w + 10, 88)
+        box(dark, x, yy, w, 79)
+        const g = c.createLinearGradient(x, yy, x + w / 3, yy + 76)
+        g.addColorStop(0, '#4e708b')
+        g.addColorStop(0.5, '#395363')
+        g.addColorStop(0.51, '#20333c')
+        g.addColorStop(1, '#393d3a')
+        box(g, x + 4, yy + 3, w - 8, 72)
+        if (r() < 0.5) {
+          box('#fff7db9c', x + 5, yy + 4, w * 0.18, 71)
+          box('#fff7db9c', x + w * 0.78, yy + 4, w * 0.18, 71)
+        }
+        box(dark, x + w / 2 - 2, yy, 4, 79)
+        box(dark, x, yy + 24, w, 3)
+        box('#f9e7ce', x - 8, yy + 80, w + 16, 6)
+        if (i > 7) {
+          box(trim, x - 9, yy - 12, w + 18, 8)
+          c.fillStyle = '#30282a'
+          for (let k = 0; k < w; k += 8) c.fillRect(x + k, yy + 55, 2.5, 24)
+          box('#292427', x - 2, yy + 54, w + 5, 4)
+        }
+      }
+    }
+    const accent = ['#9a2824', '#1c6c68', '#21476b', '#255a3b', '#a9452a'][i % 5]
+    box('#74665e', 0, 469, 512, 43)
+    box('#302e2c', 24, 424, 464, 88)
+    for (let j = 0; j < 4; j++) {
+      const xx = 30 + j * 115
+      if (r() < 0.46) {
+        box('#8d8883', xx, 425, 110, 86)
+        c.fillStyle = '#3a333375'
+        for (let y = 428; y < 510; y += 4) c.fillRect(xx, y, 110, 1)
+      } else {
+        box('#273442', xx, 425, 109, 87)
+        c.fillStyle = '#8fada628'
+        for (let k = 0; k < 12; k++) c.fillRect(xx + 5 + r() * 90, 439 + r() * 45, 5, 22)
+        box('#929391', xx + 51, 425, 3, 87)
+        box('#536472', xx, 429, 109, 11)
+      }
+    }
+    box('#403530', 18, 390, 476, 38)
+    box(accent, 21, 392, 470, 31)
+    c.textAlign = 'center'
+    c.font = 'bold 26px Georgia'
+    c.fillStyle = '#fff3c3'
+    c.fillText(shops[i], 256, 417)
+    box('#17181559', 0, 498, 512, 14)
+    c.restore()
+  }
+  grit(c, 2048, 2048, r, 14)
+}
+
+export const facades = () => {
+  const tex = lazyTexture(2048, 2048, drawFacades)
+  tex._drawFacades = drawFacades
+  return tex
+}
 
 // Wrapped noise at several scales. Interpolate coarse grids on the canvas,
 // sharing their edge samples so there is no seam in the 12 m road repeat.
@@ -159,19 +256,25 @@ function weather(c, n, r, layers) {
   c.save()
   c.globalCompositeOperation = 'overlay'
   for (const [count, alpha] of layers) {
-    grain.width = grain.height = count + 2
+    const dim = count + 2
+    grain.width = grain.height = dim
     const cg = grain.getContext('2d'),
-      data = cg.createImageData(count + 2, count + 2)
-    const dots = Uint8Array.from({ length: count * count }, () => r() * 256)
+      data = cg.createImageData(dim, dim),
+      buf = data.data
+    const total = count * count
+    const dots = new Uint8Array(total)
+    for (let k = 0; k < total; k++) dots[k] = (r() * 256) | 0
     let i = 0
-    for (let y = 0; y < count + 2; y++)
-      for (let x = 0; x < count + 2; x++) {
-        const tone = dots[(x % count) + (y % count) * count]
-        data.data[i++] = tone
-        data.data[i++] = tone
-        data.data[i++] = tone
-        data.data[i++] = 255
+    for (let y = 0; y < dim; y++) {
+      const row = (y < count ? y : y - count) * count
+      for (let x = 0; x < dim; x++) {
+        const tone = dots[row + (x < count ? x : x - count)]
+        buf[i++] = tone
+        buf[i++] = tone
+        buf[i++] = tone
+        buf[i++] = 255
       }
+    }
     cg.putImageData(data, 0, 0)
     c.globalAlpha = alpha
     c.drawImage(grain, 1, 1, count, count, 0, 0, n, n)
@@ -216,32 +319,41 @@ export const pavement = (walk = false) =>
       c.fillStyle = walk ? '#756e65' : '#8c8a85'
       c.fillRect(0, 0, 1024, 1024)
       if (walk) {
+        const tileGrad = c.createLinearGradient(0, 0, 44, 58)
+        tileGrad.addColorStop(0, '#aea69a')
+        tileGrad.addColorStop(0.27, '#bcb3a9')
+        tileGrad.addColorStop(1, '#b6aca1')
+        const darkSpecs = new Path2D(),
+          warmSpecs = new Path2D()
         for (let x = 0; x < 1024; x += 64)
           for (let y = 0; y < 1024; y += 64) {
             const t = r() * 0.11
-            const g = c.createLinearGradient(x, y, x + 44, y + 58)
-            g.addColorStop(0, '#aea69a')
-            g.addColorStop(0.27, '#bcb3a9')
-            g.addColorStop(1, '#b6aca1')
-            c.fillStyle = g
+            c.save()
+            c.translate(x, y)
+            c.fillStyle = tileGrad
             c.beginPath()
-            c.roundRect(x + 0.64, y + 0.66, 62.7, 62.7, 0.84 + r() * 1.5)
+            c.roundRect(0.64, 0.66, 62.7, 62.7, 0.84 + r() * 1.5)
             c.fill()
             c.fillStyle = 'rgba(56,43,31,' + t + ')'
-            c.fillRect(x + 1, y + 1, 62, 62)
+            c.fillRect(1, 1, 62, 62)
             c.fillStyle = '#eee0ca8c'
-            c.fillRect(x + 2, y + 1, 60, 1.2)
-            c.fillRect(x + 1, y + 2, 1.3, 60)
+            c.fillRect(2, 1, 60, 1.2)
+            c.fillRect(1, 2, 1.3, 60)
             c.fillStyle = '#4a3e3645'
-            c.fillRect(x + 3, y + 61, 58, 2)
-            c.fillRect(x + 61, y + 3, 2, 58)
+            c.fillRect(3, 61, 58, 2)
+            c.fillRect(61, 3, 2, 58)
+            c.restore()
             if (r() < 0.052) fracture(c, r, x, y + r() * 51, 0.7 - r() * 1.4, 18, 0.91)
             for (let k = 0; k < 9; k++) {
-              c.fillStyle = k % 2 ? '#31271d54' : '#674d323c'
-              if (k % 4) c.fillRect(x + r() * 64, y + r() * 2.6, r() * 3, r() * 2.6)
-              else c.fillRect(x + r() * 2, y + r() * 64, r() * 1.9, r() * 4)
+              const target = k % 2 ? darkSpecs : warmSpecs
+              if (k % 4) target.rect(x + r() * 64, y + r() * 2.6, r() * 3, r() * 2.6)
+              else target.rect(x + r() * 2, y + r() * 64, r() * 1.9, r() * 4)
             }
           }
+        c.fillStyle = '#31271d54'
+        c.fill(darkSpecs)
+        c.fillStyle = '#674d323c'
+        c.fill(warmSpecs)
       } else {
         for (let i = 0; i < 15; i++) {
           const x = 166 + r() * 692,
@@ -257,54 +369,72 @@ export const pavement = (walk = false) =>
         [243, 0.068],
         [476, 0.071],
       ])
-      // Baked aggregate, pinholes and the occasional small cluster of eroded grit.
-      for (let i = 0; i < (walk ? 2050 : 5100); i++) {
-        const x = r() * 1024,
-          y = r() * 1024,
+      // Baked aggregate, pinholes and the occasional small cluster of eroded grit
+      // rendered once onto a seamless 512×512 stamp with 3 batched color passes.
+      const stamp = document.createElement('canvas')
+      stamp.width = stamp.height = 512
+      const sc = stamp.getContext('2d')
+      const darkPath = new Path2D(),
+        lightPath = new Path2D(),
+        shadowPath = new Path2D()
+      const count = walk ? 512 : 1275
+      for (let i = 0; i < count; i++) {
+        const x = r() * 512,
+          y = r() * 512,
           n = r() < 0.967 ? 1 : 11
         for (let j = 0; j < n; j++) {
-          const a = x + r() * 17,
-            b = y + r() * 11,
+          const a = (x + r() * 17) % 512,
+            b = (y + r() * 11) % 512,
             t = r() ** 3
-          c.fillStyle = r() > 0.48 ? '#130e0969' : '#fff7e373'
-          c.fillRect(a, b, 1 + t * 2, 1 + t)
-          c.fillStyle = '#10101430'
-          c.fillRect(a, b + 1 + t, 1 + t, 0.88)
+          ;(r() > 0.48 ? darkPath : lightPath).rect(a, b, 1 + t * 2, 1 + t)
+          shadowPath.rect(a, b + 1 + t, 1 + t, 0.88)
         }
       }
+      sc.fillStyle = '#130e0969'
+      sc.fill(darkPath)
+      sc.fillStyle = '#fff7e373'
+      sc.fill(lightPath)
+      sc.fillStyle = '#10101430'
+      sc.fill(shadowPath)
+      c.fillStyle = c.createPattern(stamp, 'repeat')
+      c.fillRect(0, 0, 1024, 1024)
       grit(c, 1024, 1024, r, walk ? 23 : 32)
     },
     true,
   )
 
 function pavers() {
-  return texture(
+  return lazyTexture(
     512,
     512,
     (c) => {
       const r = random(183)
       c.fillStyle = '#645e55'
       c.fillRect(0, 0, 512, 512)
+      const hex = new Path2D()
+      for (let k = 0; k < 6; k++) {
+        const t = (k * Math.PI) / 3
+        if (k === 0) hex.moveTo(Math.sin(t) * 28.85, Math.cos(t) * 20.8)
+        else hex.lineTo(Math.sin(t) * 28.85, Math.cos(t) * 20.8)
+      }
+      hex.closePath()
+      const hexGrad = c.createLinearGradient(-22, -15, 22, 15)
+      hexGrad.addColorStop(0, '#c6b7a3')
+      hexGrad.addColorStop(0.07, '#a69b8c')
+      hexGrad.addColorStop(0.94, '#978c7e')
+      hexGrad.addColorStop(1, '#75685a')
       // Villarroel: staggered six-sided concrete sets up to the tracks.
       for (let j = -1; j <= 16; j++)
         for (let i = -1; i <= 10; i++) {
           const x = i * 51.2 + (j & 1) * 25.6,
             y = j * 32
-          c.beginPath()
-          for (let k = 0; k < 6; k++) {
-            const t = (k * Math.PI) / 3
-            c.lineTo(x + Math.sin(t) * 28.85, y + Math.cos(t) * 20.8)
-          }
-          c.closePath()
-          const g = c.createLinearGradient(x - 22, y - 15, x + 22, y + 15)
-          g.addColorStop(0, '#c6b7a3')
-          g.addColorStop(0.07, '#a69b8c')
-          g.addColorStop(0.94, '#978c7e')
-          g.addColorStop(1, '#75685a')
-          c.fillStyle = g
-          c.fill()
+          c.save()
+          c.translate(x, y)
+          c.fillStyle = hexGrad
+          c.fill(hex)
           c.fillStyle = 'rgba(57,41,22,' + r() * 0.119 + ')'
-          c.fill()
+          c.fill(hex)
+          c.restore()
         }
       weather(c, 512, r, [
         [9, 0.081],
@@ -318,15 +448,30 @@ function pavers() {
   )
 }
 
-function roadwayAtlas(rects, r) {
-  return texture(1024, 1024, (c) => {
-    function cell(id, x, y, w, h, paint) {
-      rects[id] = [
-        (x + 0.5) / 1024,
-        1 - (y + h - 0.5) / 1024,
-        (x + w - 0.5) / 1024,
-        1 - (y + 0.5) / 1024,
-      ]
+function roadwayAtlas(rects) {
+  const layout = [
+    [0, 0, 0, 122, 679],
+    [1, 124, 0, 122, 679],
+    [2, 248, 0, 122, 679],
+    [3, 372, 0, 122, 679],
+    [4, 498, 0, 254, 680],
+    [5, 756, 0, 254, 680],
+    [6, 0, 684, 336, 336],
+    [7, 347, 690, 215, 332],
+    [8, 570, 686, 452, 334],
+  ]
+  for (const [id, x, y, w, h] of layout) {
+    rects[id] = [
+      (x + 0.5) / 1024,
+      1 - (y + h - 0.5) / 1024,
+      (x + w - 0.5) / 1024,
+      1 - (y + 0.5) / 1024,
+    ]
+  }
+  return lazyTexture(1024, 1024, (c) => {
+    const r = random(97311 ^ 0x5a5a)
+    function cell(id, paint) {
+      const [, x, y, w, h] = layout[id]
       c.save()
       c.translate(x, y)
       c.beginPath()
@@ -335,15 +480,51 @@ function roadwayAtlas(rects, r) {
       paint(w, h)
       c.restore()
     }
+    // Pre-baked 122×170 paint-wear mask stamped via destination-out instead of 19.6k individual rects.
+    const wearMask = document.createElement('canvas')
+    wearMask.width = 122
+    wearMask.height = 170
+    const wc = wearMask.getContext('2d')
+    const pHalf = new Path2D(),
+      pStrong = new Path2D(),
+      pCluster = new Path2D()
+    for (let k = 0; k < 905; k++) {
+      const edge = k % 4 === 0
+      const x = edge ? (k % 8 === 0 ? 116 : 0) : r() * 122
+      ;(r() > 0.5 ? pHalf : pStrong).rect(
+        x,
+        r() * 170,
+        0.74 + r() ** 3 * (edge ? 12 : 4),
+        1 + r() ** 4 * 12,
+      )
+    }
+    for (let k = 0; k < 12; k++) {
+      const x = r() * 122,
+        y = r() * 170
+      for (let j = 0; j < 27; j++)
+        pCluster.rect(x + r() * 9, (y + r() * 29) % 170, 1 + r() * 2, 1 + r() * 8)
+    }
+    wc.fillStyle = '#0007'
+    wc.fill(pHalf)
+    wc.fillStyle = '#000c'
+    wc.fill(pStrong)
+    wc.fillStyle = '#000a'
+    wc.fill(pCluster)
+
     // Faded longitudinal strokes, holes and irregular edges of old road paint.
     for (let i = 0; i < 4; i++)
-      cell(i, i * 124, 0, 122, 679, (w, h) => {
+      cell(i, (w, h) => {
         c.fillStyle = '#fffef2'
         c.fillRect(3, 3, w - 6, h - 6)
+        const sA = new Path2D(),
+          sB = new Path2D()
         for (let k = 0; k < 123; k++) {
-          c.fillStyle = r() > 0.57 ? '#43382c0d' : '#4c403113'
-          c.fillRect(r() * w, 0, 0.64 + r() ** 4 * 3.2, h)
+          ;(r() > 0.57 ? sA : sB).rect(r() * w, 0, 0.64 + r() ** 4 * 3.2, h)
         }
+        c.fillStyle = '#43382c0d'
+        c.fill(sA)
+        c.fillStyle = '#4c403113'
+        c.fill(sB)
         c.globalCompositeOperation = 'destination-out'
         for (let j = 0; j < 46; j++) {
           c.fillStyle = 'rgba(0,0,0,' + r() * 0.31 + ')'
@@ -351,23 +532,24 @@ function roadwayAtlas(rects, r) {
             y = r() * h
           c.fillRect(x, y, r() * 7, 29 + r() * 329)
         }
-        for (let k = 0; k < 3620; k++) {
-          const edge = k % 4 === 0
-          const x = edge ? (k % 8 === 0 ? w - 6 : 0) : r() * w
-          c.fillStyle = r() > 0.5 ? '#0007' : '#000c'
-          c.fillRect(x, r() * h, 0.74 + r() ** 3 * (edge ? 12 : 4), 1 + r() ** 4 * 12)
+        const flipX = (i & 1) !== 0
+        const flipY = (i & 2) !== 0
+        const yOff = (i * 43) % 170
+        c.save()
+        if (flipX) {
+          c.translate(w, 0)
+          c.scale(-1, 1)
         }
-        for (let k = 0; k < 48; k++) {
-          const x = r() * w,
-            y = r() * h
-          c.fillStyle = '#000a'
-          for (let j = 0; j < 27; j++)
-            c.fillRect(x + r() * 9, y + r() * 29, 1 + r() * 2, 1 + r() * 8)
+        if (flipY) {
+          c.translate(0, h)
+          c.scale(1, -1)
         }
+        for (let y = -yOff; y < h; y += 170) c.drawImage(wearMask, 0, y)
+        c.restore()
       })
     // Paired traces of tyres, plus dark dust in the gutter.
     for (const id of [4, 5])
-      cell(id, id === 4 ? 498 : 756, 0, 254, 680, (w, h) => {
+      cell(id, (w, h) => {
         const g = c.createLinearGradient(0, 0, w, 0)
         if (id === 4) {
           g.addColorStop(0, '#302b2300')
@@ -385,10 +567,20 @@ function roadwayAtlas(rects, r) {
         c.fillStyle = g
         c.fillRect(0, 0, w, h)
         c.globalCompositeOperation = 'source-atop'
+        const lightStreak = new Path2D(),
+          darkStreak = new Path2D()
         for (let k = 0; k < 1330; k++) {
-          c.fillStyle = r() > 0.5 ? '#bea78948' : '#28222238'
-          c.fillRect(r() * w, r() * h, 1 + r() * 3, 4 + r() ** 2 * 98)
+          ;(r() > 0.5 ? lightStreak : darkStreak).rect(
+            r() * w,
+            r() * h,
+            1 + r() * 3,
+            4 + r() ** 2 * 98,
+          )
         }
+        c.fillStyle = '#bea78948'
+        c.fill(lightStreak)
+        c.fillStyle = '#28222238'
+        c.fill(darkStreak)
         c.globalCompositeOperation = 'destination-in'
         const f = c.createLinearGradient(0, 0, 0, h)
         f.addColorStop(0, '#0000')
@@ -399,7 +591,7 @@ function roadwayAtlas(rects, r) {
         c.fillRect(0, 0, w, h)
       })
     // Cast-iron access cover, with a toothed ring and diagonal grip pattern.
-    cell(6, 0, 684, 336, 336, () => {
+    cell(6, () => {
       c.translate(168, 168)
       const circle = (size, col) => {
         c.beginPath()
@@ -415,13 +607,17 @@ function roadwayAtlas(rects, r) {
       c.rotate(0.59)
       c.save()
       c.clip()
+      const studDark = new Path2D(),
+        studLight = new Path2D()
       for (let i = -7; i <= 7; i++)
         for (let j = -7; j <= 7; j++) {
-          c.fillStyle = '#403837'
-          c.fillRect(i * 21 - 8, j * 21 - 7, 14, 14)
-          c.fillStyle = '#b0a492'
-          c.fillRect(i * 21 - 8, j * 21 + 5, 14, 3)
+          studDark.rect(i * 21 - 8, j * 21 - 7, 14, 14)
+          studLight.rect(i * 21 - 8, j * 21 + 5, 14, 3)
         }
+      c.fillStyle = '#403837'
+      c.fill(studDark)
+      c.fillStyle = '#b0a492'
+      c.fill(studLight)
       c.restore()
       circle(62, '#372e27')
       circle(56, '#777165')
@@ -434,7 +630,7 @@ function roadwayAtlas(rects, r) {
         c.fillRect(-3, 140, 7, 7)
       }
     })
-    cell(7, 347, 690, 215, 332, (w, h) => {
+    cell(7, (w, h) => {
       c.fillStyle = '#453e36'
       c.fillRect(0, 0, w, h)
       c.fillStyle = '#796e5f'
@@ -451,7 +647,7 @@ function roadwayAtlas(rects, r) {
       c.fillRect(98, 12, 14, h - 24)
     })
     // Individual oil and bitumen repairs break up the base ground repeat.
-    cell(8, 570, 686, 452, 334, () => {
+    cell(8, () => {
       for (let i = 0; i < 83; i++) {
         const x = 206 + (r() - 0.5) * 237,
           y = 161 + (r() - 0.5) * 131,
@@ -463,10 +659,20 @@ function roadwayAtlas(rects, r) {
         c.fillStyle = g
         c.fillRect(x - size, y - size, 2 * size, 2 * size)
       }
+      const oilA = new Path2D(),
+        oilB = new Path2D()
       for (let i = 0; i < 138; i++) {
-        c.fillStyle = r() > 0.41 ? '#2e231b63' : '#64524474'
-        c.fillRect(37 + r() * 345, 19 + r() * 279, 1 + r() ** 3 * 4, 1 + r() ** 3 * 7)
+        ;(r() > 0.41 ? oilA : oilB).rect(
+          37 + r() * 345,
+          19 + r() * 279,
+          1 + r() ** 3 * 4,
+          1 + r() ** 3 * 7,
+        )
       }
+      c.fillStyle = '#2e231b63'
+      c.fill(oilA)
+      c.fillStyle = '#64524474'
+      c.fill(oilB)
     })
     grit(c, 1024, 1024, r, 52)
   })
@@ -637,34 +843,45 @@ export function createStreetSurface(scene) {
 // Common exposed medianeras: brick courses and grey mortar between concrete beams.
 // Multiplying the map by a vertex tint gives differently weathered clay and plaster.
 export const masonrySurface = () =>
-  texture(
+  lazyTexture(
     1024,
     1024,
     (c) => {
       const r = random(57155)
       c.fillStyle = '#b9aba4'
       c.fillRect(0, 0, 1024, 1024)
-      for (let j = 0; j < 48; j++)
+      const tones = Array.from(
+        { length: 16 },
+        () => 'hsl(' + (18 + r() * 10) + ', ' + (5 + r() * 11) + '%, ' + (72 + r() * 22) + '%)',
+      )
+      const buckets = tones.map(() => new Path2D())
+      const shade = new Path2D()
+      for (let j = 0; j < 48; j++) {
+        const y = (j * 1024) / 48
+        const shift = (j % 2) * 0.5
         for (let i = -1; i < 24; i++) {
-          const x = (1024 * (i + (j % 2) * 0.5)) / 24,
-            y = (j * 1024) / 48
-          c.fillStyle =
-            'hsl(' + (18 + r() * 10) + ', ' + (5 + r() * 11) + '%, ' + (72 + r() * 22) + '%)'
-          c.fillRect(x, y, 41.6, 20.1)
-          c.fillStyle = '#44272019'
-          c.fillRect(x, y, 41.6, 2)
-          if (r() < 0.4) c.fillRect(x + r() * 30, y + r() * 8, 5 + r() * 6, 0.9)
+          const x = (1024 * (i + shift)) / 24
+          buckets[(r() * 16) | 0].rect(x, y, 41.6, 20.1)
+          shade.rect(x, y, 41.6, 2)
+          if (r() < 0.4) shade.rect(x + r() * 30, y + r() * 8, 5 + r() * 6, 0.9)
         }
+      }
+      for (let k = 0; k < 16; k++) {
+        c.fillStyle = tones[k]
+        c.fill(buckets[k])
+      }
+      c.fillStyle = '#44272019'
+      c.fill(shade)
       for (const y of [0, 512]) {
         c.fillStyle = '#cbc8c4'
         c.fillRect(0, y, 1024, 32)
         c.fillStyle = '#584a4359'
         c.fillRect(0, y + 32, 1024, 3)
         c.fillRect(0, y, 1024, 1.5)
-        for (let j = 0; j < 62; j++) {
-          c.fillStyle = '#5440330b'
-          c.fillRect(r() * 1024, y + 18, r() * 12, r() * 165)
-        }
+        c.fillStyle = '#5440330b'
+        c.beginPath()
+        for (let j = 0; j < 62; j++) c.rect(r() * 1024, y + 18, r() * 12, r() * 165)
+        c.fill()
       }
       for (const x of [0, 488]) {
         c.fillStyle = '#d6d2cc'

@@ -4,7 +4,6 @@ import * as T from 'three'
 import { random, clamp } from './path'
 
 const { floor, sin, cos, abs, PI } = Math
-const mix = (a, b, t) => a + (b - a) * t
 export const smooth = (v) => {
   const t = clamp(v, 0, 1)
   return t * t * (3 - 2 * t)
@@ -18,9 +17,16 @@ function sample(x, z) {
 export function noise(x, z) {
   const i = floor(x),
     j = floor(z),
-    u = smooth(x - i),
-    v = smooth(z - j)
-  return mix(mix(sample(i, j), sample(i + 1, j), u), mix(sample(i, j + 1), sample(i + 1, j + 1), u), v)
+    fx = x - i,
+    fz = z - j,
+    u = fx * fx * (3 - 2 * fx),
+    v = fz * fz * (3 - 2 * fz)
+  const a = sample(i, j),
+    b = sample(i + 1, j),
+    c = sample(i, j + 1),
+    d = sample(i + 1, j + 1)
+  const ab = a + (b - a) * u
+  return ab + (c + (d - c) * u - ab) * v
 }
 export function erosion(x, z) {
   const u = x + noise(x * 0.017, z * 0.023) * 11
@@ -37,33 +43,57 @@ export function erosion(x, z) {
 
 // Periodic multi-scale scree with pale quartz, weathered soil and darker
 // mineral seams. A small tile is repeated on oblique world-space axes.
-export function rockMap() {
+let rockData = null
+let rockTex = null
+function buildRockData() {
   const n = 256,
     r = random(73501),
     data = new Uint8Array(n * n * 4)
-  function periodic(x, z, f) {
+  function table(f) {
+    const t = new Float32Array(f * f)
+    for (let y = 0; y < f; y++)
+      for (let x = 0; x < f; x++) t[y * f + x] = sample(x, y)
+    return t
+  }
+  const t9 = table(9),
+    t18 = table(18),
+    t29 = table(29),
+    t70 = table(70)
+  function periodic(x, z, f, tbl) {
     const u = x * f,
       v = z * f,
       i = floor(u),
       j = floor(v),
-      a = smooth(u - i),
-      b = smooth(v - j)
-    const s = (x, y) => sample((x + f) % f, (y + f) % f)
-    return mix(mix(s(i, j), s(i + 1, j), a), mix(s(i, j + 1), s(i + 1, j + 1), a), b)
+      fx = u - i,
+      fz = v - j,
+      a = fx * fx * (3 - 2 * fx),
+      b = fz * fz * (3 - 2 * fz)
+    const i0 = ((i % f) + f) % f,
+      i1 = i0 + 1 < f ? i0 + 1 : 0
+    const j0 = ((j % f) + f) % f,
+      j1 = j0 + 1 < f ? j0 + 1 : 0
+    const r0 = j0 * f,
+      r1 = j1 * f
+    const v00 = tbl[r0 + i0],
+      v10 = tbl[r0 + i1],
+      v01 = tbl[r1 + i0],
+      v11 = tbl[r1 + i1]
+    const top = v00 + (v10 - v00) * a
+    return top + (v01 + (v11 - v01) * a - top) * b
   }
-  for (let j = 0; j < n; j++)
+  for (let j = 0; j < n; j++) {
+    const z = j / n
     for (let i = 0; i < n; i++) {
       const x = i / n,
-        z = j / n,
         k = (j * n + i) * 4
-      const fleck = periodic(x, z, 29)
-      const t = periodic(x, z + 0.032 * fleck, 9)
-      const strata = abs(periodic(x, z + 0.053 * t, 18))
+      const fleck = periodic(x, z, 29, t29)
+      const t = periodic(x, z + 0.032 * fleck, 9, t9)
+      const strata = abs(periodic(x, z + 0.053 * t, 18, t18))
       const value = clamp(
         177 +
           t * 29 +
           fleck * 33 +
-          periodic(x, z, 70) * 45 +
+          periodic(x, z, 70, t70) * 45 +
           (r() - 0.5) * 72 +
           (strata < 0.098 ? 29 : 0) -
           (fleck > 0.5 ? 26 : 0),
@@ -75,12 +105,22 @@ export function rockMap() {
       data[k + 2] = value - 9 + 12 * t
       data[k + 3] = 255
     }
-  const tex = new T.DataTexture(data, n, n)
+  }
+  return data
+}
+export function rockMap() {
+  if (rockTex) return rockTex
+  rockData ??= buildRockData()
+  const tex = new T.DataTexture(rockData, 256, 256)
   tex.wrapS = tex.wrapT = T.RepeatWrapping
   tex.generateMipmaps = true
   tex.magFilter = T.LinearFilter
   tex.minFilter = T.LinearMipmapLinearFilter
   tex.needsUpdate = true
+  tex.addEventListener('dispose', () => {
+    if (rockTex === tex) rockTex = null
+  })
+  rockTex = tex
   return tex
 }
 

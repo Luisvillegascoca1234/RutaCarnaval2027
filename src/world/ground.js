@@ -9,76 +9,111 @@ export function streetSurface(lots, ground, sidewalk, grain) {
   const scale = coarse ? 1 : 2
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 2048 * scale
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  const ctx = canvas.getContext('2d')
   ctx.scale(scale, scale)
   ctx.translate(1750, 256)
   ctx.fillStyle = '#edffff'
   ctx.fillRect(-1750, -256, 2048, 2048)
   ctx.globalCompositeOperation = 'darken'
   const r = random(31867)
+  // Reuse 2 pre-built tyre-wear gradients instead of allocating ~1,800 linear gradients.
+  const bandA = ctx.createLinearGradient(-0.79, 0, 0.79, 0)
+  bandA.addColorStop(0, '#ffffff')
+  bandA.addColorStop(0.46, '#cbffff')
+  bandA.addColorStop(1, '#ffffff')
+  const bandB = ctx.createLinearGradient(-0.79, 0, 0.79, 0)
+  bandB.addColorStop(0, '#ffffff')
+  bandB.addColorStop(0.46, '#d4ffff')
+  bandB.addColorStop(1, '#ffffff')
+  const ox = 1750 * scale,
+    oz = 256 * scale
   for (let m = 0; m < meters; m += 5) {
     const { x, z, yaw } = sample(m)
     const { left, right } = profileAt(m)
-    ctx.save()
-    ctx.translate(x, z)
-    ctx.rotate(-yaw)
+    const c = Math.cos(-yaw) * scale,
+      s = Math.sin(-yaw) * scale
+    const ex = x * scale + ox,
+      ez = z * scale + oz
     const lane =
       m < 170 ? [0.17] : m < 1487 ? [4.5, -4.45] : m < 1600 ? [-2.3] : m < 2842 ? [0] : []
     for (const d of lane) {
       for (const k of [-1, 1]) {
         const strip = d + k * 0.79 + (r() - 0.5) * 0.16
-        const band = ctx.createLinearGradient(strip - 0.79, 0, strip + 0.79, 0)
-        band.addColorStop(0, '#ffffff')
-        band.addColorStop(0.46, r() > 0.5 ? '#cbffff' : '#d4ffff')
-        band.addColorStop(1, '#ffffff')
-        ctx.fillStyle = band
-        ctx.fillRect(strip - 0.79, -1, 1.58, 7)
+        ctx.setTransform(c, s, -s, c, ex + c * strip, ez + s * strip)
+        ctx.fillStyle = r() > 0.5 ? bandA : bandB
+        ctx.fillRect(-0.79, -1, 1.58, 7)
       }
     }
     if (m < 2842 && r() < 0.085) {
+      ctx.setTransform(c, s, -s, c, ex, ez)
       const width = 1.2 + 2.6 * r()
       ctx.fillStyle = r() > 0.3 ? '#c8ffff' : '#b4ffff'
       ctx.fillRect(-right + 1.4 + (right + left - width - 2.8) * r(), -1, width, 1 + 6 * r())
     }
-    ctx.restore()
   }
+  ctx.setTransform(scale, 0, 0, scale, ox, oz)
   rodaduras(ctx)
+  // Reuse one unit-height wall occlusion gradient scaled per lot via setTransform,
+  // and batch both sun-direction shadow passes into 2 world-space Path2D fills.
+  const wallAO = ctx.createLinearGradient(0, 0, 0, -1)
+  wallAO.addColorStop(0, '#79ffff')
+  wallAO.addColorStop(0.17, '#acffff')
+  wallAO.addColorStop(0.55, '#d8ffff')
+  wallAO.addColorStop(1, '#ffffff')
+  const shadow1 = new Path2D()
+  const shadow2 = new Path2D()
+  const a2 = 0.72 / 0.37,
+    b2 = -0.63 / 0.37
+  ctx.fillStyle = wallAO
   for (const w of lots) {
     if (w.dist > 48 && !w.front?.calle && !w.front?.plaza) continue
-    ctx.save()
-    ctx.translate(w.x, w.z)
-    ctx.rotate(Math.atan2(w.v, w.u))
+    const len = Math.hypot(w.u, w.v)
+    const cu = w.u / len,
+      sv = w.v / len
     const width = w.width
     const radius = Math.min(5, w.h * 0.39)
-    // Softer, wider occlusion at the base of deep blocks.
-    const light = ctx.createLinearGradient(0, 0, 0, -radius)
-    for (const [t, col] of [
-      [0, '#79ffff'],
-      [0.17, '#acffff'],
-      [0.55, '#d8ffff'],
-      [1, '#ffffff'],
-    ])
-      light.addColorStop(t, col)
-    ctx.fillStyle = light
-    ctx.fillRect(-width * 0.5, -radius, width, radius + 0.15)
-    for (const [a, b, col] of [
-      w.m < 175 ? [-0.46, 0.85, '#ff62ff'] : [-0.24, 0.796, '#ff62ff'],
-      [0.72 / 0.37, -0.63 / 0.37, '#ffff72'],
-    ]) {
-      const dx = (a * w.u + b * w.v) * w.h
-      const dz = (-a * w.v + b * w.u) * w.h
-      if (dz > 0) continue
-      ctx.fillStyle = col
-      ctx.beginPath()
-      ctx.moveTo(-width / 2, 0)
-      ctx.lineTo(width / 2, 0)
-      ctx.lineTo(width / 2 + dx, dz)
-      ctx.lineTo(-width / 2 + dx, dz)
-      ctx.closePath()
-      ctx.fill()
+    if (radius > 0) {
+      ctx.setTransform(
+        scale * cu,
+        scale * sv,
+        -scale * sv * radius,
+        scale * cu * radius,
+        scale * w.x + ox,
+        scale * w.z + oz,
+      )
+      ctx.fillRect(-width * 0.5, -1, width, 1 + 0.15 / radius)
     }
-    ctx.restore()
+    const hw = width * 0.5
+    const x0 = w.x - hw * cu,
+      z0 = w.z - hw * sv
+    const x1 = w.x + hw * cu,
+      z1 = w.z + hw * sv
+    const a1 = w.m < 175 ? -0.46 : -0.24,
+      b1 = w.m < 175 ? 0.85 : 0.796
+    if ((-a1 * w.v + b1 * w.u) * w.h <= 0) {
+      const wx = a1 * w.h,
+        wz = b1 * w.h
+      shadow1.moveTo(x0, z0)
+      shadow1.lineTo(x1, z1)
+      shadow1.lineTo(x1 + wx, z1 + wz)
+      shadow1.lineTo(x0 + wx, z0 + wz)
+      shadow1.closePath()
+    }
+    if ((-a2 * w.v + b2 * w.u) * w.h <= 0) {
+      const wx = a2 * w.h,
+        wz = b2 * w.h
+      shadow2.moveTo(x0, z0)
+      shadow2.lineTo(x1, z1)
+      shadow2.lineTo(x1 + wx, z1 + wz)
+      shadow2.lineTo(x0 + wx, z0 + wz)
+      shadow2.closePath()
+    }
   }
+  ctx.setTransform(scale, 0, 0, scale, ox, oz)
+  ctx.fillStyle = '#ff62ff'
+  ctx.fill(shadow1)
+  ctx.fillStyle = '#ffff72'
+  ctx.fill(shadow2)
   const mask = new T.CanvasTexture(canvas)
   mask.flipY = false
   mask.anisotropy = 4

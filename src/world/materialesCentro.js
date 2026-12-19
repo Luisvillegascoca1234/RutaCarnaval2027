@@ -16,9 +16,31 @@ export const swatches = Object.fromEntries(tiles.map((name,i)=>{
   return [name,[u+.0009,u+.1241,v-.2482,v-.0018]]
 }))
 
-export function materialesCentro() {
+// Cached 256×256 speckle stamp replaces 32 × 3,500 = 112,000 individual fillRect calls.
+let speckleTile = null
+function getSpeckleTile() {
+  if (speckleTile) return speckleTile
+  const n = 256
   const cv = document.createElement('canvas')
-  const scale = matchMedia('(pointer:coarse)').matches ? .5 : 1
+  cv.width = cv.height = n
+  const c = cv.getContext('2d')
+  const r = random(19564 ^ 0x4c4c)
+  const dark = new Path2D(),
+    light = new Path2D()
+  // Exact same speckle density as 3,500 per 384×384 tile (3500 * 256² / 384² ≈ 1556).
+  for (let j = 0; j < 1556; j++) {
+    ;(j & 1 ? dark : light).rect(r() * n, r() * n, 0.5 + r() * 2, 0.5 + r() * 2)
+  }
+  c.fillStyle = '#371f1427'
+  c.fill(dark)
+  c.fillStyle = '#fff4dc1e'
+  c.fill(light)
+  speckleTile = cv
+  return cv
+}
+
+function bakeCentro(scale) {
+  const cv = document.createElement('canvas')
   cv.width=3072*scale
   cv.height=1536*scale
   const c=cv.getContext('2d')
@@ -173,33 +195,41 @@ export function materialesCentro() {
       }
       if (name==='visillo'||name==='cortina'){
         const end=name==='visillo'?384:116
+        const lace=name==='visillo'?new Path2D():null
         for(let k=0;k<2;k++) for(let x=0;x<end;x+=9+r()*8) {
           const a=k===0?x:384-x
           const y=17+6*r()
           rect(a,y,15,384,grad(a,y,a+16,y,'#9b887871','#dbd4bf9c','#8e796b6c','#514f4a6e'))
-          if(name==='visillo')for(let j=1;j<42;j++)rect(a+4+2*sin(j),y+j*8,4,3,'#ebede13a')
+          if(lace)for(let j=1;j<42;j++)lace.rect(a+4+2*sin(j),y+j*8,4,3)
         }
+        if(lace){c.fillStyle='#ebede13a';c.fill(lace)}
       }
       if(name==='oficina')for(let j=0;j<29;j++)rect(0,10*j,384,7,'#c3bca572')
       for(let j=0;j<8;j++)rect(r()*384,0,1+r()*6,384,'#ffffff0a')
       rect(0,0,384,384,grad(0,0,64,300,'#090b1044','#fff0','#b6dbe012','#17252d14'))
     }else if(name==='malla'){
       rect(0,0,384,384,'#262828')
+      c.strokeStyle='#a7a89b';c.lineWidth=2;c.beginPath()
       for(let y=0;y<384;y+=16)for(let x=0;x<384;x+=32){
-        c.strokeStyle='#a7a89b';c.lineWidth=2;c.beginPath()
-        c.moveTo(x,y);c.lineTo(x+16,y+16);c.lineTo(x+32,y);c.stroke()
+        c.moveTo(x,y);c.lineTo(x+16,y+16);c.lineTo(x+32,y)
       }
+      c.stroke()
     }else if (name==='madera'||name==='porton'){
       rect(0,0,384,384,'#704538')
+      const plankGrain=new Path2D()
       for(let x=0;x<384;x+=32){
         rect(x,0,31,384,grad(x,0,x+32,0,'#38201a','#995e3e','#77442b','#48281b'))
-        for(let k=0;k<19;k++) rect(x+r()*31,r()*384,1,r()*200,'#23121242')
+        for(let k=0;k<19;k++) plankGrain.rect(x+r()*31,r()*384,1,r()*200)
       }
+      c.fillStyle='#23121242';c.fill(plankGrain)
       if(name==='madera')for(let j=0;j<3;j++)for(let k=0;k<2;k++){
         const x=13+185*k,y=13+124*j
         rect(x,y,169,111,'#381d15');rect(x+4,y+3,162,105,'#946044');rect(x+9,y+6,151,100,'#4b2820');rect(x+14,y+10,141,89,'#72402d')
       }
-      for(let x=0;x<720;x++)rect(r()*384,r()*384,.5+r()*1.7,r()*67,r()>.5?'#eba6601c':'#1507002e')
+      const grainLight=new Path2D(),grainDark=new Path2D()
+      for(let x=0;x<720;x++)(r()>.5?grainLight:grainDark).rect(r()*384,r()*384,.5+r()*1.7,r()*67)
+      c.fillStyle='#eba6601c';c.fill(grainLight)
+      c.fillStyle='#1507002e';c.fill(grainDark)
       for(const x of [20,350])for(const y of [33,307]){rect(x,y,10,33,'#251e1c');rect(x,y,10,1,'#bb8858')}
     }else if (i>=8&&i<16||i>=24&&i<=27) interior(name)
     else if(name==='cortinaMetal'||name==='cochera'||name==='metal'){
@@ -229,16 +259,50 @@ export function materialesCentro() {
         rect(k,j,a-(wall?0:2),b-(wall?0:2),tone)
         if(stone){rect(k,j,a-3,3,'#fffdf5aa');rect(k+4,j+5,a-10,b-10,'#2e221120')}
       }
-      if(wall)for(let k=0;k<(name==='estuco'?36:14);k++){
-        const a=r()*384,b=r()*384,t=r()*12
-        for(let j=0;j<40;j++)oval(a+t*(r()-.5)*2,b+t*(r()-.5),r()*t*.52,.5+r()*t*.32,'#59342313')
+      if(wall){
+        c.fillStyle='#59342313'
+        c.beginPath()
+        for(let k=0;k<(name==='estuco'?36:14);k++){
+          const a=r()*384,b=r()*384,t=r()*12
+          for(let j=0;j<40;j++){
+            const cx=a+t*(r()-.5)*2,cy=b+t*(r()-.5),rx=r()*t*.52,ry=.5+r()*t*.32
+            c.moveTo(cx+rx,cy)
+            c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2)
+          }
+        }
+        c.fill()
       }
     }
-    for(let j=0;j<3500;j++)rect(r()*384,r()*384,.5+r()*2,.5+r()*2,j%2?'#371f1427':'#fff4dc1e')
     c.restore()
   }
-  const tex=new T.CanvasTexture(cv)
+  c.fillStyle=c.createPattern(getSpeckleTile(),'repeat')
+  c.fillRect(0,0,3072,1536)
+  return cv
+}
+
+let cachedCentro=null
+export function materialesCentro() {
+  const scale = matchMedia('(pointer:coarse)').matches ? .5 : 1
+  if(cachedCentro && cachedCentro.scale===scale) return cachedCentro.tex
+  const tex=new T.CanvasTexture(null)
   tex.colorSpace=T.SRGBColorSpace
   tex.anisotropy=4
+  let cv=null
+  Object.defineProperty(tex.source,'data',{
+    configurable:true,
+    enumerable:true,
+    get(){
+      if(!cv) cv=bakeCentro(scale)
+      return cv
+    },
+    set(v){
+      cv=v
+    },
+  })
+  tex.addEventListener('dispose',()=>{
+    if(cachedCentro?.tex===tex) cachedCentro=null
+    cv=null
+  })
+  cachedCentro={scale,tex}
   return tex
 }

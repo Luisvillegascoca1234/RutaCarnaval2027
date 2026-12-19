@@ -69,11 +69,16 @@ const palette = {
   sports: ['#332d2b', '#eccba9'],
   computer: ['#333032', '#34cede'],
 }
-export function storeAtlas() {
+function bakeStoreCanvas() {
   const cv = document.createElement('canvas')
   cv.width = 2048
   cv.height = 1536
   const c = cv.getContext('2d')
+  const gloss = c.createLinearGradient(0, 0, 0, 128)
+  gloss.addColorStop(0, '#0005')
+  gloss.addColorStop(0.25, '#ffffff12')
+  gloss.addColorStop(0.85, '#ffffff00')
+  gloss.addColorStop(1, '#13111435')
   for (const [i, [, , name, kind]] of stores.entries()) {
     c.save()
     c.translate((i % 4) * 512, Math.floor(i / 4) * 128)
@@ -116,18 +121,32 @@ export function storeAtlas() {
       c.font = 'bold 20px Arial'
       c.fillText(sub, pharmacy ? 290 : 256, 36, 375)
     }
-    const g = c.createLinearGradient(0, 0, 0, 128)
-    g.addColorStop(0, '#0005')
-    g.addColorStop(0.25, '#ffffff12')
-    g.addColorStop(0.85, '#ffffff00')
-    g.addColorStop(1, '#13111435')
-    c.fillStyle = g
+    c.fillStyle = gloss
     c.fillRect(0, 0, 512, 128)
     c.restore()
   }
-  const tex = new T.CanvasTexture(cv)
+  return cv
+}
+
+export function storeAtlas() {
+  const tex = new T.CanvasTexture(null)
   tex.anisotropy = 6
   tex.colorSpace = T.SRGBColorSpace
+  let cv = null
+  Object.defineProperty(tex.source, 'data', {
+    configurable: true,
+    enumerable: true,
+    get() {
+      if (!cv) cv = bakeStoreCanvas()
+      return cv
+    },
+    set(v) {
+      cv = v
+    },
+  })
+  tex.addEventListener('dispose', () => {
+    cv = null
+  })
   return tex
 }
 export function shopSigns(batch, lot, pt, box) {
