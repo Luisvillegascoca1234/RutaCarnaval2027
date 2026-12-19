@@ -1,21 +1,17 @@
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+export { obstaculosSurtidor } from './centroObstaculos'
 
 // Esquina de Oblitas. La cubierta hexagonal sigue el contorno de la vía
 // 444569240 de OSM. Se dibuja desde el frente de la oficina, pero con la
 // inclinación propia del patio. La boca de entrada queda abierta al norte.
 const vertices=[[-134.32,70.25],[-124.30,69.29],[-125.69,54.81],[-128.77,46.76],[-133.77,47.29],[-135.67,56.16]]
 const largo=Math.hypot(10.02,.96), c=10.02/largo,s=.96/largo
-const mundo=(a,d)=>[-134.32+c*a+s*d,70.25-s*a+c*d]
 const perimetro=vertices.map(([x,z])=>[c*(x+134.32)-s*(z-70.25),s*(x+134.32)+c*(z-70.25)])
 const blanco=0xf4f2e9,frio=0xd7d6ce, rojo=0xa82c2b,azul=0x21548b, negro=0x302f2d, amarillo=0xe5b13d
 const islas=[1.72,8.21]
 const columnas=[-17.64,-9.72,-1.793]
 const lados=[-1,1]
-export function obstaculosSurtidor(disco){
-  for(const a of islas) for(let d=-18.036;d<-.881;d+=.428)disco(...mundo(a,d),.784)
-  for(let d=-13.98;d<-6.23;d+=.321)disco(...mundo(-2.12,d),.438)
-}
 
 function franjas(g,y,prof){
   g.box(g.W/2,y,prof/2,g.W,.887,prof,blanco)

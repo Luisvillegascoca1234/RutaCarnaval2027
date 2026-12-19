@@ -1,6 +1,5 @@
 import { apoyosFlores } from './senalesFlores'
-import { obstaculosSurtidor } from './surtidor'
-import { abierto } from './edificiosEstacion'
+import { obstaculosSurtidor, abierto } from './centroObstaculos'
 import { expositores } from './localesCentro'
 import * as T from 'three'
 import { random } from './path'

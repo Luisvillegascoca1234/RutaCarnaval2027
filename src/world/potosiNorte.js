@@ -1,6 +1,6 @@
 import {cuadra,acera,predio as casa,puerta,local,cortina} from './predios'
 
-import {cal} from './potosiNorteCasas'
+const cal=0xf6f1e6
 
 const calle='POTOSÍ'
 const adoquin={adoquin:true,aparcar:[]}

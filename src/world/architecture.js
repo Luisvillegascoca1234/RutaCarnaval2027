@@ -2,6 +2,7 @@ import { utilities } from './comercio'
 import * as T from 'three'
 import { nearest, sample, nodes } from './path'
 import * as norte from './norte'
+import { createRetryTracker } from './chunkLoader'
 import {
   bolivarBottom,
   bolivarProfile,
@@ -45,31 +46,46 @@ export function getPagador() {
   return pagadorMod
 }
 
+const zoneRetries = createRetryTracker()
+
 export function ensureZone(key) {
   const z = zoneOfKey(key)
   if (z === 0 || districts[z]) return null
   if (pendingZones[z]) return pendingZones[z]
+  if (zoneRetries.blocked(z)) return null
   let loader
   if (z === 1) {
     loader = import('./archBolivar.js').then((m) => {
       districts[1] = m.bolivar
       pagadorMod = m.pagador
+      return true
     })
   } else if (z === 2) {
     loader = import('./archCentro.js').then((m) => {
       districts[2] = m.centro
       centralMod = m.central
+      return true
     })
   } else if (z === 3) {
     loader = import('./archOeste.js').then((m) => {
       districts[3] = m.oeste
+      return true
     })
   } else {
     return null
   }
-  const p = loader.finally(() => {
-    pendingZones[z] = null
-  })
+  const p = loader
+    .then((ok) => {
+      zoneRetries.clear(z)
+      return ok
+    })
+    .catch(() => {
+      zoneRetries.markFailed(z)
+      return false
+    })
+    .finally(() => {
+      pendingZones[z] = null
+    })
   pendingZones[z] = p
   return p
 }

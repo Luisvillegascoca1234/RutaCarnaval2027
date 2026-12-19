@@ -1,7 +1,8 @@
 import { enBelzu, nivelPasarela, alturaBelzu, sobrePasarela, rutaPasarela } from './pisoPasarela'
 import { pisoUnion } from './pisoUnion'
 import { zonaPaseo } from './ejesCentro'
-import { registerView, linkedView, viewHash } from './references'
+import { isViewHash, loadViewData, getViewData } from './viewLinks'
+import { createRetryTracker } from './chunkLoader'
 import { altitude } from './grade'
 import * as T from 'three'
 import { createParade } from './parade'
@@ -570,61 +571,88 @@ function createProgressiveLandmarks(scene, proj, festival) {
     civicaPromise = null,
     civicaFloorFn = null
 
+  const landmarkRetries = createRetryTracker()
+
   function loadBolivar() {
-    if (bolivarMod || bolivarPromise) return
+    if (bolivarMod || bolivarPromise || landmarkRetries.blocked('bolivar')) return
     pendingLoads++
     bolivarPromise = import('./bolivarPintura')
       .then(({ createBolivarPaint }) => {
+        landmarkRetries.clear('bolivar')
         if (disposed) return
         bolivarMod = createBolivarPaint(scene)
         bolivarMod.update(lastX, lastZ)
       })
+      .catch(() => {
+        landmarkRetries.markFailed('bolivar')
+        bolivarPromise = null
+      })
       .finally(() => pendingLoads--)
   }
   function loadCloister() {
-    if (cloisterMod || cloisterPromise) return
+    if (cloisterMod || cloisterPromise || landmarkRetries.blocked('cloister')) return
     pendingLoads++
     cloisterPromise = import('./convento')
       .then(({ createConvento }) => {
+        landmarkRetries.clear('cloister')
         if (disposed) return
         cloisterMod = createConvento(scene, proj)
         cloisterMod.update(lastTime, lastX, lastZ)
       })
+      .catch(() => {
+        landmarkRetries.markFailed('cloister')
+        cloisterPromise = null
+      })
       .finally(() => pendingLoads--)
   }
   function loadChurch() {
-    if (churchMod || churchPromise) return
+    if (churchMod || churchPromise || landmarkRetries.blocked('church')) return
     pendingLoads++
     churchPromise = import('./socavon')
       .then(({ createSocavon }) => {
+        landmarkRetries.clear('church')
         if (disposed) return
         churchMod = createSocavon(scene, proj)
         churchMod.update(lastTime, lastX, lastZ, lastAerial)
       })
+      .catch(() => {
+        landmarkRetries.markFailed('church')
+        churchPromise = null
+      })
       .finally(() => pendingLoads--)
   }
   function loadPlaza() {
-    if (plazaMod || plazaPromise) return
+    if (plazaMod || plazaPromise || landmarkRetries.blocked('plaza')) return
     pendingLoads++
     plazaPromise = import('./plaza')
       .then(({ createPlaza }) => {
+        landmarkRetries.clear('plaza')
         if (disposed) return
         plazaMod = createPlaza(scene, proj)
         plazaMod.update(lastTime, lastX, lastZ)
       })
+      .catch(() => {
+        landmarkRetries.markFailed('plaza')
+        plazaPromise = null
+      })
       .finally(() => pendingLoads--)
   }
   function loadCivica() {
-    if (civicaMod || civicaPromise) return
+    if (civicaMod || civicaPromise || landmarkRetries.blocked('civica')) return
     pendingLoads++
     civicaPromise = import('./civica')
       .then(({ createCivica, civicaFloor }) => {
+        landmarkRetries.clear('civica')
         if (disposed) return
         civicaFloorFn = civicaFloor
         civicaMod = createCivica(scene, proj, festival)
         obstacles.push(...civicaMod.obstacles)
         festivalObstacles.push(...civicaMod.festivalObstacles)
         civicaMod.update(lastTime, lastX, lastZ)
+      })
+      .catch(() => {
+        landmarkRetries.markFailed('civica')
+        civicaPromise = null
       })
       .finally(() => pendingLoads--)
   }
@@ -862,22 +890,31 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   const visitors = createVisitors(festival, project, city, landmarks, fiesta)
   const walker = createWalker(scene)
   const guide = createGuide(scene, camera, overlay, troupe, fiesta, inspect)
-  const initialView = linkedView(location.hash)
+  const initialHash = location.hash
+  const hasInitialView = isViewHash(initialHash)
   let firstFrame = true,
     urgent = false
   const poke = () => {}
+  const trafficRetries = createRetryTracker()
   function ensureTraffic() {
-    if (traffic || trafficLoading || disposed) return trafficLoading
-    trafficLoading = import('./traffic').then(({ createTraffic }) => {
-      trafficLoading = null
-      if (disposed) return
-      traffic = createTraffic(scene, city, { streetSurface: false })
-      if (!festival.visible && !nivel && blocked(x, z)) {
-        const p = sample(nearest(x, z).meter)
-        x = p.x
-        z = p.z
-      }
-    })
+    if (traffic || trafficLoading || disposed || trafficRetries.blocked('traffic'))
+      return trafficLoading
+    trafficLoading = import('./traffic')
+      .then(({ createTraffic }) => {
+        trafficRetries.clear('traffic')
+        trafficLoading = null
+        if (disposed) return
+        traffic = createTraffic(scene, city, { streetSurface: false })
+        if (!festival.visible && !nivel && blocked(x, z)) {
+          const p = sample(nearest(x, z).meter)
+          x = p.x
+          z = p.z
+        }
+      })
+      .catch(() => {
+        trafficRetries.markFailed('traffic')
+        trafficLoading = null
+      })
     return trafficLoading
   }
   const keys = new Set(),
@@ -894,8 +931,8 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     auto = false,
     paused = false,
     distance =
-      initialView ||
-      ['#mercado', '#velasco', '#3d', '#socavon', '#civica', '#plaza'].includes(location.hash)
+      hasInitialView ||
+      ['#mercado', '#velasco', '#3d', '#socavon', '#civica', '#plaza'].includes(initialHash)
         ? 0
         : 30,
     targetDistance = distance,
@@ -948,7 +985,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     vx = vz = 0
   }
   function stopWalking() {
-    if (aligned && linkedView(location.hash)) history.replaceState(null, '', '#3d')
+    if (aligned && isViewHash(location.hash)) history.replaceState(null, '', '#3d')
     aligned = false
     visiting = ''
     turn = null
@@ -1003,7 +1040,10 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       festival.visible = false
       aligned = remember.current.aligned || false
       distance = targetDistance = remember.current.distance || 0
-      if (aligned && !initialView) history.replaceState(null, '', viewHash(aligned))
+      if (aligned && !hasInitialView) {
+        const vd = getViewData()
+        if (vd) history.replaceState(null, '', vd.viewHash(aligned))
+      }
     }
   }
   function zoomTo(d) {
@@ -1124,12 +1164,19 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   }
   function matchView(view, hash) {
     if (!view) {
-      if (aligned && linkedView(location.hash)) history.replaceState(null, '', '#3d')
+      if (aligned && isViewHash(location.hash)) history.replaceState(null, '', '#3d')
       aligned = false
       nextHud = 0
       return
     }
-    const pose = registerView(view, view.nivel ? (a,b)=>!sobrePasarela(a,b) : blocked)
+    const vd = getViewData()
+    if (!vd) {
+      loadViewData().then((loaded) => {
+        if (!disposed && loaded) matchView(view, hash)
+      })
+      return true
+    }
+    const pose = vd.registerView(view, view.nivel ? (a,b)=>!sobrePasarela(a,b) : blocked)
     if (!pose) {
       notice = 'Punto ocupado. Prueba otra vista de la calle.'
       until = clock + 3
@@ -1141,7 +1188,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     ;({ x, z, yaw, pitch } = pose)
     nivel=view.nivel || 0
     aligned = view
-    history.replaceState(null, '', hash || viewHash(view))
+    history.replaceState(null, '', hash || vd.viewHash(view))
     heading = yaw
     nextName = 0
     urgent = true
@@ -1511,10 +1558,20 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       else radar(mini, x, z, yaw, !festival.visible && (aligned?.id || h.dist > 17) && lastName)
     }
   }
-  if (initialView) {
+  if (hasInitialView) {
     festival.visible = false
     ensureTraffic()
-    matchView(initialView, location.hash)
+    const vd = getViewData()
+    if (vd) {
+      const v = vd.linkedView(initialHash)
+      if (v) matchView(v, initialHash)
+    } else {
+      loadViewData().then((loaded) => {
+        if (disposed || !loaded) return
+        const v = loaded.linkedView(initialHash)
+        if (v) matchView(v, initialHash)
+      })
+    }
   } else if (['#mercado', '#velasco'].includes(location.hash)) {
     const cross = location.hash === '#velasco'
     festival.visible = false
@@ -1544,7 +1601,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       stopWalking()
       festival.visible = value
       if (!value) ensureTraffic()
-      if (value && (linkedView(location.hash) || ['#mercado', '#velasco'].includes(location.hash)))
+      if (value && (isViewHash(location.hash) || ['#mercado', '#velasco'].includes(location.hash)))
         history.replaceState(null, '', '#3d')
       if (!nivel && blocked(x, z)) {
         const p = sample(nearest(x, z).meter)

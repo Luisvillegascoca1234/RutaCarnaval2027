@@ -1,6 +1,7 @@
 import { alero, casas, cintas, plantaCasa } from './carpinteria'
 import { plantaBaja, banderola } from './localesCentro'
 import { senalesFlores } from './senalesFlores'
+import { createRetryTracker } from './chunkLoader'
 
 const albañileria = new Set(['cinta', 'listones', 'galeria', 'oficinas', 'mirador', 'ladrillo'])
 const antiguo = new Set(['adobe', 'casona', 'patio', 'balcones', 'portal', 'cornisa', 'solar'])
@@ -41,6 +42,7 @@ for (const [chunk, names] of Object.entries(CHUNK_STYLES)) {
 
 const loadedChunks = new Set()
 const pendingChunks = new Map()
+const chunkRetries = createRetryTracker()
 
 const loaders = {
   inicio: () => import('./centroInicio.js'),
@@ -87,11 +89,18 @@ export function markAllCentroLoaded() {
 export function loadCentroChunk(name) {
   if (loadedChunks.has(name)) return null
   if (pendingChunks.has(name)) return pendingChunks.get(name)
+  if (chunkRetries.blocked(name)) return null
   const fn = loaders[name]
   if (!fn) return null
   const p = fn()
     .then(() => {
+      chunkRetries.clear(name)
       loadedChunks.add(name)
+      return true
+    })
+    .catch(() => {
+      chunkRetries.markFailed(name)
+      return false
     })
     .finally(() => {
       pendingChunks.delete(name)

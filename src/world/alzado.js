@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { random } from './path'
-import { lantern } from './bolivarAccesorios'
+import { lantern } from './lantern'
 import { swatches } from './materialesCentro'
 
 const tint = new T.Color()

@@ -38,15 +38,24 @@ import {
 } from './architecture'
 import { streetscape } from './streetscape'
 import { softenDistance } from './oruroHorizon'
+import { createRetryTracker } from './chunkLoader'
 
+const cityRetries = createRetryTracker()
 let mierMod = null
 let mierPending = null
 function ensureMier() {
   if (mierMod) return null
   if (mierPending) return mierPending
+  if (cityRetries.blocked('mier')) return null
   const p = import('./mier.js')
     .then((m) => {
+      cityRetries.clear('mier')
       mierMod = m
+      return true
+    })
+    .catch(() => {
+      cityRetries.markFailed('mier')
+      return false
     })
     .finally(() => {
       mierPending = null
@@ -60,9 +69,16 @@ let plazaSurPending = null
 function ensurePlazaSur() {
   if (plazaSurMod) return null
   if (plazaSurPending) return plazaSurPending
+  if (cityRetries.blocked('plazaSur')) return null
   const p = import('./plazaSur.js')
     .then((m) => {
+      cityRetries.clear('plazaSur')
       plazaSurMod = m
+      return true
+    })
+    .catch(() => {
+      cityRetries.markFailed('plazaSur')
+      return false
     })
     .finally(() => {
       plazaSurPending = null
@@ -787,20 +803,24 @@ export function createCity(scene, options = {}) {
     else if (key.startsWith('centro:')) p = loadCentroChunk(key.slice(7))
     if (!p) return null
     if (!inFlight.has(key)) {
-      const wrapped = p.then(() => {
-        inFlight.delete(key)
-        if (disposed) return
-        let marked = false
-        for (const c of cells.values()) {
-          if (c.group && c.waitingChunks?.has(key)) {
-            c.waitingChunks.delete(key)
-            c.dirty = true
-            marked = true
+      const wrapped = p
+        .then((ok) => {
+          inFlight.delete(key)
+          if (disposed || ok === false) return
+          let marked = false
+          for (const c of cells.values()) {
+            if (c.group && c.waitingChunks?.has(key)) {
+              c.waitingChunks.delete(key)
+              c.dirty = true
+              marked = true
+            }
           }
-        }
-        if (marked) needsRebuild = true
-        onChunkReadyCb?.()
-      })
+          if (marked) needsRebuild = true
+          onChunkReadyCb?.()
+        })
+        .catch(() => {
+          inFlight.delete(key)
+        })
       inFlight.set(key, wrapped)
     }
     return inFlight.get(key)
@@ -1009,6 +1029,9 @@ export function createCity(scene, options = {}) {
       if (d > 308) continue
       if (c.group && !c.dirty) {
         updateVisibility(c, d)
+        if (c.waitingChunks?.size) {
+          for (const k of c.waitingChunks) triggerKey(k)
+        }
         if (d >= 158 || c.detailsBuilt || !c.hasFront) continue
       }
       const dot = flen > 1e-4 && d > 1 ? ((c.x - x) * fx + (c.z - z) * fz) / d : 0

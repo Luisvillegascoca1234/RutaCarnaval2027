@@ -1,11 +1,4 @@
-import { views, closestView, linkedView, orientView, nearbyView } from './references'
-import {
-  orientStreet,
-  otherStreets,
-  primaryStreets,
-  streetById,
-  streetGroups,
-} from './vistasCentro'
+import { isViewHash, STREET_MENU, getViewData, loadViewData } from './viewLinks'
 import React, { useRef, useEffect, useState } from 'react'
 import {
   ChevronDown,
@@ -121,7 +114,14 @@ function Stick({ engine }) {
   )
 }
 
-function Streets({ jump }) {
+if (typeof location !== 'undefined' && isViewHash(location.hash)) loadViewData()
+
+const fallbackPrimary = STREET_MENU.primary.map(([id, street]) => ({ id, street }))
+const fallbackOther = STREET_MENU.other.map(([id, street]) => ({ id, street }))
+
+function Streets({ jumpById, viewData, ensureViewData }) {
+  const primary = viewData ? viewData.primaryStreets : fallbackPrimary
+  const other = viewData ? viewData.otherStreets : fallbackOther
   const options = (points) =>
     points.map((v) => (
       <option key={v.id} value={v.id}>
@@ -130,26 +130,32 @@ function Streets({ jump }) {
       </option>
     ))
   return (
-    <label className="icon street-jump" title="Explorar calles del centro">
+    <label
+      className="icon street-jump"
+      title="Explorar calles del centro"
+      onMouseEnter={ensureViewData}
+    >
       <Signpost />
       <span>Calles</span>
       <ChevronDown />
       <select
         aria-label="Explorar calles del centro"
         value=""
-        onChange={(e) => jump(streetById.get(e.target.value))}
+        onFocus={ensureViewData}
+        onChange={(e) => jumpById(e.target.value)}
       >
         <option disabled value="">
           Ir a una calle
         </option>
-        <optgroup label="Plaza y calles principales">{options(primaryStreets)}</optgroup>
-        <optgroup label="Otras calles">{options(otherStreets)}</optgroup>
+        <optgroup label="Plaza y calles principales">{options(primary)}</optgroup>
+        <optgroup label="Otras calles">{options(other)}</optgroup>
       </select>
     </label>
   )
 }
 
-function Reference({ stop, close, align }) {
+function Reference({ stop, close, align, viewData }) {
+  const { streetGroups, views, closestView, orientStreet, orientView } = viewData
   const points = stop.id ? streetGroups.get(stop.street) : views
   const position = stop.id ? stop.index : closestView(stop.at)
   const direction = stop.direction || ''
@@ -264,20 +270,35 @@ export default function Walk({ index, remember, change, paused }) {
     meter: nodes[index].meter,
     dist: 0,
     auto: false,
-    aligned: linkedView(location.hash),
+    aligned: getViewData()?.linkedView(location.hash) || null,
     aerial:
-      !linkedView(location.hash) &&
+      !isViewHash(location.hash) &&
       !['#mercado', '#velasco', '#3d', '#socavon', '#civica', '#plaza'].includes(location.hash),
   }))
   const [info, inspect] = useState(null)
   const [houses, showHouses] = useState(
     () =>
       ['#mercado', '#velasco'].includes(location.hash) ||
-      !!linkedView(location.hash) ||
+      isViewHash(location.hash) ||
       (remember.current?.index === index && !!remember.current.houses),
   )
   const [compare, setCompare] = useState(false)
+  const [viewData, setViewData] = useState(() => getViewData())
   const [error, setError] = useState('')
+  const ensureViewData = () => {
+    const cur = getViewData()
+    if (cur) {
+      if (!viewData) setViewData(cur)
+      return Promise.resolve(cur)
+    }
+    return loadViewData().then((d) => {
+      if (d) setViewData(d)
+      return d
+    })
+  }
+  useEffect(() => {
+    if (houses || compare || isViewHash(location.hash)) ensureViewData()
+  }, [houses, compare])
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
       try {
@@ -322,15 +343,27 @@ export default function Walk({ index, remember, change, paused }) {
     }
     canvas.current.focus({ preventScroll: true })
   }
+  function jumpById(id) {
+    const vd = getViewData()
+    if (vd) return jump(vd.streetById.get(id))
+    ensureViewData().then((d) => d && jump(d.streetById.get(id)))
+  }
+  function jumpHash(hash) {
+    if (!isViewHash(hash)) return
+    const vd = getViewData()
+    if (vd) return jump(vd.linkedView(hash), hash)
+    ensureViewData().then((d) => d && jump(d.linkedView(hash), hash))
+  }
   useEffect(() => {
-    const open = () => jump(linkedView(location.hash), location.hash)
+    const open = () => jumpHash(location.hash)
     window.addEventListener('hashchange', open)
     return () => window.removeEventListener('hashchange', open)
   }, [houses])
+  const vd = viewData || getViewData()
   const i = here.index
   const offRoute = !here.atTemple && !here.inside && here.dist > 17 && !here.inPlaza
   const point = houses && here.aligned?.id ? here.aligned : null
-  const street = point && streetGroups.get(point.street)
+  const street = point && vd?.streetGroups.get(point.street)
   const name = point
     ? point.name
     : here.inside
@@ -339,7 +372,7 @@ export default function Walk({ index, remember, change, paused }) {
         ? here.street || 'Calles de Oruro'
         : stops[i].name
   const step = (delta) => {
-    if (point) jump(orientStreet(street[point.index + delta], point.direction))
+    if (point && street && vd) jump(vd.orientStreet(street[point.index + delta], point.direction))
     else go(i + delta)
   }
   if (error)
@@ -360,19 +393,25 @@ export default function Walk({ index, remember, change, paused }) {
       {houses &&
         !here.inside &&
         (compare ? (
-          <Reference
-            stop={nearbyView(here)}
-            align={jump}
-            close={() => {
-              if (!point) engine.current?.matchView(null)
-              setCompare(false)
-            }}
-          />
+          vd && (
+            <Reference
+              stop={vd.nearbyView(here)}
+              viewData={vd}
+              align={jump}
+              close={() => {
+                if (!point) engine.current?.matchView(null)
+                setCompare(false)
+              }}
+            />
+          )
         ) : (
           <button
             className="compare"
             aria-label="Comparar con Street View"
-            onClick={() => setCompare(true)}
+            onClick={() => {
+              setCompare(true)
+              ensureViewData()
+            }}
           >
             <PanelsTopLeft />
             <span>
@@ -444,13 +483,15 @@ export default function Walk({ index, remember, change, paused }) {
           <House />
           {!houses && <span>Fachadas</span>}
         </button>
-        {!here.inside && <Streets jump={jump} />}
+        {!here.inside && (
+          <Streets jumpById={jumpById} viewData={vd} ensureViewData={ensureViewData} />
+        )}
         {i === 8 && !here.inside && !compare && !point && (
           <button
             className="icon mier-jump"
             title="Ver 766 Adolfo Mier"
             aria-label="Ver 766 Adolfo Mier"
-            onClick={() => jump(linkedView('#adolfo-mier'))}
+            onClick={() => jumpHash('#adolfo-mier')}
           >
             <LocateFixed />
             <span>766 Adolfo Mier</span>
@@ -497,7 +538,7 @@ export default function Walk({ index, remember, change, paused }) {
       <div className="walk-info">
         <div className="walk-index">
           <Navigation />
-          {point ? (
+          {point && street ? (
             <>
               {point.street} <i /> {point.index + 1} / {street.length}
             </>
@@ -527,11 +568,11 @@ export default function Walk({ index, remember, change, paused }) {
             }
             onChange={(e) => {
               const value = e.target.value
-              if (streetById.has(value)) jump(streetById.get(value))
+              if (vd?.streetById.has(value)) jump(vd.streetById.get(value))
               else go(Number(value))
             }}
           >
-            {point && (
+            {point && street && (
               <optgroup label={point.street}>
                 {street.map((v) => (
                   <option value={v.id} key={v.id}>
@@ -561,7 +602,7 @@ export default function Walk({ index, remember, change, paused }) {
           <button
             className="icon"
             aria-label={point ? 'Punto siguiente de la calle' : 'Siguiente en 3D'}
-            disabled={point ? point.index === street.length - 1 : i === 13}
+            disabled={point && street ? point.index === street.length - 1 : i === 13}
             onClick={() => step(1)}
           >
             <ChevronRight />

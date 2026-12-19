@@ -1,6 +1,8 @@
 import {banderola} from './localesCentro'
 import {ventana} from './carpinteria'
 import {rejas} from './edificiosPagador'
+import {abierto} from './centroObstaculos'
+export {abierto}
 
 const cal=0xf3eee2, blanco=0xe8e7df, gris=0x8d8982, metal=0x464441, nogal=0x653e32
 const rojo=0xb34738, azul=0x254269, verde=0x2d594a
@@ -170,9 +172,6 @@ function ferbo(g,detalle){
 
 // Algunos quioscos están cerrados incluso en las vistas de día. Los
 // abiertos se alinean por número y dejan huecos frente a los árboles.
-export function abierto(p,i){
-  return p.feria||p.instrumentos&&i%2===0||[1,4,5,7,8,11,12,14,18,23,32,35,40,48,49,54,56,58,59,67,68,70,76,78,81,83,86].includes(p.inicio+i)
-}
 function quioscos(g,detalle){
   const {W,H,p,box,band,panel,label,quad}=g
   const n=p.numero,b=W/n, chapa=0x1c5686
