@@ -1,5 +1,5 @@
 import { line, stops } from '../route.js'
-import city from './city.json'
+import city from './trazaCentro'
 import sections from './sections.json'
 
 export function profileAt(m) {

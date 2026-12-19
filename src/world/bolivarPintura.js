@@ -1461,43 +1461,8 @@ export function calleBolivar(w, p, box, q, stencil, shopSign) {
   if (m === -1829) shopSign(box, q, X(0.661), 4.068, 1.647, .791, ['FHUSIONCEL','ACCESORIOS'], 0x285068, 0xffe087)
   if (m === 1884) shopSign(box, q, X(0.746), 3.723, 1.044, 0.517, ['TIGO'], blue, white)
 
-  // The large office behind the low tiled kiosks is visible on Pagador as
-  // a curved glass bay and a blue lift core. Keep the low shop on the corner.
-  if (m === -1704) {
-    const x = S - 4.051,
-      b = 7.707
-    box(x, 12.426, -3.449, b, 18.427, 7.274, 0xe3ded1)
-    for (let j = 0; j < 6; j++) {
-      const y = 3.816 + 2.94 * j
-      const a = x + 0.781
-      box(a, y + 1.061, 0.228, 5.62, 2.056, 0.171, 0x2c4b67)
-      for (let k = 0; k < 6; k++)
-        box(a + 0.898 * (k - 2.5), y + 0.983, 0.327, 0.856, 1.941, 0.074, k % 2 ? 0x435865 : 0x41677f)
-      box(a, y + 0.142, 0.401, 5.741, 0.268, 0.523, 0xc9c6b5)
-      box(a, y + 2.467, 0.367, 5.653, 0.732, 0.41, 0xe4e0d4)
-      for (let k = 0; k < 14; k++) {
-        const edge = (i, z) => [
-          x - 2.75 + 1.151 * Math.cos((Math.PI * i) / 14),
-          y + z,
-          0.247 + 1.154 * Math.sin((Math.PI * i) / 14),
-        ]
-        q(edge(k, 0), edge(k + 1, 0), edge(k + 1, 1.933), edge(k, 1.933), 0x455e75)
-        q(edge(k, 1.933), edge(k + 1, 1.933), edge(k + 1, 2.943), edge(k, 2.943), white)
-        if (k % 2 === 0) box(...edge(k, 0.95), 0.026, 1.964, 0.052, 0x8498a5)
-      }
-      const u = x - b / 2 - 0.028
-      box(u, y + 1.32, -2.115, 0.057, 2.859, 3.977, 0xe7dfd1)
-      const ch = 'MAXIM'[j]
-      if (ch)
-        stencil(q, ch, 1.277, 1.496, (a, t) => [u - 0.076, 20.281 - j * 2.414 + t, -1.813 - a], navy)
-    }
-    box(x - 1.478, 12.135, 0.462, 1.223, 18.527, 0.879, 0x1d4b65)
-    for (let j = 0; j < 12; j++) {
-      box(x - 1.477, 3.912 + j * 1.424, 0.927, 1.134, 1.392, 0.063, j % 3 ? 0x37708a : 0x38657b)
-    }
-    shopSign(box, q, x - 0.695, 3.791, 1.214, 0.644, ['ZENS'], black, cream)
-    for (let j = 0; j < 3; j++) banner(x + 1.63, 13.278 + j * 2.941, 0.731, [red, 0xe9b936, teal])
-  }
+  // El Gran Galaxia y su letrero lateral se construyen en su predio de
+  // Pagador. Desde aquí se ve primero el quiosco bajo de la esquina.
   // Follow the slope of the street; x runs left in local coordinates.
   if (Math.abs(w.u) < 0.83) {
     if (Math.abs(m) === 1812 || m === 1814 || m === 1824 || m === -1823 || w.m > 1895) {

@@ -1,0 +1,71 @@
+import { cuadra, acera, predio as casa, local, puerta, porton, pasaje, cortina } from './predios'
+
+const calle='ADOLFO MIER', seis='6 DE OCTUBRE', pot='POTOSÍ', pag='PAGADOR'
+const joyas=(nombre,tinta='oro',extra)=>local(nombre,'cristal',tinta,extra)
+
+export const adolfoMier=[
+  ...cuadra(calle,'SORIA GALVARRO',seis,
+    acera(-762.01,1224.34,[
+      casa(25.5,'casaReal',10.12,'rosaViejo',[puerta(),puerta('porton'),local('CASA REAL','abarrotes','negro',{bandera:'CASA REAL'}),local('CAMPOS DE SOLANA','abarrotes','oro'),puerta(),puerta()],{bandera:true,ejes:6,roof:'zinc'}),
+      casa(11.9,'cinta',7.91,'rosa',[local('PRENDAMÁS','oficina','marino'),porton(0x9e524b),local('DANIELA','cortinaMetal','rosa')],{marco:0xe5e0d4,bandera:true}),
+      casa(18.9,'granRex',12.66,'arena',[],{plainRoof:true}),
+      casa(14.8,'balconCorrido',8.21,'crema',[cortina(),local('LABORATORIO','oficina','verde',{bandera:'ANÁLISIS CLÍNICO'}),pasaje(),local('CIDRE','oficina','blanco')],{alero:0xdfd4ae,azulejos:true,zocalo:0xd8a892}),
+      casa(16.8,'balcones',8.54,'marfil',[puerta(),joyas('JOYERÍA','gris'),puerta('porton'),local('FOTOCOPIAS','libros','verde',{vertical:'COPIAS'})],{marco:0x813a3c,roof:'flat'}),
+    ],{aparcar:[12.3,34.3,57.5,65.6],postes:[3.59,27.6,81.2],escolar:65.7,discontinua:true}),
+    acera(-848.38,1208.48,[
+      casa(22.8,'arcosMier',14.33,'salmon',[],{plainRoof:true}),
+      casa(42.6,'comibol',8.63,'blanco',[],{plainRoof:true}),
+      casa(9.3,'vecindad',7.46,'cemento',[puerta(),local('','abarrotes'),puerta()]),
+      casa(15.1,'casaReal',9.48,'humo',[puerta(),local('','malla'),local('','ropa'),puerta(),local('','optica')],{marco:0x54473a,ejes:4,roof:'flat'}),
+    ],{aparcar:[],semaforo:'fin',colegio:true,postes:[9.5,57.9,78],baranda:[38.3,48.1],sombrillas:[32.24] })),
+  ...cuadra(calle,seis,pot,
+    acera(-674.88,1248.61,[
+      casa(27.7,'clubMier',9.91,'granate',[],{plainRoof:true}),
+      casa(17.1,'joyerias',8.73,'cemento',[joyas('SEIKO','blanco'),puerta(),joyas('JOYAS','blanco'),puerta(),joyas('RELOJERÍA','verde')],{bandera:true,roof:'zinc'}),
+      casa(11.7,'joyerias',8.38,'arena',[puerta(),joyas('ROSSDER','gris'),joyas('SELECT','verde',{bandera:'JOYERÍA SELECT'})],{roof:'tile'}),
+      casa(11.2,'joyerias',8.88,'teja',[puerta('porton'),joyas('JOYERÍA','azul'),joyas('LÓPEZ','marino',{bandera:'JOYERÍA LÓPEZ'})],{bandera:true,roof:'tile'}),
+      casa(10.1,'sillaresParis',13.264,0xb5a28c,[],{plainRoof:true,sinBajante:true,sinPlaca:true}),
+    ],{aparcar:[17.2,59.1],baldosas:true}),
+    acera(-750.03,1238.13,[
+      casa(13.3,'vecindad',7.94,'cal',[cortina(0x994b53),puerta(),local('VIVA','celulares','viva'),puerta()]),
+      casa(13.5,'casona',8.65,'arena',[joyas('','oro'),puerta('porton'),joyas('FÉNIX','negro')],{marco:0x914830}),
+      casa(10.2,'vecindad',7.67,'cal',[puerta(),local('FARMACIA BRASIL','botica','verde',{bandera:'FARMACIA BRASIL'})]),
+      casa(15.4,'listones',17.65,'blanco',[local('TIGO','celulares','tigo'),puerta(),local('','oficina')],{marco:0x254774,alero:0x244566}),
+      casa(22.9,'adobe',4.61,'crema',[puerta('porton'),joyas('ROYAL','verde'),puerta(),joyas('LONDRES','blanco',{vertical:'JOYERÍA'}),puerta()],{zocalo:0x5c453f}),
+    ],{aparcar:[],semaforo:'inicio'})),
+  ...cuadra(calle,pot,pag,
+    acera(-562.03,1279.78,[
+      casa(12.7,'ladrilloMier',17.42,'ladrillo',[puerta(),local('Coca-Cola','abarrotes','rojo'),cortina()],{plainRoof:true}),
+      casa(9.7,'listones',14.18,'marfil',[local('','malla'),puerta(),local('','oficina')],{marco:0xbf634b,zocalo:0xbb6b5d}),
+      casa(11.5,'ladrillo',14.66,'ladrillo',[local('VILLA IMPERIAL','gastronomia','rojo',{bandera:'VILLA IMPERIAL'}),cortina(),puerta()]),
+      casa(14.1,'mirador',7.55,'arena',[puerta(),local('FOTOS','afiches','verde'),local('MUEBLERÍA MARÍA','malla','oro')],{marco:0x604838}),
+      casa(10.7,'adobe',4.57,'gris',[puerta(),joyas('JOYERÍA','blanco'),puerta()]),
+      casa(10.1,'taller',4.81,'marfil',[cortina(),local('FOTO VELOZ','afiches','amarillo'),puerta()],{proyeccion:'FOTO VELOZ'}),
+      casa(11.8,'galeria',14.41,'ocre',[puerta(),local('FOTOGRAFÍA','afiches','verde'),local('','ropa')]),
+      casa(15.2,'mirador',13.39,'rosa',[local('SOCCER','ropa','agua'),puerta(),cortina(),local('EMPORIO SPORT','ropa','marino')],{marco:0xbf5655,alero:0xbe5854}),
+      casa(10.4,'cornisa',4.72,'crema',[cortina(),puerta(),local('SOFÍA','gastronomia','rojo')],{roof:'zinc'}),
+    ],{aparcar:[10.8,37.5,71.1],baldosas:true,semaforo:'fin'}),
+    acera(-667.95,1260.8,[
+      casa(15.8,'jeanCarloPotosi',4.66,0xdecfb0,[],{plainRoof:true,sinBajante:true,sinPlaca:true}),
+      casa(14.2,'farmaciaJose',21.67,'cal',[pasaje(),local('FARMACIA SAN JOSÉ','botica','blanco',{bandera:'SAN JOSÉ'}),puerta()],{plainRoof:true}),
+      casa(15.9,'mirador',8.03,'rosa',[puerta(),local('','abarrotes'),porton(0xd0b88f),cortina()]),
+      casa(7.5,'tapial',4.22,'cemento',[puerta('porton'),puerta()]),
+      casa(10.7,'pintados',4.31,'humo',[puerta(),local('MEGA COLOR','afiches','rojo'),puerta()],{proyeccion:'MEGA COLOR',zocalo:0x973b39}),
+      casa(18.1,'cornisa',4.68,'salmon',[puerta(),puerta(),local('FOTOCOPIAS','libros','marino',{bandera:'FOTOCOPIAS'}),puerta()],{zocalo:0x80765e,roof:'zinc'}),
+      casa(10.1,'adobe',4.3,'cal',[puerta(),local('PELUQUERÍA','cristal','oro',{vertical:'UNISEX'}),puerta()],{zocalo:0x903735}),
+      casa(17.1,'cornisa',4.57,'cal',[cortina(),local('IMPRENTA','libros','azul'),puerta('porton'),puerta()],{roof:'zinc',zocalo:0x993d36}),
+    ],{aparcar:[],baldosas:true})),
+  ...cuadra(calle,pag,'VELASCO GALVARRO',
+    acera(-478.49,1303.83,[
+      casa(20.4,'vecindad',8.34,'cal',[local('POLLOS EL ESPECIAL','gastronomia','amarillo'),puerta(),local('','abarrotes'),local('ECOTURCO','abarrotes','azul',{toldo:'liso'}),puerta()],{marco:0xa29a6d}),
+      casa(10.2,'ladrillo',7.72,'ladrillo',[local('PELUQUERÍA','cristal','marino',{bandera:'PELUQUERÍA'}),puerta(),local('FUTURA','cortinaMetal','negro')]),
+      casa(8.6,'vecindad',7.39,'caramelo',[local('ALTA MODA','ropa','blanco'),puerta()]),
+      casa(9.3,'taller',4.52,'cal',[puerta(),local('ROSTICERÍA','gastronomia','azul')]),
+      casa(23.1,'galpon',5.32,'marfil',[local('','ropa'),local('MODA','ropa','azul'),local('','ropa'),local('','zapatos'),local('','ropa')]),
+    ],{aparcar:[8.8],conos:true}),
+    acera(-551.16,1293.13,[
+      casa(23.5,'campero',3.45,'arena',[],{lonas:'azules',customRoof:true}),
+      casa(24.4,'campero',3.45,'arena',[],{lonas:'blancas',customRoof:true}),
+      casa(25.4,'campero',3.45,'arena',[],{lonas:'azules',customRoof:true}),
+    ],{mercado:true,aparcar:[14.7,21.4,28.4,35.4,41.1,47.3,53.7]})),
+]

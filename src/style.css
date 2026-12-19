@@ -756,3 +756,54 @@ iframe {
   box-shadow: 0 0 0 6px #e87f2055;
   border-color: #151213;
 }
+
+/* El selector comparte el estilo de los controles del paseo. El menú
+   nativo conserva el teclado y el selector táctil del teléfono. */
+.walk .walk-tools {
+  pointer-events: none;
+}
+.walk .walk-tools > * {
+  pointer-events: auto;
+}
+.walk .walk-tools label.street-jump {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  padding: 0 13px;
+  position: relative;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.walk .street-jump svg:last-of-type {
+  width: 15px;
+}
+.walk .street-jump select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.walk .street-jump:hover {
+  background: #191614ed;
+}
+.walk .street-jump:focus-within,
+.walk .reference-steps label:focus-within {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+.walk select :is(optgroup, option) {
+  background: #161313;
+  color: white;
+}
+.walk .pick .street-title {
+  max-width: min(65vw, 790px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.clean .street-jump {
+  visibility: hidden;
+}

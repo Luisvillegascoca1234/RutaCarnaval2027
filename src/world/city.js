@@ -1,3 +1,16 @@
+import { contorno } from './ochavas'
+import { originalRing } from './lineaMunicipal'
+import { juntoAlFrente } from './ejesCentro'
+import { fondoSur } from './fondoSur'
+import { equiparCentro, mobiliario } from './mobiliarioCentro'
+import { pavimentoJardin } from './jardinesNorte'
+import { plazaTrees, treeMaterials } from './plazaTrees'
+import { plazaPoint } from './frentePlaza'
+import { parcelar, surveyedLots } from './cuadras'
+import { calleCentro } from './calleCentro'
+import { alzado } from './alzado'
+import { plazaSur } from './plazaSur'
+import { materialesCentro } from './materialesCentro'
 import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
@@ -7,9 +20,10 @@ import { streetSurface } from './ground'
 import { createMierAtlas, mierFacade } from './mier'
 import { marketAtlas, marketFacade } from './pagador'
 import * as T from 'three'
-import data from './startBlocks'
+import {islaEstacion, solarEstacion} from './playaEstacion'
+import {esUnion} from './bordeOeste'
+import data, {recorteInicial} from './startBlocks'
 import { obstacles as colonnade } from './centro'
-import { splitFrontage } from './frontage'
 import { facades, pavement, masonrySurface } from './textures'
 import { random, nearest, sample, meters, project } from './path'
 import { roofAtlas, rooftop, subdivide, interior } from './roofs'
@@ -18,6 +32,7 @@ import { streetscape } from './streetscape'
 import { softenDistance } from './oruroHorizon'
 
 const white = new T.Color()
+const concrete = new T.Color()
 const wallPalette = [
   0xc98462, 0xa7583b, 0xc5785b, 0xd78b68, 0xf4ddc0, 0xe1c388, 0xd9ddd7, 0x9cbac2, 0xf1ce99,
   0xffdcd3, 0xf4b66b, 0xe0d7d2, 0xe7dbb4, 0x8facb3, 0xe8af9b, 0xede3d3,
@@ -89,37 +104,79 @@ function inside(x, z, ring) {
   return value
 }
 
-function streetDetails(models, wall, front, sides, mier, shops, market, w) {
+const ladrilloVisto = new Set([
+  'azulPotosi','torreCochabamba','galeriaRosada','jesusMaria',
+  'ladrillo','obra','torreHerrera','copiasHerrera','talleresHerrera','construccion',
+  'remanso','esquinaRodriguez','portonesAroma','vidrioRodriguez','ladrilloMier','torreAlba','torreMurguia',
+  'proveedora','upo','saracho','sarachoLateral',
+])
+
+// La estructura gris queda a la vista sobre el ladrillo de muchas medianeras.
+// Estas franjas siguen el trapecio real aun en la cara de una ochava.
+function estructura(models,pt,a,b,c,d,h,seed) {
+  const L=Math.hypot(c-a,d-b)
+  if(L<1.5)return
+  const x=(c-a)/L,z=(d-b)/L
+  const p=(s,y,e)=>pt(a+s*x-z*e,y,b+s*z+x*e)
+  const franja=(l,r,lo,hi,d,color)=>models.quad(
+    p(l,lo,d),p(r,lo,d),p(r,hi,d),p(l,hi,d),color)
+  const col=concrete.set([0xb4a494,0xafa99d,0xbda894,0xa4988b][seed%4])
+  const n=Math.max(1,Math.round(L/3.908)),pisos=Math.round(h/3.37)
+  for(let i=0;i<=n;i++){
+    const u=(L-.298)*i/n+.019
+    franja(u,u+.26,3.226,h,.022,col)
+  }
+  for(let i=1;i<=pisos;i++){
+    const y=h*i/pisos
+    franja(0,L,y-.238,y,.033,col)
+  }
+}
+
+function streetDetails(models, wall, front, sides, mier, shops, market, center, w) {
   const { x, z, u, v, width, style, h, seed } = w
   const rand = random(seed),
     yaw = Math.atan2(-v, u)
   // Local X follows the lot boundary. Positive depth points out into the street.
-  const pt = (a, b, d) => [x + u * a + v * d, b, z + v * a - u * d]
+  const retiro=w.front?.retiro||0
+  const pt = (a, b, d) => [x + u * a + v * (d-retiro), b, z + v * a - u * (d-retiro)]
   const box = (a, b, d, sx, sy, sz, col, rot = 0) =>
     models.box(...pt(a, b, d), sx, sy, sz, col, yaw, rot)
   const s = width / 2
   if (w.front) {
     if (w.shops) shopSigns(shops, w, pt, box)
-    if (w.front.pagador) marketFacade(market, models, w, pt, box)
+    if (w.front.plaza) plazaSur(alzado(w, models, center), false)
+    else if (w.front.calle) calleCentro(alzado(w,models,center),false)
+    else if (w.front.pagador) marketFacade(market, models, w, pt, box)
     else if (w.front.feature) mierFacade(mier, models, w, pt, box)
     else frontFace(front, pt, w)
     if (w.front.customBlock) return
-    const dz = w.m < 170 && w.m > 76 && w.side < 0 && w.dist < 14 ? 0.32 : Math.min(7.5, s * 1.6)
+    let dz = w.front.fondo ?? (w.m < 170 && w.m > 76 && w.side < 0 && w.dist < 14 ? 0.32 : Math.min(7.5, s * 1.6))
+    const limites=w.limites
+    if(limites){
+      if(limites.inicio)dz=Math.min(dz,(limites.izq+width*.84)/limites.inicio)
+      if(limites.fin)dz=Math.min(dz,(limites.der+width*.84)/limites.fin)
+    }
     // Mitre the party walls at street corners. A full rectangular extrusion can
     // protrude through the shopfront on the next street, hiding its windows.
     const inset = Math.min(s * 0.83, dz * 0.44)
+    const corteA=Math.max(w.start?inset:0,limites?limites.inicio*dz-limites.izq:0)
+    const corteB=Math.max(w.end?inset:0,limites?limites.fin*dz-limites.der:0)
     const footprint = [
       [-s, -0.035],
       [s, -0.035],
-      [s - (w.end ? inset : 0), -dz],
-      [-s + (w.start ? inset : 0), -dz],
+      [s - corteB, -dz],
+      [-s + corteA, -dz],
     ]
-    const raw = w.front.h > 9 && w.zone !== 2 && !w.front.warehouse && (w.seed % 3 || w.zone === 0)
+    const visto = w.front.calle && (w.front.ladrilloVisto || ladrilloVisto.has(w.front.estilo))
+    const raw = !w.front.plaza && w.front.h>9 && w.zone!==2 && !w.front.warehouse &&
+      (visto || (w.seed%3 || w.zone===0) &&
+        (!w.front.calle || ['oficinas','galeria','cinta','mirador'].includes(w.front.estilo)))
     const fill = stone.set(raw ? [0xce7758, 0xe09c81, 0xc0785c, 0xe09670][seed % 4] : w.front.color)
     for (let i = 0; i < 4; i++) {
       const [a, b] = footprint[i],
         [c, d] = footprint[(i + 1) % 4]
       const face = i > 0 && raw ? sides : models
+      if(i && visto && h>10)estructura(models,pt,a,b,c,d,h,seed)
       face.quad(
         pt(a, 0, b),
         pt(c, 0, d),
@@ -132,7 +189,8 @@ function streetDetails(models, wall, front, sides, mier, shops, market, w) {
         h / 6.8,
       )
     }
-    rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850)
+    const cortes=limites && (corteA>0 || corteB>0) ? [corteA,corteB] : undefined
+    rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850,cortes)
     return
   }
   const trim = style < 4 ? 0xb8aca4 : 0xffebcf
@@ -222,6 +280,31 @@ function tree(out, x, z, scale, seed) {
   }
 }
 
+// Mantener el sorteo histórico de cada fachada de la ruta. Al restaurar
+// una manzana recortada usamos una serie local para sus nuevas divisiones
+// y avanzamos la serie compartida con los lotes de su antiguo contorno.
+function sortearLote(r, X, Z) {
+  const warehouse = X < -0.24 * Z && X > -0.4 * Z - 44 && Z < 170
+  const style = warehouse ? 6 : Math.floor(r() * (X < -850 ? 12 : 16)) + (X < -850 ? 4 : 0)
+  const h = 3.4 * (warehouse ? 2 : r() < 0.09 ? 1 : 2 + Math.floor(r() * 3))
+  return {style,h,warehouse,seed:Math.floor(r()*1e6)}
+}
+
+function serieManzana(r,ring,seed) {
+  const recorte=recorteInicial(ring)
+  if(!recorte)return r
+  for(let i=0;i<recorte.length;i++){
+    const edge=parcelar(recorte,i)
+    if(!edge)continue
+    const {x,z,u,v,edges}=edge
+    for(let k=1;k<edges.length;k++){
+      const s=(edges[k-1]+edges[k])/2
+      sortearLote(r,x+u*s,z+v*s)
+    }
+  }
+  return random(seed)
+}
+
 export function createCity(scene) {
   const r = random(74255)
   const wallMat = new T.MeshLambertMaterial({
@@ -239,7 +322,13 @@ export function createCity(scene) {
   const finish = surfaceFinish()
   finish.finish(material)
   finish.finish(wallMat)
-  let mierMat, marketMat
+  let mierMat, marketMat, centerMat
+  function facadeMesh(paint) {
+    centerMat ??= windowGlass(scene, finish.finish(new T.MeshLambertMaterial({
+      map: materialesCentro(), vertexColors: true, side: T.DoubleSide,
+    })), 'centro')
+    return paint.mesh(centerMat)
+  }
   const frontMat = new T.MeshLambertMaterial({ map: atlas(), side: T.DoubleSide })
   finish.finish(frontMat)
   windowGlass(scene, frontMat)
@@ -278,6 +367,7 @@ export function createCity(scene) {
   // Cast concrete kerb, bevel and sunken gutter. Follow the actual block polygon
   // so the stripes stop at corners and leave the side streets unobstructed.
   const kerb = (ring) => {
+    const source=originalRing(ring)
     ring.forEach(([x, z], i) => {
       const [a, b] = ring[(i + 1) % ring.length]
       const d = Math.hypot(a - x, b - z)
@@ -285,20 +375,23 @@ export function createCity(scene) {
       const u = (a - x) / d,
         v = (b - z) / d
       const n = nearest((x + a) / 2, (z + b) / 2)
-      if (n.dist > 54 || n.meter > 2839) return
+      const curva=source[i]===source[(i+1)%source.length]
+      const centro=n.dist>54 && (curva||juntoAlFrente((x+a)/2,(z+b)/2,u,v))
+      if ((!centro && n.dist > 54) || n.meter > 2839) return
       const p = (t, h, o) => [x + u * t + v * o, h, z + v * t - u * o]
       const strip = (start, end, y, dy, z1, z2, col) =>
         kerbs.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
       strip(0, d, 0.001, 0.11, 0, 0, 0x60595a)
       strip(0, d, 0.004, 0.003, 0.01, 0.41, 0x827a70)
       strip(0, d, 0.004, 0.004, 0.406, 0.43, 0x635d56)
-      const mier = n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8
+      const ringside = plazaPoint(-32,51.65)
+      const mier = (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) || (x === ringside[0] && z === ringside[1])
       const count = Math.max(1, Math.round(d / (mier ? 1.5 : 1.35))),
         size = d / count
       for (let k = 0; k < count; k++) {
         const t = k * size,
           end = t + size - 0.011
-        const yellow =
+        const yellow = centro ? !curva && (k<2||k>=count-2) :
           n.meter < 170
             ? false
             : mier
@@ -330,6 +423,7 @@ export function createCity(scene) {
     }
     for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
   }
+  let numeroManzana=0
   for (const [t, ...rings] of data.blocks) {
     // The bank's corner is clipped more deeply in the two views from
     // Mier. Keep its kerb, footprint, roof and collision polygon together.
@@ -347,39 +441,57 @@ export function createCity(scene) {
       })
     }
     if (!t) {
+      if(islaEstacion(originalRing(rings[0])))continue
       floor(rings, 0.115)
-      for (const ring of rings) kerb(ring)
+      for (const ring of rings) {
+        if(ring[0][0]===-894.24 && ring[0][1]===1280.22) {
+          // Continuidad de la calle peatonal hasta la isleta y la fuente.
+          floor([[[-935.77,1236.76],[-880.73,1255.20],[-890.49,1282.54],[-896.05,1284.52],
+            [-911.25,1279.57],[-904.51,1258.51],[-919.6,1253.66],[-920.09,1251.88],
+            [-926.51,1249.78],[-937.73,1245.993]]],.147,stone.set(0xd4c6b4))
+        } else kerb(ring)
+      }
       continue
     }
     // The gap between the mapped garden and La Plata is a sidewalk, not a row of houses.
     if (rings[0].every(([x, z]) => Math.hypot(x - plaza.x, z - plaza.z) < 62)) continue
-    const xs = rings[0].map((p) => p[0]),
-      zs = rings[0].map((p) => p[1])
-    floor(rings, 0.13, stone.set(0xb3907a))
-    subdivide(rings, inside, cell, 934595 + buildings.length * 6337)
-    buildings.push({
-      minX: Math.min(...xs),
-      maxX: Math.max(...xs),
-      minZ: Math.min(...zs),
-      maxZ: Math.max(...zs),
-      rings,
-    })
+    // La isleta en la boca del paseo de Castro y Padilla es peatonal.
+    // Su monumento y la fuente tienen su propio contorno de colisión.
+    // Al otro lado de Murguía el patio de juegos occidental del parque
+    // Bolívar también es una plaza aunque en el plano aparezca edificado.
+    const isleta = solarEstacion(originalRing(rings[0])) || ['-895.43,1279.13','-1123.91,1412.63'].includes(rings[0][0].join())
+    const seed = 934595 + numeroManzana++ * 6337
+    const sorteo=serieManzana(r,rings[0],seed)
+    if(esUnion(originalRing(rings[0])))continue
+    if(!isleta) {
+      const huella=rings.map(contorno)
+      const xs = huella[0].map((p) => p[0]),
+        zs = huella[0].map((p) => p[1])
+      floor(rings, 0.13, stone.set(0xb3907a))
+      subdivide(rings, inside, cell, seed)
+      buildings.push({
+        minX: Math.min(...xs),
+        maxX: Math.max(...xs),
+        minZ: Math.min(...zs),
+        maxZ: Math.max(...zs),
+        rings:huella,
+      })
+    }
     for (const ring of rings)
-      ring.forEach(([x, z], i) => {
-        const [a, b] = ring[(i + 1) % ring.length]
-        const d = Math.hypot(a - x, b - z)
-        if (d < 0.05) return
-        const u = (a - x) / d,
-          v = (b - z) / d,
-          edges = splitFrontage(x, z, u, v, d),
-          n = edges.length - 1
+      ring.forEach((_,i) => {
+        const edge=parcelar(ring,i)
+        if(!edge)return
+        const {x,z,u,v,edges}=edge, n=edges.length-1
+        if(edge.ochava){
+          const [lot] = surveyedLots(ring,i,edge,Math.round(edge.d*1561)).lots
+          cell(lot.x,lot.z).items.push(lot)
+          return
+        }
+        let surveyed
         for (let j = 0; j < n; j++) {
           const t = (edges[j] + edges[j + 1]) / 2,
             X = x + t * u,
             Z = z + t * v
-          const warehouse = X < -0.24 * Z && X > -0.4 * Z - 44 && Z < 170
-          const style = warehouse ? 6 : Math.floor(r() * (X < -850 ? 12 : 16)) + (X < -850 ? 4 : 0)
-          const h = 3.4 * (warehouse ? 2 : r() < 0.09 ? 1 : 2 + Math.floor(r() * 3))
           const lot = {
             x: X,
             z: Z,
@@ -388,12 +500,18 @@ export function createCity(scene) {
             start: j === 0,
             end: j === n - 1,
             width: edges[j + 1] - edges[j],
-            style,
-            h,
-            warehouse,
-            seed: Math.floor(r() * 1e6),
+            ...sortearLote(sorteo,X,Z),
           }
+          if(isleta)continue // conservar la serie de semillas del resto de la ciudad
+          if (j === 0) {
+            surveyed = surveyedLots(ring,i,edge,lot.seed)
+            if (surveyed) for (const item of surveyed.lots) cell(item.x, item.z).items.push(item)
+          }
+          if (surveyed && !surveyed.keep(j)) continue
+          if(edge.original) Object.assign(lot, edge.original(j))
           dressLot(lot)
+          lot.x=X
+          lot.z=Z
           // The 1.50 m bevel of the cathedral garden is carried by the iron
           // fence. Do not extrude a separate sliver of shopfront through it.
           if (Math.hypot(X + 939.585, Z - 1171) < 0.1) continue
@@ -437,7 +555,9 @@ export function createCity(scene) {
       })
   }
   for (const ring of data.parks) {
-    if (ring.every(([x, z]) => nearest(x, z).dist > 9)) floor([ring], 0.06, stone.set(0xaede7e))
+    const jardin=pavimentoJardin(ring)
+    if(jardin)floor([ring],.123,stone.set(jardin))
+    else if (ring.every(([x, z]) => nearest(x, z).dist > 9)) floor([ring], 0.06, stone.set(0xaede7e))
     if (Math.hypot(ring[0][0] + 80.71, ring[0][1] - 270.45) < 0.1) continue
     const xs = ring.map((p) => p[0]),
       zs = ring.map((p) => p[1])
@@ -446,11 +566,17 @@ export function createCity(scene) {
     for (let i = 0; i < Math.min(65, (width * height) / 58); i++) {
       const x = Math.min(...xs) + r() * width,
         z = Math.min(...zs) + r() * height
-      if (inside(x, z, ring) && nearest(x, z).dist > 10)
-        cell(x, z).trees.push([x, z, 0.65 + r() * 0.75, Math.floor(r() * 9999)])
+      if (inside(x, z, ring) && nearest(x, z).dist > 10) {
+        // Conservar la serie de los demás parques al sustituir el arbolado.
+        const t = [x, z, 0.65 + r() * 0.75, Math.floor(r() * 9999)]
+        if(!jardin)cell(x,z).trees.push(t)
+      }
     }
   }
   const lots = [...cells.values()].flatMap((c) => c.items)
+  fondoSur(cell)
+  const ocupado=equiparCentro(cell,lots)
+  let groveMaterials
   streetWalls(scene, lots)
   const groundMask = streetSurface(lots, groundMat, walkMat, finish.texture)
   for (const m of [material, wallMat, masonry, frontMat, groundMat, walkMat]) softenDistance(m)
@@ -477,6 +603,7 @@ export function createCity(scene) {
       c.group = null
       c.details = null
       c.letters = null
+      c.panels = null
     }
   }
   function update(x, z) {
@@ -493,14 +620,24 @@ export function createCity(scene) {
           shops = new Batch(),
           market = new Batch(),
           walls = new Batch(),
+          center = new Batch(),
           b = new Batch(),
           a = new Batch()
-        for (const w of c.items) streetDetails(b, a, f, walls, mier, shops, market, w)
+        for (const w of c.items) streetDetails(b, a, f, walls, mier, shops, market, center, w)
         for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
         for (const t of c.trees) tree(b, ...t)
+        for (const item of c.equipo||[])mobiliario(b,cylinder,item,leaves)
+        for(const construir of c.paseos||[])construir(b,cylinder,leaves)
         c.group = new T.Group()
+        if(c.arboles){
+          groveMaterials??=treeMaterials()
+          const grove=plazaTrees(c.group,{},()=>{},()=>{},groveMaterials)
+          for(const tree of c.arboles)grove.tree(...tree)
+          grove.finish()
+        }
         if (b.p.length) c.group.add(b.mesh(material))
         if (a.p.length) c.group.add(a.mesh(wallMat))
+        if (center.p.length) c.group.add(facadeMesh(center))
         if (shops.p.length) c.group.add(shops.mesh(shopMat))
         if (market.p.length) {
           marketMat ??= windowGlass(
@@ -526,7 +663,16 @@ export function createCity(scene) {
       if (d < 158 && !c.details && c.items.some((w) => w.front)) {
         const detail = new Batch(),
           signs = new Batch()
-        for (const w of c.items) if (w.front) relief(detail, w, signs, lettering.texto)
+        const close = new Batch()
+        for (const w of c.items) {
+          if (w.front?.plaza) plazaSur(alzado(w, detail, close, signs, lettering.texto), true)
+          else if (w.front?.calle) calleCentro(alzado(w,detail,close,signs,lettering.texto),true)
+          else if (w.front) relief(detail, w, signs, lettering.texto)
+        }
+        if (close.p.length) {
+          c.panels = facadeMesh(close)
+          c.group.add(c.panels)
+        }
         if (signs.p.length) {
           c.letters = signs.mesh(lettering.mat)
           c.letters.castShadow = false
@@ -538,10 +684,12 @@ export function createCity(scene) {
         }
       }
       if (c.details) c.details.visible = d < 178
+      if (c.panels) c.panels.visible = d < 178
       if (c.letters) c.letters.visible = d < 168
     }
   }
   function blocked(x, z) {
+    if(ocupado(x,z))return true
     if (
       x < -1030 &&
       x > -1150 &&
@@ -567,6 +715,10 @@ export function createCity(scene) {
     blocked,
     dispose() {
       for (const c of cells.values()) release(c)
+      for(const mat of Object.values(groveMaterials||{})){
+        mat.map.dispose()
+        mat.dispose()
+      }
       masonry.map.dispose()
       masonry.dispose()
       wallMat.map.dispose()
@@ -576,6 +728,8 @@ export function createCity(scene) {
       finish.dispose()
       lettering.dispose()
       groundMask.dispose()
+      centerMat?.map.dispose()
+      centerMat?.dispose()
       mierMat?.map.dispose()
       mierMat?.dispose()
       marketMat?.map.dispose()

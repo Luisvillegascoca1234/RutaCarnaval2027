@@ -2,7 +2,7 @@ import { altitude } from './grade'
 import * as T from 'three'
 import { nodes, segments, project } from './path'
 import { stops } from '../route'
-import city from './city.json'
+import city from './trazaCentro'
 
 const { hypot, abs, PI } = Math
 // A single ribbon follows the surveyed polyline. Its UVs measure distance
@@ -83,12 +83,12 @@ function createTrail() {
   return {
     dots,
     goal,
-    update(time, x, z, distance, path, floor) {
+    update(time, x, z, distance, path, floor, nivel) {
       dots.visible = goal.visible = path.length > 0
       if (!path.length) return
       const end = path.at(-1)
       const scale = Math.max(1, distance / 40)
-      goal.position.set(end.x, 0.18 + floor(end.x, end.z), end.z)
+      goal.position.set(end.x, 0.18 + (end.altura ?? floor(end.x, end.z)), end.z)
       goal.scale.setScalar(scale * (1.1 + 0.15 * Math.sin(time * 6)))
       let count = 0,
         gap = 0
@@ -99,9 +99,11 @@ function createTrail() {
         for (; gap < d && count < 460; gap += 0.66 * scale) {
           const a = x + (dx * gap) / d,
             b = z + (dz * gap) / d
-          temp.makeScale(scale, 1, scale).setPosition(a, 0.17 + floor(a, b), b)
+          const h=p.altura==null?floor(a,b):nivel+(p.altura-nivel)*gap/d
+          temp.makeScale(scale, 1, scale).setPosition(a, 0.19 + h, b)
           dots.setMatrixAt(count++, temp)
         }
+        nivel=p.altura??0
         gap -= d
         x = p.x
         z = p.z
@@ -197,13 +199,13 @@ export function createGuide(scene, camera, overlay, troupe, fiesta, inspect) {
     if (!ok) tracking.delete(el)
     return ok
   }
-  function update(time, x, z, distance, path, yaw, festival, floor) {
+  function update(time, x, z, distance, path, yaw, festival, floor, nivel=0) {
     const visible = distance > 2.8
     ribbon.visible = visible && festival
     const opacity = Math.min(1, Math.max(0, (distance - 2.8) / 10))
     ribbon.material.opacity = 0.9 * opacity
     ribbon.material.map.offset.y = -time * 0.227
-    trail.update(time, x, z, distance, path, floor)
+    trail.update(time, x, z, distance, path, floor, nivel)
     compass.style.transform = 'rotate(' + (yaw - PI) + 'rad)'
     overlay.hidden = distance < 10
     if (overlay.hidden) return

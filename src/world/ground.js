@@ -1,3 +1,4 @@
+import { rodaduras } from './pavimentoCentro'
 import * as T from 'three'
 import { sample, profileAt, meters, random } from './path'
 
@@ -41,8 +42,9 @@ export function streetSurface(lots, ground, sidewalk, grain) {
     }
     ctx.restore()
   }
+  rodaduras(ctx)
   for (const w of lots) {
-    if (w.dist > 48) continue
+    if (w.dist > 48 && !w.front?.calle && !w.front?.plaza) continue
     ctx.save()
     ctx.translate(w.x, w.z)
     ctx.rotate(Math.atan2(w.v, w.u))
@@ -131,6 +133,51 @@ export function streetSurface(lots, ground, sidewalk, grain) {
           float av=(1.-start)*smoothstep(-526.,-457.,roadXY.x)*(1.-smoothstep(1395.,1430.,roadXY.y));
           float binder=clamp(.79+.52*(crust-.5)+.18*(sand-.5),.36,1.);
           diffuseColor.rgb*=mix(vec3(1.),vec3(.555,.638,.702),av*binder);
+          // Las calles del centro tienen una mezcla más oscura que la
+          // tierra apisonada de la vía férrea. Transición antes de la plaza.
+          float centro=smoothstep(-658.,-592.,roadXY.x+.197*roadXY.y)
+            *(1.-smoothstep(-179.,-120.,roadXY.x+.249*roadXY.y));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.505,.528,.586)*(.892+.168*crust),centro*(1.-.474*av));
+
+          // Los adoquines hexagonales se ven al norte de Villarroel.
+          // Dos retículas rectangulares desplazadas definen sus seis lados.
+          vec2 street=vec2(roadXY.x+.23965*roadXY.y+233.75,roadXY.y-.23965*roadXY.x)*.97247;
+          float lira=roadXY.y+122.21-.02126*clamp(roadXY.x+363.55,-93.62,0.)-.00516*min(roadXY.x+457.17,0.);
+          float ortuno=roadXY.x+225.67+(roadXY.y+218.11)*(roadXY.y< -218.11?.2168:.24365);
+          float oblitas=roadXY.y-27.59-(roadXY.x+190.21)*(roadXY.x< -190.21?.016:.0555);
+          if(roadXY.x< -385.)oblitas=roadXY.y-19.93-(roadXY.x+478.17)*(roadXY.x< -478.17?.0261:.0133);
+          float prolongacion=roadXY.x+165.81+.2766*(roadXY.y+60.64);
+          float parque=roadXY.y-159.56-(roadXY.x+154.93)*.1464;
+          float potosi=roadXY.x+384.55+(roadXY.y-24.47)*(roadXY.y<24.47?.14317:.10602);
+          float alamedaPotosi=roadXY.x+331.09+(roadXY.y+273.)*(roadXY.y< -273.?.302:.2388);
+          float sotomayor=roadXY.y+326.2-(roadXY.x+319.3)*(roadXY.x< -319.3?.151:.12646);
+          float barrientos=roadXY.y+272.3-(roadXY.x+326.67)*.11054;
+          float soria=roadXY.x+950.5+.346*(roadXY.y-1474.);
+          float taxis=(roadXY.x+603.66)*.966956+(roadXY.y-1692.06)*.254943;
+          float aldana=(roadXY.y-1692.06)*.966956-(roadXY.x+603.66)*.254943;
+          if((taxis>0. && taxis<24.03 && aldana>-.24 && aldana<59.+.097*taxis)
+            || (abs(soria)<3.334 && roadXY.y>1477. && roadXY.y<1561.)
+            || (abs(parque)<15.1 && roadXY.x> -158. && roadXY.x< -94.)
+            || (abs(street.x)<5.74 && street.y> -49. && street.y<196.)
+            || (abs(sotomayor)<4.886 && ((roadXY.x> -580. && roadXY.x< -427.)||(roadXY.x> -327. && roadXY.x< -153.)))
+            || (abs(barrientos)<4.8 && roadXY.x> -329. && roadXY.x< -212.)
+            || (abs(alamedaPotosi)<8.26 && roadXY.y> -331. && roadXY.y< -179.6)
+            || (abs(potosi)<5.22 && roadXY.y> -153. && roadXY.y<120.)
+            || (abs(lira)<4.421 && roadXY.x> -593. && roadXY.x< -251.29)
+            || (abs(ortuno)<4.903 && roadXY.y> -312. && roadXY.y< -163.)
+            || (abs(oblitas)<5.41 && roadXY.x> -598. && roadXY.x< -134.)
+            || (abs(prolongacion)<5.42 && roadXY.y> -196. && roadXY.y< -60.)) {
+            vec2 size=vec2(1.,1.73205), grid=street*3.208;
+            vec2 ha=mod(grid,size)-.5*size,hb=mod(grid+.5*size,size)-.5*size;
+            vec2 h=dot(ha,ha)<dot(hb,hb)?ha:hb;
+            vec2 ah=abs(h);
+            float face=max(ah.x,dot(ah,vec2(.5,.8660254)));
+            float aa=max(.004,fwidth(face));
+            float gap=smoothstep(.478-aa,.489+aa,face);
+            float stone=fract(52.982*fract(dot(floor(2.*(grid-h)+.5),vec2(.0671,.00584))));
+            float detail=1.-smoothstep(10.,39.,distance(cameraPosition.xz,roadXY));
+            diffuseColor.rgb*=vec3(1.52,1.461,1.356)*(1.+detail*(.292*(stone-.5)-.51*gap));
+          }
           float spec=pow(1.-max(.0,normalize(cameraPosition-floorPoint).y),5.);
         #else
           diffuseColor.rgb*=wear.r+powder;

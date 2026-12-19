@@ -43,7 +43,25 @@ function visible(a, b, blocked) {
   return true
 }
 
-function simplify(points, blocked) {
+// A fine grid edge can pass its midpoint check yet graze a bollard or
+// angled corner. Check both legs of a short sidestep with the same
+// shoulder clearance as every other shortcut.
+function sidestep(a, b, blocked) {
+  const dx = b.x - a.x
+  const dz = b.z - a.z
+  const length = Math.hypot(dx, dz)
+  if (!length) return
+  for (const offset of [0.4, -0.4, 0.8, -0.8]) {
+    const corner = {
+      x: (a.x + b.x) / 2 - (dz * offset) / length,
+      z: (a.z + b.z) / 2 + (dx * offset) / length,
+    }
+    if (!blocked(corner.x, corner.z) && visible(a, corner, blocked) && visible(corner, b, blocked))
+      return corner
+  }
+}
+
+function simplify(points, blocked, refine) {
   const path = []
   const last = points.length - 1
   let start = 0
@@ -66,6 +84,15 @@ function simplify(points, blocked) {
           break
         }
       }
+      if (lo === start && refine) {
+        for (let i = Math.min(last, start + 3); i > start; i--) {
+          const via = sidestep(points[start], points[i], blocked)
+          if (!via) continue
+          path.push(via)
+          lo = i
+          break
+        }
+      }
       if (lo === start) return []
     }
     path.push(points[lo])
@@ -74,9 +101,22 @@ function simplify(points, blocked) {
   return path
 }
 
+// At long range the grid can straddle a fence around a playground. On
+// the last attempt also sample each half of the edge at 20 cm or less.
+// The caller already tested its midpoint and both ends.
+function crossesBarrier(a, b, blocked) {
+  const steps = 2 * Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.4)
+  for (let i = 1; i < steps; i++) {
+    if (2 * i === steps) continue
+    const t = i / steps
+    if (blocked(a.x + t * (b.x - a.x), a.z + t * (b.z - a.z))) return true
+  }
+  return false
+}
+
 // Eight-way A* on a bounded lattice. Empty cells are sampled only on discovery,
 // never by rasterising the whole neighbourhood when the user clicks.
-function search(start, end, blocked, step, limit) {
+function search(start, end, blocked, step, limit, { refine = false, checkEdges = false } = {}) {
   const dx = (end.x - start.x) / step
   const dz = (end.z - start.z) / step
   const margin = Math.ceil(135 / step)
@@ -150,7 +190,7 @@ function search(start, end, blocked, step, limit) {
           if (!blocked(q.x, q.z)) points[i] = q
         }
       }
-      return simplify(points.reverse(), blocked)
+      return simplify(points.reverse(), blocked, refine)
     }
     if (id < w || id >= w * (h - 1) || id % w === 0 || id % w === w - 1) continue
     for (let k = 0; k < 8; k++) {
@@ -161,6 +201,7 @@ function search(start, end, blocked, step, limit) {
       if (!free(next)) continue
       const b = point(next)
       if (blocked((a.x + b.x) / 2, (a.z + b.z) / 2)) continue
+      if (checkEdges && crossesBarrier(a, b, blocked)) continue
       const ax = Math.abs(dx + sx - (next % w))
       const az = Math.abs(dz + sz - Math.floor(next / w))
       const octile = Math.max(ax, az) + (Math.SQRT2 - 1) * Math.min(ax, az)
@@ -172,16 +213,39 @@ function search(start, end, blocked, step, limit) {
   return []
 }
 
+function pathLength(start, path) {
+  let distance = 0
+  for (const point of path) {
+    distance += Math.hypot(point.x - start.x, point.z - start.z)
+    start = point
+  }
+  return distance
+}
+
 export function findPath(x, z, targetX, targetZ, blocked) {
   if (![x, z, targetX, targetZ].every(Number.isFinite)) return []
   const length = Math.hypot(targetX - x, targetZ - z)
   if (length > 250 || length < 0.01 || blocked(x, z)) return []
   const start = { x, z }
   const end = landing(x, z, targetX, targetZ, blocked)
-  if (!end || Math.hypot(end.x - x, end.z - z) < 0.01) return []
+  if (!end) return []
+  const direct = Math.hypot(end.x - x, end.z - z)
+  if (direct < 0.01) return []
   if (visible(start, end, blocked)) return [end]
+  // At Campero the coarse grid can miss the gap between a cone and a
+  // parked car, sending the walker around the block. Retry long detours
+  // as well as dead ends and keep the shorter collision-checked path.
   const path = search(start, end, blocked, length > 50 ? 2.2 : 1.2, 7000)
-  if (path.length) return path
-  // A finer pass gets out of narrow passages between a stand and a building.
-  return search(start, end, blocked, length > 90 ? 1.35 : 0.62, 12500)
+  const distance = path.length ? pathLength(start, path) : Infinity
+  if (distance <= direct * 1.5) return path
+  const long = length > 90
+  const fine = search(start, end, blocked, long ? 1.35 : 0.62, 12500, { refine: true })
+  // Keep a small budget for one last try. Short walks benefit from a
+  // shifted grid around lamps. Long walks need to find gates in fences.
+  if (!path.length && !fine.length)
+    return search(start, end, blocked, long ? 1.35 : 1.35 / 2, 2000, {
+      refine: true,
+      checkEdges: long,
+    })
+  return fine.length && pathLength(start, fine) < distance ? fine : path
 }

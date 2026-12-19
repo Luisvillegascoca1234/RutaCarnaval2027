@@ -1,0 +1,136 @@
+import { ballivian } from './ballivian'
+import { surAldana } from './surAldana'
+import { acerasUnion } from './parqueUnion'
+import { comercioNoviembre } from './comercioNoviembre'
+import { aldana } from './aldana'
+import { octubreSur } from './octubreSur'
+import { octubreNorte } from './octubreNorte'
+import { potosiNorte } from './potosiNorte'
+import { montesinos } from './montesinos'
+import { potosiComercial } from './potosiComercial'
+import { octubreComercial } from './octubreComercial'
+import { plataSur } from './plataSur'
+import { soria } from './soria'
+import { ayacucho } from './ayacucho'
+import { velascoNorte } from './velascoNorte'
+import { herrera } from './herrera'
+import { velasco } from './velascoCentro'
+import { primeroNoviembre } from './primeroNoviembre'
+import { aroma } from './aroma'
+import { rodriguez } from './rodriguez'
+import { leon } from './leon'
+import { villarroel } from './villarroelCentro'
+import { oblitas } from './oblitas'
+import { floresOeste } from './floresOeste'
+import { sotomayor } from './sotomayor'
+import { barrientos } from './barrientos'
+import { paseoPotosi } from './paseoPotosi'
+import { sargentoFlores } from './sargentoFlores'
+import { murguia } from './murguia'
+import { sucre } from './sucre'
+import { adolfoMier } from './adolfoMier'
+import { junin } from './junin'
+import { transversalesNorte } from './transversalesNorte'
+import { pagadorSur } from './pagadorSur'
+import { pagadorNorte } from './pagadorNorte'
+import { potosi } from './potosi'
+import { ochavas } from './ochavas'
+import { plazaPlots } from './frentePlaza'
+import { nearest } from './path'
+import { originalRing } from './lineaMunicipal'
+import { splitFrontage } from './frontage'
+import { octubre } from './octubre'
+
+export const aceras = [...ballivian,...floresOeste,...sotomayor,...barrientos,...paseoPotosi,...acerasUnion,...surAldana,...comercioNoviembre,...aldana,...potosiNorte,...octubreSur,...octubreNorte,...octubre,...potosi,...pagadorNorte,...pagadorSur,...transversalesNorte,...junin,...adolfoMier,...sucre,...murguia,...sargentoFlores,...oblitas,...villarroel,...aroma,...rodriguez,...leon,...primeroNoviembre,...herrera,...velasco,...velascoNorte,...ayacucho,...soria,...plataSur,...octubreComercial,...potosiComercial,...montesinos]
+export const frentes = new Map(aceras.map(a=>[[a.x,a.z].join(),a]))
+
+// Mantener las divisiones y abscisas originales para las cuatro esquinas
+// pintadas de Bolívar, incluso donde varió el ancho de la bocacalle.
+// Sólo el lote extremo crece hasta la nueva esquina de la transversal.
+export function parcelar(ring, i) {
+  const j=(i+1)%ring.length
+  const source=originalRing(ring)
+  const [x,z]=ring[i], [a,b]=ring[j]
+  const d=Math.hypot(a-x,b-z)
+  if(d<.05)return
+  const u=(a-x)/d, v=(b-z)/d
+  if(source===ring) return {x,z,u,v,d,edges:splitFrontage(x,z,u,v,d)}
+  const [X,Z]=source[i], [A,B]=source[j]
+  if(source[i]===source[j]){
+    const frente=ochavas.get(source[i].join()).frente
+    return {x,z,u,v,d,edges:[0,d],ochava:frente}
+  }
+  const D=Math.hypot(A-X,B-Z)
+  const U=(A-X)/D,V=(B-Z)/D
+  const old=splitFrontage(X,Z,U,V,D)
+  const offset=u*(X-x)+v*(Z-z)
+  const edges=old.map((q,k)=>k===0 ? 0 : k===old.length-1 ? d : q+offset)
+  const original=(k)=>{
+    const t=(old[k]+old[k+1])/2
+    return {x:X+t*U,z:Z+t*V}
+  }
+  return {x,z,u,v,d,edges,original}
+}
+
+// La subdivisión antigua sigue dando la semilla de la manzana. Cambiar el
+// ancho de un predio no debe cambiar los techos de otra calle. El alzado
+// dibuja de izquierda a derecha mirando desde la calzada.
+export function surveyedLots(ring,i,edge,seed) {
+  const source=originalRing(ring)
+  // No hay locales mirando a la medianera de los dos pabellones.
+  if(source[i][0]===-565.83 && source[i][1]===272.14 && source[0][0]===-696.4)
+    return {lots:[],keep:()=>false}
+  // La malla de origen sigue el césped del colegio. El cerramiento
+  // hacia Murguía es recto y abarca ambas alas y la escalinata.
+  if(i>1 && i<15 && source[1][0]===-1128.49 && source[1][1]===1425.61)
+    return {lots:[],keep:()=>false}
+  // El acceso al andén es un hueco de la manzana ferroviaria. El hastial
+  // y las verjas de la estación reemplazan los lotes de ambos costados.
+  if(i>=10 && i<=15 && source[10][0]===-525.11 && source[10][1]===1708.73)
+    return {lots:[],keep:()=>false}
+  const { x,z,edges }=edge
+  let {u,v,d}=edge
+  const a=edge.ochava?{predios:[edge.ochava],calle:edge.ochava.calle}:frentes.get(originalRing(ring)[i].join())
+  if(a?.hastaEsquina) {
+    const [X,Z]=a.hastaEsquina
+    d=Math.hypot(X-x,Z-z)
+    u=(X-x)/d
+    v=(Z-z)/d
+  }
+  const row=a?.predios || plazaPlots(x,z)
+  if(!row?.length)return
+  const invert=a && (Math.abs(v)>Math.abs(u)?v>0:u>0)
+  const desde=a?.sinInicio?null:a?.desde, hasta=a?.sinFin?null:a?.hasta
+  const left=invert?hasta:desde
+  const right=invert?desde:hasta
+  const keepStart=a?.retorno && (a.retorno==='inicio')===!!invert
+  const keepEnd=a?.retorno && !keepStart
+  const n=a?.conservar||1
+  const min=keepStart ? edges[n] : 0
+  let end=keepEnd ? edges.at(-1-n) : d
+  // En una esquina aguda la medianera puede atravesar el frente vecino
+  // incluso con un retranqueo fijo. Proyectar las dos aristas contiguas
+  // en el plano del lote da el límite interior a cada profundidad.
+  function pendiente(origen,destino,signo) {
+    const [a,b]=ring[origen%ring.length], [c,f]=ring[destino%ring.length]
+    const h=(f-b)*u-(c-a)*v
+    return h>.001?Math.max(0,signo*((c-a)*u+(f-b)*v)/h):0
+  }
+  const inicio=pendiente(i,i+ring.length-1,1), fin=pendiente(i+1,i+2,-1)
+  const scale=(end-min)/row.reduce((sum,item)=>sum+item.width,0)
+  const lots=(invert?[...row].reverse():row).map((f,k)=>{
+    const width=f.width*scale
+    const t=end-width/2
+    end-=width
+    const X=x+u*t,Z=z+v*t,n=nearest(X,Z)
+    const first=k===0 && !keepEnd, last=k===row.length-1 && !keepStart
+    const front=a ? {...f,calle:a.calle,izquierda:first&&left,derecha:last&&right} : f
+    return {
+      x:X,z:Z,u,v,width,front,h:front.h,plainRoof:front.plainRoof,
+      start:last,end:first,
+      limites:{inicio,fin,izq:Math.max(end,0),der:Math.max(d-end-width,0)},
+      m:n.meter,dist:n.dist,seed:(seed+14633*k)>>>0,
+    }
+  })
+  return {lots,keep:j=>!!(keepStart && j<n || keepEnd && j>=edges.length-1-n)}
+}

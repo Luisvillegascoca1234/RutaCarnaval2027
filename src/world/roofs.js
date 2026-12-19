@@ -1,3 +1,5 @@
+import { enPatiosNorte } from './octubreNorteTrazado'
+import { enAndenAldana } from './aldanaTrazado'
 import * as T from 'three'
 import { random, nearest, sample } from './path'
 
@@ -91,7 +93,7 @@ function pick(palette, r) {
 
 // Fit a sloped or flat cap over each lot. All local coordinates run from the street
 // edge (depth 0) toward the courtyard (negative depths).
-export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west) {
+export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west, cortes) {
   const { seed, h, width, warehouse } = w
   const r = random(seed ^ 0x699b)
   const kind = r()
@@ -105,19 +107,29 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west) {
   const box = (x, y, z, sw, sh, sd, material) =>
     models.box(...pt(x, y, z), sw, sh, sd, material, yaw)
   if (w.front?.customRoof) return
-  // A slim overhanging fascia closes the top wall.
-  box(0, (base + h - 0.08) / 2, -dz * 0.5, width + 0.12, base - h + 0.08, dz + 0.62, col)
-  if (width < 3) return
   const edgeA = 0.33,
     edgeB = -dz - 0.33
   const xm = s + 0.08
+  // Sobre las ochavas, seguir el mismo trapecio de las medianeras en
+  // la fascia, el caballete y los dos faldones. El tanque queda dentro.
+  const [izq,der]=cortes||[0,0]
+  const borde=(x,z)=>x+(x<0?izq:-der)*Math.max(0,Math.min(1,-z/dz))
+  const esquina=(x,y,z)=>pt(borde(x,z),y,z)
+  if(cortes) {
+    const ring=[[-xm,edgeA],[xm,edgeA],[xm,edgeB],[-xm,edgeB]]
+    const vertex=(i,y)=>esquina(ring[i%4][0],y,ring[i%4][1])
+    for(let i=0;i<4;i++)models.quad(vertex(i,h-.08),vertex(i+1,h-.08),vertex(i+1,base),vertex(i,base),color)
+    models.quad(vertex(0,base),vertex(1,base),vertex(2,base),vertex(3,base),color)
+    models.quad(vertex(3,h-.08),vertex(2,h-.08),vertex(1,h-.08),vertex(0,h-.08),color)
+  }else box(0, (base + h - 0.08) / 2, -dz * 0.5, width + 0.12, base - h + 0.08, dz + 0.62, col)
+  if (width < 3) return
   const plane = (a, b, ya, yb, type = surface, tint = color, lo = -xm, hi = xm) => {
     const u = type * 0.25
     faces.quad(
-      pt(hi, ya, a),
-      pt(lo, ya, a),
-      pt(lo, yb, b),
-      pt(hi, yb, b),
+      esquina(hi, ya, a),
+      esquina(lo, ya, a),
+      esquina(lo, yb, b),
+      esquina(hi, yb, b),
       tint,
       u + 0.001,
       u + 0.249,
@@ -133,14 +145,16 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west) {
     dark.copy(color).multiplyScalar(0.78)
     for (const x of [-xm, xm]) {
       models.quad(
-        pt(x, base, edgeB),
-        pt(x, base, edgeA),
-        pt(x, top, ridge),
-        pt(x, top, ridge),
+        esquina(x, base, edgeB),
+        esquina(x, base, edgeA),
+        esquina(x, top, ridge),
+        esquina(x, top, ridge),
         dark,
       )
     }
-    box(0, top, ridge, width + 0.16, 0.13, 0.24, col)
+    const a=borde(-xm,ridge), b=borde(xm,ridge)
+    box((a+b)/2, top, ridge, b-a, 0.13, 0.24, col)
+    if(cortes)return
     if (surface === 1 && (warehouse || r() < 0.44)) {
       const shift = (r() - 0.5) * s
       const end = -dz * 0.34
@@ -162,7 +176,7 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west) {
     }
   } else {
     plane(edgeA, edgeB, base + 0.012, base + 0.012)
-    if (w.plainRoof) return
+    if (w.plainRoof || cortes) return
     const trim = pick(walls, r)
     for (const side of [-1, 1]) {
       box(side * (s - 0.12), base + 0.24, -dz * 0.5, 0.24, 0.51, dz + 0.46, trim)
@@ -261,6 +275,49 @@ export function subdivide(rings, inside, cell, seed) {
 
 export function interior(models, faces, lot, leaves, cylinder) {
   const { x, z, u, v, sw, sd, seed } = lot
+  if (enAndenAldana(x,z) || enPatiosNorte(x,z)) return
+  // Talleres y patios comunicados del recinto original de la FNI.
+  if (x > -796 && x < -686 && z > 1745 && z < 1812) return
+  if (x > -746 && x < -681 && z > 1712 && z < 1744) return
+  // Fachadas del solar de calamina y el patio del 480 sobre Aroma.
+  if(z>240 && z<264 && (x> -640 && x< -587 || x> -485 && x< -447))return
+  if(z>272 && z<295 && x> -616 && x< -561)return
+  if(z>=295 && z<372 && x> -593-(z-295)*.143 && x< -562)return
+  // El pabellón de Belzu y su sala histórica tienen patios abiertos.
+  if (x > -604 && x < -501 && z > 131 && z < 164) return
+  // El muro oriental del frontón se recorta sobre el patio de juego.
+  if(x> -405 && x< -364 && z> -221 && z< -181)return
+  // Casitas pareadas y patios de Barrientos.
+  if(x> -321 && x< -271 && z> -318 && z< -273) return
+  // El depósito de la CNS se ve sobre un patio sin casas interiores.
+  if(x> -234 && x< -194 && z> -202 && z< -161) return
+  if(x> -333 && x< -316 && z> -344 && z< -331) return
+  // Retiro del Materno Infantil y taller de la esquina de Potosí.
+  if (x>-318 && x< -255 && z> -212 && z< -166) return
+  if (x> -336 && x<= -318 && z> -192 && z< -176) return
+  // Ni el patio con cocheras del BNB ni el jardín del colegio de
+  // Murguía tienen las viviendas interiores de una manzana corriente.
+  if (Math.hypot(x+1019.23,z-1334.42)<15.915 ) return
+  // Los dos hastiales y el patio de Potosí tras la tapia de Lira.
+  if (z > -118 && z < -34 && x+.1432*z > -373 && x+.1432*z < -349) return
+  // Jardín del laboratorio y la entrada de calamina junto a Pagador.
+  if (z > -117 && ((x > -261 && x < -236 && z < -96) ||
+    (x > -306 && x < -255 && z < -104))) return
+  if(x > -469 && x < -403 && z > -5 && z < 15) return
+  // El claustro, la cubierta de aulas y el solar en construcción junto al 490.
+  if(x> -498 && x< -429 && z>145 && z<183) return
+  if(x> -481 && x< -458 && z>99 && z<116) return
+  // Cancha del colegio España y el retiro de la casa opuesta.
+  if(z>148 && z<195 && x+.118*z > -417 && x+.118*z < -386) return
+  if(z>153 && z<177 && x > -395 && x < -306) return
+  if(z>103 && z<125 && x > -361 && x < -320) return
+  // Retiro entre la ACFO y el chalet de Potosí.
+  if(z>188 && z<244 && x+.118*z > -375 && x+.118*z < -360) return
+  if(z>271 && z<291 && x+.107*z > -380 && x+.107*z < -361) return
+  if(z>406 && z<428 && x+.137*z > -395 && x+.137*z < -375) return
+  const este=.95684*(x+1128.49)+.29072*(z-1425.61)
+  const sur=.95684*(z-1425.61)-.29072*(x+1128.49)
+  if(este>0 && este<82.5 && sur>0 && sur<27.3) return
   if (z > 40 && z < 162 && x + 0.26 * z < 0 && x + 0.26 * z > -45) return
   if (z > 0 && z < 47 && x + 0.26 * z > 8 && x + 0.26 * z < 45) {
     models.box(x, 1.67, z, sw, 3.24, sd, 0xa38f7b, Math.atan2(-v, u))
@@ -281,7 +338,9 @@ export function interior(models, faces, lot, leaves, cylinder) {
   const w = sw * (courtyard ? 0.44 : 0.77 + 0.22 * r()),
     d = sd * (0.68 + 0.31 * r())
   const h =
-    x > -1034 && x < -1016 && z > 1120 && z < 1148
+    x > -352 && x < -331 && z > 277 && z < 303
+      ? 2.943
+      : x > -1034 && x < -1016 && z > 1120 && z < 1148
       ? 5.78
       : (r() < 0.52 ? 3.1 : r() < 0.81 ? 6.35 : 9.57) + r() * 0.53
   const cx = (sw - w) * 0.48,

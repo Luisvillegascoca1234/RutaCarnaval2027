@@ -320,6 +320,9 @@ export function plataDetail({ w, profile: p, box, quad }) {
     for (let j = 0; j < 4; j++)
       shop(((j - 1.5) * W) / 4, j === 3 ? 1.57 : 2.203, j === 2 ? 'open' : 'closed', 3.043)
     if (id === 'planetario') {
+      // Las letras recortadas de la pizzería se ven desde el paseo.
+      for (const d of [0.18, 0.246])
+        stencil(quad, "BRAVO'S PIZZA", W * 0.849, 1.096, (a, t) => [-a + (d < 0.2 ? -0.064 : 0), 8.639 + t + (d < 0.2 ? -0.093 : 0), d], d < 0.2 ? 0x46382d : 0xb35242)
       sign(-3.632, 3.962, 4.026, 0.501, 'EL PLANETARIO', 0xb5aaa0, 0x495b65)
       sign(-4.177, 3.223, 2.819, 0.831, 'CASA EN VENTA', white, iron)
       sign(1.32, 3.632, 3.191, 0.982, 'CTI MOVIL  TIGO', blue)

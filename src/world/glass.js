@@ -18,9 +18,10 @@ function forScene(scene) {
   return probes.get(scene)
 }
 export function streetWalls(scene, lots) {
-  forScene(scene).walls = lots.filter((w) => w.front && w.dist < 28)
+  forScene(scene).walls = lots.filter((w) => w.front && (w.dist < 28 || w.front.plaza || w.front.calle))
 }
-export function windowGlass(scene, mat, historic = false) {
+export function windowGlass(scene, mat, atlas = false) {
+  const centro=atlas==='centro', historic=atlas===true
   const uniforms = forScene(scene).uniforms
   const previous = mat.onBeforeCompile
   mat.onBeforeCompile = (shader, renderer) => {
@@ -33,6 +34,7 @@ export function windowGlass(scene, mat, historic = false) {
         '#include <begin_vertex>\nglazing = position;',
       )
     shader.fragmentShader =
+      (centro ? '#define CENTRO_WINDOWS\n' : '') +
       (historic ? '#define CUSTOM_WINDOWS\n' : '') +
       `
       varying vec3 glazing;
@@ -51,6 +53,21 @@ export function windowGlass(scene, mat, historic = false) {
                      * smoothstep(.006,.023,pigment.g) * .76;
         float paneOffset=0.;
         float curtain=0., shopfront=0.;
+        #ifdef CENTRO_WINDOWS
+        // Tile coordinates in materialesCentro. Tint alone cannot distinguish
+        // a bronze curtain wall from timber or a turquoise shutter.
+        vec2 tile = floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,4.));
+        glass=0.;
+        if(tile.y<.5 && tile.x<5.5) {
+          float sheet=tile.x>4.5?1.:0.;
+          glass=tile.x<.5?1.62:tile.x<1.5?.38:tile.x<2.5?.76:tile.x<3.5?.81:tile.x<4.5?1.43:2.34;
+          paneOffset=max(0.,dot(glassPlane,vec4(glazing,1.)));
+          shopfront=sheet*.191;
+        } else if(tile.y==1.){
+          glass=.54;
+          shopfront=.13;
+        }
+        #endif
         #ifdef CUSTOM_WINDOWS
         vec2 mm=vec2(vMapUv.x,1.-vMapUv.y)*vec2(4096.,2048.);
         if(mm.x>2798. && mm.x<3498. && mm.y>900. && mm.y<1600.) {
@@ -101,11 +118,16 @@ export function windowGlass(scene, mat, historic = false) {
           float shine = .135+.412*pow(1.-facing,3.);
           float mask=glass*edge.x*edge.y*(1.-smoothstep(20.,38.,q.w));
           vec3 reflection = bounced*vec3(.98,1.,1.018);
+          #ifdef CENTRO_WINDOWS
+          reflection*=mix(vec3(.9,.937,.961),vec3(.722,.745,.761),step(.15,shopfront));
+          reflection*=mix(vec3(1.),vColor.rgb,.32);
+          #else
           if(paneOffset>0.) {
             reflection*=vec3(.983,.876,.709);
             reflection*=.65+.35*smoothstep(5.3,6.65,glazing.y);
             outgoingLight+=vec3(.006,.005,.003)+vec3(.051,.037,.014)*curtain;
           }
+          #endif
           vec3 highlight=max(bounced-vec3(.39),vec3(0.));
           reflection+=highlight*(1.38*shopfront+.23*min(paneOffset,1.));
           reflection*=1.+.96*shopfront;
@@ -118,7 +140,7 @@ export function windowGlass(scene, mat, historic = false) {
   }
   mat.customProgramCacheKey = () =>
     'street-glass-' +
-    (historic ? 'mier' : mat.vertexColors ? 'walls' : 'shops') +
+    (centro ? 'centro' : historic ? 'mier' : mat.vertexColors ? 'walls' : 'shops') +
     (previous === T.Material.prototype.onBeforeCompile ? '' : '-weather')
   return mat
 }
@@ -188,7 +210,7 @@ export function streetReflection(renderer) {
     mirror.far = 3500
     mirror.updateProjectionMatrix()
     // Exclude the balcony itself from the image it reflects.
-    plane.constant -= ['galeria', 'farmacia', 'bisa'].includes(best.front.feature) ? 1.65 : 0.16
+    plane.constant -= best.front.calle||best.front.plaza ? 1.168 : ['galeria', 'farmacia', 'bisa'].includes(best.front.feature) ? 1.65 : 0.16
     plane.applyMatrix4(mirror.matrixWorldInverse)
     oblique.set(...plane.normal, plane.constant)
     farCorner

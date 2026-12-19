@@ -1,4 +1,7 @@
-import data from './city.json'
+import data from './trazaCentro'
+import {bordeOeste,manzanasOeste} from './bordeOeste'
+import { ajustarAncho } from './lineaMunicipal'
+import { frentePlaza } from './frentePlaza'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
 // Keep the raw polygons intact and adjust the pavement and building together.
@@ -21,10 +24,19 @@ const shifts = new Map(
     ],
   ]),
 )
+const anteriores = new WeakMap()
+export const recorteInicial = ring => anteriores.get(ring)
+
+function preparar(ring, nuevo) {
+  const base=bordeOeste(ring)
+  const ajustado=ajustarAncho(frentePlaza(base).map(v=>shifts.get(v.join())||v))
+  if(nuevo || base!==ring)anteriores.set(ajustado,nuevo?[]:ring)
+  return ajustado
+}
+
 export default {
   ...data,
-  blocks: data.blocks.map(([type, ...rings]) => [
-    type,
-    ...rings.map((ring) => ring.map((v) => shifts.get(v.join(',')) || v)),
+  blocks: [...data.blocks,...manzanasOeste].map(([type,...rings],i)=>[
+    type, ...rings.map(r=>preparar(r,i>=data.blocks.length)),
   ]),
 }

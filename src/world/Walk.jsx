@@ -1,5 +1,11 @@
-import { views, closestView, linkedView, orientView } from './references'
-import { mier } from './mierView'
+import { views, closestView, linkedView, orientView, nearbyView } from './references'
+import {
+  orientStreet,
+  otherStreets,
+  primaryStreets,
+  streetById,
+  streetGroups,
+} from './vistasCentro'
 import React, { useRef, useEffect, useState } from 'react'
 import {
   ChevronDown,
@@ -33,6 +39,7 @@ import {
   Church,
   DoorOpen,
   LocateFixed,
+  Signpost,
 } from 'lucide-react'
 import { stops, pad, km } from '../route'
 import { startWalk } from './walk.js'
@@ -114,14 +121,40 @@ function Stick({ engine }) {
   )
 }
 
-function Reference({ meter, close, align }) {
-  const position = closestView(meter)
-  const [direction, setDirection] = useState(() => linkedView(location.hash)?.direction || '')
-  const stop = orientView(position, direction)
+function Streets({ jump }) {
+  const options = (points) =>
+    points.map((v) => (
+      <option key={v.id} value={v.id}>
+        {v.street}
+        {v.id === 'plazaCalle' && ' · Bolívar'}
+      </option>
+    ))
+  return (
+    <label className="icon street-jump" title="Explorar calles del centro">
+      <Signpost />
+      <span>Calles</span>
+      <ChevronDown />
+      <select
+        aria-label="Explorar calles del centro"
+        value=""
+        onChange={(e) => jump(streetById.get(e.target.value))}
+      >
+        <option disabled value="">
+          Ir a una calle
+        </option>
+        <optgroup label="Plaza y calles principales">{options(primaryStreets)}</optgroup>
+        <optgroup label="Otras calles">{options(otherStreets)}</optgroup>
+      </select>
+    </label>
+  )
+}
+
+function Reference({ stop, close, align }) {
+  const points = stop.id ? streetGroups.get(stop.street) : views
+  const position = stop.id ? stop.index : closestView(stop.at)
+  const direction = stop.direction || ''
   function move(i, angle = direction) {
-    if (angle === 'catedral' && views[i].stopIndex !== 8) angle = ''
-    setDirection(angle)
-    align(orientView(i, angle))
+    align(stop.id ? orientStreet(points[i], angle) : orientView(i, angle))
   }
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
@@ -136,7 +169,7 @@ function Reference({ meter, close, align }) {
   return (
     <aside className="reference" aria-label="Referencia de Street View">
       <div>
-        <span>{stop.name}</span>
+        <span title={stop.name}>{stop.name}</span>
         <button
           className="align"
           onClick={() => move(position)}
@@ -167,22 +200,25 @@ function Reference({ meter, close, align }) {
           <ChevronLeft />
         </button>
         <label>
-          {Math.round(stop.at)} m · {position + 1} de {views.length} <ChevronDown size={14} />
+          {stop.id
+            ? stop.street + ' · ' + (position + 1) + '/' + points.length
+            : Math.round(stop.at) + ' m · ' + (position + 1) + ' de ' + points.length}
+          <ChevronDown size={14} />
           <select
             aria-label="Elegir referencia de calle"
             value={position}
             onChange={(e) => move(+e.target.value)}
           >
-            {views.map((v, i) => (
-              <option value={i} key={v.pano}>
-                {Math.round(v.at)} m · {v.name}
+            {points.map((v, i) => (
+              <option value={i} key={v.id || v.pano}>
+                {v.id ? i + 1 : Math.round(v.at) + ' m'} · {v.name}
               </option>
             ))}
           </select>
         </label>
         <button
           aria-label="Siguiente referencia"
-          disabled={position === views.length - 1}
+          disabled={position === points.length - 1}
           onClick={() => move(position + 1)}
         >
           <ChevronRight />
@@ -194,7 +230,7 @@ function Reference({ meter, close, align }) {
           ['', 'Original'],
           ['derecha', 'Derecha'],
           ['atras', 'Atrás'],
-          ...(views[position].stopIndex === 8 ? [['catedral', 'Catedral']] : []),
+          ...(stop.stopIndex === 8 ? [['catedral', 'Catedral']] : []),
         ].map(([key, label]) => (
           <button key={key} aria-pressed={direction === key} onClick={() => move(position, key)}>
             {label}
@@ -223,18 +259,20 @@ export default function Walk({ index, remember, change, paused }) {
     engine = useRef()
   const [light, late] = useState(false),
     [hide, hideUI] = useState(false)
-  const [here, setHere] = useState({
+  const [here, setHere] = useState(() => ({
     index,
     meter: nodes[index].meter,
     dist: 0,
     auto: false,
+    aligned: linkedView(location.hash),
     aerial:
       !linkedView(location.hash) &&
       !['#mercado', '#velasco', '#3d', '#socavon', '#civica', '#plaza'].includes(location.hash),
-  })
+  }))
   const [info, inspect] = useState(null)
   const [houses, showHouses] = useState(
-    ['#mercado', '#velasco'].includes(location.hash) ||
+    () =>
+      ['#mercado', '#velasco'].includes(location.hash) ||
       !!linkedView(location.hash) ||
       (remember.current?.index === index && !!remember.current.houses),
   )
@@ -271,13 +309,39 @@ export default function Walk({ index, remember, change, paused }) {
     engine.current?.teleport(i)
     canvas.current.focus({ preventScroll: true })
   }
+  function jump(view, hash) {
+    if (!engine.current || !view) return
+    inspect(null)
+    if (!houses) {
+      engine.current.showFestival(false)
+      showHouses(true)
+    }
+    if (engine.current.matchView(view, hash)) {
+      // Mantener el selector al día aun si todavía se está cargando la manzana.
+      setHere((prev) => ({ ...prev, aligned: view, aerial: false }))
+    }
+    canvas.current.focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    const open = () => jump(linkedView(location.hash), location.hash)
+    window.addEventListener('hashchange', open)
+    return () => window.removeEventListener('hashchange', open)
+  }, [houses])
   const i = here.index
   const offRoute = !here.atTemple && !here.inside && here.dist > 17 && !here.inPlaza
-  const name = here.inside
-    ? 'Santuario del Socavón'
-    : offRoute
-      ? here.street || 'Calles de Oruro'
-      : stops[i].name
+  const point = houses && here.aligned?.id ? here.aligned : null
+  const street = point && streetGroups.get(point.street)
+  const name = point
+    ? point.name
+    : here.inside
+      ? 'Santuario del Socavón'
+      : offRoute
+        ? here.street || 'Calles de Oruro'
+        : stops[i].name
+  const step = (delta) => {
+    if (point) jump(orientStreet(street[point.index + delta], point.direction))
+    else go(i + delta)
+  }
   if (error)
     return (
       <div className="offline">
@@ -297,22 +361,23 @@ export default function Walk({ index, remember, change, paused }) {
         !here.inside &&
         (compare ? (
           <Reference
-            meter={here.referenceMeter ?? here.meter}
-            align={(v) => {
-              engine.current.matchView(v)
-              // Update the controlled selector immediately, even when rendering
-              // the next block takes longer than the minimap refresh interval.
-              setHere((prev) => ({ ...prev, referenceMeter: v.at }))
-            }}
+            stop={nearbyView(here)}
+            align={jump}
             close={() => {
-              engine.current?.matchView(null)
+              if (!point) engine.current?.matchView(null)
               setCompare(false)
             }}
           />
         ) : (
-          <button className="compare" onClick={() => setCompare(true)}>
+          <button
+            className="compare"
+            aria-label="Comparar con Street View"
+            onClick={() => setCompare(true)}
+          >
             <PanelsTopLeft />
-            Comparar con Street View
+            <span>
+              Comparar<span> con Street View</span>
+            </span>
           </button>
         ))}
       <div className="camera-tools">
@@ -379,18 +444,13 @@ export default function Walk({ index, remember, change, paused }) {
           <House />
           {!houses && <span>Fachadas</span>}
         </button>
-        {i === 8 && !here.inside && !compare && (
+        {!here.inside && <Streets jump={jump} />}
+        {i === 8 && !here.inside && !compare && !point && (
           <button
             className="icon mier-jump"
             title="Ver 766 Adolfo Mier"
             aria-label="Ver 766 Adolfo Mier"
-            onClick={() => {
-              inspect(null)
-              engine.current?.showFestival(false)
-              showHouses(true)
-              engine.current?.matchView(mier)
-              history.replaceState(null, '', '#adolfo-mier')
-            }}
+            onClick={() => jump(linkedView('#adolfo-mier'))}
           >
             <LocateFixed />
             <span>766 Adolfo Mier</span>
@@ -437,39 +497,72 @@ export default function Walk({ index, remember, change, paused }) {
       <div className="walk-info">
         <div className="walk-index">
           <Navigation />
-          {here.inside ? 'Interior · ' : houses && 'Fachadas · '}
-          {offRoute ? Math.round(here.dist) + ' m de la ruta' : 'Parada ' + pad(i + 1) + ' / 14'}
-          <i /> {here.meter < 1000 ? Math.round(here.meter) + ' m' : km(here.meter)}
+          {point ? (
+            <>
+              {point.street} <i /> {point.index + 1} / {street.length}
+            </>
+          ) : (
+            <>
+              {here.inside ? 'Interior · ' : houses && 'Fachadas · '}
+              {offRoute ? (
+                Math.round(here.dist) + ' m de la ruta'
+              ) : (
+                <>
+                  Parada {pad(i + 1)} / 14 <i />
+                  {here.meter < 1000 ? Math.round(here.meter) + ' m' : km(here.meter)}
+                </>
+              )}
+            </>
+          )}
         </div>
         <div className="pick">
-          <h2>{name}</h2>
+          <h2 className={point ? 'street-title' : ''} title={name}>
+            {name}
+          </h2>
           <ChevronDown />
           <select
-            value={i}
-            aria-label="Ir a una parada en 3D"
-            onChange={(e) => go(Number(e.target.value))}
+            value={point?.id || i}
+            aria-label={
+              point ? 'Elegir un punto de la calle o una parada' : 'Ir a una parada en 3D'
+            }
+            onChange={(e) => {
+              const value = e.target.value
+              if (streetById.has(value)) jump(streetById.get(value))
+              else go(Number(value))
+            }}
           >
-            {stops.map((s, n) => (
-              <option value={n} key={n}>
-                {pad(n + 1)} · {s.name}
-              </option>
-            ))}
+            {point && (
+              <optgroup label={point.street}>
+                {street.map((v) => (
+                  <option value={v.id} key={v.id}>
+                    {v.index + 1} · {v.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Paradas del carnaval">
+              {stops.map((s, n) => (
+                <option value={n} key={n}>
+                  {pad(n + 1)} · {s.name}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
         <div className="walk-actions">
           <button
             className="icon"
-            aria-label="Anterior en 3D"
-            disabled={!i}
-            onClick={() => go(i - 1)}
+            aria-label={point ? 'Punto anterior de la calle' : 'Anterior en 3D'}
+            disabled={point ? !point.index : !i}
+            onClick={() => step(-1)}
           >
             <ChevronLeft />
           </button>
           <button
             className="icon"
-            aria-label="Siguiente en 3D"
-            disabled={i === 13}
-            onClick={() => go(i + 1)}
+            aria-label={point ? 'Punto siguiente de la calle' : 'Siguiente en 3D'}
+            disabled={point ? point.index === street.length - 1 : i === 13}
+            onClick={() => step(1)}
           >
             <ChevronRight />
           </button>
@@ -544,9 +637,7 @@ export default function Walk({ index, remember, change, paused }) {
       ) : here.notice ? (
         <div className="edge">{here.notice}</div>
       ) : (
-        here.dist > 237 && (
-          <div className="edge">Límite del área recreada · Pulsa ↺ para volver</div>
-        )
+        here.edge && <div className="edge">Límite del área recreada · Pulsa ↺ para volver</div>
       )}
       {info && (
         <section className="map-note" aria-live="polite">

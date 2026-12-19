@@ -1,4 +1,5 @@
-import { closestView, views } from './world/references'
+import { nearbyView, views } from './world/references'
+import { streetViews } from './world/vistasCentro'
 import React, { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -229,11 +230,16 @@ function Dialog({ kind, stop, close }) {
               etiquetas de las comparsas para conocerlas.
             </p>
             <p>
+              Elige «Calles» para visitar la plaza por Bolívar, la 6 de Octubre, Potosí, Pagador y
+              las calles vecinas. Pulsa el nombre del lugar para saltar a otro punto de la misma
+              calle o volver a las paradas del carnaval.
+            </p>
+            <p>
               El botón de la casa despeja la calle para ver las fachadas. «Comparar con Street View»
-              abre una de {views.length} panorámicas por proximidad. Las flechas y el selector de
-              metros permiten pasar de una referencia a otra. «Alinear» acerca la cámara 3D al punto
-              de captura. Mientras comparas, se ocultan los dos viaductos ausentes en las
-              panorámicas antiguas. Al caminar reaparecen.
+              busca una referencia cercana entre {views.length} vistas del recorrido y{' '}
+              {streetViews.length} encuadres de las calles del centro. Las flechas pasan de un punto
+              a otro. «Alinear» acerca la cámara 3D al punto de captura. Mientras comparas, se
+              ocultan los dos viaductos ausentes en las panorámicas antiguas. Al caminar reaparecen.
             </p>
             <p>
               Para entrar al Socavón, pulsa el icono de la iglesia y elige «Entrar al Santuario».
@@ -379,7 +385,13 @@ function Street({ stop, step, go, change, timer, playing }) {
         </Icon>
         <div className="street-text" aria-live="polite">
           <small>
-            PARADA {pad(step + 1)} / {count} · {km(stop.meter)}
+            {stop.view?.id ? (
+              <>Fachadas · {stop.view.street}</>
+            ) : (
+              <>
+                PARADA {pad(step + 1)} / {count} · {km(stop.meter)}
+              </>
+            )}
           </small>
           <h2>{stop.name}</h2>
           <p>
@@ -442,7 +454,7 @@ function App() {
   const lastWalk = walked.current
   const nearStreet =
     mode === 'calle' && !playing && lastWalk?.houses && lastWalk.index === step
-      ? views[closestView(lastWalk.aligned?.at ?? lastWalk.meter)]
+      ? nearbyView(lastWalk)
       : null
   const streetStop = nearStreet
     ? {
@@ -451,6 +463,9 @@ function App() {
         url: nearStreet.url,
         meter: nearStreet.at,
         name: nearStreet.name,
+        description: nearStreet.id
+          ? 'Vuelve al mapa 3D para seguir por esta calle. Las flechas te llevan a las paradas del carnaval.'
+          : stop.description,
       }
     : stop
   const running = playing && !dialog && !hidden

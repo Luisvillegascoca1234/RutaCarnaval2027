@@ -142,7 +142,7 @@ function batch(root, name, material) {
   }
 }
 
-function treeMaterials() {
+export function treeMaterials() {
   return {
     bark: new T.MeshLambertMaterial({ vertexColors: true, map: canvas(128, 256, bark) }),
     canopy: new T.MeshLambertMaterial({
@@ -323,9 +323,10 @@ export function plazaTrees(root, { box, beam }, block, shade, materials = treeMa
   }
   function tree(x, z, h, style, edge = false, roof = 0) {
     const market = style === 'market'
+    const copa = style === 'copa'
     const pine = style === 'pine',
       bare = style === 'bare',
-      pruned = style === 'pruned',
+      pruned = style === 'pruned' || copa,
       thin = style === 'thin'
     const radius = Math.min(0.317, h * 0.024) * (bare ? 0.79 : 1)
     const woodTone = pick([0x93806d, 0x88786b, 0x685e52, 0x8b7963])
@@ -351,7 +352,7 @@ export function plazaTrees(root, { box, beam }, block, shade, materials = treeMa
     if (market) opening(x, z, roof)
     let stem = fork,
       thick = radius * 0.898
-    const n = market ? 18 : pine ? 22 : pruned ? 7 : bare ? 10 : 14
+    const n = market ? 18 : pine ? 22 : copa ? 15 : pruned ? 7 : bare ? 10 : 14
     const start = r() * TAU
     for (let k = 0; k < n; k++) {
       const t = k / (n - 1),
@@ -380,15 +381,15 @@ export function plazaTrees(root, { box, beam }, block, shade, materials = treeMa
       const size = pruned
         ? 0.884
         : Math.max(0.89, h * (pine ? 0.174 : bare ? 0.146 : thin ? 0.157 : 0.185)) * (1 - t * 0.313)
-      const kind = bare || (pruned && k % 3) || (thin && k % 4 === 2) ? 2 : pine ? 1 : 0
+      const kind = bare || (pruned && !copa && k % 3) || (thin && k % 4 === 2) ? 2 : pine ? 1 : 0
       branch(
         stem,
         end,
         Math.min(top * 0.87, radius * (pine ? 0.252 : 0.438)),
         woodTone,
-        kind === 2 ? 0xaa916e : leaf,
+        kind === 2 ? 0xaa916e : copa ? 0x608045 : leaf,
         kind,
-        size,
+        copa ? 1.227 : size,
       )
       stem = next
       thick = top * 1.05

@@ -554,6 +554,33 @@ function square(root, b, rand, block, rings) {
     [-24.3, 20.7, 7.23, 'pruned'],
   ])
     grove.tree(...row)
+  for(const row of [
+    [-23.32,37.22,11.1,'broad'],[-13.31,37.11,10.6,'thin'],
+    [-3.23,37.28,12.6,'broad'],[9.91,37.07,11.98,'broad'],
+    [20.12,36.91,10.31,'thin'],[32.22,36.81,12.3,'broad'],
+  ]) grove.tree(...row,true)
+  // Semáforos y brazo sobre Bolívar, en los dos extremos de la cuadra.
+  for(const [x,z,side] of [[-31.39,52.07,1],[42.35,52.1,-1]]){
+    block(x,z,.153)
+    cylinder(black,x,2.748,z,.093,5.487,.071)
+    beam(black,[x,5.318,z],[x,5.812,z-1.43],.07)
+    beam(black,[x,5.812,z-1.43],[x,5.829,z-5.2],.058)
+    for(const [y,d] of [[3.136,.29],[5.355,4.856]]){
+      box(black,x,y,z-d,.29,1.045,.414)
+      for(let j=0;j<3;j++){
+        const h=y+.322*(1-j)
+        sphere(0x191e1d,x+.158*side,h,z-d,.091,.144,.144)
+        sphere(j===2?0x47a487:j?0x56402b:0x5e2822,x+.233*side,h,z-d,.034,.11,.11)
+      }
+    }
+  }
+  for(const x of [-16.24,4.32,28.74]){
+    block(x,38.004,.105)
+    cylinder(black,x,4.25,38.004,.089,8.5,.043)
+    beam(black,[x,8.38,38.004],[x,8.969,40.213],.047)
+    box(0x807e70,x,8.996,40.402,.392,.147,.86)
+    box(0xfff1c6,x,8.912,40.41,.337,.066,.68)
+  }
   grove.finish()
   function foliage(x, y, z, r, h, color) {
     for (let k = 0; k < 4; k++)

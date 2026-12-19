@@ -1,6 +1,8 @@
+import { enBelzu, nivelPasarela, alturaBelzu, sobrePasarela, rutaPasarela } from './pisoPasarela'
+import { pisoUnion } from './pisoUnion'
+import { zonaPaseo } from './ejesCentro'
 import { civicaFloor } from './civica'
-import { mier } from './mierView'
-import { registerView, linkedView, views } from './references'
+import { registerView, linkedView, viewHash } from './references'
 import { altitude } from './grade'
 import * as T from 'three'
 import { createParade } from './parade'
@@ -17,14 +19,33 @@ import { findPath } from './navigation'
 import { createGuide } from './guide'
 import { createVisitors } from './visitors'
 import { nearest, project, nodes, sample, meters, clamp, clear, streetName, vertices } from './path'
-import city from './city.json'
+import city from './trazaCentro'
 
 const { sin, cos, hypot, PI } = Math
-const routes = city.roads.map(([, type, pts]) => {
-  const [x, z] = pts[0]
-  return { x, z, pts, w: type === 6 ? 13 : 9 }
+const margin = [
+  [3, 0],
+  [-3, 0],
+  [0, 3],
+  [0, -3],
+]
+function nearEdge(x, z, dist) {
+  return dist > 237 && margin.some(([a, b]) => !zonaPaseo(x + a, z + b, nearest(x + a, z + b).dist))
+}
+
+const routes = city.roads.map(([name, type, pts]) => {
+  const xs = pts.map(([x]) => x),
+    zs = pts.map(([, z]) => z)
+  return {
+    name,
+    pts,
+    w: type === 6 ? 13 : 9,
+    minX: Math.min(...xs) - 175,
+    maxX: Math.max(...xs) + 175,
+    minZ: Math.min(...zs) - 134,
+    maxZ: Math.max(...zs) + 134,
+  }
 })
-function radar(canvas, x, z, yaw) {
+function radar(canvas, x, z, yaw, street) {
   const c = canvas.getContext('2d')
   c.setTransform(1, 0, 0, 1, 0, 0)
   c.fillStyle = '#26313b'
@@ -35,10 +56,11 @@ function radar(canvas, x, z, yaw) {
   c.translate(-x, -z)
   c.lineCap = c.lineJoin = 'round'
   for (const road of routes) {
-    if (Math.abs(road.x - x) > 460 || Math.abs(road.z - z) > 460) continue
+    // Las calles largas siguen visibles lejos del primer vértice de la vía.
+    if (x < road.minX || x > road.maxX || z < road.minZ || z > road.maxZ) continue
     c.beginPath()
     for (const pt of road.pts) c.lineTo(...pt)
-    c.strokeStyle = '#4d5a63'
+    c.strokeStyle = street && street === road.name ? '#6098af' : '#4d5a63'
     c.lineWidth = road.w
     c.stroke()
   }
@@ -103,7 +125,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   const troupe = createParade(festival, sample, meters)
   const landmarks = createLandmarks(scene, project, festival)
   const { church } = landmarks
-  const surface = (x, z) => hillFloor(x, z) || church.floor(x, z) || civicaFloor(x, z)
+  const surface = (x, z) => hillFloor(x, z) || church.floor(x, z) || pisoUnion(x,z) || civicaFloor(x, z)
   const visitors = createVisitors(festival, project, city, landmarks, fiesta)
   const walker = createWalker(scene)
   const guide = createGuide(scene, camera, overlay, troupe, fiesta, inspect)
@@ -116,6 +138,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     z,
     yaw,
     pitch,
+    nivel = 0,
     pace = 0,
     clock = 0,
     auto = false,
@@ -186,6 +209,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     nextHud = 0
   }
   function teleport(i) {
+    nivel=0
     reset()
     stopWalking()
     nextHud = nextName = 0
@@ -221,11 +245,12 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   }
   teleport(index)
   if (remember.current?.index === index) {
-    ;({ x, z, yaw, pitch, heading } = remember.current)
+    ;({ x, z, yaw, pitch, heading, nivel=0 } = remember.current)
     if (remember.current.houses) {
       festival.visible = false
       aligned = remember.current.aligned || false
       distance = targetDistance = remember.current.distance || 0
+      if (aligned && !initialView) history.replaceState(null, '', viewHash(aligned))
     }
   }
   function zoomTo(d) {
@@ -304,10 +329,10 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   })
   const ray = new T.Raycaster()
   const ground = new T.Plane(new T.Vector3(0, 1, 0), 0)
-  function goTo(a, b) {
+  function goTo(a, b, arriba=false) {
     stopWalking()
     vx = vz = 0
-    path = findPath(x, z, a, b, blocked)
+    path = nivel || arriba ? rutaPasarela(x,z,nivel,a,b,arriba,blocked,findPath) : findPath(x, z, a, b, blocked)
     if (!path.length && hypot(x - a, z - b) > 0.7) {
       notice = 'Elige un punto de la calle más cercano'
       until = clock + 2
@@ -344,27 +369,29 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     visiting = toAltar ? 'altar' : leave ? 'out' : 'in'
     nextHud = 0
   }
-  function matchView(view) {
+  function matchView(view, hash) {
     if (!view) {
+      if (aligned && linkedView(location.hash)) history.replaceState(null, '', '#3d')
       aligned = false
+      nextHud = 0
       return
+    }
+    const pose = registerView(view, view.nivel ? (a,b)=>!sobrePasarela(a,b) : blocked)
+    if (!pose) {
+      notice = 'Punto ocupado. Prueba otra vista de la calle.'
+      until = clock + 3
+      return false
     }
     reset()
     stopWalking()
     if (targetDistance) zoomTo(0)
-    ;({ x, z, yaw, pitch } = registerView(view, blocked))
+    ;({ x, z, yaw, pitch } = pose)
+    nivel=view.nivel || 0
     aligned = view
-    history.replaceState(
-      null,
-      '',
-      view.direction
-        ? '#vista-' + (1 + view.index) + '-' + view.direction
-        : view.pano === mier.pano
-          ? '#adolfo-mier'
-          : '#vista-' + (1 + views.indexOf(view)),
-    )
+    history.replaceState(null, '', hash || viewHash(view))
     heading = yaw
     nextName = 0
+    return true
   }
   function accompany(dancer) {
     reset()
@@ -399,6 +426,14 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       camera,
     )
     const level = altitude(camera.position.x, camera.position.z)
+    // Proyectar primero sobre el tablero. Si el rayo queda fuera de él,
+    // el destino sigue siendo la calle, incluso al salir desde arriba.
+    if(ray.ray.direction.y<0 && hypot(x+495,z-130)<264){
+      ground.constant = -alturaBelzu - altitude(-495,130) + level
+      const puente=ray.ray.intersectPlane(ground,new T.Vector3())
+      if(puente && sobrePasarela(puente.x,puente.z)&&hypot(x-puente.x,z-puente.z)<240)
+        return goTo(puente.x,puente.z,true)
+    }
     ground.constant = -surface(x, z) - altitude(x, z) + level
     const at = ray.ray.intersectPlane(ground, new T.Vector3())
     if (at && (at.x < -900 || x < -900)) {
@@ -470,7 +505,15 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
         fiesta.obstacles.some((o) => (o.x - a) ** 2 + (o.z - b) ** 2 < (o.r + 0.19) ** 2))
     )
       return true
-    return nearest(a, b).dist > 240
+    return !zonaPaseo(a, b, nearest(a, b).dist)
+  }
+  function avanzar(a,b) {
+    const alto=nivelPasarela(a,b,nivel)
+    if(alto==null || (!alto&&blocked(a,b)))return false
+    x=a
+    z=b
+    nivel=alto
+    return true
   }
   const is = (a, b) => Number(keys.has(a) || keys.has(b))
   function update(dt) {
@@ -508,7 +551,9 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       const amount = step / (remaining || 1)
       x += dx * amount
       z += dz * amount
+      nivel+=((path[0].altura||0)-nivel)*amount
       if (step >= remaining) {
+        nivel=path[0].altura||0
         path.shift()
         if (!path.length && visiting) {
           if (visiting !== 'out') turn = church.nave.yaw
@@ -543,14 +588,13 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     vx += ((forward * sin(yaw) - right * cos(yaw)) * speed - vx) * alpha
     vz += ((forward * cos(yaw) + right * sin(yaw)) * speed - vz) * alpha
     if (hypot(vx, vz) < 0.01) return
-    const dx = vx * dt,
-      dz = vz * dt
-    if (!blocked(x + dx, z + dz)) {
-      x += dx
-      z += dz
-    } else {
-      if (!blocked(x + dx, z)) x += dx
-      if (!blocked(x, z + dz)) z += dz
+    // Aun corriendo y con pocos fotogramas, probar cada peldaño.
+    const n = enBelzu(x,z) ? Math.max(1, Math.ceil(hypot(vx,vz)*dt/.093)) : 1
+    const dx=vx*dt/n, dz=vz*dt/n
+    for(let i=0;i<n;i++) {
+      if(avanzar(x+dx,z+dz))continue
+      avanzar(x+dx,z)
+      avanzar(x,z+dz)
     }
     pace += dt * (fast ? 12 : 8)
   }
@@ -582,7 +626,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     lensHeight += ((aligned ? aligned.eye || 2.36 : 1.64) - lensHeight) * settle
     lensFov += ((aligned?.fov || 66) - lensFov) * settle
     const pivot =
-      surface(x, z) +
+      (nivel || surface(x, z)) +
       lensHeight -
       0.87 * aerial +
       (motion ? 0 : 0.026 * sin(pace) * Math.min(1, speed) * (1 - aerial))
@@ -637,7 +681,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     } else camera.updateMatrixWorld()
     landmarks.update(clock, x, z, distance > 4, !!aligned)
     const scale = distance < 1.7 ? 0 : clamp(distance * 0.056, 1, 4)
-    walker.update(clock, x, z, heading, Math.min(8, speed), scale, surface(x, z))
+    walker.update(clock, x, z, heading, Math.min(8, speed), scale, nivel||surface(x, z))
     const inside = church.inside(x, z)
     guide.update(
       clock,
@@ -648,6 +692,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       yaw,
       festival.visible && !inside,
       surface,
+      nivel,
     )
     optics.render(scene, camera)
     if (now >= nextHud) {
@@ -659,6 +704,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       remember.current = {
         index: h.index,
         meter: h.meter,
+        dist: h.dist,
         houses: !festival.visible,
         aligned,
         distance: targetDistance,
@@ -667,6 +713,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
         yaw,
         pitch,
         heading,
+        nivel,
       }
       const left = path.reduce(
         (d, p, i) => d + hypot(p.x - (i ? path[i - 1].x : x), p.z - (i ? path[i - 1].z : z)),
@@ -674,7 +721,10 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       )
       report({
         ...h,
-        referenceMeter: aligned?.at ?? h.meter,
+        x,
+        z,
+        aligned,
+        edge: nearEdge(x, z, h.dist),
         atTemple,
         inside,
         visiting,
@@ -688,12 +738,12 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
         far: targetDistance >= 112,
       })
       if (inside) church.plan(mini.getContext('2d'), x, z, yaw)
-      else radar(mini, x, z, yaw)
+      else radar(mini, x, z, yaw, !festival.visible && (aligned?.id || h.dist > 17) && lastName)
     }
   }
   if (initialView) {
     festival.visible = false
-    matchView(initialView)
+    matchView(initialView, location.hash)
   } else if (['#mercado', '#velasco'].includes(location.hash)) {
     const cross = location.hash === '#velasco'
     festival.visible = false
@@ -718,7 +768,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       festival.visible = value
       if (value && (linkedView(location.hash) || ['#mercado', '#velasco'].includes(location.hash)))
         history.replaceState(null, '', '#3d')
-      if (blocked(x, z)) {
+      if (!nivel && blocked(x, z)) {
         const p = sample(nearest(x, z).meter)
         x = p.x
         z = p.z
@@ -741,20 +791,18 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     },
     light: sky.setLight,
     follow() {
-      aligned = false
-      visiting = ''
-      turn = null
+      const start = !auto
+      stopWalking()
       const h = nearest(x, z)
-      path = []
-      alongside = null
-      if (!auto && h.meter > meters - 1) teleport(0)
-      else if (!auto && h.dist > 1) {
+      if (start && h.meter > meters - 1) teleport(0)
+      else if (start && h.dist > 1) {
         const p = sample(h.meter)
         x = p.x
         z = p.z
       }
       reset()
-      auto = !auto
+      nivel=0
+      auto = start
       nextHud = 0
     },
     dispose() {

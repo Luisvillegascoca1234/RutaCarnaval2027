@@ -1,0 +1,117 @@
+import { enPlaya } from './playaEstacion'
+import { enIngavi } from './octubreSurIngavi'
+import { enUnion } from './pisoUnion'
+import data from './startBlocks'
+import { frentes } from './cuadras'
+import { originalRing } from './lineaMunicipal'
+
+// Una misma referencia geométrica para la pintura, el arbolado, los
+// postes, los peatones y los coches. s crece de norte a sur o de oeste
+// a este. d se mide desde la línea municipal hacia la calzada.
+const calles=new Map()
+function nombre(s) {
+  return s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(?:AVENIDA |AV\. |CALLE )/,'')
+}
+for(const [name,tipo,p] of data.roads) {
+  const id=nombre(name)
+  if(!calles.has(id))calles.set(id,[])
+  for(let i=1;i<p.length;i++) {
+    const [x,z]=p[i-1], [a,b]=p[i]
+    const L=Math.hypot(x-a,z-b)
+    if(L>=.1)calles.get(id).push({x,z,L,dx:(a-x)/L,dz:(b-z)/L,tipo})
+  }
+}
+
+function eje(calle,X,Z,nx,nz){
+  let distancia=Infinity,ancho=0
+  for(const {x,z,L,dx,dz} of calles.get(nombre(calle)) || []){
+    if(Math.abs(dx*nx+dz*nz)>.28)continue
+    const t=Math.max(0,Math.min(L,(X-x)*dx+(Z-z)*dz))
+    const u=x+dx*t-X,v=z+dz*t-Z
+    const d=Math.hypot(u,v)
+    if(d>=distancia || u*nx+v*nz<.2)continue
+    distancia=d
+    ancho=u*nx+v*nz
+  }
+  return ancho
+}
+
+function borde(a,p,q){
+  const [x,z]=p,[X,Z]=q
+  const largo=Math.hypot(X-x,Z-z), nx=(Z-z)/largo, nz=(x-X)/largo
+  // Algunos retornos cubren sólo el comienzo de una manzana más larga.
+  const L=Math.min(largo, a.largoPaseo ?? largo)
+  const vertical=Math.abs(nx)>Math.abs(nz)
+  const invertir=vertical?nx<0:nz>0
+  const lado=vertical?(nx>0?'O':'E'):(nz>0?'N':'S')
+  // En las aceras anchas, el borde de la banda libre para caminar
+  // se desplaza con el cordón. Se respeta la alineación de la fachada.
+  const [muroX,muroZ]=invertir?q:p
+  const ensanche=a.ensanche||0
+  const x0=muroX+nx*ensanche,z0=muroZ+nz*ensanche
+  const dx=invertir?nz:-nz,dz=invertir?-nx:nx
+  const punto=(s,d=0)=>[x0+dx*s+nx*d,z0+dz*s+nz*d]
+  const mitad=eje(a.eje??a.calle,...punto(L/2),nx,nz)
+  const anchoAcera=1.5
+  const semicalzada=mitad-anchoAcera
+  const pagador=a.calle==='PAGADOR'
+  const adoquin=a.adoquin||a.calle==='OBLITAS'||a.calle==='PROLONGACIÓN VELASCO GALVARRO'||pagador && z0<103 && (z0+L*dz)>-103
+  const principal=pagador||a.calle==='6 DE OCTUBRE'||a.calle==='POTOSÍ'
+  return {...a,x0,z0,dx,dz,nx,nz,L,punto,lado,mitad,semicalzada,anchoAcera,
+    principal,pagador,adoquin,giro:Math.atan2(dx,dz),semilla:Math.abs(Math.round(x*10971+z*7429))}
+}
+
+export const tramos=[]
+for(const [t,...rings] of data.blocks){
+  if(!t)continue
+  for(const ring of rings) {
+    const source=originalRing(ring)
+    for(const [i,p] of ring.entries()) {
+      const j=(i+1)%ring.length
+      const a=frentes.get(source[i].join())
+      if(!a || a.sinEje || source[i]===source[j])continue
+      const tramo=borde(a,p,a.hastaEsquina??ring[j])
+      if(tramo.L>=5 && tramo.semicalzada>=1.35 && tramo.semicalzada<13.1)tramos.push(tramo)
+    }
+  }
+}
+
+// Las manzanas de suelo están separadas de las de fachadas en city.json.
+// Identificar el bordillo paralelo por la distancia a la línea del muro.
+export function juntoAlFrente(x,z,u,v) {
+  return tramos.some(t=>{
+    const a=x-t.x0,b=z-t.z0
+    if(Math.abs(a*t.nx+b*t.nz-t.anchoAcera)>.46 || Math.abs(u*t.nx+v*t.nz)>.04)return false
+    const s=a*t.dx+b*t.dz
+    return s>-.73 && s<t.L+.73
+  })
+}
+
+// Conservar el perímetro original y abrir el paso sólo en las calles
+// trabajadas. El margen en los extremos deja doblar por la intersección,
+// incluidas las dos calzadas de Villarroel. No se abre el borde sin mapa.
+const celdas=new Map()
+const indice=x=>Math.floor(x/64)
+const clave=(x,z)=>x*1024+z
+for(const t of tramos){
+  const [x,z]=t.punto(0,t.mitad),[a,b]=t.punto(t.L,t.mitad)
+  const radio=t.mitad+15
+  for(let i=indice(Math.min(x,a)-radio);i<=indice(Math.max(x,a)+radio);i++)
+    for(let j=indice(Math.min(z,b)-radio);j<=indice(Math.max(z,b)+radio);j++){
+      const id=clave(i,j)
+      if(!celdas.has(id))celdas.set(id,[])
+      celdas.get(id).push({x,z,dx:t.dx,dz:t.dz,L:t.L,r2:radio*radio})
+    }
+}
+
+export function zonaPaseo(x,z,distanciaRuta) {
+  if(distanciaRuta<=240 || enIngavi(x,z) || enUnion(x,z) || enPlaya(x,z))return true
+  const cerca=celdas.get(clave(indice(x),indice(z)))
+  if(!cerca)return false
+  for(const t of cerca){
+    const u=x-t.x,v=z-t.z
+    const s=Math.max(0,Math.min(t.L,u*t.dx+v*t.dz))
+    if((u-s*t.dx)**2+(v-s*t.dz)**2<=t.r2)return true
+  }
+  return false
+}

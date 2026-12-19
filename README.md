@@ -28,7 +28,13 @@ La web se abre directamente en el [mapa 3D](http://localhost:4260/#mapa-3d). Tu 
 | Seguir ruta | Avanzar por el centro del desfile. El movimiento manual cancela el seguimiento |
 | Ojo y sol | Ocultar la guía o alternar entre día y atardecer |
 
-El escenario permite explorar las calles hasta 240 m a cada lado del trayecto. Los anchos de calzada, los retiros de las fachadas y el espacio dedicado al público varían por tramo. La perspectiva a pie toma como referencia una altura de ojos de 1,64 m. El centro incluye una pendiente estimada entre Presidente Montes y Petot, la rampa de la Cívica y los desniveles del templo y el cerro. Las posiciones iniciales de algunas cámaras se desplazan para encuadrar mejor los edificios. Los trajes, los puestos y el orden de las comparsas son interpretaciones artísticas.
+El escenario permite explorar hasta 240 m a cada lado del trayecto y seguir las calles modeladas del centro más allá de esa distancia. Los anchos de calzada, los retiros de las fachadas y el espacio dedicado al público varían por tramo. La perspectiva a pie toma como referencia una altura de ojos de 1,64 m. El centro incluye una pendiente estimada entre Presidente Montes y Petot, la rampa de la Cívica y los desniveles del templo y el cerro. Las posiciones iniciales de algunas cámaras se desplazan para encuadrar mejor los edificios. Los trajes, los puestos y el orden de las comparsas son interpretaciones artísticas.
+
+## Calles del centro
+
+En el mapa 3D, abre **Calles** y elige una calle o plaza. Hay 1.003 vistas repartidas en 33 calles y plazas. Las flechas recorren los puntos de la calle elegida. Puedes entrar por la [plaza](https://carnaval.gordex.dev/#plaza-sur), [6 de Octubre](https://carnaval.gordex.dev/#6-de-octubre), [Potosí](https://carnaval.gordex.dev/#potosi) o [Pagador](https://carnaval.gordex.dev/#pagador).
+
+El selector conserva las 156 referencias del recorrido. Las panorámicas de Street View requieren conexión. Las [fuentes del centro](fuentes-centro.md) explican las fechas y las aproximaciones. En calles con cobertura parcial se estimaron los frentes intermedios a partir de las esquinas.
 
 ## Plaza, Cívica y Socavón
 
@@ -127,6 +133,7 @@ El proyecto usa Node.js, Vite, React, Three.js, Leaflet, Lucide, DM Sans y Playf
 | `npm run test:references` | Renderiza las 156 cámaras del modelo y comprueba conflictos de posición. No comprueba la equivalencia visual con la imagen de Google |
 | `npm run gallery` | Genera las 624 vistas de las cuatro orientaciones y actualiza el índice local |
 | `node scripts/test-gallery.js` | Prueba los enlaces locales y web tras ejecutar la compilación |
+| `npm run test:centro` | Comprueba aceras, recorridos, la pasarela, enlaces y encuadres de las calles |
 | `npm run test:walk` | Comprueba la navegación 3D, las 14 ubicaciones y el mando táctil con Chrome |
 | `node scripts/test-grade.js` | Revisa la continuidad, el área y la textura del suelo en los cambios de pendiente |
 | `npm run test:heritage` | Verifica el eje cada 25 cm, los anchos de muestra y el recorrido de ida y vuelta al altar en el HTML autónomo |

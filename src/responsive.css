@@ -633,3 +633,104 @@
     transition: none !important;
   }
 }
+
+.app.calle {
+  min-height: 0;
+}
+@media (min-width: 761px) and (min-height: 541px) and (pointer: coarse) {
+  .walk .stick {
+    bottom: calc(5vh + 154px);
+  }
+}
+@media (max-width: 1200px) {
+  .walk .reference > div:first-child > span {
+    min-width: 0;
+    display: -webkit-box;
+    white-space: normal;
+    line-height: 1.14;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 4/5), (orientation: landscape) and (max-height: 540px) {
+  .walk:has(.reference) .walk-tools label.street-jump {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .walk:has(.reference) .street-jump :is(span, svg:last-of-type) {
+    display: none;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .walk .walk-tools label.street-jump {
+    padding: 0 11px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .walk .street-jump .lucide {
+    width: 17px;
+  }
+  .walk .street-title {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 384px) {
+  .walk .compare span span {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 760px) and (min-height: 541px) {
+  .walk .pick .street-title {
+    display: -webkit-box;
+    white-space: normal;
+    line-height: 1.14;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .walk:has(.reference) :is(.walk-info, .radar) {
+    visibility: hidden;
+  }
+  .walk.street-level:has(.reference) .stick,
+  .walk.aerial:has(.reference) .stick {
+    bottom: calc(28vh + 124px);
+  }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .walk:has(.reference) .walk-tools {
+    grid-template-columns: auto 38px;
+  }
+  .walk:has(.reference) .street-jump {
+    grid-area: 1 / 1;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .walk .compare {
+    height: 34px;
+  }
+  .walk:has(.reference) .reference {
+    right: calc(var(--side) + 55px);
+  }
+  .walk.street-level:has(.reference) .stick,
+  .walk.aerial:has(.reference) .stick {
+    inset: 36% auto auto calc(var(--side) + 52px);
+    width: 76px;
+    height: 76px;
+  }
+  .walk:has(.reference) .pick {
+    max-width: 41vw;
+  }
+  .walk:has(.reference) .reference-steps label,
+  .walk:has(.reference) .look-around button {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-width: 710px) {
+  .walk .reference button.align b {
+    display: none;
+  }
+  .walk .reference-steps label {
+    gap: 2px;
+  }
+}

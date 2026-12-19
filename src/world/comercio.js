@@ -11,6 +11,8 @@ export function locateStores(lots) {
     const { front: f, width, x, z, u, v, m, dist } = lot
     if (
       !f ||
+      f.plaza ||
+      f.calle ||
       f.feature ||
       f.market ||
       f.arcade ||

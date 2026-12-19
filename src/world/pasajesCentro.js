@@ -129,12 +129,7 @@ export function pasajes(place) {
         for (const s of [-1, 1]) beam(chrome, [x, 7.65, -7.73], [x + 0.09 * s, 7.81, -7.73], 0.017)
         block(x, -7.73, 0.29)
       }
-      for (const [x, z, n] of [
-        [-2, -23, 1],
-        [3, -28, 2],
-        [-4, -32, 3],
-      ])
-        grove(b, block, x, z, n)
+      // El arbolado del fondo forma parte de los jardines de Castro y Padilla.
     },
     182,
   )

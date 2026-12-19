@@ -2,10 +2,12 @@ import { stops } from '../route'
 import { nearest, project, sample, streetName } from './path'
 import { mier } from './mierView'
 import extra from './vistas.json'
+import { panoramaLinks, streetLink, streetViews } from './vistasCentro'
 
 // Sólo identificadores de enlaces públicos. El visor lo proporciona Google.
 // La distancia se calcula sobre el eje del recorrido para ordenar los dos
 // sentidos de captura y descartar fotos de las calles transversales.
+const mierView = { ...mier, at: nearest(mier.anchor.x, mier.anchor.z).meter }
 const defaults = [
   ...stops.map((s, i) => ({
     ...s.view,
@@ -19,7 +21,7 @@ const defaults = [
       ? { anchor: { x: -1412.53, z: 946.64 }, fov: 76, eye: 2.82, elevationCorrection: -1.45 }
       : {}),
   })),
-  { ...mier, at: nearest(mier.anchor.x, mier.anchor.z).meter },
+  mierView,
 ]
 const all = defaults.slice()
 for (const [lat, lng, pano] of extra) {
@@ -30,31 +32,13 @@ for (const [lat, lng, pano] of extra) {
   const heading = bank ? 331 : +((540 - (sample(at).yaw * 180) / Math.PI) % 360).toFixed(3)
   const pitch = bank ? 21 : 6
   const name = bank ? '794 Adolfo Mier' : streetName(p.x, p.z) || 'Oruro'
-  const embedUrl =
-    'https://www.google.com/maps/embed?pb=!3m2!1ses!2sbo!4v1797106302065!5m2!1ses!2sbo!6m8!1m7!1s' +
-    pano +
-    '!2m2!1d' +
-    lat +
-    '!2d' +
-    lng +
-    '!3f' +
-    heading +
-    '!4f' +
-    pitch +
-    '!5f0.7820865974627469'
-  const url =
-    'https://www.google.com/maps/@?api=1&map_action=pano&pano=' +
-    pano +
-    '&heading=' +
-    heading +
-    '&pitch=' +
-    pitch
+  const links = panoramaLinks({ pano, lat, lng, heading, pitch })
   const framing = bank
     ? { anchor: { x: -1036.22, z: 1147.86 }, eye: 2.32, fov: 61.55, elevationCorrection: -2.58 }
     : pano === 'wi1L52OjVnpukLridTraUA'
       ? { fov: 77, elevationCorrection: -4.5 }
       : {}
-  all.push({ at, name, lat, lng, pano, heading, pitch, url, embedUrl, ...framing })
+  all.push({ at, name, lat, lng, pano, heading, pitch, ...links, ...framing })
 }
 // Carril de captura de cada pasada. Los dos sentidos de la avenida
 // quedan a ambos lados de la via, a distinta distancia de los portales.
@@ -548,10 +532,19 @@ export function orientView(i, direction) {
   }
 }
 export function linkedView(hash) {
-  if (hash === '#adolfo-mier') return mier
+  if (hash === '#adolfo-mier') return mierView
+  const street = streetLink(hash)
+  if (street) return street
   const m = /^#vista-(\d+)(?:-(izquierda|derecha|atras|catedral))?$/.exec(hash)
   return m && orientView(Number(m[1]) - 1, m[2])
 }
+export function viewHash(view) {
+  const side = view.direction ? '-' + view.direction : ''
+  if (view.id) return '#calle-' + encodeURIComponent(view.id) + side
+  if (!side && view.pano === mier.pano) return '#adolfo-mier'
+  return '#vista-' + (1 + (view.index ?? views.indexOf(view))) + side
+}
+
 // GPS and building outlines drift relative to each other by several metres.
 // Use the local road frame on blocks where the photos project into a shopfront,
 // angled parking or stands. Preserve the original coordinates in Google's URL.
@@ -590,16 +583,35 @@ function lane(view, point) {
   return { x: p.x + Math.cos(p.yaw) * offset, z: p.z - Math.sin(p.yaw) * offset }
 }
 
-export function registerView(view, blocked) {
-  const match = !view.direction && petotFrames[view.pano]
-  if (match)
-    view = { ...view, anchor: streetPoint(match[0], match[1]), headingCorrection: match[4] || 0 }
+function framing(view) {
+  const match = !view.id && !view.direction && petotFrames[view.pano]
   const source = project([view.lat, view.lng])
-  const point = lane(view, source)
-  const h = nearest(point.x, point.z)
-  const fallback = sample(h.meter)
-  const yaw =
-    Math.PI - ((view.heading + (view.direction ? 0 : view.headingCorrection || 0)) * Math.PI) / 180
+  if (match) return { source, point: streetPoint(match[0], match[1]), correction: match[4] || 0 }
+  const correction = !view.id && view.direction ? 0 : view.headingCorrection || 0
+  return { source, point: lane(view, source), correction }
+}
+
+// Varias calles paralelas pueden compartir el mismo metro de la Entrada.
+// Fuera de la ruta, medir hasta cada cámara en el plano de la ciudad.
+const positions = [...streetViews, ...views].map((view) => ({ view, ...framing(view).point }))
+export function nearbyView({ aligned, x, z, dist, meter }) {
+  if (aligned) return aligned
+  if (dist <= 12 || x == null || z == null) return views[closestView(meter)]
+  let best = Infinity
+  let closest
+  for (const p of positions) {
+    const d = (p.x - x) ** 2 + (p.z - z) ** 2
+    if (d < best) {
+      best = d
+      closest = p.view
+    }
+  }
+  return closest
+}
+
+export function registerView(view, blocked) {
+  const { source, point, correction } = framing(view)
+  const yaw = Math.PI - ((view.heading + correction) * Math.PI) / 180
   const pitch = (((view.pitch || 0) + (view.elevationCorrection || 0)) * Math.PI) / 180
   const fits = (x, z) => {
     if (blocked(x, z) || blocked(x + Math.sin(yaw) * 0.42, z + Math.cos(yaw) * 0.42)) return false
@@ -607,6 +619,20 @@ export function registerView(view, blocked) {
       if (blocked(x + Math.cos(a) * 0.65, z + Math.sin(a) * 0.65)) return false
     return true
   }
+  // En una transversal, la ruta puede quedar a varias manzanas. Si por
+  // ejemplo cambió el estacionamiento, buscar sólo en el entorno del ancla.
+  if (view.id) {
+    for (let r = 0; r <= 4; r += 0.25) {
+      for (let j = 0; j < (r ? 16 : 1); j++) {
+        const x = point.x + r * Math.cos((j * Math.PI) / 8)
+        const z = point.z + r * Math.sin((j * Math.PI) / 8)
+        if (fits(x, z))
+          return { x, z, yaw, pitch, correction: Math.hypot(x - source.x, z - source.z) }
+      }
+    }
+    return null
+  }
+  const fallback = sample(nearest(point.x, point.z).meter)
   for (let i = 0; i <= 40; i++) {
     const x = point.x + ((fallback.x - point.x) * i) / 40
     const z = point.z + ((fallback.z - point.z) * i) / 40

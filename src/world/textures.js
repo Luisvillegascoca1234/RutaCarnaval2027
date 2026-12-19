@@ -1,3 +1,5 @@
+import { marcasCentro } from './pavimentoCentro'
+import { pintarPlaza } from './frentePlaza'
 import { divideGrade } from './grade'
 import * as T from 'three'
 import { random, sample, nodes, profileAt } from './path'
@@ -488,13 +490,11 @@ export function createStreetSurface(scene) {
     indices = [],
     col = new T.Color()
   function stamp(id, m, d, w, h, color = 0xffffff, turn = 0) {
-    const p = sample(m),
-      a = p.yaw + turn,
-      u = Math.cos(a),
-      v = Math.sin(a)
-    const x = p.x + d * Math.cos(p.yaw),
-      z = p.z - d * Math.sin(p.yaw),
-      n = positions.length / 3
+    const p = sample(m)
+    stampAt(id, p.x+d*Math.cos(p.yaw), p.z-d*Math.sin(p.yaw), p.yaw+turn, w, h, color)
+  }
+  function stampAt(id, x, z, a, w, h, color) {
+    const u = Math.cos(a), v = Math.sin(a), n = positions.length / 3
     const [l, b, t, f] = rects[id]
     const y = id < 4 ? 0.005 : id < 6 ? 0.002 : 0.006
     col.set(color)
@@ -582,6 +582,8 @@ export function createStreetSurface(scene) {
         Math.PI * 0.5,
       )
   }
+  pintarPlaza(stampAt)
+  marcasCentro(stampAt)
   divideGrade(positions, indices, uv, colors)
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))

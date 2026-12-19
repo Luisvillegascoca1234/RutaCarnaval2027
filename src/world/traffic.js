@@ -1,3 +1,4 @@
+import { estacionarCentro } from './actividadCentro'
 // Ordinary street view. Vehicle types and liveries interpreted from the panoramas.
 // Signs, fleet numbers and plates are illustrative. No registration data is used.
 import * as T from 'three'
@@ -5,6 +6,7 @@ import { pasajeOcupado } from './pasajesCentro'
 import { marketBlocked } from './marketAisle'
 import { streetEnamel } from './vehiclePaint'
 import { rearPanel, rearLens, windowDetails } from './trafficFinish'
+import { plazaParking, plazaPoint } from './frentePlaza'
 import { northTraffic } from './northTraffic'
 import { createStreetSurface, plazaBays } from './textures'
 import { createPedestrians } from './pedestrians'
@@ -281,7 +283,7 @@ function batch(areas) {
         y -= t * t * (0.193 * zn * zn + 0.084 * xn * xn)
       }
     }
-    positions.push(car.x + x * car.c + z * car.s, y, car.z - x * car.s + z * car.c)
+    positions.push(car.x + x * car.c + z * car.s, y + (car.elevacion || 0), car.z - x * car.s + z * car.c)
     roads.push(m0 + z * cross - x * along, offset + x * cross + z * along, dir)
     uv.push(u, v)
     colors.push(rgb.r, rgb.g, rgb.b)
@@ -1943,7 +1945,7 @@ function parking(city) {
     [62.75, 2.53, 'sedan', 0xbeb7b4],
     [68.265, 2.53, 'sedan', white],
   ]) {
-    place(1908.07, d, type, color, -PI / 2 - 0.064 + sin(d) * 0.017, lane + 0.064 * d)
+    place(1908.07, d, type, color, -PI / 2 - 0.064 + sin(d) * 0.017, lane + 0.064 * d - (lane > 0 ? 0.51 : 0))
     cars.at(-1).extension = 180 + Math.floor(d / 30)
   }
   // Vehiculos en las transversales de Villarroel y Aroma y al otro lado
@@ -2114,6 +2116,21 @@ function parking(city) {
   place(2690.51, -2.46, 'wagon', white, PI)
   place(2707.1, -2.48, 'compact', 0x25398a, PI)
   place(2725.19, -2.547, 'sedan', white, PI)
+  // Bolívar frente al jardín. Se agregan al final para conservar la
+  // numeración y las libreas de los vehículos de la ruta.
+  const {start,step,count,angle,gaps}=plazaParking
+  function plazaCar(u, v, yaw, kind, color) {
+    const [x,z]=plazaPoint(u,v)
+    place(2300,0,kind,color)
+    Object.assign(cars.at(-1),{x,z,c:cos(yaw-.3),s:sin(yaw-.3),extension:300+Math.floor((u+35)/24)})
+  }
+  for (let i=0;i<count;i++){
+    if(gaps.includes(i))continue
+    plazaCar(start+step*i,41.894,angle+(i%4?0:PI)+sin(i)*.028,cityCars[(i*7)%10],cityPaint[(i*5+4)%12])
+  }
+  for(const [u,kind,tone] of [[-24,'jeep',0x52606c],[-16,'sedan',0xdbd6c9],[-7,'compact',0xa7a19e],[8,'sedan',white],[29,'pickup',white]])
+    plazaCar(u,50.165,PI*.5+.013*sin(u),kind,tone)
+  estacionarCentro(city,cars,place)
   return cars
 }
 
@@ -2157,7 +2174,13 @@ function distantCar(g, car) {
     g.rod(body, [s * w, waist, back], [s * t, high - 0.075, b], 0.107)
     g.rod(body, [s * w, waist, nose], [s * t, high - 0.075, a], 0.075)
     g.rod(black, [s * w, waist, -0.18], [s * t, high - 0.075, -0.18], 0.068)
-    if (van) g.box(car.stripe, s * w, 0.694, 0, 0.02, 0.25, 2 * l)
+    if (van) {
+      g.box(car.stripe, s * w, 0.694, 0, 0.02, 0.25, 2 * l)
+      g.box(car.stripe, 0, 0.773, s * l, 1.99 * w, 0.152, 0.022)
+      g.box(black, 0, 0.466, s * l, 1.94 * w, 0.119, 0.069)
+      g.box(black, 0, 0.684, s * l, w, 0.182, 0.037)
+      g.box(body, 0, 0.673, s * (l + 0.025), w * 0.94, 0.033, 0.014)
+    }
     g.box(brake, s * w * 0.823, 0.681, -l, 0.261, 0.191, 0.044)
     g.box(lamp, s * w * 0.71, 0.696, l, 0.328, 0.119, 0.042)
     for (const z of [front, rear]) {
@@ -2219,7 +2242,7 @@ export function createTraffic(scene, city) {
     const size = detail ? 23 : 96,
       index = Math.floor(v.m / size)
     const id = v.extension ? 512 + v.extension : detail ? index + 256 : index
-    if (v.extension && !chunks.has(id)) chunks.set(id, { x: v.x, z: v.z, cars: [], detail: true })
+    if (v.extension && !chunks.has(id)) chunks.set(id, { x: v.x, z: v.z, cars: [], detail: true, barrio:v.barrio })
     if (!chunks.has(id)) chunks.set(id, { ...sample((index + 0.5) * size), cars: [], detail })
     chunks.get(id).cars.push(v)
     const d = v.l + 1
@@ -2256,7 +2279,7 @@ export function createTraffic(scene, city) {
       else auto(g, car)
       mat.makeRotationY(Math.atan2(car.s, car.c))
       mat.scale(new T.Vector3(car.w * 2.976, 1, car.l * 2.54))
-      mat.setPosition(car.x, 0.012, car.z)
+      mat.setPosition(car.x, 0.012 + (car.elevacion || 0), car.z)
       contact.setMatrixAt(i, mat)
     })
     chunk.mesh = g.finish(material)
@@ -2290,7 +2313,8 @@ export function createTraffic(scene, city) {
       pedestrians.update(time, x, z, camera, this.blocked)
       for (const chunk of chunks.values()) {
         const d = (x - chunk.x) ** 2 + (z - chunk.z) ** 2
-        const far = chunk.detail && d > (chunk.far ? 68 : 84) ** 2
+        const alcance=chunk.barrio ? (chunk.far?29:38) : (chunk.far?68:84)
+        const far = chunk.detail && d > alcance ** 2
         if (chunk.mesh && chunk.far !== far) release(chunk)
         if (!chunk.mesh && d < 253 ** 2) build(chunk, far)
         if (chunk.mesh && d > 327 ** 2) release(chunk)

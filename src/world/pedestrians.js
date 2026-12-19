@@ -1,3 +1,4 @@
+import { paseantesCentro } from './actividadCentro'
 // Everyday foot traffic for the architecture view. Each body part is instanced
 // across all outfits. The walkway tests use the same sidewalk polygons as city.js.
 import * as T from 'three'
@@ -5,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { sample, nearest, profileAt, random, project } from './path'
 import { mierDetails, styleMier, mierLocations } from './mierPeople'
 import { dailyLife } from './dailyLife'
-import data from './city.json'
+import data from './startBlocks'
 
 const { PI, sin, cos, hypot } = Math
 const charcoal = 0x1a171b,
@@ -1200,6 +1201,8 @@ function locations(city, landmarks) {
       z = 238.91 - a * sin(-0.054) + b * cos(-0.054)
     if (open(x, z, false)) add(x, 0.077, z, angle, { local: true, shopping: true, reach: 0 })
   }
+  r=random(92364)
+  paseantesCentro(people,open,add,r)
   return people.filter((p) => !p.market?.replaced)
 }
 
