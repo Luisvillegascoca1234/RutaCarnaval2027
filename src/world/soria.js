@@ -7,8 +7,8 @@ export const soria=[
     acera(-906.39,1259.48,[casa(19.13,'multicentro',14.36,'cal',[],{plainRoof:true})],pasillo),
     acera(-920.68,1254.89,[casa(15.01,'entelParque',14.36,'cal',[],{plainRoof:true})],pasillo),
     acera(-921.58,1252.97,[casa(2.12,'entelParque',14.36,'cal',[],{plainRoof:true})],pasillo),
-    acera(-925.54,1251.68,[casa(4.16,'entelParque',12.76,'cal',[],{plainRoof:true})],pasillo),
-    acera(-931.94,1271.67,[casa(11,'listones',12.76,'cal',[puerta('cochera'),puerta(),local('COTEOR','oficina','marino')],{plainRoof:true,marco:0xbca477})],{...pasillo,retorno:'fin'}),
+    acera(-925.54,1251.68,[casa(4.16,'coteorParque',12.76,0xebeae5,[],{plainRoof:true,norte:true})],pasillo),
+    acera(-931.94,1271.67,[casa(11,'coteorParque',12.76,0xebeae5,[],{plainRoof:true})],{...pasillo,retorno:'fin'}),
     acera(-941.68,1181.27,[casa(20.5,'segaPadilla',8.35,0xcf6c60,[],{plainRoof:true})],pasillo),
     acera(-921.88,1186.52,[
       casa(12.2,'segaPadilla',8.35,0xcf6c60,[],{plainRoof:true,parque:true}),

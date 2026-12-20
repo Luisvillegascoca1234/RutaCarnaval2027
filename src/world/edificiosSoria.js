@@ -617,4 +617,78 @@ function segaPadilla(g,detalle){
   for(let i=0;i<n;i++)ventana(g,detalle,W*(i+.5)/n,6.05,1.45,1.95,cal,'visillo',.09,3)
   void coral
 }
-export const edificiosSoria={comunicacion,multicentro,entelParque:multicentro,galeriaSoria,opticaSoria,tigoSoria,centroEvangelico,arcosJunin,esquinaNaranjo,cercoJunin,unionSoria,anexoUnion:unionSoria,itescaa,quiroz,hermes,confiteria,segaPadilla}
+// Edificio Central de COTEOR R.L. (Pasaje Panamericano y lado hacia Plaza Castro y Padilla):
+// columnas y zócalo azul cobalto, rejas tijera doradas, marquesina blanca con franja verde
+// y tres niveles superiores de cristal ahumado con cortinas verticales y bandas azules.
+function coteorParque(g,detalle){
+  const {W,H,box,band,panel,label,line,p}=g
+  const cobalto=0x1569b8, cobaltoOsc=0x0f4d8a, verde=0x1f854d, dorado=0xc6a34f
+  const norte=!!p.norte
+  if(!detalle){
+    // Basamento azul cobalto y columnas continuas con coteorLado (H = 12,76 m)
+    band(1.62,3.24,.12,cobalto)
+    // Marquesina volada continua por delante de los pilares (como en foto real 2025)
+    band(3.52,.66,.78,0xf2f4f5)
+    band(3.22,.09,.81,verde)
+    band(3.86,.1,.82,cobaltoOsc)
+    // Tres niveles superiores de cristal ahumado con bandas horizontales azul cobalto
+    for(let j=0;j<3;j++){
+      const y=5.12+j*2.58
+      band(y,2.24,.08,0x363a42)
+      const n=Math.max(4,Math.round(W/1.05))
+      for(let i=0;i<n;i++){
+        const x=(i+.5)*W/n
+        panel(x,y,.14,W/n-.05,2.14,i%2?0x584d44:0x4b443e,'cortina')
+        box(x-W/(2*n),y,.17,.048,2.22,.07,0x2e455a)
+      }
+      band(y+1.21,.28,.34,cobalto)
+    }
+    band(H-.36,.72,.28,0xebeae5)
+    // Pilares verticales azul cobalto alineados con coteorLado (se detienen bajo/sobre la marquesina)
+    const pilares=norte?[W*.06,W*.94]:[W*.05,W*.36,W*.67,W*.95]
+    for(const px of pilares)box(px,H*.5,.36,.52,H,.56,cobalto)
+    // Planta baja: ingreso vidriado central y paños con rejas tijera doradas
+    if(norte){
+      panel(W*.5,1.52,.18,W*.72,2.82,0x26292d,'oficina')
+    }else{
+      panel(W*.21,1.52,.18,W*.26,2.82,0x25282c,'oficina')
+      panel(W*.52,1.48,.16,W*.24,2.82,0x1f2730,'cristal')
+      box(W*.52,2.78,.28,W*.26,.38,.18,cobaltoOsc)
+      panel(W*.81,1.52,.18,W*.24,2.82,0x25282c,'oficina')
+    }
+    return
+  }
+  // Rótulos en la marquesina blanca (por delante de los pilares, sin recortes)
+  if(norte){
+    label('COTEOR R.L.',W*.5,3.55,.83,W*.7,.34,cobaltoOsc)
+  }else{
+    label('TV DIGITAL',W*.2,3.56,.83,W*.22,.28,cobaltoOsc)
+    label('COTEOR R.L.',W*.51,3.58,.83,W*.25,.34,cobaltoOsc)
+    label('FIBRA OPTICA',W*.82,3.56,.83,W*.23,.26,0x2a4559)
+    label('COTEOR R.L.',W*.52,2.79,.39,W*.21,.22,cal)
+  }
+  // Rejas tijera doradas (rombos cruzados) sobre los frentes laterales de planta baja
+  const reja=(x0,w)=>{
+    const cols=Math.max(4,Math.round(w/.28)), rows=6
+    for(let i=0;i<=cols;i++){
+      const x=x0+w*(i/cols-.5)
+      line(x,.18,x,2.92,.25,.022,dorado)
+    }
+    for(let i=0;i<cols;i++){
+      const a=x0+w*(i/cols-.5), b=x0+w*((i+1)/cols-.5)
+      for(let j=0;j<rows;j++){
+        const y0=.18+(2.74*j)/rows, y1=.18+(2.74*(j+1))/rows
+        line(a,y0,b,y1,.26,.016,dorado)
+        line(b,y0,a,y1,.26,.016,dorado)
+      }
+    }
+  }
+  if(norte){
+    reja(W*.5,W*.72)
+  }else{
+    reja(W*.21,W*.26)
+    reja(W*.81,W*.24)
+  }
+}
+
+export const edificiosSoria={comunicacion,multicentro,entelParque:multicentro,coteorParque,galeriaSoria,opticaSoria,tigoSoria,centroEvangelico,arcosJunin,esquinaNaranjo,cercoJunin,unionSoria,anexoUnion:unionSoria,itescaa,quiroz,hermes,confiteria,segaPadilla}

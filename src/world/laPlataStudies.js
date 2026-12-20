@@ -26,6 +26,17 @@ const lots = [
   [2178.86, 'cns', 15.42, 0xf5f3ed, 7],
 ]
 export function plataProfile(w) {
+  if (Math.abs(w.m - 2150.98) < 0.08 && w.side < 0 && w.u < -0.9 && w.dist > 18 && w.dist < 28)
+    return {
+      study: 'camaraComercio',
+      h: 15.2,
+      color: 0xede3cf,
+      centerStudy: 5,
+      roof: 'flat',
+      plainRoof: true,
+      entrance: true,
+      trim: 0xf4ede0,
+    }
   if (w.m < 2015 || w.m > 2185 || w.dist > 14 || w.width < 4) return
   const match = lots.find(([m]) => Math.abs(w.m - m) < 0.08)
   if (!match) return
@@ -887,6 +898,33 @@ export function plataDetail({ w, profile: p, box, quad }) {
     } else {
       bladesign(4.718, 4.588, 2.271, 0.993, 'HUARI', white, red)
       sign(0.476, 6.783, 5.832, 0.72, 'ASFI   SISTEMA FINANCIERO', 0xede6d8, 0x35474d)
+    }
+    return
+  }
+  if (id === 'camaraComercio') {
+    // Edificio Cámara de Comercio de Oruro y agencia Credinform (Pasaje Guachalla).
+    block(0, 2.1, W, 4.2, 0xbab2a3, 0.16)
+    for (let j = 0; j < 6; j++) pane(0, 0.24 + j * 0.65, W, 0.018, 0x9b9387, 0.175)
+    // Tienda / vitrina con reja a la izquierda, acceso principal al centro y agencia Credinform hacia la plaza.
+    shop(-3.55, 2.35, 'grate', 2.68)
+    shop(-0.3, 2.3, 'glass', 2.88)
+    shop(3.45, 2.25, 'glass', 2.74)
+    sign(-1.18, 3.68, 5.65, 0.58, 'CAMARA DE COMERCIO DE ORURO', 0xe1d8c6, 0x3b3732, 0.36)
+    // Letrero institucional Credinform en el ángulo hacia el Monumento a la Mujer.
+    sign(3.52, 3.62, 2.35, 0.68, 'CREDINFORM', 0x1b467a, white, 0.4)
+    block(3.52, 3.24, 2.35, 0.09, 0xd8a832, 0.41, 0.08)
+    cornice(4.32, 0xded5c4)
+    for (let i = 0; i < 3; i++) {
+      const y = 6.08 + i * 3.12
+      for (let k = 0; k < 4; k++) {
+        const x = (k - 1.5) * W * 0.238
+        window(x, y, 1.84, 1.72, 3, 0xf0ece2, 0x5d6466)
+      }
+      for (let k = 0; k <= 4; k++) {
+        const px = (k - 2) * W * 0.242
+        block(px, y, 0.32, 3.1, 0xe7dec9, 0.32, 0.24)
+      }
+      cornice(y + 1.56, 0xede5d4)
     }
     return
   }

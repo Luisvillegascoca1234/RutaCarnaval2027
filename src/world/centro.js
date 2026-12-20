@@ -28,7 +28,10 @@ const hex = (c) => '#' + c.toString(16).padStart(6, '0')
 const sequence = [6, 5, 10, 9, 11, 5, 6, 9, 10, 5, 11, 9, 6, 10, 11, 9, 5, 10, 6]
 export function profile(w) {
   const { m, x, z, u, v, dist, side, seed } = w
-  if (m > 2075 && m < 2079 && side < 0 && v > 0.9 && dist < 11)
+  if (
+    (m > 2075 && m < 2079 && side < 0 && v > 0.9 && dist < 24) ||
+    (m > 2132 && m < 2135 && side < 0 && u > 0.9 && dist > 18 && dist < 26)
+  )
     return {
       tile: 0,
       h: 11.6,
@@ -667,7 +670,10 @@ export function detail({ w, profile: p, box, quad }) {
     ledge(40, 0.38, 6)
     // Sobre Bolívar el basamento continúa sin repetir la portada de La Plata.
     if (p.wing) {
-      const access = (w.m > 2090 && w.m < 2095) || (w.m > 2075 && w.m < 2078)
+      const access =
+        (w.m > 2090 && w.m < 2095) ||
+        (w.m > 2075 && w.m < 2078 && w.dist < 15) ||
+        (w.m > 2132 && w.m < 2135)
       part(256, 256, 0.04, 512, 512, 0.12, p.color)
       part(256, 435, 0.085, 512, 154, 0.153, 0xb2a99a)
       for (const y of [15, 27, 44, 350, 361])

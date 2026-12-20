@@ -271,6 +271,17 @@ const plataLots = [
   [2178.86, 'cns', 15.42, 0xf5f3ed, 7],
 ]
 function plataProfile(w) {
+  if (Math.abs(w.m - 2150.98) < 0.08 && w.side < 0 && w.u < -0.9 && w.dist > 18 && w.dist < 28)
+    return {
+      study: 'camaraComercio',
+      h: 15.2,
+      color: 0xede3cf,
+      centerStudy: 5,
+      roof: 'flat',
+      plainRoof: true,
+      entrance: true,
+      trim: 0xf4ede0,
+    }
   if (w.m < 2015 || w.m > 2185 || w.dist > 14 || w.width < 4) return
   const match = plataLots.find(([m]) => Math.abs(w.m - m) < 0.08)
   if (!match) return
@@ -536,7 +547,10 @@ const centroSequence = [6, 5, 10, 9, 11, 5, 6, 9, 10, 5, 11, 9, 6, 10, 11, 9, 5,
 
 export function centroProfile(w) {
   const { m, x, z, u, v, dist, side, seed } = w
-  if (m > 2075 && m < 2079 && side < 0 && v > 0.9 && dist < 11)
+  if (
+    (m > 2075 && m < 2079 && side < 0 && v > 0.9 && dist < 24) ||
+    (m > 2132 && m < 2135 && side < 0 && u > 0.9 && dist > 18 && dist < 26)
+  )
     return {
       tile: 0,
       h: 11.6,
