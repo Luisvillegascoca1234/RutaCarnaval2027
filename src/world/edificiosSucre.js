@@ -2,6 +2,7 @@ import { ventana, balcon, alero } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { miradorCurvo } from './edificiosOctubre'
 import { plantaBaja } from './localesCentro'
+import { aleman } from './colegioAleman'
 
 const cal=0xf5f0e4,crema=0xe1ceb0, gris=0x948375,negro=0x2e2d2f, nogal=0x603d32, azul=0x183d62,rojo=0xb82b34
 const lados=[-1,1],bolivia=[rojo,0xf2bd36,0x218459]
@@ -160,53 +161,6 @@ function educacion(g,detalle){
   }
 }
 
-function aleman(g,detalle){
-  const {W,H,band,box,panel,frame,label}=g
-  const n=16,paso=W/n,a=paso*9
-  if(!detalle){
-    band(H-.123,.274,.264,cal)
-    band(.456,.693,.055,0xd5cfc2)
-    box(a,2.112,.116,4*paso,4.058,.251,0xe5bc81)
-    // La marquesina blanca tiene las puntas redondeadas.
-    box(a,4.097,.739,4*paso-.947,.168,1.507,cal)
-    for(const s of lados) {
-      const x=a+s*(paso*2-.496)
-      box(x+.251*s,4.097,.458,.521,.167,.891,cal)
-      for(let i=0;i<11;i++) {
-        const q=(j,y)=>[x+.532*s*Math.cos(j*Math.PI/22),y,.875+.614*Math.sin(j*Math.PI/22)]
-        g.quad(q(i,4.014),q(i+1,4.014),q(i+1,4.181),q(i,4.181),cal)
-        g.quad(q(i,4.014),q(i+1,4.014),[x,4.014,.871],[x,4.014,.871],crema)
-      }
-      const puerta=a+paso*1.061*s
-      panel(puerta,1.737,.266,paso*1.525,3.213,0x6b5041,'porton')
-      box(puerta,.151,.512,paso*1.73,.096,1.032,0x9b8873)
-    }
-    for(let j=0;j<5;j++)box(a+paso*(j-2),6.968,.136,.448,4.955,.262,cal)
-    box(a,4.633,.139,4*paso+.418,.173,.313,cal)
-  }else {
-    for(const s of lados){
-      const x=a+s*paso*2.198
-      panel(x,2.539,.182,.95,.503,0x3f4e52)
-      label('COLEGIO ALEMÁN',x,2.539,.197,.896,.113,0xbac3bf)
-      rejas(g,a+s*paso*1.061,1.719,.332,paso*1.525,3.212,0x4d443b)
-    }
-    g.ring(a,5.493,.352,.001,.001,.611,azul,24)
-    g.ring(a,5.493,.361,.552,.554,.031,cal,24)
-    label('C A',a,5.594,.366,.777,.39,cal)
-    label('ORURO',a,5.212,.374,.633,.144,cal)
-    box(a,H-.438,.245,.054,3.397,.065,nogal)
-    g.flag(a,H+.777,.263,1.11,.826,bolivia)
-  }
-  for(let i=0;i<n;i++) {
-    const x=(i+.5)*paso
-    ventana(g,detalle,x,6.962,paso*.728,2.415,nogal,'visillo',.041,2)
-    if(i>6&&i<11)continue
-    ventana(g,detalle,x,2.412,paso*.697,2.351,nogal,'visillo',.058,2)
-    if(detalle)rejas(g,x,2.409,.186,paso*.714,2.364,cal)
-    if(i%3===1 && !detalle)box(x-paso/2,H/2,.106,.28,H-.224,.206,cal)
-    if(detalle)frame(x,2.413,.175,paso*.714,2.369,cal,.097,.183)
-  }
-}
 function costadoTorre(g,detalle) {
   // Es el mismo edificio en obra que gira hacia 6 de Octubre.
   const {H,W,band,box,panel}=g

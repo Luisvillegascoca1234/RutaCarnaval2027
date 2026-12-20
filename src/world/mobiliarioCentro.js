@@ -6,6 +6,7 @@ import { random } from './path'
 import { jardinesNorte } from './jardinesNorte'
 import { tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
+import { vueloAleman } from './sucreTrazado'
 
 const metal=0x534f4b, cable=0x2e2927, poste=0x8c8171, claro=0xe8e0d1
 const lados=[-1,1], tint=new T.Color()
@@ -89,6 +90,7 @@ export function equiparCentro(cell,lots) {
     for(const s of t.macetas||[])ocupar(s,1.245,.316,{tipo:'maceta',semilla:s})
     if(t.escolar)ocupar(t.escolar,1.262,.235,{tipo:'escolar'})
     for(const s of t.bolardos||[])ocupar(s,1.331,.205,{tipo:'bolardo'})
+    for(const s of t.balizas||[])ocupar(s,1.3,.19,{tipo:'baliza'})
     if(t.baranda){
       const [a,b]=t.baranda
       colocar(...punto(a,1.346),{tipo:'baranda',t,largo:b-a})
@@ -182,6 +184,8 @@ export function equiparCentro(cell,lots) {
     }
     if(estilo==='muebles')for(let i=0;i<Math.floor(W/4);i++)ocupar(.482+i*3.935,1.783+i*3.935,.892)
     if(estilo==='costadoTorre'||estilo==='torreSucre')ocupar(0,W,.741)
+    // Jardineras y gradas del Colegio Alemán sobre la acera ensanchada.
+    if(estilo==='aleman')ocupar(.3,W-.3,vueloAleman)
     if(estilo==='granSucre')for(const a of [-1,1])ocupar(W/2+a*1.967-.264,W/2+a*1.967+.264,.419)
     if(estilo==='granRex')ocupar(W*.282,W*.772,.892)
     if(estilo==='comibol')ocupar(W*.512-2.55,W*.512+2.55,1.084)
@@ -328,6 +332,12 @@ export function mobiliario(batch,cylinder,obj,hojas) {
   }else if(tipo==='bolardo'){
     tubo(0,.462,0,.047,.711,0x323535)
     for(let i=0;i<3;i++)tubo(0,.327+.163*i,0,.049,.074,0xe3b249)
+  }else if(tipo==='baliza'){
+    // Fuste negro con ranura de luz en las cuatro caras y dado metálico.
+    caja(0,.235,0,.21,.24,.21,0xa7a8a3)
+    caja(0,.79,0,.115,.88,.135,0x212224)
+    caja(0,.86,0,.028,.6,.139,0xffeebd)
+    caja(0,.86,0,.119,.6,.028,0xffeebd)
   }else if(tipo==='escolar'){
     tubo(0,1.315,0,.038,2.386,metal)
     for(const lado of lados){

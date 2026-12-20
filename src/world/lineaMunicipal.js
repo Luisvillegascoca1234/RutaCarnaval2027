@@ -4,6 +4,7 @@ import { ajustarPotosiNorte } from './potosiNorteTrazado'
 import { ajustarOctubreSur } from './octubreSurTrazado'
 import { ajustarOctubreNorte } from './octubreNorteTrazado'
 import { cortarEsquinas,ochavas } from './ochavas'
+import { ensancheSucre } from './sucreTrazado'
 // El ancho por tipo de vía asignaba casi 13 m de calzada a toda 6 de
 // Octubre. Entre Ayacucho y Bolívar se ve una fila de vehículos y al sur
 // otra de coches aparcados. Desplazar muro y bordillo la misma distancia
@@ -84,7 +85,10 @@ align(aceraAncha(1.21,.6),[-562.03,1279.78,-664.63,1251.44],[-560.95,1281.64,-66
 
 // En Sucre el estacionamiento sigue principalmente el lado norte.
 align(aceraAncha(1.149,.6),[-830,1403.22,-910.6,1380.02],[-829.09,1405.04,-912.52,1381.03],
-  [-914.02,1390.06,-833.7,1413.18],[-914.97,1388.23,-831.74,1412.19])
+  [-914.97,1388.23,-831.74,1412.19])
+// La cuadra del Colegio Alemán retiró su línea de fachada. El bordillo
+// sur no se mueve y toda la acera gana el ancho del ensanche.
+align(aceraAncha(1.149,ensancheSucre),[-914.02,1390.06,-833.7,1413.18])
 align(aceraAncha(1.193,.6),[-738.28,1431.05,-814.81,1407.73],[-737.33,1432.91,-816.78,1408.69],
   [-818.52,1417.68,-741.58,1441.12],[-819.44,1415.83,-739.69,1440.13])
 align(aceraAncha(1.186,.6),[-608.22,1467.09,-728.09,1434],[-607.14,1468.95,-730.02,1435.02],

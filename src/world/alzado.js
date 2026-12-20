@@ -29,6 +29,24 @@ export function alzado(w, models, paint, signs, text) {
     const out = tile ? paint : models
     out.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(col), ...(tile ? swatches[tile] : []))
   }
+  // Paño con la muestra repetida a un tamaño fijo en metros. La trama
+  // sigue el origen del alzado, de modo que las hiladas continúan de un
+  // machón al dintel vecino. Las piezas del borde recortan la muestra.
+  const mosaico = (a, y, d, width, h, col, tile, sw, sh) => {
+    const [u0, u1, v0, v1] = swatches[tile]
+    const l = a - width / 2, r = a + width / 2, lo = y - h / 2, hi = y + h / 2
+    for (let x = l; x < r - 1e-4;) {
+      const fx = x / sw - Math.floor(x / sw + 1e-6), X = Math.min(r, x + (1 - fx) * sw)
+      for (let b = lo; b < hi - 1e-4;) {
+        const fy = b / sh - Math.floor(b / sh + 1e-6), B = Math.min(hi, b + (1 - fy) * sh)
+        paint.quad(pt(x, b, d), pt(X, b, d), pt(X, B, d), pt(x, B, d), tint.set(col),
+          u0 + (u1 - u0) * fx, u0 + (u1 - u0) * (fx + (X - x) / sw),
+          v0 + (v1 - v0) * fy, v0 + (v1 - v0) * (fy + (B - b) / sh))
+        b = B
+      }
+      x = X
+    }
+  }
   const label = (word, a, y, d, width, h, col, turn = 0) => {
     if (!word || !signs) return
     text(signs, word, Math.min(width, /^[Ii1]$/.test(word)?h*.372:word.length*h*1.26), h,
@@ -99,5 +117,5 @@ export function alzado(w, models, paint, signs, text) {
       }
     }
   }
-  return { W,H,w,p:w.front,pt,plano,box,quad,panel,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
+  return { W,H,w,p:w.front,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
 }

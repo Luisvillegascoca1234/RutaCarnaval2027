@@ -1,6 +1,10 @@
 import { acera, cuadra, predio as casa, local, puerta, pasaje, porton, cortina } from './predios'
+import { ensancheSucre, retiroAleman } from './sucreTrazado'
 
 const calle='SUCRE', seis='6 DE OCTUBRE', pot='POTOSÍ', pag='PAGADOR'
+// Balizas negras con ranura de luz, cada 3 m, desde el ala oeste del
+// Colegio Alemán hasta la esquina de la torre.
+const balizas=Array.from({length:14},(_,i)=>33.4+i*3.05)
 export const sucre=[
   ...cuadra(calle,'SORIA GALVARRO',seis,
     acera(-830,1403.22,[
@@ -14,9 +18,9 @@ export const sucre=[
     acera(-914.02,1390.06,[
       casa(13.615,'blancaSucre',27.12,'cal',[],{plainRoof:true}),
       casa(19.476,'educacion',10.53,'maiz',[],{plainRoof:true}),
-      casa(31.25,'aleman',9.61,'cal',[],{plainRoof:true}),
+      casa(31.25,'aleman',9.7,'cal',[],{plainRoof:true,retiro:retiroAleman,sinBajante:true}),
       casa(19.7,'costadoTorre',37.7,'perla',[],{plainRoof:true}),
-    ],{aparcar:[10.5,69.5,76.45],colegio:true,baranda:[41.7,55.64],postes:[6.44,26.9,76.5],sombrillas:[17.6,51.2]})),
+    ],{aparcar:[10.5,69.5,76.45],colegio:true,ensanche:ensancheSucre,balizas,postes:[6.44,26.9,76.5],sombrillas:[17.6]})),
   ...cuadra(calle,seis,pot,
     acera(-738.28,1431.05,[
       casa(8.9,'biblicaSeis',10.64,0xe3d7bd,[],{plainRoof:true}),
