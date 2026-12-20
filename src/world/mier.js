@@ -33,11 +33,13 @@ const sheets = {
   bisaRotulo: [768, 1481, 350, 137, 1.9, 0.9],
   envio: [1124, 1481, 350, 137, 2, 0.8],
   bisaVidrio: [1481, 1481, 171, 137, 1.53, 2.32],
-  banco: [1948, 900, 850, 900, 12, 14.97],
+  bancoBalcon: [1948, 900, 422, 900, 3.85, 12.9],
+  bancoCartela: [2376, 900, 422, 900, 3.85, 12.9],
   vidrio: [2798, 900, 350, 700, 1, 2],
   persiana: [3148, 900, 350, 700, 1, 2],
   local: [768, 1620, 810, 428, 12.5, 10.35],
-  chaflan: [3498, 900, 290, 1030, 4.22, 14.97],
+  chaflan: [3498, 900, 290, 1030, 4.224, 12.9],
+  bancoAtm: [3500, 1936, 286, 108, 1.72, 0.46],
   retorno: [1578, 1620, 366, 421, 12.5, 8.67],
   estante: [2930, 1610, 396, 428, 1.76, 2.11],
   letrero: [2802, 1605, 110, 438, 0.314, 1.91],
@@ -443,7 +445,7 @@ export function createMierAtlas() {
         }
       }
     } else {
-      bankPaint(id === 'chaflan', { c, rect, grad, text, w, h, r })
+      bankPaint(id, { c, rect, grad, text, w, h, r })
     }
     c.restore()
   }
@@ -479,7 +481,7 @@ export function mierFacade(atlas, models, w, pt, box) {
   }
   if (id === 'jardin') return
   if (id === 'optica') return opticalStore({ b, surface, width, side: w.v < -0.9 })
-  if (id !== 'callejon' && id !== 'matriz' && id !== 'bisaLateral')
+  if (id !== 'callejon' && id !== 'matriz' && id !== 'bisaLateral' && id !== 'banco')
     surface(id, 0, 0.01, 0, width, h)
   const rail = 0x302527,
     oak = 0x3f231e,
@@ -952,6 +954,17 @@ export function mierFacade(atlas, models, w, pt, box) {
     for (let j = 0; j < 6; j++)
       wire([0, 3.62 + 0.069 * j, 0.21], [width, 3.48 + 0.071 * j, 0.26], 0.013)
   } else {
-    bankDetails({ b, wire, quad, scroll, band, width, corner: id === 'chaflan', mier: w.u < -0.9 })
+    bankDetails({
+      b,
+      wire,
+      quad,
+      scroll,
+      band,
+      surface,
+      width,
+      h,
+      corner: id === 'chaflan',
+      mier: w.u < -0.9,
+    })
   }
 }

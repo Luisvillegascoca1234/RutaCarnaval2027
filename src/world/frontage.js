@@ -8,6 +8,13 @@ export function splitFrontage(x, z, u, v, d) {
   // Adolfo Mier, entre Presidente Montes y La Plata. Medidas desde la esquina oeste.
   if (Math.hypot(x + 950.16, z - 1165.7) < 0.2 && u < -0.9)
     return [0, 19, 31, 52, 64.5, d].reverse().map((q) => d - q)
+  // Adolfo Mier, acera norte desde el chaflán del Banco Mercantil (4 vanos ≈ 14,4 m).
+  // Conservar exactamente 7 lotes en la cuadra para no alterar el sorteo del resto.
+  if (Math.hypot(x + 1044.76, z - 1136.88) < 0.25 && u < -0.9) {
+    const banco = 14.4
+    const resto = (d - banco) / 6
+    return [0, banco, ...Array.from({ length: 6 }, (_, i) => banco + resto * (i + 1))]
+  }
   const cx = x + (u * d) / 2,
     cz = z + (v * d) / 2
   const { meter, dist } = nearest(cx, cz)

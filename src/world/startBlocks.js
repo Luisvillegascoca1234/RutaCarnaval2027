@@ -45,7 +45,7 @@ function prepararBase(ring, nuevo, tipo) {
     ? desplazado.map(v => mercantilEsquina.get(v.join()) || v)
     : desplazado
   const ajustado = ajustarBase(recortado, tipo)
-  fuentes.set(ajustado, desplazado)
+  fuentes.set(ajustado, recortado)
   if (nuevo || base !== ring) anteriores.set(ajustado, nuevo ? [] : ring)
   return ajustado
 }

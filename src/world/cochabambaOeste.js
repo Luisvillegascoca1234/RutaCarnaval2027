@@ -124,15 +124,14 @@ export const cochabambaOeste = [
   // 6E: Presidente Montes (Junín → Adolfo Mier)
   // Conserva Banco Mercantil Santa Cruz al oeste y 766 Adolfo Mier (retorno) al este.
   ...cuadra(montes, junin, mier,
-    // Acera oeste (Norte → Sur: Junín → Adolfo Mier; conserva 1 lote sur = Banco Mercantil)
+    // Acera oeste (Norte → Sur: Junín → Adolfo Mier; conserva 2 lotes sur = locales + Banco Mercantil)
     acera(-1018.18, 1053.31, [
       casa(16.0, 'mileyMontes', 8.4, 0xe5ddc8, [], { plainRoof: true }),
       casa(19.0, 'balcones', 9.2, 0xe9dec4, [porton(0x9c3d32), local('MODA', 'ropa', 'rojo'), puerta(), local('', 'cristal', 'naranja')], { marco: 0xc27742, zocalo: 0xc97b42 }),
       casa(26.0, 'senaterMontes', 12.4, 0xd8d0bc, [], { plainRoof: true }),
-      casa(15.6, 'bancoAnexoMier', 10.6, 0xe8d7ad, [], { plainRoof: true }),
     ], {
       retorno: 'fin',
-      conservar: 1,
+      conservar: 2,
       aparcar: [],
       postes: [5.5, 36.0, 65.0],
       baldosas: true,

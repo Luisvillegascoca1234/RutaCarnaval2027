@@ -35,12 +35,12 @@ export const washington = [
   ),
   ...cuadra(mier, wash, montes,
     // Acera norte (Oeste → Este: Washington → Presidente Montes; conserva Banco Mercantil al este)
-    acera(-1044.06, 1140.06, [
+    acera(-1044.76, 1136.88, [
       casa(24.2, 'juanaAzurduy', 11.2, 0xece6b8, [], { plainRoof: true }),
       casa(10.0, 'adobe', 4.75, 0xc7a373, [puerta('porton'), local('', 'abarrotes', 'verde')], { zocalo: 0x8f7455 }),
       casa(17.4, 'departamentalMier', 5.45, 0xd98456, [], { plainRoof: true }),
       casa(10.8, 'adobe', 5.2, 0xd8cbb0, [local('PANADERÍA', 'gastronomia', 'rojo'), puerta(), puerta()], { zocalo: 0x9b8c76 }),
-      casa(10.2, 'bancoAnexoMier', 10.6, 0xe8d7ad, [], { plainRoof: true }),
+      casa(6.4, 'vecindad', 6.1, 0xe8d9b8, [puerta('porton'), local('', 'abarrotes', 'azul')], { marco: 0x6c5340, zocalo: 0x8a7e6e }),
     ], {
       retorno: 'fin',
       conservar: 1,

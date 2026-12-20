@@ -588,8 +588,8 @@ export function centroProfile(w) {
       local: [10.35, 0xb6b4ae],
       bisa: [9.98, 0xf4e8d5],
       bisaLateral: [9.98, 0xf4e8d5],
-      chaflan: [14.97, 0xe5c695],
-      banco: [14.97, 0xe5c695],
+      chaflan: [12.9, 0xefe3c6],
+      banco: [12.9, 0xefe3c6],
       retorno: [8.67, 0xd8aa67],
     }[feature]
     return {
@@ -597,7 +597,12 @@ export function centroProfile(w) {
       h,
       color,
       lateralEnd: feature === 'bisaLateral' && z < 1154,
-      customRoof: feature.startsWith('bisa') || feature === 'torre' || feature === 'local',
+      customRoof:
+        feature.startsWith('bisa') ||
+        feature === 'torre' ||
+        feature === 'local' ||
+        feature === 'chaflan' ||
+        feature === 'banco',
       trim: 0xffefce,
       roof: 'flat',
       plainRoof: true,
