@@ -6,11 +6,10 @@ export const primeroNoviembre=[
   ...cuadra(calle,'POTOSÍ',pag,
     acera(-394.11,634.39,[
       casa(12.8,'piedraNoviembre',8.418,'arena',[puerta(),chapa(0x954542),puerta('malla')],{plainRoof:true}),
-      casa(10.2,'adobe',4.2,'agua',[puerta(),puerta('malla')]),
-      casa(8.3,'vecindad',7.16,'arena',[puerta(),chapa()]),
-      casa(13.5,'vecindad',7.91,'marfil',[],{marco:0x827358,zocalo:0x88634c,azulejos:true}),
-      casa(14.7,'brayhan',7.8,'ocre',[],{roof:'zinc',plainRoof:true}),
-    ],{paso:56.2,aparcar:[],postes:[18.42,52.6]}),
+      casa(18.5,'vecinoGrisNoviembre',7.55,0xa79d8b,[],{plainRoof:true,roof:'flat',sinBajante:true}),
+      casa(22.35,'casaSalinasNoviembre',10.35,0xdcc592,[],{customBlock:true,muroHasta:0,plainRoof:true,sinBajante:true,sinPlaca:true}),
+      casa(5.85,'brayhan',7.56,0xc89e66,[],{customBlock:true,muroHasta:0,plainRoof:true,sinBajante:true,sinPlaca:true}),
+    ],{paso:56.2,aparcar:[],postes:[11.5]}),
     acera(-458.01,638.73,[
       casa(12.4,'adobe',5.765,0xd4a198,[puerta(),chapa(0x803a2f),puerta()],{marco:0x704036,zocalo:0xc79454,roof:'zinc'}),
       casa(9.5,'adobe',4.51,'cal',[chapa(),puerta()],{zocalo:0x8a6e54}),

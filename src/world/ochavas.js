@@ -46,7 +46,7 @@ bisel(-231.03,395.8,-229.11,394.45,3.34,'VELASCO GALVARRO',predio(1,'vidrioRodri
 bisel(-228.29,385.39,-227.15,386.99,2.24,'VELASCO GALVARRO',predio(1,'adobe',5.37,'rojo',[local('CENTRO ODONTOLÓGICO','malla','viva')]))
 bisel(-363.34,493.13,-362.19,494.75,4.25,'PAGADOR',predio(1,'cimar',7.82,'arena'))
 bisel(-352.76,494.53,-354.61,495.75,2.74,'PAGADOR',predio(1,'mollo',7.68,'teja'))
-bisel(-394.11,634.39,-392.93,636.01,2.7,'PAGADOR',predio(1,'brayhan',7.8,'ocre'))
+bisel(-394.11,634.39,-392.93,636.01,2.7,'PAGADOR',predio(1,'brayhan',7.72,0xc89e66,[],{customBlock:true,muroHasta:0,plainRoof:true,sinBajante:true,sinPlaca:true}))
 bisel(-397.11,644.75,-395.08,643.44,2.3,'PAGADOR',predio(1,'adobe',4.32,'humo',[local('','madera')],{roof:'zinc'}))
 bisel(-383.44,635.17,-385.28,636.57,3.6,'PAGADOR',predio(1,'monopol',17.65,0x457eb2))
 bisel(-293.06,639.99,-291.9,641.56,2.86,'VELASCO GALVARRO',predio(1,'adobe',4.69,'arena',[local('FARMACIA VIRGEN DE LA SALETTE','botica','blanco',{bandera:'FARMACIA'})]))

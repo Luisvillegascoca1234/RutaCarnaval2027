@@ -90,42 +90,7 @@ function monopol(g,detalle){
   }
 }
 
-// Casa ocre con fábrica pintada en los machones y portones de madera.
-function brayhan(g,detalle){
-  const {W,H,p,panel,band,box,label}=g
-  const n=p.ochava?1:Math.max(2,Math.round(W/4.981)),b=W/n
-  const xrotulo=p.calle==='PAGADOR'?W*.16:W-.5*b
-  if(!detalle){
-    const m=Math.ceil(W/2.078)
-    for(let i=0;i<m;i++){
-      panel((i+.5)*W/m,1.729,.019,W/m,3.246,0xaa8f6a,'piedra')
-      panel((i+.5)*W/m,.612,.031,W/m,.997,0x5b5958,'baldosa')
-    }
-    band(5.36,4.224,.713,p.color)
-    band(3.295,.197,.831,cal)
-    band(4.959,.088,.836,cal)
-    band(6.964,.103,.853,cal)
-    band(H-.113,.126,.866,0xc7ab89)
-  }
-  for(let i=0;i<n;i++){
-    const x=(i+.5)*b
-    if(!detalle) {
-      panel(x,5.982,.739,b,1.939,0xdacbc9,'ladrillo')
-      const w=b*(p.ochava?.66:.678)
-      for(let k=-1;k<=1;k++)panel(x+k*w/3,1.566,.089,w/3-.018,2.87,0xd29389,'madera')
-      g.frame(x,1.564,.169,w,2.898,0x734034,.072)
-    }
-    ventana(g,detalle,x,5.989,b*.763,1.82,cal,'visillo',.769,5)
-  }
-  if(p.calle!=='PAGADOR'&&!p.ochava){
-    if(!detalle)box(xrotulo,2.8,.216,2.657,.684,.163,0xf0d9b2)
-    else {
-      label('AUTO PARTS',xrotulo,2.971,.311,1.706,.197,0x28527b)
-      label('BRAYHAN',xrotulo,2.694,.312,1.779,.268,0xad3823)
-      for(const s of lados)g.ring(xrotulo+s*1.066,2.734,.313,.145,.157,.035,hierro)
-    }
-  }
-}
+// Casa ocre Brayhan: definida en casaSalinasNoviembre.js junto a la casa 339.
 
 // El zócalo oscuro y las franjas marcan el paso de la tienda de maquinaria
 // al piso superior residencial. El letrero vertical se lee desde Pagador.
@@ -216,4 +181,4 @@ function lateralDerecho(g,detalle){
   }
 }
 
-export const edificiosNoviembre={monopol,brayhan,vames,eps,lateralDerecho}
+export const edificiosNoviembre={monopol,vames,eps,lateralDerecho}

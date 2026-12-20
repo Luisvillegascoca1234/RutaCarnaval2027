@@ -10,6 +10,7 @@ import { edificiosNoviembreOeste } from './edificiosNoviembreOeste'
 import { imperio } from './teatroImperio'
 import { viviendasNoviembre } from './viviendasNoviembre'
 import { edificiosNoviembre } from './edificiosNoviembre'
+import { conjuntoSalinasBrayhan } from './casaSalinasNoviembre'
 import { casonasNoviembre } from './casonasNoviembre'
 import { edificiosHerreraOeste } from './edificiosHerreraOeste'
 import { edificiosHerrera } from './edificiosHerrera'
@@ -32,6 +33,7 @@ export const groups = [
   imperio,
   viviendasNoviembre,
   edificiosNoviembre,
+  conjuntoSalinasBrayhan,
   casonasNoviembre,
   edificiosHerreraOeste,
   edificiosHerrera,

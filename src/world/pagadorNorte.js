@@ -126,7 +126,7 @@ export const pagadorNorte=[
       casa(6.688,'boutiqueAuto',7.497,0xe08945,[],{plainRoof:true}),
       casa(7.822,'portonTejaPagador',3.418,0xc4ad90,[],{roof:'zinc'}),
       casa(8.93,'espejosAuto',10.07,0xe2b776,[],{plainRoof:true,ocupacion:[[.017,.217,.613],[.503,.579,.599]]}),
-      casa(8.781,'riosPagador',7.8,0xe4c5a1,[],{roof:'zinc',plainRoof:true}),
+      casa(8.781,'riosPagador',7.56,0xdac79f,[],{customBlock:true,muroHasta:0,plainRoof:true,sinBajante:true,sinPlaca:true}),
     ],{arboles:[41.135,47.923,65.973,91.563],postes:[2.642,30.696,54.007,87.316,121.813]}),
     acera(-383.44,635.17,[
       casa(7.12,'poste717',4.33,'perla',[],{roof:'zinc'}),

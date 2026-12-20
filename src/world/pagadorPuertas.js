@@ -1,5 +1,6 @@
 import { ventana } from './carpinteria'
 import { cal, hierro, lados, vano, garabato, zocalo } from './potosiNorteCasas'
+import { brayhanPagador } from './casaSalinasNoviembre'
 
 const cobre=0xa36d36,nogal=0x624336,rojo=0xb13a32,azul=0x264473
 
@@ -190,33 +191,9 @@ function espejosAuto(g,detalle){
   for(const f of [.122,.387])vano(g,detalle,W*f,W*.22,2.569,nogal,'repuestos')
 }
 
-// A Ríos le corresponde solamente el paño anterior a la ochava de
-// Brayhan. Sus ventanas son rasantes y el mirador arranca en la esquina.
+// Retorno sobre calle Pagador de la esquina Auto Parts Brayhan hasta espejosAuto.
 function riosPagador(g,detalle){
-  const {W,H,box,panel}=g
-  const m=W*.452,gris=0x46433e
-  if(!detalle){
-    zocalo(g,3.062,0xaf9171)
-    zocalo(g,.969,0x514a41,'baldosa',.027)
-    box(m/2,(H+3.322)/2,.354,m,H-3.322,.716,0xdeb477)
-    for(const y of [3.294,4.958,6.963])box(m/2,y,.445,m,.123,.849,cal)
-    panel(m*.5,5.968,.746,m,1.867,0xdacbc9,'ladrillo')
-    panel(.626*W,3.406,.181,1.69,.79,0x3788a5)
-    panel(W*.837,2.015,.054,W*.222,1.745,0x774339,'madera')
-  }else{
-    for(let j=0;j<7;j++){
-      const y=.134+.436*j
-      panel(W*.5,y,.034,W,.036,cal)
-      for(let x=.339*(j%2);x<W;x+=.648)panel(x,y+.213,.037,.026,.438,cal)
-    }
-    g.label('AUTOPARTES',W*.626,3.612,.197,1.541,.149,cal)
-    g.label('RÍOS',W*.626,3.356,.199,1.097,.274,cal)
-    for(const s of lados)g.ring(W*.626+s*.631,3.258,.2,.102,.093,.041,gris)
-  }
-  vano(g,detalle,m/2,m*.626,2.902,nogal,'madera',0x9f5747)
-  vano(g,detalle,W*.613,W*.132,2.886,nogal,'madera',0x9d614e)
-  ventana(g,detalle,m/2,5.927,m*.805,1.847,cal,'visillo',.774,5)
-  ventana(g,detalle,W*.739,5.684,W*.251,1.609,gris,'visillo',.035,3)
+  brayhanPagador(g,detalle)
 }
 
 export const puertasPagador={
