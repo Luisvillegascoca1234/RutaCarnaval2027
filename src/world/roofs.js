@@ -345,6 +345,8 @@ export function interior(models, faces, lot, leaves, cylinder) {
   // Retiro del Materno Infantil y taller de la esquina de Potosí.
   if (x>-318 && x< -255 && z> -212 && z< -166) return
   if (x> -336 && x<= -318 && z> -192 && z< -176) return
+  // Edificio de esquina del BCP en Bolívar y Presidente Montes.
+  if (Math.hypot(x + 1087.29, z - 1249.44) < 2) return
   // Ni el patio con cocheras del BNB ni el jardín del colegio de
   // Murguía tienen las viviendas interiores de una manzana corriente.
   if (Math.hypot(x+1019.23,z-1334.42)<15.915 ) return

@@ -151,6 +151,13 @@ export function equiparCentro(cell,lots) {
   }
   // Rejas y puestos que ocupan parte del ancho peatonal.
   for(const w of lots) {
+    if (w.front?.plaza === 'bcp') {
+      const u = w.width * 0.5 - 7.401, d = 1.349
+      const x = w.x + w.u * u + w.v * d, z = w.z + w.v * u - w.u * d
+      const c = cell(x, z)
+      ;(c.arboles ??= []).push([x, z, 6.2, 'copa'])
+      continue
+    }
     const estilo=w.front?.estilo
     if(!estilo)continue
     const W=w.width

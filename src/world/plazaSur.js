@@ -1,5 +1,6 @@
 // Bolívar, de La Plata a Presidente Montes. Los cuatro edificios se leen
 // desde el jardín, de izquierda a derecha. Detalles de la captura de 2015.
+import { bcpPlaza } from './bcpPlaza'
 const bone=0xfff1d8, white=0xf5f2e9, brass=0xad8354, brown=0x63432e, dark=0x30292b,
   metal=0x424641, green=0x205257, blue=0x214376, red=0xb03539
 const sides=[-1,1], tricolor=[0xb82832,0xf4c333,0x187348]
@@ -503,6 +504,8 @@ export function plazaSur(g,detail) {
     case 'palais':return palais(g,detail)
     case 'viva':case 'eden':case 'edenMontes':return eden(g,detail)
     case 'lobby':return lobby(g,detail)
+    case 'bcp':return bcpPlaza(g,detail)
+    case 'bcpSide':return
     default:return retorno(g,detail)
   }
 }

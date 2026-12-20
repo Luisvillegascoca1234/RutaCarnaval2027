@@ -664,6 +664,20 @@ export function centroProfile(w) {
       arcade,
     }
   const entrance = tile === 8 && m > 2400 && m < 2412
+  if (tile === 8)
+    return {
+      tile,
+      plaza: entrance ? 'bcp' : 'bcpSide',
+      h,
+      color: 0xe8ecee,
+      trim: 0xf4f6f7,
+      roof: 'flat',
+      plainRoof: true,
+      customBlock: true,
+      customRoof: true,
+      formal,
+      entrance,
+    }
   const wing = tile === 0 && dist < 9 && (m < 2100 || (m > 2123 && m < 2133))
   return { tile, h, color, trim, roof, formal, main, tower, plazaHotel, arcade, entrance, wing }
 }
@@ -715,6 +729,7 @@ export function colonnade(w) {
   if (w.front.facade === 'boutique')
     return [circle(3.576, 1.387, 0.157), circle(-2.813, 1.372, 0.157)]
   if (w.front.facade === 'academiaSide') return [circle(-0.593, 1.226, 0.157)]
+  if (w.front.plaza === 'bcp') return [circle(width * 0.5 - 7.401, 1.349, 0.21)]
   if (w.front.entrance && !w.front.study) {
     const size = (width * 245) / 512
     const n = Math.ceil(size / 0.62)

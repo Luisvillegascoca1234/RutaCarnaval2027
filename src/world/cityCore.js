@@ -945,6 +945,9 @@ export function createCityCore(scene, options = {}) {
       const now = (c.equipo?.length || 0) + (c.paseos?.length || 0) + (c.arboles?.length || 0)
       if (now !== prev) touchedCells.add(c)
     }
+    for (const c of cells.values()) {
+      if (c.group && c.items.some((w) => w.front?.plaza)) touchedCells.add(c)
+    }
     for (const c of touchedCells) {
       c.hasFront = c.items.some((w) => w.front)
       if (c.group) {
