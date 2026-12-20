@@ -1692,7 +1692,7 @@ function parking(city) {
     if (side < 0 && m > 195 && m < 284) margin = 1.447
     if (side < 0 && m > 2737 && m < 2757) margin = 0.796
     const offset = curb - w - margin - rand() * 0.071
-    if (offset - w < 1.204) return
+    if (offset - w < 0.9) return
     if (
       cars.some(
         (v) =>
@@ -1717,7 +1717,7 @@ function parking(city) {
         const u = a + c * d,
           v = b - s * d,
           hit = nearest(u, v)
-        if (hit.dist > curb - 0.027 || hit.dist < 1.07 || city.blocked(u, v)) return
+        if (hit.dist > curb - 0.027 || hit.dist < 0.8 || city.blocked(u, v)) return
       }
     }
     const number = cars.length,
@@ -1791,11 +1791,11 @@ function parking(city) {
   // The uphill continuation is visible beyond the corner where the parade turns.
   place(2294.8, -3.035, 'hatch', 0x201922, -0.025, 17.37)
   cars.at(-1).lit = true
-  place(2294.8, -5.02, 'compact', 0xbebdb3, -0.017, 12.9)
-  place(2294.8, -5.14, 'sedan', 0x7f7c72, -0.023, 21.8)
-  place(2294.8, -5.34, 'hatch', white, -0.017, 28.3)
-  place(2294.8, -5.55, 'jeep', 0x5a3431, -0.021, 43.3)
-  place(2294.8, -5.72, 'compact', white, -0.02, 51.9)
+  place(2294.8, -4.65, 'compact', 0xbebdb3, -0.017, 12.9)
+  place(2294.8, -4.7, 'sedan', 0x7f7c72, -0.023, 21.8)
+  place(2294.8, -4.74, 'hatch', white, -0.017, 28.3)
+  place(2294.8, -4.85, 'jeep', 0x5a3431, -0.021, 43.3)
+  place(2294.8, -4.92, 'compact', white, -0.02, 51.9)
   // La calle transversal al norte de Mier se ve desde la ochava del banco.
   for (const [dist, lateral, kind, tone, turn] of [
     [22.8, -2.29, 'sedan', 0xedeade, 0.011],
@@ -1907,20 +1907,20 @@ function parking(city) {
   // West beyond the parade turn: break up the line of vehicles near the
   // intersections. Group these independently from cars on the main route.
   const backs = [
-    [61, -5.38, 'wagon', 0x8b765f],
-    [67, -5.24, 'sedan', white],
-    [75.4, -5.038, 'compact', 0x555561],
-    [81, -5.16, 'micro', 0xd8e0dc],
+    [61, -4.68, 'wagon', 0x8b765f],
+    [67, -4.64, 'sedan', white],
+    [75.4, -4.58, 'compact', 0x555561],
+    [81, -4.62, 'micro', 0xd8e0dc],
     [55, -1.29, 'compact', 0xb59d7c],
     [70.4, -1.22, 'hatch', 0x8c2123],
-    [109.8, -5.21, 'jeep', 0x46535c],
-    [117.1, -5.17, 'compact', 0xdfddd6],
-    [124.8, -5.36, 'sedan', 0xb29b89],
-    [131.1, -5.4, 'wagon', 0x841c1a],
-    [149.5, -5.407, 'micro', white],
-    [157.1, -5.31, 'sedan', 0x554747],
-    [167.09, -5.009, 'hatch', 0xc8c2ad],
-    [174.4, -5.04, 'jeep', 0x65808b],
+    [109.8, -4.62, 'jeep', 0x46535c],
+    [117.1, -4.6, 'compact', 0xdfddd6],
+    [124.8, -4.68, 'sedan', 0xb29b89],
+    [131.1, -4.72, 'wagon', 0x841c1a],
+    [149.5, -4.72, 'micro', white],
+    [157.1, -4.68, 'sedan', 0x554747],
+    [167.09, -4.56, 'hatch', 0xc8c2ad],
+    [174.4, -4.58, 'jeep', 0x65808b],
     [110.4, -1.1, 'wagon', 0xbcc4c1],
     [129.75, -1.404, 'jeep', 0x393743],
     [154.4, -1.116, 'compact', 0xc5c3b7],

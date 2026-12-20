@@ -32,7 +32,7 @@ export const octubre = [
       casa(13.58,'obraCristalSeis',10.008,0xdabc9b,[],{plainRoof:true}),
       casa(11.81,'cemSeis',13.27,0xda9475,[],{plainRoof:true,ladrilloVisto:true,retiro:4.198,sinBajante:true}),
       casa(13.96,'opticaCientificaSeis',8.54,'marfil',[],{plainRoof:true}),
-    ],{semaforo:'fin'}),
+    ],{semaforo:'fin',macetas:[54.5,59.5,64.5,69.5]}),
     acera(-746.84,1228.74,[
       casa(11.87,'pequesSeis',8.18,'cal',[],{plainRoof:true}),
       casa(17.61,'metroArenaSeis',9.937,0xddd9d1,[],{plainRoof:true,retiro:3.887,sinBajante:true}),

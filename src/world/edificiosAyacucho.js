@@ -182,7 +182,9 @@ function esquinaNaranja(g,detalle){
   const n=p.ochava?1:Math.round(W/4.18),b=W/n
   if(!detalle){
     band(.517,.815,.161,0x756557)
-    for(const h of [3.536,6.863,10.328,13.769])band(h,.537,.169,h>6?0xf3dfba:0xa29786)
+    // En 2022 la esquina NE de 6 de Octubre y Ayacucho luce crema con franja roja viva.
+    band(3.55,.86,.78,0xd92d27)
+    for(const h of [6.863,10.328,13.769])band(h,.537,.169,0xf1ece0)
   }
   for(let j=0;j<n;j++){
     const x=b*(j+.5)

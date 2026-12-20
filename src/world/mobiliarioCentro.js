@@ -5,6 +5,7 @@ import * as T from 'three'
 import { random } from './path'
 import { jardinesNorte } from './jardinesNorte'
 import { tramos } from './ejesCentro'
+import { streetViews } from './vistasCentro'
 
 const metal=0x534f4b, cable=0x2e2927, poste=0x8c8171, claro=0xe8e0d1
 const lados=[-1,1], tint=new T.Color()
@@ -128,8 +129,12 @@ export function equiparCentro(cell,lots) {
       for(const s of Array.isArray(t.conos)?t.conos:[18.6,35.9,53.1])ocupar(s,2.973,.257,{tipo:'cono'})
     }
     if(pagador && fuerte && (t.desde==='JUNÍN'||t.desde==='ADOLFO MIER'||t.desde==='SUCRE')){
-      for(let s=10.4;s<L-6.7;s+=14.68+r()*3.742)
-        ocupar(s,t.mitad+(r()-.5)*.418,.257,{tipo:'cono'})
+      for(let s=10.4;s<L-6.7;s+=14.68+r()*3.742){
+        const dCono=t.mitad+(r()-.5)*.418
+        const [cx,cz]=punto(s,dCono)
+        if(streetViews.some(v=>Math.hypot(v.anchor.x-cx,v.anchor.z-cz)<1.05))continue
+        ocupar(s,dCono,.257,{tipo:'cono'})
+      }
     }
   }
   for(const a of extremos) {
@@ -309,15 +314,17 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       if(j%4===2)caja(u,h,v,.08,.052,.083,0xd7984c)
     }
   }else if(tipo==='baranda'){
-    const rojo=0xa8392d
+    const colorPoste=t.barandaAzul?0x1f62aa:t.barandaAmarilla||t.barandaBicolor?0xe5b224:0xa8392d
+    const colorRiel=t.barandaAzul?0xf0eee8:t.barandaAmarilla?0xe5b224:0xa8392d
     const n=Math.ceil(obj.largo/1.539)
     for(let i=0;i<=n;i++) {
       const s=obj.largo*i/n
-      tubo(0,.563,s,.035,.897,rojo)
+      tubo(0,.563,s,.035,.897,colorPoste)
       tubo(0,.163,s,.063,.089,metal)
-      tubo(0,1.015,s,.044,.071,rojo)
+      tubo(0,1.015,s,.044,.071,colorPoste)
     }
-    for(const h of [.539,1.006])caja(0,h,obj.largo/2,.047,.049,obj.largo,rojo)
+    caja(0,.539,obj.largo/2,.047,.049,obj.largo,t.barandaAzul?colorPoste:colorRiel)
+    caja(0,1.006,obj.largo/2,.047,.049,obj.largo,colorRiel)
   }else if(tipo==='bolardo'){
     tubo(0,.462,0,.047,.711,0x323535)
     for(let i=0;i<3;i++)tubo(0,.327+.163*i,0,.049,.074,0xe3b249)

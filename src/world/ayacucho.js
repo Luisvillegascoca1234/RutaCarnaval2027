@@ -38,7 +38,7 @@ export const ayacucho=[
     ],{aparcar:[],colegio:true,semaforo:'fin',rojo:true,postes:[3.2,33.6,76.43,88.12]})),
   ...cuadra(calle,seis,potosi,
     acera(-613.55,1077.13,[
-      casa(25.16,'esquinaNaranja',14.2,0xe28446,[],{plainRoof:true}),
+      casa(25.16,'esquinaNaranja',14.2,0xeee9dc,[],{plainRoof:true}),
       casa(14.45,'construccion',14.248,'ladrillo',[puerta(),cortina(0xb1a792),porton(0x67372d)]),
       casa(20.16,'chapasAroma',2.862,'acero',[],{plainRoof:true}),
       casa(18.77,'espejoAyacucho',13.54,'damasco',[pasaje(),local('','espejo'),local('','espejo'),puerta(),pasaje()],{plainRoof:true}),
@@ -82,11 +82,11 @@ export const ayacucho=[
     ],{semaforo:'inicio'})),
   ...cuadra(seis,'COCHABAMBA',calle,
     acera(-672.35,963.29,[
-      casa(19.7,'casonaCochabamba',9.439,'humo',[puerta('porton'),local('FOTOCOPIAS','libros','blanco'),puerta(),local('ACCESORIOS','celulares','marino'),puerta('porton')],{ejes:6,roof:'tile'}),
-      casa(8.57,'casona',7.537,'arena',[local('tigo','celulares','tigo'),puerta('porton')]),
+      casa(19.7,'casonaCochabamba',9.439,'humo',[local('PLOTTER','afiches','amarillo'),local('FOTOCOPIAS','libros','amarillo'),local('','afiches','amarillo'),local('','afiches','amarillo'),local('','afiches','amarillo')],{ejes:6,roof:'tile',zocalo:0xd6b226}),
+      casa(8.57,'casona',7.537,'cal',[local('Jean Carlo','ropa','negro',{bandera:'JEAN CARLO'}),puerta('porton')],{marco:0x222427,zocalo:0x222427}),
       casa(8.06,'listones',19.508,'humo',[local('ESTÉTICA','malla','viva',{bandera:'ESTÉTICA FACIAL'}),puerta()],{marco:0xc79b39,alero:0xf1d652}),
       casa(9.74,'galeria',18.76,'salmon',[local('LIBRERÍA EL ESTUDIANTE','libros','blanco',{reja:true,parte:2.44}),pasaje()],{marco:0xb8603e,alero:0xa84733,bandera:true}),
-      casa(14.35,'casona',8.47,'tierra',[local('PLOTTER','afiches','marino',{bandera:'PLOTTER'}),puerta(),puerta('porton')],{ejes:4,marco:0x845531}),
+      casa(14.35,'casona',8.47,'tierra',[local('PLOTTER','afiches','rojo',{bandera:'PLOTTER'}),puerta(),puerta('porton')],{ejes:4,marco:0x845531}),
       casa(9.57,'vecindad',7.837,'arena',[local('tigo','celulares','tigo'),cortina(0xb43e34),local('LIBRERÍA LATINA','libros','rojo',{bandera:'LIBRERÍA LATINA'})]),
       casa(14.68,'madison',7.84,'gris',[],{plainRoof:true}),
     ],{aparcar:[],postes:[1.02,25.6,46.2,81.21],semaforo:'fin'}),
@@ -94,7 +94,7 @@ export const ayacucho=[
       casa(24.86,'federacion',12.378,'cal',[],{ejes:6,plainRoof:true}),
       casa(15.81,'biblioteca',10.414,'salmon',[local('','oficina'),puerta(),pasaje(),local('','libros')],{plainRoof:true}),
       casa(13.7,'galeria',10.395,'salmon',[local('','oficina'),local('FOTOCOPIAS','libros','rojo'),puerta()],{marco:0x6d4436}),
-      casa(27.91,'esquinaNaranja',14.2,0xe28446,[],{plainRoof:true}),
+      casa(27.91,'esquinaNaranja',14.2,0xeee9dc,[],{plainRoof:true}),
     ],{semaforo:'inicio',sombrillas:[65.1,73.9,76.36],baldosas:true})),
   ...cuadra('COCHABAMBA',seis,potosi,
     acera(-585.43,980.24,[

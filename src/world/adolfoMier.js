@@ -6,18 +6,18 @@ const joyas=(nombre,tinta='oro',extra)=>local(nombre,'cristal',tinta,extra)
 export const adolfoMier=[
   ...cuadra(calle,'SORIA GALVARRO',seis,
     acera(-762.01,1224.34,[
-      casa(25.5,'casaReal',10.12,'rosaViejo',[puerta(),puerta('porton'),local('CASA REAL','abarrotes','negro',{bandera:'CASA REAL'}),local('CAMPOS DE SOLANA','abarrotes','oro'),puerta(),puerta()],{bandera:true,ejes:6,roof:'zinc'}),
-      casa(11.9,'cinta',7.91,'rosa',[local('PRENDAMÁS','oficina','marino'),porton(0x9e524b),local('DANIELA','cortinaMetal','rosa')],{marco:0xe5e0d4,bandera:true}),
-      casa(18.9,'granRex',12.66,'arena',[],{plainRoof:true}),
-      casa(14.8,'balconCorrido',8.21,'crema',[cortina(),local('LABORATORIO','oficina','verde',{bandera:'ANÁLISIS CLÍNICO'}),pasaje(),local('CIDRE','oficina','blanco')],{alero:0xdfd4ae,azulejos:true,zocalo:0xd8a892}),
+      casa(25.5,'casaReal',10.12,0xc46054,[puerta(),puerta('porton'),local('CASA REAL','abarrotes','negro',{bandera:'CASA REAL'}),local('CAMPOS DE SOLANA','abarrotes','oro'),puerta(),puerta()],{bandera:true,ejes:6,roof:'zinc'}),
+      casa(10.5,'cinta',7.91,0xe29788,[local('','cortinaMetal','rosa'),porton(0x9e524b),local('DANIELA','cortinaMetal','rosa')],{marco:0xe5e0d4,bandera:true}),
+      casa(18.9,'granRex',12.66,0xd87c5d,[],{plainRoof:true}),
+      casa(16.2,'balconCorrido',8.21,0xd43530,[local('PRENDAMÁS','oficina','azul',{bandera:'PRENDAMÁS'}),local('LABORATORIO','oficina','verde',{bandera:'ANÁLISIS CLÍNICO'}),pasaje(),local('CIDRE','oficina','blanco')],{alero:0xf5f1ea,azulejos:true,zocalo:0xd43530}),
       casa(16.8,'balcones',8.54,'marfil',[puerta(),joyas('JOYERÍA','gris'),puerta('porton'),local('FOTOCOPIAS','libros','verde',{vertical:'COPIAS'})],{marco:0x813a3c,roof:'flat'}),
     ],{aparcar:[12.3,34.3,57.5,65.6],postes:[3.59,27.6,81.2],escolar:65.7,discontinua:true}),
     acera(-848.38,1208.48,[
-      casa(22.8,'arcosMier',14.33,'salmon',[],{plainRoof:true}),
+      casa(22.8,'arcosMier',14.33,0xcc6856,[],{plainRoof:true}),
       casa(42.6,'comibol',8.63,'blanco',[],{plainRoof:true}),
       casa(9.3,'vecindad',7.46,'cemento',[puerta(),local('','abarrotes'),puerta()]),
       casa(15.1,'casaReal',9.48,'humo',[puerta(),local('','malla'),local('','ropa'),puerta(),local('','optica')],{marco:0x54473a,ejes:4,roof:'flat'}),
-    ],{aparcar:[],semaforo:'fin',colegio:true,postes:[9.5,57.9,78],baranda:[38.3,48.1],sombrillas:[32.24] })),
+    ],{aparcar:[],semaforo:'fin',colegio:true,postes:[9.5,57.9,78],baranda:[38.3,48.1],barandaAmarilla:true,sombrillas:[32.24] })),
   ...cuadra(calle,seis,pot,
     acera(-674.88,1248.61,[
       casa(27.7,'clubMier',9.91,'granate',[],{plainRoof:true}),

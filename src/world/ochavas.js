@@ -148,8 +148,8 @@ bisel(-575.23,983.27,-576.99,984.35,2.515,'POTOSÍ',predio(1,'mutual',4.39,'aren
 bisel(-577.81,993.55,-578.84,991.73,2.633,'POTOSÍ',predio(1,'coralCochabamba',4.98,'rosaViejo',[local('tigo','abarrotes','tigo')],{roof:'tile',plainRoof:true}))
 bisel(-914.02,1390.06,-914.97,1388.23,3.725,soria,predio(1,'blancaSucre',27.12,'cal',[],{plainRoof:true}))
 bisel(-956.69,1464.52,-955.73,1466.35,2.8,soria,predio(1,'casaRosa',5.859,'rosa',[],{plainRoof:true,roof:'tile'}))
-bisel(-960.25,1474.53,-958.29,1473.52,3.471,soria,predio(1,'casaMurguia',8.72,'arena',[],{plainRoof:true}))
-bisel(-945.03,1478.89,-945.96,1477.05,2.67,soria,predio(1,'tierraMurguia',4.47,'piedra',[],{plainRoof:true}))
+bisel(-960.25,1474.53,-958.29,1473.52,3.471,soria,predio(1,'casaMurguia',8.72,0xe0a82e,[],{plainRoof:true}))
+bisel(-945.03,1478.89,-945.96,1477.05,2.67,soria,predio(1,'donaFiloMurguia',11.2,0xc2b9a5,[],{plainRoof:true}))
 const plata='LA PLATA'
 bisel(-1007.07,1360.1,-1008.01,1358.22,3.194,plata,predio(1,'salteñas',5.08,'crema',[],{plainRoof:true,roof:'tile'}))
 bisel(-1003.63,1350.07,-1005.54,1351.03,3.864,plata,predio(1,'progresoPlata',18.33,0xb6414b,[],{plainRoof:true}))

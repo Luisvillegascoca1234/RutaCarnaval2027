@@ -82,7 +82,7 @@ export const plataSur=[
       casa(8.722,'cinta',7.111,'ocre',[local('HELADERÍA EL PROGRESO','abarrotes','blanco',{vertical:'HELADOS'}),puerta(),porton(0x923536)],{marco:0xf5eddb,zocalo:0xb48764}),
       casa(12.92,'vecindad',7.726,'perla',[porton(0xc1bcb7),puerta(),puerta('malla'),puerta('malla')],{marco:0x647783}),
       casa(18.27,'adobe',4.436,0x4d7cb0,[puerta(),puerta(),puerta('malla'),puerta('porton')],{moldura:0xf1e9da,roof:'tile',zocalo:0x355196}),
-      casa(14.291,'casaMurguia',8.72,'arena',[],{plainRoof:true}),
+      casa(14.291,'casaMurguia',8.72,0xe0a82e,[],{plainRoof:true}),
     ],{aparcar:[8.27,15.151,22.2,30.974,42.63,49.91,58.255,66.26],postes:[8.315,31.96,55.32]})),
   ...cuadra(plata,'MURGUÍA','ALDANA',
     acera(-1065.45,1535.23,[

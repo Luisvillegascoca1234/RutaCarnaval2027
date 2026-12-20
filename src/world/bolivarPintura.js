@@ -1562,7 +1562,7 @@ export function calleBolivar(w, p, box, q, stencil, shopSign) {
     surface(a - 0.149, yy - 0.634, 0.261, 0.243, 0.16, 0x3c4244)
   }
   if ([1710, 1738, 1763, 1787, 1808, 1829, 1856, 1873, 1896, 1922, 1947, 1970, 1985, 1999].includes(m)) {
-    const span = w.dist * 2 + (w.m > 1910 && w.m < 2010 ? 2.85 : 0)
+    const span = w.dist * 2 + (w.m > 1910 && w.m < 2010 ? 1.5 : 0)
     const rise = m === 1970 || m === 1985 ? 3.35 : 0.43
     for (let j = 0; j < 3; j++) {
       const point = (t) => [

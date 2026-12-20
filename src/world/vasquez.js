@@ -357,6 +357,11 @@ export function vasquezDetail({ w, profile, box, quad }) {
       wear(-s + 1.512, 1.317, 2.544, 0.516, 0xc6bba4, 0.137, 37)
       return
     }
+    if (id === 'bars' || id === 'command') {
+      // Zócalo revestido en ladrillo/piedra cálida y bandera tricolor en la fachada policial oeste.
+      band(0.58, 1.12, 0xb88b62, 0.205)
+      if (id === 'bars') tricolor(1.8, 3.45, 0.42)
+    }
     if (id === 'bars') {
       b(-s + 0.713, 6.09, 1.426, 2.581, 0xd1c2a9, 0.78, 0.823)
       p(-s + 0.716, 6.596, 0.361, 0.098, dark, 0.802)
@@ -712,6 +717,21 @@ export function vasquezDetail({ w, profile, box, quad }) {
       }
     }
     if (id === 'maukas') {
+      // Letrero vertical BIO FARMA verde/azul visible en Bolívar hacia Washington en 2022.
+      const bx = 3.25
+      b(bx, 3.65, 0.16, 2.85, 0x268b4d, 0.92, 0.78)
+      b(bx, 4.68, 0.17, 0.82, 0x1673b8, 0.92, 0.78)
+      for (const side of [-1, 1]) {
+        for (const [j, ch] of [...'BIOFARMA'].entries())
+          stencil(
+            quad,
+            ch,
+            0.34,
+            0.24,
+            (u, v) => [-bx + 0.095 * side, 4.92 - j * 0.33 + v, 0.92 + u * side],
+            white,
+          )
+      }
       flag(1.974, 3.196, 0.887, 1.123, 0x22201e, 'MAUKAS', 0xd3a774)
       for (const a of [-1, 1])
         stencil(

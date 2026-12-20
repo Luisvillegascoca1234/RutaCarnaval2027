@@ -1890,9 +1890,9 @@ function pagadorWires(q, box, s) {
 function bolivarSign(w, box, q) {
   const L = w.width,
     a = -L * 0.142,
-    extra = w.m > 1910 && w.m < 2010 ? 2.85 : 0,
+    extra = w.m > 1910 && w.m < 2010 ? 1.5 : 0,
     d = w.dist * 2 + extra,
-    centerZ = w.dist + (extra ? 0.75 : 0),
+    centerZ = w.dist,
     y = 5.28
   for (const k of [-1, 1]) {
     box(a + k * 0.342, y, d * 0.5, 0.058, 0.072, d + 0.304, iron)

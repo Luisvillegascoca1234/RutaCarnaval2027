@@ -30,6 +30,8 @@ function multicentro(g,detalle){
     band(11.883,.273,1.479,0xada08f)
     band(12.953,2.654,1.212,cal)
     band(H-.094,.211,1.322,0xbab09d)
+    // Franja tricolor superior que envuelve el remate del edificio en 2022.
+    for(const j of [0,1,2])band(H-.42-j*.33,.32,1.27,tricolor[j])
     if(!secundario){
       box(.732*W,8.726,.197,W*.536,1.863,.24,cal)
       quad([W*.403,9.649,.313],[W*.562,9.649,.313],[W*.562,7.805,.313],[W*.472,7.805,.313],cal)
@@ -40,8 +42,10 @@ function multicentro(g,detalle){
         box(W*.057,4.49-j*.412,.397,W*.114,.411,.328,tricolor[j])
         box(W*.937,4.49-j*.412,.397,W*.126,.411,.328,tricolor[j])
       }
+      // Fachada azul corporativo Entel hacia Bolívar / plazuela.
+      box(W*.11,6.35,.29,W*.21,6.2,.24,0x0077c8)
     }else if(W>8) {
-      box(W*.166,5.531,.271,W*.327,8.371,.257,cal)
+      box(W*.18,5.6,.29,W*.36,8.6,.26,0x0077c8)
       for(let j=0;j<4;j++)box(W*.663,.182+j*.166,1.046-j*.267,W*.56,.177,.764,0xaeaa9d)
     }
     if(!frente && W>8)antena(g,false,W*.659,H)
@@ -50,9 +54,9 @@ function multicentro(g,detalle){
   if(secundario) {
     if(W>8){
       antena(g,true,W*.659,H)
-      label('www.entel.bo',W*.165,8.781,.439,W*.28,.441,azul)
-      box(W*.154,5.648,.406,W*.243,1.789,.111,0x1e76a1)
-      label('entel',W*.155,5.707,.483,W*.216,.763,cal)
+      label('www.entel.bo',W*.18,8.781,.445,W*.3,.441,cal)
+      box(W*.18,5.648,.425,W*.32,2.1,.111,0x0b8ae0)
+      label('entel',W*.18,5.707,.495,W*.26,.92,cal)
       for(const k of lados)box(W*.666+k*.278*W,.938,.569,.047,1.529,1.381,0x9c9b90,-.588)
     }
     return
@@ -572,4 +576,45 @@ function confiteria(g,detalle){
   }
   for(let i=0;i<3;i++)ventana(g,detalle,W*(i+.5)/3,8.684,W*.296,2.004,0x894638,'visillo',.084,3)
 }
-export const edificiosSoria={comunicacion,multicentro,entelParque:multicentro,galeriaSoria,opticaSoria,tigoSoria,centroEvangelico,arcosJunin,esquinaNaranjo,cercoJunin,unionSoria,anexoUnion:unionSoria,itescaa,quiroz,hermes,confiteria}
+// Esquina sur de Adolfo Mier y salida oeste de la Plazuela Castro y Padilla:
+// planta baja verde lima vivo (SEGA SPORT), paño blanco y piso alto coral.
+function segaPadilla(g,detalle){
+  const {W,H,box,band,panel,label}=g
+  const lima=0x7ec226, coral=0xcf6c60, oscuro=0x2d3235
+  const parque=!!g.p.parque
+  if(!detalle){
+    band(H-.15,.26,.36,cal)
+    band(4.02,.24,.28,cal)
+    if(parque){
+      band(1.98,3.96,.08,lima)
+      panel(W*.5,1.82,.14,W*.62,2.75,0x27342b,'cristal')
+      band(3.52,.62,.18,0x8dd232)
+    }else{
+      // W=0 es la esquina este (Plazuela Castro y Padilla); W=1 es la esquina oeste (La Plata).
+      box(W*.115,1.98,.09,W*.23,3.96,.14,lima)
+      panel(W*.115,1.95,.16,W*.14,1.95,0x2a4526,'cristal')
+      box(W*.29,3.34,.22,W*.12,.86,.16,0xc9302c)
+      panel(W*.29,1.6,.14,W*.1,2.75,0x2e2a29,'cristal')
+      box(W*.52,1.98,.07,W*.34,3.96,.1,0xf4f2ec)
+      panel(W*.42,1.82,.13,W*.09,1.95,0x2a3b4c,'cristal')
+      panel(W*.56,1.72,.13,W*.1,2.35,0xdad6ce,'madera')
+      box(W*.845,1.98,.08,W*.31,3.96,.12,oscuro)
+      panel(W*.845,1.8,.15,W*.24,2.85,0x22292d,'cristal')
+    }
+    for(let i=0;i<Math.max(2,Math.round(W/3.6));i++){
+      const n=Math.max(2,Math.round(W/3.6))
+      box(W*(i/n),6.2,.09,.18,4.1,.14,cal)
+    }
+  }else{
+    if(parque){
+      label('SEGA SPORT',W*.5,3.55,.28,Math.min(5.2,W*.72),.42,0xf6f062)
+    }else{
+      label('SEGA SPORT',W*.115,3.42,.24,W*.2,.32,0xf6f062)
+      label('FOTOCOPIAS',W*.845,3.38,.22,W*.26,.34,0xefe266)
+    }
+  }
+  const n=Math.max(2,Math.round(W/3.6))
+  for(let i=0;i<n;i++)ventana(g,detalle,W*(i+.5)/n,6.05,1.45,1.95,cal,'visillo',.09,3)
+  void coral
+}
+export const edificiosSoria={comunicacion,multicentro,entelParque:multicentro,galeriaSoria,opticaSoria,tigoSoria,centroEvangelico,arcosJunin,esquinaNaranjo,cercoJunin,unionSoria,anexoUnion:unionSoria,itescaa,quiroz,hermes,confiteria,segaPadilla}
