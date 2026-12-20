@@ -21,12 +21,10 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
     1985: 0.944,
     1999: 0.043,
     '-1936': 0.958,
-    '-1963': 0.057,
-    '-1975': 0.038,
     '-1999': 0.907,
   }[m]
-  if (lamp !== undefined) lantern(box, q, X(lamp), m === -1975 ? 3.25 : 3.973, 1.036)
-  if ([1922, -1922, -1936, 1985, -1950, -1963].includes(m))
+  if (lamp !== undefined) lantern(box, q, X(lamp), 3.973, 1.036)
+  if ([1922, -1922, -1936, 1985].includes(m))
     wiring(box, q, X(m === -1922 ? 0.794 : 0.013), 4.256, 0.536)
   const strip = (y, b, d, c) => box(0, y, d * 0.5, W, b, d, c)
   function bar(x, y, d, b, h, c) {
@@ -396,59 +394,8 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
       sign(X(0.09), 1.545, 1.549, 0.341, 'GARAJE', 0x9b9c93, ink, 0.384)
     }
   }
-  if (m === -1950 || m === -1963) {
-    for (let i = 0; i < 6; i++) box(-L + (i * W) / 5, 2.022, 0.214, 0.181, 3.733, 0.246, 0x908879)
-    if (m === -1950) {
-      shopSign(box, q, X(0.77), 4.013, 1.021, 0.593, ['TIGO'], 0x153b73, white)
-      sign(X(0.177), 3.169, 4.291, 0.979, 'RUNNER', 0xe3c9a3, 0x2d5365, 0.462)
-      sign(X(0.177), 2.471, 4.214, 0.398, 'BEST GO', 0x973330, white, 0.481)
-      sign(X(0.854), 2.469, 1.871, 0.348, 'CODECELL', 0xf2ead8, 0x378572, 0.413)
-      const a = X(0.487)
-      panes(a, 1.412, 2.421, 1.816, 3, 2, 0x78634b, 0x394343, 0.363)
-      for (const k of [-1, 1]) cockade(q, a + 0.621 * k, 1.941, 0.435, 0.159)
-    }
-    if (m === -1963) {
-      sign(X(0.822), 3.143, 3.93, 0.801, 'MADISON', 0xc75933, white, 0.533)
-      sign(X(0.822), 2.826, 3.45, 0.285, 'LIBRERIA Y PAPELERIA', 0xeeaf77, 0x224876, 0.544)
-      for (let k = 0; k < 2; k++) {
-        const a = X(0.547 + k * 0.273),
-          b = W * (k ? 0.239 : 0.172)
-        box(a, 1.39, 0.281, b, 2.356, 0.101, 0x382f30)
-        for (let j = 0; j < 5; j++) {
-          for (let i = 0; i < 7; i++) {
-            const x = a + b * ((i + 0.5) / 7 - 0.5)
-            bar(
-              x,
-              0.659 + j * 0.386,
-              0.347,
-              b * 0.132,
-              0.35,
-              [0xb8946d, 0x89958a, 0xaab1ac, 0x456871, 0xdcab62, 0xada9a1][(k + i + 2 * j) % 6],
-            )
-            bar(x, 0.568 + j * 0.386, 0.349, b * 0.075, 0.064, 0xcacac1)
-          }
-          box(a, 0.478 + j * 0.386, 0.392, b, 0.039, 0.109, 0x74533b)
-        }
-        box(a, 1.391, 0.423, 0.067, 2.368, 0.084, 0x856039)
-      }
-    }
-  }
-  if (m === -1975) {
-    // El patio alto, la reja ligera sobre el parapeto y las banderas del colegio.
-    for (let i = -4; i <= 4; i++) box(i * W * 0.119, H + 0.473, 0.156, 0.038, 0.983, 0.038, iron)
-    for (const y of [0.35, 0.896]) box(0, H + y, 0.156, W, 0.027, 0.036, iron)
-    banner(X(0.743), H + 2.465, 1.291, [red, 0xedc546, 0x317348], 0.314)
-    box(X(0.743), H + 1.19, 0.314, 0.042, 2.65, 0.042, iron)
-    for (const k of [0, 1]) {
-      const a = X(0.051 + 0.091 * k)
-      box(a, 0.982, 0.626, 0.844, 1.759, 0.789, k ? 0x908f76 : 0x667886)
-      box(a, 1.333, 1.025, 0.727, 0.714, 0.056, 0x344952)
-      box(a, 1.907, 0.65, 0.942, 0.116, 0.894, white)
-      sign(a, 1.716, 0.821, 0.204, k ? 'TARJETAS' : 'TIGO', 0x314066, white, 1.083)
-      for (let i = -1; i <= 1; i++)
-        bar(a + i * 0.205, 1.13, 1.063, 0.168, 0.242, [0xe79968, 0x4168ab, white][i + 1])
-    }
-  }
+  // Colegio San Francisco (-1950, -1963, -1975) y Capilla San Francisco (-1988)
+  // se construyen en colegioSanFrancisco.js + sanFranciscoArt.js.
   if ([1985, 1999, 2004].includes(m)) {
     const bank = m !== 1985
     const n = bank ? 3 : 5
@@ -534,137 +481,4 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
     }
   }
 
-  if (m === -1988) {
-    // San Francisco's stone gateway, stepped parapet and triple bellcote.
-    // A receding inner arch gives the metal screen depth without cutting
-    // into the building volume behind the facade.
-    const x = 1.846,
-      c = 0xb8a082,
-      c2 = 0xa18970
-    box(0, 2.369, 0.193, W, 4.738, 0.264, p.color)
-    box(x, 4.5, 0.314, 7.652, 8.917, 0.373, 0xe7dbc3)
-    for (let s of [-1, 1]) {
-      box(x + s * 2.65, 2.562, 0.62, 0.64, 5.125, 0.597, c)
-      for (let i = 0; i < 3; i++)
-        box(x + s * (2.312 + i * 0.296), 2.811, 0.88, 0.127, 5.422, 0.243, i === 1 ? c : c2)
-      for (let y of [0.365, 0.622, 3.377, 3.545, 5.166, 5.403])
-        box(x + s * 2.637, y, 0.771, 1.011, 0.113, 0.792, c)
-      box(x + s * 2.614, 5.729, 0.623, 0.479, 0.634, 0.513, c2)
-      box(x + s * 2.614, 6.031, 0.648, 0.61, 0.094, 0.664, c)
-      for (let j = 0; j < 10; j++) bar(x + s * 2.661, 0.688 + j * 0.413, 1.011, 0.685, 0.018, c2)
-    }
-    box(x, 1.623, 0.506, 4.427, 3.239, 0.221, 0x846f60)
-    arch(x, 3.221, 0.629, 2.247, 0.135, c, 0xa59685)
-    arch(x - 0.37, 2.269, 0.665, 1.531, 0.143, 0x715e4f, 0x3e3431)
-    box(x - 0.37, 1.16, 0.684, 3.062, 2.256, 0.066, 0x473532)
-    for (let i = 0; i < 3; i++) box(x + 1.521 + i * 0.226, 1.56, 0.723, 0.114, 3.134, 0.043, 0xb5a796)
-    for (let i = 0; i < 4; i++)
-      box(x, 0.488 + i * 0.183, 0.754, 4.287 - 0.11 * i, 0.152, 0.045, 0x988a7c)
-    arch(x, 3.221, 0.74, 2.196, 0.163, c2)
-    arch(x, 3.221, 0.818, 2.206, 0.271, c)
-    // Voussoirs frame a deep reveal, with ironwork set just outside it.
-    for (let i = 0; i < 20; i++) {
-      const inner = (j, d) => [
-        x + 2.205 * Math.cos((pi * j) / 20),
-        3.221 + 2.205 * Math.sin((pi * j) / 20),
-        d,
-      ]
-      q(inner(i, 0.635), inner(i + 1, 0.635), inner(i + 1, 0.813), inner(i, 0.813), 0x90806e)
-    }
-    stencil(
-      q,
-      'SAN FRANCISCO',
-      1.638,
-      0.119,
-      (u, v) => [x - u, 3.221 + Math.sqrt(2.333 ** 2 - u ** 2) + v, 0.853],
-      0x746855,
-    )
-    for (const s of [-1, 1]) {
-      const a = x + s * 2.637
-      box(a, 6.172, 0.648, 0.427, 0.22, 0.432, c2)
-      box(a, 6.319, 0.648, 0.322, 0.109, 0.316, c)
-      for (let j = 0; j < 10; j++) {
-        const bead = (i, u) => [
-          a + u * Math.sin(pi * i * 0.2),
-          6.461,
-          0.648 + u * Math.cos(pi * i * 0.2),
-        ]
-        q(bead(j, 0.211), bead(j + 1, 0.211), [a, 6.721, 0.648], [a, 6.721, 0.648], c)
-      }
-    }
-    for (let i = 0; i < 21; i++)
-      lead(
-        [x + 2.18 * Math.cos((pi * i) / 20), 3.221 + 2.18 * Math.sin((pi * i) / 20), 0.837],
-        [x + 2.48 * Math.cos((pi * i) / 20), 3.221 + 2.48 * Math.sin((pi * i) / 20), 0.837],
-        0.012,
-        c2,
-      )
-
-    for (let j = -11; j <= 11; j++) {
-      let a = x + j * 0.189
-      box(a, 1.367, 0.935, 0.039, 2.555, 0.058, iron)
-      q([a - 0.045, 2.637, 0.94], [a, 2.846, 0.94], [a + 0.045, 2.637, 0.94], [a, 2.59, 0.94], iron)
-      if (j < 11)
-        for (let k of [1, -1])
-          lead([a, 2.252 - 0.185 * k, 0.957], [a + 0.189, 2.252 + 0.185 * k, 0.957], 0.029, iron)
-    }
-    for (let y of [0.321, 1.985, 2.481]) box(x, y, 0.926, 4.362, 0.062, 0.098, iron)
-    for (let i = 0; i < 3; i++) box(x, 0.096 + i * 0.078, 1.21 - i * 0.148, 4.339, 0.121, 0.37, c)
-    for (let y of [5.612, 5.746, 5.847]) box(x, y, 0.624, 6.479, 0.108, 0.712, y === 5.746 ? c2 : c)
-    const glass = 0x26333d
-    for (let k = -1; k <= 1; k++) {
-      const a = x + k * 0.671,
-        y = k ? 7.126 : 7.426
-      box(a, (5.86 + y) / 2, 0.533, 0.588, y - 5.86, 0.213, glass)
-      arch(a, y, 0.67, 0.291, 0.082, 0x8f6d55, glass, 0.287)
-      box(a, 6.711, 0.661, 0.038, 1.718, 0.049, brown)
-      for (let s of [-1, 1]) box(a + s * 0.305, (5.86 + y) / 2, 0.633, 0.086, y - 5.86, 0.181, 0x906650)
-    }
-    arch(x, 6.693, 0.697, 1.228, 0.105, 0x8e6e56, undefined, 0.553)
-    for (let s of [-1, 1]) {
-      box(x + s * 1.282, 6.258, 0.612, 0.098, 0.89, 0.211, 0x8e6e56)
-      box(x + s * 2.654, 8.077, 0.587, 2.517, 0.129, 0.262, 0x9c795f)
-    }
-    for (let k = -1; k <= 1; k++) {
-      const a = x + k * 1.674,
-        base = k ? 9.347 : 9.982
-      for (let i = 0; i < 12; i++) {
-        const t = (n, b, r) => [
-          a + r * Math.cos((pi * n) / 6),
-          base + b,
-          0.224 + r * Math.sin((pi * n) / 6),
-        ]
-        q(
-          t(i, 0.253, 0.246),
-          t(i + 1, 0.253, 0.246),
-          t(i + 1, 0.531, 0.112),
-          t(i, 0.531, 0.112),
-          0x74614d,
-        )
-        q(
-          t(i, 0.529, 0.113),
-          t(i + 1, 0.529, 0.113),
-          t(i + 1, 0.603, 0.028),
-          t(i, 0.603, 0.028),
-          0x514337,
-        )
-      }
-      box(a, (base + 9.12) / 2, 0.062, 1.685, base - 9.12, 0.882, p.color)
-      arch(a, base + 0.798, 0.429, 0.376, 0.254, 0xe2d0b6)
-      for (let s of [-1, 1]) box(a + s * 0.477, base + 0.376, 0.201, 0.213, 0.852, 0.465, 0xe2d0b6)
-      box(a, base + 0.712, 0.22, 0.068, 0.771, 0.066, iron)
-      box(a, base + 0.391, 0.195, 0.269, 0.364, 0.296, 0x65503e)
-      box(a, base + 0.262, 0.192, 0.458, 0.102, 0.466, 0x544539)
-      box(a, base + 0.152, 0.212, 0.096, 0.191, 0.112, ink)
-      box(a, base, 0.106, 1.397, 0.178, 0.886, 0xb7997a)
-    }
-    box(-L + 0.891, 1.93, 0.299, 1.744, 3.852, 0.263, 0xded9cf)
-    for (let y of [1.48, 5.159, 8.018]) panes(-L + 1.658, y, 2.09, 1.473, 5, 3, brown, slate, 0.414)
-    for (let i = 0; i < 13; i++) box(-L + 0.581 + i * 0.179, 1.443, 0.511, 0.038, 1.755, 0.058, brown)
-    for (let i of [-1, 1]) box(L - 1.097 + i * 0.588, 1.437, 0.889, 0.044, 0.899, 0.047, 0x255b45)
-    box(L - 1.097, 0.639, 0.578, 1.319, 1.026, 0.798, 0x255b45)
-    box(L - 1.097, 1.898, 0.698, 1.48, 0.063, 1.242, 0x336b49, 0.134)
-    for (let i = 0; i < 8; i++)
-      box(L - 1.581 + i * 0.136, 1.264, 0.971, 0.111, 0.267, 0.121, [red, white, 0xefaf35][i % 3])
-  }
 }

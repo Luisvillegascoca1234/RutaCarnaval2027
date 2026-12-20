@@ -56,9 +56,9 @@ const north = {
   1915: ['low', 0, 0xd7bf98, 0xb28a65, 7.93, 3],
   1922: ['low', 0, 0xd7bf98, 0xb28a65, 7.93, 3],
   1936: ['low', 0, 0xc0b49c, 0xb4a38b, 7.36, 4],
-  1950: ['school', 4, 0xf0e4d2, 0xe5d6c0, 13.62, 3],
-  1963: ['school', 4, 0xf0e4d2, 0xe5d6c0, 13.62, 7],
-  1988: ['low', 0, 0xe9e2d7, 0xccc2b1, 9.55, 5],
+  1950: ['school', 3, 0xf2f0eb, 0xe3e0d8, 13.62, 3],
+  1963: ['school', 3, 0xf2f0eb, 0xe3e0d8, 13.62, 7],
+  1988: ['capilla', 0, 0xf2f0eb, 0x9c323e, 9.25, 5],
   1999: ['low', 0, 0xce9855, 0xa95443, 8.12, 4],
   2003: ['low', 0, 0xce9855, 0xa95443, 8.12, 4],
 }
@@ -75,9 +75,14 @@ export function boulevard(w) {
     if (w.dist > 12.01 || ![1901, -1899, 1917, -1915, 2004, -2003].includes(Math.round(w.m) * w.side))
       return
   }
-  const row = (w.side > 0 ? south : north)[Math.round(w.m)]
+  const mKey = Math.round(w.m)
+  const row = (w.side > 0 ? south : north)[mKey]
   if (!row) return
   const [elevation, bays, color, trim, h, tile] = row
+  if (elevation === 'capilla')
+    return { elevation, bays, color, trim, h, tile, retiro: 6.75, capilla: true }
+  if (elevation === 'school')
+    return { elevation, bays, color, trim, h, tile, school: mKey === 1963 ? 'middle' : 'east' }
   return { elevation, bays, color, trim, h, tile }
 }
 

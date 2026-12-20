@@ -175,6 +175,12 @@ align(1.315,
 // a la altura de las galerías y sigue hasta el mirador de San Francisco.
 align(3.084,[-879.66,1287.71,-848.38,1208.48,2],[-881.59,1288.68,-849.24,1206.65,2])
 
+// Bolívar entre 6 de Octubre y Soria Galvarro: acera norte ancha (3,60 m)
+// a lo largo de toda la cuadra de la Capilla y el Colegio San Francisco, y
+// acera sur ligeramente más holgada (2,25 m) conservando el ancho de calzada.
+align(-2.1,[-795.9,1313.95,-879.66,1287.71])
+align(-0.75,[-883.06,1297.65,-799.66,1323.78])
+
 // Al sur del teatro. La fachada del Beaterio da a una sola fila de coches.
 align(4.05,[-898.16,1292.98,-925.71,1375.39],[-896.25,1292,-924.76,1377.28],
   [-910.6,1380.02,-883.06,1297.65],[-912.52,1381.03,-884.02,1295.78])

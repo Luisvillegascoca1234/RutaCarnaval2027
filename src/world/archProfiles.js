@@ -135,9 +135,9 @@ const bolivarNorth = {
   1915: ['low', 0, 0xd7bf98, 0xb28a65, 7.93, 3],
   1922: ['low', 0, 0xd7bf98, 0xb28a65, 7.93, 3],
   1936: ['low', 0, 0xc0b49c, 0xb4a38b, 7.36, 4],
-  1950: ['school', 4, 0xf0e4d2, 0xe5d6c0, 13.62, 3],
-  1963: ['school', 4, 0xf0e4d2, 0xe5d6c0, 13.62, 7],
-  1988: ['low', 0, 0xe9e2d7, 0xccc2b1, 9.55, 5],
+  1950: ['school', 3, 0xf2f0eb, 0xe3e0d8, 13.62, 3],
+  1963: ['school', 3, 0xf2f0eb, 0xe3e0d8, 13.62, 7],
+  1988: ['capilla', 0, 0xf2f0eb, 0x9c323e, 9.25, 5],
   1999: ['low', 0, 0xce9855, 0xa95443, 8.12, 4],
   2003: ['low', 0, 0xce9855, 0xa95443, 8.12, 4],
 }
@@ -154,9 +154,14 @@ function boulevard(w) {
     if (w.dist > 12.01 || ![1901, -1899, 1917, -1915, 2004, -2003].includes(Math.round(w.m) * w.side))
       return
   }
-  const row = (w.side > 0 ? bolivarSouth : bolivarNorth)[Math.round(w.m)]
+  const mKey = Math.round(w.m)
+  const row = (w.side > 0 ? bolivarSouth : bolivarNorth)[mKey]
   if (!row) return
   const [elevation, bays, color, trim, h, tile] = row
+  if (elevation === 'capilla')
+    return { elevation, bays, color, trim, h, tile, retiro: 6.75, capilla: true }
+  if (elevation === 'school')
+    return { elevation, bays, color, trim, h, tile, school: mKey === 1963 ? 'middle' : 'east' }
   return { elevation, bays, color, trim, h, tile }
 }
 
@@ -180,8 +185,16 @@ export function bolivarBottom(tile) {
 }
 
 export function bolivarProfile(w) {
-  if (w.side < 0 && w.m > 1970 && w.m < 1982 && w.dist < 8)
-    return { tile: 4, h: 7.29, roof: 'flat', plainRoof: true, color: 0xe8e0c7, school: true }
+  if (w.side < 0 && w.m > 1970 && w.m < 1982 && w.dist < 10)
+    return {
+      tile: 4,
+      h: 13.62,
+      roof: 'flat',
+      plainRoof: true,
+      color: 0xf2f0eb,
+      trim: 0xe3e0d8,
+      school: 'entrance',
+    }
   const d = w.m - nodes[6].meter
   const left = w.side > 0
   const index = Math.floor((w.m - 1502) / 11.7)

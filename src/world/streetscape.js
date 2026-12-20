@@ -28,6 +28,9 @@ export function streetscape(scene, batch, cylinder, blocked) {
     // The two nearby grid supports on Petot are replaced by the thin
     // painted column on the western pavement and a line along Bolivar.
     if (side === 1 && m > 2684 && m < 2695) return null
+    // Colegio San Francisco carries wall-mounted streetlamp arms instead of
+    // a timber utility pole right in front of the cantilevered entrance.
+    if (side === -1 && m > 1966 && m < 1979) return null
     const p = sample(m)
     const cos = Math.cos(p.yaw),
       sin = Math.sin(p.yaw)

@@ -348,6 +348,8 @@ export function interior(models, faces, lot, leaves, cylinder) {
   // Ni el patio con cocheras del BNB ni el jardín del colegio de
   // Murguía tienen las viviendas interiores de una manzana corriente.
   if (Math.hypot(x+1019.23,z-1334.42)<15.915 ) return
+  // Atrio abierto y nave de la Capilla San Francisco sobre la calle Bolívar.
+  if (x > -874 && x < -852 && z > 1273 && z < 1291) return
   // Los dos hastiales y el patio de Potosí tras la tapia de Lira.
   if (z > -118 && z < -34 && x+.1432*z > -373 && x+.1432*z < -349) return
   // Jardín del laboratorio y la entrada de calamina junto a Pagador.

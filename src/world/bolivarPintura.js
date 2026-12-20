@@ -2,9 +2,11 @@
 // shopwindows face the street at a common human scale. Each shop keeps its
 // own height, fascia and interior; signed coordinates identify the frontage.
 import { createCamachoArt } from './bolivarCamachoArt'
+import { createSanFranciscoArt } from './sanFranciscoArt'
 import { velasco } from './bolivarVelasco'
 import * as T from 'three'
 import city from './startBlocks'
+import { originalRing } from './lineaMunicipal'
 import { nearest, sample, random } from './path'
 import { splitFrontage } from './frontage'
 import { windowGlass } from './glass'
@@ -293,22 +295,6 @@ const plots = [
     [0.22, '', 'window', ash],
     [0.53, 'Monaco', 'shoes', white],
     [0.25, 'Punto tigo', 'phone', blue],
-  ],
-  [
-    -1950,
-    0xada088,
-    [0.35, 'RUNNER', 'shoes', 0x335969],
-    [0.32, '', 'lobby', ash],
-    [0.1, '', 'shut', ash],
-    [0.23, 'Punto tigo', 'phone', navy],
-  ],
-  [
-    -1963,
-    0xa39783,
-    [0.23, 'ÓPTICA', 'photo', iron],
-    [0.2, '', 'window', ash],
-    [0.24, '', 'desk', ash],
-    [0.33, 'MADISON', 'racks', 0xcb6038],
   ],
   [
     1985,
@@ -638,6 +624,7 @@ export function createBolivarPaint(scene) {
   let built = false,
     disposeSigns = null,
     disposeCamacho = null,
+    disposeSanFrancisco = null,
     mesh = null,
     geometry = null,
     texture = null,
@@ -648,6 +635,7 @@ export function createBolivarPaint(scene) {
     built = true
     const coarse = matchMedia('(pointer:coarse)').matches
     const signs = bolivarSigns(scene, coarse)
+    const sfArt = createSanFranciscoArt(scene, coarse)
     disposeCamacho = createCamachoArt(scene, coarse)
     const canvas = document.createElement('canvas'),
       columns = 6,
@@ -671,9 +659,11 @@ export function createBolivarPaint(scene) {
       indices = []
     for (const [kind, ...rings] of city.blocks) {
       if (!kind) continue
-      for (const ring of rings)
+      for (const ring of rings) {
+        const source = originalRing(ring)
         ring.forEach(([x, z], i) => {
-          const [u2, v2] = ring[(i + 1) % ring.length],
+          const next = (i + 1) % ring.length
+          const [u2, v2] = ring[next],
             len = Math.hypot(u2 - x, v2 - z)
           if (
             len < 3 ||
@@ -684,19 +674,39 @@ export function createBolivarPaint(scene) {
           )
             return
           const u = (u2 - x) / len,
-            v = (v2 - z) / len,
-            edges = splitFrontage(x, z, u, v, len)
+            v = (v2 - z) / len
+          let edges = splitFrontage(x, z, u, v, len)
+          let origMid = null
+          if (source !== ring && source[i] !== source[next]) {
+            const [X0, Z0] = source[i],
+              [A0, B0] = source[next]
+            const D0 = Math.hypot(A0 - X0, B0 - Z0)
+            if (D0 > 0.05) {
+              const U0 = (A0 - X0) / D0,
+                V0 = (B0 - Z0) / D0
+              const old = splitFrontage(X0, Z0, U0, V0, D0)
+              const offset = u * (X0 - x) + v * (Z0 - z)
+              edges = old.map((q, k) => (k === 0 ? 0 : k === old.length - 1 ? len : q + offset))
+              origMid = (j) => {
+                const t = (old[j - 1] + old[j]) * 0.5
+                return [X0 + t * U0, Z0 + t * V0]
+              }
+            }
+          }
           for (let j = 1; j < edges.length; j++) {
             const mid = (edges[j - 1] + edges[j]) * 0.5,
               width = edges[j] - edges[j - 1],
               a = x + mid * u,
               b = z + mid * v
-            const { meter: m, dist } = nearest(a, b)
+            const [refX, refZ] = origMid ? origMid(j) : [a, b]
+            const { meter: m, dist } = nearest(refX, refZ)
             if (m < 1695 || m > 2010 || dist > 12.01) continue
             const s = sample(m)
-            const side = (a - s.x) * Math.cos(s.yaw) - (b - s.z) * Math.sin(s.yaw) >= 0 ? 1 : -1
+            const side = (refX - s.x) * Math.cos(s.yaw) - (refZ - s.z) * Math.sin(s.yaw) >= 0 ? 1 : -1
+            const key = wallKey({ m, side })
             const id = locate({ m, side, dist })
-            signs.attach(wallKey({ m, side }), a, b, u, v, width)
+            signs.attach(key, a, b, u, v, width)
+            sfArt.attach(key, a, b, u, v, width)
             if (id === undefined) continue
             function print(X, Y, W, H, D) {
               const k = positions.length / 3
@@ -719,6 +729,7 @@ export function createBolivarPaint(scene) {
             for (const [xx, yy, ww, hh, d] of plans.get(id)) print(xx, yy, ww, hh, d + 0.009)
           }
         })
+      }
     }
     geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
@@ -735,6 +746,7 @@ export function createBolivarPaint(scene) {
     mesh.name = 'Vitrinas de la calle Bolívar'
     scene.add(mesh)
     disposeSigns = signs.finish()
+    disposeSanFrancisco = sfArt.finish()
   }
 
   return {
@@ -747,6 +759,7 @@ export function createBolivarPaint(scene) {
       if (!built) return
       disposeSigns()
       disposeCamacho()
+      disposeSanFrancisco()
       scene.remove(mesh)
       geometry.dispose()
       texture.dispose()
@@ -1498,24 +1511,43 @@ export function calleBolivar(w, p, box, q, stencil, shopSign) {
   }
   // The phone bundles stop at the entrance to San Francisco.
   if (m === -1988) return
+  if (m === -1975) {
+    // Sobre el ingreso del Colegio los cables cruzan altos junto al borde del voladizo.
+    for (let j = 0; j < 3; j++) {
+      const edge = (t) => {
+        const x = W * (t - 0.5),
+          d = Math.sin(t * Math.PI)
+        return [x, 7.66 + 0.08 * j - d * 0.14, 1.32 + 0.04 * j]
+      }
+      for (let k = 0; k < 11; k++) lead(edge(k / 11), edge((k + 1) / 11), 0.015)
+    }
+    return
+  }
   const side = w.side
   const y = (w.m < 1819 ? 4.084 : 4.117) + (side < 0 ? 0.145 : 0)
   const height = (t) => y - 0.153 * Math.cos(0.26 * t + side * 2.18) + 0.198 * Math.sin(0.078 * t)
   const a = S - 0.153
   const yy = height(w.m - side * a)
   const z = side < 0 ? 0.429 : 0.392
-  box(a, yy - 0.018, 0.377, 0.066, 0.841, 0.787, iron)
-  box(a, yy + 0.196, 0.558, 0.086, 0.079, 0.625, iron)
+  const schoolEast = m === -1963 || m === -1950
+  if (!schoolEast) {
+    box(a, yy - 0.018, 0.377, 0.066, 0.841, 0.787, iron)
+    box(a, yy + 0.196, 0.558, 0.086, 0.079, 0.625, iron)
+  }
   for (let j = 0; j < 5; j++) {
     let offset = 0.062 * j
     const edge = (t) => {
       const x = W * (t - 0.5),
         d = Math.sin(t * Math.PI)
-      return [x, height(w.m - x * side) + offset - d * (0.076 + j * 0.037), z + 0.051 * j + 0.018 * d]
+      return [
+        x,
+        height(w.m - x * side) + offset - d * (0.076 + j * 0.037),
+        (schoolEast ? 0.96 : z) + 0.051 * j + 0.018 * d,
+      ]
     }
     for (let k = 0; k < 11; k++) lead(edge(k / 11), edge((k + 1) / 11), j === 2 ? 0.029 : 0.016)
   }
-  if (Math.abs(m) % 3 === 0) {
+  if (!schoolEast && Math.abs(m) % 3 === 0) {
     for (let k = 0; k < 2; k++)
       for (let i = 0; i < 14; i++) {
         const point = (t) => [
@@ -1530,11 +1562,12 @@ export function calleBolivar(w, p, box, q, stencil, shopSign) {
     surface(a - 0.149, yy - 0.634, 0.261, 0.243, 0.16, 0x3c4244)
   }
   if ([1710, 1738, 1763, 1787, 1808, 1829, 1856, 1873, 1896, 1922, 1947, 1970, 1985, 1999].includes(m)) {
-    const span = w.dist * 2
+    const span = w.dist * 2 + (w.m > 1910 && w.m < 2010 ? 2.85 : 0)
+    const rise = m === 1970 || m === 1985 ? 3.35 : 0.43
     for (let j = 0; j < 3; j++) {
       const point = (t) => [
         a + t * 2.537,
-        yy + 0.186 + 0.123 * j + 0.43 * t - 0.696 * Math.sin(Math.PI * t),
+        yy + 0.186 + 0.123 * j + rise * t - 0.696 * Math.sin(Math.PI * t),
         0.662 + t * (span - 1.168),
       ]
       for (let k = 0; k < 14; k++) lead(point(k / 14), point((k + 1) / 14), 0.023)

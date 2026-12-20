@@ -3,6 +3,7 @@ import { random, nodes } from './path'
 import { boulevard, upperFloor } from './bolivarFronts'
 import { retail } from './bolivarRetail'
 import { bolivarStudy, calleBolivar } from './bolivarPintura'
+import { capillaSanFrancisco, colegioAlaEste, colegioEntrada } from './colegioSanFrancisco'
 
 // Bolívar, from the market stalls to the approach to La Plata.
 // corner shops, infill offices, older balconied houses and zinc market roofs
@@ -22,8 +23,16 @@ const lots = [
 ]
 const asCss = (n) => '#' + n.toString(16).padStart(6, '0')
 export function profile(w) {
-  if (w.side < 0 && w.m > 1970 && w.m < 1982 && w.dist < 8)
-    return { tile: 4, h: 7.29, roof: 'flat', plainRoof: true, color: 0xe8e0c7, school: true }
+  if (w.side < 0 && w.m > 1970 && w.m < 1982 && w.dist < 10)
+    return {
+      tile: 4,
+      h: 13.62,
+      roof: 'flat',
+      plainRoof: true,
+      color: 0xf2f0eb,
+      trim: 0xe3e0d8,
+      school: 'entrance',
+    }
   const d = w.m - nodes[6].meter
   const left = w.side > 0
   // Follow the actual block divisions, without choosing an independent random shop on every lot.
@@ -589,7 +598,10 @@ export function paint(c, tile) {
 
 export function detail({ w, profile: p, box, quad }) {
   if (w.m > 1695 && w.m < 2010) calleBolivar(w, p, box, quad, stencil, shopSign)
-  if (p.school) return colegio(w, box, quad)
+  if (p.school === 'entrance') return colegioEntrada(w, box, quad)
+  if (p.school === 'middle' || p.school === 'east')
+    return colegioAlaEste(w, box, quad, p.school === 'middle')
+  if (p.capilla) return capillaSanFrancisco(w, box, quad)
   if (w.side > 0 && w.m > 1942 && w.m < 1951 && w.dist < 8) bolivarSign(w, box, quad)
   const { width } = w
   const { tile: t, h } = p
@@ -1875,55 +1887,12 @@ function pagadorWires(q, box, s) {
     }
 }
 
-function colegio(w, box, q) {
-  const L = w.width,
-    h = 7.29
-  box(0, h * 0.499, 0.079, L, h, 0.214, 0xe8dfc7)
-  box(0, 0.548, 0.194, L, 0.934, 0.097, 0x375174)
-  box(0, 3.819, 0.191, L, 2.076, 0.302, 0xeee4cf)
-  box(0, 2.765, 0.209, L, 0.087, 0.408, 0x978875)
-  box(0, h - 0.072, 0.083, L, 0.171, 0.417, 0xbba98b)
-  const lettering = (a, b) => [a, b, 0.361]
-  stencil(q, 'COLEGIO CATOLICO', L * 0.47, 0.259, (u, v) => lettering(-u, 4.273 + v), 0x764535)
-  const accent = -L * 0.10444
-  q(
-    lettering(accent + 0.055, 4.427),
-    lettering(accent + 0.016, 4.427),
-    lettering(accent - 0.071, 4.483),
-    lettering(accent - 0.019, 4.483),
-    0x764535,
-  )
-  stencil(q, 'SAN FRANCISCO', L * 0.794, 0.558, (u, v) => lettering(-u, 3.667 + v), 0x794133)
-  for (let j = 0; j < 3; j++) {
-    const x = L * (j - 1) * 0.317
-    box(x, 5.761, 0.213, L * 0.198, 0.791, 0.087, 0x43302d)
-    for (let k = 0; k < 4; k++)
-      box(x + (k - 1.5) * L * 0.046, 5.77, 0.268, L * 0.042, 0.685, 0.057, 0x493630)
-    const door = j === 2
-    const b = door ? 0.159 : 1.159
-    box(x, (2.548 + b) * 0.5, 0.176, L * 0.232, 2.548 - b, 0.126, door ? 0x724134 : 0x31282a)
-    for (let k = 0; k < 10; k++)
-      box(x + (k - 4.5) * L * 0.0227, (2.548 + b) * 0.5, 0.286, 0.029, 2.548 - b, 0.041, 0x743c32)
-    for (let k = 0; k < 5; k++) box(x, 1.257 + 0.294 * k, 0.289, L * 0.232, 0.027, 0.041, 0x62312a)
-    if (!door) {
-      box(x, 0.563, 0.493, L * 0.21, 0.896, 0.563, 0x295441)
-      box(x, 1.017, 0.506, L * 0.214, 0.059, 0.594, 0x334164)
-      for (let k = 0; k < 14; k++)
-        gem(
-          q,
-          x + ((k % 7) - 3) * 0.279,
-          1.152,
-          0.382 + 0.239 * Math.floor(k / 7),
-          0.108,
-          pigments[(j + k) % 9],
-        )
-    }
-  }
-}
 function bolivarSign(w, box, q) {
   const L = w.width,
     a = -L * 0.142,
-    d = w.dist * 2,
+    extra = w.m > 1910 && w.m < 2010 ? 2.85 : 0,
+    d = w.dist * 2 + extra,
+    centerZ = w.dist + (extra ? 0.75 : 0),
     y = 5.28
   for (const k of [-1, 1]) {
     box(a + k * 0.342, y, d * 0.5, 0.058, 0.072, d + 0.304, iron)
@@ -1935,12 +1904,12 @@ function bolivarSign(w, box, q) {
       q(pt(u, j % 2), pt(u, (j % 2) + 0.139), pt(v, 1 - (j % 2) + 0.139), pt(v, 1 - (j % 2)), iron)
     }
   }
-  const width = d * 0.674
-  box(a, y + 2.139, d * 0.5, 0.386, 3.298, width, 0x1e456c)
+  const width = (w.dist * 2) * 0.674
+  box(a, y + 2.139, centerZ, 0.386, 3.298, width, 0x1e456c)
   for (const s of [-1, 1]) {
-    box(a, y + 2.139, d * 0.5 + s * width * 0.5, 0.413, 3.378, 0.067, iron)
-    box(a, y + 2.139 + s * 1.65, d * 0.5, 0.412, 0.06, width, iron)
-    const point = (x, z) => [a + s * 0.208, y + 2.139 + z, d * 0.5 + x * s]
+    box(a, y + 2.139, centerZ + s * width * 0.5, 0.413, 3.378, 0.067, iron)
+    box(a, y + 2.139 + s * 1.65, centerZ, 0.412, 0.06, width, iron)
+    const point = (x, z) => [a + s * 0.208, y + 2.139 + z, centerZ + x * s]
     stencil(q, '4G LTE', 2.421, 0.533, (x, z) => point(x - 1.79, z + 0.633), 0xaad3d7)
     stencil(q, 'VELOCIDAD', 2.477, 0.271, (x, z) => point(x + 1.619, z + 0.415), 0xf7efde)
     stencil(q, 'TIGO', 1.445, 0.52, (x, z) => point(x + 2.14, z - 0.951), 0xfefaf2)

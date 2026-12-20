@@ -54,8 +54,6 @@ const right = {
   1896: ['OPTICA', red, paper],
   1922: ['NUEVA PLAZA', 0xd54270, paper],
   1936: ['YANBAL', 0xee9578, paper],
-  1950: ['RUNNER', paper, 0x2c6478],
-  1963: ['MADISON', 0xdb7136, paper],
 }
 export function retail(w, p, box, q, stencil, sign) {
   if (w.m < 1695 || w.m > 1980 || w.dist > 7 || !p.elevation) return
