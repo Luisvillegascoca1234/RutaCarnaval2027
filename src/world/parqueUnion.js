@@ -29,8 +29,6 @@ const dos=[-1,1]
 const nivel=.123+desnivel
 const columnas=Array.from({length:21},(_,i)=>16.65+3.397*i)
 const puntoMedio=53.82
-const pasos=[[17.4,5.71],[23.52,5.71],[30.67,5.71],[46.27,5.71],[59.97,5.71],[69.55,5.71],[79.04,5.71],
-  [39.61,17.23],[66.77,18.23],[72.07,29.44],[30.83,28.23],[18.91,32.52],[88.11,32.52]]
 const lamparas=[[6.66,6.26],[11.5,26.8],[17.29,11.72],[30.64,12.17],[42.24,11.47],[65.15,11.47],
   [77.08,12.36],[89.51,11.22],[95.69,7.41],[44.36,22.67],[62.45,22.72],[54.82,12.24],
   [21.44,33.47],[39.88,33.1],[70.67,33.1],[86.21,33.16],[94.91,26.67]]
@@ -62,6 +60,104 @@ const jardines=[
 ]
 const circulo=(s,d,radio,n=20)=>Array.from({length:n},(_,i)=>[s+radio*cos(i*2*PI/n),d+radio*sin(i*2*PI/n)])
 jardines.push(circulo(33.07,22.41,1.857))
+
+// Bancas victorianas del parque: alineadas con los vanos de la pérgola y
+// respaldadas en paralelo a los canteros, dejando libres veredas y accesos.
+function enBorde(k,arista,t=.5,retiro=.52){
+  const ring=jardines[k]
+  let area=0
+  for(let i=0;i<ring.length;i++){
+    const [x1,y1]=ring[i],[x2,y2]=ring[(i+1)%ring.length]
+    area+=x1*y2-x2*y1
+  }
+  const signo=area>0?1:-1
+  const a=ring[arista],b=ring[(arista+1)%ring.length]
+  const ds=b[0]-a[0],dd=b[1]-a[1],L=Math.hypot(ds,dd)
+  const nx=signo*dd/L,nz=-signo*ds/L
+  return [a[0]+ds*t+nx*retiro,a[1]+dd*t+nz*retiro,nx,nz]
+}
+const enVano=i=>[columnas[i]+3.397/2,6.14,0,-1]
+const bancas=[
+  // Bajo la pérgola, centradas entre columnas (4 norte + 4 sur).
+  enVano(0),enVano(2),enVano(4),enVano(6),
+  enVano(13),enVano(15),enVano(17),enVano(19),
+  // Plazoleta central y frente del Escudo Nacional.
+  enBorde(0,2,.5,.52),enBorde(10,5,.3,.52),
+  enBorde(0,3,.5,.52),enBorde(10,4,.5,.52),
+  // Cuatro paseos diagonales principales.
+  enBorde(3,0,.52,.5),enBorde(3,3,.5,.52),
+  enBorde(8,0,.5,.52),enBorde(8,4,.28,.5),
+  // Entorno del árbol histórico (1938) y corredores longitudinales este.
+  enBorde(2,1,.5,.49),
+  enBorde(0,5,.56,.5),enBorde(10,2,.42,.5),
+  // Terrazas de Aroma, Rodríguez, paseo oeste y flancos de la glorieta.
+  enBorde(1,5,.5,.52),enBorde(2,4,.28,.52),enBorde(9,2,.5,.52),
+  enBorde(4,2,.28,.52),enBorde(4,2,.72,.52),
+  enBorde(5,3,.5,.52),enBorde(6,4,.5,.52),
+  enBorde(7,2,.14,.52),enBorde(7,2,.7,.52),
+]
+
+// Banca colonial de fierro fundido negro con volutas y listones de madera
+// barnizada, según fotografías del Parque de la Unión Nacional.
+function bancaUnion({caja,viga},s0,d0,nx,nz){
+  const giro=Math.atan2(nx,nz)
+  const hierro=0x1f2525,hierro2=0x2d3534
+  const maderas=[0xcf8c44,0xc37f39,0xd8964e,0xba7734,0xc98640]
+  const pt=(u,y,v)=>[s0+u*nz+v*nx,nivel+y,d0-u*nx+v*nz]
+  const pieza=(u,y,v,l,h,f,col,rx=0)=>caja(...pt(u,y,v),l,h,f,col,giro,rx)
+  const barra=(a,b,r,col)=>viga(pt(...a),pt(...b),r,col)
+  // 5 listones del asiento (borde frontal redondeado hacia abajo) y 5 del respaldo.
+  const asiento=[[.423,.228,.028,.065,.46],[.441,.156,.025,.063,-.04],[.432,.078,.025,.063,-.1],[.42,0,.025,.063,-.13],[.406,-.078,.025,.063,-.16]]
+  for(const [i,[y,v,h,f,rx]] of asiento.entries())pieza(0,y,v,1.74,h,f,maderas[i],rx)
+  const respaldo=[[.502,-.174,.06,.024,-.19],[.578,-.194,.06,.024,-.22],[.656,-.216,.06,.024,-.24],[.735,-.24,.06,.024,-.27],[.816,-.267,.068,.025,-.3]]
+  for(const [i,[y,v,h,f,rx]] of respaldo.entries())pieza(0,y,v,1.74,h,f,maderas[(i+2)%5],rx)
+  // Costados de fierro fundido que enmarcan los extremos de los listones sin cruzarlos.
+  for(const k of dos){
+    const u=k*.888,ui=k*.846
+    pieza(u,.012,.238,.066,.024,.094,hierro)
+    pieza(u,.012,-.248,.066,.024,.094,hierro)
+    // Patas curva frontal y trasera.
+    barra([u,.02,.236],[u,.22,.198],.036,hierro)
+    barra([u,.22,.198],[u,.414,.188],.038,hierro)
+    barra([u,.02,-.244],[u,.215,-.188],.036,hierro)
+    barra([u,.215,-.188],[u,.386,-.156],.038,hierro)
+    // Cuna metálica bajo el asiento y espina curva por detrás del respaldo.
+    barra([ui,.392,.226],[ui,.414,.158],.028,hierro)
+    barra([ui,.414,.158],[ui,.395,0],.03,hierro)
+    barra([ui,.395,0],[ui,.378,-.164],.03,hierro)
+    barra([ui,.378,-.164],[ui,.592,-.222],.028,hierro)
+    barra([ui,.592,-.222],[ui,.825,-.296],.026,hierro)
+    // Bastidor lateral exterior que abraza el perfil de asiento y respaldo hasta la voluta superior.
+    barra([u,.414,.188],[u,.402,0],.032,hierro)
+    barra([u,.402,0],[u,.386,-.156],.032,hierro)
+    barra([u,.386,-.156],[u,.595,-.218],.032,hierro)
+    barra([u,.595,-.218],[u,.83,-.293],.03,hierro)
+    barra([u,.83,-.293],[u,.862,-.312],.032,hierro2)
+    // Apoyabrazos curvo continuo con voluta frontal, totalmente unido al costado exterior.
+    barra([u,.414,.188],[u,.505,.218],.034,hierro)
+    barra([u,.505,.218],[u,.578,.224],.035,hierro)
+    barra([u,.578,.224],[u,.618,.196],.038,hierro2)
+    barra([u,.618,.196],[u,.608,.146],.036,hierro)
+    barra([u,.608,.146],[u,.588,-.045],.034,hierro)
+    barra([u,.588,-.045],[u,.586,-.214],.033,hierro)
+    barra([u,.595,.135],[u,.408,.07],.024,hierro2)
+    // Filigrana calada victoriana con vástago central y rosetón solidario.
+    barra([u,.145,.212],[u,.222,.002],.024,hierro2)
+    barra([u,.222,.002],[u,.145,-.206],.024,hierro2)
+    barra([u,.222,.002],[u,.402,.002],.022,hierro2)
+    barra([u,.222,.002],[u,.325,.118],.021,hierro2)
+    barra([u,.325,.118],[u,.408,.015],.021,hierro2)
+    barra([u,.222,.002],[u,.322,-.112],.021,hierro2)
+    barra([u,.322,-.112],[u,.396,-.015],.021,hierro2)
+    pieza(u,.312,.002,.038,.058,.058,hierro2)
+  }
+  // Fleje central de refuerzo por debajo/detrás de los listones y tirantes inferiores.
+  barra([0,.406,.21],[0,.392,0],.022,hierro)
+  barra([0,.392,0],[0,.378,-.164],.022,hierro)
+  barra([0,.378,-.164],[0,.82,-.294],.022,hierro)
+  barra([-.888,.222,.002],[.888,.222,.002],.022,hierro)
+  for(const k of dos)barra([0,.378,-.16],[k*.888,.215,-.188],.018,hierro)
+}
 
 function tramo(a,b,paso,poner){
   const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/paso)
@@ -329,7 +425,7 @@ export function parqueUnion(conjunto,banco,farol){
     for(const [s,d,h,estilo] of arboles)plantar(s,d,h+desnivel,estilo)
     plantar(33.07,22.41,18.1,'frondoso')
     for(const p of jardines)bordes(p,(a,b)=>cerrar(a,b,.305))
-    for(const [s,d] of pasos)cerrar([s-1,d],[s+1,d],.469)
+    for(const [s,d,nx,nz] of bancas)for(let u=-.72;u<=.73;u+=.36)bloqueo(s+u*nz,d-u*nx,.46)
     for(const [s,d] of lamparas)bloqueo(s,d,.309)
     for(const s of columnas)for(const d of [2.699,5.475])bloqueo(s,d,.415)
     for(const [a,b] of [[norte(2.4),9.6],[14.9,86.7],[92.1,sur(2.4)]])cerrar([a,2.4],[b,2.4])
@@ -356,7 +452,7 @@ export function parqueUnion(conjunto,banco,farol){
       glorieta(g,puntoMedio,33.365)
       escudo(g)
       pabellones(g)
-      for(const [s,d] of pasos)banco(elevado,s,d,d===5.71?1:-1)
+      for(const b of bancas)bancaUnion(g,...b)
       for(const p of lamparas)farol(elevado,...p)
       for(const p of quioscos)puesto(g,...p)
       for(const p of viveros)vivero(g,...p)
