@@ -320,12 +320,32 @@ export function plataDetail({ w, profile: p, box, quad }) {
     for (let j = 0; j < 4; j++)
       shop(((j - 1.5) * W) / 4, j === 3 ? 1.57 : 2.203, j === 2 ? 'open' : 'closed', 3.043)
     if (id === 'planetario') {
+      // Zócalo oscuro almohadillado, acceso azul y pendones Xiaomi / Samsung en 2022.
+      block(0, 0.56, W, 1.12, 0x52575a, 0.14)
+      for (const side of [-1, 1]) block(-s + 1.3 + side * 0.9, 1.85, 0.24, 3.1, 0x1877b8, 0.18)
+      block(-s + 1.3, 3.22, 2.04, 0.34, 0x1877b8, 0.19)
+      for (const [cx, bg, word] of [
+        [-2.05, 0xe86b1a, 'XIAOMI'],
+        [-2.72, 0x1e2124, 'SAMSUNG'],
+      ]) {
+        block(cx, 1.82, 0.54, 2.55, bg, 0.32, 0.08)
+        for (let k = 0; k < word.length; k++)
+          stencil(
+            quad,
+            word[k],
+            0.28,
+            0.24,
+            (u, v) => [-cx - u, 2.86 - k * 0.32 + v, 0.34],
+            white,
+          )
+      }
       // Las letras recortadas de la pizzería se ven desde el paseo.
       for (const d of [0.18, 0.246])
         stencil(quad, "BRAVO'S PIZZA", W * 0.849, 1.096, (a, t) => [-a + (d < 0.2 ? -0.064 : 0), 8.639 + t + (d < 0.2 ? -0.093 : 0), d], d < 0.2 ? 0x46382d : 0xb35242)
       sign(-3.632, 3.962, 4.026, 0.501, 'EL PLANETARIO', 0xb5aaa0, 0x495b65)
       sign(-4.177, 3.223, 2.819, 0.831, 'CASA EN VENTA', white, iron)
       sign(1.32, 3.632, 3.191, 0.982, 'CTI MOVIL  TIGO', blue)
+      bladesign(4.15, 4.25, 1.35, 0.52, 'TEO DISENOS', 0x2f3b44, 0xf2c94c)
       parasol(box, quad, 3.963, 1.237, 2.109, 0xd47782, 0xb55d6b)
       stall(1.4, 2.704, 2.805, white)
       hood(quad, -4.071, 2.629, 0.914, 0xcc9084, 0xdb9d95)
@@ -356,6 +376,10 @@ export function plataDetail({ w, profile: p, box, quad }) {
   }
   if (id === 'vidriera') {
     block(-s + 1.86, H / 2, 3.72, H, 0xbf5744, 0.122)
+    // Columna azul almohadillada junto al acceso oeste de Soria Galvarro y letrero El Negrito.
+    block(-s + 0.34, 2.2, 0.68, 4.2, 0x1877b8, 0.22, 0.16)
+    for (let k = 0; k < 7; k++) block(-s + 0.14, 0.38 + k * 0.56, 0.28, 0.26, white, 0.26, 0.08)
+    bladesign(-s + 2.85, 4.35, 1.35, 0.62, 'EL NEGRITO', 0x2e8555, 0xe84838)
     shop(-s + 1.83, 2.834)
     stall(-s + 1.85, 2.91, 3.44, green)
     sign(-s + 1.85, 2.639, 3.068, 0.366, 'EL NEGRITO', green, white, 1.224)
@@ -456,6 +480,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
     if (id === 'farmacia') {
       for (const x of [-3.22, 0, 3.22]) shop(x, 2.145)
       sign(0, 3.429, 9.974, 0.989, 'FARMACIA SANTA MARTA', white, 0x46443d)
+      bladesign(-2.4, 4.32, 1.48, 0.58, 'SANTA MARTA', 0x1e86c8, white)
       for (const a of [-3.22, 0, 3.22]) {
         for (let i = 0; i < 6; i++)
           block(a - 1.143 + i * 0.046, 1.573, 0.029, 2.512, 0x878782, 0.368, 0.061)
@@ -497,6 +522,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
       for (let k = 0; k < 8; k++) pane(0.783, 1.476 - k * 0.084, 0.498, 0.017, 0x4a5c76, 0.252)
       for (let k = 0; k < 7; k++) pane(3.57, 2.731 - k * 0.079, 2.969, 0.073, 0xaaa59a, 0.373)
       sign(3.938, 3.587, 3.764, 1.171, 'FORTALEZA', 0x1b3980, 0xf09062)
+      bladesign(3.6, 4.48, 1.45, 0.72, 'Fortaleza', 0x1d58a8, white)
       bladesign(-2.84, 4.27, 0.948, 0.736, 'FARMACIA', white, red)
     } else if (id === 'fortaleza') {
       shop(-4.138, 2.064)
@@ -645,7 +671,15 @@ export function plataDetail({ w, profile: p, box, quad }) {
     }
     for (let j = 0; j < 3; j++)
       block(X, 3.499 + j * 0.256, main, 0.255, [green, 0xfac72b, red][j], 0.354, 0.235)
-    if (turn) sign(0.751, 3.848, 5.163, 0.882, 'MULTICENTRO', white, 0x2386ae)
+    // Franja tricolor superior en el remate de Multicentro y paño azul Entel en la esquina.
+    for (let j = 0; j < 3; j++)
+      block(0, 13.78 - j * 0.31, W, 0.3, [red, 0xfac72b, green][j], 1.18, 1.29)
+    if (turn) {
+      sign(0.751, 3.848, 5.163, 0.882, 'MULTICENTRO', white, 0x2386ae)
+    } else {
+      block(s - 1.35, 6.4, 2.7, 6.2, 0x0077c8, 0.25, 0.22)
+      sign(s - 1.35, 7.6, 2.1, 0.72, 'entel', 0x0077c8, white, 0.32)
+    }
     if (!turn) {
       const a = s - 0.948
       block(a, 0.731, 1.393, 1.235, 0xe6dfce, 0.978, 0.684)
@@ -710,7 +744,9 @@ export function plataDetail({ w, profile: p, box, quad }) {
     block(0, 11.822, W, 1.567, p.color, 0.334, 0.33)
     if (side) {
       for (const x of [-W * 0.31, -0.03, W * 0.295])
-        block(x, 6.962, 0.516, 13.827, 0x265586, 0.731, 0.758)
+        block(x, 6.962, 0.516, 13.827, 0x1569b8, 0.731, 0.758)
+      // Revestimiento azul eléctrico del pasaje Coteor en planta baja.
+      block(0, 1.55, W, 3.1, 0x1468b4, 0.22, 0.16)
       shop(0, W * 0.713, 'dark')
       for (let i = 0; i < 3; i++) {
         for (let k = 0; k < 16; k++) {

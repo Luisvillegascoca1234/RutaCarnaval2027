@@ -54,8 +54,8 @@ function granRex(g,detalle){
   const {W,H,box,band,quad,panel,label,frame}=g
   const a=W*.53, b=W*.463
   if(!detalle){
-    band(2.139,4.131,.036,0xdb885c)
-    band(H-.062,.154,.346,0xcdbfa4)
+    band(2.139,4.131,.036,0xe28a2e)
+    band(H-.062,.154,.346,0xd07d5e)
     for(let i=0;i<3;i++)box(a,.172+.133*i,.447-.13*i,b+.681,.154,.867-.26*i,0xab9b83)
     for(let i=0;i<6;i++){
       const x=a+(i-2.5)*b/6
@@ -72,11 +72,11 @@ function granRex(g,detalle){
     box(a,3.721,.135,b+.047,.878,.167,0x387388)
     for(let k=0;k<=8;k++){
       const x=a+(k-4)*b/8
-      box(x,8.663,.123,.166,8.09,.252,0xdbceb7)
+      box(x,8.663,.123,.166,8.09,.252,0xdf8d6b)
     }
     for(const s of lados) {
       const x=a+s*(b/2+1.075)
-      box(x,8.617,.109,1.521,8.119,.214,0xc8b49c)
+      box(x,8.617,.109,1.521,8.119,.214,0xd37859)
       for(let j=0;j<3;j++)panel(x+s*(.99+j*.485),8.032,.097,.378,6.613,0x3d302b,'cristal')
     }
     panel(W*.064,1.524,.046,1.181,2.762,0xeadac7,'madera')
@@ -111,8 +111,8 @@ function comibol(g,detalle){
   const {W,H,panel,box,band,label,quad,ring}=g
   const a=W*.512, b=6.264
   if(!detalle){
-    band(1.047,1.893,.014,0xe3c2b2)
-    band(2.247,.458,.026,0xd9a18d)
+    band(1.047,2.09,.024,0xc86743)
+    band(2.247,.458,.032,0xba5b3a)
     band(H-.169,.236,.373,0xc7beab)
     panel(a,4.436,.041,b,8.393,0xefdfc9,'estuco')
     for(const s of lados){

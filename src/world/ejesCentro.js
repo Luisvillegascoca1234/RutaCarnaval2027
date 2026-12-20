@@ -36,6 +36,57 @@ function eje(calle,X,Z,nx,nz){
   return ancho
 }
 
+// Índice de aristas de bordillo (type === 0) para medir el ancho real
+// de la acera frente a cada línea municipal (type === 1).
+const bordillos = new Map()
+const celdaBordillo = (x, z) => Math.floor(x / 64) * 2048 + Math.floor(z / 64)
+for (const [tipo, ...rings] of data.blocks) {
+  if (tipo !== 0) continue
+  for (const ring of rings) {
+    let area = 0
+    for (let i = 0; i < ring.length; i++) {
+      const [x1, z1] = ring[i], [x2, z2] = ring[(i + 1) % ring.length]
+      area += x1 * z2 - x2 * z1
+    }
+    const signo = area >= 0 ? 1 : -1
+    for (let i = 0; i < ring.length; i++) {
+      const [x1, z1] = ring[i], [x2, z2] = ring[(i + 1) % ring.length]
+      const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz)
+      if (L < 3) continue
+      const ux = dx / L, uz = dz / L
+      const knx = signo >= 0 ? uz : -uz, knz = signo >= 0 ? -ux : ux
+      const arista = { x1, z1, ux, uz, knx, knz, L }
+      const minX = Math.floor((Math.min(x1, x2) - 8) / 64)
+      const maxX = Math.floor((Math.max(x1, x2) + 8) / 64)
+      const minZ = Math.floor((Math.min(z1, z2) - 8) / 64)
+      const maxZ = Math.floor((Math.max(z1, z2) + 8) / 64)
+      for (let cx = minX; cx <= maxX; cx++) {
+        for (let cz = minZ; cz <= maxZ; cz++) {
+          const id = cx * 2048 + cz
+          let lista = bordillos.get(id)
+          if (!lista) {
+            lista = []
+            bordillos.set(id, lista)
+          }
+          lista.push(arista)
+        }
+      }
+    }
+  }
+}
+
+function anchoReal(mx, mz, nx, nz) {
+  let mejor = Infinity
+  for (const e of bordillos.get(celdaBordillo(mx, mz)) || []) {
+    if (e.knx * nx + e.knz * nz < 0.94) continue
+    const t = (mx - e.x1) * e.ux + (mz - e.z1) * e.uz
+    if (t < -2 || t > e.L + 2) continue
+    const d = (e.x1 - mx) * nx + (e.z1 - mz) * nz
+    if (d > 1.1 && d < 4.5 && d < mejor) mejor = d
+  }
+  return mejor < Infinity ? mejor : 1.5
+}
+
 function borde(a,p,q){
   const [x,z]=p,[X,Z]=q
   const largo=Math.hypot(X-x,Z-z), nx=(Z-z)/largo, nz=(x-X)/largo
@@ -47,9 +98,9 @@ function borde(a,p,q){
   // En las aceras anchas, el borde de la banda libre para caminar
   // se desplaza con el cordón. Se respeta la alineación de la fachada.
   const [muroX,muroZ]=invertir?q:p
-  const ensanche=a.ensanche||0
-  const x0=muroX+nx*ensanche,z0=muroZ+nz*ensanche
   const dx=invertir?nz:-nz,dz=invertir?-nx:nx
+  const ensanche=a.ensanche??Math.max(0,+(anchoReal(muroX+dx*L/2,muroZ+dz*L/2,nx,nz)-1.5).toFixed(3))
+  const x0=muroX+nx*ensanche,z0=muroZ+nz*ensanche
   const punto=(s,d=0)=>[x0+dx*s+nx*d,z0+dz*s+nz*d]
   const mitad=eje(a.eje??a.calle,...punto(L/2),nx,nz)
   const anchoAcera=1.5
@@ -57,7 +108,7 @@ function borde(a,p,q){
   const pagador=a.calle==='PAGADOR'
   const adoquin=a.adoquin||a.calle==='OBLITAS'||a.calle==='PROLONGACIÓN VELASCO GALVARRO'||pagador && z0<103 && (z0+L*dz)>-103
   const principal=pagador||a.calle==='6 DE OCTUBRE'||a.calle==='POTOSÍ'
-  return {...a,x0,z0,dx,dz,nx,nz,L,punto,lado,mitad,semicalzada,anchoAcera,
+  return {...a,ensanche,x0,z0,dx,dz,nx,nz,L,punto,lado,mitad,semicalzada,anchoAcera,
     principal,pagador,adoquin,giro:Math.atan2(dx,dz),semilla:Math.abs(Math.round(x*10971+z*7429))}
 }
 
@@ -95,7 +146,7 @@ const indice=x=>Math.floor(x/64)
 const clave=(x,z)=>x*1024+z
 for(const t of tramos){
   const [x,z]=t.punto(0,t.mitad),[a,b]=t.punto(t.L,t.mitad)
-  const radio=t.mitad+15
+  const radio=t.mitad+(t.ensanche||0)+15
   for(let i=indice(Math.min(x,a)-radio);i<=indice(Math.max(x,a)+radio);i++)
     for(let j=indice(Math.min(z,b)-radio);j<=indice(Math.max(z,b)+radio);j++){
       const id=clave(i,j)

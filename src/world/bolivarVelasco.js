@@ -493,11 +493,11 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
           bar(a, y + 0.11 - k * 0.061, 0.301, 0.232, k ? 0.023 : 0.052, k ? 0x406293 : red)
       }
     } else {
-      sign(0, 3.27, W - 0.115, 0.911, '', 0x9cc957, 0x21447c, 0.498)
+      sign(0, 3.27, W - 0.115, 0.911, '', 0x1b7344, 0xf4f4f0, 0.498)
       for (let j = -1; j <= 1; j++) {
         const a = (W * j) / 3
-        stencil(q, 'BANCO', 1.416, 0.199, (u, v) => [a - u, 3.509 + v, 0.509], 0x284369)
-        stencil(q, 'ECOFUTURO', 2.146, 0.362, (u, v) => [a - u, 3.138 + v, 0.509], 0x254776)
+        stencil(q, 'BANCO', 1.416, 0.199, (u, v) => [a - u, 3.509 + v, 0.509], 0xf4f4f0)
+        stencil(q, 'GANADERO', 2.146, 0.362, (u, v) => [a - u, 3.138 + v, 0.509], 0xf4f4f0)
       }
       if (m === 1999) parasol(box, q, X(0.784), 1.194, 2.238, 0xe0d2c9, 0xc76f56)
       for (let i = 0; i < 3; i++) {

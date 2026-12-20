@@ -11,6 +11,8 @@ import { fachadasSoriaSur } from './fachadasSoriaSur'
 import { edificiosPlataSur } from './edificiosPlataSur'
 import { edificiosSucre } from './edificiosSucre'
 import { colegio } from './colegioBolivar'
+import { edificiosWashington } from './edificiosWashington'
+import { edificiosMontesNorte } from './edificiosMontesNorte'
 
 export const groups = [
   edificiosUniversidad,
@@ -25,6 +27,8 @@ export const groups = [
   edificiosPlataSur,
   edificiosSucre,
   colegio,
+  edificiosWashington,
+  edificiosMontesNorte,
 ]
 
 registerStyles(groups)

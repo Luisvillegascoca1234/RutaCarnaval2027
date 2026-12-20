@@ -16,14 +16,14 @@ export function ajustarOctubreSur(align, bisel) {
     // La calle se quiebra a media cuadra. El segundo paño es ya
     // casi norte-sur, mientras que el primero baja desde Aldana.
     align(
-      0.49,
+      { muro: 0.49, borde: 1.14 },
       [-801.09, 1627.38, -826, 1732.78, 2],
       [-799.22, 1626.42, -824.63, 1734.35, 2],
       [-815.41, 1733.41, -791.02, 1630.7, 2],
       [-817.04, 1734.8, -792, 1628.81, 2],
     )
     align(
-      3.24,
+      { muro: 2.39, borde: 3.24 },
       [-900.81, 1593.94, -956.92, 1749.48],
       [-898.88, 1592.99, -956.01, 1751.34],
       [-897.97, 1633.03, -885.8, 1598.89],
@@ -31,7 +31,11 @@ export function ajustarOctubreSur(align, bisel) {
       [-941.83, 1754.21, -901.53, 1643.05],
       [-943.78, 1755.17, -902.48, 1641.23],
     )
-    align(0.42, [-893.58, 1645.25, -930.19, 1757.86, 3], [-891.69, 1644.22, -929.14, 1759.75, 3])
+    align(
+      { muro: 0.42, borde: 1.07 },
+      [-893.58, 1645.25, -930.19, 1757.86, 3],
+      [-891.69, 1644.22, -929.14, 1759.75, 3],
+    )
     // El atrio ocupa el extremo norte de esta manzana. Sólo se retira
     // la línea de la iglesia. La plaza seca llega al cordón del pasaje.
     align(-8.36, [-901.53, 1643.05, -893.58, 1645.25])

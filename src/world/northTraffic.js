@@ -128,9 +128,16 @@ export function northTraffic(cars, place, city) {
     for (const delta of [0, 1.3, -1.3, 2.77, -2.77]) {
       const s = m + delta
       place(s, d, kind, color, yaw)
-      const v = cars.at(-1)
+      let v = cars.at(-1)
+      let lat = d
+      if (Math.abs(lat) + v.w + 0.08 > curb) {
+        lat = side * (curb - v.w - 0.14)
+        cars.pop()
+        place(s, lat, kind, color, yaw)
+        v = cars.at(-1)
+      }
       const fits = () => {
-        if (Math.abs(d) + v.w + 0.065 > curb) return false
+        if (Math.abs(lat) + v.w + 0.065 > curb) return false
         if (cameras.some((p) => close(v, p.x, p.z, 1.157))) return false
         if (
           cars.some(
@@ -146,7 +153,7 @@ export function northTraffic(cars, place, city) {
             z = v.z + v.c * h
           if (s > 24 && s < 1450) {
             const q = sample(s)
-            const extra = side * Math.max(0, 3 - Math.abs(d))
+            const extra = side * Math.max(0, 3 - Math.abs(lat))
             if (!clear(x + Math.cos(q.yaw) * extra, z - Math.sin(q.yaw) * extra)) return false
           }
           for (const a of [-v.w - 0.115, v.w + 0.115])

@@ -105,7 +105,7 @@ function vivienda(quad,p,a,b,r,plantas,lejos,fondo){
 // por las celdas habituales de la ciudad, sin mallas por casa, atlas
 // nuevos, colisiones ni cambios en los sorteos de la ruta.
 export function manzanaFondo(cell,vertices,opciones={}){
-  const {anchoAcera=1.5,plantas=2.4,lejos=false,postes=false,ocultar=[],semilla}=opciones
+  const {anchoAcera=2.05,plantas=2.4,lejos=false,postes=false,ocultar=[],semilla}=opciones
   const bordes=desdeEjes(vertices,-anchoAcera)
   const retranqueo=desdeEjes(vertices,1)
   for(let i=0;i<vertices.length;i++){

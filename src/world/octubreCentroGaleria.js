@@ -62,6 +62,10 @@ function galeriaCentralSeis(g, detalle) {
     if (detalle && !esPuerta) t.grille(u, 5.845, 0.148, ancho, 1.697, 0.472, 0x75483b)
   }
   if (detalle) {
+    // Letrero circular azul marino MANHATTAN saliente sobre la acera este.
+    box(W * 0.14, 3.65, 0.72, 0.08, 0.68, 0.68, 0x1b2c47)
+    for (const s of [-1, 1])
+      label('MANHATTAN', W * 0.14 + s * 0.055, 3.65, 0.72, 0.58, 0.13, cal, -s * Math.PI / 2)
     rombos(t, W / 2, 4.38, 0.913, W - 0.157, 0.933, 0x7c4937)
     for (let i = 0; i < 8; i++)
       box(0.073 + (i * (W - 0.146)) / 7, 4.879, 0.911, 0.053, 1.024, 0.071, 0x714134)

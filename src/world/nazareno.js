@@ -1,7 +1,7 @@
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 
-const lados=[-1,1], marfil=0xeadfd0, cal=0xf5f1e4, verde=0x22675c, piedra=0xb29774, sombra=0x82684b, claro=0xcfb894
+const lados=[-1,1], marfil=0xeadfd0, cal=0xf5f1e4, verde=0x1b7e6b, piedra=0xb29774, sombra=0x82684b, claro=0xcfb894
 const madera=0x453028, hierro=0x352e2b
 
 function palmeta(g,x,h,d,escala){

@@ -4,16 +4,16 @@ const calle='MURGUÍA',seis='6 DE OCTUBRE',pot='POTOSÍ',pag='PAGADOR'
 export const murguia=[
   ...cuadra(calle,'SORIA GALVARRO',seis,
     acera(-862.4,1492.23,[
-      casa(11.3,'adobe',4.28,'crema',[local('COMERCIAL MAYA','libros','amarillo'),puerta(),puerta('porton')],{roof:'zinc',zocalo:0x9d4a44}),
-      casa(9.4,'listones',10.91,'tierra',[puerta('porton'),local('LOOK','cristal','rosa',{bandera:'LOOK'}),puerta()],{marco:0x724837}),
+      casa(11.3,'adobe',4.28,'cal',[cortina(0xc8c8c4),puerta(),puerta('porton')],{roof:'zinc',zocalo:0x282a2c}),
+      casa(9.4,'listones',10.91,'ladrillo',[puerta('porton'),puerta('malla'),puerta()],{marco:0x724837}),
       casa(16.5,'vecindad',7.61,'ocre',[puerta('malla'),puerta(),local('MAYA TEX','telas','vino'),puerta('malla')],{marco:0x993d35,zocalo:0x823d37}),
       casa(11.2,'mirador',11.36,'blanco',[puerta('malla'),local('EUROENVÍOS','oficina','marino',{bandera:'EUROENVÍOS',reja:true}),puerta('malla')],{marco:0x973331,alero:0xaa392c}),
       casa(17.3,'oficioObispado',8.57,'crema',[],{bandera:true,plainRoof:true}),
       casa(17.1,'obispado',5.92,'crema',[],{plainRoof:true}),
     ],{aparcar:[],semaforo:'inicio',discontinua:true}),
     acera(-945.03,1478.89,[
-      casa(14.8,'tierraMurguia',4.47,'piedra',[],{roof:'zinc'}),
-      casa(12.4,'balconCorrido',15.43,'crema',[porton(0xa79468),pasaje(),puerta('malla')],{marco:0x8a4536}),
+      casa(14.8,'donaFiloMurguia',11.2,0xc2b9a5,[],{plainRoof:true}),
+      casa(12.4,'balconCorrido',15.43,'ocre',[local('LOOK','cristal','negro',{bandera:'LOOK'}),pasaje(),puerta('malla')],{marco:0x8a4536,bandera:true}),
       casa(8.7,'patioReja',3.5,'granate',[],{retiro:2.637,customRoof:true}),
       casa(14.4,'balcones',8.72,'arena',[],{ejes:4,marco:0x764532,zocalo:0x877866,azulejos:true}),
       casa(10.3,'listones',17.46,'humo',[cortina(),porton(),puerta()],{marco:0x464851}),

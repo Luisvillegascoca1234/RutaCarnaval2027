@@ -5,6 +5,7 @@ import { puntoUnion, pisoUnion, anguloUnion } from './pisoUnion'
 import { puntoPadilla } from './plazuelaPadilla'
 import { random, nearest } from './path'
 import { tramos } from './ejesCentro'
+import { streetViews } from './vistasCentro'
 
 // Metros desde la esquina norte de cada cuadra. Reparto aproximado de
 // vehículos, con colas de minibuses en los semáforos y huecos junto a
@@ -85,7 +86,7 @@ export function estacionarCentro(city,cars,place) {
     [8.46,12.245,'hatch',0x353130],[10.982,12.377,'jeep',0xdedecf],[15.417,12.345,'sedan',0x355581],
     [5.1,4.127,'sedan',0xc9c9c8],[12.812,4.271,'wagon',0xccd6d7],
   ].entries()) {
-    const [x,z]=banco.punto(banco.L-s,-d),yaw=banco.giro+Math.PI/2+(i%3?Math.PI:0)
+    const [x,z]=banco.punto(banco.L-s,-d-(banco.ensanche||0)),yaw=banco.giro+Math.PI/2+(i%3?Math.PI:0)
     place(nearest(x,z).meter,0,tipo,pintura)
     Object.assign(cars.at(-1),{x,z,s:Math.sin(yaw),c:Math.cos(yaw),elevacion:.171,barrio:true,extension:389})
   }
@@ -96,7 +97,7 @@ export function estacionarCentro(city,cars,place) {
   const fila=mutual.L-mutual.predios.at(-1).width*ancho
   for(const [s,d,tipo,c] of [[1.661,4.711,'wagon',0xd3d7db],[5.718,6.225,'hatch',0x2d3756],
     [1.782,10.233,'micro',0xededeb],[5.729,11.464,'sedan',0x39655b]]){
-    const [x,z]=mutual.punto(fila-ancho*s,-d)
+    const [x,z]=mutual.punto(fila-ancho*s,-d-(mutual.ensanche||0))
     const yaw=mutual.giro-Math.PI/2
     place(nearest(x,z).meter,0,tipo,c)
     Object.assign(cars.at(-1),{x,z,s:Math.sin(yaw),c:Math.cos(yaw),elevacion:.174,barrio:true,extension:391,stripe:0xe3e1dd})
@@ -126,7 +127,7 @@ export function estacionarCentro(city,cars,place) {
       const micro=r()<(feria?.741:seis&&angosta?.592:t.pagador&&t.z0>900?.267:t.principal?.144:.083)
       const tipo=micro?'micro':pick(flota)
       const detenido=t.principal&&angosta&&!t.alBorde
-      const d=t.mercado?3.432:detenido?3.24+.316*r():angosta?2.514+.087*r():2.677+.229*r()
+      const d=t.mercado?3.432:detenido?3.12+.24*r():angosta?2.41+.08*r():2.46+.16*r()
       const [x,z]=t.punto(s,d)
       const {meter,dist}=nearest(x,z)
       if(dist<8.46)continue
@@ -137,7 +138,12 @@ export function estacionarCentro(city,cars,place) {
       Object.assign(car,{x,z,s:Math.sin(yaw),c:Math.cos(yaw),barrio:true,
         extension:512+index*32+Math.floor(s/18),
         stripe:pick(franjas),destination:feria||r()<.471?'market':'center'})
-      if(cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
+      const bloqueaVista=streetViews.some(v=>{
+        const ux=v.anchor.x-x,uz=v.anchor.z-z
+        if(Math.abs(ux)>6||Math.abs(uz)>6)return false
+        return Math.abs(ux*car.c-uz*car.s)<car.w+.86 && Math.abs(ux*car.s+uz*car.c)<car.l+.86
+      })
+      if(bloqueaVista || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
         [-car.w,0,car.w].some(q=>city.blocked(x+car.s*f+car.c*q,z+car.c*f-car.s*q))))cars.pop()
     }
   }

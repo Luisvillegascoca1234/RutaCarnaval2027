@@ -109,6 +109,8 @@ function biblioteca(g,detalle){
       ring(centro+.512*cos(a),7.52+.512*sin(a),.966,.044,.042,.028,nogal,6)
     }
     g.label('UTO',centro,7.518,.948,.761,.249,cal)
+    box(W*.22,3.1,.34,4.2,.96,.12,0xd22f2b)
+    g.label('SINTRA',W*.22,3.1,.42,3.6,.68,cal)
     grille(W*.191,1.665,.214,W*.263,2.357,.412,ceniza)
   }
   for(const k of lados){
