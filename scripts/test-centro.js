@@ -476,13 +476,20 @@ async function checkCenter({ streets, crossings }) {
   for (const [label, cross, end] of [
     ['Alameda de Villarroel', villaN, [-334, 146.7]],
     ['Paseo del Jesús María', villaN, [-224, 156.95]],
-    ['Juegos de Villarroel', villaN, [-139.8, 161.8]],
+    ['Lateral norte de Villarroel', villaN, [-139.8, 151.1]],
     ['Plazuela del Periodista', row('Oblitas'), [-152.6, 13.9]],
     ['Plazuela Achával', floresN, [-218, -147]],
   ]) {
     bothWays(label + ' desde Pagador', cross[3], end)
     fromPlaza(label, ...via(3, cross), end)
   }
+
+  // La antigua mediana de juegos coincide con el acceso oeste. Se puede
+  // bordear la rampa y cruzar bajo el tablero sin atravesar los estribos.
+  for (const p of [[-139.8, 161.8], [-95, 94], [14, 195]])
+    check(city.blocked(...p), 'Rampa atravesable en ' + p)
+  bothWays('Lateral sur de Villarroel', [-163, 169], [-101, 177])
+  bothWays('Bajo el distribuidor', [-45, 170], [-51, 190])
 
   // Descargar las celdas anteriores al saltar de un extremo al otro
   // conserva el presupuesto de memoria sin imponer una cifra por fachada.
@@ -521,6 +528,14 @@ async function checkCenter({ streets, crossings }) {
     }
     check(triangles > 0, 'Calle sin geometría ' + [x, z])
     peak = Math.max(peak, triangles)
+  }
+  const puente = scene.getObjectByName('Distribuidor Villarroel · Sargento Flores')
+  for (const aligned of [false, true, false]) {
+    city.update(-166, 154, { aligned })
+    landmarks.update(0, -166, 154, false, aligned)
+    check(puente.visible === !aligned, 'Visibilidad del distribuidor al comparar')
+    check(!!scene.getObjectByName('Juegos de Villarroel')?.visible === aligned,
+      'Visibilidad de los juegos al comparar')
   }
   traffic.dispose()
   landmarks.dispose()

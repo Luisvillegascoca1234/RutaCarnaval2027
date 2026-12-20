@@ -89,6 +89,8 @@ export function streetscape(scene, batch, cylinder, blocked) {
               : m
       const p = pole(at, sign)
       if (!p) continue
+      // La línea de 6 de Agosto se interrumpe ante el tablero de Villarroel.
+      if (prev && prev.m < 186 && m > 186) prev = null
       if (prev && m - prev.m < 53 && Math.cos(p.yaw - prev.yaw) > 0.93) {
         cable(prev, p, 9.03, 0.48, 0.46)
         cable(prev, p, 9.03, 0.5, -0.46)

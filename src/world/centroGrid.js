@@ -1,3 +1,4 @@
+export { juegosVillarroel } from './jardinesNorte'
 export { contorno } from './ochavas'
 export { juntoAlFrente, zonaPaseo } from './ejesCentro'
 export { fondoSur } from './fondoSur'

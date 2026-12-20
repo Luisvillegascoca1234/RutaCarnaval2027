@@ -1,3 +1,4 @@
+import { muroVillarroel } from './distribuidorVillarroel'
 import { originalRing } from './lineaMunicipal'
 import { plazaPoint } from './frentePlaza'
 import { splitFrontage } from './frontage'
@@ -1168,8 +1169,16 @@ export function createCityCore(scene, options = {}) {
     centro?.preloadAllCentro()
   }
 
+  let juegosAntiguos
   function update(x, z, updateOptions = {}) {
     if (disposed) return
+    const mostrarJuegos = centro && updateOptions.aligned && Math.hypot(x + 126, z - 164) < 245
+    if (mostrarJuegos && !juegosAntiguos) {
+      juegosAntiguos = centro.juegosVillarroel()
+      buildBase(juegosAntiguos)
+      juegosAntiguos.group.name = 'Juegos de Villarroel'
+    }
+    if (juegosAntiguos) juegosAntiguos.group.visible = !!mostrarJuegos
     if (updateOptions.onChunkReady) onChunkReadyCb = updateOptions.onChunkReady
 
     if (!progressive) {
@@ -1308,7 +1317,7 @@ export function createCityCore(scene, options = {}) {
   }
 
   function blocked(x, z) {
-    if (ocupado(x, z)) return true
+    if (muroVillarroel(x, z) || ocupado(x, z)) return true
     if (
       x < -1030 &&
       x > -1150 &&
@@ -1345,6 +1354,7 @@ export function createCityCore(scene, options = {}) {
       hasPendingCells = false
       needsRebuild = false
       onChunkReadyCb = null
+      if (juegosAntiguos) release(juegosAntiguos)
       for (const c of cells.values()) release(c)
       if (edgingCentro) {
         scene.remove(edgingCentro)

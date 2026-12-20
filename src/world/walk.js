@@ -1514,6 +1514,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     positionView(dt, speed)
     sky.update(clock, x, z)
     city.update(x, z, {
+      aligned: !!aligned,
       firstFrame,
       budgetMs: 6,
       urgent,

@@ -309,6 +309,16 @@ function fracture(c, r, x, y, angle, count, weight) {
   c.restore()
 }
 
+// Árido fino y nubes de cemento sobre el color de cada pieza del viaducto.
+export const bridgeConcrete = () =>
+  texture(512, 512, (c) => {
+    const r = random(201709)
+    c.fillStyle = '#c9c9c9'
+    c.fillRect(0, 0, 512, 512)
+    weather(c, 512, r, [[5, .12], [17, .09], [48, .11], [133, .13], [321, .15]])
+    grit(c, 512, 512, r, 39)
+  }, true)
+
 export const pavement = (walk = false) =>
   texture(
     1024,

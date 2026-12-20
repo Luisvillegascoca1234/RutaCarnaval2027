@@ -5,6 +5,7 @@ import { salidaPostes } from './salidaPostes'
 import * as T from 'three'
 import { nodes, sample, profileAt } from './path'
 import { createRetryTracker } from './chunkLoader'
+import { distribuidorVillarroel } from './distribuidorVillarroel'
 import { leonBridge } from './leonPuente'
 
 let railwayFn = null
@@ -241,7 +242,7 @@ export function createCrossings(scene, masonry, festival) {
     })
     deck.userData.viaduct = true
   }
-  viaduct(-48.11, 180.36, -0.246, 7.87, 31, true)
+  distribuidorVillarroel(place)
   viaduct(-285.7, 1058.1, -0.235, 9.9, 58, false)
   const market = sample(nodes[5].meter - 0.1)
   market.x += Math.sin(market.yaw) * 24
@@ -566,6 +567,7 @@ export function createCrossings(scene, masonry, festival) {
         const { mesh, range, ordinary } = f
         const onTop =
           aerial &&
+          !mesh.userData.distribuidor &&
           !ordinary &&
           Math.abs(mesh.position.z - z) < 10 &&
           Math.abs(mesh.position.x - x) < 15

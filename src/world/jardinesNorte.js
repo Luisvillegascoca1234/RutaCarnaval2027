@@ -33,8 +33,8 @@ const color=new T.Color()
 
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
-export function jardinesNorte(cell,disco) {
-  function conjunto(x,z,angulo,trazar) {
+function registrarPaseo(cell,disco) {
+  return function conjunto(x,z,angulo,trazar) {
     const c=cell(x,z)
     const punto=(s,d)=>[x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo)]
     const obstaculo=(s,d,r)=>disco(...punto(s,d),r)
@@ -61,6 +61,19 @@ export function jardinesNorte(cell,disco) {
       trazo({caja,tubo,globo,paño,viga})
     })
   }
+}
+
+// La mediana de juegos se ve en las panorámicas anteriores a la obra.
+// Se dibuja aparte para que ni los árboles ni sus colisiones queden en la rampa.
+export function juegosVillarroel() {
+  const c={items:[],yards:[],trees:[]}
+  const conjunto=registrarPaseo(()=>c,()=>{})
+  conjunto(-154.932,159.563,.1454,juegos)
+  return c
+}
+
+export function jardinesNorte(cell,disco) {
+  const conjunto=registrarPaseo(cell,disco)
   // Dos árboles del pabellón, un ciprés junto a la galería y el patio del liceo.
   for (const [x,z,h,tipo] of [[-590.74,137.08,13.758,'pine'],[-584.18,137.37,13.329,'copa'],[-530.36,138.74,6.549,'pine'],[-520.05,149.769,13.87,'copa'],[-570.49,109.67,10.751,'pine']]){
     const patio=cell(x,z)
@@ -92,7 +105,6 @@ export function jardinesNorte(cell,disco) {
   conjunto(-213.24,-111.56,-2.494,parterre(24.38,true))
   conjunto(-200.15,-98.97,.95,parterre(42.91,true))
   conjunto(-160.76,-45.56,1.026,parterre(38.62,false))
-  conjunto(-154.932,159.563,.1454,juegos)
   conjunto(-152.6,13.9,0,periodista)
   conjunto(-218.37,-144.97,.136,achaval)
 }

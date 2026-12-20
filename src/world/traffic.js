@@ -1953,17 +1953,17 @@ function parking(city) {
   // del jardin de Jach'a Flores. Las dos calzadas bordean el paseo central.
   for (const [d, side, type, color] of [
     [16.3, 6.7, 'sedan', white],
-    [26.8, -7.85, 'micro', white],
+    [26.8, -12.14, 'micro', white],
     [37.4, 7.3, 'sedan', 0x515449],
     [46, 7.33, 'wagon', 0x3a4343],
     [53, 7.1, 'hatch', white],
-    [57, -6.57, 'compact', 0xbfbfc5],
+    [57, -13.87, 'compact', 0xbfbfc5],
     [-19.7, -8.18, 'compact', 0x292631],
     [-26.8, 8.22, 'micro', white],
     [-32.6, -7.73, 'sedan', white],
     [-45.1, 7.48, 'wagon', 0x858885],
     [-53, -7.18, 'hatch', white],
-    [-59, 6.8, 'micro', white],
+    [-59, 10.56, 'micro', white],
   ]) {
     place(187.22, d, type, color, PI / 2 + (side < 0 ? 0 : PI), side)
     cars.at(-1).extension = 211 + Math.floor(d / 24)
