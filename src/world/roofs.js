@@ -352,6 +352,10 @@ export function interior(models, faces, lot, leaves, cylinder) {
   if (Math.hypot(x+1019.23,z-1334.42)<15.915 ) return
   // Atrio abierto y nave de la Capilla San Francisco sobre la calle Bolívar.
   if (x > -874 && x < -852 && z > 1273 && z < 1291) return
+  // Jardín, edificio anexo con campanario, atrio y nave de la Catedral de Oruro.
+  const catX = (x + 939.25) * 0.9666 + (z - 1171.67) * 0.2564
+  const catZ = -(x + 939.25) * 0.2564 + (z - 1171.67) * 0.9666
+  if ((catX > -1 && catX < 31 && catZ < 0 && catZ > -23) || (catX >= 28 && catX < 54 && catZ < 0 && catZ > -47)) return
   // Los dos hastiales y el patio de Potosí tras la tapia de Lira.
   if (z > -118 && z < -34 && x+.1432*z > -373 && x+.1432*z < -349) return
   // Jardín del laboratorio y la entrada de calamina junto a Pagador.

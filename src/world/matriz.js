@@ -54,34 +54,64 @@ export function cathedral({ b, wire, quad, arch, surface }) {
     const p = wall(n, x, y, z)
     b(...p, n % 2 ? dz : dx, dy, n % 2 ? dx : dz, c)
   }
-  const rope = (n, p, q, t, col) => wire(wall(n, ...p), wall(n, ...q), t, col)
+
+  // Utilidad para construir muros, arcos, balcones y verjas sobre caras con cualquier ángulo.
+  function makeFace(x0, z0, x1, z1) {
+    const len = Math.hypot(x1 - x0, z1 - z0)
+    const tx = (x1 - x0) / len,
+      tz = (z1 - z0) / len
+    const nx = -tz,
+      nz = tx
+    const wp = (u, y, d = 0) => [x0 + tx * u + nx * d, y, z0 + tz * u + nz * d]
+    const fquad = (u0, y0, u1, y1, d, col) =>
+      quad(wp(u0, y0, d), wp(u1, y0, d), wp(u1, y1, d), wp(u0, y1, d), col)
+    const fbox = (u, y, d, w, h, depth, col) => {
+      const u0 = u - w * 0.5,
+        u1 = u + w * 0.5,
+        y0 = y - h * 0.5,
+        y1 = y + h * 0.5,
+        d0 = d - depth * 0.5,
+        d1 = d + depth * 0.5
+      quad(wp(u0, y0, d1), wp(u1, y0, d1), wp(u1, y1, d1), wp(u0, y1, d1), col)
+      quad(wp(u1, y0, d0), wp(u0, y0, d0), wp(u0, y1, d0), wp(u1, y1, d0), col)
+      quad(wp(u0, y1, d1), wp(u1, y1, d1), wp(u1, y1, d0), wp(u0, y1, d0), col)
+      quad(wp(u0, y0, d0), wp(u1, y0, d0), wp(u1, y0, d1), wp(u0, y0, d1), col)
+      quad(wp(u1, y0, d1), wp(u1, y0, d0), wp(u1, y1, d0), wp(u1, y1, d1), col)
+      quad(wp(u0, y0, d0), wp(u0, y0, d1), wp(u0, y1, d1), wp(u0, y1, d0), col)
+    }
+    const fwire = (u0, y0, d0, u1, y1, d1, t, col) => wire(wp(u0, y0, d0), wp(u1, y1, d1), t, col)
+    return { len, tx, tz, nx, nz, wp, fquad, fbox, fwire }
+  }
+
+  // --- CAMPANARIO Y TORRE DEL RELOJ (Sillería de piedra labrada) ---
   cap(3.772, 5.22, 7.544, stone)
   for (const y of [0.65, 6.376, 7.42, 13.762, 19.731, 23.69]) {
-    const w = y < 7 ? 5.45 : y < 14 ? 5.866 : 5.359
+    const w = y < 7 ? 5.45 : y < 14 ? 5.866 : y < 20 ? 5.38 : 4.86
     cap(y - 0.213, w - 0.17, 0.185, 0xccb998)
     cap(y - 0.062, w, 0.11, 0xb3a080)
     cap(y + 0.122, w + 0.163, 0.274, 0xe0ceaa)
     cap(y + 0.286, w + 0.257, 0.087, 0xac9274)
   }
   for (let n = 0; n < 4; n++) {
-    // Ashlars and joints are individual courses around each return.
+    // Sillares del zócalo con juntas y patina en hiladas inferiores.
     for (let j = 0; j < 14; j++) {
       for (let k = 0; k < 5; k++) {
+        const darkBase = j < 5 ? [0x8f7f67, 0x9c8c73, 0x867761, 0x95856c] : [0xad9b82, 0xbca98a, 0xb2a187, 0xb6a287]
         section(
           n,
           (k - 2) * 1.043,
           0.39 + j * 0.484,
           2.613,
-          1.031,
-          0.471,
-          0.031,
-          [0xad9b82, 0xbca98a, 0xb2a187, 0xb6a287][(j + k * n + k) % 4],
+          1.028,
+          0.468,
+          0.036,
+          darkBase[(j + k * n + k) % 4],
         )
       }
     }
-    for (const [base, top, level, s, r] of [
-      [7.71, 13.56, 10.874, 2.596, 1.129],
-      [14.09, 19.56, 17.38, 2.31, 0.85],
+    for (const [base, top, level, s, r, hasBell] of [
+      [7.71, 13.56, 10.874, 2.596, 1.129, false],
+      [14.09, 19.56, 17.38, 2.31, 0.85, true],
     ]) {
       const thick = 0.659
       for (const k of [-1, 1]) {
@@ -134,121 +164,600 @@ export function cathedral({ b, wire, quad, arch, surface }) {
           j % 2 ? 0xc6af90 : 0xcbb591,
         )
       }
-      section(n, 0, level + 0.087, s - 0.59, 2 * r + 0.03, 0.191, 0.162, 0x45382d)
-      if (base < 10) {
-        section(n, 0, base + 0.882, s + 0.037, r * 2, 0.134, 0.344, 0xdeccad)
+      // Clave del arco
+      section(n, 0, level + r + 0.14, s + 0.12, 0.26, 0.34, 0.14, 0xd8c39f)
+      if (!hasBell) {
+        // Primer cuerpo abierto con balaustrada de piedra (fotos 5 y 6).
+        section(n, 0, base + 0.92, s + 0.037, r * 2, 0.134, 0.344, 0xdeccad)
         for (let i = -3; i <= 3; i++) {
           const x = i * 0.297
-          section(n, x, base + 0.409, s, 0.107, 0.821, 0.156, 0xdbc69f)
-          section(n, x, base + 0.313, s, 0.168, 0.267, 0.187, 0xc5b08c)
+          section(n, x, base + 0.43, s, 0.107, 0.85, 0.156, 0xdbc69f)
+          section(n, x, base + 0.32, s, 0.168, 0.267, 0.187, 0xc5b08c)
         }
-      }
-      const scale = base < 10 ? 1 : 0.722
-      const bronze = [0x754f27, 0x846738, 0x654825, 0xa98652]
-      const profile = [
-        [0, 0.108],
-        [0.226, 0.054],
-        [0.373, -0.147],
-        [0.41, -0.619],
-        [0.487, -0.826],
-        [0.596, -0.96],
-        [0.584, -1.012],
-        [0.46, -0.965],
-        [0.245, -0.533],
-        [0, -0.496],
-      ]
-      for (let i = 0; i < profile.length - 1; i++)
-        for (let j = 0; j < 16; j++) {
-          const p = (m, j) =>
-            wall(
-              n,
-              Math.sin((tau * j) / 16) * profile[m][0] * scale,
-              level + profile[m][1] * scale,
-              s - 0.573 + Math.cos((tau * j) / 16) * profile[m][0] * scale,
+      } else {
+        // Segundo cuerpo: campanas de bronce oscuro colgadas de yugo.
+        section(n, 0, level + 0.087, s - 0.59, 2 * r + 0.03, 0.191, 0.162, 0x45382d)
+        const scale = 0.78
+        const bronze = [0x584327, 0x675030, 0x4d3a22, 0x7c623d]
+        const profile = [
+          [0, 0.108],
+          [0.226, 0.054],
+          [0.373, -0.147],
+          [0.41, -0.619],
+          [0.487, -0.826],
+          [0.596, -0.96],
+          [0.584, -1.012],
+          [0.46, -0.965],
+          [0.245, -0.533],
+          [0, -0.496],
+        ]
+        for (let i = 0; i < profile.length - 1; i++)
+          for (let j = 0; j < 16; j++) {
+            const p = (m, j) =>
+              wall(
+                n,
+                Math.sin((tau * j) / 16) * profile[m][0] * scale,
+                level + profile[m][1] * scale,
+                s - 0.573 + Math.cos((tau * j) / 16) * profile[m][0] * scale,
+              )
+            quad(
+              p(i, j),
+              p(i + 1, j),
+              p(i + 1, j + 1),
+              p(i, j + 1),
+              i > 5 ? 0x352817 : bronze[[1, 0, 1, 1, 3, 2][i]],
             )
-          quad(
-            p(i, j),
-            p(i + 1, j),
-            p(i + 1, j + 1),
-            p(i, j + 1),
-            i > 5 ? 0x44351b : bronze[[1, 0, 1, 1, 3, 2][i]],
-          )
-        }
-      section(n, 0, level - 0.924 * scale, s - 0.558, 0.076, 0.448, 0.074, iron)
-      section(n, 0, level - 1.082 * scale, s - 0.558, 0.164, 0.149, 0.145, 0x392d20)
+          }
+        section(n, 0, level - 0.924 * scale, s - 0.558, 0.076, 0.448, 0.074, iron)
+        section(n, 0, level - 1.082 * scale, s - 0.558, 0.164, 0.149, 0.145, 0x392d20)
+      }
+      // Reflectores en esquinas de cornisa
+      section(n, s - 0.05, top + 0.44, s + 0.08, 0.24, 0.16, 0.24, 0x26282a)
     }
   }
-  cap(21.68, 4.511, 3.28, 0xc2ae8c)
+  // Cuerpo del reloj con baranda perimetral, frontones triangulares y cúpula metálica clara.
+  cap(21.68, 4.511, 3.36, 0xc2ae8c)
   for (let n = 0; n < 4; n++) {
-    const p = (a, r, d) => wall(n, Math.sin(a) * r, 21.622 + Math.cos(a) * r, d)
+    const p = (a, r, d) => wall(n, Math.sin(a) * r, 21.68 + Math.cos(a) * r, d)
     for (let k = 0; k < 60; k++) {
       const a = (k * tau) / 60,
         g = ((k + 1) * tau) / 60
-      quad(p(a, 0, 2.318), p(a, 1.131, 2.318), p(g, 1.131, 2.318), p(g, 0, 2.318), 0xfffdf5)
-      quad(p(a, 1.123, 2.353), p(a, 1.199, 2.353), p(g, 1.199, 2.353), p(g, 1.123, 2.353), iron)
-      const r = k % 5 ? 0.984 : 0.887
+      quad(p(a, 0, 2.318), p(a, 1.08, 2.318), p(g, 1.08, 2.318), p(g, 0, 2.318), 0xf8f9f7)
+      quad(p(a, 1.07, 2.353), p(a, 1.15, 2.353), p(g, 1.15, 2.353), p(g, 1.07, 2.353), iron)
+      const r = k % 5 ? 0.94 : 0.84
       quad(
         p(a - 0.016, r, 2.331),
         p(a + 0.016, r, 2.331),
-        p(a + 0.016, 1.062, 2.331),
-        p(a - 0.016, 1.062, 2.331),
+        p(a + 0.016, 1.01, 2.331),
+        p(a - 0.016, 1.01, 2.331),
         iron,
       )
     }
     for (const [a, l] of [
-      [1.025, 0.795],
-      [-0.96, 0.546],
+      [1.025, 0.76],
+      [-0.96, 0.52],
     ]) {
       quad(
-        p(a - 1.571, 0.057, 2.363),
+        p(a - 1.571, 0.055, 2.363),
         p(a + 0.012, l, 2.363),
         p(a - 0.012, l, 2.363),
-        p(a + 1.571, 0.057, 2.363),
+        p(a + 1.571, 0.055, 2.363),
         iron,
       )
-      wire(p(a, 0, 2.374), p(a, l, 2.374), 0.033, iron)
+      wire(p(a, 0, 2.374), p(a, l, 2.374), 0.032, iron)
     }
     for (const k of [-1, 1]) {
       section(n, k * 1.991, 21.73, 2.281, 0.219, 3.596, 0.177, 0xd6c3a3)
-      section(n, k * 2.311, 20.51, 2.462, 0.32, 0.223, 0.429, iron)
     }
-    const hp = (j, k) =>
-      wall(
-        n,
-        k * 2.38 * Math.cos((j * tau) / 40),
-        24.026 + 2.54 * Math.sin((j * tau) / 40),
-        2.38 * Math.cos((j * tau) / 40),
-      )
+    section(n, 2.48, 20.64, 2.48, 0.22, 0.16, 0.22, 0x26282a)
+    // Barandilla metálica fina sobre la cornisa inferior del reloj (foto 6).
+    for (const yr of [20.48, 20.86]) wire(wall(n, -2.56, yr, 2.56), wall(n, 2.56, yr, 2.56), 0.025, iron)
+    for (let i = -5; i <= 5; i++) wire(wall(n, i * 0.51, 20.02, 2.56), wall(n, i * 0.51, 20.88, 2.56), 0.022, iron)
+    // Frontón triangular sobre cada reloj (fotos 4 y 6).
+    const gL = wall(n, -2.16, 23.98, 2.34),
+      gR = wall(n, 2.16, 23.98, 2.34),
+      gT = wall(n, 0, 24.78, 2.34)
+    quad(gL, gR, gT, gT, 0xcab693)
+    const gLo = wall(n, -2.26, 23.96, 2.41),
+      gRo = wall(n, 2.26, 23.96, 2.41),
+      gTo = wall(n, 0, 24.88, 2.41)
+    quad(gLo, gTo, wall(n, 0, 24.76, 2.41), wall(n, -2.14, 23.96, 2.41), 0xe1cfa9)
+    quad(gTo, gRo, wall(n, 2.14, 23.96, 2.41), wall(n, 0, 24.76, 2.41), 0xe1cfa9)
+    // Cúpula cuadrada de cinc claro con nervios en aristas (foto 6).
+    const hp = (j, k) => {
+      const f = j / 10
+      const rad = 2.24 * Math.cos(f * Math.PI * 0.5)
+      const yy = 24.0 + 2.98 * Math.pow(Math.sin(f * Math.PI * 0.5), 0.9)
+      return wall(n, k * rad, yy, rad)
+    }
     for (let j = 0; j < 10; j++) {
-      quad(hp(j, -1), hp(j, 1), hp(j + 1, 1), hp(j + 1, -1), 0xf5f2e7)
-      wire(hp(j, -1), hp(j + 1, -1), 0.056, 0xa7a29c)
+      quad(hp(j, -1), hp(j, 1), hp(j + 1, 1), hp(j + 1, -1), j % 2 ? 0xd2d8dc : 0xc9d1d6)
+      wire(hp(j, -1), hp(j + 1, -1), 0.058, 0x7c868d)
     }
   }
-  cap(27.201, 0.086, 1.678, iron)
-  mass(0.792, 0.087, 0.079, 27.592, iron)
-  // Jardín, rejas y columnas de la verja sobre un zócalo de piedra.
-  for (const [x, z, dx, dz] of [
-    [0.083, -6.191, 0.269, 12.38],
-    [5.238, -0.17, 10.465, 0.255],
+  cap(27.02, 0.34, 0.24, 0xa8afb4)
+  cap(27.76, 0.082, 1.56, iron)
+  mass(0.76, 0.082, 0.078, 28.12, iron)
+
+  // --- EDIFICIO ANEXO DE LA TORRE (Casa Parroquial, 3 plantas con techo a aguas, chaflán y retorno) ---
+  // Retranqueado ~4.25 m tras la verja y el jardín frontal (fotos 2, 4, 5 y 6).
+  const stucco = 0xeee7da
+  const brickA = 0x8e4635,
+    brickB = 0x9b503d,
+    brickC = 0x7e3d2e
+  const sillCol = 0xa9a194,
+    slabCol = 0xb5ada0,
+    slabUnder = 0x948c7f
+  const woodDark = 0x693e24,
+    woodMid = 0x825130,
+    curtain = 0xc9beac,
+    glassDark = 0x26313a
+  const roofA = 0x7e8a94,
+    roofB = 0x89959e,
+    rafterCol = 0x543a28,
+    plinthCol = 0x7e7a72
+
+  function drawArchOpening(f, u, yBase, ySpring, r, opts = {}) {
+    const { spandrel = false, balconyDoor = false, ground = false, stoneArch = false, door = false } = opts
+    const w = r * 2
+    const rectH = ySpring - yBase
+    const dGlass = 0.022
+    const glassCol = door ? 0x8f5b2c : balconyDoor ? 0x5c646b : glassDark
+    // Fondo del vano rectangular + semicircular por delante del plano de estuco (d = 0)
+    f.fquad(u - r, yBase, u + r, ySpring, dGlass, glassCol)
+    for (let k = 0; k < 14; k++) {
+      const a0 = (k * Math.PI) / 14,
+        a1 = ((k + 1) * Math.PI) / 14
+      const p0 = f.wp(u + Math.cos(a0) * r, ySpring + Math.sin(a0) * r, dGlass)
+      const p1 = f.wp(u + Math.cos(a1) * r, ySpring + Math.sin(a1) * r, dGlass)
+      quad(f.wp(u, ySpring, dGlass), p0, p1, f.wp(u, ySpring, dGlass), door ? glassDark : balconyDoor ? 0x6b747a : glassDark)
+    }
+    // Cortinas claras tras puertas de balcón en 3er piso (foto 5)
+    if (balconyDoor) {
+      f.fquad(u - r + 0.08, yBase + 0.08, u + r - 0.08, ySpring - 0.06, dGlass + 0.012, curtain)
+      f.fquad(u - r + 0.14, yBase + 0.1, u + r - 0.14, yBase + 0.72, dGlass + 0.02, 0x9b6b3a)
+    }
+    // Carpintería de madera (marco, parteluces y abanico semicircular)
+    const fr = door ? 0x704320 : woodDark
+    f.fbox(u - r + 0.045, yBase + rectH * 0.5, dGlass + 0.032, 0.085, rectH, 0.07, fr)
+    f.fbox(u + r - 0.045, yBase + rectH * 0.5, dGlass + 0.032, 0.085, rectH, 0.07, fr)
+    f.fbox(u, yBase + 0.04, dGlass + 0.032, w, 0.075, 0.07, fr)
+    f.fbox(u, ySpring, dGlass + 0.042, w, 0.075, 0.08, fr)
+    f.fbox(u, yBase + rectH * 0.5, dGlass + 0.038, 0.065, rectH, 0.07, fr)
+    if (door) {
+      // Puerta de madera entablerada en el retorno este hacia el atrio (foto 4)
+      for (const s of [-1, 1]) {
+        const px = u + s * r * 0.46
+        f.fquad(px - r * 0.36, yBase + 0.12, px + r * 0.36, ySpring - 0.12, dGlass + 0.028, 0xa86f34)
+        f.fbox(px, yBase + rectH * 0.5, dGlass + 0.042, r * 0.54, rectH * 0.34, 0.035, 0x865425)
+      }
+    } else {
+      const rows = balconyDoor ? 3 : ground ? 3 : 2
+      for (let i = 1; i < rows; i++) {
+        f.fbox(u, yBase + (rectH * i) / rows, dGlass + 0.038, w - 0.08, 0.045, 0.06, woodMid)
+      }
+      if (r > 0.65) {
+        for (const s of [-0.5, 0.5]) f.fbox(u + s * r, yBase + rectH * 0.5, dGlass + 0.035, 0.038, rectH, 0.05, woodMid)
+      }
+    }
+    // Radios de carpintería en el medio punto superior
+    for (let k = 1; k <= 5; k++) {
+      const a = (k * Math.PI) / 6
+      f.fwire(u, ySpring, dGlass + 0.045, u + Math.cos(a) * r, ySpring + Math.sin(a) * r, dGlass + 0.045, 0.032, fr)
+    }
+    // Jambas laterales en relieve que dan profundidad al derrame
+    const jDepth = 0.115
+    for (const s of [-1, 1]) {
+      f.fbox(u + s * (r + 0.045), yBase + rectH * 0.5, jDepth * 0.5, 0.09, rectH, jDepth, stoneArch ? 0xd9d1c2 : 0xe3dccf)
+    }
+    // Rosca de ladrillo visto (o moldura de piedra en planta baja / puerta)
+    const archThick = stoneArch ? 0.18 : 0.21
+    const archProj = stoneArch ? 0.11 : 0.125
+    const segs = 14
+    for (let k = 0; k < segs; k++) {
+      const a0 = (k * Math.PI) / segs,
+        a1 = ((k + 1) * Math.PI) / segs
+      const c = stoneArch ? (k % 2 ? 0xaba294 : 0xb7ae9f) : [brickA, brickB, brickC][k % 3]
+      const i0 = f.wp(u + Math.cos(a0) * r, ySpring + Math.sin(a0) * r, archProj)
+      const i1 = f.wp(u + Math.cos(a1) * r, ySpring + Math.sin(a1) * r, archProj)
+      const o0 = f.wp(u + Math.cos(a0) * (r + archThick), ySpring + Math.sin(a0) * (r + archThick), archProj)
+      const o1 = f.wp(u + Math.cos(a1) * (r + archThick), ySpring + Math.sin(a1) * (r + archThick), archProj)
+      quad(i0, i1, o1, o0, c)
+      // Intrados del arco
+      quad(
+        f.wp(u + Math.cos(a0) * r, ySpring + Math.sin(a0) * r, dGlass),
+        f.wp(u + Math.cos(a1) * r, ySpring + Math.sin(a1) * r, dGlass),
+        i1,
+        i0,
+        stoneArch ? 0x999083 : brickC,
+      )
+      // Borde exterior en relieve
+      quad(
+        o0,
+        o1,
+        f.wp(u + Math.cos(a1) * (r + archThick), ySpring + Math.sin(a1) * (r + archThick), 0.0),
+        f.wp(u + Math.cos(a0) * (r + archThick), ySpring + Math.sin(a0) * (r + archThick), 0.0),
+        stoneArch ? 0x9e9587 : brickC,
+      )
+    }
+    // Alféizar de hormigón y paño rectangular de ladrillo visto en el antepecho (piso 2)
+    if (spandrel) {
+      f.fbox(u, yBase - 0.04, 0.085, w + 0.2, 0.11, 0.17, sillCol)
+      const spH = 0.88,
+        spY = yBase - 0.09 - spH * 0.5
+      // Fondo de mortero claro + ladrillos trabados en aparejo visto (foto 5)
+      f.fbox(u, spY, 0.04, w + 0.08, spH, 0.08, 0xb7a796)
+      const rows = 9,
+        cols = Math.max(4, Math.round((w + 0.06) / 0.24))
+      const rowH = spH / rows,
+        colW = (w + 0.04) / cols
+      const uLeft = u - (w + 0.04) * 0.5
+      for (let row = 0; row < rows; row++) {
+        const y0 = yBase - 0.09 - (row + 1) * rowH + 0.012
+        const y1 = yBase - 0.09 - row * rowH - 0.012
+        const stagger = row % 2 ? 0.5 : 0
+        for (let col = 0; col <= cols; col++) {
+          const bx0 = Math.max(uLeft, uLeft + (col - stagger) * colW + 0.01)
+          const bx1 = Math.min(uLeft + w + 0.04, uLeft + (col + 1 - stagger) * colW - 0.01)
+          if (bx1 - bx0 < 0.03) continue
+          const bc = [brickA, brickB, brickC, 0x944b38][(row * 3 + col) % 4]
+          f.fquad(bx0, y0, bx1, y1, 0.084, bc)
+        }
+      }
+      f.fbox(u, yBase - 0.09 - spH - 0.03, 0.06, w + 0.14, 0.065, 0.11, sillCol)
+    } else if (!balconyDoor && !door) {
+      f.fbox(u, yBase - 0.03, 0.065, w + 0.16, 0.08, 0.13, sillCol)
+    }
+  }
+
+  function drawOculus(f, u, y, r) {
+    const segs = 16,
+      dGlass = 0.022,
+      dRim = 0.115,
+      rim = 0.15
+    for (let k = 0; k < segs; k++) {
+      const a0 = (k * tau) / segs,
+        a1 = ((k + 1) * tau) / segs
+      const p0 = f.wp(u + Math.cos(a0) * r, y + Math.sin(a0) * r, dGlass)
+      const p1 = f.wp(u + Math.cos(a1) * r, y + Math.sin(a1) * r, dGlass)
+      quad(f.wp(u, y, dGlass), p0, p1, f.wp(u, y, dGlass), glassDark)
+      const i0 = f.wp(u + Math.cos(a0) * r, y + Math.sin(a0) * r, dRim)
+      const i1 = f.wp(u + Math.cos(a1) * r, y + Math.sin(a1) * r, dRim)
+      const o0 = f.wp(u + Math.cos(a0) * (r + rim), y + Math.sin(a0) * (r + rim), dRim)
+      const o1 = f.wp(u + Math.cos(a1) * (r + rim), y + Math.sin(a1) * (r + rim), dRim)
+      quad(i0, i1, o1, o0, [brickA, brickB, brickC][k % 3])
+      quad(p0, p1, i1, i0, brickC)
+      quad(
+        o0,
+        o1,
+        f.wp(u + Math.cos(a1) * (r + rim), y + Math.sin(a1) * (r + rim), 0),
+        f.wp(u + Math.cos(a0) * (r + rim), y + Math.sin(a0) * (r + rim), 0),
+        brickC,
+      )
+    }
+    f.fwire(u - r, y, dGlass + 0.032, u + r, y, dGlass + 0.032, 0.025, woodDark)
+    f.fwire(u, y - r, dGlass + 0.032, u, y + r, dGlass + 0.032, 0.025, woodDark)
+  }
+
+  function drawBalcony(f, u, ySlab, w, depth) {
+    // Losa en voladizo de hormigón con moldura inferior (fotos 5 y 6)
+    f.fbox(u, ySlab, depth * 0.5, w, 0.2, depth, slabCol)
+    f.fbox(u, ySlab - 0.12, depth * 0.45, w - 0.08, 0.08, depth * 0.9, slabUnder)
+    const rTop = ySlab + 1.02,
+      rBot = ySlab + 0.12,
+      rLow = ySlab + 0.34,
+      rHi = ySlab + 0.88
+    const railCol = 0x2c2725
+    const u0 = u - w * 0.5 + 0.04,
+      u1 = u + w * 0.5 - 0.04,
+      df = depth - 0.04
+    // Pasamanos y barras horizontales al frente y ambos costados
+    for (const yr of [rBot, rLow, rHi, rTop]) {
+      f.fwire(u0, yr, df, u1, yr, df, yr === rTop ? 0.038 : 0.022, railCol)
+      f.fwire(u0, yr, 0.02, u0, yr, df, yr === rTop ? 0.038 : 0.022, railCol)
+      f.fwire(u1, yr, 0.02, u1, yr, df, yr === rTop ? 0.038 : 0.022, railCol)
+    }
+    const nFront = Math.max(8, Math.round((u1 - u0) / 0.145))
+    for (let i = 0; i <= nFront; i++) {
+      const uu = u0 + ((u1 - u0) * i) / nFront
+      f.fwire(uu, rBot, df, uu, rTop, df, i === 0 || i === nFront ? 0.03 : 0.017, railCol)
+      // Cenefa ornamental inferior en hierro forjado (foto 5)
+      if (i < nFront && i % 2 === 0) {
+        const un = u0 + ((u1 - u0) * (i + 1)) / nFront
+        f.fwire(uu, rBot + 0.02, df, un, rLow - 0.02, df, 0.014, 0x5c4434)
+        f.fwire(un, rBot + 0.02, df, uu, rLow - 0.02, df, 0.014, 0x5c4434)
+      }
+    }
+    const nSide = Math.max(3, Math.round(df / 0.15))
+    for (const us of [u0, u1]) {
+      for (let i = 1; i < nSide; i++) {
+        const dd = (df * i) / nSide
+        f.fwire(us, rBot, dd, us, rTop, dd, 0.017, railCol)
+      }
+    }
+  }
+
+  // 1) Ala angosta de enlace junto al campanario (x ∈ [9.02, 12.25], retranqueada a z = -5.55)
+  b(10.64, 5.32, -10.85, 3.24, 10.64, 10.6, stucco)
+  b(10.64, 0.55, -5.55, 3.24, 1.1, 0.08, plinthCol)
+  const linkFace = makeFace(9.02, -5.55, 12.25, -5.55)
+  drawArchOpening(linkFace, 1.72, 0.9, 2.7, 0.68, { ground: true, stoneArch: true })
+  drawArchOpening(linkFace, 1.72, 4.95, 6.08, 0.62, { spandrel: true })
+  drawArchOpening(linkFace, 1.72, 7.62, 9.25, 0.62, { balconyDoor: true })
+  drawBalcony(linkFace, 1.72, 7.52, 1.92, 0.68)
+  // Alero y cubierta inclinada del ala de enlace (ligeramente más baja que el cuerpo principal)
+  for (let i = 0; i < 6; i++) {
+    const rx = 9.35 + i * 0.52
+    b(rx, 10.52, -5.25, 0.085, 0.13, 0.62, rafterCol)
+  }
+  b(10.64, 10.62, -5.24, 3.3, 0.09, 0.66, 0xd8d2c6)
+  quad([9.0, 10.64, -4.92], [12.3, 10.64, -4.92], [12.3, 12.18, -10.8], [9.0, 12.18, -10.8], roofA)
+  quad([12.3, 10.64, -16.15], [9.0, 10.64, -16.15], [9.0, 12.18, -10.8], [12.3, 12.18, -10.8], roofB)
+  // Volúmenes principales del anexo (cuerpo principal + chaflán SE + retorno este)
+  const A0 = [12.25, -4.25],
+    A1 = [26.9, -4.25],
+    A2 = [30.36, -6.0],
+    A3 = [30.52, -16.8],
+    A4 = [12.25, -16.8]
+  const annexH = 11.45
+  const annexWalls = [
+    [A0, A1],
+    [A1, A2],
+    [A2, A3],
+    [A3, A4],
+    [A4, A0],
+  ]
+  for (const [p0, p1] of annexWalls) {
+    quad([p0[0], 0, p0[1]], [p1[0], 0, p1[1]], [p1[0], annexH, p1[1]], [p0[0], annexH, p0[1]], stucco)
+  }
+  // Cierre superior plano bajo cubierta para evitar filtraciones de luz
+  quad([A0[0], annexH, A0[1]], [A1[0], annexH, A1[1]], [A3[0], annexH, A3[1]], [A4[0], annexH, A4[1]], stucco)
+  quad([A1[0], annexH, A1[1]], [A2[0], annexH, A2[1]], [A3[0], annexH, A3[1]], [A1[0], annexH, A1[1]], stucco)
+
+  // 2) Fachada sur principal del anexo (hacia Adolfo Mier, tras el jardín: 2 óculos + 2 pares de arcos geminados)
+  const mainFace = makeFace(A0[0], A0[1], A1[0], A1[1])
+  mainFace.fbox(mainFace.len * 0.5, 0.56, 0.03, mainFace.len, 1.12, 0.07, plinthCol)
+  // Bajantes pluviales en extremos izquierdo y derecho de la fachada principal
+  mainFace.fbox(0.18, annexH * 0.5, 0.08, 0.11, annexH, 0.11, 0x8e9396)
+  mainFace.fbox(mainFace.len - 0.12, annexH * 0.5, 0.08, 0.11, annexH, 0.11, 0x8e9396)
+  // Columna izquierda de óculos con rosca de ladrillo (foto 5)
+  drawOculus(mainFace, 1.38, 5.75, 0.36)
+  drawOculus(mainFace, 1.38, 9.45, 0.36)
+  // Dos pares de arcos geminados con balcones independientes en el tercer piso (fotos 5 y 6)
+  for (const pairCenter of [4.45, 9.75]) {
+    for (const s of [-1, 1]) {
+      const u = pairCenter + s * 0.94
+      drawArchOpening(mainFace, u, 0.45, 2.75, 0.78, { ground: true, stoneArch: true })
+      drawArchOpening(mainFace, u, 4.95, 6.22, 0.76, { spandrel: true })
+      drawArchOpening(mainFace, u, 7.72, 9.55, 0.76, { balconyDoor: true })
+    }
+    drawBalcony(mainFace, pairCenter, 7.62, 4.02, 0.86)
+  }
+
+  // 3) Chaflán sureste del anexo (fotos 2, 4 y 5: 1 arco PB, 1 arco con ladrillo P2, 1 óculo P3)
+  const chamFace = makeFace(A1[0], A1[1], A2[0], A2[1])
+  chamFace.fbox(chamFace.len * 0.5, 0.56, 0.03, chamFace.len, 1.12, 0.07, plinthCol)
+  const uCham = chamFace.len * 0.5
+  drawArchOpening(chamFace, uCham, 0.45, 2.78, 0.86, { ground: true, brickArch: true })
+  drawArchOpening(chamFace, uCham, 4.95, 6.22, 0.84, { spandrel: true })
+  drawOculus(chamFace, uCham, 9.38, 0.43)
+  // Bajante en la arista este del chaflán (foto 4)
+  chamFace.fbox(chamFace.len - 0.06, annexH * 0.5, 0.08, 0.11, annexH, 0.11, 0x8d9295)
+
+  // 4) Muro de retorno este del anexo hacia el atrio de la Catedral (foto 4)
+  // Visible desde el vértice del chaflán (z = -6.0) hasta el encuentro con la Catedral (z = -10.16).
+  const eastFace = makeFace(A2[0], A2[1], A3[0], A3[1])
+  // Zócalo de piedra gris continuo con la Catedral, interrumpido limpiamente en la puerta (u = 0.80 .. 2.16)
+  for (const [u0, u1] of [
+    [0, 0.8],
+    [2.16, 4.45],
   ]) {
-    b(x, 0.561, z, dx, 1.122, dz, stone)
-    for (const y of [1.12, 1.259, 2.587])
-      b(x, y, z, dx + 0.143, 0.082, dz + 0.143, y === 1.12 ? chalk : iron)
-    for (let j = 0; j <= 66; j++) {
-      const t = j / 66 - 0.5,
-        xx = x + (dx > 1 ? dx * t : 0),
-        zz = z + (dz > 1 ? dz * t : 0)
-      if (j % 22 === 0) {
-        b(xx, 1.342, zz, 0.374, 2.682, 0.37, 0xd3bc96)
-        b(xx, 2.705, zz, 0.481, 0.168, 0.471, chalk)
-      } else b(xx, 1.917, zz, 0.027, 1.633, 0.027, iron)
+    const um = (u0 + u1) * 0.5,
+      uw = u1 - u0
+    eastFace.fbox(um, 1.07, 0.03, uw, 2.14, 0.08, plinthCol)
+    eastFace.fbox(um, 2.16, 0.055, uw, 0.11, 0.13, 0x938f86)
+  }
+  // Puerta en arco sobre el atrio elevado (y = 1.195 .. 4.35)
+  drawArchOpening(eastFace, 1.48, 1.195, 3.68, 0.66, { door: true, stoneArch: true })
+  // Ventanas angostas en arco + óculos hacia la Catedral en pisos 2 y 3 (foto 4)
+  for (const [yBase, ySpr, yOc] of [
+    [5.1, 6.08, 5.82],
+    [8.45, 9.42, 9.15],
+  ]) {
+    drawArchOpening(eastFace, 1.24, yBase, ySpr, 0.44, { spandrel: false })
+    drawOculus(eastFace, 2.68, yOc, 0.34)
+  }
+
+  // 5) Cubierta inclinada a varias aguas con alero generoso y canecillos de madera (fotos 2, 4, 5 y 6)
+  const over = 0.62
+  const E0 = [11.75, -3.63],
+    E1 = [27.06, -3.63],
+    E2 = [30.98, -5.62],
+    E3 = [31.05, -17.35],
+    E4 = [11.75, -17.35]
+  const yEave = annexH - 0.1,
+    yRidge = 13.75
+  const Rw = [15.4, -10.4],
+    Re = [26.4, -10.4]
+  const roofEdges = [
+    [A0, A1, E0, E1, true],
+    [A1, A2, E1, E2, true],
+    [A2, A3, E2, E3, true],
+    [A3, A4, E3, E4, false],
+    [A4, A0, E4, E0, false],
+  ]
+  for (const [p0, p1, e0, e1, withRafters] of roofEdges) {
+    // Sofito inferior del alero
+    quad([p0[0], annexH, p0[1]], [p1[0], annexH, p1[1]], [e1[0], yEave, e1[1]], [e0[0], yEave, e0[1]], 0xddd7cb)
+    // Canaleta y borde frontal del alero
+    const ef = makeFace(e0[0], e0[1], e1[0], e1[1])
+    ef.fbox(ef.len * 0.5, yEave + 0.05, 0.02, ef.len + 0.06, 0.15, 0.09, 0x5c646a)
+    if (withRafters) {
+      const f = makeFace(p0[0], p0[1], p1[0], p1[1])
+      const maxU = p1 === A3 ? 4.4 : f.len - 0.25
+      const step = 0.46
+      for (let u = 0.25; u <= maxU; u += step) {
+        f.fbox(u, annexH - 0.09, over * 0.48, 0.085, 0.125, over * 0.96, rafterCol)
+      }
     }
   }
-  b(3.121, 3.76, -2.04, 0.19, 7.448, 0.19, 0xc6d4cf)
-  b(3.121, 6.249, -2.04, 3.137, 0.201, 0.194, 0xd1dad9)
+  // Faldones de cubierta metálica gris-azulada con nervaduras de calamina
+  const ridgeS = (t) => [Rw[0] + (Re[0] - Rw[0]) * t, yRidge, Rw[1] + (Re[1] - Rw[1]) * t]
+  const eaveS = (e0, e1, t) => [e0[0] + (e1[0] - e0[0]) * t, yEave + 0.1, e0[1] + (e1[1] - e0[1]) * t]
+  for (let i = 0; i < 16; i++) {
+    const t0 = i / 16,
+      t1 = (i + 1) / 16
+    quad(eaveS(E0, E1, t0), eaveS(E0, E1, t1), ridgeS(t1), ridgeS(t0), i % 2 ? roofA : roofB)
+    quad(eaveS(E3, E4, t0), eaveS(E3, E4, t1), ridgeS(1 - t1), ridgeS(1 - t0), i % 2 ? roofB : roofA)
+  }
+  // Faldones de chaflán, este y oeste
+  const tipE = [Re[0], yRidge, Re[1]],
+    tipW = [Rw[0], yRidge, Rw[1]]
+  for (let i = 0; i < 6; i++) {
+    const t0 = i / 6,
+      t1 = (i + 1) / 6
+    quad(eaveS(E1, E2, t0), eaveS(E1, E2, t1), tipE, tipE, i % 2 ? roofA : roofB)
+  }
+  for (let i = 0; i < 10; i++) {
+    const t0 = i / 10,
+      t1 = (i + 1) / 10
+    quad(eaveS(E2, E3, t0), eaveS(E2, E3, t1), tipE, tipE, i % 2 ? roofB : roofA)
+    quad(eaveS(E4, E0, t0), eaveS(E4, E0, t1), tipW, tipW, i % 2 ? roofA : roofB)
+  }
+  // Cumbrera y limatesas
+  wire(tipW, tipE, 0.08, 0x5c646c)
+  for (const [e, tip] of [
+    [E0, tipW],
+    [E4, tipW],
+    [E1, tipE],
+    [E2, tipE],
+    [E3, tipE],
+  ])
+    wire([e[0], yEave + 0.12, e[1]], tip, 0.055, 0x5f6870)
+
+  // --- VERJA PERIMETRAL CON ZÓCALO CÓNCAVO ONDULADO Y REJA DE HIERRO (Fotos 2, 4, 5 y 6) ---
+  // Recorre La Plata, la esquina, todo el frente del edificio anexo y gira junto a las gradas.
+  const pierCol = 0xc9c0b1,
+    pierCap = 0xe6e0d3,
+    wallBase = 0x9c9589,
+    wallMid = 0xb5ada0,
+    wallCoping = 0xdad3c6
+  const fenceIron = 0x252729
+
+  function drawPier(x, z, h = 2.58) {
+    b(x, 0.18, z, 0.44, 0.36, 0.44, wallBase)
+    b(x, h * 0.5, z, 0.38, h, 0.38, pierCol)
+    b(x, h + 0.07, z, 0.5, 0.14, 0.5, pierCap)
+  }
+
+  function drawFenceBay(x0, z0, x1, z1, startPier = true, endPier = false) {
+    if (startPier) drawPier(x0, z0)
+    if (endPier) drawPier(x1, z1)
+    const f = makeFace(x0, z0, x1, z1)
+    const inset = 0.19
+    const uA = inset,
+      uB = f.len - inset
+    if (uB <= uA + 0.15) return
+    const segs = 12,
+      halfT = 0.13,
+      copT = 0.165
+    const wallH = (t) => 0.86 + 0.38 * (2 * t - 1) * (2 * t - 1)
+    for (let i = 0; i < segs; i++) {
+      const t0 = i / segs,
+        t1 = (i + 1) / segs
+      const u0 = uA + (uB - uA) * t0,
+        u1 = uA + (uB - uA) * t1
+      const h0 = wallH(t0),
+        h1 = wallH(t1)
+      // Base inferior más oscura
+      quad(f.wp(u0, 0, halfT), f.wp(u1, 0, halfT), f.wp(u1, 0.34, halfT), f.wp(u0, 0.34, halfT), wallBase)
+      quad(f.wp(u1, 0, -halfT), f.wp(u0, 0, -halfT), f.wp(u0, 0.34, -halfT), f.wp(u1, 0.34, -halfT), wallBase)
+      // Paño curvo cóncavo (ambas caras)
+      quad(f.wp(u0, 0.34, halfT), f.wp(u1, 0.34, halfT), f.wp(u1, h1, halfT), f.wp(u0, h0, halfT), wallMid)
+      quad(f.wp(u1, 0.34, -halfT), f.wp(u0, 0.34, -halfT), f.wp(u0, h0, -halfT), f.wp(u1, h1, -halfT), wallMid)
+      // Albardilla superior siguiendo la curva cóncava
+      quad(f.wp(u0, h0, copT), f.wp(u1, h1, copT), f.wp(u1, h1, -copT), f.wp(u0, h0, -copT), wallCoping)
+      quad(
+        f.wp(u0, h0 - 0.07, copT),
+        f.wp(u1, h1 - 0.07, copT),
+        f.wp(u1, h1, copT),
+        f.wp(u0, h0, copT),
+        wallCoping,
+      )
+      quad(
+        f.wp(u1, h1 - 0.07, -copT),
+        f.wp(u0, h0 - 0.07, -copT),
+        f.wp(u0, h0, -copT),
+        f.wp(u1, h1, -copT),
+        wallCoping,
+      )
+    }
+    // Reja de hierro forjado negro sobre el muro curvo
+    const yTop = 2.42,
+      yRail1 = 2.26,
+      yRail2 = 2.08,
+      yRailLow = 1.28
+    for (const yr of [yRailLow, yRail2, yRail1]) {
+      f.fwire(uA, yr, 0, uB, yr, 0, 0.026, fenceIron)
+    }
+    const nBars = Math.max(6, Math.round((uB - uA) / 0.145))
+    for (let i = 1; i < nBars; i++) {
+      const t = i / nBars
+      const u = uA + (uB - uA) * t
+      const hb = wallH(t)
+      const tip = i % 2 === 0 ? yTop + 0.07 : yTop - 0.03
+      f.fwire(u, hb, 0, u, tip, 0, 0.017, fenceIron)
+      // Adorno en la franja superior entre los dos travesaños
+      if (i < nBars - 1 && i % 2 === 0) {
+        const un = uA + ((uB - uA) * (i + 1)) / nBars
+        f.fwire(u, yRail2 + 0.02, 0, un, yRail1 - 0.02, 0, 0.013, fenceIron)
+        f.fwire(un, yRail2 + 0.02, 0, u, yRail1 - 0.02, 0, 0.013, fenceIron)
+      }
+    }
+  }
+
+  // Trazado completo de los pilares de la verja perimetral (giro continuo en el chaflán junto a las gradas)
+  const fencePts = [
+    [0.14, -12.15],
+    [0.14, -9.15],
+    [0.14, -6.15],
+    [0.14, -3.15],
+    [0.14, -0.58],
+    [0.62, -0.14],
+    [3.88, -0.14],
+    [7.15, -0.14],
+    [10.42, -0.14],
+    [13.68, -0.14],
+    [16.95, -0.14],
+    [20.22, -0.14],
+    [23.48, -0.14],
+    [26.75, -0.14],
+    [30.26, -2.35],
+    [30.34, -5.95],
+  ]
+  for (let i = 0; i < fencePts.length - 1; i++) {
+    const [x0, z0] = fencePts[i],
+      [x1, z1] = fencePts[i + 1]
+    drawFenceBay(x0, z0, x1, z1, true, i === fencePts.length - 2)
+  }
+
+  // Suelo del jardín interior (cubre la losa base del bloque para que no asome marrón crudo)
+  const yGarden = 0.165,
+    soilCol = 0x566041,
+    pathCol = 0xa99f90
+  quad([0.14, yGarden, -0.14], [26.85, yGarden, -0.14], [26.85, yGarden, -4.3], [0.14, yGarden, -4.3], soilCol)
+  quad([0.14, yGarden, -4.3], [12.3, yGarden, -4.3], [12.3, yGarden, -12.15], [0.14, yGarden, -12.15], soilCol)
+  quad([26.75, yGarden, -0.14], [30.26, yGarden, -2.4], [30.36, yGarden, -6.0], [26.75, yGarden, -4.3], soilCol)
+  // Sendero perimetral de cemento dentro del jardín junto a la base del edificio anexo
+  quad([9.05, yGarden + 0.015, -3.55], [26.8, yGarden + 0.015, -3.55], [26.8, yGarden + 0.015, -4.25], [9.05, yGarden + 0.015, -4.25], pathCol)
+
+  // Cruz blanca en el jardín de la esquina (foto 6)
+  b(3.121, 3.76, -2.04, 0.19, 7.448, 0.19, 0xd8e0dd)
+  b(3.121, 6.249, -2.04, 3.137, 0.201, 0.194, 0xe1e7e5)
+
+  // Vegetación del jardín: arbustos, árbol verde junto a la torre (foto 6) y cipreses frente al anexo (fotos 2, 4 y 5).
   const r = random(438211)
-  // La plaza es seca en agosto. Ramas desnudas y arbustos bajos tras las rejas.
-  const leaf = [0x364128, 0x646136, 0x516134, 0x7b7d45, 0x52623b, 0x37462f]
+  const leaf = [0x2f4324, 0x3b532c, 0x456032, 0x283b21, 0x4f6838, 0x344a29]
   function bush(x, y, z, radius, n) {
     for (let i = 0; i < n; i++) {
       const a = r() * tau,
@@ -269,98 +778,54 @@ export function cathedral({ b, wire, quad, arch, surface }) {
         quad(top, petal(a + k * 2, 0.214), petal(a + (k + 1) * 2, 0.201), top, tint)
     }
   }
-  for (let j = 0; j < 21; j++) {
-    const x = j > 10 ? 0.989 : 0.91 + j * 0.877,
-      z = j > 10 ? -1.24 - (j - 11) * 0.919 : -1.004
-    bush(x, 0.484, z, 0.725 + r() * 0.361, 36)
+  function cypress(x, z, h, baseRad) {
+    wire([x, 0.16, z], [x, h * 0.8, z], 0.11, 0x4a3829)
+    const tiers = 9
+    for (let i = 0; i < tiers; i++) {
+      const frac = i / (tiers - 1)
+      const y = 0.75 + frac * (h - 0.95)
+      const rad = baseRad * (1.05 - frac * 0.72)
+      bush(x, y, z, rad, Math.round(30 * (1 - frac * 0.35)))
+      if (i < 6) {
+        const a = i * 2.15
+        bush(x + Math.cos(a) * rad * 0.42, y, z + Math.sin(a) * rad * 0.42, rad * 0.72, 16)
+      }
+    }
   }
-  for (const [x, z, h, bare] of [
-    [1.48, -7.42, 4.82, false],
-    [2.28, -3.56, 5.703, false],
-    [6.23, -1.343, 9.855, true],
-    [13.22, -0.971, 5.21, false],
+  // Arbustos bajos tras las rejas en La Plata y a lo largo de Adolfo Mier
+  for (let j = 0; j < 10; j++) bush(1.05, 0.55, -1.35 - j * 1.05, 0.72 + r() * 0.28, 28)
+  for (let j = 0; j < 14; j++) bush(1.4 + j * 1.92, 0.55, -1.25 - (j > 11 ? (j - 11) * 0.5 : 0), 0.78 + r() * 0.32, 28)
+  // Árbol frondoso en la esquina del campanario (foto 6)
+  for (const [x, z, h] of [
+    [1.65, -7.8, 5.1],
+    [2.65, -3.4, 6.4],
+    [6.1, -2.0, 6.2],
   ]) {
     const bark = 0x564332
-    const stem = [x + 0.06, h * 0.382, z]
-    wire([x, 0.081, z], stem, 0.187, bark)
-    for (let j = 0; j < 14; j++) {
+    const stem = [x + 0.05, h * 0.38, z]
+    wire([x, 0.14, z], stem, 0.16, bark)
+    for (let j = 0; j < 11; j++) {
       const a = j * 2.42,
-        rad = (0.124 + r() * 0.213) * h
-      const fork = [
-        x + Math.cos(a) * rad * 0.49,
-        h * (0.494 + r() * 0.199),
-        z + Math.sin(a) * rad * 0.395,
-      ]
-      wire(stem, fork, 0.078, bark)
-      for (let k = 0; k < 4; k++) {
-        const a1 = a + (r() - 0.51) * 1.27
-        const end = [
-          x + Math.cos(a1) * rad,
-          h * (0.666 + r() * 0.287),
-          z + Math.sin(a1) * rad * 0.751,
-        ]
-        wire(fork, end, 0.026, 0x6c5b4b)
-        if (bare) {
-          for (let m = 0; m < 5; m++)
-            wire(
-              end,
-              [end[0] + r() - 0.51, end[1] + r() * 0.772, end[2] + r() - 0.562],
-              0.011,
-              0x756145,
-            )
-        } else bush(...end, 0.591 + r() * 0.422, 18)
+        rad = (0.14 + r() * 0.18) * h
+      const fork = [x + Math.cos(a) * rad * 0.48, h * (0.5 + r() * 0.18), z + Math.sin(a) * rad * 0.42]
+      wire(stem, fork, 0.065, bark)
+      for (let k = 0; k < 3; k++) {
+        const a1 = a + (r() - 0.5) * 1.2
+        const end = [x + Math.cos(a1) * rad, h * (0.68 + r() * 0.24), z + Math.sin(a1) * rad * 0.72]
+        wire(fork, end, 0.024, 0x675645)
+        bush(...end, 0.58 + r() * 0.36, 16)
       }
     }
   }
-  // Bóveda metálica detrás del edificio de tres plantas.
-  b(19.47, 6.016, -12.404, 20.704, 12.032, 20.884, chalk)
-  b(19.47, 12.074, -12.469, 21.489, 0.192, 21.86, 0xd5caad)
-  const vault = (x, t) => [
-    x,
-    12.188 + 6.484 * Math.sin((t * tau) / 56),
-    -12.542 + 9.928 * Math.cos((t * tau) / 56),
-  ]
-  for (let j = 0; j < 28; j++) {
-    quad(
-      vault(9.99, j),
-      vault(29.23, j),
-      vault(29.23, j + 1),
-      vault(9.99, j + 1),
-      j % 2 ? 0xd8d5c7 : 0xd4d2c6,
-    )
-    for (let k = 0; k < 2; k++) {
-      const x = k ? 29.23 : 9.99
-      quad([x, 12.12, -12.542], vault(x, j), vault(x, j + 1), [x, 12.12, -12.542], 0xe6dcc5)
-    }
-    for (let i = 0; i < 6; i++)
-      wire(vault(10 + i * 3.824, j), vault(10 + i * 3.824, j + 1), 0.044, 0xb1ad9e)
-  }
-  for (let j = 0; j < 9; j++) {
-    const x = 10.61 + j * 2.222
-    for (const [y, r, c] of [
-      [2.59, 0.923, stone],
-      [7.055, 0.695, red],
-      [10.479, 0.695, red],
-    ]) {
-      arch(x, y, -1.812, r, 0.204, c)
-      const pane = (a, rad) => [x + Math.cos(a) * rad, y + Math.sin(a) * rad, -1.862]
-      for (let k = 0; k < 10; k++) {
-        quad(pane(0, 0), pane((k * tau) / 20, r), pane(((k + 1) * tau) / 20, r), pane(0, 0), shadow)
-        if (k % 2 === 0) wire(pane(0, 0), pane((k * tau) / 20, r), 0.036, c)
-      }
-      b(x, y - 1.186, -1.912, 2 * r, 2.372, 0.178, shadow)
-      for (let k = -1; k <= 1; k++)
-        b(x + k * r * 0.618, y - 0.641, -1.835, 0.537 * r, 1.239, 0.091, 0x556369)
-      for (const k of [-1, 1]) b(x + k * (r + 0.09), y - 1.138, -1.873, 0.21, 2.314, 0.306, c)
-      if (y > 4) b(x, y - 1.818, -1.826, 2 * r, 0.979, 0.302, red)
-      if (y > 8 && j >= 4 && j <= 7) {
-        b(x, 8.061, -1.364, 2.28, 0.19, 1.22, red)
-        b(x, 9.033, -0.81, 2.28, 0.073, 0.12, iron)
-        for (let i = -6; i < 7; i++) b(x + i * 0.174, 8.529, -0.809, 0.031, 0.982, 0.036, iron)
-      }
-    }
-    b(x, 11.781, -1.851, 0.248, 0.498, 0.605, stone)
-  }
+  // Cipreses y coníferas frondosas dentro del jardín, más tupidos hacia la mitad derecha y chaflán (fotos 2, 4 y 5)
+  for (const [x, z, h, rad] of [
+    [13.6, -2.3, 3.2, 0.98],
+    [21.6, -2.2, 4.9, 1.38],
+    [24.2, -2.1, 5.4, 1.48],
+    [26.4, -2.4, 4.8, 1.4],
+    [28.3, -3.3, 4.9, 1.35],
+  ])
+    cypress(x, z, h, rad)
   // Edificio sobre La Plata, al norte del jardín.
   b(4.012, 4.144, -18.019, 8.031, 8.288, 12.342, 0xefe6d5)
   for (let j = 0; j < 2; j++) {
@@ -408,7 +873,7 @@ export function cathedral({ b, wire, quad, arch, surface }) {
     [-12.074, 8.474, -14.942],
     [-12.719, 9.097, -3.403],
     [3.19, 8.481, 10.412],
-    [20.47, 10.914, -1.88],
+    [20.47, 10.914, -4.25],
     [0.018, 8.188, -18.257],
   ]) {
     for (let i = 0; i < 4; i++) {

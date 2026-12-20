@@ -83,7 +83,7 @@ export const soria=[
   ...cuadra('ADOLFO MIER','LA PLATA',calle,
     acera(-860.08,1194.6,[
       casa(4.096,'lateralMatriz',11.86,'marfil',[],{customBlock:true,muroHasta:0,sinPlaca:true}),
-      casa(22.16,'vitralesMier',11.82,'cal',[],{retiro:3.922,customBlock:true,plainRoof:true,muroHasta:0}),
+      casa(22.16,'vitralesMier',11.82,'cal',[],{retiro:10.3,customBlock:true,plainRoof:true,muroHasta:0}),
       casa(2.061,'tapial',4.148,'cemento',[puerta('porton')]),
       casa(8.98,'vecindad',8.23,'crema',[puerta(),cortina(0x795c4a)],{marco:0x673b2e,azulejos:true,zocalo:0xaa795d,ejes:2}),
       casa(8.833,'cinta',11.854,'teja',[puerta(),local('entel','celulares','celeste'),cortina(0xddcbb8)],{marco:0x776252}),
