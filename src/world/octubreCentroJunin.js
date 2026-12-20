@@ -281,9 +281,9 @@ function cemSeis(g, detalle) {
       }
     for (let j = 0; j < 8; j++)
       for (let i = 0; i < 6; i++)
-        box(
+        g.box(
           W * 0.5 + (i - 2.5) * 0.437,
-          0.209,
+          0.215,
           0.263 + j * 0.511,
           0.434,
           0.017,

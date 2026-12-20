@@ -212,9 +212,9 @@ export function plataDetail({ w, profile: p, box, quad }) {
       alley = id === 'pasaje' ? 8.61 : 9.21
     // Luminarias de tres globos de los dos pasajes peatonales.
     for (let l = 0; l < 3; l++) {
-      const x = (id === 'pasaje' ? -1 : 1) * (l * 7.64 - 2.416)
+      const x = l * 7.64 - 2.416
       if (l !== 2) {
-        const cx = x + (id === 'pasaje' ? -3.744 : 3.744),
+        const cx = x + 3.744,
           z = alley
         box(cx, 0.169, z, 2.72, 0.329, 1.608, 0xc3b9ab)
         box(cx, 0.359, z, 2.79, 0.092, 1.739, 0xddd5c1)
