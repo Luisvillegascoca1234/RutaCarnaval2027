@@ -709,7 +709,16 @@ function radar(canvas, x, z, yaw, street) {
   c.fill()
 }
 
-export function startWalk(canvas, mini, overlay, index, report, remember, inspect) {
+export function startWalk(
+  canvas,
+  mini,
+  overlay,
+  index,
+  report,
+  remember,
+  inspect,
+  initialHouses = false,
+) {
   const context = canvas.getContext('webgl2', { antialias: false, alpha: false })
   if (!context)
     throw Error(
@@ -721,7 +730,10 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   const camera = new T.PerspectiveCamera(68, 1, 0.065, 5600)
   const sky = createSky(scene, renderer)
   const optics = createOptics(renderer)
-  const focusPos = sample(nodes[index].meter + (index === 0 ? 1.45 : 0.05))
+  const focusPos =
+    index === 8
+      ? localToWorld(project(PLAZA_COORD), STOP8_LOCAL[0], STOP8_LOCAL[1])
+      : sample(nodes[index].meter + (index === 0 ? 1.45 : 0.05))
   const city = createCityCore(scene, { progressive: true, focusX: focusPos.x, focusZ: focusPos.z })
   const zonaPaseo = (a, b, dist) =>
     dist <= 240 || enUnion(a, b) || enPlaya(a, b) || city.zonaPaseo(a, b, dist)
@@ -733,6 +745,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     trafficLoading = null,
     disposed = false
   const festival = new T.Group()
+  if (initialHouses) festival.visible = false
   scene.add(festival)
   const fiesta = createFiesta(festival, city)
   const stands = createStands(festival, sample, meters, clear)
@@ -883,7 +896,7 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       pitch = 0.11
     }
     heading = yaw
-    if (targetDistance && i < 13) yaw += canvas.clientWidth < 600 ? 0.19 : 0.46
+    if (targetDistance && i < 13 && i !== 8) yaw += canvas.clientWidth < 600 ? 0.19 : 0.46
     tilt = i === 13 ? -0.26 : 0
     if (!initial || i > 0) {
       urgent = true
@@ -893,9 +906,9 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   }
   teleport(index, true)
   if (remember.current?.index === index) {
-    ;({ x, z, yaw, pitch, heading, nivel=0 } = remember.current)
+    ;({ x, z, yaw, pitch, heading, nivel = 0 } = remember.current)
+    festival.visible = !remember.current.houses
     if (remember.current.houses) {
-      festival.visible = false
       aligned = remember.current.aligned || false
       distance = targetDistance = remember.current.distance || 0
       if (aligned && !hasInitialView) {
@@ -1469,6 +1482,14 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
         x = p.x
         z = p.z
       }
+    },
+    simulateCarnival() {
+      festival.visible = true
+      teleport(0)
+      auto = true
+      const hash = targetDistance ? '#mapa-3d' : '#3d'
+      if (location.hash !== hash) history.replaceState(null, '', hash)
+      nextHud = 0
     },
     north() {
       yaw = PI

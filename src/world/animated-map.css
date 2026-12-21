@@ -514,14 +514,48 @@
     height: 34px;
   }
 }
-.walk .walk-actions .enter-sanctuary {
+.walk .walk-actions .enter-sanctuary,
+.walk .walk-actions .simulate-carnival {
   background: var(--yellow);
   color: #271707;
   border-color: #ffcf67;
   white-space: nowrap;
+  font-weight: 760;
 }
-.walk .walk-actions .enter-sanctuary:hover {
+.walk .walk-actions .enter-sanctuary:hover,
+.walk .walk-actions .simulate-carnival:hover {
   background: #ffda88;
+}
+.simulate-carnival .carnival-short {
+  display: none;
+}
+@media (max-width: 1340px) and (min-width: 761px) {
+  .walk:has(.simulate-carnival) .walk-how {
+    left: var(--side);
+    bottom: calc(5vh + 145px);
+    transform: none;
+    font-size: 11px;
+    padding: 7px 12px;
+  }
+}
+@media (max-width: 680px), (max-height: 540px) and (orientation: landscape) {
+  .simulate-carnival .carnival-full span {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .walk .walk-actions .simulate-carnival {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .simulate-carnival .carnival-full {
+    display: none;
+  }
+  .simulate-carnival .carnival-short {
+    display: inline;
+  }
 }
 .reference .align {
   color: var(--yellow);

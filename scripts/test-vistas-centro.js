@@ -249,11 +249,11 @@ try {
   }
   await click('Mapa 3D')
   await point(stats.longest.id)
-  await click('Seguir ruta')
+  await click('Simular entrada del carnaval')
   await hash('#3d')
   await click('Pausar')
-  await click('Mostrar carnaval')
   assert.equal(await page.locator('.facades').getAttribute('aria-pressed'), 'false')
+  assert.equal(await page.locator('.pick h2').innerText(), 'Av. Héroes del Chaco')
   assert.deepEqual(errors, [])
   console.log(
     'OK · ' +

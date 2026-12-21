@@ -258,7 +258,7 @@ function Reference({ stop, close, align, viewData }) {
   )
 }
 
-export default function Walk({ index, remember, change, paused }) {
+export default function Walk({ index, remember, change, paused, startInPlaza = false }) {
   const canvas = useRef(),
     mini = useRef(),
     overlay = useRef(),
@@ -276,12 +276,14 @@ export default function Walk({ index, remember, change, paused }) {
       !['#mercado', '#velasco', '#3d', '#socavon', '#civica', '#plaza'].includes(location.hash),
   }))
   const [info, inspect] = useState(null)
-  const [houses, showHouses] = useState(
-    () =>
+  const [houses, showHouses] = useState(() => {
+    if (remember.current?.index === index) return !!remember.current.houses
+    return (
+      startInPlaza ||
       ['#mercado', '#velasco'].includes(location.hash) ||
-      isViewHash(location.hash) ||
-      (remember.current?.index === index && !!remember.current.houses),
-  )
+      isViewHash(location.hash)
+    )
+  })
   const [compare, setCompare] = useState(false)
   const [viewData, setViewData] = useState(() => getViewData())
   const [error, setError] = useState('')
@@ -310,6 +312,7 @@ export default function Walk({ index, remember, change, paused }) {
           setHere,
           remember,
           inspect,
+          houses,
         )
         canvas.current.focus({ preventScroll: true })
       } catch (e) {
@@ -329,6 +332,13 @@ export default function Walk({ index, remember, change, paused }) {
     inspect(null)
     engine.current?.teleport(i)
     canvas.current.focus({ preventScroll: true })
+  }
+  const simulateCarnival = () => {
+    inspect(null)
+    setCompare(false)
+    showHouses(false)
+    engine.current?.simulateCarnival()
+    canvas.current?.focus({ preventScroll: true })
   }
   function jump(view, hash) {
     if (!engine.current || !view) return
@@ -623,6 +633,21 @@ export default function Walk({ index, remember, change, paused }) {
                 : here.inside
                   ? 'Salir al atrio'
                   : 'Entrar al Santuario'}
+            </button>
+          ) : houses && !here.auto ? (
+            <button
+              className="icon auto simulate-carnival"
+              aria-label="Simular entrada del carnaval"
+              title="Ir al inicio y simular la entrada del carnaval"
+              onClick={simulateCarnival}
+            >
+              <Drama />
+              <span className="carnival-full">
+                Simular entrada<span> del carnaval</span>
+              </span>
+              <span className="carnival-short" aria-hidden="true">
+                Carnaval
+              </span>
             </button>
           ) : (
             <button

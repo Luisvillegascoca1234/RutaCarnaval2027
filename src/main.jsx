@@ -256,9 +256,11 @@ function Dialog({ kind, stop, close }) {
               En el móvil, mueve el mando de la izquierda para caminar.
             </p>
             <p>
-              Con «A pie» bajas a la altura de los ojos. Pulsa V para cambiar de perspectiva, R para
-              volver a la parada más cercana o «Seguir ruta» para avanzar con la entrada. Pulsa las
-              etiquetas de las comparsas para conocerlas.
+              Empiezas en la plaza 10 de Febrero sin comparsas para recorrer la ciudad con calma.
+              Pulsa «Simular entrada del carnaval» para ir al inicio y vivir el desfile, o «Seguir
+              ruta» para avanzar con la entrada. Con «A pie» bajas a la altura de los ojos, con V
+              cambias de perspectiva y con R vuelves a la parada más cercana. Pulsa las etiquetas de
+              las comparsas para conocerlas.
             </p>
             <p>
               Elige «Calles» para visitar la plaza por Bolívar, la 6 de Octubre, Potosí, Pagador y
@@ -462,6 +464,7 @@ function Street({ stop, step, go, change, timer, playing }) {
 }
 
 function App() {
+  const isDefaultStart = !location.hash || location.hash === '#mapa-3d'
   const [mode, setMode] = useState(location.hash === '#guia' ? 'recorrido' : 'paseo')
   const [active, setActive] = useState(
     {
@@ -472,9 +475,12 @@ function App() {
       '#mercado': 5,
       '#velasco': 6,
       '#civica': 11,
-    }[location.hash] ?? 0,
+      '#3d': 0,
+      '#carnaval': 0,
+    }[location.hash] ?? (isDefaultStart ? 8 : 0),
   )
   const walked = useRef(null)
+  const startInPlaza = useRef(isDefaultStart)
   const [dialog, setDialog] = useState(null)
   const [playing, setPlaying] = useState(false)
   const [hidden, setHidden] = useState(document.hidden)
@@ -525,6 +531,7 @@ function App() {
   )
   const change = (id) => {
     if (mode === id) return
+    startInPlaza.current = false
     setPlaying(false)
     if (id !== 'recorrido' && intro) setActive(0)
     if (mode === 'paseo' && walked.current) {
@@ -538,6 +545,7 @@ function App() {
     setMode(id)
   }
   const home = () => {
+    startInPlaza.current = false
     walked.current = null
     history.replaceState(null, '', '#guia')
     select(-1)
@@ -677,7 +685,13 @@ function App() {
         ))}
       {mode === 'paseo' && (
         <Suspense fallback={<div className="loading">Preparando las calles de Oruro…</div>}>
-          <Walk index={step} remember={walked} change={change} paused={Boolean(dialog)} />
+          <Walk
+            index={step}
+            remember={walked}
+            change={change}
+            paused={Boolean(dialog)}
+            startInPlaza={startInPlaza.current}
+          />
         </Suspense>
       )}
       {dialog && <Dialog kind={dialog} stop={stop} close={() => setDialog(null)} />}

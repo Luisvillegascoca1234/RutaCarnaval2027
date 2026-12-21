@@ -4,10 +4,11 @@ Abre [Carnaval de Oruro.html](Carnaval%20de%20Oruro.html) con doble clic en Chro
 
 ## Mapa 3D animado
 
-La web se abre directamente en el [mapa 3D](http://localhost:4260/#mapa-3d). Tu personaje lleva un chullo y una mochila de aguayo. Sigue la línea dorada del desfile o elige otra calle. Los puntos turquesa muestran el camino a tu destino, que se calcula evitando edificios y graderías. Si la calle está lejos, elige primero un tramo intermedio. El botón **A pie** baja al [nivel de la calle](http://localhost:4260/#3d) sin cambiar tu ubicación. Estos enlaces locales requieren el servidor en marcha. El archivo independiente incluye las dos perspectivas y funciona sin conexión en navegadores con WebGL 2.
+La web se abre directamente en el [mapa 3D](http://localhost:4260/#mapa-3d) sobre la plaza 10 de Febrero, sin danzarines ni graderías, para explorar el centro de Oruro desde el inicio. Pulsa **Simular entrada del carnaval** para ir al comienzo del recorrido en la avenida Héroes del Chaco y vivir el desfile en marcha. Tu personaje lleva un chullo y una mochila de aguayo. Sigue la línea dorada del desfile o elige otra calle. Los puntos turquesa muestran el camino a tu destino, que se calcula evitando edificios y graderías. Si la calle está lejos, elige primero un tramo intermedio. El botón **A pie** baja al [nivel de la calle](http://localhost:4260/#3d) sin cambiar tu ubicación. Estos enlaces locales requieren el servidor en marcha. El archivo independiente incluye las dos perspectivas y funciona sin conexión en navegadores con WebGL 2.
 
 | Control | Acción |
 | --- | --- |
+| Simular entrada del carnaval | Ir al inicio de la ruta con comparsas y graderías y poner en marcha el desfile |
 | Clic o toque sobre el suelo | Caminar al punto elegido o a un lugar accesible cercano |
 | V o A pie | Alternar entre la vista aérea y la primera persona |
 | Rueda, dos dedos o + y − | Acercar o alejar el mapa |

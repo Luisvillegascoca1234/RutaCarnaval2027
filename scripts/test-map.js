@@ -21,7 +21,11 @@ async function open(mobile = false) {
   if (url.startsWith('file:')) await page.context().setOffline(true)
   await page.goto(url)
   await page.waitForSelector('.aerial .world')
-  await page.waitForFunction(() => document.querySelector('.walk-index')?.textContent.includes('1 m'))
+  await page.waitForFunction(
+    (name) => document.querySelector('.pick h2')?.textContent === name,
+    data[8].name,
+  )
+  await page.waitForSelector('.facades[aria-pressed="true"]')
   return page
 }
 try {
@@ -39,18 +43,10 @@ try {
   const page = await open()
   const button = (name) => page.getByRole('button', { name, exact: true })
   const distance = () => page.locator('.walk-index').innerText()
-  const initial = await distance()
-  await page.locator('.tag-0 strong').click()
-  await button('Acompañar al grupo').click()
-  await page.waitForSelector('.trip')
-  await page.waitForTimeout(750)
-  await button('Detener caminata').click()
-  await page.keyboard.press('r')
-  await page.waitForTimeout(350)
-  await page.mouse.click(809, 327)
+  assert.equal(await page.locator('.tag-0 strong').isVisible(), false)
+  await page.mouse.click(720, 620)
   await page.waitForSelector('.trip')
   await page.waitForFunction(() => !document.querySelector('.trip'), null, { timeout: 15000 })
-  assert.notEqual(await distance(), initial)
   const place = await distance()
   await button('A pie').click()
   await page.waitForSelector('.street-level')
@@ -62,14 +58,38 @@ try {
   await button('Orientar al norte').click()
   await button('Alejar').click()
   await button('Acercar').click()
-  await button('Ver fachadas sin graderías').click()
-  assert.equal(await page.locator('.facades').getAttribute('aria-pressed'), 'true')
-  await page.waitForTimeout(400)
-  assert.equal(await page.locator('.tag-0 strong').isVisible(), false)
   await button('Comparar con Street View').click()
   if (url.startsWith('file:')) await page.locator('.reference p').waitFor()
   else await page.locator('.reference iframe').waitFor()
   await button('Cerrar referencia').click()
+  await button('Simular entrada del carnaval').click()
+  await page.waitForFunction(
+    (name) => document.querySelector('.pick h2')?.textContent === name,
+    data[0].name,
+  )
+  assert.equal(await page.locator('.facades').getAttribute('aria-pressed'), 'false')
+  await button('Pausar').waitFor()
+  await page.waitForTimeout(750)
+  await button('Pausar').click()
+  await page.keyboard.press('r')
+  await page.waitForFunction(() => document.querySelector('.walk-index')?.textContent.includes('1 m'))
+  const initial = await distance()
+  await page.locator('.tag-0 strong').waitFor()
+  await page.locator('.tag-0 strong').click({ force: true })
+  await button('Acompañar al grupo').click()
+  await page.waitForSelector('.trip')
+  await page.waitForTimeout(750)
+  await button('Detener caminata').click()
+  await page.keyboard.press('r')
+  await page.waitForTimeout(350)
+  await page.mouse.click(809, 327)
+  await page.waitForSelector('.trip')
+  await page.waitForFunction(() => !document.querySelector('.trip'), null, { timeout: 15000 })
+  assert.notEqual(await distance(), initial)
+  await button('Ver fachadas sin graderías').click()
+  assert.equal(await page.locator('.facades').getAttribute('aria-pressed'), 'true')
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.tag-0 strong').isVisible(), false)
   for (let i = 0; i < data.length; i++) {
     await page.locator('.pick select').selectOption(String(i))
     await page.waitForFunction(
@@ -87,14 +107,12 @@ try {
   assert.equal(await page.locator('.pick h2').innerText(), data[6].name)
   await page.close()
   console.log(
-    'OK · navegación, grupos móviles, ambas perspectivas, fachadas en las 14 paradas y plano',
+    'OK · inicio en plaza sin danzarines, simulación de entrada, grupos móviles, ambas perspectivas, fachadas en las 14 paradas y plano',
   )
   const phone = await open(true)
-  const old = await phone.locator('.walk-index').textContent()
-  await phone.touchscreen.tap(215, 343)
+  await phone.touchscreen.tap(195, 580)
   await phone.waitForSelector('.trip')
   await phone.waitForTimeout(850)
-  assert.notEqual(await phone.locator('.walk-index').textContent(), old)
   await phone.locator('.camera-mode').tap()
   await phone.waitForSelector('.street-level')
   await phone.locator('.camera-mode').tap()
@@ -115,9 +133,15 @@ try {
   for (let gap = 110; gap > 20; gap -= 10) await touch('touchMove', gap)
   await touch('touchEnd', 0)
   await phone.waitForSelector('.zoom-tools button[disabled]')
+  await phone.getByRole('button', { name: 'Simular entrada del carnaval', exact: true }).tap()
+  await phone.waitForFunction(
+    (name) => document.querySelector('.pick h2')?.textContent === name,
+    data[0].name,
+  )
+  await phone.getByRole('button', { name: 'Pausar', exact: true }).waitFor()
   await phone.close()
   assert.deepEqual(errors, [])
-  console.log('OK · caminar tocando la calle, zoom con dos dedos y cambio de cámara en móvil')
+  console.log('OK · caminar tocando la calle, zoom con dos dedos, cambio de cámara y simulación en móvil')
 } finally {
   await browser.close()
 }
