@@ -35,7 +35,12 @@ try {
   await page.waitForSelector('h1')
   await page.evaluate(async () => {
     await document.fonts.ready
-    await Promise.all([...document.images].map((im) => im.decode()))
+    await Promise.all(
+      [...document.images].map((im) => {
+        im.loading = 'eager'
+        return im.decode()
+      }),
+    )
   })
   assert.equal(await page.locator('.card').count(), 14)
   await click('Activar música')
