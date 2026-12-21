@@ -2,12 +2,18 @@ import center from './vistasCentro.json'
 
 // Una misma toma puede mirar a más de un edificio. La clave del enlace es
 // estable al añadir otras vistas a la calle o al cambiar el orden del paseo.
-const shortcuts = new Map([
+const interestShortcuts = new Map([
+  ['#el-socavon', 'socSantuario'],
+  ['#el-tobogan', 'socTobogan'],
+  ['#avenida-civica', 'civExplanada'],
+])
+const primaryShortcuts = new Map([
   ['#plaza-sur', 'plazaCalle'],
   ['#6-de-octubre', 'comOPeniel'],
   ['#potosi', 'potMier'],
   ['#pagador', 'pagBanco'],
 ])
+const shortcuts = new Map([...interestShortcuts, ...primaryShortcuts])
 
 export function panoramaLinks({ pano, lat, lng, heading, pitch }) {
   return {
@@ -25,12 +31,16 @@ export const streetViews = center.map((entry) => {
   return view
 })
 export const streetById = new Map(streetViews.map((view) => [view.id, view]))
-export const primaryStreets = [...shortcuts.values()]
+export const interestZones = [...interestShortcuts.values()]
   .map((id) => streetById.get(id))
   .filter(Boolean)
+export const primaryStreets = [...primaryShortcuts.values()]
+  .map((id) => streetById.get(id))
+  .filter(Boolean)
+const featured = new Set([...interestZones, ...primaryStreets].map((v) => v.street))
 export const otherStreets = [...streetGroups.values()]
   .map((group) => group[0])
-  .filter((v) => !primaryStreets.some((p) => p.street === v.street))
+  .filter((v) => !featured.has(v.street))
   .sort((a, b) => a.street.localeCompare(b.street, 'es'))
 
 export function streetLink(hash) {

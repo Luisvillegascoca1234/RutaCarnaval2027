@@ -1,4 +1,6 @@
 import { profileAt } from './path'
+import { altitude } from './grade'
+import { socavonFloor } from './socavon'
 import * as T from 'three'
 
 // A puppet is assembled in metres around its hip, looking towards +Z.
@@ -633,11 +635,12 @@ export function createParade(scene, sample, length) {
     const zz = z - sin(yaw) * drift + cos(yaw) * forward
     const supportAngle = (weight > 0 ? 1 : -1) * swing * 0.214
     const plantedY = 0.408 * cos(supportAngle) + 0.372 * cos(supportAngle + 0.07) + 0.081
-    const y = (plantedY + (devil ? 0.05 : woman ? 0.011 : 0) * step * step) * scale
+    const groundY = person.meter > 3055 ? socavonFloor(xx, zz) : 0
+    const y = groundY + (plantedY + (devil ? 0.05 : woman ? 0.011 : 0) * step * step) * scale
     root.makeRotationY(angle).scale(bounds.center.setScalar(scale)).setPosition(xx, y, zz)
     shade.setMatrixAt(
       shade.count++,
-      local.makeRotationY(yaw).scale(bounds.center.setScalar(scale)).setPosition(xx, 0.033, zz),
+      local.makeRotationY(yaw).scale(bounds.center.setScalar(scale)).setPosition(xx, groundY + 0.033, zz),
     )
     rot(torso, devil ? 0.045 * pulse : 0.025, weight * 0.164, swing * 0.076).premultiply(root)
     pose(body, torso)
@@ -676,6 +679,7 @@ export function createParade(scene, sample, length) {
 
   function update(time, x, z, meter = 0, camera = null) {
     for (const batch of batches) batch.count = 0
+    const camAlt = camera ? altitude(camera.position.x, camera.position.z) : 0
     if (camera) {
       camera.updateMatrixWorld()
       frustum.setFromProjectionMatrix(
@@ -706,7 +710,8 @@ export function createParade(scene, sample, length) {
         p.x += dz * step
         p.z -= dx * step
       }
-      bounds.center.set(p.x, 1.2, p.z)
+      const groundY = p.meter > 3055 ? socavonFloor(p.x, p.z) : 0
+      bounds.center.set(p.x, groundY + 1.2 + (camera ? altitude(p.x, p.z) - camAlt : 0), p.z)
       if (camera && !frustum.intersectsSphere(bounds)) continue
       pool.push(p)
     }

@@ -673,7 +673,13 @@ export function createCityCore(scene, options = {}) {
       })
     }
     if (!t) {
-      if (islaEstacion(originalRing(rings[0])) || esFaro(originalRing(rings[0]))) continue
+      if (
+        islaEstacion(originalRing(rings[0])) ||
+        esFaro(originalRing(rings[0])) ||
+        rings[0][0].join() === '-1423.06,1003.84' ||
+        rings[0][0].join() === '-1402.69,938.84'
+      )
+        continue
       floor(rings, 0.115)
       for (const ring of rings) {
         if (ring[0][0] === -894.24 && ring[0][1] === 1280.22) {
@@ -707,7 +713,7 @@ export function createCityCore(scene, options = {}) {
     if (rings[0].every(([x, z]) => Math.hypot(x - plaza.x, z - plaza.z) < 62)) continue
     const isleta =
       solarEstacion(originalRing(rings[0])) || esFaro(originalRing(rings[0])) ||
-      ['-895.43,1279.13', '-1123.91,1412.63'].includes(rings[0][0].join())
+      ['-895.43,1279.13', '-1123.91,1412.63', '-1421.89,1005.34'].includes(rings[0][0].join())
     const seed = 934595 + numeroManzana++ * 6337
     const sorteo = serieManzana(r, rings[0], seed, parcelarFn)
     if (esUnion(originalRing(rings[0]))) continue
@@ -784,6 +790,12 @@ export function createCityCore(scene, options = {}) {
           // by the public baths, retaining wall and exterior steps in juninCorner.
           if (lot.front?.painted === 'terracing' || Math.hypot(X + 1396.95, Z - 920.44) < 0.12)
             continue
+          // Evitar superposición sobre las casas de esquina modeladas en juninCorner.
+          if (X > -1408 && X < -1390 && Z > 901 && Z < 920) {
+            const jx = (X + 1410.72) * 0.6865 - (Z - 932.29) * 0.7271
+            const jz = (X + 1410.72) * 0.7271 + (Z - 932.29) * 0.6865
+            if (jx > 23.5 && jx < 26.2 && jz > -16.5 && jz < 3.0) continue
+          }
           // Low stepped retaining walls behind the Junín stairway.
           if (
             Math.hypot(X + 1425.1, Z - 921.03) < 0.12 ||
@@ -1066,11 +1078,22 @@ export function createCityCore(scene, options = {}) {
       center = new Batch(),
       b = new Batch(),
       a = new Batch()
+    const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
       if (w.front?.nivelar)
         enLadera(w, [b, a, walls, center], () =>
           streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro))
-      else streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+      else if (enLaderaSocavon(w)) {
+        const cota = altitude(w.x, w.z)
+        const baseBatches = [b, a, walls, shops, center]
+        const baseStart = baseBatches.map((m) => m.p.length)
+        const frontStart = fronts.map((f) => (f ? f.p.length : 0))
+        streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+        baseBatches.forEach((m, i) => nivelarPredio(cota, m.p, baseStart[i]))
+        fronts.forEach((f, i) => {
+          if (f) nivelarPredio(cota, f.p, frontStart[i])
+        })
+      } else streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
     }
     for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
     for (const t of c.trees) tree(b, ...t)
@@ -1139,7 +1162,14 @@ export function createCityCore(scene, options = {}) {
           else centro.calleCentro(g, true)
         }
       } else if (w.front) {
-        relief(detail, w, signs, texto)
+        if (w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895) {
+          const cota = altitude(w.x, w.z)
+          const d0 = detail.p.length
+          const s0 = signs.p.length
+          relief(detail, w, signs, texto)
+          nivelarPredio(cota, detail.p, d0)
+          nivelarPredio(cota, signs.p, s0)
+        } else relief(detail, w, signs, texto)
       }
     }
     if (close.p.length && centro) {

@@ -34,11 +34,41 @@ import {
   createPlazaBlocked,
   localToWorld,
 } from './plazaLayout'
+import {
+  summit,
+  upperTerminal,
+  buildTelefericoLine,
+  buildTelefericoCabin,
+  telefericoElevation,
+  TELEFERICO_LOWER,
+  TELEFERICO_UPPER,
+  TELEFERICO_CABIN_COUNT,
+  MONUMENTO_VIRGEN,
+  createConvento,
+  createTobogan,
+  createHill,
+  createSocavon,
+  createCivica,
+  createPlaza,
+  createBolivarPaint,
+  socavonFloor,
+  socavonBlocked,
+  socavonInside,
+  conventoFloor,
+  conventoBlocked,
+  toboganFloor,
+  toboganBlocked,
+  civicaFloor,
+  hillFloor,
+  isChute,
+} from './landmarks'
+import { collectCivicaObstacles, ESTACION_SOCAVON_COORD } from './civica'
 import city from './trazaCentro'
 
 const { sin, cos, abs, hypot, PI } = Math
-const landmarkSides = [-1, 1]
-const landmarkIron = 0x26413e
+const TOBOGAN_DOWN_X = 0.06942
+const TOBOGAN_DOWN_Z = 0.99759
+const INTEREST_STREETS = new Set(['El Socavón', 'El Tobogán', 'Avenida Cívica'])
 const noopMasonry = { box() {}, orb() {}, round() {}, beam() {} }
 const noopBlock = () => {}
 
@@ -117,134 +147,21 @@ function landmarkMasonry() {
   return { box, orb, round, beam, mesh }
 }
 
-function summitSculpture(b) {
-  const { round, orb, beam } = b
-  const pale = 0xe7dfd5,
-    amber = 0xe3b565
-  round(0xbbb9ac, 0, 163.8, 0, 18, 8.6, 14, 16)
-  round(amber, 0, 168.15, 0, 14.5, 0.49)
-  round(pale, 0, 179.7, 0, 12.56, 23, 4.81, 24)
-  orb(pale, 0, 190, 0, 6.54, 5.15, 5.3)
-  orb(0xd7ad91, 0, 194, 2.7, 3.38, 3.55, 2.71)
-  round(pale, 0, 192, 0, 5.91, 8.85, 3.41)
-  round(amber, 0, 199, 0, 3.39, 4.37, 4.29)
-  for (let k = 0; k < 20; k++) {
-    const a = (k * PI) / 10
-    beam(
-      k % 3 ? 0xc8c9c7 : amber,
-      [12.52 * sin(a), 168.6, 12.52 * cos(a)],
-      [4.88 * sin(a), 190, 4.88 * cos(a)],
-      0.36,
-    )
-    beam(amber, [3.46 * sin(a), 199, 3.46 * cos(a)], [5.36 * sin(a), 202.94, 5.36 * cos(a)], 0.32)
-    orb(amber, 5.36 * sin(a), 203, 5.36 * cos(a), 0.42, 0.6, 0.42)
-  }
-  for (const i of landmarkSides) beam(pale, [i * 3, 189, 1], [i * 6.64, 185.1, 5.3], 2.1)
-  beam(amber, [-7.1, 185, 5.4], [-7.1, 192, 5.4], 0.47)
-  orb(amber, -7.1, 192.8, 5.4, 0.54, 1, 0.54)
-  orb(pale, 5.6, 188, 5.4, 2.1, 3.7, 2.32)
-  orb(0xd7ad91, 5.6, 191.6, 5.4, 1.56, 1.83, 1.52)
-}
-
-function createChurchStub(o) {
+function createChurchMath(o) {
   const az = 1.813,
     ca = cos(az),
     sa = sin(az),
-    level = 0.84,
     centre = 10.4,
-    portal = 12.8,
-    limit = 23.2
-  const rows = [
-    -15, -13.95, -12.9, -11.85, -10.8, -9.75, -8.7, -5.9, -4.85, -3.8, -2.75, -1.7, -0.65, 0.4, 3.4,
-    4.45, 5.5, 6.55, 7.6, 8.65, 9.7, 15, 16.05, 17.1, 18.15, 19.2,
-  ]
-  const piers = [-17.8, -11, -4.2, 2.6, 9.4, 16.2, 22.6]
-  const poles = [
-    [-30.2, 5.96],
-    [21.27, 24.84],
-    [27.47, 52.82],
-    [-36, 34],
-  ]
-  const houses = [
-    [-31, -4.1, 10],
-    [-41, -4.5, 10],
-    [-40, -10.35, 10.7],
-    [-46, 6.5, 9.25],
-  ]
-  const booths = [
-    [19.73, 19.63],
-    [19.79, 23.74],
-    [20.11, 27.53],
-  ]
-  const toLocal = (x, z) => {
-    const dx = x - o.x,
-      dz = z - o.z
-    return [ca * dx - sa * dz, sa * dx + ca * dz]
-  }
+    portal = 12.8
   const loc = (x, z, yaw) => ({ x: o.x + ca * x + sa * z, z: o.z - sa * x + ca * z, yaw })
-  function floorAt(x, z) {
-    if (z > 5.35 || x < -35.5 || x > limit) return 0
-    if (x < -24.39 && z <= 0) return 0
-    if (z > 0) {
-      const i = Math.min(6, 1 + Math.floor((5.35 - z) / 0.43))
-      if (abs(x + 17) < 4.325 && z < 2.85)
-        return level + 0.138 * Math.min(3, 1 + Math.floor((2.85 - z) / 0.235))
-      return Math.max(0, i * 0.14)
-    }
-    if (z < -24) return 0
-    const u = -z - centre
-    if (x < -16.617 && abs(u) < 9.43) {
-      if (x < -20.416 && abs(u) < 4.64)
-        return 1.272 + 0.134 * Math.min(3, 1 + Math.floor((-20.416 - x) / 0.297))
-      return level + 0.144 * Math.min(3, 1 + Math.floor((-16.617 - x) / 0.321))
-    }
-    return level
-  }
-  const insideAt = (x, z) => x > -24.39 && x < limit && z < 0.5 && z > -24
-  function solidAt(x, z) {
-    if (
-      z <= 54 &&
-      z >= -16 &&
-      x <= 29 &&
-      x >= -52 &&
-      ((x > -35.73 && x < -24.1 && abs(z + 0.089) < 0.32) ||
-        poles.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 0.235) ||
-        houses.some(([a, b, w]) => abs(x - a) < w / 2 + 0.29 && z < b + 0.35 && z > b - 5.6) ||
-        booths.some(([a, b]) => abs(x - a) < 1.51 && abs(z - b) < 1.73))
-    )
-      return true
-    if (z > 2.03 || z < -24.32 || x > 23.49 || x < -30.86) return false
-    const u = -z - centre
-    if (x < -24.39)
-      return z < 0.18 && z > -19.62 + (abs(x) - 24.39) * 1.057 && z < 0.18 - (abs(x) - 24.39) * 1.211
-    if (z > -1.25) {
-      if (abs(x + 2.47) < 0.786 && z < 1.966) return true
-      if (abs(x - portal) < 1.059) return false
-      return z < (abs(x + 17) < 4.588 || abs(x - portal) < 2.692 ? 1.605 : 1.062)
-    }
-    if (x > 22.205 || z < -23.107 || x < -23.573) return true
-    if (abs(u) < 5.83 && abs(u) > 3.721 && piers.some((v) => abs(x - v) < 1.095)) return true
-    if (abs(u) > 1.045 && abs(u) < 4.51 && rows.some((v) => abs(x - v - 0.112) < 0.678)) return true
-    if (x < -16.316) {
-      if (abs(x + 19.325) < 0.691 && abs(u - 2.955) < 0.829) return true
-      if (x < -20.29 && abs(u) > 5.167) return true
-      if (abs(u) > 8.844) return true
-      if (x < -20.111 && abs(u) > 4.316) return true
-      if (abs(u) < 1.898 && x < -20.605) return true
-      if (abs(abs(u) - 3.26) < 1.07 && abs(x + 21.255) < 0.845) return true
-      if (abs(x + 18.664) < 0.427 && abs(u) > 1.036 && abs(u) < 4.366) return true
-    }
-    return false
-  }
-  const test = (fn, x, z) => fn(...toLocal(x, z))
   return {
     entrance: loc(portal, 2.5, az - PI),
     exit: loc(portal, -1.5, az),
     nave: loc(portal, -centre, az - PI / 2),
     altar: loc(-11.2, -centre, az - PI / 2),
-    inside: (x, z) => test(insideAt, x, z),
-    floor: (x, z) => test(floorAt, x, z),
-    blocked: (x, z) => test(solidAt, x, z),
+    inside: socavonInside,
+    floor: socavonFloor,
+    blocked: socavonBlocked,
   }
 }
 
@@ -307,29 +224,13 @@ function createProgressiveLandmarks(scene, proj, festival) {
     medianVillarroel,
   )
   add({ x: -72.92, z: 196.371 }, -Math.atan2(5.11, 8.32), panelVillarroel)
-  let hillMod = null,
-    hillPromise = null,
-    hillFloorFn = null
+  let hillMod = null
   const hill = {
     blocked: (x, z) => (hillMod ? hillMod.blocked(x, z) : false),
     isBuilt: () => !!hillMod?.isBuilt(),
     ensureBuilt() {
-      if (hillMod) return hillMod.ensureBuilt()
-      if (hillPromise || landmarkRetries.blocked('hill')) return
-      pendingLoads++
-      hillPromise = import('./hill')
-        .then(({ createHill, hillFloor }) => {
-          landmarkRetries.clear('hill')
-          if (disposed) return
-          hillFloorFn = hillFloor
-          hillMod = createHill(scene, landmarkMasonry, { progressive: true })
-          hillMod.ensureBuilt()
-        })
-        .catch(() => {
-          landmarkRetries.markFailed('hill')
-          hillPromise = null
-        })
-        .finally(() => pendingLoads--)
+      if (!hillMod) hillMod = createHill(scene, landmarkMasonry, { progressive: true })
+      hillMod.ensureBuilt()
     },
     dispose() {
       hillMod?.dispose()
@@ -337,46 +238,15 @@ function createProgressiveLandmarks(scene, proj, festival) {
   }
   const crossings = createCrossings(scene, landmarkMasonry, festival)
   obstacles.push(...crossings.obstacles)
-  add([-17.9746967, -67.1205356], PI - 0.3, summitSculpture, true)
-  const station = [-17.96724, -67.11815]
-  const start = proj(station),
-    end = proj([-17.9745098, -67.1206075])
+  add(MONUMENTO_VIRGEN, PI - 0.3, summit, true)
+  const start = proj(TELEFERICO_LOWER),
+    end = proj(TELEFERICO_UPPER)
   const cableYaw = Math.atan2(end.x - start.x, end.z - start.z)
   const reach = hypot(end.x - start.x, end.z - start.z)
-  const elevation = (t) => 7 + 161 * t - 8 * sin(PI * t)
-  const cableway = add(
-    station,
-    cableYaw,
-    ({ box, beam, round }) => {
-      for (let i = 0; i <= 8; i++) {
-        const t = i / 8,
-          h = elevation(t)
-        if (i > 0) {
-          round(0x868987, 0, h / 2, t * reach, 1.19, h, 0.56)
-          box(0x606769, 0, h - 0.28, t * reach, 6, 0.53, 0.82)
-        }
-        if (i < 8)
-          for (const s of landmarkSides)
-            beam(
-              0x555860,
-              [s * 2, h, t * reach],
-              [s * 2, elevation(t + 0.125), (t + 0.125) * reach],
-              0.048,
-              4,
-            )
-      }
-    },
-    true,
-  )
-  const cabin = landmarkMasonry()
-  cabin.box(0xe74530, 0, -3.12, 0, 2.36, 0.89, 2.23)
-  cabin.box(0x263e56, 0, -2.04, 0, 2.3, 1.31, 2.19)
-  cabin.box(0xf5e5d3, 0, -1.28, 0, 2.48, 0.21, 2.3)
-  cabin.box(landmarkIron, 0, -0.57, 0, 0.16, 1.18, 0.19)
-  for (const s of landmarkSides)
-    for (const i of landmarkSides) cabin.box(landmarkIron, s * 1.11, -2, i * 1.06, 0.12, 1.49, 0.12)
-  const proto = cabin.mesh(distant)
-  const gondolas = new T.InstancedMesh(proto.geometry, distant, 18)
+  const upperStation = add(TELEFERICO_UPPER, cableYaw, upperTerminal, true)
+  const cableway = add(TELEFERICO_LOWER, cableYaw, (b) => buildTelefericoLine(b, reach), true)
+  const proto = buildTelefericoCabin(landmarkMasonry).mesh(distant)
+  const gondolas = new T.InstancedMesh(proto.geometry, distant, TELEFERICO_CABIN_COUNT)
   gondolas.frustumCulled = false
   scene.add(gondolas)
   pieces.push(gondolas)
@@ -389,122 +259,69 @@ function createProgressiveLandmarks(scene, proj, festival) {
   const civStart = proj([-17.9680793, -67.1181127])
   const civEnd = proj([-17.9671616, -67.1178305])
   const civMid = { x: (civStart.x + civEnd.x) / 2, z: (civStart.z + civEnd.z) / 2 }
-  const churchMath = createChurchStub(socavonPos)
+  const civYaw = Math.atan2(civEnd.x - civStart.x, civEnd.z - civStart.z)
+  const civCable = proj(ESTACION_SOCAVON_COORD)
+  const civCableYaw = Math.atan2(end.x - civCable.x, end.z - civCable.z)
+  const civInitialObstacles = collectCivicaObstacles(civStart, civYaw, civCable, civCableYaw)
+  obstacles.push(...civInitialObstacles.obstacles)
+  festivalObstacles.push(...civInitialObstacles.festivalObstacles)
+
+  const churchMath = createChurchMath(socavonPos)
   const plazaLayout = collectPlazaLayout(plazaPos)
   obstacles.push(...plazaLayout.obstacles)
   const plazaBlocked = createPlazaBlocked(plazaPos, plazaLayout.beds)
-  const caConv = cos(1.813),
-    saConv = sin(1.813)
 
-  let disposed = false,
-    pendingLoads = 0,
-    lastTime = 0,
+  let lastTime = 0,
     lastX = 0,
     lastZ = 0,
     lastAerial = false
   let bolivarMod = null,
-    bolivarPromise = null,
     cloisterMod = null,
-    cloisterPromise = null,
+    toboganMod = null,
     churchMod = null,
-    churchPromise = null,
     plazaMod = null,
-    plazaPromise = null,
-    civicaMod = null,
-    civicaPromise = null,
-    civicaFloorFn = null
-
-  const landmarkRetries = createRetryTracker()
+    civicaMod = null
 
   function loadBolivar() {
-    if (bolivarMod || bolivarPromise || landmarkRetries.blocked('bolivar')) return
-    pendingLoads++
-    bolivarPromise = import('./bolivarPintura')
-      .then(({ createBolivarPaint }) => {
-        landmarkRetries.clear('bolivar')
-        if (disposed) return
-        bolivarMod = createBolivarPaint(scene)
-        bolivarMod.update(lastX, lastZ)
-      })
-      .catch(() => {
-        landmarkRetries.markFailed('bolivar')
-        bolivarPromise = null
-      })
-      .finally(() => pendingLoads--)
+    if (bolivarMod) return
+    bolivarMod = createBolivarPaint(scene)
+    bolivarMod.update(lastX, lastZ)
   }
   function loadCloister() {
-    if (cloisterMod || cloisterPromise || landmarkRetries.blocked('cloister')) return
-    pendingLoads++
-    cloisterPromise = import('./convento')
-      .then(({ createConvento }) => {
-        landmarkRetries.clear('cloister')
-        if (disposed) return
-        cloisterMod = createConvento(scene, proj)
-        cloisterMod.update(lastTime, lastX, lastZ)
-      })
-      .catch(() => {
-        landmarkRetries.markFailed('cloister')
-        cloisterPromise = null
-      })
-      .finally(() => pendingLoads--)
+    if (cloisterMod) return
+    cloisterMod = createConvento(scene, proj)
+    cloisterMod.update(lastTime, lastX, lastZ)
+  }
+  function loadTobogan() {
+    if (toboganMod) return
+    toboganMod = createTobogan({ scene })
+    toboganMod.update(lastTime, lastX, lastZ)
   }
   function loadChurch() {
-    if (churchMod || churchPromise || landmarkRetries.blocked('church')) return
-    pendingLoads++
-    churchPromise = import('./socavon')
-      .then(({ createSocavon }) => {
-        landmarkRetries.clear('church')
-        if (disposed) return
-        churchMod = createSocavon(scene, proj)
-        churchMod.update(lastTime, lastX, lastZ, lastAerial)
-      })
-      .catch(() => {
-        landmarkRetries.markFailed('church')
-        churchPromise = null
-      })
-      .finally(() => pendingLoads--)
+    if (churchMod) return
+    churchMod = createSocavon(scene, proj)
+    churchMod.update(lastTime, lastX, lastZ, lastAerial)
   }
   function loadPlaza() {
-    if (plazaMod || plazaPromise || landmarkRetries.blocked('plaza')) return
-    pendingLoads++
-    plazaPromise = import('./plaza')
-      .then(({ createPlaza }) => {
-        landmarkRetries.clear('plaza')
-        if (disposed) return
-        plazaMod = createPlaza(scene, proj)
-        plazaMod.update(lastTime, lastX, lastZ)
-      })
-      .catch(() => {
-        landmarkRetries.markFailed('plaza')
-        plazaPromise = null
-      })
-      .finally(() => pendingLoads--)
+    if (plazaMod) return
+    plazaMod = createPlaza(scene, proj)
+    plazaMod.update(lastTime, lastX, lastZ)
   }
   function loadCivica() {
-    if (civicaMod || civicaPromise || landmarkRetries.blocked('civica')) return
-    pendingLoads++
-    civicaPromise = import('./civica')
-      .then(({ createCivica, civicaFloor }) => {
-        landmarkRetries.clear('civica')
-        if (disposed) return
-        civicaFloorFn = civicaFloor
-        civicaMod = createCivica(scene, proj, festival)
-        obstacles.push(...civicaMod.obstacles)
-        festivalObstacles.push(...civicaMod.festivalObstacles)
-        civicaMod.update(lastTime, lastX, lastZ)
-      })
-      .catch(() => {
-        landmarkRetries.markFailed('civica')
-        civicaPromise = null
-      })
-      .finally(() => pendingLoads--)
+    if (civicaMod) return
+    civicaMod = createCivica(scene, proj, festival)
+    civicaMod.update(lastTime, lastX, lastZ)
   }
   function checkTriggers(x, z) {
     if (hypot(x - socavonPos.x, z - socavonPos.z) < 480) {
       loadChurch()
       loadCloister()
+      loadTobogan()
     }
-    if (hypot(x - civMid.x, z - civMid.z) < 480) loadCivica()
+    if (hypot(x - civMid.x, z - civMid.z) < 480) {
+      loadCivica()
+      loadTobogan()
+    }
     if (hypot(x - plazaPos.x, z - plazaPos.z) < 480 || hypot(x - marketPos.x, z - marketPos.z) < 480)
       loadPlaza()
     const bdx = Math.max(0, -937 - x, x + 543)
@@ -523,21 +340,13 @@ function createProgressiveLandmarks(scene, proj, festival) {
     blocked: (x, z) => (plazaMod ? plazaMod.blocked(x, z) : plazaBlocked(x, z)),
   }
   const cloister = {
-    blocked(x, z) {
-      if (cloisterMod) return cloisterMod.blocked(x, z)
-      if (x > -1416 && x < -1391 && z > 910 && z < 935) {
-        const u = (x + 1410.72) * 0.6865 - (z - 932.29) * 0.7271
-        const v = (x + 1410.72) * 0.7271 + (z - 932.29) * 0.6865
-        if (u > -1.1 && u < 24.58 && v > -7.1 && v < (u < 11.32 ? 0.5 : u < 16.15 ? 0.85 : 2.07))
-          return true
-      }
-      const dx = x - socavonPos.x,
-        dz = z - socavonPos.z
-      if (abs(dx) > 52 || abs(dz) > 60) return false
-      const a = dx * caConv - dz * saConv,
-        d = dx * saConv + dz * caConv
-      return a > 22.851 && a < 53.11 && d > -27.571 && d < 19.39
-    },
+    floor: conventoFloor,
+    blocked: conventoBlocked,
+  }
+  const tobogan = {
+    floor: toboganFloor,
+    blocked: toboganBlocked,
+    isChute,
   }
 
   return {
@@ -546,16 +355,17 @@ function createProgressiveLandmarks(scene, proj, festival) {
     hill,
     plaza,
     cloister,
+    tobogan,
     festivalObstacles,
-    civicaFloor: (x, z) => (civicaFloorFn ? civicaFloorFn(x, z) : 0),
-    hillFloor: (x, z) => (hillFloorFn ? hillFloorFn(x, z) : 0),
+    civicaFloor,
+    hillFloor,
     preloadAt(x, z) {
       lastX = x
       lastZ = z
       northPaint.preloadAt(x, z)
       checkTriggers(x, z)
     },
-    hasPending: () => pendingLoads > 0 || !hill.isBuilt(),
+    hasPending: () => !hill.isBuilt(),
     update(time, x, z, aerial, aligned, { firstFrame = false, urgent = false } = {}) {
       lastTime = time
       lastX = x
@@ -563,8 +373,9 @@ function createProgressiveLandmarks(scene, proj, festival) {
       lastAerial = aerial
       if (!firstFrame || (urgent && x < -1200)) hill.ensureBuilt()
       northPaint.update(x, z)
-      gondolas.visible = cableway.visible = !aligned
-      crossings.update(x, z, aerial, aligned)
+      const hideCable = !!aligned && !INTEREST_STREETS.has(aligned?.street)
+      gondolas.visible = cableway.visible = upperStation.visible = !hideCable
+      crossings.update(x, z, aerial, !!aligned)
       for (const item of clusters) {
         const g = item.holder
         const near = hypot(g.position.x - x, g.position.z - z) < 302
@@ -581,16 +392,17 @@ function createProgressiveLandmarks(scene, proj, festival) {
         }
         g.visible = visible
       }
-      for (let i = 0; i < 18; i++) {
-        const side = i < 9 ? 1 : -1
-        let t = (time / 192 + i / 9) % 1
+      const perSide = TELEFERICO_CABIN_COUNT / 2
+      for (let i = 0; i < TELEFERICO_CABIN_COUNT; i++) {
+        const side = i < perSide ? 1 : -1
+        let t = (time / 192 + (i % perSide) / perSide) % 1
         if (side < 0) t = 1 - t
         pose
           .makeRotationY(cableYaw)
           .setPosition(
-            start.x + (end.x - start.x) * t + side * 2 * cos(cableYaw),
-            elevation(t),
-            start.z + (end.z - start.z) * t - side * 2 * sin(cableYaw),
+            start.x + (end.x - start.x) * t + side * 2.0 * cos(cableYaw),
+            telefericoElevation(t, reach),
+            start.z + (end.z - start.z) * t - side * 2.0 * sin(cableYaw),
           )
         gondolas.setMatrixAt(i, pose)
       }
@@ -598,16 +410,17 @@ function createProgressiveLandmarks(scene, proj, festival) {
       checkTriggers(x, z)
       bolivarMod?.update(x, z)
       cloisterMod?.update(time, x, z)
+      toboganMod?.update(time, x, z)
       churchMod?.update(time, x, z, aerial)
       plazaMod?.update(time, x, z)
       civicaMod?.update(time, x, z)
     },
     dispose() {
-      disposed = true
       for (const fn of cleanups) fn()
       northPaint.dispose()
       bolivarMod?.dispose()
       cloisterMod?.dispose()
+      toboganMod?.dispose()
       churchMod?.dispose()
       plazaMod?.dispose()
       civicaMod?.dispose()
@@ -753,8 +566,16 @@ export function startWalk(
   const landmarks = createProgressiveLandmarks(scene, project, festival)
   const { church } = landmarks
   const surface = (x, z) =>
-    landmarks.hillFloor(x, z) || church.floor(x, z) || pisoUnion(x, z) ||
-    pisoMontesinos(x, z) || pisoPresidente(x,z) || pisoConchupata(x,z) || landmarks.civicaFloor(x, z)
+    church.floor(x, z) ||
+    landmarks.tobogan.floor(x, z) ||
+    landmarks.cloister.floor(x, z) ||
+    landmarks.hillFloor(x, z) ||
+    pisoUnion(x, z) ||
+    pisoMontesinos(x, z) ||
+    pisoPresidente(x, z) ||
+    pisoConchupata(x, z) ||
+    landmarks.civicaFloor(x, z)
+  const heightAt = (a, b) => altitude(a, b) + surface(a, b)
   const visitors = createVisitors(festival, project, city, landmarks, fiesta)
   const walker = createWalker(scene)
   const guide = createGuide(scene, camera, overlay, troupe, fiesta, inspect)
@@ -996,7 +817,10 @@ export function startWalk(
   function goTo(a, b, arriba=false) {
     stopWalking()
     vx = vz = 0
-    path = nivel || arriba ? rutaPasarela(x,z,nivel,a,b,arriba,blocked,findPath) : findPath(x, z, a, b, blocked)
+    path =
+      nivel || arriba
+        ? rutaPasarela(x, z, nivel, a, b, arriba, blocked, findPath)
+        : findPath(x, z, a, b, blocked, heightAt)
     if (!path.length && hypot(x - a, z - b) > 0.7) {
       notice = 'Elige un punto de la calle más cercano'
       until = clock + 2
@@ -1020,7 +844,7 @@ export function startWalk(
     let last = { x, z }
     for (const point of points) {
       if (hypot(point.x - last.x, point.z - last.z) < 0.05) continue
-      const steps = findPath(last.x, last.z, point.x, point.z, blocked)
+      const steps = findPath(last.x, last.z, point.x, point.z, blocked, heightAt)
       if (!steps.length || hypot(steps.at(-1).x - point.x, steps.at(-1).z - point.z) > 0.2) {
         stopWalking()
         notice = 'Acércate a la puerta del lado derecho'
@@ -1082,7 +906,7 @@ export function startWalk(
     if (hypot(p.x - x, p.z - z) > 230 || m < -32 || m > meters - 10) return stopWalking()
     const target = sample(m)
     const gap = hypot(x - target.x, z - target.z)
-    if (gap > 0.3) path = findPath(x, z, target.x, target.z, blocked)
+    if (gap > 0.3) path = findPath(x, z, target.x, target.z, blocked, heightAt)
     if (gap > 1 && !path.length) {
       stopWalking()
       notice = 'Acércate a la comparsa para acompañarla'
@@ -1109,17 +933,32 @@ export function startWalk(
         return goTo(puente.x,puente.z,true)
     }
     ground.constant = -surface(x, z) - altitude(x, z) + level
-    const at = ray.ray.intersectPlane(ground, new T.Vector3())
-    // El rayo también puede cortar las gradas y el paseo elevado
-    // de Conchupata al este de la ladera del Socavón.
-    if (at && (at.x < -900 || x < -900 || enLaderaFaro(x,z) || enLaderaFaro(at.x,at.z))) {
-      let a = 0,
-        b = at.distanceTo(camera.position) + 260
-      for (let i = 0; i < 18; i++) {
-        const mid = (a + b) * 0.5
-        ray.ray.at(mid, at)
-        if (at.y > surface(at.x, at.z) + altitude(at.x, at.z) - level) a = mid
-        else b = mid
+    let at = ray.ray.intersectPlane(ground, new T.Vector3())
+    // El rayo también puede cortar las gradas, la ladera del Socavón/Tobogán y el paseo de Conchupata.
+    const slopedClick =
+      (at && (at.x < -900 || enLaderaFaro(at.x, at.z))) || x < -900 || enLaderaFaro(x, z)
+    if (slopedClick) {
+      const maxT = at ? Math.min(360, at.distanceTo(camera.position) + 220) : 260
+      const probe = new T.Vector3()
+      let lo = 0,
+        hi = -1
+      for (let t = 4; t <= maxT; t += 5) {
+        ray.ray.at(t, probe)
+        if (probe.y <= surface(probe.x, probe.z) + altitude(probe.x, probe.z) - level) {
+          hi = t
+          break
+        }
+        lo = t
+      }
+      if (hi > 0) {
+        at = at || new T.Vector3()
+        for (let i = 0; i < 16; i++) {
+          const mid = (lo + hi) * 0.5
+          ray.ray.at(mid, at)
+          if (at.y > surface(at.x, at.z) + altitude(at.x, at.z) - level) lo = mid
+          else hi = mid
+        }
+        ray.ray.at((lo + hi) * 0.5, at)
       }
     }
     if (at && hypot(x - at.x, z - at.z) < 240) goTo(at.x, at.z)
@@ -1164,6 +1003,7 @@ export function startWalk(
     if (!festival.visible && traffic?.blocked(a, b)) return true
     if (
       landmarks.cloister.blocked(a, b) ||
+      landmarks.tobogan.blocked(a, b) ||
       landmarks.hill.blocked(a, b) ||
       church.blocked(a, b) ||
       landmarks.plaza.blocked(a, b) ||
@@ -1186,6 +1026,7 @@ export function startWalk(
   function avanzar(a,b) {
     const alto=nivelPasarela(a,b,nivel)
     if(alto==null || (!alto&&blocked(a,b)))return false
+    if (!alto && !nivel && abs(heightAt(a, b) - heightAt(x, z)) > 0.95) return false
     x=a
     z=b
     nivel=alto
@@ -1260,12 +1101,29 @@ export function startWalk(
     const forward = is('KeyW', 'ArrowUp') - is('KeyS', 'ArrowDown') + stick.z
     yaw += (is('ArrowLeft', 'KeyQ') - is('ArrowRight', 'KeyE')) * dt * 1.85
     const speed = (fast ? 7.8 : targetDistance ? 3.25 : 2.52) / Math.max(1, hypot(right, forward))
-    const alpha = 1 - Math.exp(-15 * dt)
-    vx += ((forward * sin(yaw) - right * cos(yaw)) * speed - vx) * alpha
-    vz += ((forward * cos(yaw) + right * sin(yaw)) * speed - vz) * alpha
+    let targetVx = (forward * sin(yaw) - right * cos(yaw)) * speed
+    let targetVz = (forward * cos(yaw) + right * sin(yaw)) * speed
+    // Deslizamiento suave cuesta abajo en la pista de hormigón de El Tobogán
+    // (si el usuario no camina cuesta arriba, mantiene control lateral completo).
+    const onChute = !nivel && landmarks.tobogan.isChute(x, z)
+    if (onChute) {
+      const inputDown = targetVx * TOBOGAN_DOWN_X + targetVz * TOBOGAN_DOWN_Z
+      if (inputDown >= -0.45 && z < 944.4) {
+        const taper = clamp((944.4 - z) / 5.5, 0.2, 1)
+        const glideSpeed = (fast ? 9.2 : 6.4) * taper
+        const lateral = targetVx * TOBOGAN_DOWN_Z - targetVz * TOBOGAN_DOWN_X
+        const down = Math.max(inputDown, glideSpeed)
+        targetVx = down * TOBOGAN_DOWN_X + lateral * TOBOGAN_DOWN_Z
+        targetVz = down * TOBOGAN_DOWN_Z - lateral * TOBOGAN_DOWN_X
+      }
+    }
+    const alpha = 1 - Math.exp(-(onChute ? 6.5 : 15) * dt)
+    vx += (targetVx - vx) * alpha
+    vz += (targetVz - vz) * alpha
     if (hypot(vx, vz) < 0.01) return
-    // Aun corriendo y con pocos fotogramas, probar cada peldaño.
-    const n = enBelzu(x,z) ? Math.max(1, Math.ceil(hypot(vx,vz)*dt/.093)) : 1
+    // Aun corriendo y con pocos fotogramas, probar cada peldaño y muro estrecho del Socavón.
+    const fineStep = enBelzu(x, z) ? 0.093 : x < -1330 && z > 880 && z < 1055 ? 0.14 : 0
+    const n = fineStep ? Math.max(1, Math.ceil((hypot(vx, vz) * dt) / fineStep)) : 1
     const dx=vx*dt/n, dz=vz*dt/n
     for(let i=0;i<n;i++) {
       if(avanzar(x+dx,z+dz))continue
@@ -1312,6 +1170,10 @@ export function startWalk(
       z - cos(yaw) * distance * cos(angleY),
     )
     camera.position.y += altitude(x, z) - altitude(camera.position.x, camera.position.z)
+    if (aerial > 0.1) {
+      const camGround = surface(camera.position.x, camera.position.z) + 1.4
+      if (camera.position.y < camGround) camera.position.y = camGround
+    }
     camera.rotation.set(angleY + 0.062 * aerial, yaw + PI, 0, 'YXZ')
     camera.near = 0.065 + distance * 0.018
     camera.fov = (camera.aspect < 0.9 ? 82 : lensFov) - (camera.aspect < 0.9 ? 22 : 15) * aerial
@@ -1371,14 +1233,18 @@ export function startWalk(
       troupe.update(clock, x, z, h.meter, camera)
       visitors.update(clock, x, z, camera)
     } else camera.updateMatrixWorld()
-    landmarks.update(clock, x, z, distance > 4, !!aligned, { firstFrame, urgent })
+    landmarks.update(clock, x, z, distance > 4, aligned, { firstFrame, urgent })
     if (city.hasPending?.() || landmarks.hasPending?.()) {
       // Progressive chunks/landmarks continue streaming on subsequent RAF frames.
     }
     firstFrame = false
     urgent = false
     const scale = distance < 1.7 ? 0 : clamp(distance * 0.056, 1, 4)
-    walker.update(clock, x, z, heading, Math.min(8, speed), scale, nivel||surface(x, z))
+    const sliding =
+      !nivel &&
+      landmarks.tobogan.isChute(x, z) &&
+      ((x - oldX) * TOBOGAN_DOWN_X + (z - oldZ) * TOBOGAN_DOWN_Z) / (dt || 1) > 1.8
+    walker.update(clock, x, z, heading, Math.min(8, speed), scale, nivel || surface(x, z), sliding)
     const inside = church.inside(x, z)
     guide.update(
       clock,

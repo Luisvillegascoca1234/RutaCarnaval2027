@@ -1,4 +1,4 @@
-import { altitude } from './grade'
+import { altitude, divideGrade } from './grade'
 import * as T from 'three'
 import { nodes, segments, project } from './path'
 import { stops } from '../route'
@@ -52,11 +52,12 @@ function createRibbon() {
     }
     indices.push(n, n + 1, n + 2, n + 2, n + 1, n + 3)
   }
+  divideGrade(positions, indices, uv)
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(indices)
-  return new T.Mesh(
+  const mesh = new T.Mesh(
     g,
     new T.MeshBasicMaterial({
       map: texture,
@@ -66,6 +67,8 @@ function createRibbon() {
       forceSinglePass: true,
     }),
   )
+  mesh.frustumCulled = false
+  return mesh
 }
 
 function createTrail() {
@@ -78,7 +81,7 @@ function createTrail() {
   const dots = new T.InstancedMesh(new T.CircleGeometry(0.14, 12).rotateX(-PI / 2), mat, 460)
   const goal = new T.Mesh(new T.RingGeometry(0.46, 0.61, 32).rotateX(-PI / 2), mat)
   const temp = new T.Matrix4()
-  dots.frustumCulled = false
+  dots.frustumCulled = goal.frustumCulled = false
   dots.renderOrder = goal.renderOrder = 3
   return {
     dots,

@@ -4,6 +4,7 @@ import { paseantesCentro } from './actividadCentro'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { sample, nearest, profileAt, random, project } from './path'
+import { altitude } from './grade'
 import { mierDetails, styleMier, mierLocations } from './mierPeople'
 import { dailyLife } from './dailyLife'
 import data from './startBlocks'
@@ -1203,7 +1204,45 @@ function locations(city, landmarks) {
   }
   r=random(92364)
   paseantesCentro(people,open,add,r)
-  return people.filter((p) => !p.market?.replaced)
+  // Post-filter west Socavón / Junín pedestrians (after all RNG draws so downtown seeds
+  // remain untouched) to clear leveled building plinths (e.g. Baño Público) and match Atrio steps.
+  const clearWest = (px, pz) => {
+    if (
+      landmarks?.cloister?.blocked(px, pz) ||
+      landmarks?.church?.blocked(px, pz) ||
+      landmarks?.tobogan?.blocked(px, pz)
+    )
+      return false
+    // Keep clear of the leveled Baño Público foundation apron along Calle Junín
+    if (px > -1404.2 && px < -1395.5 && pz > 922.0 && pz < 926.5) return false
+    return true
+  }
+  return people.filter((p) => {
+    if (p.market?.replaced) return false
+    if (p.x < -1330) {
+      const span = p.reach ? [-p.reach, 0, p.reach] : [0]
+      for (const t of span) {
+        const px = p.x + t * sin(p.yaw),
+          pz = p.z + t * cos(p.yaw)
+        if (
+          !clearWest(px, pz) ||
+          !clearWest(px + 0.38, pz) ||
+          !clearWest(px - 0.38, pz) ||
+          !clearWest(px, pz + 0.38) ||
+          !clearWest(px, pz - 0.38)
+        )
+          return false
+      }
+      const lift = Math.max(
+        landmarks?.church?.floor?.(p.x, p.z) || 0,
+        landmarks?.civicaFloor?.(p.x, p.z) || 0,
+        landmarks?.conventoFloor?.(p.x, p.z) || 0,
+        landmarks?.toboganFloor?.(p.x, p.z) || 0,
+      )
+      if (lift > 0) p.y = Math.max(p.y, lift)
+    }
+    return true
+  })
 }
 
 export function createPedestrians(root, city, landmarks) {
@@ -1278,6 +1317,7 @@ export function createPedestrians(root, city, landmarks) {
     lastZ = Infinity
   function update(time, x, z, camera, parked) {
     for (const m of group.children) m.count = 0
+    const camAlt = camera ? altitude(camera.position.x, camera.position.z) : 0
     if (camera) {
       camera.updateMatrixWorld()
       frustum.setFromProjectionMatrix(
@@ -1299,7 +1339,7 @@ export function createPedestrians(root, city, landmarks) {
       const shift = p.reach * sin(cycle),
         vx = p.x + shift * sin(p.yaw),
         vz = p.z + shift * cos(p.yaw)
-      bounds.center.set(vx, 0.94, vz)
+      bounds.center.set(vx, p.y + 0.94 + (camera ? altitude(vx, vz) - camAlt : 0), vz)
       if (camera && !frustum.intersectsSphere(bounds)) continue
       const distance = hypot(vx - x, vz - z)
       if (distance < 0.82 || distance > 91) continue

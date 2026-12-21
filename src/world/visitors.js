@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { nearest, random, sample } from './path'
+import { altitude } from './grade'
 import { PLAZA_COORD, PLAZA_ROT, FOUNTAIN, eastFenceU } from './plazaLayout'
 
 const { sin, cos, PI, hypot, atan2 } = Math
@@ -117,12 +118,21 @@ function groupLocations(project, city, landmarks, fiesta) {
       nearest(x, z).dist < 5 ||
       landmarks.plaza.blocked(x, z) ||
       landmarks.church.blocked(x, z) ||
+      landmarks.cloister?.blocked(x, z) ||
+      landmarks.tobogan?.blocked(x, z) ||
       city.blocked(x, z)
     )
       return
     if (obstacles.some((o) => hypot(o.x - x, o.z - z) < o.r + 0.73)) return
     if (people.some((o) => hypot(o.x - x, o.z - z) < 0.91)) return
-    people.push({ x, y, z, yaw, id, phase: rnd() * 2 * PI, h: 0.892 + rnd() * 0.147 })
+    const groundY = Math.max(
+      y,
+      landmarks.church.floor?.(x, z) || 0,
+      landmarks.civicaFloor?.(x, z) || 0,
+      landmarks.conventoFloor?.(x, z) || 0,
+      landmarks.toboganFloor?.(x, z) || 0,
+    )
+    people.push({ x, y: groundY, z, yaw, id, phase: rnd() * 2 * PI, h: 0.892 + rnd() * 0.147 })
   }
   // Small conversations occupy only the paving around the flower beds and forecourt.
   function cluster(centre, a, u, v, y, n, sight) {
@@ -219,6 +229,7 @@ export function createVisitors(scene, project, city, landmarks, fiesta) {
   const frustum = new T.Frustum()
   const bounds = new T.Sphere(new T.Vector3(), 3.5)
   function update(time, x, z, camera = null) {
+    const camAlt = camera ? altitude(camera.position.x, camera.position.z) : 0
     if (camera) {
       camera.updateMatrixWorld()
       frustum.setFromProjectionMatrix(
@@ -230,7 +241,7 @@ export function createVisitors(scene, project, city, landmarks, fiesta) {
       const dx = x - p.x,
         dz = z - p.z
       if (dx * dx + dz * dz > 112 * 112) continue
-      bounds.center.set(p.x, 1, p.z)
+      bounds.center.set(p.x, p.y + 1 + (camera ? altitude(p.x, p.z) - camAlt : 0), p.z)
       if (camera && !frustum.intersectsSphere(bounds)) continue
       const d = hypot(dx, dz)
       if (d < 0.89) continue

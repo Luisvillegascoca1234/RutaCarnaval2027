@@ -1890,9 +1890,9 @@ function parking(city) {
     const p = sample(m)
     minibus(m, p.x + cos(p.yaw) * side, p.z - sin(p.yaw) * side, p.yaw, stripe)
   }
-  minibus(3073, -1436.8, 986.1, 2.959, 0x8f3332)
-  minibus(3073, -1437.1, 979.2, 3.124, 0x2b5796)
-  minibus(3082, -1449.4, 959.4, 2.943, 0x316841)
+  minibus(3073, -1425.8, 988.0, 2.95, 0x8f3332)
+  minibus(3073, -1426.2, 981.2, 3.04, 0x2b5796)
+  minibus(3082, -1434.8, 954.8, 1.85, 0x316841)
   northTraffic(cars, place, city)
   place(2843.3, -2.15, 'compact', 0x1c5558, -PI / 2, -4.74)
   // Vehículos frente a la baranda de la Cívica en la captura de 2015.
@@ -2285,6 +2285,8 @@ export function createTraffic(scene, city, { streetSurface = true } = {}) {
     })
     chunk.mesh = g.finish(material)
     chunk.mesh.castShadow = !far
+    chunk.mesh.frustumCulled = false
+    contact.frustumCulled = false
     chunk.mesh.add(contact)
     root.add(chunk.mesh)
   }

@@ -127,7 +127,7 @@ function crags(field, mat, detail) {
         z = z0 + j * stride,
         k = j * cols + i,
         h = values[k]
-      positions.push(x, h || -0.16, z)
+      positions.push(x, h || -0.45, z)
       const v = noise(x / 49, z / 44)
       uv.push((x + z * 0.31) / 77, (z - x * 0.283 + h * 0.726) / 64)
       const valley = clamp(

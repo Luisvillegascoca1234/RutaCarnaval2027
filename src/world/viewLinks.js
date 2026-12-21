@@ -2,6 +2,9 @@ import { createRetryTracker } from './chunkLoader'
 
 const SHORTCUT_HASHES = new Set([
   '#adolfo-mier',
+  '#el-socavon',
+  '#el-tobogan',
+  '#avenida-civica',
   '#plaza-sur',
   '#6-de-octubre',
   '#potosi',
@@ -16,6 +19,11 @@ export function isViewHash(hash) {
 }
 
 export const STREET_MENU = {
+  interest: [
+    ['socSantuario', 'El Socavón'],
+    ['socTobogan', 'El Tobogán'],
+    ['civExplanada', 'Avenida Cívica'],
+  ],
   primary: [
     ['plazaCalle', 'Plaza 10 de Febrero'],
     ['comOPeniel', '6 de Octubre'],

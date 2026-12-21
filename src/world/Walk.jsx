@@ -116,10 +116,12 @@ function Stick({ engine }) {
 
 if (typeof location !== 'undefined' && isViewHash(location.hash)) loadViewData()
 
+const fallbackInterest = STREET_MENU.interest.map(([id, street]) => ({ id, street }))
 const fallbackPrimary = STREET_MENU.primary.map(([id, street]) => ({ id, street }))
 const fallbackOther = STREET_MENU.other.map(([id, street]) => ({ id, street }))
 
 function Streets({ jumpById, viewData, ensureViewData }) {
+  const interest = viewData ? viewData.interestZones : fallbackInterest
   const primary = viewData ? viewData.primaryStreets : fallbackPrimary
   const other = viewData ? viewData.otherStreets : fallbackOther
   const options = (points) =>
@@ -132,21 +134,22 @@ function Streets({ jumpById, viewData, ensureViewData }) {
   return (
     <label
       className="icon street-jump"
-      title="Explorar calles del centro"
+      title="Explorar calles y zonas de interés"
       onMouseEnter={ensureViewData}
     >
       <Signpost />
       <span>Calles</span>
       <ChevronDown />
       <select
-        aria-label="Explorar calles del centro"
+        aria-label="Explorar calles y zonas de interés"
         value=""
         onFocus={ensureViewData}
         onChange={(e) => jumpById(e.target.value)}
       >
         <option disabled value="">
-          Ir a una calle
+          Ir a una calle o zona
         </option>
+        <optgroup label="Zonas de interés">{options(interest)}</optgroup>
         <optgroup label="Plaza y calles principales">{options(primary)}</optgroup>
         <optgroup label="Otras calles">{options(other)}</optgroup>
       </select>

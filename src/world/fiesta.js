@@ -59,12 +59,14 @@ export function createFiesta(scene, city) {
       const obj = new T.Mesh(new T.PlaneGeometry(width, (width * 192) / 1024), s)
       obj.position.set(X, Y, Z)
       obj.rotation.y = angle
+      obj.frustumCulled = false
       group.add(obj)
     }
     fn(box, label, push)
     const obj = new T.Mesh(mergeGeometries(parts), mat)
     obj.castShadow = true
     obj.receiveShadow = true
+    obj.frustumCulled = false
     for (const g of parts) g.dispose()
     group.add(obj)
     group.position.set(x, 0, z)

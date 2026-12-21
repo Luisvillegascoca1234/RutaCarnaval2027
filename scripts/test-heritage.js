@@ -20,44 +20,58 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'checks.html')
   const result = await page.evaluate(async () => {
     const { nearest, sample, meters, project, clear } = await import('/src/world/path.js')
+    const { altitude } = await import('/src/world/grade.js')
     const { createLandmarks } = await import('/src/world/landmarks.js')
     const { createCity } = await import('/src/world/city.js')
     const { createFiesta } = await import('/src/world/fiesta.js')
     const { createStands } = await import('/src/world/stands.js')
     const { createTraffic } = await import('/src/world/traffic.js')
     const { findPath } = await import('/src/world/navigation.js')
+    const { toboganToWorld, TOBOGAN_LENGTH } = await import('/src/world/tobogan.js')
     const T = await import('/node_modules/three/build/three.module.js')
     const scene = new T.Scene(),
       festival = new T.Group()
     const city = createCity(scene),
       marks = createLandmarks(scene, project, festival)
-    const { church, cloister, plaza, hill } = marks
+    const { church, cloister, tobogan, plaza, hill } = marks
     const stands = createStands(festival, sample, meters, clear)
     const fiesta = createFiesta(festival, city),
       traffic = createTraffic(scene, city)
-    const fixed = [...marks.obstacles, ...marks.festivalObstacles, ...fiesta.obstacles]
-    const block = (x, z) =>
+    const blockBase = (x, z) =>
       city.blocked(x, z) ||
       church.blocked(x, z) ||
       cloister.blocked(x, z) ||
+      tobogan.blocked(x, z) ||
       hill.blocked(x, z) ||
       plaza.blocked(x, z) ||
+      marks.obstacles.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + 0.19) ** 2)
+    const block = (x, z) =>
+      blockBase(x, z) ||
       stands.blocked(x, z) ||
-      fixed.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + 0.19) ** 2)
+      marks.festivalObstacles.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + 0.19) ** 2) ||
+      fiesta.obstacles.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + 0.19) ** 2)
+    const surface = (x, z) =>
+      church.floor(x, z) ||
+      tobogan.floor(x, z) ||
+      cloister.floor(x, z) ||
+      marks.hillFloor(x, z) ||
+      marks.civicaFloor(x, z)
+    const heightAt = (x, z) => altitude(x, z) + surface(x, z)
     const issues = []
     for (let m = 0; m <= meters; m += 0.25) {
       const { x, z } = sample(m)
       if ((block(x, z) || traffic.blocked(x, z)) && issues.length < 40) issues.push(m)
     }
-    const check = (a, b) => {
-      const waypoints = findPath(a.x, a.z, b.x, b.z, block)
+    const check = (a, b, blk = block) => {
+      const waypoints = findPath(a.x, a.z, b.x, b.z, blk, heightAt)
       if (!waypoints.length || Math.hypot(waypoints.at(-1).x - b.x, waypoints.at(-1).z - b.z) > 0.08)
         return false
+      let cur = a
       for (const stop of waypoints) {
         for (let t = 0; t <= 1; t += 0.01) {
-          if (block(a.x + (stop.x - a.x) * t, a.z + (stop.z - a.z) * t)) return false
+          if (blk(cur.x + (stop.x - cur.x) * t, cur.z + (stop.z - cur.z) * t)) return false
         }
-        a = stop
+        cur = stop
       }
       return true
     }
@@ -94,30 +108,133 @@ try {
       })
       return [m, ...edges]
     })
-    // Follow the open lane to the left of Junín's projecting steps.
-    // Check the actual surface used by the walker, including the transitions
-    // between the ground, the hill and the side street.
-    const { civicaFloor } = await import('/src/world/civica.js')
-    const { hillFloor } = await import('/src/world/hill.js')
+    // Follow the open lane on Calle Baptista (juninSlope) measuring true physical climb
+    // (altitude + local surface) from t = 0..27 m.
     const az = Math.atan2(8.24, 7.78)
     const hillChecks = []
     for (const lateral of [5.75, 6.25, 6.75]) {
-      let lastHeight = 0
+      let baseHeight = null
+      let lastHeight = null
       for (let i = 0; i <= 108; i++) {
         const t = i / 4
         const u =
           (t < 5.4 ? -0.978 + 0.15 * t + 0.113 * t * t : 3.127 + (t - 5.4) * 1.054) - lateral
         const x = -1410.72 + u * Math.cos(az) - t * Math.sin(az)
         const z = 932.29 - u * Math.sin(az) - t * Math.cos(az)
-        const h = hillFloor(x, z) || church.floor(x, z) || civicaFloor(x, z)
-        if (block(x, z) || traffic.blocked(x, z) || !Number.isFinite(h) || Math.abs(h - lastHeight) > 0.16)
+        const h = heightAt(x, z)
+        if (baseHeight === null) baseHeight = lastHeight = h
+        if (
+          block(x, z) ||
+          traffic.blocked(x, z) ||
+          !Number.isFinite(h) ||
+          Math.abs(h - lastHeight) > 0.16
+        )
           throw Error('Paso interrumpido en Junín a ' + t + ' m, lateral ' + lateral)
         lastHeight = h
       }
-      hillChecks.push(+lastHeight.toFixed(2))
+      hillChecks.push(+(lastHeight - baseHeight).toFixed(2))
     }
+
+    // (a) El Tobogán: parallel west stairs (s = 46..0, r = -3.4), Mirador, and 3-stage chute (s = 0..46, r = 0.78).
+    let tobStairMaxStep = 0,
+      tobStairClimb = 0,
+      tobChuteMaxStep = 0,
+      tobChuteDrop = 0
+    {
+      let prev = null,
+        first = null
+      for (let s = 46.5; s >= -2.5; s -= 0.25) {
+        const [x, z] = toboganToWorld(s, -3.4)
+        if (blockBase(x, z)) throw Error('Escalinata de El Tobogán bloqueada en s=' + s)
+        const h = heightAt(x, z)
+        if (first === null) first = prev = h
+        tobStairMaxStep = Math.max(tobStairMaxStep, Math.abs(h - prev))
+        prev = h
+      }
+      tobStairClimb = +(prev - first).toFixed(2)
+    }
+    {
+      let prev = null,
+        first = null
+      for (let s = 0; s <= TOBOGAN_LENGTH + 2.5; s += 0.25) {
+        const [x, z] = toboganToWorld(s, 0.78)
+        if (blockBase(x, z)) throw Error('Pista de El Tobogán bloqueada en s=' + s)
+        const h = heightAt(x, z)
+        if (first === null) first = prev = h
+        tobChuteMaxStep = Math.max(tobChuteMaxStep, Math.abs(h - prev))
+        prev = h
+      }
+      tobChuteDrop = +(first - prev).toFixed(2)
+    }
+
+    // (b) Adolfo Mier continuous climb from Av. Cívica South (lx = 0..58) to Plaza del Folklore South.
+    const civStart = project([-17.9680793, -67.1181127])
+    const civEnd = project([-17.9671616, -67.1178305])
+    const civYaw = Math.atan2(civEnd.x - civStart.x, civEnd.z - civStart.z)
+    const civToWorld = (lx, lz) => [
+      civStart.x + Math.cos(civYaw) * lx + Math.sin(civYaw) * lz,
+      civStart.z - Math.sin(civYaw) * lx + Math.cos(civYaw) * lz,
+    ]
+    let mierClimb = 0,
+      mierMaxStep = 0
+    {
+      let first = null,
+        prev = null
+      for (let lx = 0; lx <= 58; lx += 0.5) {
+        const [x, z] = civToWorld(lx, 0)
+        if (blockBase(x, z)) throw Error('Adolfo Mier bloqueada en lx=' + lx)
+        const h = heightAt(x, z)
+        if (first === null) first = prev = h
+        if (h < prev - 0.05) throw Error('Adolfo Mier pierde altura en lx=' + lx)
+        mierMaxStep = Math.max(mierMaxStep, Math.abs(h - prev))
+        prev = h
+      }
+      mierClimb = +(prev - first).toFixed(2)
+    }
+
+    // (c) Av. Cívica south (lz = 11.4) & north (lz = 72.2) grandstand stairs (unblocked even during festival).
+    const civicaStairClimbs = []
+    let civicaStairMaxStep = 0
+    for (const lz of [11.4, 72.2]) {
+      let first = null,
+        prev = null,
+        peak = -Infinity
+      for (let lx = 0; lx <= 36; lx += 0.25) {
+        const [x, z] = civToWorld(lx, lz)
+        if (block(x, z)) throw Error('Grada de Cívica bloqueada en lx=' + lx + ', lz=' + lz)
+        const h = heightAt(x, z)
+        if (first === null) first = prev = h
+        if (h > peak) peak = h
+        civicaStairMaxStep = Math.max(civicaStairMaxStep, Math.abs(h - prev))
+        prev = h
+      }
+      civicaStairClimbs.push(+(peak - first).toFixed(2))
+    }
+
+    // (d) Elevation-aware A* routes across Av. Cívica -> Plaza -> Atrio -> Santuario and Plaza -> Tobogán -> Mirador -> Chute.
+    const [civMidX, civMidZ] = civToWorld(0, 50)
+    const [mirX, mirZ] = toboganToWorld(-2.5, -3.4)
+    const [chuteTopX, chuteTopZ] = toboganToWorld(0.5, 0.78)
+    const [chuteBotX, chuteBotZ] = toboganToWorld(46.0, 0.78)
+    const routeChecks = {
+      civicaToPlaza: check({ x: civMidX, z: civMidZ }, { x: -1425, z: 972 }, blockBase),
+      plazaToChurch: check({ x: -1425, z: 972 }, church.entrance, blockBase),
+      plazaToMirador: check({ x: -1425, z: 955 }, { x: mirX, z: mirZ }, blockBase),
+      miradorToChuteTop: check({ x: mirX, z: mirZ }, { x: chuteTopX, z: chuteTopZ }, blockBase),
+      chuteTopToPlaza: check({ x: chuteTopX, z: chuteTopZ }, { x: chuteBotX, z: chuteBotZ }, blockBase),
+    }
+
     const result = {
       hillChecks,
+      tobStairClimb,
+      tobStairMaxStep: +tobStairMaxStep.toFixed(3),
+      tobChuteDrop,
+      tobChuteMaxStep: +tobChuteMaxStep.toFixed(3),
+      mierClimb,
+      mierMaxStep: +mierMaxStep.toFixed(3),
+      civicaStairClimbs,
+      civicaStairMaxStep: +civicaStairMaxStep.toFixed(3),
+      routeChecks,
       samples: Math.floor(meters * 4) + 1,
       issues,
       widths,
@@ -134,6 +251,11 @@ try {
   console.log(JSON.stringify(result))
   assert.deepEqual(result.issues, [])
   assert.ok(result.hillChecks.every((height) => height > 6.5))
+  assert.ok(result.tobStairClimb > 10 && result.tobStairMaxStep <= 0.25)
+  assert.ok(result.tobChuteDrop > 10 && result.tobChuteMaxStep <= 0.25)
+  assert.ok(result.mierClimb > 8 && result.mierMaxStep <= 0.2)
+  assert.ok(result.civicaStairClimbs.every((c) => c > 5.8) && result.civicaStairMaxStep <= 0.25)
+  assert.ok(Object.values(result.routeChecks).every(Boolean), JSON.stringify(result.routeChecks))
   assert.ok(result.checks.every(Boolean) && result.inside && result.outside)
   assert.ok(result.staircase.length >= 7 && result.height > 0.8)
   assert.equal(result.door, 13)

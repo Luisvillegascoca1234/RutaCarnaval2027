@@ -237,3 +237,348 @@ export function sacredArt() {
   t.anisotropy = 4
   return t
 }
+
+// Irregular Andean fieldstone / rubble masonry (mampostería de piedra bruta)
+// matching the 2024-2026 central wall (0..5.5m) and 1919 bell tower plinth.
+export function fieldstoneMap() {
+  const w = 1024,
+    h = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const c = canvas.getContext('2d')
+  let seed = 88421
+  const r = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+
+  // Warm lime-sand mortar bed
+  c.fillStyle = '#9c8d79'
+  c.fillRect(0, 0, w, h)
+  for (let i = 0; i < 9000; i++) {
+    c.fillStyle = i % 2 ? '#78675428' : '#efe3cc26'
+    c.fillRect(r() * w, r() * h, 1 + r() * 2.5, 1 + r() * 2)
+  }
+
+  const palette = [
+    [186, 159, 126], // warm buff sandstone
+    [168, 138, 108], // golden-ochre cobble
+    [146, 114, 88], // weathered sienna
+    [198, 178, 148], // pale cream limestone
+    [122, 102, 86], // dark Andean umber
+    [138, 128, 118], // cool slate-gray
+    [164, 121, 96], // subtle rose-terracotta stone
+    [110, 90, 74], // deep volcanic brown
+  ]
+
+  function drawStone(cx, cy, rx, ry, col) {
+    const pts = []
+    const n = 7 + Math.floor(r() * 4)
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + (r() - 0.5) * 0.25
+      const rr = 0.78 + r() * 0.26
+      pts.push([cx + Math.cos(a) * rx * rr, cy + Math.sin(a) * ry * rr])
+    }
+    const drawPoly = (ox, oy) => {
+      c.beginPath()
+      c.moveTo(pts[0][0] + ox, pts[0][1] + oy)
+      for (let k = 1; k < pts.length; k++) c.lineTo(pts[k][0] + ox, pts[k][1] + oy)
+      c.closePath()
+    }
+    // Wrap seamlessly across horizontal & vertical tile boundaries
+    for (const ox of [0, -w, w]) {
+      if (cx + rx + ox < -4 || cx - rx + ox > w + 4) continue
+      for (const oy of [0, -h, h]) {
+        if (cy + ry + oy < -4 || cy - ry + oy > h + 4) continue
+        // Mortar shadow underneath
+        drawPoly(ox + 1.5, oy + 2.2)
+        c.fillStyle = '#4e3f3278'
+        c.fill()
+        // Stone body with slight directional bevel gradient
+        const g = c.createLinearGradient(cx + ox, cy + oy - ry, cx + ox, cy + oy + ry)
+        const v = 0.9 + r() * 0.18
+        const hi = `rgb(${Math.min(255, Math.round(col[0] * v * 1.12))},${Math.min(255, Math.round(col[1] * v * 1.11))},${Math.min(255, Math.round(col[2] * v * 1.09))})`
+        const lo = `rgb(${Math.round(col[0] * v * 0.8)},${Math.round(col[1] * v * 0.78)},${Math.round(col[2] * v * 0.76)})`
+        g.addColorStop(0, hi)
+        g.addColorStop(1, lo)
+        drawPoly(ox, oy)
+        c.fillStyle = g
+        c.fill()
+        c.lineWidth = 1.4
+        c.strokeStyle = '#6f605096'
+        c.stroke()
+      }
+    }
+  }
+
+  // Hand-laid semi-coursed Andean rubble rows + chinking stones
+  const rows = 14
+  const rowH = h / rows
+  for (let row = 0; row < rows; row++) {
+    let x = (row % 2) * 18 + r() * 14
+    const cyBase = (row + 0.5) * rowH
+    while (x < w) {
+      const sw = 34 + r() * 54
+      const sh = rowH * (0.76 + r() * 0.22)
+      const col = palette[Math.floor(r() * palette.length)]
+      drawStone(x + sw * 0.5, cyBase + (r() - 0.5) * 4, sw * 0.48, sh * 0.47, col)
+      x += sw + 3 + r() * 4
+    }
+  }
+  // Small wedged chinking stones (cuñas) in gaps
+  for (let i = 0; i < 160; i++) {
+    const col = palette[Math.floor(r() * palette.length)]
+    drawStone(r() * w, r() * h, 7 + r() * 9, 4 + r() * 6, col)
+  }
+  // Subtle mineral dust & surface grain
+  for (let i = 0; i < 14000; i++) {
+    c.fillStyle = i % 3 ? '#3b2b1f18' : '#fff3db1e'
+    c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2)
+  }
+
+  const map = new T.CanvasTexture(canvas)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}
+
+// Pale cream/buff octagonal decorative pavers of the remodeled Atrio terrace
+// and curved Plaza perimeter sidewalk (2019-2026 photos).
+export function atrioTileMap() {
+  const s = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = s
+  const c = canvas.getContext('2d')
+  let seed = 31904
+  const r = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+
+  c.fillStyle = '#b4a58c'
+  c.fillRect(0, 0, s, s)
+
+  const n = 4
+  const cell = s / n
+  const shades = ['#e3d7c0', '#dfd2b9', '#d8cab0', '#e6dbc5', '#d5c6ab']
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = i * cell,
+        y = j * cell
+      const pad = 2.5
+      c.fillStyle = shades[Math.floor(r() * shades.length)]
+      c.fillRect(x + pad, y + pad, cell - pad * 2, cell - pad * 2)
+      // Octagonal recessed motif inside each slab
+      const ch = cell * 0.22
+      c.strokeStyle = '#baa98c'
+      c.lineWidth = 2.2
+      c.beginPath()
+      c.moveTo(x + ch, y + 6)
+      c.lineTo(x + cell - ch, y + 6)
+      c.lineTo(x + cell - 6, y + ch)
+      c.lineTo(x + cell - 6, y + cell - ch)
+      c.lineTo(x + cell - ch, y + cell - 6)
+      c.lineTo(x + ch, y + cell - 6)
+      c.lineTo(x + 6, y + cell - ch)
+      c.lineTo(x + 6, y + ch)
+      c.closePath()
+      c.stroke()
+      // Inner subtle octagonal inset ring
+      c.strokeStyle = '#efe5d188'
+      c.lineWidth = 1.4
+      const ch2 = cell * 0.3
+      c.beginPath()
+      c.moveTo(x + ch2, y + 18)
+      c.lineTo(x + cell - ch2, y + 18)
+      c.lineTo(x + cell - 18, y + ch2)
+      c.lineTo(x + cell - 18, y + cell - ch2)
+      c.lineTo(x + cell - ch2, y + cell - 18)
+      c.lineTo(x + ch2, y + cell - 18)
+      c.lineTo(x + 18, y + cell - ch2)
+      c.lineTo(x + 18, y + ch2)
+      c.closePath()
+      c.stroke()
+      // Small corner diamond tiles at intersections
+      for (const [dx, dy] of [
+        [0, 0],
+        [cell, 0],
+        [0, cell],
+        [cell, cell],
+      ]) {
+        c.fillStyle = '#c8b89d'
+        c.beginPath()
+        c.moveTo(x + dx, y + dy - 13)
+        c.lineTo(x + dx + 13, y + dy)
+        c.lineTo(x + dx, y + dy + 13)
+        c.lineTo(x + dx - 13, y + dy)
+        c.closePath()
+        c.fill()
+      }
+    }
+  }
+  for (let i = 0; i < 16000; i++) {
+    c.fillStyle = i % 2 ? '#6e5c4516' : '#fffbf01c'
+    c.fillRect(r() * s, r() * s, 1 + r() * 2, 1 + r() * 2)
+  }
+
+  const map = new T.CanvasTexture(canvas)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}
+
+// Subtle architectural checkered stone promenade pavers (0.90 m blocks with 0.45 m stone slabs)
+// in muted Andean rose-stone (#AE847E) and warm limestone-gray (#D6D1C8), shared seamlessly
+// across Plaza del Folklore and Av. Cívica rear promenade.
+export function plazaPaverMap() {
+  const s = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = s
+  const c = canvas.getContext('2d')
+  let seed = 44712
+  const r = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+
+  // Warm fine stone-joint mortar bed
+  c.fillStyle = '#9a9289'
+  c.fillRect(0, 0, s, s)
+
+  const blocks = 4
+  const bw = s / blocks
+  const sub = 2
+  const sw = bw / sub
+  const roseShades = ['#ae847e', '#a77e78', '#b48b84', '#a17973']
+  const grayShades = ['#d6d1c8', '#cfcac0', '#dcd7ce', '#c8c3b9']
+  for (let bj = 0; bj < blocks; bj++) {
+    for (let bi = 0; bi < blocks; bi++) {
+      const rose = (bi + bj) % 2 === 0
+      const shades = rose ? roseShades : grayShades
+      for (let j = 0; j < sub; j++) {
+        for (let i = 0; i < sub; i++) {
+          const x = bi * bw + i * sw,
+            y = bj * bw + j * sw
+          c.fillStyle = shades[Math.floor(r() * shades.length)]
+          c.fillRect(x + 1.5, y + 1.5, sw - 3, sw - 3)
+          // Subtle beveled stone top/left highlight & bottom/right seam
+          c.fillStyle = 'rgba(255,250,242,0.16)'
+          c.fillRect(x + 1.5, y + 1.5, sw - 3, 2)
+          c.fillRect(x + 1.5, y + 1.5, 2, sw - 3)
+          c.fillStyle = 'rgba(65,55,48,0.12)'
+          c.fillRect(x + 1.5, y + sw - 3.5, sw - 3, 2)
+          c.fillRect(x + sw - 3.5, y + 1.5, 2, sw - 3)
+        }
+      }
+    }
+  }
+  for (let i = 0; i < 16000; i++) {
+    c.fillStyle = i % 2 ? '#4a3d3616' : '#fffaf01a'
+    c.fillRect(r() * s, r() * s, 1 + r() * 2.2, 1 + r() * 2)
+  }
+
+  const map = new T.CanvasTexture(canvas)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}
+
+// Smooth weathered gray asphalt for the Plaza del Folklore crescent roadway.
+export function asphaltMap() {
+  const s = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = s
+  const c = canvas.getContext('2d')
+  let seed = 91823
+  const r = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+
+  c.fillStyle = '#73777d'
+  c.fillRect(0, 0, s, s)
+  for (let i = 0; i < 26000; i++) {
+    const shade = i % 3 === 0 ? '#50545a28' : i % 3 === 1 ? '#9ea2a824' : '#35383e1f'
+    c.fillStyle = shade
+    c.fillRect(r() * s, r() * s, 1 + r() * 2.4, 1 + r() * 2.2)
+  }
+  // Subtle aggregate & patched tar seams
+  c.strokeStyle = '#5b5f6633'
+  c.lineWidth = 2
+  for (let k = 0; k < 5; k++) {
+    c.beginPath()
+    let x = r() * s,
+      y = r() * s
+    c.moveTo(x, y)
+    for (let j = 0; j < 6; j++) {
+      x += (r() - 0.5) * 90
+      y += (r() - 0.5) * 90
+      c.lineTo(x, y)
+    }
+    c.stroke()
+  }
+
+  const map = new T.CanvasTexture(canvas)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}
+
+// Commemorative UNESCO 2001 Obra Maestra del Patrimonio Oral e Intangible plaque.
+export function unescoPlaqueMap() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 640
+  const c = canvas.getContext('2d')
+
+  const g = c.createLinearGradient(0, 0, 512, 640)
+  g.addColorStop(0, '#3a3024')
+  g.addColorStop(0.5, '#4b3e2e')
+  g.addColorStop(1, '#2b2218')
+  c.fillStyle = g
+  c.fillRect(0, 0, 512, 640)
+
+  // Ornate gilded double border
+  c.strokeStyle = '#d9b15f'
+  c.lineWidth = 10
+  c.strokeRect(18, 18, 476, 604)
+  c.lineWidth = 3
+  c.strokeRect(32, 32, 448, 576)
+
+  // UNESCO stylized temple emblem at top
+  c.fillStyle = '#e7c678'
+  c.beginPath()
+  c.moveTo(256, 56)
+  c.lineTo(176, 94)
+  c.lineTo(336, 94)
+  c.closePath()
+  c.fill()
+  c.fillRect(178, 98, 156, 8)
+  for (let i = 0; i < 6; i++) c.fillRect(188 + i * 26, 110, 12, 52)
+  c.fillRect(174, 165, 164, 10)
+  c.fillRect(166, 178, 180, 10)
+
+  c.textAlign = 'center'
+  c.fillStyle = '#f2d998'
+  c.font = 'bold 34px Georgia'
+  c.fillText('UNESCO', 256, 232)
+
+  c.fillStyle = '#e5c983'
+  c.font = 'bold 26px Georgia'
+  c.fillText('OBRA MAESTRA', 256, 286)
+  c.font = '20px Georgia'
+  c.fillText('DEL PATRIMONIO ORAL E', 256, 322)
+  c.fillText('INTANGIBLE DE LA HUMANIDAD', 256, 354)
+
+  c.fillStyle = '#d9b15f'
+  c.fillRect(96, 382, 320, 3)
+
+  c.fillStyle = '#fff0c4'
+  c.font = 'bold 36px Georgia'
+  c.fillText('CARNAVAL', 256, 440)
+  c.fillText('DE ORURO', 256, 484)
+
+  c.fillStyle = '#d6bc7f'
+  c.font = '22px Georgia'
+  c.fillText('PROCLAMADO EL 18 DE MAYO', 256, 536)
+  c.font = 'bold 28px Georgia'
+  c.fillText('2001  ·  BOLIVIA', 256, 576)
+
+  const map = new T.CanvasTexture(canvas)
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}

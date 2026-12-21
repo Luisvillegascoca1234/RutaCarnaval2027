@@ -1,13 +1,15 @@
-// Sanjinés Vincenti. Local x points up towards the Socavón, z along the avenue to Junín.
-// The geometry is a reconstruction, using the alignment of the two street intersections.
-// The 2015 panorama predates the cableway. The platform, lower terminal architecture
-// and the February 2026 colours are interpreted from the festival and operator photos.
+// Sanjinés Vincenti (Avenida Cívica) escarpment, permanent concrete grandstands (OSM WAY 513200936),
+// walkable north & south connecting stairways to elevated Plaza del Folklore, continuous Adolfo Mier
+// ascent, and modern 2024–2026 Estación Socavón del Teleférico (OSM WAY 1210449613).
+// Local +x points uphill towards the Socavón, +z north along Avenida Cívica towards Calle Junín.
 import * as T from 'three'
 import { random } from './path'
+import { altitude, floorAtDatum, levelObject } from './grade'
+import { plazaPaverMap } from './socavonArt'
 import { east, whitewash } from './civicaEast'
-import { civicaDetalles, resting } from './civicaDetalles'
+import { civicaDetalles, standDetalles, resting } from './civicaDetalles'
 import { juninFloor } from './juninSlope'
-import { westEnd, mierGrade } from './civicaMier'
+import { westEnd, mierCornerBuilding, mierGrade } from './civicaMier'
 
 const signs = [-1, 1],
   stone = 0xc1a995,
@@ -16,10 +18,49 @@ const signs = [-1, 1],
   wine = 0x923139,
   iron = 0x353943,
   silver = 0xb6bbbc,
-  bronze = 0xa4773d,
-  blue = 0x2d568a,
+  bronze = 0xb0873e,
   gold = 0xebaf28
 const { PI, sin, cos } = Math
+
+// Av. Cívica local coordinate frame (origin at Adolfo Mier south junction, +z toward Junín).
+const CIV_START = { x: -1372.122479, z: 1037.371514 }
+const CIV_YAW = 2.8570259687053117
+const CA = cos(CIV_YAW)
+const SA = sin(CIV_YAW)
+const toWorld = (lx, lz) => [CIV_START.x + CA * lx + SA * lz, CIV_START.z - SA * lx + CA * lz]
+
+// Horizontal leveling datum for Av. Cívica grandstands (Av. Cívica mid-avenue elevation).
+export const CIVICA_DATUM_Y = altitude(-1357.2, 986.4)
+// Modern Estación Socavón anchor (OSM WAY 1210449613: 25.0 m × 16.0 m, bearing 198°).
+export const ESTACION_SOCAVON_COORD = [-17.96724, -67.11815]
+export const ESTACION_SOCAVON_WORLD = { x: -1376.0677, z: 944.04555 }
+export const ESTACION_SOCAVON_DATUM_Y = altitude(ESTACION_SOCAVON_WORLD.x, ESTACION_SOCAVON_WORLD.z)
+
+// Grandstand & escarpment layout constants in Av. Cívica local coords (aligned to OSM WAY 513200936).
+const Z_STAND_S = 13.4
+const Z_STAND_N = 69.7
+const Z_STAIR_S0 = 9.4
+const Z_STAIR_N1 = 74.6
+const X_WALL = 10.5
+const X_LAND = 14.5
+const X_SEAT = 19.0
+const X_TOP = 28.9
+const X_REAR_FLAT = 30.8
+const H_APRON = 3.0 // Walkable lower promenade height above CIVICA_DATUM_Y (~25.80 m world)
+const H_TOP = 6.15 // Upper rear promenade height above CIVICA_DATUM_Y (~28.95 m world)
+
+// Exact shared straight seam with atrio.js Plaza del Folklore paving (lx_civ = 38.5,
+// where rearDeckWorldY - altitude === 0.000 across all lz ∈ [9.4, 75.5]).
+const X_REAR_SEAM = 38.5
+
+// World elevation of the elevated rear promenade behind the grandstands (lx >= 28.9).
+// Stays level along the crest walkway (28.9..30.8) then merges smoothly into altitude(x, z)
+// cleanly east of the shared lx = 38.5 seam with Plaza del Folklore (atrio.js).
+function rearDeckWorldY(lx, lz, wx, wz) {
+  const yTop = CIVICA_DATUM_Y + H_TOP
+  if (lx <= X_REAR_FLAT) return yTop
+  return Math.max(altitude(wx, wz), yTop - (lx - X_REAR_FLAT) * 0.13)
+}
 
 // A small, fixed set of instanced primitives per group, including the public.
 function kit(parent) {
@@ -47,6 +88,7 @@ function kit(parent) {
   function beam(color, a, b, r) {
     v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     const h = v.length()
+    if (h < 1e-5) return
     q.setFromUnitVectors(up, v.normalize())
     add('block', color, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, r, h, r)
   }
@@ -74,7 +116,7 @@ function kit(parent) {
     plane.position.set(x, y, z)
     root.add(plane)
   }
-  function finish() {
+  function finish({ noCull = false } = {}) {
     for (const [key, { data, colors }] of Object.entries(groups)) {
       const geo =
         key === 'block'
@@ -84,6 +126,7 @@ function kit(parent) {
             : new T.CylinderGeometry(+key, 1, 1, 12)
       const mesh = new T.InstancedMesh(geo, mat, data.length / 16)
       mesh.castShadow = mesh.receiveShadow = true
+      if (noCull) mesh.frustumCulled = false
       mesh.instanceMatrix.array.set(data)
       mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(colors), 3)
       root.add(mesh)
@@ -259,127 +302,244 @@ function pisal() {
   })
 }
 
+// Modern 2024–2026 Estación Socavón del Teleférico (OSM WAY 1210449613: 25.0 m × 16.0 m,
+// bearing 198°, leveled horizontally to ESTACION_SOCAVON_DATUM_Y with deep retaining plinth).
+// Local +Z follows the SSW uphill cables toward Cerro Santa Bárbara.
 function terminal(g, block) {
   const { box, post, beam, oval, panel } = g
-  // Local +Z follows the uphill cables. The platform clears the returning cabins.
-  const shell = 0xdadbd8,
-    wood = 0xa96532,
-    rib = 0x747d8a
-  box(shell, 0, 1.64, 0, 13.4, 3.28, 20)
-  block(-6.7, 6.7, -10, 10)
-  box(0x37333a, 0, 3.21, 0, 13.54, 0.15, 20.23)
+  const cradleCol = 0xe6e8ec,
+    fasciaCol = 0xcdd2dc,
+    roofCol = 0xdce0e6,
+    roofRib = 0xa9b0ba,
+    plinthCol = 0xb8bec5,
+    railWhite = 0xf0f2f5,
+    cobaltA = 0x1644b4,
+    cobaltB = 0x133ca2,
+    cobaltC = 0x1d4ec6,
+    slitGlass = 0x264c78,
+    mullion = 0xc3cad4,
+    gilt = 0xb0873e,
+    giltHi = 0xcba152,
+    giltDark = 0x826029
+
+  // 1. Anchored concrete/aluminum retaining plinth (-2.6..3.25 m) + main structural core (16 m × 25 m).
+  box(plinthCol, 0, 0.32, 0, 15.8, 5.85, 24.8)
+  box(0x2d323b, 0, 3.24, 0, 16.1, 0.16, 25.1)
+  block(-8.05, 8.05, -12.55, 12.55)
+  // Upper structural core behind the cobalt-blue curtain walls.
+  box(0x113182, 0, 6.75, 0, 15.4, 7.0, 24.2)
+
+  // 2. Both long facades (x = ±7.82 m): vibrant royal/cobalt-blue square-paneled curtain wall,
+  //    8 tall narrow vertical glass slits, 9 gilded-bronze high-relief dancers per side (18 total),
+  //    and sweeping continuous parabolic U-curved white/light-silver aluminum cradle panels.
   for (const s of signs) {
-    const x = s * 6.76
-    box(0x29364e, x, 4.77, 0, 0.21, 9.52, 19.9)
-    for (let j = -4; j <= 4; j++) {
-      const z = j * 2.12
-      box([0x2b4f88, 0x274477, 0x325583][(j + 4) % 3], x + s * 0.143, 4.74, z, 0.098, 9.41, 2.058)
-      box(0x496ea0, x + s * 0.194, 8.34, z, 0.017, 2.15, 2.042)
-      box(0x6684a4, x + s * 0.212, 4.8, z - 1.062, 0.105, 9.5, 0.069)
-      box(iron, x + s * 0.22, 9.197, z, 0.73, 0.098, 0.123)
+    const wx = s * 7.78
+    // Square-paneled cobalt-blue aluminum composite cladding (18 columns × 6 rows).
+    const cols = 18,
+      rows = 6,
+      colW = 24.0 / cols,
+      rowH = 6.9 / rows
+    for (let j = 0; j < cols; j++) {
+      const z = -12.0 + (j + 0.5) * colW
+      for (let r = 0; r < rows; r++) {
+        const y = 3.3 + (r + 0.5) * rowH
+        const shade = [cobaltA, cobaltB, cobaltC][(j + r) % 3]
+        box(shade, wx + s * 0.06, y, z, 0.11, rowH - 0.045, colW - 0.045)
+      }
     }
-    // Raised bronze procession across the blue glass, framed by the aluminium wings.
-    for (let i = 0; i < 7; i++) {
-      const z = (i - 3) * 2.38,
-        dy = 0.46 * cos(i * 1.94),
-        a = x + s * 0.386
-      oval(bronze, a, 5.8 + dy, z, 0.43, 0.61, 0.51)
-      oval(0x765236, a, 5.01 + dy, z, 0.518, 1.21, 0.831)
-      for (const v of signs) {
-        const tip = 5.47 + dy + 0.74 * cos(i + v * 2)
-        beam(bronze, [a, 5.32 + dy, z], [a, tip, z + v * 0.848], 0.198)
-        beam(bronze, [a, 4.64 + dy, z], [a, 3.48 + dy, z + v * 0.422], 0.225)
-        oval(0x82532e, a, 3.45 + dy, z + v * 0.447, 0.18, 0.148, 0.45)
-        for (let j = 0; j < 4; j++) {
-          const angle = j * 0.274
-          beam(
-            0xba8646,
-            [a, 5.95 + dy, z],
-            [a, 6 + dy + cos(angle) * 0.76, z + v * sin(angle) * 0.78],
-            0.107,
-          )
+    // 8 tall narrow full-height clear/reflective vertical glass slits with pale-silver mullions.
+    for (let k = 0; k < 8; k++) {
+      const z = (k - 3.5) * 2.66
+      box(slitGlass, wx + s * 0.125, 6.75, z, 0.07, 6.82, 0.28)
+      for (const v of signs) box(mullion, wx + s * 0.145, 6.75, z + v * 0.165, 0.06, 6.86, 0.045)
+    }
+
+    // 9 monumental gilded-bronze high-relief dancer sculptures per long side (18 official dances),
+    // positioned cleanly inside the open cobalt-blue U-cradle above the white parabolic rim.
+    // Varied dance silhouettes: Diablada, Morenada, Caporales, Tobas, Tinku, Llamerada, Sikuri, Kullawada, Waka Waka.
+    for (let i = 0; i < 9; i++) {
+      const z = (i - 4) * 2.12
+      const u = (i - 4) / 4
+      const baseY = 5.38 + 1.85 * u * u
+      const dx = wx + s * 0.28
+      const pose = i % 5
+      // Sculpted torso & head relief.
+      oval(giltHi, dx, baseY + 1.38, z, 0.34, 0.44, 0.38)
+      oval(giltDark, dx, baseY + 0.68, z, 0.44, 1.0, 0.68)
+      // Distinct lower costume silhouettes (Morenada/Waka Waka hooped skirts vs striding boots/capes).
+      if (pose === 1 || pose === 4) {
+        post(gilt, dx, baseY + 0.16, z, 0.72, 0.84, 0.34)
+        oval(giltHi, dx + s * 0.07, baseY + 0.08, z, 0.36, 0.52, 1.12)
+        oval(giltDark, dx + s * 0.05, baseY - 0.26, z, 0.32, 0.24, 1.24)
+      } else {
+        for (const v of signs) {
+          const stride = pose === 2 ? 0.56 : 0.4
+          const footY = pose === 2 && v > 0 ? baseY - 0.52 : baseY - 0.78
+          beam(gilt, [dx, baseY + 0.24, z], [dx, footY, z + v * stride], 0.18)
+          oval(giltDark, dx, footY - 0.06, z + v * (stride + 0.05), 0.16, 0.14, 0.36)
+        }
+        if (pose === 0) {
+          // Diablada flared cape wings behind torso.
+          for (const v of signs)
+            beam(giltDark, [dx - s * 0.02, baseY + 0.95, z], [dx, baseY + 0.1, z + v * 0.78], 0.28)
         }
       }
-      if (i % 2) post(bronze, a, 4.66 + dy, z, 0.686, 0.655, 0.267)
+      // Varied dynamic arm gestures & props.
+      for (const v of signs) {
+        const armEndY =
+          pose === 0
+            ? baseY + 1.38 + 0.35 * v
+            : pose === 2
+              ? baseY + 1.48 - 0.25 * v
+              : pose === 3
+                ? baseY + 1.56
+                : baseY + 1.12 + 0.28 * v
+        beam(gilt, [dx, baseY + 0.98, z], [dx + s * 0.04, armEndY, z + v * 0.76], 0.16)
+      }
+      // Distinct headdresses: Diablada curved horns, Morenada tiered crown, Caporales brimmed hat,
+      // Tobas tall feather fan, Tinku rounded montera helmet.
+      if (pose === 0) {
+        // Diablada curved twin horns + central crest.
+        for (const v of signs) {
+          beam(giltHi, [dx, baseY + 1.56, z + v * 0.14], [dx, baseY + 2.02, z + v * 0.52], 0.11)
+          beam(giltHi, [dx, baseY + 2.02, z + v * 0.52], [dx, baseY + 2.26, z + v * 0.34], 0.09)
+        }
+        oval(gilt, dx, baseY + 1.88, z, 0.22, 0.36, 0.28)
+      } else if (pose === 1) {
+        // Morenada tall silver-gilt plumed crown.
+        post(giltHi, dx, baseY + 1.84, z, 0.32, 0.54, 0.44)
+        oval(giltHi, dx, baseY + 2.22, z, 0.24, 0.34, 0.54)
+      } else if (pose === 2) {
+        // Caporales broad brimmed hat + sash.
+        box(giltHi, dx, baseY + 1.66, z, 0.26, 0.1, 0.88)
+        box(gilt, dx, baseY + 1.86, z, 0.24, 0.3, 0.42)
+      } else if (pose === 3) {
+        // Tobas sweeping radial feather fan.
+        for (const v of signs) {
+          for (let f = 0; f < 4; f++) {
+            const ang = 0.16 + f * 0.28
+            beam(
+              giltHi,
+              [dx, baseY + 1.6, z],
+              [dx, baseY + 1.6 + cos(ang) * 0.84, z + v * sin(ang) * 0.84],
+              0.085,
+            )
+          }
+        }
+      } else {
+        // Tinku rounded montera helmet with side plumes.
+        oval(giltHi, dx, baseY + 1.72, z, 0.32, 0.34, 0.58)
+        for (const v of signs)
+          beam(giltHi, [dx, baseY + 1.82, z + v * 0.22], [dx, baseY + 2.18, z + v * 0.46], 0.08)
+      }
     }
-    box(shell, x + s * 0.234, 9.82, 0, 0.61, 0.77, 21.1)
-    for (const v of signs) {
-      const wing = new T.Shape()
-      wing.moveTo(0, 0)
-      wing.bezierCurveTo(5.66, 0.46, 8.88, 4.05, 9.07, 8.9)
-      wing.bezierCurveTo(9.54, 10.7, 11.88, 11.33, 13.71, 11.79)
-      wing.quadraticCurveTo(14.48, 11.85, 14.11, 11.48)
-      wing.bezierCurveTo(10.84, 10.32, 11.35, 9.44, 11.82, 8.87)
-      wing.quadraticCurveTo(13.45, 6.22, 10.18, 4.47)
-      wing.lineTo(10.18, 0)
-      wing.closePath()
-      const bevel = new T.Mesh(
-        new T.ExtrudeGeometry(wing, { depth: 0.247, bevelEnabled: false, curveSegments: 12 }),
-        new T.MeshLambertMaterial({ color: shell }),
-      )
-      bevel.rotation.y = (-v * PI) / 2
-      bevel.position.set(x + s * 0.291, 0, 0)
-      bevel.receiveShadow = bevel.castShadow = true
-      g.root.add(bevel)
-      box(iron, 0, 1.59, v * 10.027, 12.96, 2.99, 0.142)
-      for (let k = -6; k <= 6; k++) box(k % 2 ? shell : silver, k, 1.5, v * 10.123, 0.069, 2.91, 0.08)
-      for (let k = 0; k < 14; k++) box(rib, 0, 0.26 + k * 0.162, v * 10.184, 12.7, 0.024, 0.036)
-      box(white, 0, 2.94, v * 10.23, 13.64, 0.635, 0.18)
-      for (let k = -2; k <= 2; k++) box(0x787f87, 0, 3.02 + k * 0.063, v * 10.11, 13.52, 0.038, 0.122)
-      for (let k = -6; k <= 6; k += 2) box(silver, k, 3.79, v * 10.02, 0.045, 1.061, 0.046)
-      for (let k = 0; k < 4; k++) box(shell, 0, 3.51 + k * 0.237, v * 10.02, 13.17, 0.046, 0.045)
+
+    // Subtle architectural concrete rustication & recessed louver panels on lower retaining plinth.
+    for (let j = -5; j <= 5; j++)
+      box(0xa5acb4, wx + s * 0.14, 0.45, j * 2.15, 0.05, 4.4, 0.06)
+    for (const yBand of [0.1, 1.15])
+      box(0xa5acb4, wx + s * 0.14, yBand, 0, 0.05, 0.06, 24.4)
+    for (const lz of [-7.5, 0, 7.5])
+      box(0x4a5058, wx + s * 0.14, 1.05, lz, 0.06, 0.95, 2.2)
+
+    // Sweeping smooth parabolic U-curved white/light-silver aluminum cradle panel (#E6E8EC).
+    const cradle = new T.Shape()
+    cradle.moveTo(-12.75, 2.0)
+    cradle.lineTo(12.75, 2.0)
+    cradle.lineTo(12.75, 10.72)
+    cradle.lineTo(11.85, 10.72)
+    const steps = 32
+    for (let k = 0; k <= steps; k++) {
+      const z = 11.85 - (23.7 * k) / steps
+      const u = Math.abs(z) / 11.85
+      const y = 3.32 + 7.4 * Math.pow(u, 3.4)
+      cradle.lineTo(z, y)
     }
-    box(0xa77844, s * 3.23, 7.38, 1.23, 0.24, 0.878, 23.75)
-    box(0x522032, s * 3.31, 7.89, 1.23, 0.071, 0.13, 23.76)
-    box(shell, s * 5.25, 10.22, 0, 3.75, 0.18, 20, 0.0, 0, -s * 0.106)
-    for (let j = -6; j <= 6; j++)
-      box(white, s * 5.224, 10.071, j * 1.623, 3.93, 0.247, 0.116, 0, 0, -s * 0.106)
-    for (let j = -4; j <= 4; j++) box(iron, s * 3.313, 7.466, 1.16 + j * 2.62, 0.085, 0.896, 0.096)
+    cradle.lineTo(-12.75, 10.72)
+    cradle.closePath()
+    const cradleGeo = new T.ExtrudeGeometry(cradle, {
+      depth: 0.36,
+      bevelEnabled: false,
+      curveSegments: 16,
+    })
+    const cradleMesh = new T.Mesh(cradleGeo, new T.MeshLambertMaterial({ color: cradleCol }))
+    // Shape X maps to station local Z; extrude depth maps along +/- X.
+    cradleMesh.rotation.y = PI / 2
+    cradleMesh.position.set(s > 0 ? wx + 0.18 : wx - 0.54, 0, 0)
+    cradleMesh.castShadow = cradleMesh.receiveShadow = true
+    g.root.add(cradleMesh)
+
+    // Smooth pale-gray horizontal aluminum cornice fascia crowning the cobalt wall.
+    box(fasciaCol, wx + s * 0.28, 10.48, 0, 0.78, 0.62, 25.6)
+    // Sloped white side eaves meeting the central barrel-vault roof.
+    box(cradleCol, s * 6.0, 10.72, 0, 4.4, 0.2, 25.4, 0, 0, -s * 0.1)
+    for (let j = -7; j <= 7; j++)
+      box(fasciaCol, s * 6.0, 10.58, j * 1.72, 4.5, 0.2, 0.12, 0, 0, -s * 0.1)
+
+    // Side cable-deck cheek walls inside the barrel-vault throat.
+    box(fasciaCol, s * 3.55, 8.2, 1.0, 0.26, 0.92, 27.2)
+  }
+
+  // 3. North (z = -12.5, Junín) & South (z = +12.5, Plaza/Cívica) ground portals + white tubular railings.
+  for (const v of signs) {
+    const ez = v * 12.52
+    box(iron, 0, 1.55, ez, 15.2, 3.05, 0.16)
+    for (let k = -7; k <= 7; k++)
+      box(k % 2 ? cradleCol : silver, k * 1.05, 1.5, ez + v * 0.1, 0.08, 2.95, 0.08)
+    for (let k = 0; k < 12; k++)
+      box(roofRib, 0, 0.28 + k * 0.19, ez + v * 0.15, 14.9, 0.028, 0.04)
+    // Pale-gray terrace fascia slab & signage band.
+    box(fasciaCol, 0, 3.12, ez + v * 0.18, 16.2, 0.68, 0.24)
+    // Sleek white horizontal tubular terrace railings (4 horizontal tubes + slender posts).
+    for (let k = -7; k <= 7; k += 2)
+      box(railWhite, k * 1.08, 3.92, ez + v * 0.1, 0.05, 1.08, 0.05)
+    for (let k = 0; k < 4; k++)
+      box(railWhite, 0, 3.58 + k * 0.26, ez + v * 0.1, 15.8, 0.048, 0.048)
   }
   panel(
     0,
-    2.945,
-    10.34,
-    13.44,
-    0.598,
+    3.12,
+    12.84,
+    15.4,
+    0.62,
     0,
-    banner('↓   ENTRADA      •      ESTACIÓN SOCAVÓN      •      SALIDA    ×'),
+    banner('↓   ENTRADA      •      ESTACIÓN SOCAVÓN      •      SALIDA    ×', '#1644b4', '#f4f6fa'),
   )
-  panel(0, 2.94, -10.34, 12.8, 0.6, PI, banner('TELEFÉRICO TURÍSTICO DE ORURO'))
-  box(wood, 0, 7.285, 1.31, 6.47, 0.55, 23.63)
-  for (let j = -2; j <= 2; j++) box(0x885527, j * 1.16, 6.993, 1.31, 0.061, 0.047, 23.63)
+  panel(
+    0,
+    3.12,
+    -12.84,
+    14.8,
+    0.62,
+    PI,
+    banner('TELEFÉRICO TURÍSTICO DE ORURO', '#1644b4', '#f4f6fa'),
+  )
+
+  // 4. Ribbed silver-white metallic barrel-vault roof (#DCE0E6) cantilevering over cable exit throat.
+  box(0x8e959e, 0, 7.85, 1.0, 7.1, 0.48, 27.4)
   for (let j = -3; j <= 3; j++) {
-    const h = 3.2 * Math.sqrt(1 - ((j * 0.857) / 3.2) ** 2)
-    for (const z of [-10.719, 13.245]) box(0x242b38, j * 0.857, 7.636 + h / 2, z, 0.054, h, 0.094)
+    const h = 3.45 * Math.sqrt(Math.max(0, 1 - ((j * 0.96) / 3.55) ** 2))
+    for (const z of [-12.7, 14.7])
+      box(0x283242, j * 0.96, 8.15 + h / 2, z, 0.06, h, 0.1)
   }
   for (let j = 0; j < 20; j++) {
     const a = ((j + 0.5) * PI) / 20
-    box(0x515568, 3.23 * cos(a), 7.67 + 3.2 * sin(a), 1.31, 0.527, 0.164, 23.67, 0, 0, a + PI / 2)
-    for (const z of [-10.56, 13.17]) {
-      box(wine, 3.22 * cos(a), 7.67 + 3.25 * sin(a), z, 0.521, 0.159, 0.148, 0, 0, a + PI / 2)
-      const h = 3.18 * sin(a)
-      box(0x34445b, 3.18 * cos(a), 7.58 + h / 2, z - 0.069, 0.54 * sin(a), h, 0.069)
+    const col = j % 2 ? roofCol : 0xd0d6de
+    box(col, 3.65 * cos(a), 8.2 + 3.45 * sin(a), 1.0, 0.62, 0.18, 27.6, 0, 0, a + PI / 2)
+    // Raised metallic standing-seam ribs along the barrel vault.
+    box(roofRib, 3.74 * cos(a), 8.2 + 3.54 * sin(a), 1.0, 0.08, 0.12, 27.6, 0, 0, a + PI / 2)
+    for (const z of [-12.72, 14.72]) {
+      box(fasciaCol, 3.66 * cos(a), 8.2 + 3.48 * sin(a), z, 0.62, 0.18, 0.2, 0, 0, a + PI / 2)
     }
   }
-  post(0xb3a290, 0, 3.49, 12.16, 0.89, 6.98)
-  box(0xae977c, 0, 3.52, 12.16, 1.522, 7, 0.948)
-  box(0x58515b, 0, 6.944, 12.16, 5.61, 0.162, 1.29)
-  block(-0.86, 0.86, 11.25, 13.09)
-  // Latticework and pulley train at the first support in front of the station.
-  const y = 10.72,
-    z = 22.1
-  post(0x8c9093, 0, y / 2, z, 0.486, y, 0.367)
-  block(-0.55, 0.55, z - 0.55, z + 0.55)
-  for (const v of signs) {
-    beam(rib, [0, y - 1.42, z], [v * 2.93, y + 0.34, z], 0.19)
-    box(iron, v * 2, y - 0.31, z, 0.19, 0.198, 4.66)
-    for (let j = -4; j <= 4; j++) {
-      oval(0x48515d, v * 2, y - 0.026, z + j * 0.51, 0.25, 0.486, 0.486)
-      oval(silver, v * 2.107, y - 0.023, z + j * 0.51, 0.143, 0.34, 0.34)
-    }
-    for (const h of [0, 0.64]) box(silver, 0, y + h, z + v * 0.57, 6.4, 0.073, 0.061)
-    for (let j = -3; j <= 3; j++) box(silver, j, y + 0.29, z + v * 0.57, 0.063, 0.745, 0.053)
-  }
+  // Dark shadowed cable bullwheel throat interior facing the SSW cableway (+Z = 14.7, y = 9.0 m).
+  box(0x1f2733, 0, 9.25, 14.55, 6.2, 2.35, 0.25)
+
+  // Twin concrete portal piers supporting the cantilevered south barrel-vault throat
+  // (keeps the central ENTRADA • ESTACIÓN SOCAVÓN • SALIDA signage completely unobstructed!).
+  for (const s of signs) post(plinthCol, s * 2.95, 2.6, 13.75, 0.54, 10.4)
+  box(0x626973, 0, 7.62, 13.75, 6.8, 0.24, 1.2)
+  block(-3.6, 3.6, 13.1, 14.4)
 }
 
 function rail(g, points, y, pillar = brick) {
@@ -461,247 +621,289 @@ function obelisk(g, block) {
   beam(iron, [x, 16.33, z], [x, 18.95, z], 0.06)
 }
 
-function flood(g, x, z, n = 1) {
+function flood(g, x, z, n = 1, baseY = 0) {
   const { box, beam, oval, post } = g
-  post(0xa13c38, x, 6.13, z, 0.086, 12.26, 0.059)
-  for (let j = 0; j < 20; j++) box(iron, x, 12.07 - j * 0.235, z, 0.058, 0.037, 0.399)
+  post(0xa13c38, x, baseY + 6.13, z, 0.086, 12.26, 0.059)
+  for (let j = 0; j < 20; j++) box(iron, x, baseY + 12.07 - j * 0.235, z, 0.058, 0.037, 0.399)
   const w = n > 1 ? 0.479 : 0.94
-  box(iron, x, 12.251, z, 0.076, 0.079, 2 * w + 0.322)
+  box(iron, x, baseY + 12.251, z, 0.076, 0.079, 2 * w + 0.322)
   for (const s of signs) {
-    beam(iron, [x, 11.226, z], [x, 12.231, z + s * w], 0.041)
-    oval(0x51535b, x, 12.517, z + s * w, 0.476, 0.602, 0.603)
+    beam(iron, [x, baseY + 11.226, z], [x, baseY + 12.231, z + s * w], 0.041)
+    oval(0x51535b, x, baseY + 12.517, z + s * w, 0.476, 0.602, 0.603)
     const a = x > 0 ? -1 : 1
-    oval(0xc1b288, x + a * 0.13, 12.473, z + s * w, 0.339, 0.485, 0.502)
-    oval(0xf4e7cb, x + a * 0.218, 12.437, z + s * w, 0.224, 0.251, 0.248)
+    oval(0xc1b288, x + a * 0.13, baseY + 12.473, z + s * w, 0.339, 0.485, 0.502)
+    oval(0xf4e7cb, x + a * 0.218, baseY + 12.437, z + s * w, 0.224, 0.251, 0.248)
   }
 }
 
-function plaza(g, block) {
-  const { box, post, oval, panel, beam } = g,
+// Elevated rear upper promenade connecting the grandstand crest seamlessly to Plaza del Folklore
+// at the single shared straight seam lx_civ = 38.5 (lz ∈ [9.4, 75.5]), sharing socavonArt's
+// plazaPaverMap(), identical CIV_YAW UVs (lx/3.6, lz/3.6) and yOff = +0.032 with atrio.js.
+function rearPromenade(g, block) {
+  const { box, post, oval, beam } = g,
     rnd = random(233)
-  // This paved link stays clear of the church atrium and of the route on Junín.
-  const paving = texture(640, 2048, (c) => {
-    const h = 2048 / 80
-    c.fillStyle = '#968773'
-    c.fillRect(0, 0, 640, 2048)
-    for (let j = 0; j < 80; j++)
-      for (let i = 0; i < 25; i++) {
-        const edge = i === 1 || i === 23 || j === 1 || j === 78
-        const bands = i === 4 || i === 20 || j % 12 === 0
-        c.fillStyle = edge ? '#9d5c49' : bands ? '#b08d76' : rnd() < 0.44 ? '#d9c4ae' : '#d3c0aa'
-        c.fillRect(i * h, j * h, h - 0.82, h - 0.81)
+  const paving = plazaPaverMap()
+
+  // Subdivided terrain-conforming rear deck spanning [X_TOP..X_REAR_SEAM] × [Z_STAIR_S0..75.5].
+  const pos = [],
+    uvs = [],
+    idx = []
+  const nx = 10,
+    nz = 28
+  const z0 = Z_STAIR_S0,
+    z1 = 75.5
+  for (let j = 0; j <= nz; j++) {
+    const v = j / nz,
+      lz = z0 + (z1 - z0) * v
+    for (let i = 0; i <= nx; i++) {
+      const u = i / nx,
+        lx = X_TOP + (X_REAR_SEAM - X_TOP) * u
+      const [wx, wz] = toWorld(lx, lz)
+      const yLocal = rearDeckWorldY(lx, lz, wx, wz) - altitude(wx, wz) + 0.032
+      pos.push(lx, yLocal, lz)
+      uvs.push(lx / 3.6, lz / 3.6)
+      if (i && j) {
+        const k = j * (nx + 1) + i
+        idx.push(k, k - 1, k - nx - 2, k, k - nx - 2, k - nx - 1)
       }
-    const grit = document.createElement('canvas')
-    grit.width = grit.height = 128
-    const gc = grit.getContext('2d')
-    for (let j = 0; j < 810; j++) {
-      gc.fillStyle = rnd() < 0.5 ? '#6a543b22' : '#fff2c624'
-      gc.fillRect(rnd() * 128, rnd() * 128, 1.45, 1.41)
     }
-    const gpat = c.createPattern(grit, 'repeat')
-    if (gpat) {
-      c.fillStyle = gpat
-      c.fillRect(0, 0, 640, 2048)
+  }
+  const deckGeo = new T.BufferGeometry()
+  deckGeo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  deckGeo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
+  deckGeo.setIndex(idx)
+  deckGeo.computeVertexNormals()
+  const deckMesh = new T.Mesh(
+    deckGeo,
+    new T.MeshLambertMaterial({
+      map: paving,
+      side: T.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+  )
+  deckMesh.receiveShadow = true
+  g.root.add(deckMesh)
+
+  // Concrete edge skirts along the south (lz = 9.4) and north (lz = 75.5) rear terrace flanks
+  // tucking cleanly down into altitude(x, z) so there are zero floating gaps.
+  for (const lz of [z0, z1]) {
+    for (let i = 0; i < 8; i++) {
+      const lx = X_TOP + 0.5 + i
+      const [wx, wz] = toWorld(lx, lz)
+      const lift = rearDeckWorldY(lx, lz, wx, wz) - altitude(wx, wz)
+      if (lift > 0.05) box(0xbba893, lx, lift * 0.5 - 0.15, lz, 1.04, lift + 0.35, 0.36)
     }
-  })
-  panel(33.35, 0.032, 55.82, 23.11, 89.77, 0, paving, true)
-  for (const z of [17, 35, 54, 71, 91]) {
-    const x = 41.64
-    box(0xa54b3d, x, 0.211, z, 2.53, 0.427, 5.8)
-    box(0xd3b99e, x, 0.436, z, 2.719, 0.092, 5.957)
-    box(0x705242, x, 0.489, z, 2.439, 0.051, 5.587)
-    for (let j = 0; j < 20; j++) {
-      const xx = x + rnd() * 1.67 - 0.835,
-        zz = z + rnd() * 4.85 - 2.425
-      oval(j % 2 ? 0x697b38 : 0x527148, xx, 0.706, zz, 0.922, 0.73, 0.919)
-      oval([0xae3237, 0xe2aa28, 0xc73763][j % 3], xx, 1.019, zz, 0.221, 0.205, 0.273)
+  }
+
+  // Landscaped planters, benches and twin-globe lamps on the elevated promenade (north of El Minero).
+  for (const z of [34, 51, 67]) {
+    const x = 36.2
+    const [wx, wz] = toWorld(x, z)
+    const y0 = rearDeckWorldY(x, z, wx, wz) - altitude(wx, wz) + 0.02
+    box(0xa54b3d, x, y0 + 0.21, z, 2.4, 0.42, 5.2)
+    box(0xd3b99e, x, y0 + 0.43, z, 2.58, 0.09, 5.36)
+    box(0x705242, x, y0 + 0.48, z, 2.3, 0.05, 5.0)
+    for (let j = 0; j < 18; j++) {
+      const xx = x + rnd() * 1.5 - 0.75,
+        zz = z + rnd() * 4.2 - 2.1
+      oval(j % 2 ? 0x697b38 : 0x527148, xx, y0 + 0.7, zz, 0.88, 0.7, 0.88)
+      oval([0xae3237, 0xe2aa28, 0xc73763][j % 3], xx, y0 + 1.0, zz, 0.22, 0.2, 0.25)
     }
-    block(x - 1.277, x + 1.277, z - 2.99, z + 2.99)
-    post(0x34494b, x, 2.434, z, 0.071, 4.872)
+    block(x - 1.25, x + 1.25, z - 2.7, z + 2.7)
+    post(0x34494b, x, y0 + 2.43, z, 0.071, 4.86)
     for (const s of signs) {
-      beam(iron, [x, 4.11, z], [x + s * 0.631, 4.62, z], 0.061)
-      post(iron, x + s * 0.632, 4.604, z, 0.14, 0.17)
-      oval(0xffedbe, x + s * 0.632, 4.871, z, 0.478, 0.52, 0.478)
-      const xx = x - 1.833
-      box(iron, xx, 0.235, z + s * 0.941, 0.512, 0.471, 0.11)
+      beam(iron, [x, y0 + 4.11, z], [x + s * 0.63, y0 + 4.62, z], 0.061)
+      post(iron, x + s * 0.63, y0 + 4.6, z, 0.14, 0.17)
+      oval(0xffedbe, x + s * 0.63, y0 + 4.87, z, 0.478, 0.52, 0.478)
+      const xx = x - 1.8
+      box(iron, xx, y0 + 0.235, z + s * 0.94, 0.51, 0.47, 0.11)
     }
     for (let j = 0; j < 4; j++) {
-      box(0x96532d, x - 2.055 + j * 0.139, 0.508, z, 0.124, 0.084, 2.486)
-      box(0x86502d, x - 1.595, 0.71 + j * 0.098, z, 0.072, 0.076, 2.486)
+      box(0x96532d, x - 2.02 + j * 0.139, y0 + 0.508, z, 0.124, 0.084, 2.45)
+      box(0x86502d, x - 1.56, y0 + 0.71 + j * 0.098, z, 0.072, 0.076, 2.45)
     }
-    block(x - 2.12, x - 1.542, z - 1.24, z + 1.24)
+    block(x - 2.1, x - 1.5, z - 1.24, z + 1.24)
   }
-  // Rear stone cladding, recessed steel doors and vertical buttresses under the seats.
-  box(0xad937c, 21.98, 1.12, 51.25, 0.114, 2.224, 81.51)
-  for (let j = 0; j <= 20; j++) {
-    const z = 10.918 + j * 4.027
-    box(0xdac5ac, 22.069, 3.111, z, 0.287, 6.233, 0.326)
-    if (j % 4 === 1) {
-      box(0x4a4141, 22.109, 1.39, z + 1.984, 0.06, 2.731, 2.576)
-      for (let k = 0; k < 13; k++) box(0x736357, 22.153, 1.37, z + 0.81 + k * 0.197, 0.033, 2.643, 0.044)
-      box(wine, 22.221, 2.914, z + 1.99, 0.511, 0.155, 2.904)
-    }
+
+  // Stepped stone retaining embankment north of the north stairs (lx = 10.6..21.5, lz = 75.5..101.2)
+  // bridging Av. Cívica cleanly up to Estación Socavón's lower retaining plinth without touching Junín.
+  for (let i = 0; i < 3; i++) {
+    const x = 12.2 + i * 3.2
+    const zMid = 88.4,
+      len = 25.2
+    box(i % 2 ? 0xc2b5a4 : 0xb5a694, x, 0.45, zMid, 3.15, 1.2, len)
+    box(0xd8cbb9, x - 1.52, 1.08, zMid, 0.24, 0.14, len)
+    box(0x6c7c48, x + 0.1, 1.07, zMid, 2.5, 0.08, len - 0.6)
   }
-  for (const y of [2.252, 5.959]) box(0xe1cbb7, 22.171, y, 51.245, 0.145, 0.155, 81.33)
-  for (let j = 0; j < 22; j++) {
-    const a = rnd() * PI * 2
-    oval(
-      j % 2 ? 0x9f7c65 : 0xb59680,
-      23.18 + cos(a) * rnd() * 0.97,
-      0.402,
-      62.7 + sin(a) * rnd() * 1.84,
-      1.262,
-      1.78 * rnd() + 0.45,
-      1.374,
-    )
-  }
-  block(22.047, 24.59, 60.818, 64.603)
 }
 
-function terraces(g, block, seat) {
+// Leveled concrete grandstands (OSM WAY 513200936: lz = 13.4..69.7, 56.3 m long × 11.3 m deep),
+// walkable lower promenade (lx = 10.5..19.0), and walkable north & south connecting stairways.
+// Drawn into the horizontally leveled stands kit (datum = CIVICA_DATUM_Y).
+function terraces(g, seat) {
   const { box, beam } = g
-  box(0xe3dfd7, 12.055, 1.095, 51.25, 3.97, 2.19, 81.5)
-  box(0xb6cf8c, 12.064, 2.21, 51.25, 4.079, 0.095, 81.59)
-  block(10.11, 21.62, 10.5, 92)
-  for (let j = 0; j < 2; j++)
-    g.panel(9.986, 1.096, 30.875 + 40.75 * j, 40.75, 2.165, -PI / 2, whitewash(texture, 852 + j, true))
-  for (let j = 0; j < 40; j++) {
-    box(j % 4 ? 0xdfdcd8 : 0xe6e5e2, 10.052, 1.086, 11.51 + j * 2.032, 0.052, 2.116, 2.014)
-    for (let k = 0; k < 3; k++)
-      box(0x6e665d, 9.977, 0.365 + k * 0.71, 11.494 + j * 2.032, 0.034, 0.076, 0.071)
+  const zMid = (Z_STAND_S + Z_STAND_N) / 2,
+    zLen = Z_STAND_N - Z_STAND_S // 56.3 m
+
+  // 1. Lower front retaining wall & walkable lower promenade deck (lx = 10.5..19.0, y = H_APRON).
+  // Skirt extends down to y = -0.4 to embed cleanly into Av. Cívica pavement.
+  const frontW = X_SEAT - X_WALL
+  box(0xe3dfd7, X_WALL + frontW / 2, (H_APRON - 0.4) / 2, zMid, frontW, H_APRON + 0.4, zLen)
+  box(0xd6cdc0, X_WALL + frontW / 2, H_APRON + 0.025, zMid, frontW + 0.08, 0.08, zLen + 0.08)
+  box(0x9db77c, X_WALL + 0.28, H_APRON + 0.045, zMid, 0.56, 0.07, zLen + 0.1)
+  // Painted/whitewashed concrete front wall facing Av. Cívica.
+  g.panel(X_WALL - 0.03, H_APRON * 0.55, zMid, zLen, H_APRON - 0.45, -PI / 2, whitewash(texture, 852, true))
+  for (let z = Z_STAND_S + 1; z < Z_STAND_N; z += 2.02) {
+    box(0xe0ddd8, X_WALL + 0.02, H_APRON * 0.55, z, 0.05, H_APRON - 0.5, 1.98)
   }
+  // Classic green perimeter balustrade along the front of the lower promenade (stops at stair openings!).
   rail(
     g,
     [
-      [10.23, 10.68],
-      [10.23, 91.82],
+      [X_WALL + 0.22, Z_STAND_S + 0.1],
+      [X_WALL + 0.22, Z_STAND_N - 0.1],
     ],
-    2.245,
+    H_APRON + 0.05,
     0x9db77c,
   )
-  for (const z of [10.63, 91.85])
-    rail(
-      g,
-      [
-        [10.24, z],
-        [13.67, z],
-      ],
-      2.21,
-    )
+
+  // 2. Ten concrete seating tiers spanning exact OSM footprint (lx = 19.0..28.8, lz = 13.4..69.7).
   const tones = [
     0x40815c, 0x32754e, 0xd7ab5f, 0xd5b666, 0xa25851, 0xae5b57, 0x457955, 0xa09560, 0xc7ad60, 0xa84947,
   ]
   const enamel = random(1833)
   const seatColor = (j, z) => {
-    if (z < 41.5 + Math.min(j, 6) * 0.62) return tones[j]
-    if (z < 65.88 - Math.max(0, j - 3) * 0.56) return 0xb25f56
-    const gap = Math.abs(z - 74.764)
-    return Math.abs(gap - (0.854 + j * 1.328)) < 1.79 ||
-      (j >= 6 && Math.abs(gap - 1.822 * (j - 6)) < 1.38)
+    if (z < 33.0 + Math.min(j, 6) * 0.55) return tones[j]
+    if (z < 51.0 - Math.max(0, j - 3) * 0.48) return 0xb25f56
+    const gap = Math.abs(z - 59.5)
+    return Math.abs(gap - (0.85 + j * 1.15)) < 1.65 || (j >= 6 && Math.abs(gap - 1.6 * (j - 6)) < 1.25)
       ? 0x315c76
       : 0xd3d0c5
   }
-  // Ten concrete tiers, separated by two-step circulation aisles.
-  const edges = [10.5, 17.4, 31, 44.95, 57.5, 71.95, 85.08, 92]
+  const edges = [Z_STAND_S, 27.5, 41.55, 55.6, Z_STAND_N]
   for (let j = 0; j < 10; j++) {
-    const x = 14.24 + j * 0.716,
-      y = 2.663 + j * 0.398
+    const x = 19.45 + j * 0.94,
+      y = H_APRON + 0.32 + j * 0.31
     for (let b = 0; b < edges.length - 1; b++) {
       const a = edges[b],
-        length = edges[b + 1] - a - 1.436,
-        z = a + 0.718 + length / 2
-      if (b === 0 || b === 6) continue
-      box(0x987362, x, y / 2, z, 0.718, y, length)
-      box(0xad9781, x - 0.044, y + 0.018, z, 0.773, 0.069, length)
-      box(0x392633, x - 0.367, y - 0.071, z, 0.041, 0.053, length)
-      // Subdivide the broad tiers into individual enamelled seats.
-      for (let k = 0.347; k < length; k += 0.627) {
-        const zz = a + 0.717 + k
-        const shade = new T.Color(seatColor(j, zz)).multiplyScalar(0.8 + 0.31 * enamel()).getHex()
-        box(shade, x - 0.102, y + 0.064, zz, 0.603, 0.094, 0.561)
-        box(shade, x + 0.124, y + 0.219, zz, 0.099, 0.353, 0.541, -0.017, 0, -0.14)
-        box(shade, x + 0.151, y + 0.382, zz, 0.108, 0.074, 0.417, 0, 0, -0.14)
-        box(0xd8c8b7, x - 0.356, y - 0.126, zz + 0.273, 0.038, 0.238, 0.031)
-        seat(x - 0.159, y + 0.046, zz, 1, false)
+        length = edges[b + 1] - a - 1.38,
+        z = a + 0.69 + length / 2
+      // Solid concrete riser extending down into the escarpment (no hollow underside).
+      box(0x987362, x, (y - 0.4) / 2, z, 0.94, y + 0.4, length)
+      box(0xad9781, x - 0.04, y + 0.018, z, 0.98, 0.07, length)
+      box(0x392633, x - 0.47, y - 0.07, z, 0.042, 0.055, length)
+      // Individual enamelled concrete seats along the tier.
+      for (let k = 0.34; k < length; k += 0.63) {
+        const zz = a + 0.69 + k
+        const shade = new T.Color(seatColor(j, zz)).multiplyScalar(0.82 + 0.28 * enamel()).getHex()
+        box(shade, x - 0.14, y + 0.064, zz, 0.62, 0.094, 0.56)
+        box(shade, x + 0.12, y + 0.219, zz, 0.1, 0.35, 0.54, -0.017, 0, -0.14)
+        box(shade, x + 0.15, y + 0.38, zz, 0.11, 0.074, 0.42, 0, 0, -0.14)
+        seat(x - 0.18, y + 0.046, zz, 1, false)
       }
     }
+    // Circulation aisle steps between bays.
     for (const a of edges) {
-      const z = a === 10.5 ? a + 0.359 : a === 92 ? a - 0.359 : a
+      const z = a === Z_STAND_S ? a + 0.35 : a === Z_STAND_N ? a - 0.35 : a
       for (const v of signs) {
-        const h = y + (v === -1 ? -0.172 : 0.028)
-        box(0xe2cdb6, x + v * 0.179, h / 2, z, 0.357, h, z === a ? 1.437 : 0.721)
-        box(gold, x + v * 0.179 - 0.136, h, z, 0.077, 0.037, z === a ? 1.437 : 0.721)
+        const h = y + (v === -1 ? -0.14 : 0.02)
+        box(0xe2cdb6, x + v * 0.23, (h - 0.4) / 2, z, 0.47, h + 0.4, z === a ? 1.38 : 0.7)
+        box(gold, x + v * 0.23 - 0.18, h, z, 0.077, 0.037, z === a ? 1.38 : 0.7)
       }
     }
   }
   for (const z of edges) {
-    beam(iron, [13.98, 3.47, z], [21.11, 7.44, z], 0.059)
-    for (let j = 0; j <= 5; j++) box(iron, 13.986 + 1.426 * j, 2.916 + j * 0.796, z, 0.071, 1.111, 0.071)
+    beam(iron, [19.1, H_APRON + 1.05, z], [28.4, H_TOP + 0.9, z], 0.059)
+    for (let j = 0; j <= 5; j++)
+      box(iron, 19.1 + 1.86 * j, H_APRON + 0.6 + j * 0.6, z, 0.07, 1.05, 0.07)
   }
-  box(stone, 21.49, 3.17, 51.25, 0.914, 6.341, 81.555)
-  box(brick, 21.461, 6.376, 51.25, 0.982, 0.089, 81.54)
+
+  // 3. Upper retaining parapet wall, level rear crest walkway & perimeter balustrade overlooking Cívica.
+  box(stone, 29.65, (H_TOP - 0.4) / 2, zMid, 2.2, H_TOP + 0.4, zLen)
+  box(0xd5c4b1, 29.65, H_TOP + 0.02, zMid, 2.24, 0.08, zLen)
+  box(brick, 28.68, H_TOP + 0.04, zMid, 0.46, 0.1, zLen)
   rail(
     g,
     [
-      [21.704, 10.49],
-      [21.704, 92],
+      [28.72, Z_STAND_S + 0.08],
+      [28.72, Z_STAND_N - 0.08],
     ],
-    6.393,
+    H_TOP + 0.06,
     0x9db77c,
   )
-  for (const z of [8.2, 35.14, 61.65, 91.27]) flood(g, 11.337, z, 2)
-  for (const z of [27.35, 70.85]) flood(g, 14.033, z, 1)
-  for (const z of [20.1, 49.8, 83.1]) flood(g, 21.69, z, 2)
-  for (const z of [14.432, 88.195]) {
-    box(0xe8e7e3, 17.511, 4.218, z, 7.413, 4.074, 7.647)
-    box(0x9db77c, 17.488, 6.25, z, 7.688, 0.146, 7.728)
-    rail(
-      g,
-      [
-        [13.81, z - 3.71],
-        [13.81, z + 3.71],
-      ],
-      6.241,
-      0x9db77c,
-    )
-    for (const s of signs)
-      rail(
-        g,
-        [
-          [13.892, z + 3.731 * s],
-          [21.312, z + 3.731 * s],
-        ],
-        6.241,
-        0x9db77c,
-      )
-  }
-  // Rear walkway and stairs, open to the plaza behind the seating.
-  for (const z of [10.57, 92]) {
-    beam(iron, [13.83, 3.327, z], [21.401, 7.46, z], 0.079)
-    for (let j = 0; j < 12; j++) {
-      const y = (j + 1) * 0.185
-      box(0xb39880, 11.87, y / 2, z + (z < 50 ? -1 : 1) * (3.6 - j * 0.297), 3.09, y, 0.301)
+  // Low concrete coping along the rear terrace boundary (open to the elevated rear promenade behind).
+  for (const z of [13.8, 34.5, 52.0, 69.2]) flood(g, 11.4, z, 2, H_APRON)
+  for (const z of [20.5, 41.55, 62.5]) flood(g, 29.0, z, 2, H_TOP)
+
+  // 4. Walkable SOUTH (lz = 9.4..13.3) & NORTH (lz = 69.8..74.6) connecting stairways:
+  //    Av. Cívica -> 13 lower steps -> Mid landing (H_APRON) -> 18 upper steps -> Elevated Plaza (H_TOP).
+  for (const [z0, z1, outerZ] of [
+    [Z_STAIR_S0, Z_STAND_S - 0.05, Z_STAIR_S0],
+    [Z_STAND_N + 0.05, Z_STAIR_N1, Z_STAIR_N1],
+  ]) {
+    const zc = (z0 + z1) / 2,
+      zw = z1 - z0
+    // Lower flight (13 steps, lx = 10.5..14.5, rising from ~0.70 m above yCiv to H_APRON = 3.00 m).
+    const hStart = 0.72
+    const nLow = 13,
+      treadLow = (X_LAND - X_WALL) / nLow
+    for (let i = 0; i < nLow; i++) {
+      const h = hStart + ((i + 1) / nLow) * (H_APRON - hStart)
+      const x = X_WALL + (i + 0.5) * treadLow
+      box(i % 2 ? 0xc8b49d : 0xbea78f, x, (h - 0.4) / 2, zc, treadLow + 0.02, h + 0.4, zw)
+      box(0xe2d2be, x - treadLow * 0.42, h + 0.015, zc, 0.06, 0.035, zw)
     }
-    block(10.3, 13.45, z < 50 ? 6.87 : 92, z < 50 ? 10.55 : 95.67)
-  }
-  for (const z of [10.63, 91.84]) {
-    const s = z < 50 ? -1 : 1
-    for (let i = 0; i < 12; i++) {
-      const h = 2.323 + i * 0.328
-      box(0xe3ded5, 14.191 + i * 0.598, h / 2, z + s * 0.047, 0.61, h, 0.225)
+    // Mid landing (lx = 14.5..19.0, flush with H_APRON and opening onto lower promenade!).
+    const midW = X_SEAT - X_LAND
+    box(0xcab69f, X_LAND + midW / 2, (H_APRON - 0.4) / 2, zc, midW + 0.04, H_APRON + 0.4, zw)
+    box(0xd9c9b5, X_LAND + midW / 2, H_APRON + 0.02, zc, midW + 0.06, 0.06, zw)
+    // Upper flight (18 steps, lx = 19.0..28.9, rising from H_APRON = 3.00 m to H_TOP = 6.15 m).
+    const nHigh = 18,
+      treadHigh = (X_TOP - X_SEAT) / nHigh
+    for (let i = 0; i < nHigh; i++) {
+      const h = H_APRON + ((i + 1) / nHigh) * (H_TOP - H_APRON)
+      const x = X_SEAT + (i + 0.5) * treadHigh
+      box(i % 2 ? 0xc8b49d : 0xbea78f, x, (h - 0.4) / 2, zc, treadHigh + 0.02, h + 0.4, zw)
+      box(0xe2d2be, x - treadHigh * 0.42, h + 0.015, zc, 0.07, 0.035, zw)
+    }
+    // Stepped outer retaining cheek wall following the stair profile cleanly (no tall fin wall!).
+    for (let i = 0; i < nLow; i++) {
+      const h = hStart + ((i + 1) / nLow) * (H_APRON - hStart) + 0.35
+      const x = X_WALL + (i + 0.5) * treadLow
+      box(0xdcd5cb, x, (h - 0.4) / 2, outerZ, treadLow + 0.03, h + 0.4, 0.24)
+    }
+    box(0xdcd5cb, (X_LAND + X_SEAT) / 2, (H_APRON + 0.35 - 0.4) / 2, outerZ, X_SEAT - X_LAND + 0.04, H_APRON + 0.75, 0.24)
+    for (let i = 0; i < nHigh; i++) {
+      const h = H_APRON + ((i + 1) / nHigh) * (H_TOP - H_APRON) + 0.35
+      const x = X_SEAT + (i + 0.5) * treadHigh
+      box(0xdcd5cb, x, (h - 0.4) / 2, outerZ, treadHigh + 0.03, h + 0.4, 0.24)
+    }
+    // Dark-iron safety handrails following both stair flights.
+    beam(iron, [X_WALL, hStart + 0.95, outerZ], [X_LAND, H_APRON + 0.95, outerZ], 0.065)
+    beam(iron, [X_LAND, H_APRON + 0.95, outerZ], [X_SEAT, H_APRON + 0.95, outerZ], 0.065)
+    beam(iron, [X_SEAT, H_APRON + 0.95, outerZ], [X_TOP, H_TOP + 0.95, outerZ], 0.065)
+    // Inner handrail separating upper flight from the seating tiers.
+    const innerZ = z0 < 50 ? Z_STAND_S - 0.04 : Z_STAND_N + 0.04
+    beam(iron, [X_SEAT, H_APRON + 0.95, innerZ], [X_TOP, H_TOP + 0.95, innerZ], 0.065)
+    for (let k = 0; k <= 5; k++) {
+      const f = k / 5
+      box(iron, X_SEAT + (X_TOP - X_SEAT) * f, H_APRON + (H_TOP - H_APRON) * f + 0.48, outerZ, 0.06, 0.96, 0.06)
+      box(iron, X_SEAT + (X_TOP - X_SEAT) * f, H_APRON + (H_TOP - H_APRON) * f + 0.48, innerZ, 0.06, 0.96, 0.06)
     }
   }
-  // A white cross is visible over the north section from Adolfo Mier.
-  box(white, 22.91, 5.49, 62.72, 0.371, 10.98, 0.371)
-  box(white, 22.91, 9.58, 62.72, 0.365, 0.307, 2.56)
-  block(22.609, 23.18, 62.45, 63.011)
+
+  // 5. White commemorative cross rising above the north section of the upper rear promenade.
+  box(white, 30.2, H_TOP + 4.4, 62.72, 0.37, 8.8, 0.37)
+  box(white, 30.2, H_TOP + 7.45, 62.72, 0.365, 0.31, 2.56)
 }
 
 function temporary(g, block, seat) {
   const { box, beam, panel } = g
-  // Lower bleachers, steel braces and wooden treads. Keep the sightline open above.
+  // Lower bleachers, steel braces and wooden treads. Keep the south & north stair openings free!
   for (const side of signs) {
-    const starts = side === 1 ? [12, 25.46, 38.92, 52.38, 65.84, 79.3] : [12, 25.46, 67.4, 80.86]
+    const starts = side === 1 ? [13.5, 27.0, 40.5, 54.0] : [12, 25.46, 67.4, 80.86]
     for (const [n, a] of starts.entries()) {
       const length = 12.47
       const rows = side === 1 ? 5 : 8,
@@ -771,27 +973,36 @@ function temporary(g, block, seat) {
       }
     }
   }
-  // Two southern lookouts and one by the station, as in the 2026 concession.
+}
+
+// Festival lookout boxes seated cleanly on the leveled lower grandstand promenade (datum = CIVICA_DATUM_Y).
+function lookouts(g, seat) {
+  const { box, beam, panel } = g
   for (const [x, z] of [
-    [12.01, 14.74],
-    [12.01, 22.45],
-    [12.01, 83.71],
+    [12.3, 18.0],
+    [12.3, 26.5],
+    [12.3, 62.5],
   ]) {
     for (const s of signs)
       for (const v of signs) {
-        box(iron, x + s * 1.48, 4.165, z + v * 2.31, 0.113, 3.811, 0.113)
-        beam(iron, [x + s * 1.48, 2.366, z - v * 2.31], [x + s * 1.48, 4.228, z + v * 2.31], 0.066)
+        box(iron, x + s * 1.48, H_APRON + 1.9, z + v * 2.31, 0.113, 3.81, 0.113)
+        beam(
+          iron,
+          [x + s * 1.48, H_APRON + 0.1, z - v * 2.31],
+          [x + s * 1.48, H_APRON + 1.95, z + v * 2.31],
+          0.066,
+        )
       }
-    box(iron, x, 4.249, z, 3.14, 0.132, 4.89)
-    box(wine, x, 6.093, z, 3.762, 0.16, 5.431)
-    for (let j = 0; j < 7; j++) seat(x - 1.152, 4.671, z - 1.91 + j * 0.64, 1, true)
-    box(wine, x - 1.518, 4.566, z, 0.147, 0.636, 4.85)
-    panel(x - 1.622, 4.55, z, 4.714, 0.586, -PI / 2, banner('AV. CÍVICA'))
+    box(iron, x, H_APRON + 2.0, z, 3.14, 0.132, 4.89)
+    box(wine, x, H_APRON + 3.85, z, 3.762, 0.16, 5.431)
+    for (let j = 0; j < 7; j++) seat(x - 1.15, H_APRON + 2.42, z - 1.91 + j * 0.64, 1, true)
+    box(wine, x - 1.52, H_APRON + 2.32, z, 0.147, 0.636, 4.85)
+    panel(x - 1.62, H_APRON + 2.3, z, 4.714, 0.586, -PI / 2, banner('AV. CÍVICA'))
   }
 }
 
-function crowd(g) {
-  const rand = random(1986)
+function crowd(g, seed = 1986) {
+  const rand = random(seed)
   const knit = [
     0x19416a, 0x292831, 0x393a4d, 0x903452, 0x12898e, 0x46756b, 0xb83023, 0xc57a43, 0xebe1ce, 0x4275b8,
     0x564569,
@@ -846,16 +1057,16 @@ function crowd(g) {
   return { seat, clock }
 }
 
-function makeBlocker(origin, angle, out) {
+function makeBlocker(origin, angle, out, solid = false) {
   return (x0, x1, z0, z1) => {
-    const r = Math.max(0.15, Math.min(1.57, (x1 - x0) / 2, (z1 - z0) / 2))
+    const r = Math.max(0.15, Math.min(solid ? 2.1 : 1.57, (x1 - x0) / 2, (z1 - z0) / 2))
     const w = Math.max(0, x1 - x0 - 2 * r),
       d = Math.max(0, z1 - z0 - 2 * r)
-    const nx = Math.ceil(w / (1.47 * r)),
-      nz = Math.ceil(d / (1.47 * r))
+    const nx = Math.ceil(w / (1.42 * r)),
+      nz = Math.ceil(d / (1.42 * r))
     for (let i = 0; i <= nx; i++)
       for (let j = 0; j <= nz; j++) {
-        if (i && j && i < nx && j < nz) continue
+        if (!solid && i && j && i < nx && j < nz) continue
         const x = x0 + r + (w * i) / (nx || 1),
           z = z0 + r + (d * j) / (nz || 1)
         out.push({
@@ -867,56 +1078,66 @@ function makeBlocker(origin, angle, out) {
   }
 }
 
-function collectCivicaObstacles(start, yaw, cable, cableYaw) {
+export function collectCivicaObstacles(start, yaw, cable, cableYaw) {
   const obstacles = [],
     festivalObstacles = []
-  const block = makeBlocker(start, yaw, obstacles)
-  const temp = makeBlocker(start, yaw, festivalObstacles)
-  const terminalBlock = makeBlocker(cable, cableYaw, obstacles)
-  // terraces
-  block(10.11, 21.62, 10.5, 92)
-  for (const z of [10.57, 92]) block(10.3, 13.45, z < 50 ? 6.87 : 92, z < 50 ? 10.55 : 95.67)
-  block(22.609, 23.18, 62.45, 63.011)
-  // westEnd (civicaMier)
-  for (const z of [-5.45, 5.57]) block(10.29, 46.25, z - 0.077, z + 0.094)
-  block(45.76, 46.19, -5.5, 5.59)
-  for (const [x, z, w] of [
-    [17.29, -9.143, 13.18],
-    [29.58, -9.143, 11.337],
-    [41.67, -9.143, 12.764],
-  ])
-    block(x - w * 0.5, x + w * 0.5, z - 3.341, z + 3.341)
+  const block = makeBlocker(start, yaw, obstacles, false)
+  const solidBlock = makeBlocker(start, yaw, obstacles, true)
+  const temp = makeBlocker(start, yaw, festivalObstacles, false)
+  const terminalSolid = makeBlocker(cable, cableYaw, obstacles, true)
+  const terminalEdge = makeBlocker(cable, cableYaw, obstacles, false)
+
+  // 1. Permanent grandstand seating core (OSM WAY 513200936): SOLID block so walkers cannot phase
+  //    inside the concrete stands, while keeping the lower promenade (lx=10.5..19.0), south stairs
+  //    (lz=9.4..13.3), north stairs (lz=69.8..74.6), and upper rear promenade (lx>=28.9) 100% OPEN!
+  solidBlock(X_SEAT + 0.15, X_TOP - 0.15, Z_STAND_S + 0.1, Z_STAND_N - 0.1)
+  // Front retaining wall balustrade along Av. Cívica (blocks stepping off the 2.3 m drop between stairs).
+  block(X_WALL - 0.15, X_WALL + 0.25, Z_STAND_S + 0.1, Z_STAND_N - 0.1)
+  // Outer cheek walls of the south and north stairways (narrow rails only; stairways stay 100% open!).
+  block(X_WALL, X_TOP, Z_STAIR_S0 - 0.22, Z_STAIR_S0 + 0.08)
+  block(X_WALL, X_TOP, Z_STAIR_N1 - 0.08, Z_STAIR_N1 + 0.22)
+  // North retaining embankment between Av. Cívica and Estación Socavón (clear of Junín lz>=102!).
+  solidBlock(10.8, 21.4, 75.8, 101.2)
+  // Upper white cross pedestal.
+  block(29.9, 30.5, 62.45, 63.01)
+
+  // 2. Adolfo Mier (civicaMier): NO dead-end cliff wall, NO blocking side walls, Calle Linares OPEN!
+  //    Only block the SW exposed-brick corner building and the JUGOS stall.
+  solidBlock(10.7, 26.8, -12.48, -5.8)
   block(10.056, 11.93, 3.859, 5.151)
-  // east + obelisk
+
+  // 3. East limestone walk + Obelisco al Soldado Desconocido (unchanged).
   block(-20.05, -18.52, 6.5, 95.7)
   block(-12.1 - 3.45, -12.1 + 3.43, 50.17 - 7.21, 50.17 + 7.21)
   for (const v of signs)
     block(-12.1 - 2.825, -12.1 + 2.825, 50.17 + v * 8.38 - 1.5, 50.17 + v * 8.38 + 1.5)
   for (const z of [7.24, 26, 35.36, 64.63, 75.571, 91.78]) block(-14.535, -14.25, z - 0.144, z + 0.144)
   block(-13.54, -12.348, 12.42, 14.16)
-  // civicaDetalles
+
+  // 4. civicaDetalles (Junín north poles, newspaper rack, elevated rear promenade trees).
   for (const dx of [-16, -6, 6, 18]) block(dx - 0.12, dx + 0.12, 109.501, 109.739)
   block(4.474, 5.961, 111.372, 111.749)
   for (const [x, z] of [
-    [28.51, 55.71],
-    [26.33, 60.34],
-    [29.86, 65.72],
+    [33.8, 55.2],
+    [34.6, 60.2],
+    [33.6, 65.4],
   ])
     block(x - 0.71, x + 0.71, z - 0.71, z + 0.71)
-  // plaza
-  for (const z of [17, 35, 54, 71, 91]) {
-    const x = 41.64
-    block(x - 1.277, x + 1.277, z - 2.99, z + 2.99)
-    block(x - 2.12, x - 1.542, z - 1.24, z + 1.24)
+
+  // 5. Elevated rear promenade planters & benches (clear north of Monumento al Minero).
+  for (const z of [34, 51, 67]) {
+    const x = 36.2
+    block(x - 1.25, x + 1.25, z - 2.7, z + 2.7)
+    block(x - 2.1, x - 1.5, z - 1.24, z + 1.24)
   }
-  block(22.047, 24.59, 60.818, 64.603)
-  // terminal
-  terminalBlock(-6.7, 6.7, -10, 10)
-  terminalBlock(-0.86, 0.86, 11.25, 13.09)
-  terminalBlock(-0.55, 0.55, 22.1 - 0.55, 22.1 + 0.55)
-  // temporary bleachers
+
+  // 6. Modern Estación Socavón (25.0 m × 16.0 m solid footprint + twin south portal piers).
+  terminalSolid(-8.05, 8.05, -12.55, 12.55)
+  for (const s of signs) terminalEdge(s * 2.95 - 0.65, s * 2.95 + 0.65, 13.1, 14.4)
+
+  // 7. Temporary festival bleachers (leaves south & north stairway entries open even during festival!).
   for (const side of signs) {
-    const starts = side === 1 ? [12, 25.46, 38.92, 52.38, 65.84, 79.3] : [12, 25.46, 67.4, 80.86]
+    const starts = side === 1 ? [13.5, 27.0, 40.5, 54.0] : [12, 25.46, 67.4, 80.86]
     const length = 12.47,
       rows = side === 1 ? 5 : 8,
       front = side === 1 ? 7.265 : 8.021,
@@ -935,7 +1156,7 @@ function collectCivicaObstacles(start, yaw, cable, cableYaw) {
 export function createCivica(scene, project, festival = scene) {
   const start = project([-17.9680793, -67.1181127]),
     end = project([-17.9671616, -67.1178305])
-  const cable = project([-17.96724, -67.11815]),
+  const cable = project(ESTACION_SOCAVON_COORD),
     summit = project([-17.9745098, -67.1206075])
   const yaw = Math.atan2(end.x - start.x, end.z - start.z)
   const cableYaw = Math.atan2(summit.x - cable.x, summit.z - cable.z)
@@ -943,51 +1164,97 @@ export function createCivica(scene, project, festival = scene) {
 
   let built = false,
     avenue = null,
+    stands = null,
+    mierBldg = null,
     station = null,
     lower = null,
-    people = null,
+    standLookouts = null,
+    tempPeople = null,
+    standPeople = null,
     locals = null,
     paint = null,
-    clock = null,
+    clocks = [],
     all = []
 
   function ensureBuilt() {
     if (built) return
     built = true
     avenue = kit(scene)
+    stands = kit(scene)
+    mierBldg = kit(scene)
     station = kit(scene)
     lower = kit(festival)
-    people = kit(festival)
+    standLookouts = kit(festival)
+    tempPeople = kit(festival)
+    standPeople = kit(festival)
     locals = kit(scene)
     const noop = () => {}
     for (const [g, origin, angle] of [
       [avenue, start, yaw],
+      [stands, start, yaw],
+      [mierBldg, start, yaw],
       [lower, start, yaw],
-      [people, start, yaw],
+      [standLookouts, start, yaw],
+      [tempPeople, start, yaw],
+      [standPeople, start, yaw],
       [locals, start, yaw],
       [station, cable, cableYaw],
     ]) {
       g.root.position.set(origin.x, 0, origin.z)
       g.root.rotation.y = angle
     }
-    const c = crowd(people)
-    clock = c.clock
+    const cTemp = crowd(tempPeople, 1986)
+    const cStand = crowd(standPeople, 2026)
+    clocks = [cTemp.clock, cStand.clock]
+
+    // Terrain-following avenue elements (pisal, east walk, Adolfo Mier road/sidewalks, rear promenade, Junín details).
     const art = pisal()
     avenue.panel(0.221, 0.008, 53.015, 69.4, 16.48, -PI / 2, art, true)
     paint = avenue.root.children.at(-1)
     paint.material.transparent = true
     paint.material.depthWrite = false
-    terraces(avenue, noop, c.seat)
     westEnd(avenue, noop, texture)
     east(avenue, noop, texture, obelisk, flood)
-    civicaDetalles(avenue, noop, texture)
-    resting(locals)
-    plaza(avenue, noop)
+    rearPromenade(avenue, noop)
+    civicaDetalles(avenue, noop, texture, (lx, lz) => {
+      const [wx, wz] = toWorld(lx, lz)
+      return Math.max(0, rearDeckWorldY(lx, lz, wx, wz) - altitude(wx, wz))
+    })
+
+    // Horizontally leveled permanent concrete grandstands + walkable stairs (datum = CIVICA_DATUM_Y).
+    terraces(stands, cStand.seat)
+    standDetalles(stands, texture, H_APRON, H_TOP)
+    lookouts(standLookouts, cStand.seat)
+    resting(locals, H_APRON)
+
+    // Horizontally leveled exposed-brick SW corner building on Adolfo Mier.
+    const [mbx, mbz] = toWorld(18.75, -9.143)
+    const mierBldgDatum = altitude(mbx, mbz)
+    mierCornerBuilding(mierBldg, noop, texture, mierBldgDatum, (lx, lz) => altitude(...toWorld(lx, lz)))
+
+    // Horizontally leveled modern Estación Socavón del Teleférico (datum = ESTACION_SOCAVON_DATUM_Y).
     terminal(station, noop)
-    temporary(lower, noop, c.seat)
-    all = [avenue, station, people, lower, locals]
-    for (const g of all) g.finish()
-    for (const mesh of people.root.children) mesh.castShadow = false
+
+    // Terrain-following temporary Carnaval bleachers on Av. Cívica roadway.
+    temporary(lower, noop, cTemp.seat)
+
+    all = [avenue, stands, mierBldg, station, lower, standLookouts, tempPeople, standPeople, locals]
+    avenue.finish()
+    lower.finish()
+    tempPeople.finish()
+    for (const g of [stands, mierBldg, station, standLookouts, standPeople, locals])
+      g.finish({ noCull: true })
+
+    // Apply shader-level horizontal leveling via grade.js levelObject().
+    levelObject(stands.root, CIVICA_DATUM_Y)
+    levelObject(standLookouts.root, CIVICA_DATUM_Y)
+    levelObject(standPeople.root, CIVICA_DATUM_Y)
+    levelObject(locals.root, CIVICA_DATUM_Y)
+    levelObject(mierBldg.root, mierBldgDatum)
+    levelObject(station.root, ESTACION_SOCAVON_DATUM_Y)
+
+    for (const mesh of [...tempPeople.root.children, ...standPeople.root.children])
+      mesh.castShadow = false
   }
 
   return {
@@ -997,12 +1264,13 @@ export function createCivica(scene, project, festival = scene) {
       const d = Math.hypot((start.x + end.x) / 2 - x, (start.z + end.z) / 2 - z)
       if (d < 360) ensureBuilt()
       if (!built) return
-      station.root.visible = avenue.root.visible = d < 329
-      lower.root.visible = d < 236
-      people.root.visible = d < 159
+      const mainVis = d < 329
+      station.root.visible = avenue.root.visible = stands.root.visible = mierBldg.root.visible = mainVis
+      lower.root.visible = standLookouts.root.visible = d < 236
+      tempPeople.root.visible = standPeople.root.visible = d < 159
       locals.root.visible = d < 148 && !festival.visible
       paint.material.opacity = festival.visible ? 1 : 0.138
-      clock.value = time
+      for (const clk of clocks) clk.value = time
     },
     dispose() {
       for (const g of all) g.dispose()
@@ -1010,15 +1278,50 @@ export function createCivica(scene, project, festival = scene) {
   }
 }
 
-// Approach steps and the raised limestone walk on the east side of Cívica.
+// Walkable floor elevation offset (local Y above altitude(x, z)) for Avenida Cívica:
+// - East limestone walk & steps
+// - Continuous Adolfo Mier sidewalk curbs (zero elevation double-counting!)
+// - Walkable south & north grandstand stairways (Av. Cívica <-> lower promenade <-> Plaza del Folklore)
+// - Elevated rear upper promenade smoothly merging into Plaza del Folklore
 export function civicaFloor(x, z) {
   if (x < -1385 && z < 947) return juninFloor(x, z)
-  const dx = x + 1372.122479,
-    dz = z - 1037.371514
-  if (dx < -49 || dx > 56 || dz > 15 || dz < -98) return 0
-  const a = dx * cos(2.85702597) - dz * sin(2.85702597)
-  const b = dx * sin(2.85702597) + dz * cos(2.85702597)
-  if (a > 9) return mierGrade(a, b)
+  const dx = x - CIV_START.x,
+    dz = z - CIV_START.z
+  if (dx < -68 || dx > 56 || dz > 18 || dz < -102) return 0
+  const a = dx * CA - dz * SA
+  const b = dx * SA + dz * CA
+
+  // Continuous Adolfo Mier corridor (curb offset only; grade.js provides the real +10.5 m climb).
+  if (a >= 10.2 && a <= 58.2 && b >= -5.6 && b <= 6.8) return mierGrade(a, b)
+
+  // Walkable escarpment: south stairs, north stairs, lower promenade, and elevated rear promenade.
+  if (a >= X_WALL - 0.15 && a <= 44.5 && b >= Z_STAIR_S0 - 0.1 && b <= 75.6) {
+    const onStairBand =
+      (b >= Z_STAIR_S0 - 0.1 && b <= Z_STAND_S + 0.05) ||
+      (b >= Z_STAND_N - 0.05 && b <= Z_STAIR_N1 + 0.1)
+    // Lower flight (13 steps rising from Av. Cívica up to H_APRON).
+    if (onStairBand && a < X_LAND) {
+      const [wx0, wz0] = toWorld(X_WALL, b)
+      const y0 = altitude(wx0, wz0)
+      const step = Math.min(13, Math.max(0, Math.floor(((a - X_WALL) / (X_LAND - X_WALL)) * 13) + 1))
+      const yTarget = y0 + (step / 13) * (CIVICA_DATUM_Y + H_APRON - y0)
+      return Math.max(0, yTarget - altitude(x, z))
+    }
+    // Walkable lower promenade & mid stair landings (level at CIVICA_DATUM_Y + H_APRON).
+    if (a < X_SEAT) return Math.max(0, floorAtDatum(CIVICA_DATUM_Y, H_APRON, x, z))
+    // Upper flight (18 steps rising from H_APRON up to H_TOP).
+    if (onStairBand && a < X_TOP) {
+      const step = Math.min(18, Math.max(0, Math.floor(((a - X_SEAT) / (X_TOP - X_SEAT)) * 18) + 1))
+      const yTarget = CIVICA_DATUM_Y + H_APRON + (step / 18) * (H_TOP - H_APRON)
+      return Math.max(0, yTarget - altitude(x, z))
+    }
+    // Elevated rear upper promenade (smoothly merges to 0 onto Plaza del Folklore at shared lx = 38.5 seam).
+    if (a >= X_TOP && a <= X_REAR_SEAM + 0.1)
+      return Math.max(0, rearDeckWorldY(a, b, x, z) - altitude(x, z))
+    return 0
+  }
+
+  // East raised limestone sidewalk & approach steps along Av. Cívica.
   if (a < -19.88 || a > -11.77 || b < 4.93 || b > 97.59) return 0
   if (a > -13.57) {
     if (Math.abs(b - 74.598) < 0.909 && a < -12.51)

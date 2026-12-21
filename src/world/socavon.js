@@ -1,25 +1,44 @@
 import * as T from 'three'
-import { sacredArt } from './socavonArt'
-import { atrio, atrioBlocked, shadowApron } from './atrio'
+import { altitude, floorAtDatum, levelObject } from './grade'
+import { sacredArt, fieldstoneMap, atrioTileMap } from './socavonArt'
+import { atrioBlocked, buildPlazaEnsemble } from './atrio'
 
 // Coordinates in metres. The facade is parallel to the long axis of the nave.
-// OSM way 502237976 fixes the footprint. Heights and fittings are visual estimates.
-const { PI, cos, sin, hypot, abs } = Math
+// OSM way 502237976 fixes the footprint. Updated to 2024–2026 Basílica Menor & Atrio architecture.
+const { PI, cos, sin, hypot, abs, max, min, floor, atan2 } = Math
 const origin = [-17.967477, -67.118897],
   az = 1.813,
   ca = cos(az),
   sa = sin(az)
+const defaultOrigin = {
+  x: (origin[1] + 67.10514) * 105770,
+  z: (-17.95875 - origin[0]) * 111195,
+}
+export const SOCAVON_COTA = 34.4
 const sides = [-1, 1],
   gold = 0xe5ae47,
   bright = 0xffde86,
   ivory = 0xf7eed7,
   white = 0xfff9ec,
+  stucco = 0xf2f0e8,
+  trimSand = 0xc8b494,
+  trimLight = 0xd8c8ac,
+  dadoStone = 0x9e998e,
+  skirtStone = 0x827d74,
+  graniteDark = 0x3b3d43,
+  graniteTread = 0x64676e,
+  graniteTreadAlt = 0x5a5d64,
+  graniteNos = 0x7a7e86,
+  graniteGroove = 0x2f3136,
+  steel = 0xc8ccd0,
   iron = 0x252936,
-  stone = 0xbba898,
-  ochre = 0xe3a642,
+  stone = 0xc4b299,
+  ochre = 0xf2f0e8,
   amber = 0x9b622e,
   brick = 0x874536,
-  rose = 0xb5756a,
+  rose = 0xb88b78,
+  roseLight = 0xc69e8a,
+  roseDark = 0xa37866,
   walnut = 0x68301c,
   oak = 0x98532f,
   wood = 0x824023,
@@ -28,19 +47,68 @@ const sides = [-1, 1],
   cobalt = 0x174997,
   brass = 0xa27532,
   gray = 0x9b9080,
-  plaster = 0xe6d8be
+  plaster = 0xe6dfd0
 const blocks = [0xb5a398, 0xb9ad98, 0x9d8979, 0xafa496, 0xcbbb9e, 0xb5a894, 0xc3b6a4]
 const level = 0.84,
   centre = 10.4,
   portal = 12.8,
   jamb = 1.53,
   limit = 23.2
+const RAMP_X0 = 17.0,
+  RAMP_X1 = 21.65,
+  RAMP_Z1 = 13.5,
+  SOUTH_X = -24.5,
+  SOUTH_R_TOP = 7.37,
+  SOUTH_ARC = PI * 0.233,
+  TREAD = 0.4,
+  MAX_STEPS = 24
+const HANDRAIL_XS = [-24.5, -15.5, -6.8, 5.5]
 const rows = [
   -15, -13.95, -12.9, -11.85, -10.8, -9.75, -8.7, -5.9, -4.85, -3.8, -2.75, -1.7, -0.65, 0.4, 3.4, 4.45,
   5.5, 6.55, 7.6, 8.65, 9.7, 15, 16.05, 17.1, 18.15, 19.2,
 ]
 const piers = [-17.8, -11, -4.2, 2.6, 9.4, 16.2, 22.6]
 const geometryCache = new Map()
+
+function toWorldAt(x, z, o = defaultOrigin) {
+  return [o.x + ca * x + sa * z, o.z - sa * x + ca * z]
+}
+function zTop(x) {
+  if (x >= RAMP_X0) return 5.75 + 0.0032 * (RAMP_X0 + 2.0) ** 2
+  const cx = max(SOUTH_X, x)
+  return 5.75 + 0.0032 * (cx + 2.0) ** 2
+}
+function stepDrop(k) {
+  return k <= 8 ? k * 0.13 : 8 * 0.13 + (k - 8) * 0.145
+}
+function stepRunAt(x, o = defaultOrigin) {
+  if (x >= RAMP_X0) return RAMP_Z1 - zTop(RAMP_X0)
+  const z0 = zTop(x)
+  const hTerrace = SOCAVON_COTA + level
+  for (let k = 1; k <= MAX_STEPS; k++) {
+    const [wx, wz] = toWorldAt(x, z0 + k * TREAD, o)
+    if (hTerrace - stepDrop(k) <= altitude(wx, wz) + 0.04) return (k - 0.5) * TREAD
+  }
+  return MAX_STEPS * TREAD
+}
+function southStepRunAt(ang, o = defaultOrigin) {
+  const hTerrace = SOCAVON_COTA + level
+  for (let k = 1; k <= MAX_STEPS; k++) {
+    const r = SOUTH_R_TOP + k * TREAD
+    const [wx, wz] = toWorldAt(SOUTH_X - sin(ang) * r, cos(ang) * r, o)
+    if (hTerrace - stepDrop(k) <= altitude(wx, wz) + 0.04) return (k - 0.5) * TREAD
+  }
+  return MAX_STEPS * TREAD
+}
+function rampWorldHeight(lx, lz, o = defaultOrigin) {
+  const z0 = zTop(RAMP_X0)
+  const t = max(0, min(1, (lz - z0) / (RAMP_Z1 - z0)))
+  const [bx, bz] = toWorldAt(lx, RAMP_Z1, o)
+  const hBot = altitude(bx, bz) + 0.055
+  const hTop = SOCAVON_COTA + level
+  const [wx, wz] = toWorldAt(lx, lz, o)
+  return max(altitude(wx, wz) + 0.04, hTop * (1 - t) + hBot * t)
+}
 
 // Bake repeated detail into indexed layers rather than issuing a draw call per ornament.
 function layer(group, material, name) {
@@ -99,6 +167,19 @@ function layer(group, material, name) {
         bot = (1 - Math.floor(tile / 4)) * 0.5 + 0.001
       uv.push(l, bot + 0.498 * v0, r, bot + 0.498 * v0, r, bot + 0.498 * v1, l, bot + 0.498 * v1)
     }
+    ix.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3)
+  }
+  function uvQuad(a, b, c, d, uvs) {
+    const offset = p.length / 3
+    vertex.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    v.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
+    vertex.cross(v).normalize()
+    for (const pt of [a, b, c, d]) {
+      p.push(...pt)
+      n.push(vertex.x, vertex.y, vertex.z)
+      rgb.push(1, 1, 1)
+    }
+    uv.push(...uvs)
     ix.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3)
   }
   const panel = (tile, x, y, z, w, h, yaw = 0) => {
@@ -185,7 +266,7 @@ function layer(group, material, name) {
     group.add(m)
     return m
   }
-  return { quad, box, orb, column, rod, arch, panel, finish }
+  return { quad, uvQuad, box, orb, column, rod, arch, panel, finish }
 }
 
 function star(b, x, y, z, r, col = gold, points = 8, yaw = 0, pitch = 0) {
@@ -225,20 +306,31 @@ function facadeGlass(b, x, y, z, r, h) {
 
 function doorway(b, x, open) {
   const { box, column, rod, orb, arch } = b
-  const trim = open ? 0xb9a38a : 0xa8978c,
+  const trim = open ? trimSand : rose,
+    accent = open ? trimLight : roseLight,
+    deep = open ? stone : roseDark,
     cy = 4.13
   for (const s of sides) {
     const width = open ? 1.15 : 2.71
     box(trim, x + s * (jamb + width / 2), 3.6, 0.575, width, 5.55, 0.56)
-    box(stone, x + s * (jamb + 0.17), 2.55, 0.76, 0.34, 3.43, 0.49)
+    box(accent, x + s * (jamb + 0.17), 2.55, 0.76, 0.34, 3.43, 0.49)
     for (let i = 0; i < 6; i++)
-      box(blocks[(i + 2) % 7], x + s * (jamb + 0.19), 1.135 + i * 0.528, 0.97, 0.36, 0.499, 0.13)
+      box(
+        open ? blocks[(i + 2) % 7] : i % 2 ? roseLight : rose,
+        x + s * (jamb + 0.19),
+        1.135 + i * 0.528,
+        0.97,
+        0.36,
+        0.499,
+        0.13,
+      )
     if (!open) {
-      // The historic portal has paired fluted pilasters and a raised blind niche.
+      // Historic 18th-century Compañía de Jesús rose-ochre sandstone baroque portal:
+      // paired fluted columns, baroque scroll volutes (aletas), urn finials & niche statuette.
       for (let k = 0; k < 2; k++) {
         const a = x + s * (2.32 + 1.24 * k)
-        box(0x817367, a, 3.74, 0.86, 0.76, 5.14, 0.38)
-        for (let i = -2; i <= 2; i++) column(stone, a + 0.125 * i, 3.55, 1.091, 0.067, 3.94, 0.067, 8)
+        box(deep, a, 3.74, 0.86, 0.76, 5.14, 0.38)
+        for (let i = -2; i <= 2; i++) column(accent, a + 0.125 * i, 3.55, 1.091, 0.067, 3.94, 0.067, 8)
         for (const [y, w, h] of [
           [1.15, 0.9, 0.51],
           [1.47, 0.87, 0.13],
@@ -251,23 +343,34 @@ function doorway(b, x, open) {
           [6.74, 1, 0.21],
         ])
           box(trim, a, y, 1.07, w, h, w * 0.58)
-        column(stone, a, 7.11, 1.05, 0.31, 0.55, 0.23)
-        orb(stone, a, 7.53, 1.05, 0.29, 0.41, 0.29)
-        column(0x837262, a, 7.89, 1.05, 0.075, 0.16, 0.036)
-        for (let i = 0; i < 7; i++) box(0x9a897e, x + s * 2.94, 1.35 + i * 0.62, 0.95, 0.43, 0.59, 0.18)
+        column(accent, a, 7.11, 1.05, 0.31, 0.55, 0.23)
+        orb(accent, a, 7.53, 1.05, 0.29, 0.41, 0.29)
+        column(deep, a, 7.89, 1.05, 0.075, 0.16, 0.036)
+        for (let i = 0; i < 7; i++) box(rose, x + s * 2.94, 1.35 + i * 0.62, 0.95, 0.43, 0.59, 0.18)
       }
+      // Baroque scroll volutes (aletas) curving smoothly from upper niche to outer finials
+      for (let j = 0; j < 14; j++) {
+        const t = j / 13
+        const vx = x + s * (1.72 + t * 1.52)
+        const vy = 9.32 - t * 2.28 + 0.28 * sin(t * PI)
+        const dvx = s * 1.52
+        const dvy = -2.28 + 0.28 * PI * cos(t * PI)
+        box(roseLight, vx, vy, 0.79, 0.34, 0.32, 0.42, 0, 0, atan2(dvy, dvx))
+      }
+      orb(roseLight, x + s * 3.16, 7.05, 0.86, 0.26, 0.26, 0.24)
       const tx = x + s * 1.39
       box(trim, tx, 8.33, 0.792, 0.44, 2.63, 0.41)
-      for (const y of [7.19, 7.45, 9.32, 9.46, 9.73]) box(stone, tx, y, 0.88, 0.76, 0.12, 0.65)
-      for (let i = -1; i <= 1; i++) column(0xc9b8aa, tx + i * 0.12, 8.36, 1.016, 0.053, 1.73, 0.053, 6)
-      orb(stone, tx, 10.09, 0.8, 0.25, 0.395, 0.25)
+      for (const y of [7.19, 7.45, 9.32, 9.46, 9.73]) box(accent, tx, y, 0.88, 0.76, 0.12, 0.65)
+      for (let i = -1; i <= 1; i++) column(0xd8b8a4, tx + i * 0.12, 8.36, 1.016, 0.053, 1.73, 0.053, 6)
+      orb(accent, tx, 10.09, 0.8, 0.25, 0.395, 0.25)
     } else {
+      // Active 1992 classical portal: sandstone pilasters, pediment, sunburst fanlight & open glass-wood leaves
       const a = x + s * 2.02
-      box(stone, a, 3.54, 0.96, 0.37, 5.35, 0.38)
-      for (const y of [1, 1.33, 4.22, 5.77, 6.15]) box(plaster, a, y, 1.01, 0.64, 0.16, 0.58)
+      box(trimSand, a, 3.54, 0.96, 0.37, 5.35, 0.38)
+      for (const y of [1, 1.33, 4.22, 5.77, 6.15]) box(trimLight, a, y, 1.01, 0.64, 0.16, 0.58)
       for (let k = 0; k < 3; k++)
         box(
-          k === 1 ? trim : ivory,
+          k === 1 ? trimSand : ivory,
           x + s * 1.22,
           6.64 + 0.13 * k,
           0.87,
@@ -278,12 +381,12 @@ function doorway(b, x, open) {
           0,
           -s * 0.41,
         )
-      // Two open leaves folded into the thickness of the jamb, with bronze bosses.
+      // Open walnut & glass leaves folded neatly inside the jamb thickness
       box(wood, x + s * 1.45, 2.485, -0.12, 0.14, 3.29, 1.54)
       for (let i = 0; i < 3; i++)
         for (let j = 0; j < 6; j++) {
-          box(oak, x + s * 1.367, 1.17 + j * 0.522, -0.61 + i * 0.481, 0.07, 0.418, 0.395)
-          orb(brass, x + s * 1.296, 1.17 + j * 0.522, -0.61 + i * 0.481, 0.044, 0.052, 0.052)
+          box(j > 3 ? 0x35404a : oak, x + s * 1.367, 1.17 + j * 0.522, -0.61 + i * 0.481, 0.07, 0.418, 0.395)
+          if (j <= 3) orb(brass, x + s * 1.296, 1.17 + j * 0.522, -0.61 + i * 0.481, 0.044, 0.052, 0.052)
         }
       box(gold, x + s * 1.277, 2, 0.42, 0.06, 0.37, 0.052)
     }
@@ -291,7 +394,7 @@ function doorway(b, x, open) {
   for (let j = 0; j < 19; j++) {
     const a = ((j + 0.5) * PI) / 19
     box(
-      blocks[(j * 5) % 7],
+      open ? blocks[(j * 5) % 7] : j % 2 ? roseLight : rose,
       x + 1.748 * cos(a),
       cy + 1.748 * sin(a),
       0.78,
@@ -302,56 +405,108 @@ function doorway(b, x, open) {
       0,
       a,
     )
-    orb(0xd6c3aa, x + 1.735 * cos(a), cy + 1.735 * sin(a), 1.083, 0.076, 0.088, 0.042)
+    orb(open ? 0xd8c8ac : 0xdcb9a6, x + 1.735 * cos(a), cy + 1.735 * sin(a), 1.083, 0.076, 0.088, 0.042)
   }
-  arch(0x887463, x, cy, 0.9, 1.554, 1.554, 0.118, 0.41, 28)
-  arch(stone, x, cy, 0.81, 1.982, 1.982, 0.108, 0.55, 28)
+  arch(deep, x, cy, 0.9, 1.554, 1.554, 0.118, 0.41, 28)
+  arch(accent, x, cy, 0.81, 1.982, 1.982, 0.108, 0.55, 28)
   for (let j = 0; j < 3; j++)
-    box(j === 1 ? gray : stone, x, 6.12 + j * 0.13, 0.815, open ? 4.96 : 8.23, 0.126, 0.63)
+    box(j === 1 ? deep : accent, x, 6.12 + j * 0.13, 0.815, open ? 4.96 : 8.23, 0.126, 0.63)
   if (open) {
-    // Fill only the curved spandrels above the arch. Nothing crosses the doorway below.
+    // Fill curved spandrels above the arch + semicircular sunburst glazed fanlight transom (y = 4.13..5.66)
     for (let i = 0; i < 32; i++) {
       const dx = jamb * ((i + 0.5) / 16 - 1),
         h = 6.12 - cy - Math.sqrt(jamb * jamb - dx * dx)
-      box(trim, x + dx, 6.12 - h / 2, 0.346, jamb / 16 + 0.002, h, 0.95)
+      box(trimSand, x + dx, 6.12 - h / 2, 0.346, jamb / 16 + 0.002, h, 0.95)
+    }
+    // Semicircular transom bar & glazed radial sunburst fanlight strictly in upper arch (y >= cy = 4.13)
+    box(wood, x, cy, 0.62, jamb * 2.02, 0.11, 0.16)
+    const fanR = jamb - 0.05
+    for (let k = 0; k < 18; k++) {
+      const a0 = (k * PI) / 18,
+        a1 = ((k + 1) * PI) / 18
+      b.quad(
+        0x26323e,
+        [x, cy + 0.04, 0.62],
+        [x + fanR * cos(a0), cy + 0.04 + fanR * sin(a0), 0.62],
+        [x + fanR * cos(a1), cy + 0.04 + fanR * sin(a1), 0.62],
+        [x, cy + 0.04, 0.62],
+      )
+    }
+    arch(gold, x, cy + 0.04, 0.67, jamb * 0.48, jamb * 0.48, 0.05, 0.05, 16)
+    for (let k = 1; k < 10; k++) {
+      const a = (k * PI) / 10
+      rod(
+        gold,
+        [x, cy + 0.04, 0.67],
+        [x + (jamb - 0.06) * cos(a), cy + 0.04 + (jamb - 0.06) * sin(a), 0.67],
+        0.028,
+      )
     }
     for (let j = 0; j < 10; j++) {
       const w = 4.25 * (1 - j / 10)
-      box(0xc5b399, x, 6.448 + 0.095 * j, 0.76, w, 0.1, 0.17)
+      box(stucco, x, 6.448 + 0.095 * j, 0.76, w, 0.1, 0.17)
     }
-    star(b, x, 6.73, 0.907, 0.34, 0x92795d, 8)
+    star(b, x, 6.73, 0.907, 0.34, trimSand, 8)
   } else {
     box(walnut, x, (cy + level) / 2, 0.739, jamb * 2, cy - level, 0.16)
     rod(walnut, [x, cy, 0.65], [x, cy, 0.813], jamb, 26)
     for (let i = 0; i < 10; i++) {
       const a = (i - 4.5) * 0.292,
         h = cy + Math.sqrt(jamb * jamb - a * a) - 1.05
-      box(i % 2 ? 0xa36338 : 0x93532c, x + a, level + 0.5 * h, 0.831, 0.283, h, 0.054)
+      box(i % 2 ? 0x7c4627 : 0x6d3b20, x + a, level + 0.5 * h, 0.831, 0.283, h, 0.054)
       for (let j = 0; j < h - 0.12; j += 0.42)
         orb(dark, x + a, level + 0.22 + j, 0.89, 0.069, 0.069, 0.072)
     }
     for (const y of [1.52, 3.78, 4.12]) box(dark, x, y, 0.922, 2.97, 0.092, 0.046)
     box(trim, x, 7.72, 0.615, 3.66, 3.42, 0.48)
     facadeGlass(b, x, 7.25, 0.88, 0.75, 1.92)
-    box(stone, x, 9.65, 0.79, 3.65, 0.23, 0.63)
-    box(stone, x, 10.03, 0.69, 1.58, 0.56, 0.47)
-    arch(stone, x, 10.22, 0.705, 0.65, 0.39, 0.236, 0.45, 10)
-    star(b, x, 10.19, 0.968, 0.329, 0x897569)
-    column(0x914831, x, 7.816, 1.081, 0.495, 1.03, 0.14)
-    orb(0xd0a885, x, 8.404, 1.089, 0.151, 0.184, 0.14)
+    box(accent, x, 9.65, 0.79, 3.65, 0.23, 0.63)
+    box(accent, x, 10.03, 0.69, 1.58, 0.56, 0.47)
+    arch(accent, x, 10.22, 0.705, 0.65, 0.39, 0.236, 0.45, 10)
+    star(b, x, 10.19, 0.968, 0.329, deep)
+    // Bronze Virgin statuette in upper niche
+    column(0x524536, x, 7.816, 1.081, 0.46, 1.03, 0.14)
+    orb(0x6d5d48, x, 8.404, 1.089, 0.151, 0.184, 0.14)
     column(gold, x, 8.61, 1.09, 0.127, 0.145, 0.19)
   }
 }
 
-function belfry(b) {
+function belfry(b, fieldstone, starLayer) {
   const { box, orb, column, rod, quad } = b
   const x = -8.88,
     z = -1.44
-  box(stone, x, 9.654, z, 4.24, 0.832, 4.23)
-  box(stone, x, 8.25, 0.58, 4.24, 3.51, 0.245)
-  for (let j = 0; j < 7; j++)
-    for (let i = 0; i < 6; i++)
-      box(blocks[(i + 5 * j) % 7], x + (i - 2.5) * 0.696, 7.097 + j * 0.39, 0.724, 0.681, 0.374, 0.081)
+  // 1919 Neo-Gothic square bell tower plinth clad in multicolored Andean fieldstone (0.84..9.75 m)
+  box(dadoStone, x, 9.654, z, 4.28, 0.78, 4.28)
+  box(0x887e74, x, 5.25, z, 4.18, 8.82, 4.18)
+  const fx0 = x - 2.13,
+    fx1 = x + 2.13,
+    fz0 = z - 2.13,
+    fz1 = z + 2.13
+  const fy0 = level,
+    fy1 = 9.52
+  const fu = (fx1 - fx0) / 3.8,
+    fv = (fy1 - fy0) / 2.6
+  fieldstone.uvQuad([fx0, fy0, fz1], [fx1, fy0, fz1], [fx1, fy1, fz1], [fx0, fy1, fz1], [0, 0, fu, 0, fu, fv, 0, fv])
+  fieldstone.uvQuad([fx1, fy0, fz0], [fx0, fy0, fz0], [fx0, fy1, fz0], [fx1, fy1, fz0], [0, 0, fu, 0, fu, fv, 0, fv])
+  fieldstone.uvQuad([fx1, fy0, fz1], [fx1, fy0, fz0], [fx1, fy1, fz0], [fx1, fy1, fz1], [0, 0, fu, 0, fu, fv, 0, fv])
+  fieldstone.uvQuad([fx0, fy0, fz0], [fx0, fy0, fz1], [fx0, fy1, fz1], [fx0, fy1, fz0], [0, 0, fu, 0, fu, fv, 0, fv])
+  // Subtle cut-stone corner quoins on fieldstone tower shaft
+  for (const sx of sides)
+    for (const sz of sides)
+      for (let j = 0; j < 11; j++)
+        box(
+          blocks[(j * 3 + (sx > 0 ? 1 : 0)) % 7],
+          x + sx * 2.02,
+          1.25 + j * 0.76,
+          z + sz * 2.02,
+          j % 2 ? 0.34 : 0.28,
+          0.34,
+          j % 2 ? 0.28 : 0.34,
+        )
+
+  // Three upper neo-gothic limestone/cream stages (9.95..19.60 m)
+  const towerStone = 0xd8ccb8,
+    towerTrim = 0xe8e0d0
   for (const [y, w, h] of [
     [9.95, 3.96, 3.98],
     [14.12, 3.21, 3.44],
@@ -361,14 +516,14 @@ function belfry(b) {
       for (const j of sides) {
         const a = x + (i * (w - 0.54)) / 2,
           d = z + (j * (w - 0.54)) / 2
-        box(stone, a, y + h * 0.5, d, 0.54, h, 0.54)
-        column(0xd3c4ad, a, y + h + 0.4, d, 0.226, 0.56, 0.027)
+        box(towerStone, a, y + h * 0.5, d, 0.54, h, 0.54)
+        column(towerTrim, a, y + h + 0.4, d, 0.226, 0.56, 0.027)
       }
     if (y < 12) {
       for (const s of sides)
         for (const dir of [0, 1])
           box(
-            stone,
+            towerStone,
             x + (s * dir * (w - 0.5)) / 2,
             y + h / 2,
             z + (s * (1 - dir) * (w - 0.5)) / 2,
@@ -377,7 +532,7 @@ function belfry(b) {
             dir ? 0.43 : 0.49,
           )
     }
-    // Pointed paired openings on the lower stage and a single pointed belfry arch.
+    // Pointed paired gothic lancets (stage 1) & single belfry arches (stage 2)
     for (const s of sides)
       for (const dir of [0, 1]) {
         const point = (dx, height, depth) => [
@@ -399,10 +554,10 @@ function belfry(b) {
                 )
               }
               for (const d of [w / 2, w / 2 - 0.49]) {
-                quad(blocks[1 + (j % 3)], at(j, d), at(j + 1, d), at(j + 1, d, true), at(j, d, true))
+                quad(towerStone, at(j, d), at(j + 1, d), at(j + 1, d, true), at(j, d, true))
               }
               quad(
-                0x988574,
+                0xa89b8a,
                 at(j, w / 2),
                 at(j + 1, w / 2),
                 at(j + 1, w / 2 - 0.49),
@@ -412,24 +567,25 @@ function belfry(b) {
         }
         if (y < 12)
           quad(
-            0x3b332d,
+            0x36322f,
             point(-1.42, 0, 0.859),
             point(1.42, 0, 0.859),
             point(1.42, h, 0.859),
             point(-1.42, h, 0.859),
           )
         if (y > 17)
+          // Solid cream-stone attic wall (backing for the iconic 8-point white star on the east face)
           quad(
-            0x4b4032,
-            point(-0.815, 0.08, 0.782),
-            point(0.815, 0.08, 0.782),
-            point(0.815, h, 0.782),
-            point(-0.815, h, 0.782),
+            dir === 0 && s === 1 ? stucco : 0x5c554c,
+            point(-0.92, 0.06, w / 2 - 0.14),
+            point(0.92, 0.06, w / 2 - 0.14),
+            point(0.92, h, w / 2 - 0.14),
+            point(-0.92, h, w / 2 - 0.14),
           )
       }
     for (let j = 0; j < 3; j++)
       box(
-        j === 1 ? gray : plaster,
+        j === 1 ? trimSand : towerTrim,
         x,
         y - 0.19 + 0.13 * j,
         z,
@@ -438,58 +594,311 @@ function belfry(b) {
         w + 0.26 + 0.139 * j,
       )
   }
+  // Iconic 2024–2026 large 3D 8-pointed white/silver illuminated star (~1.85 m Ø) on east attic face
+  const starZ = z + 1.38,
+    starY = 18.66
+  star(b, x, starY, starZ - 0.05, 0.96, 0xd4dbe4, 8)
+  star(starLayer, x, starY, starZ + 0.02, 0.93, 0xf8fbff, 8)
+  star(starLayer, x, starY, starZ + 0.06, 0.52, 0xffffff, 8)
+  starLayer.orb(0xffffff, x, starY, starZ + 0.08, 0.14, 0.14, 0.09)
+
+  // Hanging bronze bell in belfry stage
   box(dark, x, 16.77, z, 2.73, 0.22, 0.3)
   column(0x78603b, x, 15.761, z, 0.615, 1.615, 0.27, 18)
   column(0x493b25, x, 14.936, z, 0.736, 0.214, 0.59, 18)
   orb(iron, x, 14.707, z, 0.128, 0.251, 0.128)
-  box(ivory, x, 19.655, z, 2.92, 0.18, 2.92)
-  column(0x5c4b41, x, 20.67, z, 2.064, 2, 0, 4, PI / 4)
+
+  // Steep metallic silver-gray pyramidal spire + iron finial cross (height ~23.1 m)
+  box(towerTrim, x, 19.655, z, 2.94, 0.2, 2.94)
+  column(0x8c939a, x, 20.85, z, 2.06, 2.38, 0, 4, PI / 4)
   for (const s of sides)
-    for (const t of sides) rod(gold, [x, 21.7, z], [x + s * 1.487, 19.73, z + t * 1.487], 0.034)
-  box(iron, x, 22.24, z, 0.096, 1.79, 0.096)
-  box(iron, x, 22.48, z, 1.17, 0.087, 0.087)
+    for (const t of sides) rod(0xb8c0c8, [x, 22.05, z], [x + s * 1.48, 19.73, z + t * 1.48], 0.038)
+  box(iron, x, 22.58, z, 0.096, 1.78, 0.096)
+  box(iron, x, 22.84, z, 1.18, 0.088, 0.088)
 }
 
-function forecourt(b, art) {
-  const { box, orb, column, quad } = b
-  // The forecourt is level except for six shallow red steps and a second flight to the old door.
-  atrio(b)
-  for (let i = 0; i < 6; i++) {
-    const d = 5.35 - i * 0.43
-    box(0x883129, -6.15, 0.07 * (i + 1), d / 2, 58.7, 0.14 * (i + 1), d)
-    box(i % 2 ? 0x984239 : 0xa44c41, -6.15, 0.14 * (i + 1) - 0.028, d - 0.187, 58.77, 0.058, 0.435)
-    box(0xc99c88, -6.15, 0.14 * (i + 1) - 0.051, d + 0.026, 58.77, 0.027, 0.029)
-    for (let x = -34.89 + (i % 2) * 0.38; x < 23; x += 1.173)
-      box(0x7a3732, x, 0.14 * (i + 1) + 0.002, d - 0.187, 0.013, 0.007, 0.432)
-  }
-  box(0xd6c4ac, -6.15, level - 0.03, 1.48, 58.69, 0.061, 3.134)
-  for (let i = 0; i < 3; i++)
-    box(rose, -17, 0.84 + (i + 1) * 0.069, 1.34, 8.65 - i * 0.37, 0.138 * (i + 1), 3.02 - i * 0.47)
+function buildCurvedAtrio(b, tileLayer, o) {
+  const { box, column, rod, quad } = b
+  const hTerrace = SOCAVON_COTA + level
 
-  // Main front faces and true opening. Omit the wall between the jambs.
+  // Sample ordered boundary points along top terrace edge (south 42° arc + main parabolic curve)
+  const samples = []
+  const nArc = 10
+  for (let i = 0; i <= nArc; i++) {
+    const ang = SOUTH_ARC * (1 - i / nArc)
+    samples.push({
+      x: SOUTH_X - sin(ang) * SOUTH_R_TOP,
+      z: cos(ang) * SOUTH_R_TOP,
+      nx: -sin(ang),
+      nz: cos(ang),
+      bx: SOUTH_X,
+      bz: 0,
+      isArc: true,
+    })
+  }
+  const nMain = 34
+  for (let i = 1; i <= nMain; i++) {
+    const x = SOUTH_X + (i / nMain) * (RAMP_X0 - SOUTH_X)
+    const z = zTop(x)
+    const dzdx = 0.0064 * (x + 2.0)
+    const len = hypot(1, dzdx)
+    samples.push({
+      x,
+      z,
+      nx: -dzdx / len,
+      nz: 1 / len,
+      bx: x,
+      bz: 0.0,
+      isArc: false,
+    })
+  }
+
+  // 1. Elevated cream octagonal-tiled Atrio terrace deck (y = level = 0.84)
+  for (let i = 0; i < samples.length - 1; i++) {
+    const p0 = samples[i],
+      p1 = samples[i + 1]
+    tileLayer.uvQuad(
+      [p0.bx, level, p0.bz],
+      [p1.bx, level, p1.bz],
+      [p1.x, level, p1.z],
+      [p0.x, level, p0.z],
+      [p0.bx / 3.2, p0.bz / 3.2, p1.bx / 3.2, p1.bz / 3.2, p1.x / 3.2, p1.z / 3.2, p0.x / 3.2, p0.z / 3.2],
+    )
+  }
+  // North terrace landing feeding the accessibility ramp (x in [RAMP_X0, RAMP_X1], z in [0, zTop(RAMP_X0)])
+  const zRamp0 = zTop(RAMP_X0)
+  tileLayer.uvQuad(
+    [RAMP_X0, level, 0],
+    [RAMP_X1, level, 0],
+    [RAMP_X1, level, zRamp0],
+    [RAMP_X0, level, zRamp0],
+    [
+      RAMP_X0 / 3.2,
+      0,
+      RAMP_X1 / 3.2,
+      0,
+      RAMP_X1 / 3.2,
+      zRamp0 / 3.2,
+      RAMP_X0 / 3.2,
+      zRamp0 / 3.2,
+    ],
+  )
+  // Solid plinth skirt strictly inside the terrace walls so no underside or corner ever protrudes
+  box(graniteDark, -1.4, level - 1.75, 2.85, 45.8, 3.45, 5.5)
+
+  // Dark granite coping lip along top curved terrace edge
+  for (let i = 0; i < samples.length - 1; i++) {
+    const p0 = samples[i],
+      p1 = samples[i + 1]
+    const dx = p1.x - p0.x,
+      dz = p1.z - p0.z
+    const segLen = hypot(dx, dz)
+    const yaw = atan2(-dz, dx)
+    box(graniteNos, (p0.x + p1.x) * 0.5, level - 0.022, (p0.z + p1.z) * 0.5, segLen + 0.06, 0.056, 0.24, 0, yaw)
+  }
+
+  // 2. 24 concentric sweeping charcoal-granite amphitheater steps with crisp tread/riser contrast
+  //    Each step extends strictly downward until it tucks smoothly beneath sloped Plaza paving.
+  for (let k = 1; k <= MAX_STEPS; k++) {
+    const yPrev = k === 1 ? level : level - stepDrop(k - 1)
+    const yCur = level - stepDrop(k)
+    const dIn = (k - 1) * TREAD
+    const dOut = k * TREAD
+    const tCol = k % 2 ? graniteTread : graniteTreadAlt
+    for (let i = 0; i < samples.length - 1; i++) {
+      const s0 = samples[i],
+        s1 = samples[i + 1]
+      const pt = (s, d) =>
+        s.isArc
+          ? [SOUTH_X + s.nx * (SOUTH_R_TOP + d), s.nz * (SOUTH_R_TOP + d)]
+          : [s.x, s.z + d]
+      const [x0i, z0i] = pt(s0, dIn)
+      const [x1i, z1i] = pt(s1, dIn)
+      const [x0o, z0o] = pt(s0, dOut)
+      const [x1o, z1o] = pt(s1, dOut)
+      // Vertical riser from yPrev down to yCur
+      quad(graniteDark, [x0i, yCur, z0i], [x1i, yCur, z1i], [x1i, yPrev, z1i], [x0i, yPrev, z0i])
+      // Horizontal polished slate-granite tread at yCur
+      quad(tCol, [x0i, yCur, z0i], [x1i, yCur, z1i], [x1o, yCur, z1o], [x0o, yCur, z0o])
+      // Crisp beveled step nosing highlight + subtle dark anti-slip groove
+      const [x0n, z0n] = pt(s0, dOut - 0.065)
+      const [x1n, z1n] = pt(s1, dOut - 0.065)
+      const [x0g, z0g] = pt(s0, dOut - 0.115)
+      const [x1g, z1g] = pt(s1, dOut - 0.115)
+      quad(
+        graniteNos,
+        [x0n, yCur + 0.005, z0n],
+        [x1n, yCur + 0.005, z1n],
+        [x1o, yCur + 0.005, z1o],
+        [x0o, yCur + 0.005, z0o],
+      )
+      quad(
+        graniteGroove,
+        [x0g, yCur + 0.004, z0g],
+        [x1g, yCur + 0.004, z1g],
+        [x1n, yCur + 0.004, z1n],
+        [x0n, yCur + 0.004, z0n],
+      )
+    }
+  }
+
+  // 3. Radial brushed stainless-steel tubular handrails across the curved granite steps
+  function buildStairRail(x0, z0, dirX, dirZ, runLen) {
+    const nPosts = max(2, Math.round(runLen / 1.45))
+    const topPts = [],
+      midPts = []
+    for (let j = 0; j <= nPosts; j++) {
+      const d = (j / nPosts) * runLen
+      const rx = x0 + dirX * d,
+        rz = z0 + dirZ * d
+      const k = max(0, floor(d / TREAD))
+      const yStep = k === 0 ? level : level - stepDrop(min(MAX_STEPS, k))
+      column(steel, rx, yStep + 0.48, rz, 0.026, 0.96, 0.026, 8)
+      column(graniteDark, rx, yStep + 0.03, rz, 0.06, 0.06, 0.06, 8)
+      topPts.push([rx, yStep + 0.94, rz])
+      midPts.push([rx, yStep + 0.52, rz])
+    }
+    for (let j = 0; j < nPosts; j++) {
+      rod(steel, topPts[j], topPts[j + 1], 0.028, 8)
+      rod(steel, midPts[j], midPts[j + 1], 0.018, 6)
+    }
+  }
+  for (const rx of HANDRAIL_XS) {
+    const run = stepRunAt(rx, o)
+    buildStairRail(rx, zTop(rx) + 0.15, 0, 1, max(1.2, run - 0.15))
+  }
+
+  // 4. South 42° radial retaining cheek wall & stainless-steel balustrade (clean edge clear of Adolfo Mier)
+  const sDirX = -sin(SOUTH_ARC),
+    sDirZ = cos(SOUTH_ARC)
+  const sRun = southStepRunAt(SOUTH_ARC, o)
+  const sTotal = SOUTH_R_TOP + sRun
+  // Solid granite & white plaster cheek wall from (-24.5, 0) along 42° to step toe
+  for (let i = 0; i < 16; i++) {
+    const r0 = (i / 16) * sTotal,
+      r1 = ((i + 1) / 16) * sTotal
+    const rm = (r0 + r1) * 0.5
+    const yTop = rm <= SOUTH_R_TOP ? level + 0.18 : level - stepDrop(min(MAX_STEPS, 1 + floor((rm - SOUTH_R_TOP) / TREAD))) + 0.18
+    const yBot = -2.4
+    box(
+      rm <= SOUTH_R_TOP ? stucco : graniteDark,
+      SOUTH_X + sDirX * rm,
+      (yTop + yBot) * 0.5,
+      sDirZ * rm,
+      0.32,
+      yTop - yBot,
+      r1 - r0 + 0.08,
+      0,
+      -SOUTH_ARC,
+    )
+    box(
+      graniteTread,
+      SOUTH_X + sDirX * rm,
+      yTop + 0.04,
+      sDirZ * rm,
+      0.38,
+      0.08,
+      r1 - r0 + 0.08,
+      0,
+      -SOUTH_ARC,
+    )
+  }
+  buildStairRail(SOUTH_X + sDirX * 0.4, sDirZ * 0.4, sDirX, sDirZ, SOUTH_R_TOP - 0.4)
+  buildStairRail(SOUTH_X + sDirX * (SOUTH_R_TOP + 0.15), sDirZ * (SOUTH_R_TOP + 0.15), sDirX, sDirZ, max(1.2, sRun - 0.15))
+
+  // 5. Wide Walkable North Accessibility Ramp (x in [17.0, 21.65], z in [6.905, 13.50])
+  const nRampSeg = 14
+  for (let i = 0; i < nRampSeg; i++) {
+    const za = zRamp0 + (i / nRampSeg) * (RAMP_Z1 - zRamp0)
+    const zb = zRamp0 + ((i + 1) / nRampSeg) * (RAMP_Z1 - zRamp0)
+    const y0a = rampWorldHeight(RAMP_X0, za, o) - SOCAVON_COTA
+    const y1a = rampWorldHeight(RAMP_X1, za, o) - SOCAVON_COTA
+    const y0b = rampWorldHeight(RAMP_X0, zb, o) - SOCAVON_COTA
+    const y1b = rampWorldHeight(RAMP_X1, zb, o) - SOCAVON_COTA
+    tileLayer.uvQuad(
+      [RAMP_X0, y0a, za],
+      [RAMP_X1, y1a, za],
+      [RAMP_X1, y1b, zb],
+      [RAMP_X0, y0b, zb],
+      [RAMP_X0 / 3.2, za / 3.2, RAMP_X1 / 3.2, za / 3.2, RAMP_X1 / 3.2, zb / 3.2, RAMP_X0 / 3.2, zb / 3.2],
+    )
+    // Dark granite side cheek walls extending well below sloped Plaza paving
+    quad(graniteDark, [RAMP_X0, -1.8, za], [RAMP_X0, -1.8, zb], [RAMP_X0, y0b + 0.12, zb], [RAMP_X0, y0a + 0.12, za])
+    quad(graniteDark, [RAMP_X1, -1.8, zb], [RAMP_X1, -1.8, za], [RAMP_X1, y1a + 0.12, za], [RAMP_X1, y1b + 0.12, zb])
+  }
+  // North cheek curb along x = RAMP_X1 from facade (z = 0.4) to ramp top (z = zRamp0), clean seam with Convento
+  box(graniteDark, RAMP_X1, -0.5, zRamp0 * 0.5 + 0.2, 0.28, 2.95, zRamp0 - 0.2)
+  box(graniteTread, RAMP_X1, level + 0.08, zRamp0 * 0.5 + 0.2, 0.34, 0.1, zRamp0 - 0.15)
+  // Brushed stainless-steel double handrails flanking the North Accessibility Ramp (x = 17.02 & 21.62)
+  for (const rx of [RAMP_X0 + 0.04, RAMP_X1 - 0.04]) {
+    const nP = 6
+    const topR = [],
+      midR = []
+    const zStart = rx > 20 ? 0.8 : zRamp0
+    for (let j = 0; j <= nP; j++) {
+      const rz = zStart + (j / nP) * (RAMP_Z1 - zStart)
+      const yr = rz <= zRamp0 ? level : rampWorldHeight(rx, rz, o) - SOCAVON_COTA
+      column(steel, rx, yr + 0.48, rz, 0.026, 0.96, 0.026, 8)
+      topR.push([rx, yr + 0.94, rz])
+      midR.push([rx, yr + 0.52, rz])
+    }
+    for (let j = 0; j < nP; j++) {
+      rod(steel, topR[j], topR[j + 1], 0.028, 8)
+      rod(steel, midR[j], midR[j + 1], 0.018, 6)
+    }
+  }
+
+  // 6. Five dark charcoal-granite steps up to the Historic Compañía de Jesús Portal (x = -17)
+  for (let i = 0; i < 5; i++) {
+    const w = 8.7 - i * 0.28
+    const zFront = 2.9 - i * 0.36
+    const yStep = level + (i + 1) * 0.13
+    box(graniteDark, -17, level + (i + 1) * 0.065, zFront * 0.5 + 0.35, w, (i + 1) * 0.13, zFront - 0.7)
+    box(i % 2 ? graniteTread : 0x3d3d42, -17, yStep - 0.022, zFront - 0.18, w + 0.04, 0.046, 0.38)
+  }
+  // Sleek stainless-steel handrails flanking the historic portal's 5 dark-granite steps
+  for (const s of sides) {
+    const hx = -17 + s * 4.18
+    column(steel, hx, level + 0.48, 2.82, 0.024, 0.96, 0.024, 8)
+    column(steel, hx, level + 0.65 + 0.48, 1.12, 0.024, 0.96, 0.024, 8)
+    rod(steel, [hx, level + 0.94, 2.82], [hx, level + 0.65 + 0.94, 1.12], 0.026, 8)
+    rod(steel, [hx, level + 0.54, 2.82], [hx, level + 0.65 + 0.54, 1.12], 0.018, 6)
+  }
+}
+
+function forecourt(b, art, fieldstone, tileLayer, starLayer, o) {
+  const { box, orb, column, quad } = b
+
+  // Remodeled 2024–2026 elevated cream-tiled Atrio, curved dark-granite amphitheater steps & north ramp
+  buildCurvedAtrio(b, tileLayer, o)
+
+  // Main front facade walls: crisp modern off-white stucco (#F2F0E8), cut-stone dado & deep buried skirt
   const bounds = [
     [-24.39, portal - jamb],
     [portal + jamb, limit],
   ]
   for (const [l, r] of bounds) {
     const x = (l + r) / 2
-    box(ochre, x, 5.28, 0.214, r - l, 9.79, 0.554)
-    box(0xb1a99b, x, 1.394, 0.492, r - l, 1.2, 0.156)
+    box(skirtStone, x, -1.25, 0.214, r - l, 4.2, 0.6)
+    box(stucco, x, 5.28, 0.214, r - l, 9.79, 0.554)
+    box(dadoStone, x, 1.394, 0.492, r - l, 1.2, 0.156)
   }
-  box(ochre, portal, 8, 0.217, jamb * 2, 4.29, 0.56)
-  box(ivory, -0.595, 10.059, 0.183, 47.75, 0.25, 0.968)
+  box(stucco, portal, 8, 0.217, jamb * 2, 4.29, 0.56)
+  box(trimLight, -0.595, 10.059, 0.183, 47.75, 0.25, 0.968)
   for (const [x, w] of [
     [-23.08, 2.52],
     [8.14, 30.07],
   ]) {
-    box(0xf2e5c8, x, 10.814, 0.235, w, 1.39, 0.477)
-    box(stone, x, 11.567, 0.255, w + 0.033, 0.14, 0.613)
+    box(stucco, x, 10.814, 0.235, w, 1.39, 0.477)
+    box(trimSand, x, 11.567, 0.255, w + 0.033, 0.14, 0.613)
   }
+  // Fluted warm cream-sandstone pilasters framing the four facade zones
   for (const x of [-24.22, -21.41, -12.11, -11.05, 3.39, 9.75, 15.85, 22.85]) {
-    box(stone, x, 5.865, 0.537, 0.515, 9.964, 0.391)
-    for (let i = -1; i <= 1; i++) box(0xcfc3af, x + i * 0.16, 5.899, 0.753, 0.085, 9.497, 0.046)
+    box(trimSand, x, 5.865, 0.537, 0.515, 9.964, 0.391)
+    for (let i = -1; i <= 1; i++) box(trimLight, x + i * 0.16, 5.899, 0.753, 0.085, 9.497, 0.046)
     for (const y of [1.14, 1.51, 9.83, 10.11, 10.46]) box(plaster, x, y, 0.633, 0.664, 0.166, 0.562)
   }
+  // Triangular gables crowning Zone B (historic portal) and Zone D (modern active frontispiece)
   for (const [x, half, rise] of [
     [-17, 5.62, 2.26],
     [portal, 3.23, 1.29],
@@ -497,14 +906,14 @@ function forecourt(b, art) {
     const base = x < 0 ? 10.262 : 11.392
     for (const s of sides) {
       quad(
-        ochre,
+        stucco,
         [x, 0.01 + base, 0.536],
         [x + s * half, base, 0.536],
         [x + s * 0.02, base + rise, 0.536],
         [x, base + rise, 0.536],
       )
       box(
-        plaster,
+        trimSand,
         x + s * half * 0.5,
         base + rise * 0.5,
         0.513,
@@ -513,43 +922,54 @@ function forecourt(b, art) {
         0.762,
         0,
         0,
-        -s * Math.atan2(rise, half),
+        -s * atan2(rise, half),
       )
     }
   }
-  box(ochre, portal, 10.527, 0.596, 5.52, 1.978, 0.056)
+  // Slender iron cross atop Zone B historic gable
+  box(iron, -17, 13.32, 0.54, 0.075, 1.48, 0.075)
+  box(iron, -17, 13.56, 0.54, 0.76, 0.07, 0.07)
+
+  // Zone D modern projecting frontispiece & large dark royal-blue 5-pointed star
+  box(stucco, portal, 10.527, 0.596, 5.52, 1.978, 0.056)
   for (const s of sides) {
     const a = portal + 2.71 * s
-    box(0xbb9b72, a, 9.2, 0.686, 0.241, 4.55, 0.24)
-    box(0xedcb90, a, 9.2, 0.802, 0.182, 4.55, 0.072)
-    box(0xe5c992, a, 11.63, 0.661, 0.515, 0.238, 0.445)
-    box(0xb98b50, portal + 2.07 * s, 9.16, 0.662, 0.087, 3.178, 0.095)
+    box(trimSand, a, 9.2, 0.686, 0.241, 4.55, 0.24)
+    box(trimLight, a, 9.2, 0.802, 0.182, 4.55, 0.072)
+    box(trimLight, a, 11.63, 0.661, 0.515, 0.238, 0.445)
+    box(trimSand, portal + 2.07 * s, 9.16, 0.662, 0.087, 3.178, 0.095)
   }
-  box(0xbb945a, portal, 10.75, 0.664, 4.185, 0.116, 0.101)
-  star(b, portal, 13.244, 0.719, 0.956, 0x172e60, 5)
-  star(b, portal, 13.244, 0.738, 0.656, 0x32589c, 5)
+  box(trimSand, portal, 10.75, 0.664, 4.185, 0.116, 0.101)
+  star(b, portal, 13.244, 0.719, 0.96, 0x17326b, 5)
+  star(b, portal, 13.244, 0.738, 0.66, 0x28509a, 5)
   orb(gold, portal, 13.24, 0.771, 0.12, 0.126, 0.083)
-  // Ashlar courses, replacing the old plaster where the tower joins the transept.
-  box(0x88796d, -3.932, 3.83, 0.57, 13.93, 6.16, 0.15)
-  for (let j = 0; j < 14; j++) {
-    let x = -10.959
-    for (let i = 0; i < 17; i++) {
-      const width = i === 16 ? 3.055 - x : 0.818 + 0.207 * sin(4 * i + 1.67 * j)
-      box(
-        blocks[(i * 7 + j * 3 + i * j) % 7],
-        x + width / 2,
-        1.058 + j * 0.437,
-        0.678,
-        width - 0.021,
-        0.416,
-        0.192 + 0.026 * cos(i * j),
-      )
-      x += width
-    }
-  }
+
+  // Zone C central wall (x = -11.0..+3.35): textured irregular multicolored Andean fieldstone (0.84..5.65 m)
+  // topped by cut-stone belt cornice and crisp white stucco above (5.65..10.2 m)
+  box(0x887e74, -3.82, 3.25, 0.58, 14.35, 4.82, 0.18)
+  const cwU = 14.35 / 4.2,
+    cwV = (5.65 - level) / 2.6
+  fieldstone.uvQuad(
+    [-11.0, level, 0.69],
+    [3.35, level, 0.69],
+    [3.35, 5.65, 0.69],
+    [-11.0, 5.65, 0.69],
+    [0, 0, cwU, 0, cwU, cwV, 0, cwV],
+  )
+  // Molded sandstone belt ledge separating lower fieldstone from upper white plaster
+  box(trimLight, -3.82, 5.72, 0.66, 14.48, 0.18, 0.34)
+  box(trimSand, -3.82, 5.58, 0.62, 14.42, 0.12, 0.26)
+
+  // Zone B left bay window + square gray commemorative marble/stone plaque mounted beneath it
   facadeGlass(b, -22.782, 4.796, 0.612, 0.565, 3.233)
-  facadeGlass(b, -2.443, 5.019, 0.823, 0.694, 3.574)
+  box(0x7c8084, -22.78, 2.92, 0.57, 1.24, 1.18, 0.09)
+  box(0x52565a, -22.78, 2.92, 0.62, 1.06, 1.0, 0.04)
+  for (let row = 0; row < 4; row++) box(0xbac0c4, -22.78, 3.22 - row * 0.19, 0.65, 0.78, 0.045, 0.02)
+
+  // Zone C narrow arched window cleanly in white plaster band above fieldstone belt cornice + lower tower arch
+  facadeGlass(b, -2.443, 5.95, 0.72, 0.694, 3.05)
   facadeGlass(b, -8.894, 0.873, 0.876, 0.473, 2.107)
+  // Zone D monumental stained-glass windows flanking active portal
   for (const s of sides) {
     const x = portal + s * 6.497
     facadeGlass(b, x, 3.45, 0.662, 1.312, 5.399)
@@ -557,14 +977,22 @@ function forecourt(b, art) {
     facadeGlass(b, portal + s * 4.076, 1.963, 0.661, 0.766, 3.1)
     art.panel(s === 1 ? 5 : 4, portal + s * 4.076, 3.115, 0.737, 1.415, 2.164)
   }
-  column(stone, -2.47, 1.587, 1.193, 0.521, 1.48, 0.41, 4, PI / 4)
-  box(ivory, -2.47, 2.338, 1.193, 0.855, 0.144, 0.828)
-  box(iron, -2.47, 1.695, 1.59, 0.422, 0.468, 0.048)
-  orb(iron, -2.47, 2.548, 1.192, 0.369, 0.312, 0.221)
-  orb(0x47433b, -2.47, 2.968, 1.192, 0.202, 0.262, 0.21)
+
+  // Sculpted bronze bust of Padre Fray Alfonso Massignani on stepped sandstone pedestal (x = -2.47, z = 1.25)
+  box(graniteDark, -2.47, level + 0.09, 1.25, 1.28, 0.18, 1.24)
+  box(trimSand, -2.47, level + 0.28, 1.25, 1.06, 0.22, 1.02)
+  column(trimLight, -2.47, level + 0.96, 1.25, 0.54, 1.18, 0.44, 4, PI / 4)
+  box(ivory, -2.47, level + 1.62, 1.25, 0.86, 0.14, 0.84)
+  box(0x2e2a26, -2.47, level + 0.96, 1.64, 0.44, 0.48, 0.05) // inscribed bronze dedication plaque
+  for (let row = 0; row < 3; row++) box(0x9a8258, -2.47, level + 1.08 - row * 0.11, 1.67, 0.3, 0.025, 0.02)
+  // Bronze shoulders, clerical robe & head
+  column(0x3f372e, -2.47, level + 1.88, 1.25, 0.36, 0.42, 0.26, 12)
+  orb(0x4a4035, -2.47, level + 2.02, 1.25, 0.35, 0.24, 0.22)
+  orb(0x574c3e, -2.47, level + 2.34, 1.25, 0.17, 0.22, 0.18)
+
   doorway(b, -17, false)
   doorway(b, portal, true)
-  belfry(b)
+  belfry(b, fieldstone, starLayer)
 }
 
 function chapelShell(b, art) {
@@ -589,10 +1017,39 @@ function chapelShell(b, art) {
       yaw = Math.atan2(z - d, a - x)
     const u = (a + x) * 0.5,
       v = (d + z) * 0.5
-    box(0xdeb05c, u, 5.13, v, len + 0.164, 10.26, 0.416, 0, yaw)
-    box(0xb3a490, u, 1.01, v, len + 0.23, 2.04, 0.48, 0, yaw)
-    box(ivory, u, 9.944, v, len + 0.31, 0.285, 0.55, 0, yaw)
+    // Modern crisp off-white exterior walls, stone dado & deep buried foundation skirt (-3.4 m)
+    box(skirtStone, u, -1.7, v, len + 0.28, 3.4, 0.52, 0, yaw)
+    box(stucco, u, 5.13, v, len + 0.164, 10.26, 0.416, 0, yaw)
+    box(dadoStone, u, 1.01, v, len + 0.23, 2.04, 0.48, 0, yaw)
+    box(trimLight, u, 9.944, v, len + 0.31, 0.285, 0.55, 0, yaw)
     box(white, u - 0.225 * sin(yaw), 5.78, v - 0.225 * cos(yaw), len + 0.07, 8.13, 0.064, 0, yaw)
+    // Zone A South Curving Apse Wing (facets i = 5..8): exterior pilasters & 3 semicircular arched barred windows
+    if (i >= 5) {
+      box(trimSand, a, 5.4, d, 0.42, 9.4, 0.46, 0, yaw)
+      const ox = sin(yaw),
+        oz = cos(yaw),
+        tx = cos(yaw),
+        tz = -sin(yaw)
+      const offsets = i === 8 ? [-2.2, 2.2] : i === 7 ? [0] : []
+      for (const off of offsets) {
+        const wx = u + tx * off + ox * 0.24,
+          wz = v + tz * off + oz * 0.24
+        const wy = 4.6,
+          r = 0.68,
+          hRect = 2.0
+        box(0x283038, wx, wy + hRect * 0.5, wz, r * 2, hRect, 0.12, 0, yaw)
+        rod(0x283038, [wx - ox * 0.05, wy + hRect, wz - oz * 0.05], [wx + ox * 0.05, wy + hRect, wz + oz * 0.05], r, 18)
+        b.arch(trimLight, wx + ox * 0.05, wy + hRect, wz + oz * 0.05, r + 0.08, r + 0.08, 0.14, 0.16, 14, yaw)
+        for (const s of sides)
+          box(trimLight, wx + tx * s * (r + 0.07) + ox * 0.05, wy + hRect * 0.5, wz + tz * s * (r + 0.07) + oz * 0.05, 0.14, hRect, 0.16, 0, yaw)
+        box(trimSand, wx + ox * 0.08, wy - 0.06, wz + oz * 0.08, r * 2 + 0.42, 0.15, 0.28, 0, yaw)
+        // Wrought-iron window grille bars
+        for (let g = -2; g <= 2; g++)
+          box(iron, wx + tx * g * 0.24 + ox * 0.08, wy + hRect * 0.55, wz + tz * g * 0.24 + oz * 0.08, 0.032, hRect + r * 0.65, 0.04, 0, yaw)
+        for (let row = 0; row < 4; row++)
+          box(iron, wx + ox * 0.08, wy + 0.45 + row * 0.54, wz + oz * 0.08, r * 1.9, 0.032, 0.04, 0, yaw)
+      }
+    }
   }
   // Interior wall facing the historic portal, leaving the new doorway entirely open.
   for (const [l, r] of [
@@ -696,38 +1153,54 @@ function sideAltars(b, art, lit) {
 }
 
 function roof(b) {
-  const { box, quad } = b
-  // Terracotta panels parallel to the long nave and raised skylight.
+  const { box, quad, column } = b
+  // Modern 2024–2026 crimson-terracotta corrugated nave roof & crisp white clerestory skylight
   for (const s of sides) {
     const mid = s > 0 ? 7.715 : 5.874
     const w = s > 0 ? 12.459 : 10.917
     const a = s > 0 ? -0.157 : 0.177
-    box(0x924939, s * mid, 10.807, -0.526, w, 0.183, 47.817, 0, 0, a)
+    box(0x943b45, s * mid, 10.807, -0.526, w, 0.183, 47.817, 0, 0, a)
     for (let i = 0; i < 167; i++) {
       const z = -24.255 + i * 0.286
-      box(i % 4 === 2 ? 0xbc704f : 0xb2674e, s * mid, 10.93, z, w, 0.106, 0.151, 0, 0, a)
+      box(i % 4 === 2 ? 0xb85560 : 0xa84852, s * mid, 10.93, z, w, 0.106, 0.151, 0, 0, a)
     }
-    box(0xc5b595, s * 3.796, 11.97, -1, 0.172, 1.928, 46.902)
-    box(0x596d77, s * 3.836, 12.465, -1, 0.122, 0.589, 46.587)
+    box(stucco, s * 3.796, 11.97, -1, 0.172, 1.928, 46.902)
+    box(0x4a5964, s * 3.836, 12.465, -1, 0.122, 0.589, 46.587)
     for (let i = 0; i < 39; i++) box(ivory, s * 3.929, 12.465, -23.384 + i * 1.19, 0.143, 0.671, 0.13)
-    box(0xb25f46, s * 1.951, 13.4, -1, 4.125, 0.244, 47.48, 0, 0, -s * 0.284)
+    box(0xa44550, s * 1.951, 13.4, -1, 4.125, 0.244, 47.48, 0, 0, -s * 0.284)
     for (let i = 0; i < 85; i++)
-      box(0xd28262, s * 1.944, 13.555, -24 + i * 0.55, 4.137, 0.078, 0.132, 0, 0, -s * 0.284)
+      box(0xb95a65, s * 1.944, 13.555, -24 + i * 0.55, 4.137, 0.078, 0.132, 0, 0, -s * 0.284)
   }
   for (const z of [-24.41, 22.41]) {
-    box(0xb2825d, 0, z < 0 ? 12.335 : 11.493, z, 7.633, z < 0 ? 1.127 : 2.815, 0.21)
-    quad(0xcf9c75, [-3.863, 12.84, z], [3.863, 12.84, z], [0.01, 13.958, z], [0, 13.958, z])
+    box(stucco, 0, z < 0 ? 12.335 : 11.493, z, 7.633, z < 0 ? 1.127 : 2.815, 0.21)
+    quad(stucco, [-3.863, 12.84, z], [3.863, 12.84, z], [0.01, 13.958, z], [0, 13.958, z])
   }
-  // Keep the drum hollow underneath the roof so the vault meets the semi-dome.
-  for (const s of sides) box(0xdbcec3, s * 6.319, 10.126, -22.571, 3.066, 0.225, 4.327)
+  // Octagonal Crossing Cupola Lantern rising behind the 1919 bell tower (white drum + crimson-terracotta spire)
+  const cz = -8.5
+  column(stucco, 0, 14.55, cz, 3.35, 3.4, 3.35, 8, PI / 8)
+  column(trimLight, 0, 16.3, cz, 3.55, 0.24, 3.55, 8, PI / 8)
+  for (let i = 0; i < 8; i++) {
+    const ang = (i * PI) / 4
+    const wx = sin(ang) * 3.16,
+      wz = cz + cos(ang) * 3.16
+    box(0x2f3a44, wx, 14.8, wz, 1.12, 1.55, 0.18, 0, ang)
+    box(trimLight, wx, 13.95, wz, 1.32, 0.14, 0.26, 0, ang)
+  }
+  column(0xa94a54, 0, 17.65, cz, 3.62, 2.55, 0.18, 8, PI / 8)
+  column(gold, 0, 19.05, cz, 0.22, 0.35, 0.14, 8)
+  box(iron, 0, 19.65, cz, 0.08, 1.15, 0.08)
+  box(iron, 0, 19.86, cz, 0.72, 0.07, 0.07)
+
+  // Zone A curving apse semi-conical roof: pale silver-gray standing-seam metal (#B6B9B8)
+  for (const s of sides) box(0xd8dcd8, s * 6.319, 10.126, -22.571, 3.066, 0.225, 4.327)
   for (let i = 0; i < 28; i++) {
     const a = (i * PI) / 28,
-      b = ((i + 1) * PI) / 28
+      bAng = ((i + 1) * PI) / 28
     quad(
-      i % 2 ? 0xa8543d : 0xb6674f,
+      i % 2 ? 0xb4b8b8 : 0xa4a9ab,
       [8.6 * cos(a), 10.134, -23.48 - 7.098 * sin(a)],
-      [8.6 * cos(b), 10.134, -23.48 - 7.098 * sin(b)],
-      [0.001 * cos(b), 13.354, -23.48],
+      [8.6 * cos(bAng), 10.134, -23.48 - 7.098 * sin(bAng)],
+      [0.001 * cos(bAng), 13.354, -23.48],
       [0.001 * cos(a), 13.354, -23.48],
     )
   }
@@ -1263,7 +1736,7 @@ function sanctuary(b, art, lit) {
   }
 }
 
-function toLocal(x, z, o) {
+function toLocal(x, z, o = defaultOrigin) {
   const dx = x - o.x,
     dz = z - o.z
   return [ca * dx - sa * dz, sa * dx + ca * dz]
@@ -1272,30 +1745,88 @@ function location(o, x, z, yaw) {
   return { x: o.x + ca * x + sa * z, z: o.z - sa * x + ca * z, yaw }
 }
 
-// Floor and collision queries share the same doorway, piers, seating rows and steps as the geometry.
-function floorAt(x, z) {
-  if (z > 5.35 || x < -35.5 || x > limit) return 0
-  if (x < -24.39 && z <= 0) return 0
-  if (z > 0) {
-    const i = Math.min(6, 1 + Math.floor((5.35 - z) / 0.43))
-    if (abs(x + 17) < 4.325 && z < 2.85)
-      return level + 0.138 * Math.min(3, 1 + Math.floor((2.85 - z) / 0.235))
-    return Math.max(0, i * 0.14)
+// Floor and collision queries match the horizontally leveled Santuario (SOCAVON_COTA = 34.40 m),
+// curved dark-granite amphitheater steps, historic portal steps, and north accessibility ramp.
+function floorAt(x, z, wx, wz, o = defaultOrigin) {
+  if (z > 20.5 || z < -24.0 || x < -42.5 || x > limit) return 0
+  if (z <= 0) {
+    if (x < -24.39) return 0
+    const u = -z - centre
+    let yLocal = level
+    if (x < -16.617 && abs(u) < 9.43) {
+      if (x < -20.416 && abs(u) < 4.64)
+        yLocal = 1.272 + 0.134 * min(3, 1 + floor((-20.416 - x) / 0.297))
+      else yLocal = level + 0.144 * min(3, 1 + floor((-16.617 - x) / 0.321))
+    }
+    return floorAtDatum(SOCAVON_COTA, yLocal, wx, wz)
   }
-  if (z < -24) return 0
-  const u = -z - centre
-  if (x < -16.617 && abs(u) < 9.43) {
-    if (x < -20.416 && abs(u) < 4.64)
-      return 1.272 + 0.134 * Math.min(3, 1 + Math.floor((-20.416 - x) / 0.297))
-    return level + 0.144 * Math.min(3, 1 + Math.floor((-16.617 - x) / 0.321))
+  // North Accessibility Ramp (x in [17.0, 21.65], z in (0, 13.55])
+  if (x >= RAMP_X0 && x <= RAMP_X1) {
+    if (z > RAMP_Z1 + 0.05) return 0
+    const z0 = zTop(RAMP_X0)
+    if (z <= z0) return max(0, floorAtDatum(SOCAVON_COTA, level, wx, wz))
+    return max(0, rampWorldHeight(x, z, o) - altitude(wx, wz))
   }
-  return level
+  if (x > RAMP_X1) return 0
+
+  // Historic Compañía de Jesús portal 5 dark-granite steps (x = -17 ± 4.35, z <= 2.90)
+  if (abs(x + 17) < 4.35 && z < 2.9) {
+    const k = min(5, 1 + floor((2.9 - z) / 0.36))
+    return max(0, floorAtDatum(SOCAVON_COTA, level + k * 0.13, wx, wz))
+  }
+
+  // Main curved Atrio terrace & sweeping dark-granite amphitheater steps (x in [-24.5, 17.0))
+  if (x >= SOUTH_X) {
+    const z0 = zTop(x)
+    if (z <= z0) return max(0, floorAtDatum(SOCAVON_COTA, level, wx, wz))
+    const k = 1 + floor((z - z0) / TREAD)
+    if (k > MAX_STEPS) return 0
+    return max(0, floorAtDatum(SOCAVON_COTA, level - stepDrop(k), wx, wz))
+  }
+
+  // South 42° quarter-arc terrace & steps around (-24.5, 0)
+  const dx = SOUTH_X - x
+  const ang = atan2(dx, z)
+  if (ang > SOUTH_ARC) return 0
+  const r = hypot(dx, z)
+  if (r <= SOUTH_R_TOP) return max(0, floorAtDatum(SOCAVON_COTA, level, wx, wz))
+  const k = 1 + floor((r - SOUTH_R_TOP) / TREAD)
+  if (k > MAX_STEPS) return 0
+  return max(0, floorAtDatum(SOCAVON_COTA, level - stepDrop(k), wx, wz))
 }
+
 function insideAt(x, z) {
   return x > -24.39 && x < limit && z < 0.5 && z > -24
 }
-function solidAt(x, z) {
+
+function solidAt(x, z, o = defaultOrigin) {
   if (atrioBlocked(x, z)) return true
+  // North cheek curb & ramp side handrails (keeps 4.25 m walkable width inside ramp)
+  if (z > 0.4 && z < RAMP_Z1 + 0.15) {
+    if (abs(x - RAMP_X1) < 0.24) return true
+    if (z > zTop(RAMP_X0) && abs(x - RAMP_X0) < 0.18) return true
+  }
+  // Radial stainless-steel handrails on curved granite steps (well clear of route & portals)
+  if (z > 5.7 && z < 16.0) {
+    for (const rx of HANDRAIL_XS) {
+      if (abs(x - rx) < 0.15) {
+        const z0 = zTop(rx)
+        if (z > z0 + 0.1 && z < z0 + stepRunAt(rx, o)) return true
+      }
+    }
+  }
+  // Historic portal step handrails
+  if (z > 1.0 && z < 2.92 && (abs(x + 17 - 4.18) < 0.16 || abs(x + 17 + 4.18) < 0.16)) return true
+
+  // South 42° radial cheek wall / balustrade preventing lateral drop-offs off the curved south Atrio
+  if (x < SOUTH_X + 0.4 && z > -0.4 && z < 14.5) {
+    const dx = SOUTH_X - x
+    const along = dx * sin(SOUTH_ARC) + z * cos(SOUTH_ARC)
+    const perp = dx * cos(SOUTH_ARC) - z * sin(SOUTH_ARC)
+    if (along >= -0.2 && along <= SOUTH_R_TOP + southStepRunAt(SOUTH_ARC, o) + 0.2 && abs(perp) < 0.34)
+      return true
+  }
+
   if (z > 2.03 || z < -24.32 || x > 23.49 || x < -30.86) return false
   const u = -z - centre
   if (x < -24.39)
@@ -1318,6 +1849,20 @@ function solidAt(x, z) {
     if (abs(x + 18.664) < 0.427 && abs(u) > 1.036 && abs(u) < 4.366) return true
   }
   return false
+}
+
+// Standalone helpers for Wave B walk.js integration
+export function socavonFloor(x, z) {
+  const [lx, lz] = toLocal(x, z, defaultOrigin)
+  return floorAt(lx, lz, x, z, defaultOrigin)
+}
+export function socavonBlocked(x, z) {
+  const [lx, lz] = toLocal(x, z, defaultOrigin)
+  return solidAt(lx, lz, defaultOrigin)
+}
+export function socavonInside(x, z) {
+  const [lx, lz] = toLocal(x, z, defaultOrigin)
+  return insideAt(lx, lz)
 }
 
 // Analytic pools of light avoid a separate dynamic light and shadow pass per chandelier.
@@ -1435,10 +1980,15 @@ export function createSocavon(scene, project) {
   let exteriorBuilt = false,
     interiorBuilt = false
   let nave = null,
-    disposeShadows = null,
+    plazaEnsemble = null,
     outside = null,
     insideMat = null,
     exteriorGlass = null,
+    fieldstoneTex = null,
+    fieldstoneMat = null,
+    atrioTileTex = null,
+    atrioTileMat = null,
+    starMat = null,
     lamps = null,
     lit = null,
     art = null,
@@ -1456,32 +2006,39 @@ export function createSocavon(scene, project) {
     nave.rotation.y = PI / 2
     nave.position.z = -centre
     root.add(nave)
-    disposeShadows = shadowApron(T, root)
     outside = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
     insideMat = chapelMaterial()
     exteriorGlass = new T.MeshBasicMaterial({ color: 0x3a3e48, side: T.DoubleSide })
-    const front = layer(root, outside, 'Portadas y campanario')
+    fieldstoneTex = fieldstoneMap()
+    fieldstoneMat = new T.MeshLambertMaterial({ map: fieldstoneTex, side: T.DoubleSide })
+    atrioTileTex = atrioTileMap()
+    atrioTileMat = new T.MeshLambertMaterial({ map: atrioTileTex, side: T.DoubleSide })
+    starMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
+
+    const front = layer(root, outside, 'Portadas, campanario y gradas')
+    const fieldstone = layer(root, fieldstoneMat, 'Muro y base de piedra andina')
+    const atrioTiles = layer(root, atrioTileMat, 'Atrio y rampa norte')
+    const towerStar = layer(root, starMat, 'Estrella luminosa campanario')
     const windows = layer(root, exteriorGlass, 'Vitrales del atrio')
     const shell = layer(nave, insideMat, 'Muros del templo')
-    const cover = layer(nave, outside, 'Cubierta')
+    const cover = layer(nave, outside, 'Cubierta y linterna')
     const captureDecor = {
       panel(...args) {
         pendingDecor.push(args)
       },
     }
-    forecourt(front, windows)
+    forecourt(front, windows, fieldstone, atrioTiles, towerStar, o)
     chapelShell(shell, captureDecor)
     roof(cover)
-    facade = [front.finish(), windows.finish()]
+    facade = [front.finish(), fieldstone.finish(), atrioTiles.finish(), towerStar.finish(), windows.finish()]
     const attrs = facade[0].geometry.attributes
-    // Warm weathering in the cut stone and the covered arcade's permanent shade.
+    // Subtle weathering only near the lower cut-stone dado so modern white stucco stays crisp
     for (let i = 0; i < attrs.position.count; i++) {
       const x = attrs.position.getX(i),
         y = attrs.position.getY(i),
         z = attrs.position.getZ(i)
-      if (z > 2.3 || z < -0.5 || x > 23.3 || x < -24.5) continue
-      const lower = 0.83 + 0.17 * Math.min(1, y * 0.37)
-      const shade = lower * (x > 20 ? 0.66 : x > 16 ? 0.82 : 0.91) * (0.95 + 0.05 * cos(2 * x + 3 * y))
+      if (z > 2.3 || z < -0.5 || x > 23.3 || x < -24.5 || y > 2.4) continue
+      const shade = (0.92 + 0.08 * min(1, max(0, y * 0.42))) * (0.97 + 0.03 * cos(2 * x + 3 * y))
       attrs.color.setXYZ(
         i,
         attrs.color.getX(i) * shade,
@@ -1491,6 +2048,16 @@ export function createSocavon(scene, project) {
     }
     shell.finish()
     outerRoof = cover.finish()
+    levelObject(root, SOCAVON_COTA)
+
+    // Mount Plaza del Folklore, Monumento al Minero (1962), UNESCO plaque & U.E. Socavón directly on scene
+    plazaEnsemble = buildPlazaEnsemble(T, scene, o, az, {
+      zTop,
+      stepRunAt: (lx) => stepRunAt(lx, o),
+      layer,
+    })
+    plazaEnsemble.holder.visible = root.visible
+
     for (const g of geometryCache.values()) g.dispose()
     geometryCache.clear()
   }
@@ -1532,11 +2099,11 @@ export function createSocavon(scene, project) {
       icon.finish(),
       rays.finish(),
     ]
+    levelObject(root, SOCAVON_COTA)
     for (const g of geometryCache.values()) g.dispose()
     geometryCache.clear()
   }
 
-  const test = (fn, x, z) => fn(...toLocal(x, z, o))
   return {
     plan(c, x, z, yaw) {
       const [a, b] = toLocal(x, z, o)
@@ -1598,15 +2165,19 @@ export function createSocavon(scene, project) {
     exit: location(o, portal, -1.5, az),
     nave: location(o, portal, -centre, az - PI / 2),
     altar: location(o, -11.2, -centre, az - PI / 2),
-    inside: (x, z) => test(insideAt, x, z),
-    floor: (x, z) => test(floorAt, x, z),
-    blocked: (x, z) => test(solidAt, x, z),
+    inside: (x, z) => insideAt(...toLocal(x, z, o)),
+    floor: (x, z) => {
+      const [lx, lz] = toLocal(x, z, o)
+      return floorAt(lx, lz, x, z, o)
+    },
+    blocked: (x, z) => solidAt(...toLocal(x, z, o), o),
     update(time, x, z, aerial) {
       const [a, b] = toLocal(x, z, o),
         d = hypot(a, b)
-      if (d < 340) ensureExterior()
+      if (d < 440) ensureExterior()
       if (d < 140) ensureInterior()
-      root.visible = exteriorBuilt && d < 321
+      root.visible = exteriorBuilt && d < 420
+      if (plazaEnsemble) plazaEnsemble.holder.visible = root.visible
       if (!root.visible) return
       const cut = aerial && insideAt(a, b)
       if (lamps) lamps.lights.visible = !cut && d < 64
@@ -1617,11 +2188,14 @@ export function createSocavon(scene, project) {
     },
     dispose() {
       scene.remove(root)
+      plazaEnsemble?.dispose()
       lamps?.dispose()
-      disposeShadows?.()
       root.traverse((m) => m.geometry?.dispose())
       artMap?.dispose()
-      for (const m of [art, exteriorGlass, lit, insideMat, outside]) m?.dispose()
+      fieldstoneTex?.dispose()
+      atrioTileTex?.dispose()
+      for (const m of [art, exteriorGlass, lit, insideMat, outside, fieldstoneMat, atrioTileMat, starMat])
+        m?.dispose()
     },
   }
 }

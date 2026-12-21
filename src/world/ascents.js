@@ -29,8 +29,8 @@ export function bench(x, z, h) {
   for (const l of lanes) {
     const t = l[0] - x
     const d = Math.abs(z - centre(l, t))
-    if (t < -3 || t > l[3] + 52 || d > 52) continue
-    const weight = smooth((t + 3) / 14) * smooth((l[3] + 52 - t) / 46) * smooth((52 - d) / 36)
+    if (t < -18 || t > l[3] + 52 || d > 52) continue
+    const weight = smooth((t + 18) / 18) * smooth((l[3] + 52 - t) / 46) * smooth((52 - d) / 36)
     h += (grade(l, t) - h) * weight
   }
   return h

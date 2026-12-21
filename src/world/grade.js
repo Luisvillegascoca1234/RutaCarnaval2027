@@ -6,7 +6,13 @@ import * as T from 'three'
 const A = 0.958,
   B = 0.287,
   end = 368,
-  slope = 0.066
+  slope = 0.066,
+  escStart = 356,
+  escSpan = 48,
+  escSlope = 0.145,
+  plazaStart = 404,
+  plazaSpan = 44,
+  plazaSlope = 0.036
 export const uphill = (x, z) => -A * (x + 1040) - B * (z - 1131)
 // Relieve local de Conchupata. El plano oriental sigue la traza de las
 // gradas de Montesinos. Los otros tres devuelven la rasante al plano de
@@ -45,27 +51,53 @@ const planosLeon=[
   [-850,299,0,.084],
   [-855,660,0,-.071],
 ]
+// Relieve topográfico real del sector Socavón / Plaza del Folklore / El Tobogán
+// (Copernicus DEM GLO-30 + IGM RGMO-47). Avenida Cívica (u <= 356) permanece intacta;
+// al oeste la escarpa sube +8.54 m hasta el Atrio y +1.85 m de sur a norte por la plaza.
+// Al norte de z = 945.5 la ladera del Tobogán y Baptista sube al 24% hasta RGMO-47 (+22 m).
+const altoPlazaN = 1.85
+const planosPlazaN = [
+  [-1420, 1020, 0, -0.025],
+  [-1040 - escStart / A, 1131, -A * 0.045, -B * 0.045],
+  [-1420, 750, 0, 0.035],
+  [-1800, 900, 0.035, 0],
+]
+const altoTob = 18
+const planosTob = [
+  [-1429, 945.5, 0, -0.24],
+  [-1412, 932, -0.82 * 0.34, -0.57 * 0.34],
+  [-1040 - 380 / A, 1131, -A * 0.18, -B * 0.18],
+  [-1429, 715, 0, 0.14],
+  [-1640, 900, 0.14, 0],
+]
 const alturaPlano=([a,b,u,v],x,z)=>u*(x-a)+v*(z-b)
-function subidaLeon(x,z){
-  if(z<=299||z>=660||x>=-793||x<=-995)return 0
-  let h=altoLeon
-  for(const plano of planosLeon)h=Math.min(h,alturaPlano(plano,x,z))
+function poliedro(alto,planos,caja,x,z){
+  if(x<=caja[0]||x>=caja[1]||z<=caja[2]||z>=caja[3])return 0
+  let h=alto
+  for(const plano of planos)h=Math.min(h,alturaPlano(plano,x,z))
   return Math.max(0,h)
 }
+const cajaLeon=[-995,-793,299,660]
+const cajaPlazaN=[-1800,-1297,750,1020]
+const cajaTob=[-1640,-1311,715,945.5]
+const subidaLeon=(x,z)=>poliedro(altoLeon,planosLeon,cajaLeon,x,z)
+const plazaNorte=(x,z)=>poliedro(altoPlazaN,planosPlazaN,cajaPlazaN,x,z)
+const laderaTobogan=(x,z)=>poliedro(altoTob,planosTob,cajaTob,x,z)
 
 // Al incorporar cada plano sólo hay que cortar sus intersecciones
 // con la superficie acumulada. Las caras previas ya son planas.
-function recortarLeon(p,i,uv,rgb){
+function recortarPoliedro(p,i,uv,rgb,alto,planos,caja){
+  const [minX,maxX,minZ,maxZ]=caja
   const caras=[]
   for(let j=0;j<i.length;j+=3){
     const a=i[j]*3,b=i[j+1]*3,c=i[j+2]*3
-    if(Math.min(p[a],p[b],p[c])>=-793||Math.max(p[a],p[b],p[c])<=-995||
-      Math.min(p[a+2],p[b+2],p[c+2])>=660||Math.max(p[a+2],p[b+2],p[c+2])<=299)continue
+    if(Math.min(p[a],p[b],p[c])>=maxX||Math.max(p[a],p[b],p[c])<=minX||
+      Math.min(p[a+2],p[b+2],p[c+2])>=maxZ||Math.max(p[a+2],p[b+2],p[c+2])<=minZ)continue
     caras.push(j)
   }
   if(!caras.length)return
-  let perfil=()=>altoLeon
-  for(const plano of planosLeon){
+  let perfil=()=>alto
+  for(const plano of planos){
     const antes=perfil,nuevo=(x,z)=>alturaPlano(plano,x,z)
     cortar(p,i,uv,rgb,(x,z)=>nuevo(x,z)-antes(x,z),[0],caras)
     perfil=(x,z)=>Math.min(antes(x,z),nuevo(x,z))
@@ -74,7 +106,14 @@ function recortarLeon(p,i,uv,rgb){
 }
 
 export const enLaderaFaro = (x,z) => cerro(x,z)>0 || subidaLeon(x,z)>0
-export const altitude = (x, z) => Math.max(0, Math.min(end, uphill(x, z))) * slope + cerro(x, z) + subidaLeon(x,z)
+export function socavonRelief(x, z) {
+  const s = uphill(x, z)
+  const esc = Math.max(0, Math.min(escSpan, s - escStart)) * escSlope
+  const plazaW = Math.max(0, Math.min(plazaSpan, s - plazaStart)) * plazaSlope
+  return esc + plazaW + plazaNorte(x, z) + laderaTobogan(x, z)
+}
+export const altitude = (x, z) =>
+  Math.max(0, Math.min(end, uphill(x, z))) * slope + cerro(x, z) + subidaLeon(x, z) + socavonRelief(x, z)
 
 // Compensar sólo el predio recién dibujado. La fachada, sus relieves,
 // los rótulos y el techo pueden ir en mallas distintas. El zócalo
@@ -90,11 +129,22 @@ export function nivelarPredio(cota, p, inicio) {
   }
 }
 
+// Compensación rígida a una cota horizontal absoluta para geometrías en
+// coordenadas de mundo (terrazas, gradas, muros con zócalo enterrado).
+export function nivelarCota(cota, p, inicio = 0) {
+  for (let i = inicio; i < p.length; i += 3) p[i + 1] += cota - altitude(p[i], p[i + 2])
+}
+
+// Altura local sobre altitude(x, z) correspondiente a un plano horizontal a cota + hLocal.
+export const floorAtDatum = (cota, hLocal, x, z) => cota + hLocal - altitude(x, z)
+
 // Un triángulo de calzada, de acera o de pintura no debe salvar el cambio
 // de pendiente como una cuerda. Se subdividen sólo los que lo cruzan.
 export function divideGrade(p, i, uv, rgb) {
-  cortar(p, i, uv, rgb, uphill, [0, end])
-  recortarLeon(p,i,uv,rgb)
+  cortar(p, i, uv, rgb, uphill, [0, escStart, end, plazaStart, plazaStart + plazaSpan])
+  recortarPoliedro(p, i, uv, rgb, altoLeon, planosLeon, cajaLeon)
+  recortarPoliedro(p, i, uv, rgb, altoPlazaN, planosPlazaN, cajaPlazaN)
+  recortarPoliedro(p, i, uv, rgb, altoTob, planosTob, cajaTob)
   // Sólo hay que cortar los triángulos que pueden tocar la loma.
   // Cada esquina de la meseta tiene una bisectriz entre sus dos pendientes.
   const local = []
@@ -211,38 +261,101 @@ export function gradedPavement() {
 // a cada vértice, incluidas instancias y vehículos, antes de la proyección.
 // El mapa de sombras se calcula y se consulta en las mismas coordenadas locales.
 const registered = new WeakSet()
-const cerroGL = p => `max(0.,min(max(
-  ${presBase}+${presX}*(${p}.x+902.)-${presZ}*(${p}.y-738.),
-  ${pieBase}+${pieX}*(${p}.x+918.)+${pieZ}*(${p}.y-771.)),100.-max(0.,max(
-  abs(${p}.x+${-cx+oeste/2}+${skew}*(${p}.y-${mid}))-${oeste/2},
-  abs((${p}.y-${cz})*${scale}+${norte/2})-${norte/2}))))`
-const leonGL=p=>{
-  const perfil=planosLeon.reduce((prev,[x,z,u,v])=>
-    `min(${prev},dot(${p}+vec2(${-x},${-z}),vec2(${u},${v})))`,String(altoLeon))
+const glNum = (n) => {
+  const s = String(n)
+  return s.includes('.') || s.includes('e') || s.includes('E') ? s : s + '.'
+}
+const cerroGL = (p) => `max(0.,min(max(
+  ${glNum(presBase)}+${glNum(presX)}*(${p}.x+902.)-${glNum(presZ)}*(${p}.y-738.),
+  ${glNum(pieBase)}+${glNum(pieX)}*(${p}.x+918.)+${glNum(pieZ)}*(${p}.y-771.)),100.-max(0.,max(
+  abs(${p}.x+${glNum(-cx + oeste / 2)}+${glNum(skew)}*(${p}.y-${glNum(mid)}))-${glNum(oeste / 2)},
+  abs((${p}.y-${glNum(cz)})*${glNum(scale)}+${glNum(norte / 2)})-${glNum(norte / 2)}))))`
+const polyGL = (alto, planos, p) => {
+  const perfil = planos.reduce(
+    (prev, [x, z, u, v]) =>
+      `min(${prev},dot(${p}+vec2(${glNum(-x)},${glNum(-z)}),vec2(${glNum(u)},${glNum(v)})))`,
+    glNum(alto),
+  )
   return `max(0.,${perfil})`
 }
-const project = T.ShaderChunk.project_vertex.replace(
+const gradeFnGL = `
+float westGradeAlt(vec2 p){
+  float u=dot(p+vec2(1040.,-1131.),vec2(${glNum(-A)},${glNum(-B)}));
+  float s=clamp(u,0.,${glNum(end)})*${glNum(slope)}
+    +clamp(u-${glNum(escStart)},0.,${glNum(escSpan)})*${glNum(escSlope)}
+    +clamp(u-${glNum(plazaStart)},0.,${glNum(plazaSpan)})*${glNum(plazaSlope)};
+  return s+${polyGL(altoLeon, planosLeon, 'p')}
+    +${polyGL(altoPlazaN, planosPlazaN, 'p')}
+    +${polyGL(altoTob, planosTob, 'p')}
+    +${cerroGL('p')}*${glNum(rise)};
+}
+`
+const commonGrade = `#include <common>\n${gradeFnGL}`
+const commonFixed = `#include <common>\nuniform float uGradeDatum;\n${gradeFnGL}`
+const projectGrade = T.ShaderChunk.project_vertex.replace(
   'mvPosition = modelViewMatrix * mvPosition;',
   `
   vec2 roadPoint=(modelMatrix*mvPosition).xz;
-  float elevation=clamp(dot(roadPoint+vec2(1040.,-1131.),vec2(-${A},-${B})),0.,${end}.);
-  float eyeLevel=clamp(dot(cameraPosition.xz+vec2(1040.,-1131.),vec2(-${A},-${B})),0.,${end}.);
   mvPosition=modelViewMatrix*mvPosition;
-  mvPosition.xyz+=viewMatrix[1].xyz*((elevation-eyeLevel)*${slope}
-      +${leonGL('roadPoint')}-${leonGL('cameraPosition.xz')}
-      +(${cerroGL('roadPoint')}-${cerroGL('cameraPosition.xz')})*${rise});
+  mvPosition.xyz+=viewMatrix[1].xyz*(westGradeAlt(roadPoint)-westGradeAlt(cameraPosition.xz));
 `,
 )
+const projectFixed = T.ShaderChunk.project_vertex.replace(
+  'mvPosition = modelViewMatrix * mvPosition;',
+  `
+  mvPosition=modelViewMatrix*mvPosition;
+  mvPosition.xyz+=viewMatrix[1].xyz*(uGradeDatum-westGradeAlt(cameraPosition.xz));
+`,
+)
+
+// Nivelación horizontal por shader para edificios, graderías o estaciones
+// construidos en grupos/InstancedMesh sobre terreno en pendiente.
+export function levelMaterial(mat, cota) {
+  if (!mat || mat.isShaderMaterial) return mat
+  mat.userData.gradeDatum = cota
+  if (mat.userData._gradeDatumUniform) mat.userData._gradeDatumUniform.value = cota
+  return mat
+}
+export function levelObject(obj, cota) {
+  const cloned = new Map()
+  const tag = (mat) => {
+    if (!mat || mat.isShaderMaterial) return mat
+    const clash = typeof mat.userData.gradeDatum === 'number' && mat.userData.gradeDatum !== cota
+    const alreadyTerrain = registered.has(mat) && !mat.userData._gradeDatumUniform
+    if (clash || alreadyTerrain) {
+      if (!cloned.has(mat)) {
+        const copy = mat.clone()
+        copy.userData = { ...mat.userData, gradeDatum: cota }
+        delete copy.userData._gradeDatumUniform
+        cloned.set(mat, copy)
+      }
+      return cloned.get(mat)
+    }
+    return levelMaterial(mat, cota)
+  }
+  obj.traverse((child) => {
+    if (!child.material) return
+    if (Array.isArray(child.material)) child.material = child.material.map(tag)
+    else child.material = tag(child.material)
+  })
+  return obj
+}
+
 function prepare(mat) {
   if (!mat || mat.isShaderMaterial || registered.has(mat)) return
   registered.add(mat)
+  const fixed = typeof mat.userData?.gradeDatum === 'number'
+  const datumUniform = fixed ? (mat.userData._gradeDatumUniform ??= { value: mat.userData.gradeDatum }) : null
   const previous = mat.onBeforeCompile,
     cache = mat.customProgramCacheKey()
   mat.onBeforeCompile = function (shader, renderer) {
     previous.call(this, shader, renderer)
-    shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', project)
+    if (fixed) shader.uniforms.uGradeDatum = datumUniform
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', fixed ? commonFixed : commonGrade)
+      .replace('#include <project_vertex>', fixed ? projectFixed : projectGrade)
   }
-  mat.customProgramCacheKey = () => cache + '-westGrade'
+  mat.customProgramCacheKey = () => cache + (fixed ? '-fixedGrade' : '-westGrade')
 }
 function install(obj) {
   if (Array.isArray(obj.material)) obj.material.forEach(prepare)

@@ -215,65 +215,13 @@ function cable(g, x, y, from, to, sag) {
   }
 }
 
-export function civicaDetalles(g, block, texture) {
+// Terrain-following avenue details (Junín billboards, obelisk plaque, elevated rear trees).
+export function civicaDetalles(g, block, texture, treeOffset = () => 0) {
   junin(g, texture)
-  const { box, post, beam } = g
+  const { box, beam } = g
   for (const dx of [-16, -6, 6, 18]) block(dx - 0.12, dx + 0.12, 109.501, 109.739)
   block(4.474, 5.961, 111.372, 111.749)
-  for (const z of [14.432, 88.195]) {
-    g.panel(
-      13.788,
-      4.221,
-      z,
-      7.581,
-      3.915,
-      -PI / 2,
-      texture(768, 384, (c) => {
-        const r = random(Math.round(z))
-        const grad = c.createLinearGradient(0, 0, 0, 384)
-        grad.addColorStop(0, '#a8a49c')
-        grad.addColorStop(0.13, '#e7e4e1')
-        grad.addColorStop(0.9, '#e6e3de')
-        grad.addColorStop(1, '#b4ab9f')
-        c.fillStyle = grad
-        c.fillRect(0, 0, 768, 384)
-        for (let j = 0; j < 16329; j++) {
-          c.fillStyle = j % 2 ? '#64584321' : '#fffce934'
-          c.fillRect(r() * 768, r() * 384, 1 + 3 * r(), 2 * r() + 1)
-        }
-        for (let j = 0; j < 23; j++) {
-          c.fillStyle = '#63432115'
-          c.fillRect(r() * 768, 0, 3 + r() * 4, r() * 197)
-        }
-        c.translate(z < 20 ? 400 : 124, 316)
-        c.rotate(-0.117)
-        c.strokeStyle = '#3b4b4daf'
-        c.lineWidth = 5
-        c.stroke(
-          new Path2D(
-            'M6 9L-4 -88Q61 -99 24 -47L11 -31L36 12M68 4L91 -46Q58 -64 105 -84L114 -15L62 -29M119 4L135 -77L171 -26L194 -114L197 1L245 -41M146 7L224 -9',
-          ),
-        )
-      }),
-    )
-  }
-  for (const [a, b] of [
-    [8.2, 35.14],
-    [35.14, 61.65],
-    [61.65, 91.27],
-  ])
-    cable(g, 11.337, 10.704, a, b, 0.946)
-  for (const z of [46.33, 47.58, 48.83]) {
-    post(0xb2ac9d, 21.717, 9.645, z, 0.036, 6.482)
-    g.oval(0xbba564, 21.717, 12.91, z, 0.116, 0.131, 0.116)
-    beam(0xb7b39f, [21.722, 12.8, z], [21.81, 7.233, z + 0.126], 0.017)
-  }
-  for (const z of [22.4, 33.8, 38.44]) {
-    const x = 13.47
-    for (let j = 0; j < 29; j++) box(0x425f4c, x, 2.928, z + (j - 14) * 0.173, 0.028, 1.34, 0.029)
-    for (const h of [2.304, 3.573]) box(0x355644, x, h, z, 0.068, 0.072, 4.91)
-    for (const s of [-1, 1]) box(0x3f5a44, x, 2.927, z + s * 2.428, 0.067, 1.385, 0.063)
-  }
+  // Obelisk east-side bronze plaque & frame on Av. Cívica east walk.
   for (const s of [-1, 1]) {
     const z = 50.17 + s * 0.478
     box(0x55504b, -9.194, 1.955, z, 0.077, 2.278, 0.078)
@@ -282,32 +230,68 @@ export function civicaDetalles(g, block, texture) {
   }
   for (const y of [3.351, 3.67]) box(0xb9a168, -9.18, y, 50.17, 0.041, 0.021, 1.111)
   for (const y of [3.492, 3.553]) box(0xcdba89, -9.183, y, 50.17, 0.04, 0.022, 0.844)
+  // Three mature trees planted on the elevated rear promenade behind the OSM grandstands.
   const trees = plazaTrees(
     g.root,
     g,
     (x, z, r) => block(x - r, x + r, z - r, z + r),
     () => {},
   )
-  trees.tree(28.51, 55.71, 10.33, 'pine', true)
-  trees.tree(26.33, 60.34, 10.41, 'broad', true)
-  trees.tree(29.86, 65.72, 9.15, 'pine', true)
+  for (const [tx, tz, h, kind] of [
+    [33.8, 55.2, 10.1, 'pine'],
+    [34.6, 60.2, 10.3, 'broad'],
+    [33.6, 65.4, 9.2, 'pine'],
+  ]) {
+    const lift = treeOffset(tx, tz)
+    trees.tree(tx, tz, h, kind, true)
+    // Shift freshly added tree parts vertically if the rear deck sits above raw terrain.
+    if (lift > 0.02) {
+      g.box(0x8a6d56, tx, lift / 2, tz, 0.9, lift, 0.9)
+    }
+  }
   trees.finish()
 }
 
-// Small groups on the main grandstand on non-festival days.
-export function resting({ oval, beam }) {
+// Leveled grandstand details (floodlight cables, flagpoles, green security grates, flank murals).
+// Drawn into the leveled grandstand kit (datum = y_civ).
+export function standDetalles(g, texture, hApron, hTop) {
+  const { box, post, beam } = g
+  for (const [a, b] of [
+    [13.8, 34.5],
+    [34.5, 52.0],
+    [52.0, 69.2],
+  ])
+    cable(g, 11.4, hApron + 10.2, a, b, 0.82)
+  // Three ceremonial flagpoles mounted along the upper grandstand crest parapet.
+  for (const z of [40.3, 41.55, 42.8]) {
+    post(0xb2ac9d, 28.95, hTop + 3.25, z, 0.036, 6.482)
+    g.oval(0xbba564, 28.95, hTop + 6.52, z, 0.116, 0.131, 0.116)
+    beam(0xb7b39f, [28.95, hTop + 6.4, z], [29.04, hTop + 0.85, z + 0.126], 0.017)
+  }
+  // Low decorative green fence panels at the front of the seating tiers.
+  for (const z of [22.4, 34.0, 48.2]) {
+    const x = 18.6
+    for (let j = 0; j < 29; j++)
+      box(0x425f4c, x, hApron + 0.72, z + (j - 14) * 0.173, 0.028, 1.34, 0.029)
+    for (const h of [hApron + 0.1, hApron + 1.36]) box(0x355644, x, h, z, 0.068, 0.072, 4.91)
+    for (const s of [-1, 1]) box(0x3f5a44, x, hApron + 0.72, z + s * 2.428, 0.067, 1.385, 0.063)
+  }
+}
+
+// Small groups seated on the leveled main grandstand on non-festival days (datum = y_civ).
+export function resting({ oval, beam }, hApron = 3.0) {
   for (const [j, z, coat] of [
-    [9, 23.08, 0x434342],
-    [9, 23.71, 0x944334],
-    [6, 37.14, 0x292e30],
-    [6, 37.77, 0xb5a798],
-    [3, 52.34, 0x713e2b],
-    [5, 60.46, 0x211f23],
-    [5, 61.09, 0xe7e2de],
-    [7, 78.65, 0x34405a],
+    [8, 19.5, 0x434342],
+    [8, 20.15, 0x944334],
+    [5, 33.4, 0x292e30],
+    [5, 34.05, 0xb5a798],
+    [3, 47.8, 0x713e2b],
+    [6, 51.6, 0x211f23],
+    [6, 52.25, 0xe7e2de],
+    [7, 63.2, 0x34405a],
   ]) {
-    const x = 14.24 + j * 0.716 - 0.153,
-      y = 2.774 + j * 0.398
+    const x = 19.45 + j * 0.94 - 0.16,
+      y = hApron + 0.34 + j * 0.31
     oval(coat, x - 0.056, y + 0.332, z, 0.354, 0.657, 0.447)
     oval(0xb5805f, x - 0.109, y + 0.792, z, 0.218, 0.289, 0.22)
     oval(0x302627, x - 0.074, y + 0.858, z, 0.25, 0.205, 0.245)

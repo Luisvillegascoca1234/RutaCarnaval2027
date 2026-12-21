@@ -2381,5 +2381,13 @@
   {"id":"murFrente","street":"Murguía","name":"Fraternidad La Diablada","pano":"obCuiZvpxaDia1OuV4sY0w","lat":-17.9727113,"lng":-67.1116228,"heading":18,"pitch":16,"anchor":{"x":-685.343,"z":1550.793}},
   {"id":"murTorre","street":"Murguía","name":"Torre en construcción","pano":"obCuiZvpxaDia1OuV4sY0w","lat":-17.9727113,"lng":-67.1116228,"heading":107,"pitch":15,"anchor":{"x":-685.343,"z":1550.793}},
   {"id":"murAlba","street":"Murguía","name":"Torre Alba","pano":"I2MVvwQUTYxj8hpOmMZGWA","lat":-17.9728455,"lng":-67.1111498,"heading":255,"pitch":24,"anchor":{"x":-635.727,"z":1566.081}},
-  {"id":"murClinica","street":"Murguía","name":"Clínica Universitaria","pano":"I2MVvwQUTYxj8hpOmMZGWA","lat":-17.9728455,"lng":-67.1111498,"heading":61,"pitch":18,"anchor":{"x":-635.727,"z":1566.081}}
+  {"id":"murClinica","street":"Murguía","name":"Clínica Universitaria","pano":"I2MVvwQUTYxj8hpOmMZGWA","lat":-17.9728455,"lng":-67.1111498,"heading":61,"pitch":18,"anchor":{"x":-635.727,"z":1566.081}},
+  {"id":"socSantuario","street":"El Socavón","name":"Santuario y Plaza del Folklore","pano":"jv4IQL9enqLnbl9KuO7nIw","lat":-17.9673277,"lng":-67.1184337,"heading":252,"pitch":10,"anchor":{"x":-1418.0,"z":961.5}},
+  {"id":"socPlaza","street":"El Socavón","name":"Plaza del Folklore y Monumento al Minero","pano":"13W11K6homcnMD8jPqCVHA","lat":-17.9679097,"lng":-67.1186797,"heading":336,"pitch":10,"anchor":{"x":-1431.5,"z":1013.5}},
+  {"id":"socJunin","street":"El Socavón","name":"Curva de Junín hacia el Santuario","pano":"rdv1k5bo_UGYq10ZuZ_ujA","lat":-17.9672175,"lng":-67.118408,"heading":230,"pitch":10,"anchor":{"x":-1403.5,"z":941.6}},
+  {"id":"socTobogan","street":"El Tobogán","name":"Pie de El Tobogán y escalinata","pano":"jv4IQL9enqLnbl9KuO7nIw","lat":-17.9673277,"lng":-67.1184337,"heading":338,"pitch":14,"anchor":{"x":-1419.5,"z":950.5}},
+  {"id":"socToboganJunin","street":"El Tobogán","name":"Gradas de Junín y subida al cerro","pano":"cKNj7T13SqFBIAgzL-YJyw","lat":-17.9670958,"lng":-67.1182342,"heading":274,"pitch":12,"anchor":{"x":-1385.5,"z":929.5}},
+  {"id":"civExplanada","street":"Avenida Cívica","name":"Graderías y Estación del Teleférico","pano":"jF_HvnfgDPmWO40Gz9DU0Q","lat":-17.9676132,"lng":-67.1178987,"heading":340,"pitch":12,"anchor":{"x":-1356.5,"z":986.5}},
+  {"id":"civSur","street":"Avenida Cívica","name":"Ingreso sur y subida de Adolfo Mier","pano":"zjqKq6JqWQRVOfZV1uVE4A","lat":-17.967981,"lng":-67.1179969,"heading":335,"pitch":11,"anchor":{"x":-1366.0,"z":1026.5}},
+  {"id":"civNorte","street":"Avenida Cívica","name":"Estación Socavón y curva de Junín","pano":"Hr1dtpnLWCiiyjRaHz8Dlg","lat":-17.9673528,"lng":-67.1177721,"heading":325,"pitch":12,"anchor":{"x":-1345.0,"z":954.0}}
 ]

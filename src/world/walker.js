@@ -301,8 +301,9 @@ export function createWalker(scene) {
   scene.add(group)
   let last = 0,
     phase = 0,
-    pace = 0
-  function update(time, x, z, yaw, speed, scale, floor = 0) {
+    pace = 0,
+    glide = 0
+  function update(time, x, z, yaw, speed, scale, floor = 0, sliding = false) {
     group.visible = scale > 0
     const dt = min(0.1, max(0, time - last))
     last = time
@@ -311,42 +312,45 @@ export function createWalker(scene) {
     group.rotation.y = yaw
     mesh.scale.setScalar(scale)
     ring.scale.setScalar(scale * (1 + 0.022 * sin(time * 3.3)))
+    glide += ((sliding ? 1 : 0) - glide) * (1 - Math.exp(-dt * 12))
     pace += (min(8, abs(speed)) - pace) * (1 - Math.exp(-dt * 15))
-    const moving = min(1, pace / 0.84),
-      run = min(1, max(0, (pace - 2.1) / 3.6))
+    const moving = min(1, pace / 0.84) * (1 - glide * 0.9),
+      run = min(1, max(0, (pace - 2.1) / 3.6)) * (1 - glide)
     phase = (phase + dt * TAU * (0.81 + 0.135 * pace) * moving) % TAU
     const swing = sin(phase) * moving
     const idle = 1 - moving
     const breath = sin(time * 2.6) * idle
-    const height = 0.789 + 0.006 * breath + (0.023 + 0.055 * run) * moving * cos(phase * 2)
+    const walkHeight = 0.789 + 0.006 * breath + (0.023 + 0.055 * run) * moving * cos(phase * 2)
+    const height = walkHeight * (1 - glide) + 0.38 * glide
     pelvis.position.set(0.029 * cos(phase) * moving, height, 0)
     pelvis.rotation.y = -swing * 0.125
     body.rotation.set(
-      0.034 + run * 0.229 + 0.013 * breath,
+      (0.034 + run * 0.229 + 0.013 * breath) * (1 - glide) - 0.34 * glide,
       swing * 0.28,
       -0.068 * moving * cos(phase),
     )
     head.rotation.set(
-      -0.092 - 0.119 * run + 0.025 * breath,
-      0.33 * idle * sin(time * 0.91) - 0.145 * swing,
-      0.049 * idle * cos(time * 1.16),
+      (-0.092 - 0.119 * run + 0.025 * breath) * (1 - glide) + 0.22 * glide,
+      0.33 * idle * sin(time * 0.91) * (1 - glide) - 0.145 * swing,
+      0.049 * idle * cos(time * 1.16) * (1 - glide),
     )
     scarf.rotation.set(
-      -0.73 + 0.69 * run + 0.17 * moving * sin(phase * 2 + 0.14),
+      (-0.73 + 0.69 * run + 0.17 * moving * sin(phase * 2 + 0.14)) * (1 - glide) +
+        (0.55 + 0.12 * sin(time * 14)) * glide,
       0.308 + 0.135 * sin(time * 4.7),
       -0.035,
     )
     for (const { s, upper, lower, thigh, shin, shoe } of limbs) {
       upper.rotation.set(
-        0.12 + (1 + run * 0.36) * s * swing * 0.708,
+        (0.12 + (1 + run * 0.36) * s * swing * 0.708) * (1 - glide) - 0.45 * glide,
         0.044 * s,
-        0.135 * s + 0.045 * s * breath,
+        0.135 * s + 0.045 * s * breath + 0.42 * s * glide,
       )
-      lower.rotation.x = -0.215 - moving * 0.26 - run * 0.77 + s * swing * 0.141
+      lower.rotation.x = (-0.215 - moving * 0.26 - run * 0.77 + s * swing * 0.141) * (1 - glide) - 0.62 * glide
       // A two-link leg solves the distance from hip to planted ankle.
       const lift = max(0, s * cos(phase)) * moving
       const forward = s * swing * (0.284 + 0.158 * run) - run * lift * 0.168
-      const down = height - ankleHeight - lift * (0.164 + 0.276 * run)
+      const down = walkHeight - ankleHeight - lift * (0.164 + 0.276 * run)
       const reach = min(thighLength + shinLength, hypot(forward, down))
       const bend = acos(
         T.MathUtils.clamp(
@@ -355,10 +359,11 @@ export function createWalker(scene) {
           1,
         ),
       )
-      thigh.rotation.x =
+      const walkThigh =
         -atan2(forward, down) - atan2(shinLength * sin(bend), thighLength + shinLength * cos(bend))
-      shin.rotation.x = bend
-      shoe.rotation.x = -thigh.rotation.x - bend + lift * (0.22 + 0.784 * run)
+      thigh.rotation.x = walkThigh * (1 - glide) - 1.32 * glide
+      shin.rotation.x = bend * (1 - glide) + 0.22 * glide
+      shoe.rotation.x = (-walkThigh - bend + lift * (0.22 + 0.784 * run)) * (1 - glide) + 0.24 * glide
     }
   }
   function dispose() {
