@@ -1,6 +1,7 @@
 // Street View references guide the distribution and activities. All figures
 // here are fictional, and use the shared articulated pedestrian meshes.
 import { profileAt, project, sample } from './path'
+import { PLAZA_COORD, PLAZA_ROT, FOUNTAIN, BENCHES, eastFenceU } from './plazaLayout'
 const { cos, sin, PI } = Math
 const sides = [-1, 1]
 export function dailyLife({ add, open, people, onWalk, landmarks, r }) {
@@ -112,44 +113,52 @@ export function dailyLife({ add, open, people, onWalk, landmarks, r }) {
   ])
     church(x, z, x < 0 ? -0.65 : 1.47, 'walk')
 
-  // Plaza 10 de Febrero. Use the same local frame, bench locations and
-  // bench orientations as plaza.js. The paved area is above the road.
-  const square = local(project([-17.96957, -67.11473]), -0.3)
+  // Plaza 10 de Febrero. Shares exact local frame and bench list with plazaLayout.js.
+  const square = local(project(PLAZA_COORD), -PLAZA_ROT)
   const paving = { plaza: true }
   function seat(x, z, a) {
-    if (r() < 0.264) return
+    if (r() < 0.34) return
     const offset = r() < 0.49 ? -0.408 : 0.412
     const place = (d) =>
       square(x + cos(a) * d + sin(a) * 0.058, z - sin(a) * d + cos(a) * 0.058, a, 'bench')
     place(offset)
     if (r() < 0.48) place(-offset)
   }
+  for (const [bx, bz, ba] of BENCHES) seat(bx, bz, ba)
   for (const s of sides)
     for (const t of sides) {
-      const X = (u) => -1.5 + s * u,
-        Z = (v) => 0.43 + t * v
-      for (let i = 0; i < 3; i++) {
-        seat(X(5.7 + i * 7.84), Z(35.22), t > 0 ? 0 : PI)
-        seat(X(s < 0 ? 30.22 : 31.98), Z(10 + i * 7.3), (s * PI) / 2)
-      }
-      seat(X(6.3), Z(10.16), t > 0 ? PI : 0)
-      seat(X(10.2), Z(5.1), (-s * PI) / 2)
+      const X = (u) => FOUNTAIN[0] + s * u,
+        Z = (v) => FOUNTAIN[1] + t * v
       // People strolling and stopping to talk on the diagonal garden paths.
-      square(X(17.9), Z(18.8), Math.atan2(s, t), 'walk', 3.82, paving)
-      square(X(13.18), Z(13.45), Math.atan2(s, t), 'chat', 0, paving)
-      square(X(14.06), Z(13.94), Math.atan2(-s, -t), 'chat', 0, paving)
-      square(X(1.13), Z(16), 0, 'walk', 4.43, paving)
-      square(X(1.19), Z(27.85), 0, 'walk', 3.82, paving)
+      square(X(18.0), Z(18.0), Math.atan2(s, t), 'walk', 3.4, paving)
+      square(X(13.2), Z(13.2), Math.atan2(s, t), 'chat', 0, paving)
+      square(X(14.1), Z(14.1), Math.atan2(-s, -t), 'chat', 0, paving)
+      // Strollers and chatters along the North (v ~ -35.8) and South (v ~ +34.8) promenades.
+      const vProm = t > 0 ? 34.8 : -35.6
+      const vChat = t > 0 ? 35.8 : -36.6
       for (let i = 0; i < 4; i++) {
-        const x = X(4.63 + 7.19 * i + r() * 1.37)
-        square(x, Z(33.1), PI / 2, 'walk', 1.95, paving)
-        const u = X(5.38 + 6.48 * i)
-        square(u, Z(36.52), -0.647 * s, 'chat', 0, paving)
-        square(u - 0.9 * s, Z(37.12), 2.39 * s, 'chat', 0, paving)
+        const x = X(4.2 + 7.2 * i + r() * 1.4)
+        square(x, vProm, PI / 2, 'walk', 2.0, paving)
+        const u = X(5.2 + 6.8 * i)
+        square(u, vChat, -0.647 * s, 'chat', 0, paving)
+        square(u - 0.9 * s, vChat + 0.55 * t, 2.39 * s, 'chat', 0, paving)
       }
     }
-  for (const x of [-32.44, 32.32, 38.19]) {
-    for (let z = -33; z < 35; z += 5.12 + r() * 2.82) {
+  // N-S and E-W axial walkways centered on FOUNTAIN (+6.5, +0.2).
+  for (const [u, v, a, reach] of [
+    [FOUNTAIN[0] - 0.7, -12.4, 0, 1.4],
+    [FOUNTAIN[0] + 0.7, -27.2, 0, 2.4],
+    [FOUNTAIN[0] - 0.7, 12.2, 0, 1.1],
+    [2.5, 25.8, 0, 1.8],
+    [10.5, 25.8, 0, 1.8],
+    [21.6, FOUNTAIN[1] - 0.5, PI / 2, 2.8],
+    [-7.4, FOUNTAIN[1] + 0.5, PI / 2, 2.1],
+  ])
+    square(u, v, a, 'walk', reach, paving)
+  // West (Presidente Montes, u ~ -29.5) and East (Calle La Plata, u ~ eastFenceU(z) + 3.6) sidewalks.
+  for (const east of [false, true]) {
+    for (let z = -31; z < 31; z += 5.4 + r() * 2.8) {
+      const x = east ? eastFenceU(z) + 3.6 : -29.5
       if (r() < 0.49) square(x, z, 0, 'walk', 2.56, paving)
       else {
         square(x, z, 0.327, 'phone', 0, paving)
@@ -158,17 +167,17 @@ export function dailyLife({ add, open, people, onWalk, landmarks, r }) {
     }
   }
   for (const [x, z, a] of [
-    [-30, 29, 1],
-    [-29.03, 29, -1.45],
-    [-30, 31, PI],
-    [-30.56, 30.53, 1.07],
-    [-25, 33, 2.88],
-    [-24, 33, 2.62],
-    [30, -32, 1.2],
-    [31, -31.76, -1.7],
-    [33.21, -32.1, 3.14],
-    [36, 27, 0.87],
-    [36.74, 27.62, -2.2],
+    [-27.5, 32.5, 1],
+    [-26.5, 32.8, -1.45],
+    [-28.5, 34.0, PI],
+    [-24.5, -34.5, 1.07],
+    [-23.5, -35.2, -1.9],
+    [-25.5, -33.2, 0.5],
+    [36.5, -34.5, 1.2],
+    [37.5, -34.0, -1.7],
+    [39.0, -31.5, 3.14],
+    [35.5, 33.0, 0.87],
+    [36.5, 32.3, -2.2],
   ])
     square(x, z, a, 'chat', 0, paving)
 

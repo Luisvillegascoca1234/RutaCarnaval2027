@@ -40,6 +40,8 @@ export const nodes = stops.map((s, i) => ({
   i,
 }))
 const plaza = project([-17.96957, -67.11473])
+const plazaCos = Math.cos(0.3),
+  plazaSin = Math.sin(0.3)
 export function sample(m) {
   const s = segments.find((a) => a.end > m) || segments.at(-1)
   const t = m - s.start
@@ -57,7 +59,11 @@ export function nearest(x, z) {
     }
   }
   const node = nodes.reduce((a, b) => (Math.abs(m - a.meter) <= Math.abs(m - b.meter) ? a : b))
-  const inPlaza = Math.hypot(x - plaza.x, z - plaza.z) < 36
+  const pdx = x - plaza.x,
+    pdz = z - plaza.z
+  const pu = pdx * plazaCos + pdz * plazaSin
+  const pv = pdz * plazaCos - pdx * plazaSin
+  const inPlaza = pu > -35 && pu < 49 && pv > -41 && pv < 40
   return { meter: m, dist: Math.sqrt(best), index: inPlaza ? 8 : node.i, inPlaza }
 }
 const GRID = 64

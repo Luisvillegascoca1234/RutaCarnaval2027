@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { nearest, random, sample } from './path'
+import { PLAZA_COORD, PLAZA_ROT, FOUNTAIN, eastFenceU } from './plazaLayout'
 
 const { sin, cos, PI, hypot, atan2 } = Math
 const ink = 0x221d32,
@@ -142,18 +143,19 @@ function groupLocations(project, city, landmarks, fiesta) {
       )
     }
   }
-  const garden = project([-17.96957, -67.11473])
+  const garden = project(PLAZA_COORD)
   const chapel = project([-17.967477, -67.118897])
   for (const s of [-1, 1]) {
-    for (const u of [-24, -13, -3, 5, 18, 27]) {
-      cluster(garden, -0.3, s * 32.79, u, 0.116, 2 + Number(rnd() > 0.34), (s * PI) / 2 - 0.3)
+    for (const v of [-24, -14, -4, 6, 16, 25]) {
+      const u = s > 0 ? eastFenceU(v) + 3.6 : -29.3
+      cluster(garden, -PLAZA_ROT, u, v, 0.116, 2 + Number(rnd() > 0.34), (s * PI) / 2 - PLAZA_ROT)
     }
-    for (const u of [-27, -15, 1, 14, 25]) {
-      cluster(garden, -0.3, u, s * 33.61, 0.116, 3, s > 0 ? -0.3 : PI - 0.3)
+    for (const u of [-16, -6, 6, 18, 28]) {
+      const v = s > 0 ? 34.8 : -35.6
+      cluster(garden, -PLAZA_ROT, u, v, 0.116, 3, s > 0 ? -PLAZA_ROT : PI - PLAZA_ROT)
     }
-    for (const u of [8, 16, 24]) {
-      cluster(garden, -0.3, s * 1.73, s * u, 0.116, 2, null)
-      cluster(garden, -0.3, s * u, -s * 1.57, 0.116, 2, null)
+    for (const t of [-1, 1]) {
+      cluster(garden, -PLAZA_ROT, FOUNTAIN[0] + s * 14.5, FOUNTAIN[1] + t * 14.5, 0.116, 2, null)
     }
     for (const [u, v] of [
       [8, 6.6],
@@ -167,6 +169,16 @@ function groupLocations(project, city, landmarks, fiesta) {
     ]) {
       cluster(chapel, 1.813, s * u, v, 0.033, 2 + Math.floor(rnd() * 3), 1.813 + atan2(-s * u, -v))
     }
+  }
+  for (const [u, v] of [
+    [20.5, 0.2],
+    [24.5, 0.2],
+    [-7.5, 0.2],
+    [6.5, -12.2],
+    [6.5, -26.5],
+    [6.5, 12.2],
+  ]) {
+    cluster(garden, -PLAZA_ROT, u, v, 0.116, 2, null)
   }
   for (const cart of fiesta.obstacles.filter((o) => o.menu)) {
     const route = sample(nearest(cart.x, cart.z).meter)

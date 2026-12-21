@@ -24,6 +24,13 @@ import { findPath } from './navigation'
 import { createGuide } from './guide'
 import { createVisitors } from './visitors'
 import { nearest, project, nodes, sample, meters, clamp, clear, streetName, vertices } from './path'
+import {
+  PLAZA_COORD,
+  STOP8_LOCAL,
+  collectPlazaLayout,
+  createPlazaBlocked,
+  localToWorld,
+} from './plazaLayout'
 import city from './trazaCentro'
 
 const { sin, cos, abs, hypot, PI } = Math
@@ -238,201 +245,6 @@ function createChurchStub(o) {
   }
 }
 
-function createPlazaStub(centre, obstacles) {
-  const beds = []
-  const block = (u, v, r) =>
-    obstacles.push({
-      x: centre.x + cos(0.3) * u - sin(0.3) * v,
-      z: centre.z + sin(0.3) * u + cos(0.3) * v,
-      r,
-    })
-  const treeBlock = (x, z, h, style, edge = false) => {
-    const radius = Math.min(0.317, h * 0.024) * (style === 'bare' ? 0.79 : 1)
-    block(x, z, edge ? 0.71 : radius + 0.04)
-  }
-  const benchBlock = (x, z, a) => {
-    for (const t of [-0.81, 0, 0.81]) block(x + t * cos(a), z - t * sin(a), 0.28)
-  }
-  for (const s of landmarkSides)
-    for (const t of landmarkSides) {
-      const p = (x, z) => [-1.5 + s * x, 0.6 + t * z]
-      const ring = [p(1.67, 7.55), p(7.02, 7.55), p(7.55, 7.02), p(7.55, 1.67)]
-      for (let i = 0; i <= 10; i++) {
-        const a = 0.302 + i * 0.097
-        ring.push(p(5.32 * cos(a), 5.32 * sin(a)))
-      }
-      beds.push(ring)
-    }
-  for (const s of landmarkSides) {
-    const west = s < 0,
-      px = (u) => -1.5 + s * u
-    for (const t of landmarkSides) {
-      const p = (u, v) => [px(u), v * t + 0.43]
-      const a = [
-        p(2.6, 11.3),
-        p(3.4, 10.9),
-        p(7.8, 10.9),
-        p(8.6, 11.3),
-        p(west ? 24.3 : 26.7, 29.7),
-        p(west ? 22.7 : 25, 31.3),
-      ]
-      if (t === 1) a.push(p(17.6, 31.3), p(14, 26), p(9, 22), p(4, 20.6), p(2.6, 20.2))
-      else a.push(p(3.4, 31.3), p(2.6, 30.4))
-      beds.push(a)
-      const d = [
-        p(11, 3.15),
-        p(17, 3.15),
-        p(20.7, 6.15),
-        p(24.2, 7.56),
-        p(27.7, 7.56),
-        p(28.4, 8.12),
-        p(28.4, 24.7),
-        p(27.5, 25.4),
-        p(11.4, 8.6),
-        p(11, 7.5),
-      ]
-      if (!west) d.splice(1, 5, p(28.3, 3.15), p(29.4, 4.15), p(29.4, 24.65))
-      beds.push(d)
-      for (let i = 0; i < 3; i++) {
-        benchBlock(...p(5.7 + i * 7.84, 35.22), t === 1 ? 0 : PI)
-        benchBlock(...p(west ? 30.22 : 31.98, 10 + i * 7.3), (s * PI) / 2)
-      }
-      benchBlock(...p(6.3, 10.16), t === 1 ? PI : 0)
-      benchBlock(...p(10.2, 5.1), (-s * PI) / 2)
-      block(...p(8.53, 9.02), 0.21)
-      block(...p(26.7, 28.2), 0.21)
-      block(...p(29.77, 7.6), 0.21)
-      block(...p(2.94, 32.54), 0.21)
-      treeBlock(...p(25, 16.77), west ? 9.35 : 14.36, west && t === 1 ? 'pruned' : 'pine')
-      treeBlock(...p(18.8, 27.95), t > 0 ? 6.43 : 8.6, t > 0 ? 'pruned' : 'thin')
-      treeBlock(...p(15.9, 7.3), 7.5, 'pruned')
-      treeBlock(...p(9.63, 17.4), 9.3, t === 1 ? 'pruned' : 'pine')
-    }
-  }
-  beds.push([
-    [-16.1, 31.6],
-    [-13, 28.4],
-    [-10.7, 26.45],
-    [-6.5, 24.87],
-    [-2.1, 24.3],
-    [3.1, 25.3],
-    [6.95, 27.3],
-    [9.5, 31.6],
-  ])
-  block(-2, 28.19, 3.77)
-  block(-8.4, 28.96, 2.89)
-  block(4.24, 29.45, 2.15)
-  for (const row of [
-    [42.23, 24.4, 10.7, 'bare'],
-    [43.52, 11.33, 6.3, 'pruned'],
-    [44.2, -4.62, 7.42, 'pruned'],
-    [44.6, -15.51, 12.4, 'broad'],
-    [43.5, -24.84, 9.45, 'broad'],
-    [34.03, -36.88, 11.5, 'broad'],
-    [19.38, -37.1, 10.62, 'broad'],
-    [8.64, -37.03, 11.36, 'thin'],
-    [-11.41, -36.96, 10.62, 'bare'],
-    [-22.32, -37.04, 9.4, 'thin'],
-    [-32.67, -27.69, 9.4, 'thin'],
-    [-32.56, -11.56, 10.67, 'broad'],
-    [-32.57, -1.25, 6.7, 'pruned'],
-    [-32.62, 15.12, 10.51, 'bare'],
-    [-32.63, 23.04, 11.91, 'broad'],
-  ])
-    treeBlock(...row, true)
-  for (const row of [
-    [-14.7, -27.9, 11.7, 'pine'],
-    [7.9, -19, 6.84, 'pruned'],
-    [21.2, -16.5, 9.45, 'broad'],
-    [34.1, -14.1, 14.42, 'pine'],
-    [-27.2, -16.2, 10.73, 'broad'],
-    [36.7, 24.3, 10.31, 'broad'],
-    [39, -28.72, 12.27, 'pine'],
-    [-22.3, -7.9, 6.27, 'pruned'],
-    [16.6, 28.3, 11.67, 'broad'],
-    [9.9, -28.8, 9.71, 'thin'],
-    [34.8, 8.7, 13.81, 'pine'],
-    [-24.3, 20.7, 7.23, 'pruned'],
-  ])
-    treeBlock(...row)
-  for (const row of [
-    [-23.32, 37.22, 11.1, 'broad'],
-    [-13.31, 37.11, 10.6, 'thin'],
-    [-3.23, 37.28, 12.6, 'broad'],
-    [9.91, 37.07, 11.98, 'broad'],
-    [20.12, 36.91, 10.31, 'thin'],
-    [32.22, 36.81, 12.3, 'broad'],
-  ])
-    treeBlock(...row, true)
-  for (const [x, z] of [
-    [-31.39, 52.07],
-    [42.35, 52.1],
-  ])
-    block(x, z, 0.153)
-  for (const x of [-16.24, 4.32, 28.74]) block(x, 38.004, 0.105)
-  for (const [x, z] of [
-    [-30.4, 36.6],
-    [37.6, 33.1],
-    [37, -33.3],
-  ])
-    block(x, z, 1.05)
-  block(21.9, 0.7, 2.05)
-  for (const [x, z] of [
-    [-0.6, -17.3],
-    [-2, 18.3],
-    [-2.1, 27.2],
-  ])
-    block(x, z, 1.09)
-  block(-26.5, 1, 4.39)
-  block(-21.44, 1, 1.18)
-  block(-1.5, 0.6, 5.66)
-  for (const [m, d, h] of [
-    [1551, 8.04, 13.8],
-    [1590, 8.64, 11.85],
-    [1593, 7.64, 14.54],
-  ]) {
-    const q = sample(m)
-    obstacles.push({
-      x: q.x + d * cos(q.yaw),
-      z: q.z - d * sin(q.yaw),
-      r: Math.min(0.317, h * 0.024) + 0.04,
-    })
-  }
-  const bounds = beds.map((ring) => {
-    const xs = ring.map((p) => p[0]),
-      zs = ring.map((p) => p[1])
-    return {
-      ring,
-      left: Math.min(...xs) - 0.24,
-      right: Math.max(...xs) + 0.24,
-      top: Math.min(...zs) - 0.24,
-      bottom: Math.max(...zs) + 0.24,
-    }
-  })
-  return function blocked(x, z) {
-    const dx = x - centre.x,
-      dz = z - centre.z
-    if (abs(dx) > 49 || abs(dz) > 49) return false
-    const u = dx * cos(0.3) + dz * sin(0.3),
-      v = dz * cos(0.3) - dx * sin(0.3)
-    for (const { ring, left, right, top, bottom } of bounds) {
-      if (u < left || u > right || v < top || v > bottom) continue
-      let inside = false
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [a, p] = ring[j],
-          [b, q] = ring[i]
-        if (p > v !== q > v && u < ((b - a) * (v - p)) / (q - p) + a) inside = !inside
-        const du = b - a,
-          dv = q - p
-        const t = Math.max(0, Math.min(1, ((u - a) * du + (v - p) * dv) / (du * du + dv * dv)))
-        if ((u - a - t * du) ** 2 + (v - p - t * dv) ** 2 < 0.0576) return true
-      }
-      if (inside) return true
-    }
-    return false
-  }
-}
-
 // Progressive landmarks loader: keeps pure-math collision synchronous while
 // splitting distant landmark modules into async chunks loaded on approach.
 function createProgressiveLandmarks(scene, proj, festival) {
@@ -569,13 +381,15 @@ function createProgressiveLandmarks(scene, proj, festival) {
   const lampSet = new Set(lamps)
 
   const socavonPos = proj([-17.967477, -67.118897])
-  const plazaPos = proj([-17.96957, -67.11473])
+  const plazaPos = proj(PLAZA_COORD)
   const marketPos = sample(1571)
   const civStart = proj([-17.9680793, -67.1181127])
   const civEnd = proj([-17.9671616, -67.1178305])
   const civMid = { x: (civStart.x + civEnd.x) / 2, z: (civStart.z + civEnd.z) / 2 }
   const churchMath = createChurchStub(socavonPos)
-  const plazaBlocked = createPlazaStub(plazaPos, obstacles)
+  const plazaLayout = collectPlazaLayout(plazaPos)
+  obstacles.push(...plazaLayout.obstacles)
+  const plazaBlocked = createPlazaBlocked(plazaPos, plazaLayout.beds)
   const caConv = cos(1.813),
     saConv = sin(1.813)
 
@@ -1057,9 +871,10 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
       if (canvas.clientWidth < 550) yaw -= 0.12
     }
     if (i === 8) {
-      const centre = project([-17.96957, -67.11473])
-      x = centre.x + 12
-      z = centre.z + 3.7
+      const centre = project(PLAZA_COORD)
+      const spot = localToWorld(centre, STOP8_LOCAL[0], STOP8_LOCAL[1])
+      x = spot.x
+      z = spot.z
       yaw = -1.87
       pitch = 0.11
     }

@@ -1,6 +1,34 @@
 import * as T from 'three'
 import { sample } from './path'
 import { plazaTrees, marketTrees } from './plazaTrees'
+import {
+  PLAZA_COORD,
+  PLAZA_ROT,
+  FOUNTAIN,
+  GLORIETA,
+  GLORIETA_STAIRS,
+  ARCE,
+  NORTH_MEMORIAL,
+  SOUTH_MEMORIAL,
+  RIM,
+  FOUNTAIN_PARTERRES,
+  MAIN_PARTERRES,
+  NORTH_MEMORIAL_BED,
+  SOUTH_MEMORIAL_BED,
+  ESCUDO_BED,
+  ARCE_BED,
+  STATUES,
+  KIOSKS,
+  BENCHES,
+  LAMPS,
+  CURB_TREES,
+  INTERIOR_TREES,
+  YUCCAS,
+  TRAFFIC_LIGHTS,
+  STREETLAMP_POLES,
+  collectPlazaLayout,
+  createPlazaBlocked,
+} from './plazaLayout'
 
 // Coordinates in metres from -17.96957, -67.11473, along Adolfo Mier and La Plata.
 // OSM (© OpenStreetMap contributors) supplies the perimeter, paths, bandstand,
@@ -379,21 +407,10 @@ function square(root, b, rand, block, rings) {
   const lawn = surface(mats.grass),
     path = surface(mats.walk),
     iron = surface(mats.fence)
-  // La Plata has a wide paved apron with newspaper and information booths.
-  const rim = [
-    [-31.9, -37.8],
-    [44.6, -38.1],
-    [48, -34.5],
-    [44, 34],
-    [40, 37.9],
-    [-30.1, 38.4],
-    [-33.45, 35.6],
-    [-33.45, -35.6],
-  ]
-  path.polygon(rim, 0.122)
-  shade(-1.5, 0.6, 16.76, 16.76)
-  shade(-26.5, 1, 13.5, 13.5)
-  shade(21.9, 0.7, 6.85, 6.85)
+  path.polygon(RIM, 0.122)
+  shade(FOUNTAIN[0], FOUNTAIN[1], 16.76, 16.76)
+  shade(GLORIETA[0], GLORIETA[1], 13.5, 13.5)
+  shade(ARCE[0], ARCE[1], 6.4, 6.4, 0.223)
   function edge(a, d, y, w, h, c) {
     box(
       c,
@@ -407,8 +424,7 @@ function square(root, b, rand, block, rings) {
     )
   }
   const each = (arr, fn) => arr.forEach((a, i) => fn(a, arr[(i + 1) % arr.length]))
-  each(rim, (a, d) => edge(a, d, 0.053, 0.24, 0.134, 0xafa499))
-  for (let x = 33; x < 45; x += 4) edge([x, -37], [x - 2.4, 37], 0.127, 0.14, 0.008, granite)
+  each(RIM, (a, d) => edge(a, d, 0.053, 0.24, 0.134, 0xafa499))
   function rail(a, d) {
     const L = hypot(a[0] - d[0], a[1] - d[1])
     edge(a, d, 0.192, 0.17, 0.176, 0xad9d8d)
@@ -436,163 +452,121 @@ function square(root, b, rand, block, rings) {
       rail(ring.at(-1), ring[0])
     } else each(ring, rail)
   }
-  // The four small parterres wrap the staircases at the foot of the fountain.
-  for (const s of sides)
-    for (const t of sides) {
-      const p = (x, z) => [-1.5 + s * x, 0.6 + t * z]
-      const ring = [p(1.67, 7.55), p(7.02, 7.55), p(7.55, 7.02), p(7.55, 1.67)]
-      for (let i = 0; i <= 10; i++) {
-        const a = 0.302 + i * 0.097
-        ring.push(p(5.32 * cos(a), 5.32 * sin(a)))
-      }
-      bed(ring, true)
-      palm(...p(5.39, 5.48), 3.22)
-      for (let i = 0; i < 8; i++) {
-        const shade = i % 2 ? 0xffc526 : 0xf55e23
-        mass(...p(2.18 + i * 0.665, 7.03), 0.349, shade)
-        mass(...p(7.03, 2.18 + i * 0.665), 0.349, shade)
-      }
-    }
-  // Mirrored diagonal walks; the south pair bends around the semicircular parterre.
-  for (const s of sides) {
-    const west = s < 0,
-      px = (u) => -1.5 + s * u
-    for (const t of sides) {
-      const p = (u, v) => [px(u), v * t + 0.43]
-      const a = [
-        p(2.6, 11.3),
-        p(3.4, 10.9),
-        p(7.8, 10.9),
-        p(8.6, 11.3),
-        p(west ? 24.3 : 26.7, 29.7),
-        p(west ? 22.7 : 25, 31.3),
-      ]
-      if (t === 1) a.push(p(17.6, 31.3), p(14, 26), p(9, 22), p(4, 20.6), p(2.6, 20.2))
-      else a.push(p(3.4, 31.3), p(2.6, 30.4))
-      bed(a)
-      const d = [
-        p(11, 3.15),
-        p(17, 3.15),
-        p(20.7, 6.15),
-        p(24.2, 7.56),
-        p(27.7, 7.56),
-        p(28.4, 8.12),
-        p(28.4, 24.7),
-        p(27.5, 25.4),
-        p(11.4, 8.6),
-        p(11, 7.5),
-      ]
-      if (!west) d.splice(1, 5, p(28.3, 3.15), p(29.4, 4.15), p(29.4, 24.65))
-      bed(d)
-      const flowers = [0xe74933, 0xf8b72d, 0xfff8d4, 0xcd4479]
-      for (let i = 0; i < 7; i++) {
-        const shade = flowers[(i + (west ? 1 : 0) + (t > 0 ? 1 : 0)) % 4]
-        mass(...p(4.5 + i * 2.72, 12.2 + i * 2.8), 0.54, shade)
-        mass(...p(13 + i * 2.14, 6 + i * 2.29), 0.56, shade)
-      }
-      for (let i = 0; i < 3; i++) {
-        const [x, z] = p(6 + i * 2, 16 + i * 2)
-        foliage(x, 0.76, z, 1.29, 1.45, 0x667c37)
-        shade(x, z, 2.76, 2.38, 0.223)
-      }
-      for (let i = 0; i < 3; i++) {
-        bench(...p(5.7 + i * 7.84, 35.22), t === 1 ? 0 : PI)
-        bench(...p(west ? 30.22 : 31.98, 10 + i * 7.3), (s * PI) / 2)
-      }
-      bench(...p(6.3, 10.16), t === 1 ? PI : 0)
-      bench(...p(10.2, 5.1), (-s * PI) / 2)
-      lamp(...p(8.53, 9.02))
-      lamp(...p(26.7, 28.2))
-      lamp(...p(29.77, 7.6))
-      lamp(...p(2.94, 32.54))
-      palm(...p(5.3, 14.96), 2.82)
-      palm(...p(14, 5.37), 2.47)
-      grove.tree(...p(25, 16.77), west ? 9.35 : 14.36, west && t === 1 ? 'pruned' : 'pine')
-      grove.tree(...p(18.8, 27.95), t > 0 ? 6.43 : 8.6, t > 0 ? 'pruned' : 'thin')
-      grove.tree(...p(15.9, 7.3), 6.88 + rand() * 1.3, 'pruned')
-      grove.tree(...p(9.63, 17.4), 7.1 + rand() * 4.5, t === 1 ? 'pruned' : 'pine')
+  // 1. Four small fountain parterres wrapping the fountain staircases.
+  for (const fp of FOUNTAIN_PARTERRES) {
+    bed(fp.ring, true)
+    for (const f of fp.flowers) mass(...f)
+  }
+  // 2. Eight main parterre garden beds.
+  for (const mp of MAIN_PARTERRES) {
+    bed(mp.ring)
+    for (const f of mp.flowers) mass(...f)
+    for (const [x, z] of mp.shrubs) {
+      foliage(x, 0.76, z, 1.29, 1.45, 0x667c37)
+      shade(x, z, 2.76, 2.38, 0.223)
     }
   }
-  const island = [
-    [-16.1, 31.6],
-    [-13, 28.4],
-    [-10.7, 26.45],
-    [-6.5, 24.87],
-    [-2.1, 24.3],
-    [3.1, 25.3],
-    [6.95, 27.3],
-    [9.5, 31.6],
+  // 3. Four axial specialty beds (iron-fenced lawns):
+  // North Memorial circular bed, South Memorial oval bed, Aniceto Arce circular bed,
+  // and the compact heraldic Escudo de Oruro shield bed.
+  bed(NORTH_MEMORIAL_BED)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * TAU) / 8
+    mass(
+      NORTH_MEMORIAL[0] + 1.65 * cos(a),
+      NORTH_MEMORIAL[1] + 1.65 * sin(a),
+      0.32,
+      i % 2 ? 0xf8b72d : 0xd94436,
+    )
+  }
+  bed(SOUTH_MEMORIAL_BED)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * TAU) / 8
+    mass(
+      SOUTH_MEMORIAL[0] + 1.42 * cos(a),
+      SOUTH_MEMORIAL[1] + 1.78 * sin(a),
+      0.3,
+      i % 2 ? 0xf8b72d : 0xcd4479,
+    )
+  }
+  bed(ARCE_BED)
+  for (let i = 0; i < 12; i++) {
+    const a = (i * TAU) / 12 + PI / 12
+    mass(ARCE[0] + 2.72 * cos(a), ARCE[1] + 2.72 * sin(a), 0.34, i % 2 ? 0xf1b226 : 0xc93a2e)
+  }
+  bed(ESCUDO_BED)
+  // Heraldic carpet bedding inside the Escudo de Oruro shield bed (u in [3.5, 9.5], v in [23.7, 28.8]).
+  const shieldTrim = [
+    [4.05, 24.15],
+    [8.95, 24.15],
+    [8.88, 25.85],
+    [7.95, 27.35],
+    [6.5, 28.18],
+    [5.05, 27.35],
+    [4.12, 25.85],
   ]
-  bed(island)
-  block(-2, 28.19, 3.77)
-  block(-8.4, 28.96, 2.89)
-  block(4.24, 29.45, 2.15)
-  for (let i = 0; i < 15; i++) mass(-13 + i * 1.45, 30.65, 0.51, i % 2 ? 0xf19d18 : 0xc13636)
-  // Clipped evergreen shrubs framing the southern parterre.
-  for (const s of sides)
-    for (let i = 0; i < 9; i++) {
-      const x = -2 + s * (1.87 + i * 0.88),
-        z = 25.73 + i * 0.427
-      foliage(x, 0.67, z, 1.54, 1.04 + rand() * 0.23, 0x557338)
-      shade(x, z, 2.01, 1.98, 0.224)
-    }
-  // Street View looks across these three rows from La Plata (#88–92),
-  // Adolfo Mier (#94–100) and Presidente Montes (#102–107).
-  for (const row of [
-    [42.23, 24.4, 10.7, 'bare'],
-    [43.52, 11.33, 6.3, 'pruned'],
-    [44.2, -4.62, 7.42, 'pruned'],
-    [44.6, -15.51, 12.4, 'broad'],
-    [43.5, -24.84, 9.45, 'broad'],
-    [34.03, -36.88, 11.5, 'broad'],
-    [19.38, -37.1, 10.62, 'broad'],
-    [8.64, -37.03, 11.36, 'thin'],
-    [-11.41, -36.96, 10.62, 'bare'],
-    [-22.32, -37.04, 9.4, 'thin'],
-    [-32.67, -27.69, 9.4, 'thin'],
-    [-32.56, -11.56, 10.67, 'broad'],
-    [-32.57, -1.25, 6.7, 'pruned'],
-    [-32.62, 15.12, 10.51, 'bare'],
-    [-32.63, 23.04, 11.91, 'broad'],
+  each(shieldTrim, (a, d) => edge(a, d, 0.265, 0.24, 0.11, 0x8ea840))
+  for (const [u, v, w, d, col] of [
+    [5.1, 24.85, 1.35, 0.62, 0xa83a2c],
+    [7.9, 24.85, 1.35, 0.62, 0xd8a832],
+    [5.05, 25.75, 1.2, 0.55, 0x567736],
+    [7.95, 25.75, 1.2, 0.55, 0x567736],
+    [6.5, 26.65, 2.75, 0.52, 0xb83a2e],
+    [6.5, 27.25, 1.95, 0.46, 0xdfb135],
+    [6.5, 27.72, 0.95, 0.38, 0x4b7034],
   ])
-    grove.tree(...row, true)
-  for (const row of [
-    [-14.7, -27.9, 11.7, 'pine'],
-    [7.9, -19, 6.84, 'pruned'],
-    [21.2, -16.5, 9.45, 'broad'],
-    [-27.2, -16.2, 10.73, 'broad'],
-    [-22.3, -7.9, 6.27, 'pruned'],
-    [16.6, 28.3, 11.67, 'broad'],
-    [9.9, -28.8, 9.71, 'thin'],
-    [-24.3, 20.7, 7.23, 'pruned'],
+    box(col, u, 0.255, v, w, 0.09, d)
+  for (const [u, v, r, tint] of [
+    [4.65, 24.65, 0.28, 0xc83a2e],
+    [8.35, 24.65, 0.28, 0xf2ba26],
+    [4.75, 26.25, 0.28, 0xf2ba26],
+    [8.25, 26.25, 0.28, 0xc83a2e],
+    [5.65, 27.1, 0.26, 0xf2ba26],
+    [7.35, 27.1, 0.26, 0xf2ba26],
+    [6.5, 27.65, 0.26, 0xc83a2e],
   ])
-    grove.tree(...row)
-  for(const row of [
-    [-23.32,37.22,11.1,'broad'],[-13.31,37.11,10.6,'thin'],
-    [-3.23,37.28,12.6,'broad'],[9.91,37.07,11.98,'broad'],
-    [20.12,36.91,10.31,'thin'],[32.22,36.81,12.3,'broad'],
-  ]) grove.tree(...row,true)
+    mass(u, v, r, tint)
+  // 4. Benches, 5-globe lamps, corner kiosks, yuccas, and single-row curbside + interior trees.
+  for (const row of BENCHES) bench(...row)
+  for (const row of LAMPS) lamp(...row)
+  for (const row of YUCCAS) palm(...row)
+  for (const row of CURB_TREES) grove.tree(...row, true)
+  for (const row of INTERIOR_TREES) grove.tree(...row, false)
   // Semáforos y brazo sobre Bolívar, en los dos extremos de la cuadra.
-  for(const [x,z,side] of [[-31.39,52.07,1],[42.35,52.1,-1]]){
-    block(x,z,.153)
-    cylinder(black,x,2.748,z,.093,5.487,.071)
-    beam(black,[x,5.318,z],[x,5.812,z-1.43],.07)
-    beam(black,[x,5.812,z-1.43],[x,5.829,z-5.2],.058)
-    for(const [y,d] of [[3.136,.29],[5.355,4.856]]){
-      box(black,x,y,z-d,.29,1.045,.414)
-      for(let j=0;j<3;j++){
-        const h=y+.322*(1-j)
-        sphere(0x191e1d,x+.158*side,h,z-d,.091,.144,.144)
-        sphere(j===2?0x47a487:j?0x56402b:0x5e2822,x+.233*side,h,z-d,.034,.11,.11)
+  for (const [x, z, side] of TRAFFIC_LIGHTS) {
+    block(x, z, 0.153)
+    cylinder(black, x, 2.748, z, 0.093, 5.487, 0.071)
+    beam(black, [x, 5.318, z], [x, 5.812, z - 1.43], 0.07)
+    beam(black, [x, 5.812, z - 1.43], [x, 5.829, z - 5.2], 0.058)
+    for (const [y, d] of [
+      [3.136, 0.29],
+      [5.355, 4.856],
+    ]) {
+      box(black, x, y, z - d, 0.29, 1.045, 0.414)
+      for (let j = 0; j < 3; j++) {
+        const h = y + 0.322 * (1 - j)
+        sphere(0x191e1d, x + 0.158 * side, h, z - d, 0.091, 0.144, 0.144)
+        sphere(
+          j === 2 ? 0x47a487 : j ? 0x56402b : 0x5e2822,
+          x + 0.233 * side,
+          h,
+          z - d,
+          0.034,
+          0.11,
+          0.11,
+        )
       }
     }
   }
-  for(const x of [-16.24,4.32,28.74]){
-    block(x,38.004,.105)
-    cylinder(black,x,4.25,38.004,.089,8.5,.043)
-    beam(black,[x,8.38,38.004],[x,8.969,40.213],.047)
-    box(0x807e70,x,8.996,40.402,.392,.147,.86)
-    box(0xfff1c6,x,8.912,40.41,.337,.066,.68)
+  // Tall cobra-head streetlamps lining all four curbs, arms projecting over the bordering streets.
+  for (const [x, z, a] of STREETLAMP_POLES) {
+    block(x, z, 0.105)
+    at(x, 0, z, a, () => {
+      cylinder(black, 0, 4.25, 0, 0.089, 8.5, 0.043)
+      beam(black, [0, 8.38, 0], [0, 8.969, 2.209], 0.047)
+      box(0x807e70, 0, 8.996, 2.398, 0.392, 0.147, 0.86)
+      box(0xfff1c6, 0, 8.912, 2.406, 0.337, 0.066, 0.68)
+    })
   }
   grove.finish()
   function foliage(x, y, z, r, h, color) {
@@ -663,11 +637,7 @@ function square(root, b, rand, block, rings) {
       sphere(0xfff6d6, tx, y, tz, 0.189, 0.201, 0.189)
     }
   }
-  for (const [x, z] of [
-    [-30.4, 36.6],
-    [37.6, 33.1],
-    [37, -33.3],
-  ]) {
+  for (const [x, z] of KIOSKS) {
     block(x, z, 1.05)
     cylinder(0x904936, x, 1.16, z, 1, 2.09, 1, 8)
     cylinder(0xb06547, x, 2.455, z, 1.26, 0.51, 0.07, 8)
@@ -723,12 +693,12 @@ function monuments(b, block) {
       for (let i = 0; i < 8; i++)
         bud(gold, 0.174 * sin(i * 0.78), h + 0.474, 0.159 * cos(i * 0.78), 0.072, 0.128, 0.079)
   }
-  block(21.9, 0.7, 2.05)
-  at(21.9, 0, 0.7, PI / 2, () => {
+  block(ARCE[0], ARCE[1], 2.05)
+  at(ARCE[0], 0, ARCE[1], PI / 2, () => {
     const blocks = [
-      [3.8, 0.44],
-      [3.47, 0.42],
-      [3.28, 0.89],
+      [3.6, 0.44],
+      [3.35, 0.42],
+      [3.16, 0.89],
       [2.38, 0.24],
       [1.67, 0.77],
       [1.39, 0.13],
@@ -736,7 +706,7 @@ function monuments(b, block) {
       [1.54, 0.19],
       [1.33, 0.115],
     ]
-    let y = 0.118
+    let y = 0.21
     for (const [w, h] of blocks) {
       box(h < 0.3 ? 0xc6b9aa : 0xe9e1d2, 0, y + h / 2, 0, w, h, w)
       if (h > 0.74)
@@ -757,18 +727,13 @@ function monuments(b, block) {
     }
     at(0, y, 0, 0, () => figure(), 1.163)
     for (const s of sides) {
-      cylinder(0xbcb8aa, 3 * s, 4.54, 1.63, 0.052, 8.84, 0.032)
-      bud(gold, 3 * s, 9, 1.63, 0.089, 0.159, 0.089)
+      cylinder(0xbcb8aa, 2.45 * s, 4.54, 1.45, 0.052, 8.84, 0.032)
+      bud(gold, 2.45 * s, 9, 1.45, 0.089, 0.159, 0.089)
     }
   })
-  for (const [x, z] of [
-    [-0.6, -17.3],
-    [-2, 18.3],
-    [-2.1, 27.2],
-  ]) {
+  for (const { u: x, v: z, yaw, tall } of STATUES) {
     block(x, z, 1.09)
-    at(x, 0, z, z < 0 ? 0 : PI, () => {
-      const tall = z > 22
+    at(x, 0, z, yaw, () => {
       cylinder(granite, 0, 0.3, 0, 1.08, 0.36, 0.97, 12)
       cylinder(cream, 0, 0.91, 0, 0.78, 0.972, 0.55, 12)
       cylinder(granite, 0, 1.374, 0, 0.839, 0.17, 0.839, 12)
@@ -778,8 +743,8 @@ function monuments(b, block) {
           at(0, 1.454, 0, (j * TAU) / 3, () => at(0, 0, 0.321, 0, () => figure(true, j === 0), 0.481))
     })
   }
-  block(-26.5, 1, 4.39)
-  at(-26.5, 0, 1, 0, () => {
+  block(GLORIETA[0], GLORIETA[1], 4.39)
+  at(GLORIETA[0], 0, GLORIETA[1], 0, () => {
     // Polygonal cast-iron bandstand, rolled metal roof and decorative spandrels.
     const n = 8,
       f = PI / 8
@@ -822,10 +787,10 @@ function monuments(b, block) {
     sphere(gold, 0, 7.13, 0, 0.17)
     sphere(0xffe3a3, 0, 4.265, 0, 0.31, 0.45, 0.31)
   })
-  block(-21.44, 1, 1.18)
+  block(GLORIETA_STAIRS[0], GLORIETA_STAIRS[1], 1.18)
   // Fountain on the raised circular terrace, reached by four flights.
-  block(-1.5, 0.6, 5.66)
-  at(-1.5, 0, 0.6, 0, () => {
+  block(FOUNTAIN[0], FOUNTAIN[1], 5.66)
+  at(FOUNTAIN[0], 0, FOUNTAIN[1], 0, () => {
     cylinder(granite, 0, 0.544, 0, 5.35, 0.858, 5.35, 56)
     cylinder(cream, 0, 0.975, 0, 5.394, 0.099, 5.394, 56)
     cylinder(0x9b806e, 0, 1.148, 0, 3.459, 0.239, 3.25, 48)
@@ -941,218 +906,27 @@ function water(root) {
         const w = 0.017 + 0.008 * sin(k * 7 + a)
         matrix
           .makeScale(w, 0.026 + t * drop * 0.045, w)
-          .setPosition(-1.5 + r * sin(a), y, 0.6 + r * cos(a))
+          .setPosition(FOUNTAIN[0] + r * sin(a), y, FOUNTAIN[1] + r * cos(a))
         mesh.setMatrixAt(j++, matrix)
       }
     }
     mesh.instanceMatrix.needsUpdate = true
   }
 }
-function collectPlazaLayout(centre) {
-  const obstacles = [],
-    beds = []
-  const block = (u, v, r) =>
-    obstacles.push({
-      x: centre.x + cos(0.3) * u - sin(0.3) * v,
-      z: centre.z + sin(0.3) * u + cos(0.3) * v,
-      r,
-    })
-  const treeBlock = (x, z, h, style, edge = false) => {
-    const radius = Math.min(0.317, h * 0.024) * (style === 'bare' ? 0.79 : 1)
-    block(x, z, edge ? 0.71 : radius + 0.04)
-  }
-  const benchBlock = (x, z, a) => {
-    for (const t of [-0.81, 0, 0.81]) block(x + t * cos(a), z - t * sin(a), 0.28)
-  }
-  for (const s of sides)
-    for (const t of sides) {
-      const p = (x, z) => [-1.5 + s * x, 0.6 + t * z]
-      const ring = [p(1.67, 7.55), p(7.02, 7.55), p(7.55, 7.02), p(7.55, 1.67)]
-      for (let i = 0; i <= 10; i++) {
-        const a = 0.302 + i * 0.097
-        ring.push(p(5.32 * cos(a), 5.32 * sin(a)))
-      }
-      beds.push(ring)
-    }
-  for (const s of sides) {
-    const west = s < 0,
-      px = (u) => -1.5 + s * u
-    for (const t of sides) {
-      const p = (u, v) => [px(u), v * t + 0.43]
-      const a = [
-        p(2.6, 11.3),
-        p(3.4, 10.9),
-        p(7.8, 10.9),
-        p(8.6, 11.3),
-        p(west ? 24.3 : 26.7, 29.7),
-        p(west ? 22.7 : 25, 31.3),
-      ]
-      if (t === 1) a.push(p(17.6, 31.3), p(14, 26), p(9, 22), p(4, 20.6), p(2.6, 20.2))
-      else a.push(p(3.4, 31.3), p(2.6, 30.4))
-      beds.push(a)
-      const d = [
-        p(11, 3.15),
-        p(17, 3.15),
-        p(20.7, 6.15),
-        p(24.2, 7.56),
-        p(27.7, 7.56),
-        p(28.4, 8.12),
-        p(28.4, 24.7),
-        p(27.5, 25.4),
-        p(11.4, 8.6),
-        p(11, 7.5),
-      ]
-      if (!west) d.splice(1, 5, p(28.3, 3.15), p(29.4, 4.15), p(29.4, 24.65))
-      beds.push(d)
-      for (let i = 0; i < 3; i++) {
-        benchBlock(...p(5.7 + i * 7.84, 35.22), t === 1 ? 0 : PI)
-        benchBlock(...p(west ? 30.22 : 31.98, 10 + i * 7.3), (s * PI) / 2)
-      }
-      benchBlock(...p(6.3, 10.16), t === 1 ? PI : 0)
-      benchBlock(...p(10.2, 5.1), (-s * PI) / 2)
-      block(...p(8.53, 9.02), 0.21)
-      block(...p(26.7, 28.2), 0.21)
-      block(...p(29.77, 7.6), 0.21)
-      block(...p(2.94, 32.54), 0.21)
-      treeBlock(...p(25, 16.77), west ? 9.35 : 14.36, west && t === 1 ? 'pruned' : 'pine')
-      treeBlock(...p(18.8, 27.95), t > 0 ? 6.43 : 8.6, t > 0 ? 'pruned' : 'thin')
-      treeBlock(...p(15.9, 7.3), 7.5, 'pruned')
-      treeBlock(...p(9.63, 17.4), 9.3, t === 1 ? 'pruned' : 'pine')
-    }
-  }
-  beds.push([
-    [-16.1, 31.6],
-    [-13, 28.4],
-    [-10.7, 26.45],
-    [-6.5, 24.87],
-    [-2.1, 24.3],
-    [3.1, 25.3],
-    [6.95, 27.3],
-    [9.5, 31.6],
-  ])
-  block(-2, 28.19, 3.77)
-  block(-8.4, 28.96, 2.89)
-  block(4.24, 29.45, 2.15)
-  for (const row of [
-    [42.23, 24.4, 10.7, 'bare'],
-    [43.52, 11.33, 6.3, 'pruned'],
-    [44.2, -4.62, 7.42, 'pruned'],
-    [44.6, -15.51, 12.4, 'broad'],
-    [43.5, -24.84, 9.45, 'broad'],
-    [34.03, -36.88, 11.5, 'broad'],
-    [19.38, -37.1, 10.62, 'broad'],
-    [8.64, -37.03, 11.36, 'thin'],
-    [-11.41, -36.96, 10.62, 'bare'],
-    [-22.32, -37.04, 9.4, 'thin'],
-    [-32.67, -27.69, 9.4, 'thin'],
-    [-32.56, -11.56, 10.67, 'broad'],
-    [-32.57, -1.25, 6.7, 'pruned'],
-    [-32.62, 15.12, 10.51, 'bare'],
-    [-32.63, 23.04, 11.91, 'broad'],
-  ])
-    treeBlock(...row, true)
-  for (const row of [
-    [-14.7, -27.9, 11.7, 'pine'],
-    [7.9, -19, 6.84, 'pruned'],
-    [21.2, -16.5, 9.45, 'broad'],
-    [-27.2, -16.2, 10.73, 'broad'],
-    [-22.3, -7.9, 6.27, 'pruned'],
-    [16.6, 28.3, 11.67, 'broad'],
-    [9.9, -28.8, 9.71, 'thin'],
-    [-24.3, 20.7, 7.23, 'pruned'],
-  ])
-    treeBlock(...row)
-  for (const row of [
-    [-23.32, 37.22, 11.1, 'broad'],
-    [-13.31, 37.11, 10.6, 'thin'],
-    [-3.23, 37.28, 12.6, 'broad'],
-    [9.91, 37.07, 11.98, 'broad'],
-    [20.12, 36.91, 10.31, 'thin'],
-    [32.22, 36.81, 12.3, 'broad'],
-  ])
-    treeBlock(...row, true)
-  for (const [x, z] of [
-    [-31.39, 52.07],
-    [42.35, 52.1],
-  ])
-    block(x, z, 0.153)
-  for (const x of [-16.24, 4.32, 28.74]) block(x, 38.004, 0.105)
-  for (const [x, z] of [
-    [-30.4, 36.6],
-    [37.6, 33.1],
-    [37, -33.3],
-  ])
-    block(x, z, 1.05)
-  block(21.9, 0.7, 2.05)
-  for (const [x, z] of [
-    [-0.6, -17.3],
-    [-2, 18.3],
-    [-2.1, 27.2],
-  ])
-    block(x, z, 1.09)
-  block(-26.5, 1, 4.39)
-  block(-21.44, 1, 1.18)
-  block(-1.5, 0.6, 5.66)
-  for (const [m, d, h] of [
-    [1551, 8.04, 13.8],
-    [1590, 8.64, 11.85],
-    [1593, 7.64, 14.54],
-  ]) {
-    const q = sample(m)
-    obstacles.push({
-      x: q.x + d * cos(q.yaw),
-      z: q.z - d * sin(q.yaw),
-      r: Math.min(0.317, h * 0.024) + 0.04,
-    })
-  }
-  return { obstacles, beds }
-}
 
 export function createPlaza(scene, project) {
-  const centre = project([-17.96957, -67.11473]),
+  const centre = project(PLAZA_COORD),
     marketOrigin = sample(1571),
     root = new T.Group(),
     marketHolder = new T.Group()
   root.name = 'Plaza 10 de Febrero'
   root.position.set(centre.x, 0, centre.z)
-  root.rotation.y = -0.3
+  root.rotation.y = -PLAZA_ROT
   root.visible = false
   marketHolder.visible = false
   scene.add(root, marketHolder)
   const { obstacles, beds } = collectPlazaLayout(centre)
-  const bounds = beds.map((ring) => {
-    const xs = ring.map((p) => p[0]),
-      zs = ring.map((p) => p[1])
-    return {
-      ring,
-      left: Math.min(...xs) - 0.24,
-      right: Math.max(...xs) + 0.24,
-      top: Math.min(...zs) - 0.24,
-      bottom: Math.max(...zs) + 0.24,
-    }
-  })
-  function blocked(x, z) {
-    const dx = x - centre.x,
-      dz = z - centre.z
-    if (Math.abs(dx) > 49 || Math.abs(dz) > 49) return false
-    const u = dx * cos(0.3) + dz * sin(0.3),
-      v = dz * cos(0.3) - dx * sin(0.3)
-    for (const { ring, left, right, top, bottom } of bounds) {
-      if (u < left || u > right || v < top || v > bottom) continue
-      let inside = false
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [a, p] = ring[j],
-          [b, q] = ring[i]
-        if (p > v !== q > v && u < ((b - a) * (v - p)) / (q - p) + a) inside = !inside
-        const du = b - a,
-          dv = q - p
-        const t = Math.max(0, Math.min(1, ((u - a) * du + (v - p) * dv) / (du * du + dv * dv)))
-        if ((u - a - t * du) ** 2 + (v - p - t * dv) ** 2 < 0.0576) return true
-      }
-      if (inside) return true
-    }
-    return false
-  }
+  const blocked = createPlazaBlocked(centre, beds)
   let built = false,
     market = null,
     flow = null
@@ -1180,7 +954,7 @@ export function createPlaza(scene, project) {
       if (dist < 340 || marketDist < 310) ensureBuilt()
       root.visible = built && dist < 315
       marketHolder.visible = built && marketDist < 288
-      if (built && dist < 85) flow(time)
+      if (built && dist < 95) flow(time)
     },
     dispose() {
       scene.remove(root, marketHolder)
