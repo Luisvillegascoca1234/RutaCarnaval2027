@@ -1,9 +1,12 @@
+import { pisoPresidente } from './pisoPresidente'
 import { enBelzu, nivelPasarela, alturaBelzu, sobrePasarela, rutaPasarela } from './pisoPasarela'
+import { pisoConchupata } from './pisoConchupata'
+import { pisoMontesinos } from './pisoMontesinos'
 import { pisoUnion, enUnion } from './pisoUnion'
 import { enPlaya } from './playaEstacion'
 import { isViewHash, loadViewData, getViewData } from './viewLinks'
 import { createRetryTracker } from './chunkLoader'
-import { altitude } from './grade'
+import { altitude, enLaderaFaro } from './grade'
 import * as T from 'three'
 import { createParade } from './parade'
 import { createStands } from './stands'
@@ -737,7 +740,8 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
   const landmarks = createProgressiveLandmarks(scene, project, festival)
   const { church } = landmarks
   const surface = (x, z) =>
-    landmarks.hillFloor(x, z) || church.floor(x, z) || pisoUnion(x, z) || landmarks.civicaFloor(x, z)
+    landmarks.hillFloor(x, z) || church.floor(x, z) || pisoUnion(x, z) ||
+    pisoMontesinos(x, z) || pisoPresidente(x,z) || pisoConchupata(x,z) || landmarks.civicaFloor(x, z)
   const visitors = createVisitors(festival, project, city, landmarks, fiesta)
   const walker = createWalker(scene)
   const guide = createGuide(scene, camera, overlay, troupe, fiesta, inspect)
@@ -1093,7 +1097,9 @@ export function startWalk(canvas, mini, overlay, index, report, remember, inspec
     }
     ground.constant = -surface(x, z) - altitude(x, z) + level
     const at = ray.ray.intersectPlane(ground, new T.Vector3())
-    if (at && (at.x < -900 || x < -900)) {
+    // El rayo también puede cortar las gradas y el paseo elevado
+    // de Conchupata al este de la ladera del Socavón.
+    if (at && (at.x < -900 || x < -900 || enLaderaFaro(x,z) || enLaderaFaro(at.x,at.z))) {
       let a = 0,
         b = at.distanceTo(camera.position) + 260
       for (let i = 0; i < 18; i++) {

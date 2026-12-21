@@ -2,7 +2,69 @@ import {cuadra,acera,predio as casa,puerta,local,cortina,porton} from './predios
 
 const calle='RODRÍGUEZ',pag='PAGADOR',vel='VELASCO GALVARRO'
 const chapa=(c=0x7d4237)=>porton(c)
+const liso={plainRoof:true,sinBajante:true}
+const zinc={...liso,roof:'zinc'}
+const patio={...liso,customBlock:true,muroHasta:0}
 export const rodriguez=[
+  ...cuadra(calle,'SORIA GALVARRO','LA PAZ',
+    acera(-701.88,371.45,[
+      casa(4.931,'viviendaPotosi',5.722,0xa39883,[],{...liso,marco:0x6b6655,vanos:[[.387,2.812,'cortinaMetal',3.287,0x757165]]}),
+      casa(6.927,'viviendaPotosi',10.173,0xc3d18f,[],{...liso,marco:0x587042,base:3.477,vuelo:.741,faja:6.629,
+        pieza:'baldosa',zocalo:0x677364,altoBase:3.391,vanos:[[.216,1.907,'cortinaMetal',2.966],[.687,2.798,'cortinaMetal',2.928]],
+        altos:[[.304,1.632,1.318,5.241],[.758,1.37,1.647,5.077],[.265,1.71,1.673,8.25],[.733,1.673,1.772,8.233]]}),
+      casa(9.562,'revoqueGastado',4.177,0xe1ddca,[],{...zinc,altoBase:.484,cinta:2.899,grieta:.716,
+        vanos:[[.128,1.429,'madera',2.578],[.391,1.476,'reja',1.182],[.693,1.156,'reja'],[.887,1.126,'madera',2.573]]}),
+      casa(14.925,'salonGremial',6.766,0xe3c9a6,[],zinc),
+      casa(8.032,'federacionOruro',8.584,0xe3c7aa,[],{...liso,rodriguez:true,sinPlaca:true}),
+    ],{postes:[1.37,43.07],aparcar:[11.19,29.83]}),
+    acera(-748.75,391.15,[
+      casa(11.527,'revoqueGastado',4.893,0xb5a389,[],{...liso,customRoof:true,metal:1,grieta:.633,pinta:[.147,.481],
+        vanos:[[.207,.926,'reja',1.434],[.889,1.733,'metal',3.318,0x898579]]}),
+      casa(8.88,'viviendaPotosi',4.917,0xeee4d7,[],{...liso,marco:0x478069,faja:3.52,moldura:0x447f69,
+        vanos:[[.358,3.22,'cochera',3.063,0x6eaa98],[.814,1.176,'madera',2.63,0x519478]]}),
+      casa(5.362,'viviendaPotosi',7.843,0xe2e0d6,[],{...liso,faja:4.754,marco:0x418768,vanos:[[.321,1.718,'reja',1.879]],altos:[[.48,2.88]]}),
+      casa(20.1,'portadaVerdeRodriguez',5.374,0xe4dac3,[],{...liso,roof:'zinc',rodriguez:true}),
+    ],{postes:[8.49,36.75],aparcar:[]})),
+  // La calle gira ligeramente frente a la Policlínica. El quiebre cae
+  // entre las dos puertas de la churrasquería. Conservar los dos paños,
+  // también en los miradores que enfrentan la esquina del parque.
+  ...cuadra(calle,'LA PAZ','6 DE OCTUBRE',
+    acera(-579.91,370.79,[
+      casa(8.46,'licoreriaRodriguez',10.65,0xe0c7aa,[],liso),
+      casa(7.27,'adobeRodriguez',4.39,0xc6a887,[],{...liso,customRoof:true,doble:true}),
+      casa(10.34,'miradorDurazno',9.88,0xe9ab74,[],liso),
+      casa(9.74,'losasRodriguez',21.34,'ladrillo',[],patio),
+      casa(9.31,'adobeRodriguez',4.13,0xd1b69a,[],{...liso,customRoof:true}),
+      casa(8.41,'reynoDeDios',6.52,0xe2ab68,[],{...liso,roof:'zinc'}),
+      casa(6.45,'tapialCarrito',4.05,0xe9e1cf,[],{...liso,roof:'zinc',ocupacion:[[.22,.49,.78]]}),
+      casa(16.84,'clubNTC',5.44,0xf2eee2,[],{...liso,retiro:.37,ocupacion:[[.4,.586,.548]]}),
+      casa(16.99,'medianeraClub',6.87,0xb97054,[],{...liso,ocupacion:[[.56,.81,.375]]}),
+      casa(10.16,'farmamundo',5.15,0xcdb699,[],{...liso,sinPlaca:true,retiro:.43,ocupacion:[[.343,.58,.637]]}),
+    ],{sinFin:true,poda:true,arboles:[65.42,75.96,82.81,90.55],postes:[4.15,36.3,78.93,94.75],
+      aparcar:[8.74,15.16,23.6,41.76,72.4,82.89,90.05]}),
+    acera(-685.34,384.48,[
+      casa(12.97,'curvaTerracota',4.85,0xcf826d,[],liso),
+      casa(13.65,'balconesRosa',6.98,0xf2d8c8,[],liso),
+      casa(8.87,'patioRosa',3.2,0xbab0a0,[],patio),
+      casa(4.84,'portonPoliclinica',3.9,'cemento',[],liso),
+      casa(8.89,'bodegaPoliclinica',6.64,0xe9d6b6,[],liso),
+      casa(10.93,'policlinicaOruro',4.06,0xf5e6de,[],patio),
+      casa(5.18,'parriBurguer',3.49,0xb4906d,[],{...liso,retiro:.325,customRoof:true,garaje:true}),
+    ],{sinFin:true,postes:[1.16,26.53,52.19],doblePoste:2,aparcar:[6.93,17.24,35.81,43.89]}),
+    acera(-616.89,381.28,[
+      casa(6.57,'parriBurguer',3.49,0xb4906d,[],{...liso,retiro:.325,customRoof:true}),
+      casa(21.85,'calaminaSalmon',3.42,0xf6e4be,[],{...liso,customRoof:true,fondo:9.87}),
+      casa(3.48,'pasoMiradores',3.24,'blanco',[],patio),
+      casa(3.63,'miradoresRodriguez',25.08,0xe3dbce,[],{...liso,alaOeste:true,fondo:12.82}),
+    ],{sinInicio:true,sinFin:true,postes:[13.11,30.94],aparcar:[10.47,22.18]}),
+    acera(-581.36,381.41,[
+      casa(3.86,'miradoresRodriguez',25.08,0xe3dbce,[],{...liso,fondo:12.82}),
+      casa(10.42,'balconesArco',16.45,0xf7ede2,[],liso),
+      casa(4.1,'puertaTejada',3.38,'cal',[],patio),
+      casa(8.93,'deportesRodriguez',13.93,0xf1e0c2,[],{...liso,ladrilloVisto:true,ocupacion:[[.356,.411,.419],[.585,.65,.419]]}),
+      casa(7.39,'puertasMalva',7.17,0xe5dbc8,[],liso),
+      casa(5.38,'retornoEntel',8.652,0xdabd98,[],{...liso,sinPlaca:true}),
+    ],{sinInicio:true,postes:[4.66,24.41,39.06],aparcar:[7.68,19.83,30.52]})),
   // Las panorámicas alcanzan las dos bocacalles. La secuencia interior
   // se estima a partir de la silueta, los aleros y las entradas visibles.
   ...cuadra(calle,'6 DE OCTUBRE','POTOSÍ',

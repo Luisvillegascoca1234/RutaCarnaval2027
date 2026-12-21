@@ -70,7 +70,7 @@ export function equiparCentro(cell,lots) {
     for(const [j,s] of arboles.entries()) {
       if(s>L-.723)continue
       const h=5.632+r()*2.92
-      const estilo=t.poda||j%5===2?'bare':j%4===0?'thin':'pruned'
+      const estilo=t.copas?.[j]??t.copa??(t.poda||j%5===2?'bare':j%4===0?'thin':'pruned')
       const [x,z]=punto(s,1.15)
       const c=cell(x,z)
       ;(c.arboles??=[]).push([x,z,h,estilo])
@@ -78,10 +78,10 @@ export function equiparCentro(cell,lots) {
     }
     // Jardineras a nivel de la acera. Se puede andar por la parte
     // interior, a la sombra de las copas, hasta la puerta del garaje.
-    for(const [a,b,n,alto=1.24] of t.setos||[]){
+    for(const [a,b,n,alto=1.24,forma] of t.setos||[]){
       const fin=Math.min(b,L-.16)
       if(fin-a<.68)continue
-      colocar(...punto((a+fin)/2,.914),{tipo:'seto',t,largo:fin-a,n,alto})
+      colocar(...punto((a+fin)/2,.914),{tipo:'seto',t,largo:fin-a,n,alto,forma})
       for(let s=a+.14;s<fin;s+=.309){
         usados.push(s)
         disco(...punto(s,.914),alto>1?.539:.441)
@@ -115,14 +115,16 @@ export function equiparCentro(cell,lots) {
       if(s<.82 || s>L-.85 || anterior && s-anterior.s<9)continue
       const d=1.172+.098*r()
       const mensula=t.mensulas?.[i]||0
-      const a=ocupar(s,d,.314,{tipo:'poste',mensula,fuerte,luz:fuerte||i%2===1,trafo:fuerte&&i!==0&&r()<.27,seed:semilla+i})
+      const doble=t.doblePoste===i
+      const a=ocupar(s,d,.314,{tipo:'poste',mensula,fuerte,doble,rojo:t.pintados?.includes(i),luz:fuerte||i%2===1,trafo:(fuerte&&i!==0&&r()<.27)||t.transformador===i,seed:semilla+i})
+      if(doble)disco(...punto(s+1.68,d),.314)
       a.s=s
       a.mensula=mensula
       if(anterior)conectar(anterior,a,fuerte)
       if(i===0 || i===cantidad)extremos.push({...a,inicio:i===0,fuerte})
       anterior=a
     }
-    if(principal && fuerte && L>44) {
+    if(principal && fuerte && L>44 && !t.sinSenal) {
       const s=L*.743
       if(usados.every(a=>Math.abs(s-a)>2.1))
         ocupar(s,1.238,.24,{tipo:'senal',prohibir:!pagador||t.z0>875})
@@ -167,7 +169,7 @@ export function equiparCentro(cell,lots) {
         for(let d=.041;d<fondo;d+=.26)disco(w.x+w.u*u+w.v*d,w.z+w.v*u-w.u*d,.224)
       }
     }
-    const apoyos=apoyosFlores(w.front)
+    const apoyos=w.front.posteRotulos||apoyosFlores(w.front)
     if(apoyos){
       const [a,...distancias]=apoyos
       for(const d of distancias)disco(w.x+w.u*(W/2-a)+w.v*d,w.z+w.v*(W/2-a)-w.u*d,.324)
@@ -278,14 +280,14 @@ export function mobiliario(batch,cylinder,obj,hojas) {
     }
   }
   if(tipo==='seto'){
-    const {largo,n,alto}=obj
+    const {largo,n,alto,forma}=obj
     const r=random(t.semilla+Math.round(29*largo))
     const ancho=alto>1?.991:.868, hierro=0x714e3d
     caja(0,.136,0,ancho,.044,largo,0x8c7960)
     for(const k of lados){
       caja(k*ancho/2,.149,0,.076,.062,largo+.051,0xad9984)
       caja(0,.159,k*largo/2,ancho,.079,.055,0x9d8f77)
-      if(alto<=1)continue
+      if(alto<=1||forma==='pino')continue
       // Varillas dobladas y una hilera de puntas hacia afuera.
       const d=k*ancho*.475
       caja(d,.559,0,.023,.027,largo,hierro)
@@ -305,6 +307,33 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       const radio=Math.min(largo/n*.454,h*.368), y=h+.134-radio*.849
       tubo(0,y*.5+.055,s,.047+h*.011,y-.087,0x614733)
       const color=tonos[Math.floor(r()*tonos.length)]
+      if(forma==='corte'){
+        // Arbustos podados con caras planas en la jardinera frente a Huari.
+        const z=radio*1.051,c=.281+h*.474
+        caja(0,c,s,.921,h*.749,1.812*z,0x435333)
+        for(const lado of lados)for(let k=0;k<5;k++){
+          const a=s+((k-2)*.412+r()*.062)*z
+          for(let j=0;j<4;j++){
+            const b=c+(j-1.5)*h*.219+(r()-.5)*.117
+            const d=lado*(.377+r()*.058),col=r()<.61?0x496236:0x537042
+            batch.model(hojas,...pt(d,b,a),.179,.251+r()*.067,.187+r()*.046,col,r()*6)
+          }
+          batch.model(hojas,...pt(.222*lado,c+h*.39,a),.261,.158,.252,0x557142,r()*6)
+        }
+        continue
+      }
+      if(forma==='pino'){
+        for(let j=0;j<4;j++){
+          const u=.496-.068*j
+          batch.model(hojas,...pt(0,.557+.421*j,s),u,.521,u,0x426140,r()*6)
+          for(let i=0;i<6;i++){
+            const a=(i+.47*j)*Math.PI/3
+            batch.model(hojas,...pt(u*.809*Math.cos(a),.493+j*.429+r()*.277,s+u*.763*Math.sin(a)),
+              .168,.411,.182,i%2?0x49643c:0x557241,a)
+          }
+        }
+        continue
+      }
       batch.model(hojas,...pt(0,y,s),radio,radio*.97,radio*1.02,color,r()*6)
       for(let j=0;j<8;j++){
         const a=j*2.412
@@ -325,8 +354,8 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       if(j%4===2)caja(u,h,v,.08,.052,.083,0xd7984c)
     }
   }else if(tipo==='baranda'){
-    const colorPoste=t.barandaAzul?0x1f62aa:t.barandaAmarilla||t.barandaBicolor?0xe5b224:0xa8392d
-    const colorRiel=t.barandaAzul?0xf0eee8:t.barandaAmarilla?0xe5b224:0xa8392d
+    const colorPoste=t.barandaMetal?0x899791:t.barandaAzul?0x1f62aa:t.barandaAmarilla||t.barandaBicolor?0xe5b224:0xa8392d
+    const colorRiel=t.barandaMetal?0x899791:t.barandaAzul?0xf0eee8:t.barandaAmarilla?0xe5b224:0xa8392d
     const n=Math.ceil(obj.largo/1.539)
     for(let i=0;i<=n;i++) {
       const s=obj.largo*i/n
@@ -428,13 +457,30 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       if(i%2===0)batch.quad(borde(l,inicio+.138),borde(l+.222,inicio+.138),borde(l+.222,.896),borde(l,.896),tint.set(0xba7664))
     }
   }else if(tipo==='poste'){
-    const {luz,fuerte,trafo,seed,mensula}=obj
+    const {luz,fuerte,trafo,seed,mensula,doble}=obj
     const alto=fuerte?9.612:6.67
-    const color=seed%4===0?0x695446:poste
+    const color=doble||seed%4===0?0x695446:poste
     tubo(0,alto*.5,0,.137,alto,color)
-    tubo(0,.712,0,.156,1.201,seed%3===1?0x983b2e:0xd8cebb)
-    if(seed%3===1)tubo(0,1.572,0,.148,.489,0xddd7c8)
-    for(let j=0;j<4;j++)caja(.147,1.773+.361*j,.017,.037,.168,.124,[0xd7b446,0xddd9ce,0x2d566f,0x9f8a69][(seed+j)%4])
+    // El transformador de la Policlínica de Rodríguez se apoya en dos
+    // postes de madera. El paso libre continúa entre ellos y la pared.
+    if(doble){
+      tubo(0,alto*.5,1.68,.123,alto,color)
+      for(const y of [4.587,5.612])caja(.036,y,.84,.294,.094,1.994,0x645243)
+      caja(.017,5.067,.84,.841,.829,.966,0xc0c2b7)
+      for(let i=0;i<7;i++)caja(.462,5.036,.454+i*.13,.098,.611,.044,0x999b94)
+      for(const s of [.519,.84,1.161]){
+        tubo(.109,5.616,s,.055,.28,0x544337)
+        curva(pt(.109,5.759,s),pt(-.039,6.3,s*.47),pt(0,6.171),.019,cable)
+      }
+    }
+    if(obj.rojo){
+      tubo(0,1.718,0,.146,3.236,0xb3372a)
+      tubo(0,3.329,0,.15,.076,0xefece2)
+    }else{
+      tubo(0,.712,0,.156,1.201,seed%3===1?0x983b2e:0xd8cebb)
+      if(seed%3===1)tubo(0,1.572,0,.148,.489,0xddd7c8)
+      for(let j=0;j<4;j++)caja(.147,1.773+.361*j,.017,.037,.168,.124,[0xd7b446,0xddd9ce,0x2d566f,0x9f8a69][(seed+j)%4])
+    }
     if(fuerte) {
       caja(mensula/2,9.25,0,1.704+mensula,.125,.139,metal)
       for(const d of [-.711,0,.711]){
@@ -482,7 +528,8 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       tramo(p(j),p(j+1),0xa92d23,.042)
     }
     for(const h of [-1,0,1])caja(.084,2.574+.093*h,0,.043,.027,.121,0x252726)
-    caja(.082,2.574,-.057,.045,.207,.032,0x252726)
+    // Desde la calzada el norte queda a la derecha en la acera oeste.
+    caja(.082,2.574,.057,.045,.207,.032,0x252726)
     if(obj.prohibir)tramo(pt(.118,2.378,.161),pt(.118,2.764,-.155),0xaa3025,.043)
   }else if(tipo==='semaforo'){
     const s=(t.semaforo==='inicio'?1:-1)*(t.frenteCruce?-1:1)

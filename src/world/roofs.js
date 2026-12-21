@@ -326,6 +326,10 @@ export function subdivide(rings, inside, cell, seed) {
 export function interior(models, faces, lot, leaves, cylinder) {
   const { x, z, u, v, sw, sd, seed } = lot
   if (enAndenAldana(x,z) || enPatiosNorte(x,z)) return
+  // Patio arbolado y cubierta a dos aguas del Museo de Arte Sacro.
+  if (x> -794 && x< -746 && z>628 && z<655 || x> -795 && x< -779 && z>618 && z<678) return
+  // El cobertizo rojo del patio ya se ve por encima de la tapia del Faro.
+  if (Math.hypot(x+854.34,z-767.49)<1) return
   // Talleres y patios comunicados del recinto original de la FNI.
   if (x > -796 && x < -686 && z > 1745 && z < 1812) return
   if (x > -746 && x < -681 && z > 1712 && z < 1744) return
@@ -356,6 +360,33 @@ export function interior(models, faces, lot, leaves, cylinder) {
   const catX = (x + 939.25) * 0.9666 + (z - 1171.67) * 0.2564
   const catZ = -(x + 939.25) * 0.2564 + (z - 1171.67) * 0.9666
   if ((catX > -1 && catX < 31 && catZ < 0 && catZ > -23) || (catX >= 28 && catX < 54 && catZ < 0 && catZ > -47)) return
+  // Dos canchas cubiertas y el patio entre las aulas de Jesús María.
+  // Origen en el extremo norte del costado que da a Pagador.
+  if(z>35 && z<127){
+    const s=-.233*(x+247.38)+.972*(z-34.17)
+    const d=-.972*(x+247.38)-.233*(z-34.17)
+    if(s>13 && s<63 && d>5 && d<41)return
+    if(s>64 && s<91 && d>4 && d<18)return
+  }
+  // Patios detrás de los hastiales blancos y las lucarnas de calamina.
+  if(z>75 && z<122 && x+.24*z> -223 && x+.24*z< -197)return
+  // Los dos jardines retranqueados al sur de Villarroel.
+  if(z>177 && z<218 && x+.269*z> -252 && x+.269*z< -234)return
+  // Taller de vehículos junto al mural del lado este de Pagador.
+  if(z>352 && z<365 && x+.248*z> -230 && x+.248*z< -215)return
+  // Los descansos de la escalera del 6 de Junio dan al patio de
+  // Pagador. Evitar que una cubierta interior tape el segundo tramo.
+  if(z>429 && z<454 && x+.248*z> -262 && x+.248*z< -240)return
+  // El contrafrente de tierra de la obra de 1.º de Noviembre y la
+  // cochera de Lira se ven desde la calle por los portones abiertos.
+  if(x> -558 && x< -545 && z>641 && z<651)return
+  if(z> -112 && z< -99 && x> -389 && x< -378)return
+  // La cubierta de chapa de la casa esquinera de Herrera queda
+  // continua hasta la obra contigua, sin una segunda cumbrera de teja.
+  if (Math.hypot(x+598.93,z-714.83)<1) return
+  // Desde el solar entre cinco arcos y el consultorio se ve la pared
+  // de adobe del fondo, a ras del cobertizo.
+  if (Math.hypot(x+597.13,z-662.55)<1) return
   // Los dos hastiales y el patio de Potosí tras la tapia de Lira.
   if (z > -118 && z < -34 && x+.1432*z > -373 && x+.1432*z < -349) return
   // Jardín del laboratorio y la entrada de calamina junto a Pagador.
@@ -395,8 +426,14 @@ export function interior(models, faces, lot, leaves, cylinder) {
   const courtyard = r() < 0.235
   const w = sw * (courtyard ? 0.44 : 0.77 + 0.22 * r()),
     d = sd * (0.68 + 0.31 * r())
+  // Al sur de la obra de Junín las crujías de Velasco son de una
+  // planta. La cubierta del fondo queda por debajo del alero de teja.
+  const trasPortales = z > 1251 && z < 1277 && x + .274*z > -136 && x + .274*z < -124
+  // La calamina de la tintorería de Ayacucho cubre un ala baja
+  // que continúa hacia el interior hasta el patio del portón.
+  const trasTintoreria = z > 1099 && z < 1119 && x + .339*z > -232 && x + .339*z < -219
   const h =
-    x > -352 && x < -331 && z > 277 && z < 303
+    trasPortales || trasTintoreria || (x > -352 && x < -331 && z > 277 && z < 303)
       ? 2.943
       : x > -1034 && x < -1016 && z > 1120 && z < 1148
       ? 5.78

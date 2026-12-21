@@ -77,7 +77,7 @@ export const murguia=[
       casa(15.6,'tapial',4.38,'piedra',[porton(),cortina(),puerta()],{sillas:true}),
     ],{aparcar:[24.6,31.1],sombrillas:[68.7],discontinua:true}),
     acera(-624.1,1575.06,[
-      casa(22.7,'casonaArcos',8.75,'salvia',[],{ejes:5,marco:0x614030,roof:'tile',plainRoof:true}),
+      casa(20.48,'casonaMurguia',8.207,0xa4977d,[],{roof:'zinc',plainRoof:true,sinBajante:true,sinPlaca:true}),
       casa(13.7,'balcones',8.14,'salvia',[],{ejes:4,marco:0x477259}),
       casa(12.1,'taller',4.33,'arena',[puerta(),local('','telas','naranja',{toldo:'liso'}),porton(0x92554b)],{sillas:true}),
       casa(9.3,'tapial',4.12,'cal',[porton(0x656c6a),puerta()]),

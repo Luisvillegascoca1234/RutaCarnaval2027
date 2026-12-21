@@ -27,7 +27,7 @@ const pagador={
   'ADOLFO MIER':{O:[10.2,17.3,25,32,56,69.8,76.5],E:[29.2,40.8,47.2,53.6,60.1,69.9,76.1]},
   'BOLÍVAR':{O:[15,24.5,39.7],E:[10.1,16.8,23.5,31.1,40.9]},
   'SUCRE':{O:[55,64.4,72.2],E:[17.7,35.4,56]},
-  'MURGUÍA':{O:[14,36.8,54.1],E:[11.3,19.1,30.1,36.6,54.3,71.2]},
+  'MURGUÍA':{O:[],E:[32.764,39.71,51.125,62.6,73.894,81.703]},
 }
 const octubre={
   'COCHABAMBA':{E:[6.3,12.4,19.1,35.3,42.3,49.1,58.7,67.6,75.1]},
@@ -146,6 +146,25 @@ export function estacionarCentro(city,cars,place) {
       if(bloqueaVista || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
         [-car.w,0,car.w].some(q=>city.blocked(x+car.s*f+car.c*q,z+car.c*f-car.s*q))))cars.pop()
     }
+  }
+  // El auto queda detrás de la abertura de Lira. El primer ancho
+  // corresponde a las ventanas enrejadas de la casa de la esquina.
+  const lira=tramos.find(t=>t.calle==='POTOSÍ'&&t.desde==='LIRA'&&t.lado==='O')
+  const entrada=lira.predios[0].width+lira.predios[1].width/2
+  const medio=entrada*lira.L/lira.predios.reduce((n,p)=>n+p.width,0)
+  const [lx,lz]=lira.punto(medio,-6.883-lira.ensanche)
+  aparcado(lx,lz,lira.giro-Math.PI/2,'hatch',0xe1ded8,0x655243,436)
+  cars.at(-1).elevacion=.156
+  // El taller de Pagador se ve desde la calle por el hueco contiguo
+  // al mural. Respetar el mismo ancho normalizado que el lindero.
+  const taller=tramos.find(t=>t.pagador && t.desde==='AROMA' && t.lado==='E')
+  const inicio=taller.predios.findIndex(p=>p.estilo==='patioFlores')
+  const escala=taller.L/taller.predios.reduce((n,p)=>n+p.width,0)
+  const margen=taller.predios.slice(0,inicio).reduce((n,p)=>n+p.width,0)
+  for(const [s,d,angulo,tipo,color] of [[1.374,4.658,.074,'wagon',0x464d58],[3.817,6.614,-.028,'micro',0xe9e4db]]){
+    const [x,z]=taller.punto((margen+s)*escala,-d-taller.ensanche)
+    aparcado(x,z,taller.giro+Math.PI/2+angulo,tipo,color,0x276b4d,435)
+    cars.at(-1).elevacion=.173
   }
 }
 

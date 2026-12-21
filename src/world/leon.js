@@ -3,6 +3,9 @@ const calle='LEÓN',pag='PAGADOR'
 const chapa=(c=0x964439)=>porton(c)
 const repuestos=(texto,tinta)=>local(texto,'repuestos',tinta)
 
+const liso={plainRoof:true,sinBajante:true}
+const zinc={...liso,roof:'zinc'}
+const lateral={...liso,leon:true,sinPlaca:true}
 export const leon=[
   // Entre las dos bocacalles sólo se distinguen desde las esquinas
   // el perfil del alero, la galería y algunos vanos de los paños bajos.
@@ -29,8 +32,26 @@ export const leon=[
       casa(11.465,'enrejadaLeon',5.919,0xd8c6ab,[],{plainRoof:true,roof:'zinc'}),
       casa(16.42,'playZoneLeon',19.205,'ladrillo',[],{plainRoof:true,ladrilloVisto:true,fondo:14.32,alturaPlaca:4.109}),
     ],{aparcar:[64.56],postes:[1.8,36.63,66.12,86.26]})),
+  ...cuadra(calle,'SORIA GALVARRO','LA PAZ',
+    acera(-688.16,513.64,[
+      casa(8.74,'viviendaPotosi',7.086,0x74b093,[],{...liso,base:3.272,vuelo:.671,altoBase:.757,zocalo:0x853828,marco:0x764330,
+        vanos:[[.118,1.193,'reja'],[.369,1.731,'abarrotes',2.75],[.746,2.272,'reja',1.356]],altos:[[.223,2.864,1.627],[.731,3.84,1.697]]}),
+      casa(5.371,'revoqueGastado',4.268,0xbfb8a7,[],{...liso,customRoof:true,vanos:[[.163,1.24,'tabla'],[.684,2.476,'porton',2.942,0x9c5046]]}),
+      casa(8.247,'viviendaPotosi',4.63,0xe3d5bc,[],{...zinc,vanos:[[.193,1.397,'reja'],[.522,1.371,'madera'],[.813,1.184,'madera']]}),
+      casa(8.461,'fondoMercado',9.836,'ladrillo',[],{...liso,ladrilloVisto:true}),
+      casa(8.911,'cajaPetrolera',16.79,0xd0a16b,[],lateral),
+    ],{arboles:[5.359,9.933],poda:true,postes:[.971,21.61],aparcar:[8.37,16.441,24.8]})),
   ...cuadra(calle,'LA PAZ','6 DE OCTUBRE',
+    // Frente completo hasta La Paz. Los primeros paños se ven en
+    // la fuga entre la casa gris y los hastiales. El centro se estima.
     acera(-558.02,492.33,[
+      casa(10.53,'grisLeon',9.982,0xc8c3b3,[],lateral),
+      casa(12.24,'leonRejas',7.318,0xe1d6c1,[],liso),
+      casa(13.211,'hastialesLeon',6.624,0xe7ac6d,[],{...liso,customRoof:true,retiro:.278}),
+      casa(6.94,'revoqueGastado',4.268,0xc3aa80,[],{...liso,customRoof:true,flecha:1.141,grieta:.616,
+        vanos:[[.174,1.457,'tabla',2.632],[.517,1.761,'madera',2.779],[.839,1.129,'reja']]}),
+      casa(6.731,'revoqueGastado',4.375,0xad573e,[],{...liso,customRoof:true,vanos:[[.237,1.291,'tabla'],[.719,1.562,'madera',2.512]]}),
+      casa(7.112,'viviendaPotosi',5.581,0xe4d6c7,[],{...zinc,marco:0x755636,vanos:[[.265,2.146,'cochera',2.93,0x794736],[.762,1.179,'madera']]}),
       casa(6.88,'portal',4.427,'maiz',[puerta(),puerta()],{marco:0x864138,zocalo:0xb44932,ejes:2}),
       casa(6.097,'cinta',8.126,'cal',[puerta(),chapa(0x804e39)],{marco:0xb0906b,ejes:2}),
       casa(14.773,'viviendaPotosi',7.211,0xd58a69,[],{altos:[[.114,1.403],[.35,1.36],[.612,1.432],[.864,1.11]],
@@ -38,7 +59,17 @@ export const leon=[
       casa(16.285,'enrejadaLeon',7.053,0xccc1ad,[],{plainRoof:true,roof:'zinc'}),
       casa(5.47,'enrejadaLeon',5.23,0xb3a796,[],{plainRoof:true}),
       casa(6.139,'enrejadaLeon',5.23,0xe0dfd7,[],{zocalo:0xd49239,plainRoof:true}),
-    ],{sinInicio:true,postes:[4.51,31.44],aparcar:[],semaforo:'fin',rojo:true,frenteCruce:true}),
+    ],{postes:[24.84,61.96,87.68],aparcar:[5.923,12.757,19.123,26.031,32.635],semaforo:'fin',rojo:true,frenteCruce:true}),
+    acera(-670.97,515.58,[
+      casa(7.761,'huariLeon',6.337,0xaf7248,[],{...lateral,roof:'zinc'}),
+      casa(13.824,'segundaLeon',6.87,0xe6d3bd,[],zinc),
+      casa(4.34,'revoqueGastado',4.216,0xc3816d,[],{...liso,customRoof:true,cumbrera:2.812,vanos:[[.473,2.162,'madera',2.721]]}),
+      casa(9.672,'viviendaPotosi',4.877,0xc7a070,[],{...zinc,marco:0x6f4531,vanos:[[.132,1.406,'madera'],[.406,1.262,'reja'],[.771,2.71,'porton',2.992,0x6d3c31]]}),
+      casa(8.176,'revoqueGastado',4.237,0xc2b6a0,[],{...liso,customRoof:true,metal:.331,grieta:.691,
+        vanos:[[.193,1.536,'tabla'],[.533,1.303,'reja'],[.818,1.163,'tabla']]}),
+      casa(8.147,'ladrilloEnObra',10.117,'ladrillo',[],{...liso,ladrilloVisto:true,pilares:[.024,.519,.975],altos:[[.258,2.641],[.767,2.324]],
+        vanos:[[.198,1.253,'madera',2.897],[.507,1.666,'reja',1.467],[.821,2.647,'cochera',3.021]]}),
+    ],{sinFin:true,postes:[1.269,33.33],transformador:0,aparcar:[],paso:1.472}),
     acera(-616.2,509.49,[
       casa(12.845,'ladrillo',8.37,'ladrillo',[puerta(),chapa(0x60554d),puerta('malla')]),
       casa(9.11,'listones',10.98,0xddccc1,[cortina(),puerta('malla'),cortina(0x8c7664)],{marco:0x6d4937,alero:0xd89554}),

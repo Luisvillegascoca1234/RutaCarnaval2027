@@ -15,6 +15,28 @@ import { jardinAroma } from './jardinAroma'
 import { cofradiaAroma } from './cofradiaAroma'
 import { casasParqueAroma } from './casasParqueAroma'
 import { fachadasOctubreNorte } from './fachadasOctubreNorte'
+import { rodriguezPoniente } from './rodriguezPoniente'
+import { clubesRodriguez } from './clubesRodriguez'
+import { policlinicaRodriguez } from './policlinicaRodriguez'
+import { casasRodriguezSur } from './casasRodriguezSur'
+import { retornoRodriguez } from './retornoRodriguez'
+import { talleresLaPaz } from './bordadosLaPaz'
+import { casasLaPaz } from './casasLaPaz'
+import { gremiales } from './gremiales'
+import { portadasLaPaz } from './portadasLaPaz'
+import { esquinasRancheria } from './esquinasRancheria'
+import { talleresLeon } from './talleresLeon'
+import { retornosLaPaz } from './retornosLaPaz'
+import { galponesLeon } from './galponesLeon'
+import { tupizaFrentes } from './tupizaFrentes'
+import { comerciosLaPaz } from './comerciosLaPaz'
+import { laPazNoviembre } from './laPazNoviembre'
+import { cruceLaPaz } from './cruceLaPaz'
+import { obrasEnLadrillo } from './obraAbierta'
+import { noviembreImperio } from './noviembreImperio'
+import { cico } from './cico'
+import { centroPenny } from './centroPenny'
+import { esquinaTupiza } from './esquinaTupiza'
 
 export const groups = [
   colegiosBelzu,
@@ -33,6 +55,28 @@ export const groups = [
   { cofradiaAroma },
   casasParqueAroma,
   fachadasOctubreNorte,
+  rodriguezPoniente,
+  clubesRodriguez,
+  policlinicaRodriguez,
+  casasRodriguezSur,
+  retornoRodriguez,
+  talleresLaPaz,
+  casasLaPaz,
+  gremiales,
+  portadasLaPaz,
+  esquinasRancheria,
+  talleresLeon,
+  retornosLaPaz,
+  galponesLeon,
+  tupizaFrentes,
+  comerciosLaPaz,
+  laPazNoviembre,
+  cruceLaPaz,
+  obrasEnLadrillo,
+  noviembreImperio,
+  cico,
+  centroPenny,
+  esquinaTupiza,
 ]
 
 registerStyles(groups)

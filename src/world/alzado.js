@@ -47,10 +47,16 @@ export function alzado(w, models, paint, signs, text) {
       x = X
     }
   }
-  const label = (word, a, y, d, width, h, col, turn = 0) => {
+  // turn orienta la cara hacia la calle. roll permite girar la palabra
+  // entera en el plano del letrero, como en las cortinas pintadas.
+  const label = (word, a, y, d, width, h, col, turn = 0, roll = 0) => {
     if (!word || !signs) return
+    const u = cos(turn), v = sin(turn), c = cos(roll), l = sin(roll)
     text(signs, word, Math.min(width, /^[Ii1]$/.test(word)?h*.372:word.length*h*1.26), h,
-      (s, t) => [a + s * cos(turn), y + t, d + s * sin(turn)], col, pt)
+      (s, t) => {
+        const x = s * c - t * l
+        return [a + x * u, y + s * l + t * c, d + x * v]
+      }, col, pt)
   }
   const line = (a, y, b, top, d, size, col) => {
     const q = size / (2 * hypot(b - a, top - y) || 1)

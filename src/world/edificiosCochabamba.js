@@ -197,17 +197,19 @@ function farmaciaSocavon(g,detalle){
       f.label('SOCAVÓN',1.065,3.904,.031,1.104,.208,granate)
     }
   }
-  for(const f of [.161,.491,.817]){
-    const x=W*f
-    ventana(g,detalle,x,5.223,1.17,1.952,cal,'visillo')
-    if(!detalle){
-      box(x,4.059,.36,1.578,.087,.754,0xb6b5b0)
-      box(x,4.461,.686,1.569,.752,.136,0xbcbab6)
-      for(const s of lados)box(x+s*.73,4.42,.351,.091,.696,.698,0xc6c3bb)
-    }else{
-      box(x,4.983,.679,1.587,.045,.057,0x636c69)
-      for(let j=0;j<6;j++)box(x+(j-2.5)*.305,4.903,.675,.039,.155,.042,metal)
-    }
+  for(const f of [.161,.491,.817])balconSocavon(g,detalle,W*f)
+}
+
+export function balconSocavon(g,detalle,x){
+  const {box}=g
+  ventana(g,detalle,x,5.223,1.17,1.952,cal,'visillo')
+  if(!detalle){
+    box(x,4.059,.36,1.578,.087,.754,0xb6b5b0)
+    box(x,4.461,.686,1.569,.752,.136,0xbcbab6)
+    for(const s of lados)box(x+s*.73,4.42,.351,.091,.696,.698,0xc6c3bb)
+  }else{
+    box(x,4.983,.679,1.587,.045,.057,0x636c69)
+    for(let j=0;j<6;j++)box(x+(j-2.5)*.305,4.903,.675,.039,.155,.042,metal)
   }
 }
 

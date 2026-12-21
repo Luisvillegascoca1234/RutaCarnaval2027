@@ -1,5 +1,5 @@
 import { verdePotosiAldana, balconPotosiAldana } from './aldanaEsquinas'
-import {cuadra, acera, predio as casa, local, cortina, porton, puerta, pasaje} from './predios'
+import {cuadra, acera, predio as casa, local, cortina, puerta, pasaje} from './predios'
 
 // Potosí en agosto de 2015. Las manzanas con ladrillo a la vista y las
 // casonas con portones alternan con tramos enteros de tapias bajas.
@@ -7,20 +7,22 @@ const calle='POTOSÍ'
 export const potosi=[
   ...cuadra(calle,'AYACUCHO','JUNÍN',
     acera(-616.85,1087.22,[
-      casa(11,'mirador',10.66,'blanco',[puerta(),local('','malla','azul',{reja:true}),porton(0xefead9)],{marco:0x384954,zocalo:0x9a9284}),
-      casa(13,'cinta',9.9,'rosaViejo',[pasaje(),porton(0x63423d)]),
-      casa(16,'ojo',7.42,'arena',[puerta(),local('MODAS EVA','ropa','oro'),puerta('porton')]),
-      casa(12,'patio',5.68,'cemento',[puerta('porton'),puerta()],{bandera:true}),
-      casa(15.7,'anamar',12.16,'limon',[local('BLASO','ropa','rosa'),pasaje(),local('','ropa')],{plainRoof:true}),
-      casa(16.4,'adobe',4.61,'cemento',[puerta(),local('LA SALTEÑA','gastronomia','amarillo',{bandera:'SALTEÑAS POTOSINAS'}),puerta(),cortina(0xb6a16d)],{marco:0xd6ab25}),
-    ],{coches:'oeste'}),
+      casa(17.93,'torreAiker',25.762,0xeee4d4,[],{plainRoof:true,sinPlaca:true,sinBajante:true}),
+      casa(10.37,'sanMartinVeterinaria',21.071,0xe8dccc,[],{plainRoof:true,sinBajante:true}),
+      casa(10.162,'portonesTurquesa',4.846,0x77ac9c,[],{plainRoof:true}),
+      casa(6.297,'ojo',7.42,'arena',[puerta(),local('MODAS EVA','ropa','oro')],{plainRoof:true}),
+      casa(6.191,'puertaBanderaPotosi',7.666,0xb4a088,[],{plainRoof:true,roof:'zinc'}),
+      casa(13.235,'anamar',12.16,'limon',[local('BLASO','ropa','rosa'),pasaje(),local('','ropa')],{plainRoof:true}),
+      casa(10.46,'saltenasPotosinas',4.54,0xbeb299,[],{customRoof:true,sinBajante:true}),
+      casa(6.491,'ormojJunin',4.501,0xc6b499,[],{customRoof:true,sinPlaca:true,sinBajante:true}),
+    ],{coches:'oeste',postes:[1.98,19.19,54.78,79.62]}),
     acera(-635.58,1169.62,[
-      casa(13,'adobe',4.8,'cal',[local('LANERÍA','telas','amarillo'),puerta(),cortina(0xa8a095)],{roof:'zinc'}),
-      casa(13.2,'oficinas',10.3,'cal',[local('SAN MARTÍN','oficina','verde'),puerta(),cortina(0x345748)]),
-      casa(16.5,'balcones',7.6,'arena',[local('SASTRERÍA MAYK','ropa','blanco',{bandera:'MAYK'}),puerta('porton'),puerta()]),
-      casa(8.4,'patio',5.28,'verde',[puerta('porton'),local('','ropa')]),
-      casa(16.8,'adobe',4.82,'piedra',[puerta(),puerta('porton'),puerta()]),
-      casa(16.3,'upo',26.78,'ladrillo',[pasaje(),local('INDIANAPOLIS','oficina','blanco',{bandera:'AUTOESCUELA INDIANAPOLIS',reja:true,parte:1.7}),local('','malla')],{plainRoof:true}),
+      casa(19.37,'tintoreriaAyacucho',4.761,0xeee9df,[],{customRoof:true,sinPlaca:true,sinBajante:true}),
+      casa(9.153,'patioDiagonal',8.087,0xddcdb5,[],{retiro:1.589,plainRoof:true,sinBajante:true}),
+      casa(12.224,'sastreriasPotosi',7.58,0xbfae94,[],{customRoof:true,sinBajante:true}),
+      casa(10.59,'consultorioPotosi',7.543,0xb19c83,[],{customRoof:true,sinBajante:true}),
+      casa(13.724,'pizzeriaPotosi',4.686,0xcdbeaa,[],{customRoof:true,sinBajante:true}),
+      casa(13.56,'upo',26.78,'ladrillo',[pasaje(),local('INDIANAPOLIS','oficina','blanco',{bandera:'AUTOESCUELA INDIANAPOLIS',reja:true,parte:1.7}),local('','malla')],{plainRoof:true}),
     ])),
   ...cuadra(calle,'JUNÍN','ADOLFO MIER',
     acera(-649.29,1176.42,[

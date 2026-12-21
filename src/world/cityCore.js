@@ -6,11 +6,11 @@ import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
-import { divideGrade, gradedPavement } from './grade'
+import { altitude, divideGrade, gradedPavement, nivelarPredio } from './grade'
 import { streetSurface } from './ground'
 import * as T from 'three'
 import { islaEstacion, solarEstacion } from './playaEstacion'
-import { esUnion } from './bordeOeste'
+import { esUnion, esRancheria, esFaro } from './bordeOeste'
 import data, { recorteInicial } from './startBlocks'
 import { facades, pavement, masonrySurface } from './textures'
 import { random, nearest, sample, project } from './path'
@@ -205,6 +205,16 @@ class Batch {
     mesh.castShadow = true
     return mesh
   }
+}
+
+// Un mismo punto de referencia para los retornos de una casa en
+// pendiente. La corrección no alcanza al suelo ni al siguiente lote.
+function enLadera(w, capas, construir) {
+  const punto = w.front.nivelar
+  const cota = punto === true ? altitude(w.x, w.z) : altitude(...punto)
+  const desde = capas.map((c) => c.p.length)
+  construir()
+  capas.forEach((c, i) => nivelarPredio(cota, c.p, desde[i]))
 }
 
 function inside(x, z, ring) {
@@ -663,7 +673,7 @@ export function createCityCore(scene, options = {}) {
       })
     }
     if (!t) {
-      if (islaEstacion(originalRing(rings[0]))) continue
+      if (islaEstacion(originalRing(rings[0])) || esFaro(originalRing(rings[0]))) continue
       floor(rings, 0.115)
       for (const ring of rings) {
         if (ring[0][0] === -894.24 && ring[0][1] === 1280.22) {
@@ -696,11 +706,15 @@ export function createCityCore(scene, options = {}) {
     // The gap between the mapped garden and La Plata is a sidewalk, not a row of houses.
     if (rings[0].every(([x, z]) => Math.hypot(x - plaza.x, z - plaza.z) < 62)) continue
     const isleta =
-      solarEstacion(originalRing(rings[0])) ||
+      solarEstacion(originalRing(rings[0])) || esFaro(originalRing(rings[0])) ||
       ['-895.43,1279.13', '-1123.91,1412.63'].includes(rings[0][0].join())
     const seed = 934595 + numeroManzana++ * 6337
     const sorteo = serieManzana(r, rings[0], seed, parcelarFn)
     if (esUnion(originalRing(rings[0]))) continue
+    if (esRancheria(originalRing(rings[0]))) {
+      floor(rings, 0.123, stone.set(0xd9c9bd))
+      continue
+    }
     if (!isleta) {
       const huella = centro ? rings.map(centro.contorno) : rings
       const xs = huella[0].map((p) => p[0]),
@@ -827,7 +841,7 @@ export function createCityCore(scene, options = {}) {
     }
   }
   for (const c of cells.values()) {
-    c.hasFront = c.items.some((w) => w.front)
+    c.hasFront = !!c.inscripciones || c.items.some((w) => w.front)
   }
   const lots = [...cells.values()].flatMap((c) => c.items)
   let ocupado = () => false
@@ -949,7 +963,7 @@ export function createCityCore(scene, options = {}) {
       if (c.group && c.items.some((w) => w.front?.plaza)) touchedCells.add(c)
     }
     for (const c of touchedCells) {
-      c.hasFront = c.items.some((w) => w.front)
+      c.hasFront = !!c.inscripciones || c.items.some((w) => w.front)
       if (c.group) {
         c.dirty = true
         needsRebuild = true
@@ -1052,7 +1066,12 @@ export function createCityCore(scene, options = {}) {
       center = new Batch(),
       b = new Batch(),
       a = new Batch()
-    for (const w of c.items) streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+    for (const w of c.items) {
+      if (w.front?.nivelar)
+        enLadera(w, [b, a, walls, center], () =>
+          streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro))
+      else streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+    }
     for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
     for (const t of c.trees) tree(b, ...t)
     if (centro) {
@@ -1108,12 +1127,17 @@ export function createCityCore(scene, options = {}) {
       signs = new Batch(),
       close = new Batch()
     const texto = getLettering().texto
+    for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const w of c.items) {
       if (w.front?.plaza) {
         if (plazaSurMod && centro)
           plazaSurMod.plazaSur(centro.alzado(w, detail, close, signs, texto), true)
       } else if (w.front?.calle) {
-        if (centro) centro.calleCentro(centro.alzado(w, detail, close, signs, texto), true)
+        if (centro) {
+          const g = centro.alzado(w, detail, close, signs, texto)
+          if (w.front.nivelar) enLadera(w, [detail, close, signs], () => centro.calleCentro(g, true))
+          else centro.calleCentro(g, true)
+        }
       } else if (w.front) {
         relief(detail, w, signs, texto)
       }

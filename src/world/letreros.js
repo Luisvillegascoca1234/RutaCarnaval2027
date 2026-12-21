@@ -8,7 +8,7 @@ const fonts = [
   'bold 96px Georgia, serif',
   'italic bold 88px Arial, sans-serif',
 ]
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÁÉÍÓÚÑÜº.-+&/()'
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÁÉÍÓÚÑÜº.-+&/()’¿?'
 const side = 16,
   cell = 128
 function fontFor(word) {

@@ -32,9 +32,15 @@ El escenario permite explorar hasta 240 m a cada lado del trayecto y seguir las 
 
 ## Calles del centro
 
-En el mapa 3D, abre **Calles** y elige una calle o plaza. Hay 1.003 vistas repartidas en 33 calles y plazas. Las flechas recorren los puntos de la calle elegida. Puedes entrar por la [plaza](https://carnaval.gordex.dev/#plaza-sur), [6 de Octubre](https://carnaval.gordex.dev/#6-de-octubre), [Potosí](https://carnaval.gordex.dev/#potosi) o [Pagador](https://carnaval.gordex.dev/#pagador).
+En el mapa 3D, abre **Calles** y elige una calle o plaza. Hay 2.383 vistas repartidas en 39 calles y plazas. Las flechas recorren los puntos de la calle elegida. Puedes entrar por la [plaza](https://carnaval.gordex.dev/#plaza-sur), [6 de Octubre](https://carnaval.gordex.dev/#6-de-octubre), [Potosí](https://carnaval.gordex.dev/#potosi) o [Pagador](https://carnaval.gordex.dev/#pagador).
 
 El selector conserva las 156 referencias del recorrido. Las panorámicas de Street View requieren conexión. Las [fuentes del centro](fuentes-centro.md) explican las fechas y las aproximaciones. En calles con cobertura parcial se estimaron los frentes intermedios a partir de las esquinas.
+
+Desde el lado oeste de la 6 de Octubre puedes seguir Rodríguez hasta La Paz, bajar por los talleres de bordado y entrar a la plaza de la Ranchería. León cambia de alineación entre la Caja Petrolera y el mercado. El callejón Tupiza termina dentro de la manzana. Para volver a la 6 por el sur, toma 1 de Noviembre a la altura del Centro Penny o del mirador de La Paz.
+
+Para subir al Faro, empieza en [la escalinata de Caro](http://localhost:4260/#calle-crMGradas), sigue por Presidente Montes y entra por el portón de la explanada. También puedes subir por las gradas de Montesinos desde Soria Galvarro. En [la bifurcación de Herrera](http://localhost:4260/#calle-plABifurcacion) la calle de abajo pasa junto a la roca y La Plata sube hacia el mirador.
+
+Desde [San Miguel](http://localhost:4260/#calle-plAMosaico) se ve [el parque Avaroa](http://localhost:4260/#calle-avPPuente). Sube por cualquiera de las dos escaleras de La Plata para cruzar la réplica del puente de Topáter o rodear el estanque hasta el busto.
 
 ## Plaza, Cívica y Socavón
 

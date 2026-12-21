@@ -41,10 +41,13 @@ export const oblitas=[
       casa(16.3,'vanosOblitas',7.28,0xc6c5ba,[],{plainRoof:true}),
       casa(26.2,'escuela',7.33,'cal',[],{marco:0x755e4d,ejes:7}),
       casa(19.7,'cercaColegio',3.44,'piedra'),
-      casa(21.3,'escuela',7.65,'cal',[],{marco:0x504544,ejes:6}),
-      casa(25.1,'escuela',10.91,'cal',[],{marco:0x523f33,ejes:6,puerta:4}),
-      casa(6.8,'galpon',4.11,'cemento',[chapa(0x634c37)]),
-      casa(12.2,'ladrillo',7.92,'ladrillo',[puerta(),puerta('malla')],{zocalo:0x958871}),
+      casa(31.91,'alaOblitas',7.742,0xe5e1d4,[],{plainRoof:true,ejes:9,pisos:2,roof:'zinc'}),
+      casa(18.03,'alaOblitas',10.781,0xe7e3d9,[],{plainRoof:true,ejes:5,pisos:3,ingreso:4,roof:'zinc'}),
+      casa(9.633,'viviendaPotosi',5.692,0xb1a697,[],{
+        vanos:[[.265,1.238,'madera',2.783,0x7c3e2d],[.824,1.183,'madera',2.697,0x68332c]],
+        altos:[[.253,1.409,1.041,4.501]],marco:0x76634e,zocalo:0xbca993,plainRoof:true,roof:'zinc',
+      }),
+      casa(5.827,'cafeExpress',9.643,0xa39079,[],{plainRoof:true,sinBajante:true,sinPlaca:true}),
     ],{aparcar:[27,93.2,102,118.2]})),
   ...cuadra(calle,'PAGADOR','VELASCO GALVARRO',
     acera(-199.53,22.14,[
@@ -57,10 +60,16 @@ export const oblitas=[
       casa(16.5,'listones',7.49,'maiz',[puerta(),puerta('malla'),local('','visillo'),puerta()],{marco:0x758292,zocalo:0x7a8e99}),
     ],{sinInicio:true,aparcar:[7.6,15.7]}),
     acera(-236.01,32.16,[
-      casa(11.3,'jardin',7.08,'ladrillo',[],{marco:0x654537}),
-      casa(9.2,'ladrillo',7.51,'ladrillo',[chapa(0x66332d),local('','abarrotes')]),
-      casa(7.4,'tapial',3.28,'rosa',[puerta('malla'),chapa(0x587057)]),
-      casa(9.4,'vecindad',10.43,'piedra',[chapa(0x8a4333),cortina(0x8f463c),puerta()]),
+      casa(10.171,'oscurosOblitas',6.815,0xbe704f,[],{customBlock:true,muroHasta:0,plainRoof:true,sinPlaca:true}),
+      casa(8.379,'tiendaOblitas',6.568,0xb89787,[],{roof:'zinc',plainRoof:true}),
+      casa(7.139,'ladrilloEnObra',6.917,'ladrillo',[],{
+        pilares:[.017,.983],vanos:[[.438,1.368,'reja',1.286],[.78,2.228,'porton',2.615,0x356749]],
+        altos:[],pisos:1,plainRoof:true,
+      }),
+      casa(11.611,'viviendaPotosi',7.457,0xbca78b,[],{
+        vanos:[[.138,1.023,'madera',2.561,0x9b3e31],[.494,1.294,'reja',1.372],[.838,2.539,'cochera',2.896,0xb3413c]],
+        altos:[[.213,1.368,1.372],[.559,1.362,1.372],[.794,1.357,1.372]],marco:0x755642,base:3.074,vuelo:.158,plainRoof:true,
+      }),
     ],{sinFin:true,aparcar:[],bolardos:[.8,2.7,4.6,6.6]}),
     acera(-186.05,33.13,[
       casa(11.1,'cinta',7.58,'perla',[puerta(),chapa()]),
@@ -97,6 +106,27 @@ export const oblitas=[
       casa(14.7,'patio',4.13,'arena'),
       casa(13.5,'vecindad',7.35,'taupe'),
     ],patio),
-    acera(-159.6,-15.58,[casa(18,'cinta',7.48,'cal',[puerta(),chapa(0x8b413a),puerta('malla')])],patio),
-    acera(-164.31,4.32,[casa(17.6,'listones',7.49,'maiz',[puerta(),local('','visillo'),chapa(0xa58d5d)],{marco:0x758292,zocalo:0x7a8e99})],patio)),
+    // La cuña entre el muro celeste y la plazuela se recorre a pie.
+    acera(-159.6,-15.58,[
+      casa(11.38,'viviendaPotosi',4.261,0xa6c4bf,[],{
+        marco:0xa2a099,zocalo:0x738f8a,pieza:'cemento',altoBase:1.264,
+        vanos:[[.126,1.688,'reja',1.138],[.486,1.163,'madera',2.579,0x859893],[.709,1.76,'reja',1.165]],
+      }),
+      casa(9.067,'viviendaPotosi',7.51,0x927e6c,[],{
+        base:3.39,vuelo:.506,marco:0x634638,zocalo:0x877363,plainRoof:true,
+        vanos:[[.317,3.65,'cochera',2.989,0x74413a],[.714,1.415,'madera',2.829,0x7d3d31]],
+        altos:[[.218,2.878,1.704,5.574],[.733,3.563,1.788,5.574]],
+      }),
+    ],patio),
+    acera(-164.31,4.32,[
+      casa(10.423,'viviendaPotosi',7.523,0xa18a76,[],{
+        base:3.399,vuelo:.498,marco:0x624437,zocalo:0x7f695e,plainRoof:true,
+        vanos:[[.207,2.724,'reja',1.636],[.545,2.434,'reja',1.641],[.86,1.666,'madera',2.791,0x744333]],
+        altos:[[.248,3.826,1.746,5.575],[.723,3.807,1.734,5.575]],
+      }),
+      casa(6.998,'viviendaPotosi',7.384,0xd8a34d,[],{
+        base:3.317,vuelo:.446,marco:0x664c3e,zocalo:0x96775e,plainRoof:true,
+        vanos:[[.249,1.847,'madera',2.81],[.693,2.416,'reja',1.736]],altos:[[.447,4.187,1.942,5.449]],
+      }),
+    ],patio)),
 ]

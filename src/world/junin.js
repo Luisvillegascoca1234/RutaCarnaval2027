@@ -30,8 +30,9 @@ export const junin=[
       casa(7.7,'mirador',7.12,'agua',[porton(0x19645a),puerta()]),
       casa(17.6,'sillares',7.8,'arena',[local('','oficina'),puerta(),porton(0x277160),puerta()],{marco:0x266655}),
       casa(13.3,'cinta',20.64,'damasco',[puerta(),pasaje('EDIF. JUNÍN','negro'),local('','oficina')],{marco:0x733b2d,alero:0x9d5346,bandera:true}),
-      casa(14.7,'adobe',4.61,'cemento',[puerta('porton'),puerta(),cortina(0xb6a16d)],{marco:0xd4b580}),
-    ],{aparcar:[]}),
+      casa(10.013,'sastreJunin',4.271,0xbca987,[],{plainRoof:true,sinBajante:true}),
+      casa(3.164,'ormojJunin',4.501,0xc6b499,[],{lateral:true,customRoof:true,sinPlaca:true,sinBajante:true}),
+    ],{aparcar:[],semaforo:'fin'}),
     acera(-723.82,1153.68,[
       casa(11.2,'cornisa',8.18,'cal',[cortina(0x50685d),puerta(),cortina()],{roof:'flat',marco:0x395a41}),
       casa(12.7,'cornisa',5.16,'crema',[puerta('porton'),puerta(),puerta()],{roof:'flat'}),
@@ -56,7 +57,7 @@ export const junin=[
       casa(9.2,'cornisa',5.36,'arena',[puerta('porton'),puerta()]),
       casa(12.3,'adobe',4.33,'marfil',[puerta(),local('SOY BELLA','cristal','rosa'),local('ENTEL','celulares','celeste',{vertical:'FOTOCOPIAS'})]),
       casa(21.6,'liceo',7.44,'crema',[],{plainRoof:true}),
-      casa(18.3,'balcones',8.12,'crema',[puerta(),puerta(),puerta('porton'),puerta()],{marco:0x673e2e}),
+      casa(16.34,'lanaJunin',8.12,0xe9d2a6,[],{roof:'tile',plainRoof:true,sinBajante:true,sinPlaca:true}),
     ],{aparcar:[],sinInicio:true,colegio:true,baranda:[26.3,36.2],escolar:16.7}),
     acera(-603.65,1191.87,[
       casa(14.8,'adobe',4.21,'cal',[puerta(),porton(0x434744),puerta()]),
@@ -66,7 +67,7 @@ export const junin=[
     ],{aparcar:[24.7],sinInicio:true,colegio:true,sombrillas:[45.2]})),
   ...cuadra(calle,pag,vel,
     acera(-458.21,1229.8,[
-      casa(16.3,'balcones',8.56,'marfil',[cortina(),puerta('porton'),local('','ferreteria'),puerta()],{marco:0x753b35}),
+      casa(16.3,'vidrieriaJhoana',8.56,0xe5decb,[],{plainRoof:true,sinBajante:true}),
       casa(8.7,'tapial',4.48,'marfil',[porton(0x8d5745)]),
       casa(12.7,'vecindad',8.04,'cal',[cortina(),puerta(),local('','abarrotes')]),
       casa(8.3,'ladrillo',10.58,'ladrillo',[puerta(),cortina()]),
@@ -78,6 +79,6 @@ export const junin=[
       casa(11.6,'adobe',4.27,'cal',[local('IMPRENTA','libros','azul'),puerta(),puerta()]),
       casa(10.3,'cinta',14.46,'crema',[cortina(),puerta(),porton()]),
       casa(14.3,'talleresHerrera',17.26,'ladrillo',[puerta(),local('','ferreteria'),cortina()]),
-      casa(14.2,'construccion',14.32,'ladrillo',[local('','abarrotes'),local('','malla'),local('','malla')]),
+      casa(14.2,'obraJunin',14.079,'ladrillo',[],{customBlock:true,muroHasta:0,customRoof:true,sinBajante:true,sinPlaca:true}),
     ],{aparcar:[14.7,28.1,45.3],baldosas:true})),
 ]

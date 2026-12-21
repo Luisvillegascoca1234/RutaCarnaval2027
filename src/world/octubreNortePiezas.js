@@ -181,3 +181,13 @@ export function kiosco(g, detalle, x, d, tono, toldo = tono) {
     panel(a, 1.771, d + 0.361, 0.126, 0.208, cal, 'afiches')
   }
 }
+
+export function tigo(g,x,y,d,r) {
+  for (const [u,v,s,c] of [[-1.83,.578,.157,0xc22b38],[-1.48,.074,.449,0x81b134],[-.981,.329,.617,0xeac635],[0,0,1,0x253e82]])
+    g.ring(x+r*u,y+r*v,d+=.004,0,0,r*s,c,20)
+  g.label('tigo',x,y+.092*r,d+.01,1.674*r,.682*r,cal)
+  for (let j=0;j<8;j++) {
+    const p=i=>[x+r*(.077+.081*i),y+r*(-.39-.213*Math.sin(Math.PI*i/8))]
+    g.line(...p(j),...p(j+1),d+.01,.056*r,cal)
+  }
+}

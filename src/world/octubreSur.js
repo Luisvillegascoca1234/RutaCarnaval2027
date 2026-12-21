@@ -1,4 +1,4 @@
-import { acera, cuadra, predio as casa, local, puerta, porton, cortina } from './predios'
+import { acera, cuadra, predio as casa } from './predios'
 import { obraSeisAldana, rejaSeisAldana } from './aldanaEsquinas'
 import { volumenRotonda, altoRotonda, ocreRotonda, estiloRoja } from './octubreSurTrazado'
 
@@ -14,6 +14,8 @@ const lateral = (largo, desde, extremo = false) =>
   casa(largo, 'naveRotonda', altoRotonda, 0xdbcbb1, [], { ...volumenRotonda, desde, extremo })
 const roja = (w) => casa(w, 'ingaviRoja', 7.882, 0xab5642, [], estiloRoja)
 const bloque = (w) => casa(w, 'bloqueIngavi', 6.775, 0xe1dfcf, [], liso)
+const tapia = (w, h, color, hoja) =>
+  casa(w, 'tapiaIngavi', h, color, [], { ...zinc, hoja, ladrillo: color === 0xa76559, sinBajante: true })
 const adobes = (w, c, h = 4.583) => casa(w, 'muroSanFelipe', h, c, [], delgada)
 
 export const octubreSur = [
@@ -34,30 +36,13 @@ export const octubreSur = [
         casa(16.26, 'torreAtrio', 36.97, 0x777b7b, [], { ...liso, fondo: 12.07 }),
         casa(10.23, 'miradorPiedra', 9.565, 0xe9dfd1, [], zinc),
         adobes(9.426, 0xdfc695, 4.812),
-        casa(7.874, 'balcones', 8.43, 0xe0cdab, [puerta(), puerta(), puerta()], {
-          ejes: 2,
-          marco: 0x595142,
-        }),
+        casa(7.874, 'balconesIngavi', 8.43, 0xe0cdab, [], { ...liso, customRoof: true }),
         casa(13.06, 'patioHospicio', 5.631, 0xd7c4ac, [], zinc),
-        casa(
-          8.65,
-          'galeria',
-          10.18,
-          0xe8ded1,
-          [local('H.A. DENT', 'optica', 'blanco'), puerta('metal')],
-          { ...liso, marco: 0x48585a },
-        ),
-        casa(11.47, 'adobe', 5.343, 0xe7d3b5, [puerta(), porton(0x91674f), puerta()], {
-          ejes: 3,
-          marco: 0x503833,
-        }),
+        casa(8.65, 'dentIngavi', 10.18, 0xe8ded1, [], { ...liso, sinBajante: true }),
+        casa(11.47, 'zaguanIngavi', 5.343, 0xe7d3b5, [], { ...liso, customRoof: true }),
         casa(11.1, 'miradorVerdeTarija', 12.885, 0xeadcb8, [], liso),
         casa(7.51, 'coronacionSanFelipe', 4.421, 0xf2e5d9, [], { ...zinc, customRoof: true }),
-        casa(11.6, 'ladrillo', 10.913, 'ladrillo', [puerta(), porton(0x695a4b), cortina()], {
-          ...liso,
-          ejes: 3,
-          marco: 0x56575d,
-        }),
+        casa(11.6, 'obraSanFelipe', 10.913, 'ladrillo', [], { ...liso, ladrilloVisto: true }),
       ],
       {
         ...callejon,
@@ -72,11 +57,8 @@ export const octubreSur = [
       1633.03,
       [
         rejaSeisAldana(8.6),
-        casa(5.529, 'adobe', 4.825, 0xe4dbbf, [puerta(), puerta('metal')], { ...zinc, ejes: 2 }),
-        casa(10.644, 'tapial', 4.548, 0xe6e3db, [porton(0x742b27), local('', 'malla')], {
-          ...zinc,
-          zocalo: 0x8b433a,
-        }),
+        casa(5.529, 'funerariasIngavi', 4.825, 0xe4dbbf, [], zinc),
+        casa(10.644, 'funerariasIngavi', 4.548, 0xe6e3db, [], { ...zinc, porton: true }),
         bloque(8.018),
       ],
       { ...callejon, postes: [11.48, 28.77], aparcar: [12.42, 21.91] },
@@ -87,19 +69,11 @@ export const octubreSur = [
       [
         lateral(39.38, 0, true),
         adobes(8.135, 0xe0d3ba, 3.74),
-        casa(8.82, 'balcones', 7.788, 0xc7aa84, [puerta(), puerta('madera')], {
-          ...delgada,
-          ejes: 2,
-          marco: 0x646148,
-        }),
+        casa(8.82, 'balconesIngavi', 7.788, 0xc7aa84, [], { ...delgada, este: true, customRoof: true }),
         casa(9.21, 'patioHospicio', 5.702, 0xd3bc99, [], delgada),
         adobes(11.645, 0xd6c7b1),
         casa(8.76, 'bloqueIngavi', 6.897, 0xe0baa3, [], delgada),
-        casa(11.74, 'vecindad', 7.432, 'marfil', [puerta(), porton(0x575957), puerta()], {
-          ...delgada,
-          ejes: 3,
-          marco: 0x8b6a59,
-        }),
+        casa(11.74, 'zaguanIngavi', 7.432, 'marfil', [], { ...delgada, este: true, customRoof: true }),
         casa(8.26, 'miradorPiedra', 9.789, 0xeee1c0, [], delgada),
       ],
       {
@@ -132,11 +106,7 @@ export const octubreSur = [
         lateral(19.7, 19.684, true),
         adobes(6.14, 0xd0c2b2, 3.779),
         casa(10.03, 'patioHospicio', 5.331, 0xe3d0ac, [], delgada),
-        casa(8.56, 'portal', 7.753, 0xe2d2b4, [puerta(), puerta('porton')], {
-          ...delgada,
-          marco: 0x78463a,
-          ejes: 2,
-        }),
+        casa(8.56, 'zaguanIngavi', 7.753, 0xe2d2b4, [], { ...delgada, este: true, customRoof: true }),
         adobes(7.91, 0xe4dbcf, 4.45),
         casa(7.44, 'bloqueIngavi', 7.514, 0xceb297, [], delgada),
       ],
@@ -198,11 +168,8 @@ export const octubreSur = [
       1641.67,
       [
         bloque(8.326),
-        casa(8.87, 'galeria', 10.52, 0xd5cdc0, [puerta(), cortina(0x864e3d)], {
-          ...liso,
-          marco: 0x895e42,
-        }),
-        casa(6.054, 'tapial', 4.54, 'cal', [porton(0x8b4d3d)], zinc),
+        casa(8.87, 'miradorPlazaIngavi', 10.52, 0xd5cdc0, [], liso),
+        tapia(6.054, 4.54, 'cal', 0x8b4d3d),
         casa(10.204, 'bloqueIngavi', 7.34, 0xcd9577, [], zinc),
       ],
       parque,
@@ -211,11 +178,11 @@ export const octubreSur = [
     acera(
       -863.41,
       1648.28,
-      [casa(4.267, 'tapial', 3.815, 'arena', [porton(0x7a5647)], zinc)],
+      [tapia(4.267, 3.815, 'arena', 0x7a5647)],
       parque,
     ),
-    acera(-860.17, 1649.16, [casa(3.352, 'tapial', 3.815, 'arena', [], zinc)], parque),
-    acera(-859.26, 1651.29, [casa(2.32, 'tapial', 3.815, 'arena', [], zinc)], parque),
+    acera(-860.17, 1649.16, [tapia(3.352, 3.815, 'arena')], parque),
+    acera(-859.26, 1651.29, [tapia(2.32, 3.815, 'arena')], parque),
     acera(
       -872.86,
       1702.93,
@@ -228,11 +195,11 @@ export const octubreSur = [
       ],
       parque,
     ),
-    acera(-874.95, 1703.6, [casa(2.198, 'tapial', 4.83, 0xa76559, [], zinc)], parque),
+    acera(-874.95, 1703.6, [tapia(2.198, 4.83, 0xa76559)], parque),
     acera(
       -899.66,
       1697.55,
-      [roja(9.136), bloque(10.123), casa(6.09, 'tapial', 4.83, 0xa76559, [porton(0x684839)], zinc)],
+      [roja(9.136), bloque(10.123), tapia(6.09, 4.83, 0xa76559, 0x684839)],
       parque,
     ),
   ),

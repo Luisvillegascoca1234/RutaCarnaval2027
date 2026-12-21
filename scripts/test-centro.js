@@ -46,6 +46,10 @@ async function checkCenter({ streets, crossings }) {
   const { puntoPadilla } = await import('/src/world/plazuelaPadilla.js')
   const { puntoUnion, pisoUnion, entradasEste, entradasCostado, norte, sur, desnivel } =
     await import('/src/world/pisoUnion.js')
+  const { puntoAvaroa, puenteTopater } = await import('/src/world/pisoAvaroa.js')
+  const { puntoFaro, pisoConchupata } = await import('/src/world/pisoConchupata.js')
+  const { puntoPresidente, pisoPresidente } = await import('/src/world/pisoPresidente.js')
+  const { puntoGrada, pisoMontesinos, largoGradas } = await import('/src/world/pisoMontesinos.js')
   const { tramos, zonaPaseo } = await import('/src/world/ejesCentro.js')
   const { project, nearest, streetName } = await import('/src/world/path.js')
   const { findPath } = await import('/src/world/navigation.js')
@@ -189,6 +193,7 @@ async function checkCenter({ streets, crossings }) {
   let walks = 0
   let meters = 0
   const lengths = new Map()
+  const floor = (x,z) => pisoUnion(x,z) || pisoMontesinos(x,z) || pisoConchupata(x,z) || pisoPresidente(x,z)
   function walk(id, street, a, b) {
     const path = findPath(...a, ...b, blocked).map((p) => [p.x, p.z])
     if (!path.length || distance(path.at(-1), b) > 0.01) {
@@ -212,10 +217,10 @@ async function checkCenter({ streets, crossings }) {
       }
       left -= d
       const steps = Math.ceil(d / 0.1)
-      let height = pisoUnion(...start)
+      let height = floor(...start)
       for (let k = 1; k <= steps; k++) {
         const p = point(start, end, k / steps)
-        const next = pisoUnion(...p)
+        const next = floor(...p)
         if (blocked(...p) || Math.abs(next - height) >= 0.2) {
           issues.push('Colisión en ' + id + ' en ' + p)
           return
@@ -331,6 +336,211 @@ async function checkCenter({ streets, crossings }) {
     [row('Lira'), [-592.9, -124.9], ['N', 'S']],
   ]) connect(street[0], 'Vásquez', streets[0], end, street[1], sides)
 
+  const pazRodriguez = [-693.21, 378.83]
+  connect('Rodriguez', 'La Paz', streets[0], pazRodriguez, row('Rodriguez')[1], ['N', 'S'])
+  bothWays('De la farmacia al portón de la Policlínica', [-585, 372.04], [-626, 380.51], 'Rodriguez')
+  const pazAroma = [-704.02, 270.93], pazLeon = [-680.44, 511.32], pazMercado = [-679.55, 519.22]
+  const pazTupiza = [-673.07, 568.35], callejon = [-671.08, 578], remate = [-615.94, 573.72]
+  const soriaRodriguez = [-755.62, 385.36], soriaLeon = [-737.32, 523.92]
+  connect('La Paz', 'Aroma', 'Rodríguez', pazAroma, pazRodriguez, ['E', 'O'])
+  connect('La Paz', 'Rodríguez', 'León', pazRodriguez, pazLeon, ['E', 'O'])
+  connect('La Paz', 'León', 'Tupiza', pazMercado, pazTupiza, ['E', 'O'])
+  connect('Rodriguez', 'Soria Galvarro', 'La Paz', soriaRodriguez, pazRodriguez, ['N', 'S'])
+  connect('León', 'La Paz', '6 de Octubre', pazLeon, row('León')[1], ['N', 'S'])
+  connect('León', 'Soria Galvarro', 'La Paz', soriaLeon, pazMercado, ['N', 'S'])
+  connect('Callejón Tupiza', 'La Paz', 'el fondo', callejon, remate, ['N', 'S'])
+  const soriaTupiza = [-731.64, 576.76], soriaNoviembre = [-725.27, 647.79]
+  const pazNoviembre = [-661.15, 644.38]
+  connect('La Paz', 'Callejón Tupiza', '1 de Noviembre', callejon, pazNoviembre, ['E', 'O'])
+  connect('Soria Galvarro', 'Tupiza', '1 de Noviembre', soriaTupiza, soriaNoviembre, ['E', 'O'])
+  connect('Tupiza', 'Soria Galvarro', 'La Paz', soriaTupiza, pazTupiza, ['N', 'S'])
+  connect('1 de Noviembre', 'Soria Galvarro', 'La Paz', soriaNoviembre, pazNoviembre, ['N', 'S'])
+  connect('1 de Noviembre', 'La Paz', streets[0], pazNoviembre, row('1 de Noviembre')[1], ['N', 'S'])
+  const soriaMontesinos = [-708.81, 776.02], plataMontesinos = [-802.72, 770.07]
+  const soriaCaro = [-723, 836.45], plataCaro = [-815.2, 802.98]
+  const pazHerrera = [-656.04, 702.54], pazMontesinos = [-651.79, 784.54]
+  const soriaHerrera = [-720.45, 708.68]
+  connect('Soria Galvarro', '1 de Noviembre', 'Herrera', soriaNoviembre, soriaHerrera, ['E', 'O'])
+  connect('La Paz', '1 de Noviembre', 'Herrera', pazNoviembre, pazHerrera, ['E', 'O'])
+  connect('Herrera', 'La Plata', 'Soria Galvarro', [-775.55, 714.26], soriaHerrera, ['N', 'S'])
+  connect('Herrera', 'Soria Galvarro', 'La Paz', soriaHerrera, pazHerrera, ['N', 'S'])
+  connect('Soria Galvarro', 'Herrera', 'Montesinos', soriaHerrera, soriaMontesinos, ['E', 'O'])
+  connect('Diagonal', 'Herrera', 'Montesinos', pazHerrera, soriaMontesinos, ['E', 'O'])
+  connect('La Paz', 'Herrera', 'Montesinos', pazHerrera, pazMontesinos, ['E', 'O'])
+  connect('Montesinos', 'Soria Galvarro', 'La Paz', soriaMontesinos, pazMontesinos, ['N', 'S'])
+  connect('Montesinos', 'La Paz', streets[0], pazMontesinos, row('Montesinos')[1], ['N', 'S'])
+  bothWays('Ochava de azulejos subiendo Herrera', [-726.13, 696.58], [-734.25, 705.65])
+  bothWays('Ménsulas de la esquina rosada', [-706.45, 703.45], [-715.68, 695.36])
+  bothWays('Giro bajo el semáforo de La Paz', [-658.43, 691.13], [-665.44, 699.86])
+  bothWays('Muro del ventanuco hacia la casa azul', [-641.49, 698.44], [-650.27, 690.03])
+  bothWays('Punta de la Diagonal hacia La Paz', [-670.67, 730.51], [-661.32, 733.8])
+  bothWays('De Herrera a la Diagonal por MEDICAL', [-680.32, 709.4], [-674.83, 719.98])
+  bothWays('Entrada de Emergencias desde Montesinos', [-690.28, 774.38], [-694.36, 763.5])
+  bothWays('Alrededor del muro curvo de Montesinos', [-636.87, 781.3], [-645.66, 770.45])
+  connect('Soria Galvarro', 'Montesinos', 'Caro', soriaMontesinos, soriaCaro, ['O', 'E'])
+  connect('La Plata', 'Montesinos', 'Caro', plataMontesinos, plataCaro, ['O', 'E'])
+  connect('Montesinos', 'La Plata', 'Soria Galvarro', plataMontesinos, soriaMontesinos)
+  const presCaro = [-918.04, 771.47], presMt = [-901.77, 738.22]
+  connect('Caro', 'Presidente Montes', 'La Plata', presCaro, plataCaro, ['N', 'S'])
+  connect('Montesinos', 'Presidente Montes', 'La Plata', presMt, plataMontesinos, ['S'])
+  connect('Presidente Montes', 'Washington', 'Montesinos', [-889.36,682.83], presMt, ['O'])
+  connect('Washington', 'la curva', 'Presidente Montes', [-949.43,683.46], [-889.36,682.83], ['S'])
+  bothWays('Presidente Montes entre Caro y Montesinos', presCaro, presMt)
+  for (const d of [-2.47, 2.47]) {
+    bothWays('Escalera de Presidente Montes por '+d, puntoPresidente(5.12,d), puntoPresidente(29,d))
+    for (let s=4.35; s<30.09; s+=0.1)
+      check(!blocked(...puntoPresidente(s,d)), 'Paso cortado en Presidente Montes en '+[s,d])
+  }
+  for (const s of [5.14,14.33,27.61])
+    check(city.blocked(...puntoPresidente(s)), 'Cantero atravesable en Presidente Montes en '+s)
+  const mirador=puntoFaro(5.955,3.93), desembarco=puntoFaro(1.346,5.083)
+  bothWays('De Montesinos al Faro por la reja de La Plata',plataMontesinos,mirador)
+  bothWays('Acceso de la explanada por el este',puntoFaro(35.4,17.18),puntoFaro(12.51,10.613))
+  for(const s of [12.51,-11.2])
+    bothWays('Escalinata del Faro por '+s,puntoFaro(s,10.61),desembarco)
+  bothWays('Terraza por el lado este de la torre',mirador,puntoFaro(-6.76,-9.3))
+  bothWays('Terraza por el lado sur de la torre',desembarco,puntoFaro(-6.76,-9.3))
+  bothWays('De la escalera de Caro a la fuente del músico',presCaro,puntoFaro(-45.71,13.61))
+  for(const [id,a,b] of [
+    ['Portón de Presidente Montes',[-66.94,12],[-41.61,10.83]],
+    ['Paso sur de Montesinos',[-61.08,29.38],[-44.83,25.63]],
+    ['Espalda del teatro',[-54.97,-6.24],[-22.47,-3.27]],
+    ['Paso norte del estanque',[-42.22,1.67],[-10.38,-16]],
+    ['Paso al sur de las astas',[-23.32,11.26],[-14.02,14.92]],
+    ['Entrada desde La Plata',[35.5,22.77],[-28.09,2.45]],
+    ['Del estanque a la terraza',[-28.09,2.45],[7,7.501]],
+    ['Banco curvo junto al árbol',[26.68,-5.37],[20.937,7.04]],
+  ]) bothWays(id,puntoFaro(...a),puntoFaro(...b))
+  for(const [s,d] of [[-45.392,9.407],[-57.875,24.817],[-56.734,24.314]])
+    check(city.blocked(...puntoFaro(s,d)), 'Peana o verja atravesable junto a Montes en '+[s,d])
+  for(const [s,d] of [[-2.286,-.791],[-9.39,-3.77],[4.68,9.64],[6.32,11.52],[8.81,7.03]])
+    check(city.blocked(...puntoFaro(s,d)),'Torre o baranda atravesable en '+[s,d])
+  const plataTupiza = [-806.76,588.46], pieCuesta = [-807.228,683.551]
+  connect('La Plata', 'Tupiza', 'Herrera', plataTupiza, pieCuesta, ['E'])
+  connect('Tupiza', 'La Plata', 'Soria Galvarro', plataTupiza, soriaTupiza, ['N','S'])
+  const topater = puntoAvaroa(puenteTopater.s,puenteTopater.d)
+  const costado = [-807.221,640.153]
+  bothWays('Tablero de Topáter',[-822.787,631.741],[-822.787,648.831])
+  bothWays('Escalera norte de Avaroa',[-814.1,606.812],[-826.24,609.582])
+  bothWays('Pasando junto al quiosco',[-815.7,679.62],[-826.7,676.49])
+  bothWays('Desde San Miguel al puente',costado,topater)
+  bothWays('Desde la cuesta al puente',pieCuesta,topater)
+  bothWays('Desde el busto por el borde del estanque',[-844.682,630.53],topater)
+  bothWays('Paseo al pie de la fuente',[-815.4,606.6],[-814.2,679.14])
+  for (const [a,b] of [[topater,costado],[costado,topater]]) {
+    const l=lengths.get(a+'→'+b)
+    check(l>73 && l<99, 'Atajo por el agua o desvío fuera de Avaroa desde '+a)
+  }
+  for(const [s,d] of [[-4.26,-3.02],[8,.53],[15.72,-.374],[20.325,2.37],[20.325,-2.99],[26.126,43.834]])
+    check(city.blocked(...puntoAvaroa(s,d)), 'Peana, quiosco o estanque atravesable en '+[s,d])
+  bothWays('Herrera desde la Soria hasta la misión',[-775.55,714.26],[-807.21,683.22])
+  const altaPlata=[-794.2,716.673], bajaHerrera=[-782.39,713.44]
+  bothWays('Cuesta de La Plata hasta Montesinos',[-804.12,683.42],plataMontesinos)
+  bothWays('Desde la casa de la roca a la cresta',[-799.143,734.682],altaPlata)
+  bothWays('Paso junto a los agaves y el reductor',[-802.47,696.15],[-796.61,710.91])
+  bothWays('Entre La Plata y Herrera por la bifurcación',bajaHerrera,altaPlata)
+  for (const [a,b] of [[bajaHerrera,altaPlata],[altaPlata,bajaHerrera]]) {
+    const d=lengths.get(a+'→'+b)
+    check(d>49 && d<81,'Atajo a través del paredón o desvío fuera de Herrera desde '+a)
+  }
+  for (const side of [-1, 1]) {
+    bothWays('Gradas laterales de Montesinos ' + side,
+      puntoGrada(1.92, side*3.01), puntoGrada(largoGradas-0.49, side*3.01), 'Montesinos')
+    check(city.blocked(...puntoGrada(9.88, side*1.748)), 'Macetero de la escalinata atravesable')
+    check(city.blocked(...puntoGrada(0.662, side*2.156)), 'Farol del primer descanso atravesable')
+  }
+  // Las tres franjas deben quedar libres entre los faroles y jardineras
+  // sin depender del rodeo que pudiera encontrar la navegación.
+  for (const d of [-3.01, 0, 3.01]) {
+    for (let s = 1.92; s < largoGradas-0.49; s += 0.1) {
+      if (blocked(...puntoGrada(s,d))) {
+        issues.push('Paso obstruido en las gradas de Montesinos ' + [s,d])
+        break
+      }
+    }
+  }
+  check(city.blocked(-609.64, 573.71), 'Tupiza atravesaba la manzana hacia la 6 de Octubre')
+  // Llegar a pie desde las cuatro esquinas, rodear la fuente y regresar
+  // por la acera del mercado sin atravesar los puestos ni los macizos.
+  const estePila = [-699.36, 547.61], oestePila = [-710.03, 548.65]
+  bothWays('Ranchería desde La Paz', pazMercado, estePila)
+  bothWays('Ranchería desde Tupiza', pazTupiza, estePila)
+  bothWays('Ranchería desde León', soriaLeon, oestePila)
+  bothWays('Ranchería desde Soria Galvarro', soriaTupiza, oestePila)
+  bothWays('A ambos lados de la fuente', oestePila, estePila)
+  for (const [x, z, sitio] of [[-704.73, 548.13, 'pila'], [-711.43, 528.41, 'puesto'],
+    [-717.82, 547.95, 'reja del jardín']])
+    check(city.blocked(x, z), 'Se atraviesa ' + sitio + ' de la Ranchería')
+
+  // Probar las vueltas cortas junto al chaflán, los cerramientos y las
+  // mezcladoras. Los trayectos largos pueden pasarse a la acera opuesta.
+  bothWays('Santiaguito por la ochava de Herrera', [-426, 713.1], [-420.12, 723])
+  bothWays('Cortinas de Pagador a lubricantes', [-450.2, 841.22], [-460.6, 825.28])
+  bothWays('Montesinos junto a las mezcladoras', [-429.5, 831.38], [-442, 841.4])
+
+  bothWays('La acera por el puesto de La Esmeralda', [-589.28, 719.98], [-591.92, 731.21])
+  check(city.blocked(-591.05, 724.57), 'Se atraviesa el puesto de La Esmeralda')
+  bothWays('Por la mesa del taller de la 6', [-584.92, 739.35], [-586.77, 747.86])
+  check(city.blocked(-584.39, 741.15), 'Se atraviesa la mesa del taller')
+  bothWays('Por la 6 de Octubre junto a Kalos y Peñas', [-611.66, 807.49], [-628.22, 857.21])
+  bothWays('De Montesinos a Caro por la óptica', [-602.03, 807.11], [-618.97, 857.85])
+  bothWays('De la 6 a Calzados Emanuel por Ardentía', [-636.23, 881.77], [-641.34, 869.67])
+  bothWays('De la 6 al centro médico por Caro', [-628.84, 882.99], [-617.08, 877.92])
+  bothWays('Delante de Madison y la fotocopiadora', [-650.01, 961.14], [-654.93, 949.8])
+  check(city.blocked(-656.45, 958.26), 'Se atraviesa el poste indicador de Cochabamba')
+  bothWays('Del pasaje a Latina por la 6 de Octubre', [-675.38, 985.24], [-692.06, 1034.49])
+  bothWays('Bajo el medallón del Rectorado', [-673.44, 1002.58], [-679.46, 1020.28])
+  check(city.blocked(-677.03, 1015.39), 'Se atraviesa el cajero del Rectorado')
+  bothWays('Por el zócalo de Herrera y 6 de Octubre', [-595.48, 705.19], [-588.17, 715.41])
+  bothWays('Potosí frente al garaje de Lira', [-371.49, -109.31], [-373.47, -96.07])
+  bothWays('La acera de las recargas de Lira', [-363.4, -80.13], [-365.19, -67.82])
+  bothWays('La franja libre tras los setos de Huari', [-379.44, -54.29], [-383.58, -25.65])
+  bothWays('La cortina de chapa al sur de Oblitas', [-394.34, 58.7], [-395.72, 71.87])
+  bothWays('Por los postigos de Potosí y 1.º de Noviembre', [-465.18, 621.25], [-475.15, 629.14])
+  bothWays('Por la reja de 1.º de Noviembre', [-461.5, 644.91], [-450.02, 637.86])
+  bothWays('La casa de calamina sobre Pagador', [-404.24, 642.39], [-398.51, 652.11])
+  bothWays('La caseta junto a los dos dinteles de Herrera', [-568.89, 698.4], [-559.08, 698.93])
+  check(city.blocked(-565.01, 698.03), 'Se atraviesa la caseta de Herrera')
+  bothWays('Los dos bolardos del balcón de Herrera', [-539.93, 699.95], [-522.35, 700.91])
+  bothWays('Piroska por el borde de la ochava', [-471.38, 703], [-477.5, 693.26])
+  bothWays('Por los postigos granates hasta Herrera', [-486.12, 694.32], [-498.13, 702.11])
+  bothWays('De la tienda a la ampliación del Saracho', [-494.88, 740.09], [-497.94, 747.79])
+  check(city.blocked(-495.78, 744.56), 'Se atraviesa el banco de la tienda de Potosí')
+  bothWays('El andamio de Montesinos y Potosí', [-525.71, 794.87], [-539.45, 802.18])
+  bothWays('El chaflán de las aulas del Saracho', [-511.81, 806.73], [-517.06, 796.11])
+  bothWays('La casa blanca de Montesinos y Potosí', [-527.05, 821.14], [-514.37, 814.87])
+  bothWays('El ciprés de la tienda de regalos', [-547.53, 892.21], [-552.27, 880.89])
+  bothWays('La tapia de teja de Potosí a Caro', [-560.74, 906.01], [-550.12, 900.29])
+  bothWays('Escalera y semáforo de Martínez', [-466.57, 908.68], [-477.94, 914.58])
+  bothWays('Por dentro de la baranda de primaria', [-511.87, 912.88], [-499.5, 916.86])
+  check(city.blocked(-505.77, 913.51), 'Se atraviesa la baranda metálica de Caro')
+  for (const [x, z, sitio] of [[-564.91, 929.55, 'mesa de Gamarra'], [-553.8, 887.56, 'jardinera de Caro'],
+    [-546.81, 869.81, 'tienda del toldo amarillo']])
+    check(city.blocked(x, z), 'Falta la colisión de la ' + sitio)
+
+  bothWays('Zócalo de Caro junto a HU-AL', [-464.47, 937], [-453.82, 931.5])
+  bothWays('Cochabamba por Ferromín', [-487.44, 999.01], [-498.1, 1004.96])
+  bothWays('La lona de Impacto y la imprenta Luz', [-471.93, 1009.03], [-478.21, 998.11])
+  bothWays('Imprenta Aiker y su transformador', [-623.49, 1082.62], [-618.43, 1094.64])
+  bothWays('Tintorería bajo los dos letreros', [-610.42, 1097.46], [-598.95, 1092.39])
+  bothWays('Ormoj junto a los semáforos de Junín', [-642.43, 1160.53], [-654.05, 1165.89])
+  bothWays('Imprenta Sandoval desde Cochabamba', [-500.09, 1013.21], [-494.05, 1024.26])
+  bothWays('Serigrafía junto al semáforo de Ayacucho', [-514.01, 1103.41], [-524.52, 1108.66])
+  bothWays('De Ayacucho a Los Andes', [-497.84, 1117.45], [-503.97, 1105.65])
+  bothWays('Espejos de Jhoana hacia Junín', [-522.15, 1211.31], [-528.3, 1199.43])
+  bothWays('Paso ante la lanería de Junín', [-538.51, 1197.85], [-548.98, 1202.84])
+  bothWays('Umbral de Pagador en 1 de Noviembre', [-404.24, 642.39], [-398.51, 652.11])
+  bothWays('Tubos de la ferretería en Cochabamba', [-484.48, 1028.32], [-474.16, 1022.59])
+  bothWays('Vuelta al farol de Sofía', [-557.23, 1274.14], [-567.89, 1279.89])
+  bothWays('La frutería y El Especial', [-542.01, 1286.57], [-548.01, 1275.35])
+  bothWays('La Moderna junto a la lechería', [-567.54, 1286.91], [-562.73, 1296.8])
+  bothWays('Boutique Nissi desde Comercial Fortaleza', [-473.9, 1296.27], [-486.19, 1302.7])
+  bothWays('Galería de Junín y Velasco', [-466.58, 1236.93], [-460.77, 1248.37])
+  const velascoJunin = [-452.07, 1237.32], velascoMier = [-472.21, 1310.8]
+  connect('Junín', 'Pagador', 'Velasco Galvarro', row('Junín')[3], velascoJunin, ['N', 'S'])
+  connect('Adolfo Mier', 'Pagador', 'Velasco Galvarro', row('Adolfo Mier')[3], velascoMier, ['N', 'S'])
+  connect('Velasco Galvarro', 'Junín', 'Adolfo Mier', velascoJunin, velascoMier, ['O', 'E'])
+
   // Ballivián nace en Tarija. No existe un cruce directo con la 6.
   const aldana = row('Aldana')
   const ballivian = row('Ballivián')
@@ -348,6 +558,9 @@ async function checkCenter({ streets, crossings }) {
   const velascoEnd = [-605.1, 1826.49]
   const soria = [-982.58, 1561.87]
   const plata = [-1072.51, 1538.89]
+  bothWays('Por las dos banderas al sur de Aldana', [-890.63, 1602.23], [-897.69, 1622.12])
+  bothWays('De los balcones al consultorio de la 6', [-928.55, 1680.99], [-941.36, 1716.68])
+  bothWays('Del testero de La Rotonda al zaguán', [-924.31, 1695.81], [-937.5, 1732.06])
   bothWays('Desvío de 6 de Octubre a Tarija', turn, tarija)
   // Frente a la plaza Ingavi el jardín llega hasta la acera este.
   connect('Tarija', '6 de Octubre', 'plaza Ingavi', tarija, southGate, ['O'])
@@ -460,6 +673,8 @@ async function checkCenter({ streets, crossings }) {
   fromPlaza('plaza Ingavi', ...via(1, row('Desvío a Tarija')), tarija, ingavi)
   fromPlaza('Potosí sur', ...via(2, ballivian), potosiEnd)
   fromPlaza('Pagador sur', ...via(3, ballivian), pagadorEnd)
+  fromPlaza('Faro de Conchupata', ...via(1,row('Montesinos')), soriaMontesinos, plataMontesinos, mirador)
+  fromPlaza('el puente de Topáter', ...via(1,row('Herrera')), pazHerrera, soriaHerrera, pieCuesta, topater)
   fromPlaza('la estación', ...via(3, aldana), velascoA, mural)
 
   const murguia = [-1042.72, 1446.13]
@@ -473,6 +688,9 @@ async function checkCenter({ streets, crossings }) {
   fromPlaza('parque Bolívar', paseoBolivar)
   fromPlaza('Castro Padilla', padilla)
   fromPlaza('Unión Nacional', ...via(1, row('Aroma')), gazebo)
+  fromPlaza('Rodríguez y La Paz', ...via(1, row('Rodriguez')), pazRodriguez)
+  fromPlaza('la Ranchería', ...via(1, row('León')), pazLeon, estePila)
+  fromPlaza('el callejón Tupiza', ...via(1, row('León')), pazLeon, callejon, remate)
   for (const [label, cross, end] of [
     ['Alameda de Villarroel', villaN, [-334, 146.7]],
     ['Paseo del Jesús María', villaN, [-224, 156.95]],
@@ -499,6 +717,7 @@ async function checkCenter({ streets, crossings }) {
   for (const [x, z] of [
     [-1015, 1241],
     [-313, -298],
+    mirador,
     [-616, 1755],
     [-384, 22],
     [-647, 1220],

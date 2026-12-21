@@ -1,4 +1,4 @@
-import {cuadra,acera,predio as casa,puerta,local,cortina} from './predios'
+import {cuadra,acera,predio as casa} from './predios'
 
 const cal=0xf6f1e6
 
@@ -27,7 +27,7 @@ export const potosiNorte=[
   ...cuadra(calle,'LIRA','OBLITAS',
     acera(-369.65,-117.04,[
       casa(9.3,'esquinaLira',4.15,0xd5bcae,[],{roof:'zinc',plainRoof:true,alturaPlaca:3.262}),
-      casa(3.27,'tapial',3.98,'humo',[local('','pasaje')]),
+      casa(3.27,'garajeLira',3.736,0xc4b39c,[],{customBlock:true,muroHasta:0,plainRoof:true,sinBajante:true}),
       vivienda(8.54,7.04,'cal',[[.278,1.155,'reja'],[.536,1.146,'madera']],
         [[.223,1.421],[.49,1.436],[.816,1.458]],{marco:0xf4eee0,zocalo:0x777976}),
       vivienda(8.51,6.79,0xd47f6f,[[.194,1.957,'reja'],[.572,1.284,'malla'],[.898,.982,'malla']],
@@ -36,10 +36,9 @@ export const potosiNorte=[
       vivienda(8.94,6.992,0xe0d0b2,[[.186,1.559,'reja'],[.514,1.502,'madera'],[.852,.917,'madera']],
         [[.204,1.473,.974],[.494,1.465,1],[.847,1.083,.964]],{zocalo:0x938370,marco:0x774437}),
       casa(14.71,'huariLira',4.914,0x5f5053,[],{bandera:true,plainRoof:true}),
-      casa(10.25,'listones',7.132,0xf3e6d0,[cortina(0x783732),puerta(),cortina(0x973f2d)],
-        {plainRoof:true,ejes:3,zocalo:0xccb396,marco:0x79412d,azulejos:true}),
+      casa(10.25,'aletasPotosi',7.132,0xf1e2c7,[],{plainRoof:true,sinBajante:true}),
       vivienda(4.01,3.651,'piedra',[[.51,3.688,'metal',3.396,0xac4938]]),
-      casa(6.39,'ladrillo',9.591,0xac714b,[puerta(),puerta(),puerta()],{ejes:2,zocalo:0x998573}),
+      casa(6.39,'tableroLira',9.591,0xac714b,[],{ladrilloVisto:true,plainRoof:true,sinBajante:true}),
       vivienda(5.75,10.18,0xe59577,[[.527,2.752,'porton',3.05]],[[.471,4.838,1.49,5.293],[.471,4.838,1.49,8.293]],
         {vuelo:.72,base:3.743,marco:0x81453f,moldura:0xbf5944,faja:3.792,zocalo:0xb28d7a,pieza:'azulejos'}),
       casa(11.43,'verjasLira',6.86,0xded9c9,[],{retiro:2.68,roof:'zinc',plainRoof:true}),
@@ -49,9 +48,9 @@ export const potosiNorte=[
         [[.159,2.951,1.884],[.497,2.973,1.884],[.812,3.142,1.884]],
         {vuelo:.285,base:3.623,faja:3.623,marco:0x665441,moldura:0xf2eada,zocalo:0xb99c79}),
       vivienda(4.47,6.82,0xc98c81,[[.541,1.89,'reja']],[[.541,1.823,1.063]],{zocalo:0x874a44,roof:'zinc',alturaPlaca:3.446}),
-    ],{...adoquin,ensanche:.87,aparcar:[5.1,11.1,24.3,53.61,79.61,86.66,108.73,124.85],
-       postes:[3.54,43.34,65.17,98.89,115.1],arboles:[1.72,8.53,18.73,28.38,46.34,62.92,76.33,89.36,97.23,106.57,119.25,124.28,130.5],
-       setos:[[66.57,71.45,2,1.691],[73.36,78.6,2,1.281]],poda:true}),
+    ],{...adoquin,ensanche:.87,aparcar:[5.1,17.13,24.3,53.61,79.61,86.66,108.73,124.85],
+       postes:[3.54,43.34,64.808,84.68,98.89,115.1],pintados:[3],arboles:[1.72,8.53,18.73,28.38,46.34,62.92,76.33,89.36,97.23,106.57,119.25,124.28,130.5],
+       setos:[[66.57,71.45,2,1.832,'corte'],[73.36,78.6,2,1.644,'corte']],poda:true}),
     acera(-388.81,16.88,[
       vivienda(2.79,6.82,0xc98c81,[[.5,1.13,'malla',2.498]],[[.5,1.469,1.09]],{zocalo:0x874a44,roof:'zinc'}),
     ],ochava),
@@ -60,7 +59,7 @@ export const potosiNorte=[
       vivienda(6.47,10.361,'arena',[[.2,1.713,'reja'],[.571,1.123,'madera'],[.864,1.062,'madera']],
         [[.256,2.334,1.47,5.089],[.717,2.264,1.47,5.089],[.256,2.334,1.347,8.129],[.717,2.264,1.347,8.129]],
         {marco:0x883c30,zocalo:0xb29979,faja:6.528,moldura:0xcead84,bandera:true}),
-      casa(5.61,'adobe',4.16,'arena',[puerta(),local('tigo','abarrotes','tigo',{reja:true})],{roof:'zinc'}),
+      casa(5.61,'recargasLira',4.038,0xcebaa1,[],{plainRoof:true,sinBajante:true}),
       casa(10.44,'miradorLira',9.77,'marfil',[],{plainRoof:true}),
       casa(22.06,'chaletLira',3.363,0xd6a75f,[],{customBlock:true}),
       casa(18.66,'diagonalesLira',6.438,'crema',[],{plainRoof:true,muroHasta:3.663,customBlock:true}),
@@ -69,7 +68,7 @@ export const potosiNorte=[
       vivienda(16.73,4.37,'arena',[[.237,1.53,'madera',2.812],[.528,1.422,'madera',2.81],[.819,1.913,'reja',1.182]],[],
         {roof:'zinc',altoBase:.584,zocalo:0x92775d,marco:0x422f28,alturaPlaca:3.573}),
     ],{...adoquin,ensanche:.87,aparcar:[38.13,69.85,99.63,110.5],postes:[2.13,15.18,39.3,56.93,71.92,95.3,133.49],
-       setos:[[7.24,12.47,3,.613],[17.19,29.41,6,.873],[81.28,86.53,2,1.636],[90.51,94.16,1,1.473]],
+       setos:[[7.24,12.47,3,.613],[17.19,29.41,6,.873],[41.56,42.88,1,1.992,'pino'],[81.28,86.53,2,1.636],[90.51,94.16,1,1.473]],
        arboles:[33.421,102.54,111.79,121.45,130.61],poda:true})),
 
   ...cuadra(calle,'OBLITAS','VILLARROEL',
@@ -86,7 +85,7 @@ export const potosiNorte=[
         [[.26,2.115,1.239,4.547],[.728,2.24,1.239,4.547]],{marco:cal,cristal:'verde',vuelo:.483,base:3.161,faja:3.154,moldura:0xe1c59d,bandera:true}),
       vivienda(9.84,6.484,0xb3b4ad,[[.144,1.22,'madera'],[.492,1.227,'malla'],[.846,1.325,'malla']],
         [[.226,1.423,1.368,4.972],[.783,1.423,1.368,4.972]],{altoBase:3.16,zocalo:0xc4af99,marco:0xd5d6cf,faja:3.267,moldura:cal,oculo:true}),
-      casa(4.79,'ladrillo',6.75,0xb38260,[puerta(),cortina(0x845044)],{ejes:1,ladrilloVisto:true}),
+      casa(4.79,'ladrilloPotosiOblitas',6.73,0xb38260,[],{ladrilloVisto:true,plainRoof:true,sinBajante:true}),
       vivienda(2.971,4.548,0xc8bca4,[[.438,1.153,'madera',2.643]],[],{roof:'tile',zocalo:0x9e8a70}),
       vivienda(5.351,6.762,0x67976a,[[.243,1.51,'reja',1.393],[.718,1.389,'madera']],[[.509,1.86,1.214,5.428]],
         {marco:0xe5dabc,moldura:0x8f4a42,zocalo:0x8c8779,faja:3.51,altoBase:.694}),

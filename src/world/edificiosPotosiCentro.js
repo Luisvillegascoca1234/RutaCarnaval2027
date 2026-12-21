@@ -1,6 +1,7 @@
 import {ventana,alero} from './carpinteria'
 import {banderola} from './localesCentro'
 import {rejas} from './edificiosPagador'
+import {tejadoTapiaCaro} from './tapiaCaro'
 
 const cal=0xf7f2e6,gris=0x999186,piedra=0xb6a991,azul=0x275b84,hierro=0x393534,
   vino=0x823b34,negro=0x292b30,teja=0xbd6246,cafe=0x664032,oro=0xc09a58,marfil=0xeadcb9
@@ -195,7 +196,8 @@ function americano(g,detalle){
 
 function tapiaAntigua(g,detalle){
   const {W,panel,box,r}=g
-  alero(g,detalle,0x825e38)
+  if(g.p.customRoof)tejadoTapiaCaro(g,detalle)
+  else alero(g,detalle,0x825e38)
   if(!detalle)zocalo(g,1.036,0xa39474)
   const n=g.p.calle==='POTOSÍ'?4:2
   for(let i=0;i<n;i++){

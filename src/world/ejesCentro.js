@@ -1,5 +1,8 @@
+import { pisoPresidente } from './pisoPresidente'
 import { enPlaya } from './playaEstacion'
 import { enIngavi } from './octubreSurIngavi'
+import { pisoConchupata } from './pisoConchupata'
+import { pisoMontesinos } from './pisoMontesinos'
 import { enUnion } from './pisoUnion'
 import data from './startBlocks'
 import { frentes } from './cuadras'
@@ -122,7 +125,10 @@ for(const [t,...rings] of data.blocks){
       const a=frentes.get(source[i].join())
       if(!a || a.sinEje || source[i]===source[j])continue
       const tramo=borde(a,p,a.hastaEsquina??ring[j])
-      if(tramo.L>=5 && tramo.semicalzada>=1.35 && tramo.semicalzada<13.1)tramos.push(tramo)
+      // El callejón sin salida conserva dos aceras anchas junto a una
+      // única vía estrecha. No hay postes ni estacionamiento en su interior.
+      const minimo=a.calle==='CALLEJÓN TUPIZA'?.91:1.35
+      if(tramo.L>=5 && tramo.semicalzada>=minimo && tramo.semicalzada<13.1)tramos.push(tramo)
     }
   }
 }
@@ -156,7 +162,8 @@ for(const t of tramos){
 }
 
 export function zonaPaseo(x,z,distanciaRuta) {
-  if(distanciaRuta<=240 || enIngavi(x,z) || enUnion(x,z) || enPlaya(x,z))return true
+  if(distanciaRuta<=240 || enIngavi(x,z) || enUnion(x,z) || enPlaya(x,z) || pisoMontesinos(x,z) || pisoPresidente(x,z) || pisoConchupata(x,z))return true
+  if(x>-731 && x< -679 && z>522 && z<570)return true // Interior de la Ranchería.
   const cerca=celdas.get(clave(indice(x),indice(z)))
   if(!cerca)return false
   for(const t of cerca){

@@ -13,6 +13,26 @@ import { edificiosSucre } from './edificiosSucre'
 import { colegio } from './colegioBolivar'
 import { edificiosWashington } from './edificiosWashington'
 import { edificiosMontesNorte } from './edificiosMontesNorte'
+import { graficaModerna } from './modernaMier'
+import { esquinaSofia } from './sofiaMier'
+import { especialMier } from './especialMier'
+import { agenciaYTiendas } from './agenciaMier'
+import { prendasMier } from './torreMier'
+import { puestosDelMercado } from './camperoMier'
+import { fortalezaMier } from './fortalezaMier'
+import { esquinaJuninVelasco } from './obraJunin'
+import { recargasVelasco } from './recargasVelasco'
+import { imprentaAiker } from './torreAiker'
+import { tintoreriaSocavon } from './tintoreriaAyacucho'
+import { sanMartinPotosi } from './sanMartinPotosi'
+import { consultoriosPotosi } from './consultoriosPotosi'
+import { esquinaOrmoj } from './ormojJunin'
+import { polifuncionalUTO } from './polifuncionalEconomia'
+import { copycentroPotosi } from './copycentroPotosi'
+import { tejasPotosi } from './tejasPotosi'
+import { copiasDeLaSeis } from './patioDeLasCopias'
+import { libreriasEnLaSeis } from './libreriasDeLaSeis'
+import { ingresoRectorado } from './rectoradoSeis'
 
 export const groups = [
   edificiosUniversidad,
@@ -29,6 +49,26 @@ export const groups = [
   colegio,
   edificiosWashington,
   edificiosMontesNorte,
+  graficaModerna,
+  esquinaSofia,
+  especialMier,
+  agenciaYTiendas,
+  prendasMier,
+  puestosDelMercado,
+  fortalezaMier,
+  esquinaJuninVelasco,
+  recargasVelasco,
+  imprentaAiker,
+  tintoreriaSocavon,
+  sanMartinPotosi,
+  consultoriosPotosi,
+  esquinaOrmoj,
+  polifuncionalUTO,
+  copycentroPotosi,
+  tejasPotosi,
+  copiasDeLaSeis,
+  libreriasEnLaSeis,
+  ingresoRectorado,
 ]
 
 registerStyles(groups)

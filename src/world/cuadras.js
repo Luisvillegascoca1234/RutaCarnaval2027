@@ -1,5 +1,17 @@
+import { plataLeon } from './plataLeon'
+import { plataAvaroa } from './plataAvaroa'
+import { prediosPresidente } from './prediosPresidente'
+import { frenteExplanada } from './frenteExplanada'
+import { soriaHerrera } from './soriaHerrera'
+import { frentesDiagonal } from './diagonal'
+import { plataMontesinos } from './plataMontesinos'
+import { gradasMontesinos } from './gradasMontesinos'
+import { soriaCaro } from './soriaCaro'
+import { soriaRancheria } from './soriaRancheria'
 import { ballivian } from './ballivian'
 import { surAldana } from './surAldana'
+import { callejonTupiza } from './callejonTupiza'
+import { laPaz } from './laPaz'
 import { acerasUnion } from './parqueUnion'
 import { comercioNoviembre } from './comercioNoviembre'
 import { aldana } from './aldana'
@@ -43,7 +55,7 @@ import { octubre } from './octubre'
 import { washington } from './washington'
 import { cochabambaOeste } from './cochabambaOeste'
 
-export const aceras = [...ballivian,...floresOeste,...sotomayor,...barrientos,...paseoPotosi,...acerasUnion,...surAldana,...comercioNoviembre,...aldana,...potosiNorte,...octubreSur,...octubreNorte,...octubre,...potosi,...pagadorNorte,...pagadorSur,...transversalesNorte,...junin,...adolfoMier,...sucre,...murguia,...sargentoFlores,...oblitas,...villarroel,...aroma,...rodriguez,...leon,...primeroNoviembre,...herrera,...velasco,...velascoNorte,...ayacucho,...soria,...plataSur,...octubreComercial,...potosiComercial,...montesinos,...washington,...cochabambaOeste]
+export const aceras = [...ballivian,...floresOeste,...sotomayor,...barrientos,...paseoPotosi,...acerasUnion,...laPaz,...callejonTupiza,...soriaRancheria,...soriaHerrera,...soriaCaro,...frentesDiagonal,...gradasMontesinos,...prediosPresidente,...frenteExplanada,...plataMontesinos,...plataAvaroa,...plataLeon,...surAldana,...comercioNoviembre,...aldana,...potosiNorte,...octubreSur,...octubreNorte,...octubre,...potosi,...pagadorNorte,...pagadorSur,...transversalesNorte,...junin,...adolfoMier,...sucre,...murguia,...sargentoFlores,...oblitas,...villarroel,...aroma,...rodriguez,...leon,...primeroNoviembre,...herrera,...velasco,...velascoNorte,...ayacucho,...soria,...plataSur,...octubreComercial,...potosiComercial,...montesinos,...washington,...cochabambaOeste]
 export const frentes = new Map(aceras.map(a=>[[a.x,a.z].join(),a]))
 
 // Mantener las divisiones y abscisas originales para las cuatro esquinas

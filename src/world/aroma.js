@@ -96,7 +96,7 @@ export const aroma=[
       casa(13.9,'vecindad',7.75,'humo',[local('','abarrotes'),puerta(),puerta('malla')]),
     ],{arboles:[10.4,18.7,34.8,43.1],sinInicio:true,poda:true,aparcar:[13.4,21.7,41.5]}),
     acera(-298.99,278.36,[
-      casa(19.3,'tapiaOblitas',3.29,'humo'),
+      casa(19.3,'tapiaAromaPagador',3.29,0xbdb2a2,[],{retorno:true,sinPlaca:true}),
       casa(12.7,'patio',4.33,'perla',[puerta(),chapa()]),
       casa(6.1,'adobe',4.17,'arena',[puerta(),puerta('malla')]),
     ],{sinFin:true,aparcar:[]}),

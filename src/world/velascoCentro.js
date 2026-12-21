@@ -123,12 +123,12 @@ export const velasco=[
   // cruce, la tapia de calamina y las torres continúan hasta Bolívar.
   ...cuadra(calle,'JUNÍN','ADOLFO MIER',
     acera(-461.03,1240.13,[
-      casa(16.3,'construccion',14.32,'ladrillo',[],{plainRoof:true}),
-      casa(11.7,'ladrillo',7.87,'ladrillo',[puerta(),local('','ferreteria'),chapa(0x655f51)]),
-      casa(10.2,'adobe',4.92,'crema',[cortina(),puerta(),puerta('porton')]),
-      casa(10.1,'galpon',5.34,'marfil',[puerta('malla'),local('Punto Entel','celulares','tigo'),local('LIBRERÍA','libros','amarillo')],{marco:0xad733e}),
-      casa(16.2,'galpon',5.32,'marfil',[local('','ropa'),puerta(),local('CONFECCIONES','ropa','blanco',{bandera:'CONFECCIONES'}),cortina()]),
-    ],{baldosas:true,postes:[7.24,32.4,53.7],sombrillas:[20.1,39.6,45.3,56.6,60.1],aparcar:[17.2,25.6,32.2,49.3]})),
+      casa(16.3,'obraJunin',14.079,'ladrillo',[],{customBlock:true,muroHasta:0,customRoof:true,sinBajante:true,sinPlaca:true,ocupacion:[[.024,.189,.743]]}),
+      casa(10.43,'portalesVelasco',4.344,0xe3d3bc,[],{customRoof:true,sinBajante:true,ocupacion:[[.55,.679,.681]]}),
+      casa(5.24,'vivaVelasco',4.344,0xd5ded1,[],{customRoof:true,sinBajante:true}),
+      casa(14.95,'puntoVelasco',5.442,0xe9d7ae,[],{plainRoof:true,sinBajante:true,ocupacion:[[.633,.752,.958],[.781,.946,.651]]}),
+      casa(13.51,'comercialFortaleza',5.79,0xe2c89c,[],{plainRoof:true,sinBajante:true,ocupacion:[[.115,.506,.667]]}),
+    ],{baldosas:true,postes:[7.24,32.4,53.7],sombrillas:[36.72,45.22,56.6],aparcar:[17.2,25.6,32.2,49.3]})),
   ...cuadra(calle,'JUNÍN','BOLÍVAR',
     acera(-487.21,1397.61,[
       casa(12.3,'casonaArcos',5.34,'cal',[],{ejes:3,roof:'zinc'}),

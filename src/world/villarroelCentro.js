@@ -110,7 +110,7 @@ export const villarroel=[
       casa(16.281,'portonBlancoVillarroel',7.392,0xd3cbba,[],{customBlock:true,muroHasta:2.916}),
       casa(28.173,'cercaPiedraVillarroel',7.484,'cal',[],{customBlock:true,muroHasta:0}),
       casa(33.763,'jardinHastialesVillarroel',6.857,0xdccbad,[],{customBlock:true,muroHasta:0}),
-      casa(21.8,'verjaPiedra',7.53,'marfil',[],{retiro:1.46,roof:'tile'}),
+      casa(21.8,'retornoChalet',7.53,'marfil',[],{customBlock:true,muroHasta:0,plainRoof:true,sinPlaca:true}),
     ],{...arbolada([11.93,24,32,40,51.2,59.8,68.1,78.6,85.7,99,106]),
       semaforo:'inicio',frenteCruce:true,postes:[4.038,39.376,67.574,89.727],aparcar:[31.618,59.931,99.47]})),
   ...cuadra(calle,'PAGADOR','VELASCO GALVARRO',

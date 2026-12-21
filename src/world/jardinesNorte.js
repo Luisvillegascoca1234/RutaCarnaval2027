@@ -1,9 +1,18 @@
+import { parqueAvaroa } from './parqueAvaroa'
+import { patioDeSanMiguel } from './naveSanMiguel'
+import { cuestaLaPlata } from './cuestaLaPlata'
+import { escalinataPresidente } from './escalinataPresidente'
+import { teatroMendizabal } from './teatroMendizabal'
 import { paseoVillarroel } from './paseoVillarroel'
 import { pasarelaBelzu } from './pasarelaBelzu'
 import { islaPlayaEstacion } from './playaEstacion'
 import { plazaIngavi } from './octubreSurIngavi'
 import { alamedaVillarroel } from './potosiNorteAlameda'
 import { alamedasFlores } from './senalesFlores'
+import { altitude } from './grade'
+import { paseoConchupata } from './conchupata'
+import { escalinataMontesinos } from './escalinataMontesinos'
+import { plazaRancheria } from './rancheria'
 import { parqueUnion } from './parqueUnion'
 import { parqueBolivar } from './parqueBolivar'
 import { castroPadilla } from './plazuelaPadilla'
@@ -34,7 +43,7 @@ const color=new T.Color()
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
 function registrarPaseo(cell,disco) {
-  return function conjunto(x,z,angulo,trazar) {
+  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,inscripciones}={}) {
     const c=cell(x,z)
     const punto=(s,d)=>[x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo)]
     const obstaculo=(s,d,r)=>disco(...punto(s,d),r)
@@ -43,6 +52,17 @@ function registrarPaseo(cell,disco) {
       const acera=cell(a,b)
       ;(acera.arboles??=[]).push([a,b,h,forma])
       obstaculo(s,d,.213+.022*h)
+    }
+    // Los carteles del espacio público comparten el lote de letras
+    // de las fachadas cercanas y desaparecen a la misma distancia.
+    if(inscripciones){
+      c.hasFront=true
+      const transformar=(s,y,d)=>{
+        const [a,b]=punto(s,d)
+        return [a,cotaAbsoluta?y-altitude(a,b):y,b]
+      }
+      ;(c.inscripciones??=[]).push((signos,texto)=>inscripciones((titulo,w,h,color,plano)=>
+        texto(signos,titulo,w,h,plano,color,transformar)))
     }
     const trazo=trazar(obstaculo,arbol)
     ;(c.paseos??=[]).push((batch,cylinder,esfera)=>{
@@ -58,7 +78,12 @@ function registrarPaseo(cell,disco) {
         const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2]
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
       }
+      const desde=batch.p.length
       trazo({caja,tubo,globo,paño,viga})
+      // Una terraza horizontal puede abarcar varias pendientes. Descontar
+      // la rasante en cada vértice, también en las barandas y las huellas.
+      if(cotaAbsoluta)for(let i=desde;i<batch.p.length;i+=3)
+        batch.p[i+1]-=altitude(batch.p[i],batch.p[i+2])
     })
   }
 }
@@ -94,6 +119,14 @@ export function jardinesNorte(cell,disco) {
   conjunto(-329.66,-277.33,-1.276,paseoSotomayor)
   alamedasFlores(conjunto)
   parqueUnion(conjunto,banco,farol)
+  plazaRancheria(conjunto,banco)
+  escalinataMontesinos(conjunto)
+  escalinataPresidente(conjunto)
+  paseoConchupata(conjunto)
+  cuestaLaPlata(conjunto)
+  patioDeSanMiguel(conjunto)
+  parqueAvaroa(conjunto)
+  teatroMendizabal(conjunto)
   pasarelaBelzu(conjunto)
   paseoVillarroel(conjunto,banco,farol,jardin)
   plazaIngavi(conjunto,banco,farol)
