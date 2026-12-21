@@ -1,4 +1,5 @@
 import * as T from 'three'
+import relieve from './relieve.js'
 
 // Subida desde Presidente Montes hasta Petot. El cambio de rasante sigue
 // los cruces de las manzanas. Pendiente inferida de las vistas de Mier y
@@ -14,43 +15,43 @@ const A = 0.958,
   plazaSpan = 44,
   plazaSlope = 0.036
 export const uphill = (x, z) => -A * (x + 1040) - B * (z - 1131)
-// Relieve local de Conchupata. El plano oriental sigue la traza de las
-// gradas de Montesinos. Los otros tres devuelven la rasante al plano de
-// la ciudad antes de la Ranchería y de Cochabamba. Alturas estimadas.
-const cx = -817.8, cz = 754.2, mid = 775.45, skew = 0.06336, scale = 0.68, rise = 0.097
-const u = (x, z) => x - cx + skew * (z - mid)
-const v = (x, z) => (z - cz) * scale
-// En la cima, la explanada del Faro y el paso a los pies del teatro
-// comparten una meseta. Desde la arista oriental se sigue bajando por
-// las mismas gradas. Las distancias aquí se miden sobre los ejes u y v.
-const oeste = 64.8, norte = 19.176
-const meseta = (x, z) => {
-  const a = u(x,z), b = v(x,z)
-  return Math.max(0, 100 - Math.max(0, a, -a-oeste, b, -b-norte))
+// Relieve del centro, la Ranchería, el parque Avaroa y Conchupata.
+// relieve.js guarda, en centímetros, lo que hay que sumar a la rasante
+// anterior en cada nudo de una malla girada con las calles de la ruta.
+// Procede de tres modelos de elevación abiertos (Copernicus GLO-30,
+// ALOS AW3D30 y NASADEM) y de los perfiles de cada calle. Se regenera
+// con scripts/relieve.py. JS y el shader interpolan los mismos triángulos.
+const { paso, s0, t0, columnas, filas } = relieve
+const ultimaS = columnas - 1, ultimaT = filas.length - 1
+const nudos = new Float32Array(columnas * filas.length)
+filas.forEach((fila, j) => fila.forEach((cm, i) => (nudos[j * columnas + i] = cm / 100)))
+// Coordenadas en pasos de la malla. a crece cuesta arriba y b hacia el sur.
+const mallaA = (x, z) => (uphill(x, z) - s0) / paso
+const mallaB = (x, z) => (-B * (x + 1040) + A * (z - 1131) - t0) / paso
+function incremento(x, z) {
+  const a = mallaA(x, z), b = mallaB(x, z)
+  if (!(a > 0 && b > 0 && a < ultimaS && b < ultimaT)) return 0
+  const i = Math.floor(a), j = Math.floor(b), k = i + j * columnas
+  const f = a - i, g = b - j
+  return f + g <= 1
+    ? nudos[k] * (1 - f - g) + nudos[k + 1] * f + nudos[k + columnas] * g
+    : nudos[k + columnas + 1] * (f + g - 1) + nudos[k + 1] * (1 - g) + nudos[k + columnas] * (1 - f)
 }
-// Chaflán suroeste. Caro pasa al pie de la escalinata de Presidente
-// Montes y la calle de arriba continúa hacia Washington. El plano
-// queda por encima del resto del cerro fuera de ese rincón.
-const presX=1.054, presZ=1.26, presBase=85.3
-const presidente=(x,z)=>presBase+presX*(x+902)-presZ*(z-738)
-// El segundo plano devuelve el suelo a la pendiente anterior antes de
-// las fachadas de Cochabamba. Ambos se encuentran al pie de las gradas.
-const pieX=.41, pieZ=.245, pieBase=23.3
-const bajoCaro=(x,z)=>pieBase+pieX*(x+918)+pieZ*(z-771)
-const ladera=(x,z)=>Math.max(presidente(x,z),bajoCaro(x,z))
-const cerro=(x,z)=>Math.max(0,Math.min(meseta(x,z),ladera(x,z)))*rise
-// Entre La Plata y Presidente Montes suben por gradas León y Rodríguez.
-// La pendiente se abre en abanico al norte de Avaroa. En el parque
-// vuelve al suelo anterior antes del estanque, el busto y el teatro.
-// Cada plano [x0,z0,dx,dz] se usa en el terreno, la cámara y el shader.
-const altoLeon=5.811
-const planosLeon=[
-  [-805.42,527.85,-.168,-.0086],
-  [-812.06,574,-.122,-.0709],
-  [-995,528,.073,0],
-  [-850,299,0,.084],
-  [-855,660,0,-.071],
-]
+// Suma acumulada de nudos con corrección. Permite saltar en un paso
+// los triángulos del llano, donde la malla no tiene ninguna arista.
+const cuenta = new Uint32Array((columnas + 1) * (filas.length + 1))
+for (let j = 0; j <= ultimaT; j++)
+  for (let i = 0, fila = 0; i <= ultimaS; i++) {
+    fila += nudos[j * columnas + i] ? 1 : 0
+    cuenta[(j + 1) * (columnas + 1) + i + 1] = cuenta[j * (columnas + 1) + i + 1] + fila
+  }
+const tope = (n, max) => Math.max(0, Math.min(max, n))
+function hayMalla(a0, a1, b0, b1) {
+  const i = tope(Math.floor(a0), ultimaS), I = tope(Math.ceil(a1), ultimaS) + 1
+  const j = tope(Math.floor(b0), ultimaT), J = tope(Math.ceil(b1), ultimaT) + 1
+  const w = columnas + 1
+  return cuenta[J * w + I] - cuenta[j * w + I] - cuenta[J * w + i] + cuenta[j * w + i] > 0
+}
 // Relieve topográfico real del sector Socavón / Plaza del Folklore / El Tobogán
 // (Copernicus DEM GLO-30 + IGM RGMO-47). Avenida Cívica (u <= 356) permanece intacta;
 // al oeste la escarpa sube +8.54 m hasta el Atrio y +1.85 m de sur a norte por la plaza.
@@ -77,19 +78,17 @@ function poliedro(alto,planos,caja,x,z){
   for(const plano of planos)h=Math.min(h,alturaPlano(plano,x,z))
   return Math.max(0,h)
 }
-const cajaLeon=[-995,-793,299,660]
 const cajaPlazaN=[-1800,-1297,750,1020]
 const cajaTob=[-1640,-1311,715,945.5]
-const subidaLeon=(x,z)=>poliedro(altoLeon,planosLeon,cajaLeon,x,z)
 const plazaNorte=(x,z)=>poliedro(altoPlazaN,planosPlazaN,cajaPlazaN,x,z)
 const laderaTobogan=(x,z)=>poliedro(altoTob,planosTob,cajaTob,x,z)
 
 // Al incorporar cada plano sólo hay que cortar sus intersecciones
 // con la superficie acumulada. Las caras previas ya son planas.
-function recortarPoliedro(p,i,uv,rgb,alto,planos,caja){
+function recortarPoliedro(p,i,uv,rgb,alto,planos,caja,desde=0){
   const [minX,maxX,minZ,maxZ]=caja
   const caras=[]
-  for(let j=0;j<i.length;j+=3){
+  for(let j=desde;j<i.length;j+=3){
     const a=i[j]*3,b=i[j+1]*3,c=i[j+2]*3
     if(Math.min(p[a],p[b],p[c])>=maxX||Math.max(p[a],p[b],p[c])<=minX||
       Math.min(p[a+2],p[b+2],p[c+2])>=maxZ||Math.max(p[a+2],p[b+2],p[c+2])<=minZ)continue
@@ -105,7 +104,8 @@ function recortarPoliedro(p,i,uv,rgb,alto,planos,caja){
   cortar(p,i,uv,rgb,perfil,[0],caras)
 }
 
-export const enLaderaFaro = (x,z) => cerro(x,z)>0 || subidaLeon(x,z)>0
+// Fuera del llano un clic debe seguir la superficie, no un plano horizontal.
+export const enLadera = (x, z) => altitude(x, z) > 0.03
 export function socavonRelief(x, z) {
   const s = uphill(x, z)
   const esc = Math.max(0, Math.min(escSpan, s - escStart)) * escSlope
@@ -113,7 +113,7 @@ export function socavonRelief(x, z) {
   return esc + plazaW + plazaNorte(x, z) + laderaTobogan(x, z)
 }
 export const altitude = (x, z) =>
-  Math.max(0, Math.min(end, uphill(x, z))) * slope + cerro(x, z) + subidaLeon(x, z) + socavonRelief(x, z)
+  Math.max(0, Math.min(end, uphill(x, z))) * slope + incremento(x, z) + socavonRelief(x, z)
 
 // Compensar sólo el predio recién dibujado. La fachada, sus relieves,
 // los rótulos y el techo pueden ir en mallas distintas. El zócalo
@@ -138,56 +138,163 @@ export function nivelarCota(cota, p, inicio = 0) {
 // Altura local sobre altitude(x, z) correspondiente a un plano horizontal a cota + hLocal.
 export const floorAtDatum = (cota, hLocal, x, z) => cota + hLocal - altitude(x, z)
 
-// Un triángulo de calzada, de acera o de pintura no debe salvar el cambio
-// de pendiente como una cuerda. Se subdividen sólo los que lo cruzan.
-export function divideGrade(p, i, uv, rgb) {
-  cortar(p, i, uv, rgb, uphill, [0, escStart, end, plazaStart, plazaStart + plazaSpan])
-  recortarPoliedro(p, i, uv, rgb, altoLeon, planosLeon, cajaLeon)
-  recortarPoliedro(p, i, uv, rgb, altoPlazaN, planosPlazaN, cajaPlazaN)
-  recortarPoliedro(p, i, uv, rgb, altoTob, planosTob, cajaTob)
-  // Sólo hay que cortar los triángulos que pueden tocar la loma.
-  // Cada esquina de la meseta tiene una bisectriz entre sus dos pendientes.
-  const local = []
-  for (let j = 0; j < i.length; j += 3) {
-    const a = i[j]*3, b = i[j+1]*3, c = i[j+2]*3
-    if (Math.min(p[a],p[b],p[c]) > cx+112 || Math.max(p[a],p[b],p[c]) < cx-112-oeste ||
-        Math.min(p[a+2],p[b+2],p[c+2]) > cz+148 || Math.max(p[a+2],p[b+2],p[c+2]) < cz-148-norte/scale)
-      continue
-    local.push(j)
-  }
-  if (!local.length) return
-  cortar(p, i, uv, rgb, u, [-100-oeste, -oeste, 0, 100], local)
-  cortar(p, i, uv, rgb, v, [-100-norte, -norte, 0, 100], local)
-  // Tras los cortes anteriores cada triángulo pertenece a una sola
-  // banda. Sólo en los cuatro cuadrantes puede cambiar el plano activo.
-  for (const a of [-1, 1]) for (const b of [-1, 1]) {
-    const du = (x,z) => a > 0 ? u(x,z) : -u(x,z) - oeste
-    const dv = (x,z) => b > 0 ? v(x,z) : -v(x,z) - norte
-    const esquina = local.filter(j => {
-      const k = i[j]*3, l = i[j+1]*3, m = i[j+2]*3
-      const x = (p[k]+p[l]+p[m])/3, z = (p[k+2]+p[l+2]+p[m+2])/3
-      return du(x,z)>0 && du(x,z)<100 && dv(x,z)>0 && dv(x,z)<100
-    })
-    const previos=esquina.length
-    cortar(p, i, uv, rgb, (x,z) => du(x,z)-dv(x,z), [0], esquina)
-    for(let k=previos;k<esquina.length;k++)local.push(esquina[k])
-  }
-  // Cada triángulo ya está contenido en un plano de la meseta.
-  // Dividir también donde el chaflán la corta y donde toca el suelo.
-  const esquina=local.filter(j=>{
-    const a=i[j]*3,b=i[j+1]*3,c=i[j+2]*3
-    return presidente(p[a],p[a+2])<meseta(p[a],p[a+2]) ||
-      presidente(p[b],p[b+2])<meseta(p[b],p[b+2]) ||
-      presidente(p[c],p[c+2])<meseta(p[c],p[c+2])
+// Las casas siguen la calle hasta el dintel y se asientan a nivel desde la
+// primera losa. En la parte baja el muro crece, igual que en una cuesta
+// real. capas son los lotes de geometría y marcas, sus longitudes previas.
+const DINTEL = 2.55, LOSA = 3.3, CASA_BAJA = 4.6, TAPIA = 2.9
+export const marcarCapas = (capas) => capas.map((c) => (c ? [c.p.length, c.i.length] : [0, 0]))
+export function asentarPredio(capas, marcas, { x, z, u, v, width, h, front }) {
+  const s = width / 2
+  const frente = [-s, -s / 2, 0, s / 2, s].map((t) => altitude(x + u * t, z + v * t))
+  const alto = Math.max(...frente), caida = alto - Math.min(...frente)
+  const fondo = altitude(x + v * -8, z + u * 8)
+  if (caida < 0.02 && Math.abs(fondo - frente[2]) < 0.02) return
+  const nivelada = caida > 0.3 && h > TAPIA && front?.nivelar !== false
+  const cota = alto - Math.min(0.3 * caida, 0.45)
+  const inclinacion = Math.max(0, 1 - 2.9 / Math.max(caida, 1e-3))
+  const losa = h > CASA_BAJA ? LOSA : h - 0.2
+  const dintel = h > CASA_BAJA ? DINTEL : Math.min(DINTEL, losa - 0.62)
+  capas.forEach((capa, n) => {
+    if (!capa) return
+    const [vertices, caras] = marcas[n]
+    const { p, i, u: uv, c } = capa
+    if (i.length === caras) return
+    divideGrade(p, i, uv, c, caras)
+    if (!nivelada) return
+    cortarNivel(p, i, uv, c, dintel, caras)
+    cortarNivel(p, i, uv, c, losa, caras)
+    for (let k = vertices; k < p.length; k += 3) {
+      const y = p[k + 1]
+      if (y <= dintel) continue
+      const suelo = altitude(p[k], p[k + 2])
+      const diferencia = (cota - suelo) * (1 - inclinacion)
+      // Un cuerpo trasero metido en la ladera no puede quedar sepultado.
+      p[k + 1] += Math.max(diferencia, -0.45 * (y - 0.5)) * Math.min(1, (y - dintel) / (losa - dintel))
+    }
   })
-  cortar(p,i,uv,rgb,(x,z)=>presidente(x,z)-bajoCaro(x,z),[0],esquina)
-  cortar(p,i,uv,rgb,ladera,[0],esquina)
-  cortar(p,i,uv,rgb,(x,z)=>ladera(x,z)-meseta(x,z),[0],esquina)
 }
 
-function cortar(p, i, uv, rgb, altura, limites, local) {
+// Un triángulo de calzada, de acera o de pintura no debe salvar el cambio
+// de pendiente como una cuerda. Se subdividen sólo los que lo cruzan.
+// desde permite tratar únicamente las caras recién añadidas a un lote.
+export function divideGrade(p, i, uv, rgb, desde = 0) {
+  const extra = []
+  const punto = (k) => [p[3 * k], p[3 * k + 2]]
+  const mezclar = (a, b, t) => {
+    const idx = p.length / 3
+    for (const [arr, dim] of [[p, 3], [uv, 2], [rgb, 3]])
+      if (arr && arr.length >= dim * idx)
+        for (let d = 0; d < dim; d++) arr.push(arr[a * dim + d] * (1 - t) + arr[b * dim + d] * t)
+    return idx
+  }
+  for (let j = desde, n = i.length; j < n; j += 3) {
+    if (!cruzaArista(p, 3 * i[j], 3 * i[j + 1], 3 * i[j + 2])) continue
+    const caras = partir([i[j], i[j + 1], i[j + 2]], punto, mezclar)
+    if (!caras) continue
+    for (let k = 0; k < 3; k++) i[j + k] = caras[k]
+    for (let k = 3; k < caras.length; k++) extra.push(caras[k])
+  }
+  for (const k of extra) i.push(k)
+  recortarPoliedro(p, i, uv, rgb, altoPlazaN, planosPlazaN, cajaPlazaN, desde)
+  recortarPoliedro(p, i, uv, rgb, altoTob, planosTob, cajaTob, desde)
+}
+
+// Aristas de la rasante en el eje de subida, en pasos de la malla.
+const quiebres = [0, escStart, end, plazaStart, plazaStart + plazaSpan].map((s) => (s - s0) / paso)
+const EPS = 2e-6
+// Descarte rápido. Casi todas las piezas de una fachada caben en una cara.
+function cruzaArista(p, u, v, w) {
+  const a0 = mallaA(p[u], p[u + 2]), a1 = mallaA(p[v], p[v + 2]), a2 = mallaA(p[w], p[w + 2])
+  const amin = Math.min(a0, a1, a2), amax = Math.max(a0, a1, a2)
+  for (const q of quiebres) if (q > amin + EPS && q < amax - EPS) return true
+  if (amin >= ultimaS) return false
+  const b0 = mallaB(p[u], p[u + 2]), b1 = mallaB(p[v], p[v + 2]), b2 = mallaB(p[w], p[w + 2])
+  const bmin = Math.min(b0, b1, b2), bmax = Math.max(b0, b1, b2)
+  const dentro = (lo, hi) => Math.floor(lo + EPS) + 1 < hi - EPS
+  if (!dentro(amin, amax) && !dentro(bmin, bmax) &&
+      !dentro(Math.min(a0 + b0, a1 + b1, a2 + b2), Math.max(a0 + b0, a1 + b1, a2 + b2))) return false
+  return hayMalla(amin, amax, bmin, bmax)
+}
+// Corta un triángulo por los quiebres y por las tres familias de aristas de
+// la malla. Devuelve los índices de las caras nuevas o undefined si es plano.
+function partir(tri, punto, mezclar) {
+  const cota = new Map()
+  const nivel = (k) => {
+    let q = cota.get(k)
+    if (!q) {
+      const [x, z] = punto(k), a = mallaA(x, z), b = mallaB(x, z)
+      cota.set(k, (q = [a, b, a + b]))
+    }
+    return q
+  }
+  const rango = (poly, f) => {
+    let lo = Infinity, hi = -Infinity
+    for (const k of poly) {
+      const v = nivel(k)[f]
+      if (v < lo) lo = v
+      if (v > hi) hi = v
+    }
+    return [lo, hi]
+  }
+  let polys = [tri], cortado = false
+  for (let f = 0; f < 3; f++) {
+    const salida = []
+    for (const poly of polys) {
+      const [lo, hi] = rango(poly, f)
+      const [a0, a1] = f ? rango(poly, 0) : [lo, hi]
+      const [b0, b1] = f === 1 ? [lo, hi] : rango(poly, 1)
+      const niveles = f ? [] : quiebres.filter((q) => q > lo + EPS && q < hi - EPS)
+      if (hayMalla(a0, a1, b0, b1)) {
+        const fin = f === 0 ? ultimaS : f === 1 ? ultimaT : ultimaS + ultimaT
+        for (let q = Math.max(0, Math.floor(lo) + 1); q < hi - EPS && q <= fin; q++)
+          if (q > lo + EPS) niveles.push(q)
+        niveles.sort((a, b) => a - b)
+      }
+      let resto = poly
+      for (const q of niveles) {
+        const bajo = [], alto = []
+        for (let k = 0; k < resto.length; k++) {
+          const u = resto[k], v = resto[(k + 1) % resto.length]
+          let h = nivel(u)[f] - q, g = nivel(v)[f] - q
+          if (Math.abs(h) < EPS) h = 0
+          if (Math.abs(g) < EPS) g = 0
+          if (h <= 0) bajo.push(u)
+          if (h >= 0) alto.push(u)
+          if (h * g < 0) {
+            const idx = mezclar(u, v, h / (h - g))
+            nivel(idx)[f] = q
+            bajo.push(idx)
+            alto.push(idx)
+          }
+        }
+        if (bajo.length < 3 || alto.length < 3) continue
+        salida.push(bajo)
+        resto = alto
+        cortado = true
+      }
+      salida.push(resto)
+    }
+    polys = salida
+  }
+  if (!cortado) return
+  const caras = []
+  for (const q of polys) for (let k = 2; k < q.length; k++) caras.push(q[0], q[k - 1], q[k])
+  return caras
+}
+
+// Junta horizontal a la altura y en las caras que la cruzan.
+function cortarNivel(p, i, uv, rgb, y, desde) {
+  const local = []
+  for (let j = desde; j < i.length; j += 3) {
+    const a = p[3 * i[j] + 1], b = p[3 * i[j + 1] + 1], c = p[3 * i[j + 2] + 1]
+    if (Math.min(a, b, c) < y - 0.02 && Math.max(a, b, c) > y + 0.02) local.push(j)
+  }
+  if (local.length) cortar(p, i, uv, rgb, (k) => p[3 * k + 1] - y, [0], local, true)
+}
+
+function cortar(p, i, uv, rgb, altura, limites, local, porIndice) {
   const levels = []
-  const nivel = k => levels[k] ??= altura(p[3*k], p[3*k+2])
+  const nivel = k => levels[k] ??= porIndice ? altura(k) : altura(p[3*k], p[3*k+2])
   const ajuste = x => Math.abs(x) < 1e-7 ? 0 : x
   for (const limit of limites) {
     const n = local ? local.length : i.length / 3
@@ -216,8 +323,9 @@ function cortar(p, i, uv, rgb, altura, limites, local) {
           const t = h / (h - k),
             idx = p.length / 3
           for (const arr of [p, uv, rgb]) {
-            if (!arr) continue
             const dim = arr === uv ? 2 : 3
+            // Un lote sin textura no guarda coordenadas para todos los vértices.
+            if (!arr || arr.length < dim * idx) continue
             for (let d = 0; d < dim; d++)
               arr.push(arr[u * dim + d] * (1 - t) + arr[v * dim + d] * t)
           }
@@ -265,11 +373,6 @@ const glNum = (n) => {
   const s = String(n)
   return s.includes('.') || s.includes('e') || s.includes('E') ? s : s + '.'
 }
-const cerroGL = (p) => `max(0.,min(max(
-  ${glNum(presBase)}+${glNum(presX)}*(${p}.x+902.)-${glNum(presZ)}*(${p}.y-738.),
-  ${glNum(pieBase)}+${glNum(pieX)}*(${p}.x+918.)+${glNum(pieZ)}*(${p}.y-771.)),100.-max(0.,max(
-  abs(${p}.x+${glNum(-cx + oeste / 2)}+${glNum(skew)}*(${p}.y-${glNum(mid)}))-${glNum(oeste / 2)},
-  abs((${p}.y-${glNum(cz)})*${glNum(scale)}+${glNum(norte / 2)})-${glNum(norte / 2)}))))`
 const polyGL = (alto, planos, p) => {
   const perfil = planos.reduce(
     (prev, [x, z, u, v]) =>
@@ -278,16 +381,28 @@ const polyGL = (alto, planos, p) => {
   )
   return `max(0.,${perfil})`
 }
+const mallaGL = new T.DataTexture(nudos, columnas, filas.length, T.RedFormat, T.FloatType)
+mallaGL.needsUpdate = true
 const gradeFnGL = `
+uniform highp sampler2D uRelieve;
+float relieve(float u,float v){
+  vec2 q=(vec2(u,v)-vec2(${glNum(s0)},${glNum(t0)}))/${glNum(paso)};
+  if(q.x<=0.||q.y<=0.||q.x>=${glNum(ultimaS)}||q.y>=${glNum(ultimaT)})return 0.;
+  vec2 c=floor(q),f=q-c;
+  ivec2 k=ivec2(c);
+  float b=texelFetch(uRelieve,k+ivec2(1,0),0).r,d=texelFetch(uRelieve,k+ivec2(0,1),0).r;
+  return f.x+f.y<=1.
+    ?texelFetch(uRelieve,k,0).r*(1.-f.x-f.y)+b*f.x+d*f.y
+    :texelFetch(uRelieve,k+ivec2(1),0).r*(f.x+f.y-1.)+b*(1.-f.y)+d*(1.-f.x);
+}
 float westGradeAlt(vec2 p){
   float u=dot(p+vec2(1040.,-1131.),vec2(${glNum(-A)},${glNum(-B)}));
   float s=clamp(u,0.,${glNum(end)})*${glNum(slope)}
     +clamp(u-${glNum(escStart)},0.,${glNum(escSpan)})*${glNum(escSlope)}
     +clamp(u-${glNum(plazaStart)},0.,${glNum(plazaSpan)})*${glNum(plazaSlope)};
-  return s+${polyGL(altoLeon, planosLeon, 'p')}
+  return s+relieve(u,dot(p+vec2(1040.,-1131.),vec2(${glNum(-B)},${glNum(A)})))
     +${polyGL(altoPlazaN, planosPlazaN, 'p')}
-    +${polyGL(altoTob, planosTob, 'p')}
-    +${cerroGL('p')}*${glNum(rise)};
+    +${polyGL(altoTob, planosTob, 'p')};
 }
 `
 const commonGrade = `#include <common>\n${gradeFnGL}`
@@ -350,6 +465,7 @@ function prepare(mat) {
     cache = mat.customProgramCacheKey()
   mat.onBeforeCompile = function (shader, renderer) {
     previous.call(this, shader, renderer)
+    shader.uniforms.uRelieve = { value: mallaGL }
     if (fixed) shader.uniforms.uGradeDatum = datumUniform
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', fixed ? commonFixed : commonGrade)
@@ -357,10 +473,108 @@ function prepare(mat) {
   }
   mat.customProgramCacheKey = () => cache + (fixed ? '-fixedGrade' : '-westGrade')
 }
-function install(obj) {
-  if (Array.isArray(obj.material)) obj.material.forEach(prepare)
-  else prepare(obj.material)
+// Red de seguridad para las mallas estáticas que ningún módulo cortó. Las
+// celdas de casas y las terrazas ya vienen ajustadas (userData.sinCortes). Un
+// bordillo o una losa larga con vértices sólo en los extremos salvaría el
+// valle entre dos aristas como una cuerda y quedaría en el aire.
+const ajustadas = new WeakSet()
+const LARGO = 4.5, DESMEDIDO = 300
+function ajustarMalla(mesh) {
+  const g = mesh.geometry
+  if (!g || ajustadas.has(g)) return
+  ajustadas.add(g)
+  const position = g.attributes.position
+  const atributos = Object.entries(g.attributes)
+  if (!position || position.usage !== T.StaticDrawUsage || g.userData.sinCortes || g.groups.length || g.morphAttributes.position ||
+      atributos.some(([, q]) => q.isInterleavedBufferAttribute || q.isInstancedBufferAttribute)) return
+  mesh.updateWorldMatrix(true, false)
+  const e = mesh.matrixWorld.elements, q = position.array
+  const p = new Float64Array(position.count * 3)
+  for (let k = 0; k < p.length; k += 3) {
+    p[k] = e[0] * q[k] + e[4] * q[k + 1] + e[8] * q[k + 2] + e[12]
+    p[k + 2] = e[2] * q[k] + e[6] * q[k + 1] + e[10] * q[k + 2] + e[14]
+  }
+  const total = g.index ? g.index.count : position.count
+  const leer = g.index ? (k) => g.index.getX(k) : (k) => k
+  const pendientes = []
+  for (let j = 0; j < total; j += 3) {
+    const u = 3 * leer(j), v = 3 * leer(j + 1), w = 3 * leer(j + 2)
+    const ancho = Math.max(
+      Math.max(p[u], p[v], p[w]) - Math.min(p[u], p[v], p[w]),
+      Math.max(p[u + 2], p[v + 2], p[w + 2]) - Math.min(p[u + 2], p[v + 2], p[w + 2]),
+    )
+    if (ancho > LARGO && ancho < DESMEDIDO && cruzaArista(p, u, v, w)) pendientes.push(j)
+  }
+  if (!pendientes.length) return
+  const base = position.count, nuevos = atributos.map(() => []), xz = []
+  const punto = (k) => (k < base ? [p[3 * k], p[3 * k + 2]] : xz[k - base])
+  const mezclar = (a, b, t) => {
+    const A = punto(a), B = punto(b)
+    xz.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t])
+    atributos.forEach(([, { array, itemSize }], n) => {
+      const valor = (k, d) => (k < base ? array[k * itemSize + d] : nuevos[n][(k - base) * itemSize + d])
+      for (let d = 0; d < itemSize; d++) nuevos[n].push(valor(a, d) * (1 - t) + valor(b, d) * t)
+    })
+    return base + xz.length - 1
+  }
+  const indices = Array.from({ length: total }, (_, k) => leer(k))
+  for (const j of pendientes) {
+    const caras = partir(indices.slice(j, j + 3), punto, mezclar)
+    if (!caras) continue
+    for (let k = 0; k < caras.length; k++) k < 3 ? (indices[j + k] = caras[k]) : indices.push(caras[k])
+  }
+  atributos.forEach(([nombre, { array, itemSize, normalized }], n) => {
+    const junto = new array.constructor(array.length + nuevos[n].length)
+    junto.set(array)
+    junto.set(nuevos[n], array.length)
+    g.setAttribute(nombre, new T.BufferAttribute(junto, itemSize, normalized))
+  })
+  g.setIndex(indices)
 }
-export function applyGrade(scene) {
-  scene.traverseVisible(install)
+
+// La GPU desplaza cada vértice, pero el recorte por cámara usa la esfera
+// sin desplazar. Se amplía para abarcar ambas posiciones; de otro modo una
+// calle alta desaparece al mirarla desde el llano.
+const esferas = new WeakMap()
+const centro = new T.Vector3()
+function ampliarEsfera(mesh, nivelCamara) {
+  const g = mesh.geometry
+  let dato = esferas.get(mesh)
+  if (!dato || dato.g !== g) {
+    if (!g.boundingSphere) g.computeBoundingSphere()
+    esferas.set(mesh, (dato = { g, x: NaN, z: NaN, cota: 0, margen: 0 }))
+    mesh.boundingSphere = new T.Sphere()
+  }
+  const { center, radius } = g.boundingSphere
+  const e = mesh.matrixWorld.elements
+  const escala = Math.hypot(e[4], e[5], e[6]) || 1
+  centro.copy(center).applyMatrix4(mesh.matrixWorld)
+  if (Math.abs(centro.x - dato.x) > 0.5 || Math.abs(centro.z - dato.z) > 0.5 || dato.x !== dato.x) {
+    const { x, z } = centro, r = Math.min(400, radius * escala)
+    dato.x = x
+    dato.z = z
+    dato.cota = altitude(x, z)
+    dato.margen = 0
+    if (r > 3)
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]])
+        dato.margen = Math.max(dato.margen, Math.abs(altitude(x + a * r, z + b * r) - dato.cota))
+  }
+  const salto = (dato.cota - nivelCamara) / escala
+  mesh.boundingSphere.center.copy(center)
+  mesh.boundingSphere.center.y += salto / 2
+  mesh.boundingSphere.radius = radius + Math.abs(salto) / 2 + dato.margen / escala
+}
+
+export function applyGrade(scene, camera) {
+  const nivel = camera ? altitude(camera.position.x, camera.position.z) : 0
+  scene.traverseVisible((obj) => {
+    const mat = obj.material
+    if (!mat) return
+    if (Array.isArray(mat)) mat.forEach(prepare)
+    else prepare(mat)
+    if (!obj.isMesh || obj.isInstancedMesh || obj.isSkinnedMesh || obj.isBatchedMesh || Array.isArray(mat)) return
+    if (mat.isShaderMaterial || typeof mat.userData?.gradeDatum === 'number') return
+    ajustarMalla(obj)
+    if (camera && obj.frustumCulled) ampliarEsfera(obj, nivel)
+  })
 }

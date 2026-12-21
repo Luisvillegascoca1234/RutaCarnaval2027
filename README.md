@@ -125,6 +125,22 @@ Las [recreaciones artísticas](escenas.md) se generaron con ImageGen. La ubicaci
 
 La ruta gana altura desde Presidente Montes hasta Petot. Usé una pendiente continua estimada del 4,7 % en la dirección de las calles Mier y Bolívar. El valor aproxima la perspectiva de las fotografías y no procede de mediciones topográficas. En la Cívica y en Junín hay rampas propias. Puedes ver [la esquina de 6 de Octubre](http://localhost:4260/#vista-68-izquierda), [el portal exterior de San Francisco](http://localhost:4260/#vista-76-derecha), [la zona de Vásquez](http://localhost:4260/#vista-118-derecha), [las gradas de la Cívica](http://localhost:4260/#vista-144-izquierda) y [el obelisco](http://localhost:4260/#vista-148-derecha).
 
+### Relieve de la Ranchería, el parque Avaroa y Conchupata
+
+Al este de la Cívica, entre Rodríguez y Cochabamba, las calles siguen un relieve calculado a partir de tres modelos de elevación abiertos y de 92 cotas del levantamiento de drenaje municipal. Las alturas se cuentan desde el llano de la 6 de Octubre, a unos 3.704 m sobre el nivel del mar.
+
+| Lugar | Altura en el juego |
+| --- | --- |
+| Plaza de la Ranchería, de La Paz a Soria Galvarro | 1 a 3,5 m |
+| La Plata, junto al parque Avaroa | 10 m |
+| León y La Plata | 12,4 m |
+| Cresta de La Plata en Montesinos | 15,5 m |
+| Presidente Montes y Tupiza | 19 m |
+| Explanada del Faro de Conchupata | 21,2 m |
+| Terraza de la torre | 25,8 m |
+
+En las cotas al sur de Rodríguez el error mediano es de 13 cm y el 90 % queda a menos de medio metro. León con La Plata, el interior del parque, la explanada del Faro y Washington no tienen ninguna cota cercana. Allí mandan los modelos de elevación, con dos o tres metros de margen, y la lectura de las fotografías. [fuentes-centro.md](fuentes-centro.md#relieve) explica cada fuente. El [script del relieve](scripts/relieve.py) regenera [la malla](src/world/relieve.js) y `node scripts/test-grade.js` la compara con [las cotas](scripts/relieve-control.csv).
+
 ## Proyecto web
 
 El proyecto usa Node.js, Vite, React, Three.js, Leaflet, Lucide, DM Sans y Playfair Display. Se probó con Node.js 24 y Chrome.

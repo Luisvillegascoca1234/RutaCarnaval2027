@@ -68,6 +68,10 @@ export function hillFloor(x, z) {
   return getGallo().at(x, z)
 }
 
+const pieKaluyo = [
+  [0, -850], [200, -862], [385, -866], [402, -899], [520, -899],
+  [560, -926], [596, -950], [625, -985], [690, -1010],
+]
 function westernRange() {
   const santa = relief(-2040, 1320, 9, 99, 99, (x, z) => {
     const dx = x + 1628.34,
@@ -91,13 +95,23 @@ function westernRange() {
           (erosion(x, z) * 1.4 + 9 * noise(dx / 69, dz / 76) - abs(9 * noise(dx / 39, dz / 94))),
     )
   })
+  // Falda oriental sobre la Washington. El pie sigue las casas del lado
+  // alto de la calle y la ladera sube hasta la avenida Panorámica. La misma
+  // forma se descuenta en scripts/relieve.py al preparar el suelo.
+  const falda = (x, z) => {
+    let i = 1
+    while (i < pieKaluyo.length - 1 && z > pieKaluyo[i][0]) i++
+    const [a, b] = pieKaluyo[i - 1], [c, d] = pieKaluyo[i]
+    const e = b + (d - b) * clamp((z - a) / (c - a), 0, 1) - x
+    return min(e * 0.62, e * 0.3 + 8, (604 - z) * 0.47 - max(0, -1010 - x) * 0.35, 64)
+  }
   const kaluyo = relief(-1800, 50, 10, 99, 68, (x, z) => {
     const h = max(
       138 - hypot((x + 1343) * 0.44, (z - 414) * 0.46),
       124 - hypot((x + 1162) * 0.543, (z - 325) * 0.514),
       103 - hypot((x + 1557) * 0.426, (z - 331) * 0.39),
     )
-    return min(h, (690 - z) * 0.52) + smooth(h / 35) * erosion(x, z)
+    return max(min(h, (690 - z) * 0.52) + smooth(h / 35) * erosion(x, z), falda(x, z))
   })
   const rubiales = relief(-3050, -745, 22, 61, 151, (x, z) => {
     const flank = max(
@@ -310,6 +324,13 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
           z = 654 - j * 13.4 + r() * 2
         if (i % 10 === 1 || abs(i - 0.88 * j - 19) < 1.58) continue
         terrace(kaluyo, x, z, 1.43 + 0.078 * j, 68 + 8 * noise(i / 4, j / 3))
+      }
+    // Hileras entre la Washington y la avenida Panorámica, de cara al llano.
+    for (let j = 0; j < 27; j++)
+      for (let i = 0; i < 4; i++) {
+        const z = 216 + j * 13.7 + r() * 2.4, x = -908 - i * 13.9 - r() * 2.2 - max(0, z - 520) * 0.55
+        if (j % 7 === 6) continue
+        terrace(kaluyo, x, z, 0.06 * sin(j), 40)
       }
     const village = residential.mesh()
     atmospheric(village.material)

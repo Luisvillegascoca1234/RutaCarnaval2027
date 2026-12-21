@@ -193,7 +193,7 @@ export function createOptics(renderer) {
         uniforms.viewSun.value
           .copy(scene.userData.sunDirection)
           .transformDirection(camera.matrixWorldInverse)
-      applyGrade(scene)
+      applyGrade(scene, camera)
       reflection.update(scene, camera)
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)

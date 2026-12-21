@@ -44,7 +44,7 @@ export function pilaRancheria(g,x,z) {
       for(let i=0;i<n;i++)paño(punto(i,desde),punto(i,hasta),punto(i+1,hasta),punto(i+1,desde),hasta[2])
     }
   }
-  torno([[4.116,.117],[4.116,.243,gris],[4.013,.302,filo],[4.013,.563,piedra],
+  torno([[4.116,-.42],[4.116,.117,piedra],[4.116,.243,gris],[4.013,.302,filo],[4.013,.563,piedra],
     [4.069,.591,gris],[4.069,.698,piedra],[3.804,.727,filo],[3.797,.593,gris],
     [2.517,.593,agua],[2.537,.818,gris],[2.608,.905,piedra],[2.611,.992,filo],[2.239,.998,piedra],
     [2.233,1.134,gris],[2.285,1.232,piedra],[1.797,1.24,filo],[1.797,1.347,piedra],

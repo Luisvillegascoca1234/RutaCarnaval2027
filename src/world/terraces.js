@@ -3,6 +3,7 @@
 // has its own stepped foundation, roof pitches and overhanging eaves.
 import * as T from 'three'
 import { random } from './path'
+import { altitude, nivelarCota } from './grade'
 
 function walls() {
   const c = document.createElement('canvas')
@@ -90,7 +91,8 @@ export function neighbourhoods() {
   }
   function house(x, z, y, d, w, h, angle, floors) {
     const a = Math.cos(angle),
-      b = Math.sin(angle)
+      b = Math.sin(angle),
+      desde = p.length
     const pt = (u, v, t) => [x + a * u - b * v, y + t, z + b * u + a * v]
     const paint = r() < 0.485
     const color = paint ? pick(stucco) : pick(brick)
@@ -137,6 +139,7 @@ export function neighbourhoods() {
       side(pt(u, -v, h), pt(u, v, h), pt(0, v, h + ridge), pt(0, -v, h + ridge), 15, roof, 1.15)
       side(pt(u, -v, h - 0.19), pt(u, v, h - 0.19), pt(u, v, h), pt(u, -v, h), 12, 0x726252, 0.7)
     }
+    nivelarCota(altitude(x, z), p, desde)
   }
   return {
     house,

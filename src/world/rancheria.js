@@ -1,5 +1,7 @@
 import { random } from './path'
+import { altitude } from './grade'
 import { pilaRancheria } from './pilaRancheria'
+import { elevar } from './piezasConchupata'
 import { limitesMercado, mercadoRancheria } from './mercadoRancheria'
 
 const {sin,cos,PI}=Math
@@ -108,8 +110,14 @@ export function plazaRancheria(conjunto,banco) {
         const p=i=>[centro[0]+(4.99+s*.118)*cos(i*PI/28),.126,centro[1]+(4.99+s*.118)*sin(i*PI/28)]
         for(let i=0;i<56;i++)g.viga(p(i),p(i+1),.043,0xa17158)
       }
-      pilaRancheria(g,...centro)
       mercadoRancheria(g,r)
     }
   })
+  // La plaza baja medio metro de un lado al otro de la pila. El vaso va
+  // a nivel y la primera hilada de piedra absorbe la diferencia.
+  const [x,z]=[
+    -729.56+centro[0]*cos(angulo)-centro[1]*sin(angulo),
+    528.25+centro[0]*sin(angulo)+centro[1]*cos(angulo),
+  ]
+  conjunto(x,z,angulo,()=>g=>pilaRancheria(elevar(g,altitude(x,z)+.11),0,0),{cotaAbsoluta:true})
 }

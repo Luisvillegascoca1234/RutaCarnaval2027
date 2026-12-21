@@ -17,7 +17,9 @@ const arcada=[
   [-25.33,-43.02],[-25.84,-48.41],[-27.55,-52.84],[-32.42,-56.35],[-36.7,-56.87],
   [-41.53,-54.89],[-45.784,-51.776],[-45.52,-48.85],
 ]
-const N=56, base=7.871, fila=base+1.146, alto=.311, filas=26, remate=fila+filas*alto
+// La gradería se recuesta en la ladera: el foro queda cerca de la cota
+// del parque y la última fila, a la altura de la explanada del Faro.
+const N=56, base=12.6, cimiento=9.35, fila=base+1.146, alto=.311, filas=26, remate=fila+filas*alto
 const rosado=0xd6a99c, lacre=0x86323a, yeso=0xe7c8bb
 const hormigon=0xb6a89b, coral=0xbe5759, baranda=0xa84846
 const mezclar=([x,z],[s,d],u)=>[x+(s-x)*u,z+(d-z)*u]
@@ -36,7 +38,7 @@ const paso=(i,k)=>punto(i,.026+.913*(k+(k>7?.91:0))/(filas+.91))
 
 function fachadas(g){
   function muro(a,b,c,y,ancho=.336){
-    pretil(g,pin(a,y),pin(b,y),ancho,y-4.34,c)
+    pretil(g,pin(a,y),pin(b,y),ancho,y-cimiento,c)
     pretil(g,pin(a,y+.092),pin(b,y+.092),ancho+.068,.096,marfil)
   }
   for(const [a,b] of tramos)muro(a,b,yeso,remate+2.287)

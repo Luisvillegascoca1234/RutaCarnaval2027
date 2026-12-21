@@ -242,7 +242,7 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west, cortes) {
     models.model(cylinder, ...pt(px, base + canopy + 0.9, pz), 0.79, 1.63, 0.79, 0x46505a)
     models.model(cylinder, ...pt(px, base + canopy + 1.76, pz), 0.51, 0.14, 0.51, 0x303338)
     if (r() < 0.38) {
-      box(-px, base + 0.54, -2.1, 2.18, 0.83, 2.1, 0xada79a)
+      box(-px, base + 0.475, -2.1, 2.18, 0.96, 2.1, 0xada79a)
       plane(-0.94, -3.24, base + 0.84, base + 1.37, 3, color.set(0x8692ae), -px - 1.19, -px + 1.19)
     }
   }

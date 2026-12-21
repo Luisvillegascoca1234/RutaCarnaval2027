@@ -59,8 +59,9 @@ function luz(g,s,d){
 // sobre la acera inclinada de Caro. La escalera pasa por su derecha.
 const umbral=[[4.6,-6.35],[7.42,-3.77],[4.872,-3.675]]
 function rellano(g){
-  const [a,b,c]=umbral.map(([s,d])=>[s,3.661,d])
-  const pie=([s,,d])=>[s,2.61,d]
+  const cota=Math.max(...umbral.map(([s,d])=>terrenoPresidente(s,d)))+.113
+  const [a,b,c]=umbral.map(([s,d])=>[s,cota,d])
+  const pie=([s,,d])=>[s,terrenoPresidente(s,d)-.4,d]
   g.paño(a,b,c,a,0xab8172)
   for(const [u,v] of [[a,c],[b,c]]){
     g.paño(u,v,pie(v),pie(u),rosa)

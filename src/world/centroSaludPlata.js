@@ -1,5 +1,5 @@
 import { random } from './path'
-import { barrera, cal, lados, pretil } from './piezasConchupata'
+import { barrera, cal, elevar, lados, pretil } from './piezasConchupata'
 
 const marfil=0xe5ded0, ceniza=0xb09e83, gris=0xb1afa3, cedro=0x844333
 const azul=0x35444b, hueso=0xcabea9, zinc=0xb8b5ab, lacre=0x973c35, carbon=0x473e35
@@ -133,13 +133,16 @@ function tapia(g){
   }
 }
 
+// Las cotas del pabellón se dibujaron para la rasante anterior de La Plata.
+// La puerta lateral queda ahora a un paso de la calzada alta de la cuesta.
+const alza=1.71
 export function rotuloSalud(texto){
   const {p}=letrero()
   for(const [palabra,b,h,x,t] of [['CENTRO',1.593,.264,0,.604],['DE',.486,.131,0,.358],
     ['SALUD',1.696,.297,0,.112],['ITALIANA',.739,.107,-1.4,.037],['BOLIVIANA',.771,.107,1.4,.037],
     ['ATENCIÓN MEDICINA',2.943,.181,0,-.195],['ODONTOLOGÍA',1.831,.168,.512,-.414],
     ['ENFERMERÍA',1.663,.174,.542,-.646]])
-    texto(palabra,b,h,lacre,(u,v)=>p(x-u,aviso[2]+t+v,-.332))
+    texto(palabra,b,h,lacre,(u,v)=>p(x-u,aviso[2]+alza+t+v,-.332))
 }
 
 export function limitesCentroSalud(disco){
@@ -151,7 +154,8 @@ export function limitesCentroSalud(disco){
   for(let i=1;i<quiebro.length;i++)barrera(disco,quiebro[i-1],quiebro[i],.446)
 }
 
-export function centroSaludPlata(g){
+export function centroSaludPlata(calle){
+  const g=elevar(calle,alza)
   bloqueLargo(g)
   balcones(g)
   g.caja(-.303,11.892,11.426,2.782,.347,10.119,hueso,.019)

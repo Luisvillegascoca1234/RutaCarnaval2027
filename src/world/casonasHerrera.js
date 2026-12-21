@@ -160,8 +160,8 @@ function canteriaHerrera(g,detalle){
     if(i===4){
       puertaVieja(g,detalle,x,b,3.143,nogal,.09)
       if(detalle){
-        g.line(x-1.08,2.904,x-.927,1.743,.231,.079,acero)
-        g.line(x-1.493,2.914,x-1.04,2.914,.228,.082,acero)
+        g.line(x-1.08,2.904,x-.927,1.743,.061,.079,acero)
+        g.line(x-1.493,2.914,x-1.04,2.914,.058,.082,acero)
       }
       continue
     }

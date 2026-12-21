@@ -1,4 +1,5 @@
 import { pisoPresidente } from './pisoPresidente'
+import { pisoGradas } from './pisoGradas'
 import { enBelzu, nivelPasarela, alturaBelzu, sobrePasarela, rutaPasarela } from './pisoPasarela'
 import { pisoConchupata } from './pisoConchupata'
 import { pisoMontesinos } from './pisoMontesinos'
@@ -6,7 +7,7 @@ import { pisoUnion, enUnion } from './pisoUnion'
 import { enPlaya } from './playaEstacion'
 import { isViewHash, loadViewData, getViewData } from './viewLinks'
 import { createRetryTracker } from './chunkLoader'
-import { altitude, enLaderaFaro } from './grade'
+import { altitude, enLadera } from './grade'
 import * as T from 'three'
 import { createParade } from './parade'
 import { createStands } from './stands'
@@ -573,6 +574,7 @@ export function startWalk(
     pisoUnion(x, z) ||
     pisoMontesinos(x, z) ||
     pisoPresidente(x, z) ||
+    pisoGradas(x, z) ||
     pisoConchupata(x, z) ||
     landmarks.civicaFloor(x, z)
   const heightAt = (a, b) => altitude(a, b) + surface(a, b)
@@ -936,7 +938,7 @@ export function startWalk(
     let at = ray.ray.intersectPlane(ground, new T.Vector3())
     // El rayo también puede cortar las gradas, la ladera del Socavón/Tobogán y el paseo de Conchupata.
     const slopedClick =
-      (at && (at.x < -900 || enLaderaFaro(at.x, at.z))) || x < -900 || enLaderaFaro(x, z)
+      (at && (at.x < -900 || enLadera(at.x, at.z))) || x < -900 || enLadera(x, z)
     if (slopedClick) {
       const maxT = at ? Math.min(360, at.distanceTo(camera.position) + 220) : 260
       const probe = new T.Vector3()

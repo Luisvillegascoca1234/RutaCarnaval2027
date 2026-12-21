@@ -17,13 +17,14 @@ export const surAvaroa=s=>40.164+.124*s
 export const accesosAvaroa=[[-35.43,-31.2],[37.851,41.929]]
 export const puenteTopater={s:17.213,d:-.082,mitad:1.471,extremo:6.213,flecha:1.482}
 const limite=t=>Math.min(1,Math.max(0,t))
-const rasante=terrenoAvaroa(0,0)
+const rasante=terrenoAvaroa(12,0)
 export const aceraAvaroa=.115
 // Igualar la rasante alrededor de la fuente. El ajuste se desvanece
-// antes de las dos escaleras y del andén occidental.
+// antes de las dos escaleras. Hacia Presidente Montes el paseo deja la
+// terraza y sigue el talud, que sube unos diez metros en cuarenta.
 export function parqueAvaroa(s,d){
   const agua=limite((31-Math.abs(d))/22)
-  return .136+limite((s+21)/21)*(subidaAvaroa+agua*(rasante-terrenoAvaroa(s,d)))
+  return .136+limite((s+21)/21)*Math.max(0,subidaAvaroa+agua*(rasante-terrenoAvaroa(s,d)))
 }
 
 // La altura de los pretiles y la malla de paso usan la misma parábola.

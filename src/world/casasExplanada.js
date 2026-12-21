@@ -96,7 +96,7 @@ function tapiaEstanque(g,detalle){
       for(const x of [.271,.78])f.panel(x*b,y-.971,.051,b*.281,.552,0x737775,'cristal')
     }
     for(const k of [.044,.956])f.box(k*b,h/2,.052,.227,h,.117,0xab9c87)
-    f.box(b/2,h+.188,-2.692,b+.458,.136,6.193,0x48535a)
+    f.box(b/2,h+.067,-2.692,b+.458,.136,6.193,0x48535a)
   }else{
     lajas(g,.039,W*.748,.145,H-.296,.042,[0xb4a084,0x9b8b74,0x8d7e6b,0xb59772,0xc6b490],.474)
     garabato(g,W*.117,W*.352,1.234,0x795f4c,.081)

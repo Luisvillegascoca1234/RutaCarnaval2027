@@ -6,7 +6,7 @@ import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
-import { altitude, divideGrade, gradedPavement, nivelarPredio } from './grade'
+import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarPredio, uphill } from './grade'
 import { streetSurface } from './ground'
 import * as T from 'three'
 import { islaEstacion, solarEstacion } from './playaEstacion'
@@ -212,9 +212,38 @@ class Batch {
 function enLadera(w, capas, construir) {
   const punto = w.front.nivelar
   const cota = punto === true ? altitude(w.x, w.z) : altitude(...punto)
-  const desde = capas.map((c) => c.p.length)
+  const desde = marcarCapas(capas)
   construir()
-  capas.forEach((c, i) => nivelarPredio(cota, c.p, desde[i]))
+  capas.forEach((c, i) => {
+    divideGrade(c.p, c.i, c.u, c.c, desde[i][1])
+    nivelarPredio(cota, c.p, desde[i][0])
+  })
+}
+
+// El resto de las casas de una cuesta. Las de la Cívica y el Socavón
+// conservan la nivelación propia de cada módulo.
+const seAsienta = (w) => !w.front?.nivelar && uphill(w.x, w.z) < 290
+
+// Las piezas de una celda ya siguen la rasante o compensan cada vértice.
+function ajustada(mesh) {
+  mesh.geometry.userData.sinCortes = true
+  return mesh
+}
+
+// Cuánto se recorta la medianera por metro de fondo en el vértice i del
+// contorno. Es la tangente de medio giro. Cero en un rincón entrante.
+function inglete(ring, i) {
+  const n = ring.length, [x, z] = ring[i % n]
+  const lado = (paso) => {
+    for (let k = 1; k < n; k++) {
+      const [a, b] = ring[(i + n + paso * k) % n], d = Math.hypot(a - x, b - z)
+      if (d > 0.05) return [(a - x) / d, (b - z) / d]
+    }
+    return [0, 0]
+  }
+  const [au, av] = lado(-1), [u, v] = lado(1)
+  const giro = Math.atan2(av * u - au * v, -au * u - av * v)
+  return giro > 0.02 ? Math.min(1.6, Math.tan(giro / 2)) : 0
 }
 
 function inside(x, z, ring) {
@@ -350,9 +379,22 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
       0.2 + (bot + (0.249 * h) / 13.6) * 0.8,
     )
   }
-  const dz = Math.min(7, s * 1.6)
-  box(0, h / 2, -dz / 2 - 0.12, width, h, dz, wallPalette[style])
-  rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850)
+  // En una esquina cada casa llega hasta la bisectriz. Una caja completa
+  // taparía el frente de la casa que da a la otra calle.
+  const [ia, ib] = w.ingletes || [0, 0]
+  const dz = Math.min(7, s * 1.6, ia + ib ? (width * 0.86) / (ia + ib) : 7)
+  if (ia + ib > 0) {
+    const planta = [[-s, -0.12], [s, -0.12], [s - ib * dz, -dz], [-s + ia * dz, -dz]]
+    stone.set(wallPalette[style])
+    planta.forEach(([a, b], i) => {
+      const [c, d] = planta[(i + 1) % 4]
+      models.quad(pt(a, 0, b), pt(c, 0, d), pt(c, h, d), pt(a, h, b), stone)
+    })
+    rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850, [ia * dz, ib * dz])
+  } else {
+    box(0, h / 2, -dz / 2 - 0.12, width, h, dz, wallPalette[style])
+    rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850)
+  }
   box(0, h - 0.1, 0.16, width, 0.24, 0.45, trim)
   if (width < 5) return
   for (let b = 3.4; b < h - 0.1; b += 3.4) {
@@ -766,6 +808,7 @@ export function createCityCore(scene, options = {}) {
             start: j === 0,
             end: j === n - 1,
             width: edges[j + 1] - edges[j],
+            ingletes: [j ? 0 : inglete(ring, i), j < n - 1 ? 0 : inglete(ring, i + 1)],
             ...sortearLote(sorteo, X, Z),
           }
           if (isleta) continue // conservar la serie de semillas del resto de la ciudad
@@ -1080,7 +1123,13 @@ export function createCityCore(scene, options = {}) {
       a = new Batch()
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
-      if (w.front?.nivelar)
+      if (seAsienta(w)) {
+        for (let k = 0; k < 5; k++) fronts[k] ??= new Batch()
+        const capas = [b, a, walls, center, mier, shops, market, ...fronts]
+        const marcas = marcarCapas(capas)
+        streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+        asentarPredio(capas, marcas, w)
+      } else if (w.front?.nivelar)
         enLadera(w, [b, a, walls, center], () =>
           streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro))
       else if (enLaderaSocavon(w)) {
@@ -1095,7 +1144,10 @@ export function createCityCore(scene, options = {}) {
         })
       } else streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
     }
+    const patios = marcarCapas([b, a])
     for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
+    divideGrade(b.p, b.i, b.u, b.c, patios[0][1])
+    divideGrade(a.p, a.i, a.u, a.c, patios[1][1])
     for (const t of c.trees) tree(b, ...t)
     if (centro) {
       for (const item of c.equipo || []) centro.mobiliario(b, cylinder, item, leaves)
@@ -1108,10 +1160,10 @@ export function createCityCore(scene, options = {}) {
       for (const tree of c.arboles) grove.tree(...tree)
       grove.finish()
     }
-    if (b.p.length) c.group.add(b.mesh(material))
-    if (a.p.length) c.group.add(a.mesh(wallMat))
-    if (center.p.length && centro) c.group.add(facadeMesh(center))
-    if (shops.p.length) c.group.add(shops.mesh(getShopMat()))
+    if (b.p.length) c.group.add(ajustada(b.mesh(material)))
+    if (a.p.length) c.group.add(ajustada(a.mesh(wallMat)))
+    if (center.p.length && centro) c.group.add(ajustada(facadeMesh(center)))
+    if (shops.p.length) c.group.add(ajustada(shops.mesh(getShopMat())))
     if (market.p.length) {
       const pag = getPagador()
       if (pag) {
@@ -1121,7 +1173,7 @@ export function createCityCore(scene, options = {}) {
             new T.MeshLambertMaterial({ map: pag.marketAtlas(), side: T.DoubleSide }),
           ),
         )
-        c.group.add(market.mesh(marketMat))
+        c.group.add(ajustada(market.mesh(marketMat)))
       }
     }
     if (mier.p.length && mierMod) {
@@ -1132,15 +1184,15 @@ export function createCityCore(scene, options = {}) {
         ),
         true,
       )
-      c.group.add(mier.mesh(mierMat))
+      c.group.add(ajustada(mier.mesh(mierMat)))
     }
     for (let k = 0; k < 5; k++) {
       if (fronts[k]?.p.length) {
         const mat = getFrontMat(k)
-        if (mat) c.group.add(fronts[k].mesh(mat))
+        if (mat) c.group.add(ajustada(fronts[k].mesh(mat)))
       }
     }
-    if (walls.p.length) c.group.add(walls.mesh(getMasonry()))
+    if (walls.p.length) c.group.add(ajustada(walls.mesh(getMasonry())))
     scene.add(c.group)
   }
 
@@ -1151,7 +1203,9 @@ export function createCityCore(scene, options = {}) {
       close = new Batch()
     const texto = getLettering().texto
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
+    const capas = [detail, close, signs]
     for (const w of c.items) {
+      const marcas = seAsienta(w) && marcarCapas(capas)
       if (w.front?.plaza) {
         if (plazaSurMod && centro)
           plazaSurMod.plazaSur(centro.alzado(w, detail, close, signs, texto), true)
@@ -1171,18 +1225,19 @@ export function createCityCore(scene, options = {}) {
           nivelarPredio(cota, signs.p, s0)
         } else relief(detail, w, signs, texto)
       }
+      if (marcas) asentarPredio(capas, marcas, w)
     }
     if (close.p.length && centro) {
-      c.panels = facadeMesh(close)
+      c.panels = ajustada(facadeMesh(close))
       c.group.add(c.panels)
     }
     if (signs.p.length) {
-      c.letters = signs.mesh(getLettering().mat)
+      c.letters = ajustada(signs.mesh(getLettering().mat))
       c.letters.castShadow = false
       c.group.add(c.letters)
     }
     if (detail.p.length) {
-      c.details = detail.mesh(material)
+      c.details = ajustada(detail.mesh(material))
       c.group.add(c.details)
     }
     c.detailsBuilt = true

@@ -1,30 +1,42 @@
 import { asiento, barrera, cal, guinda, hierro, pretil, rojo } from './piezasConchupata'
-import { rasanteFaro } from './pisoConchupata'
+import { gradaPortal, losaPortal as y, portal, puntoPortal as posicion, rasanteFaro, terrenoFaro } from './pisoConchupata'
 
 // El acceso de Montes no está alineado con la torre. La reja se
 // inclina con la calle y deja otro paso junto a las casas del sur.
-const alpha=.19, c=Math.cos(alpha), t=Math.sin(alpha)
+const {alpha}=portal
 const x=d=>-61.371+Math.tan(alpha)*d
-const z=10.612, y=rasanteFaro(x(z),z)
 const tramos=[[-14.65,6.774,7],[14.45,25.674,4],[29.207,31.61,1]]
 const norte=[x(-14.65),-14.65], vuelta=[-60.401,-17.541]
 const columnas=[]
 for(const [a,b,n] of tramos)
   for(let i=0;i<=n;i++)columnas.push(a+(b-a)*i/n)
 const bancos=[-9.95,-6.974,-.713,2.255,5.37,15.785,21.537,24.311]
-const posicion=(q,b)=>[x(z)+c*q+t*b,z-t*q+c*b]
-const cubierta=(i,r,h)=>{
-  const a=i*Math.PI/32
-  const [s,d]=posicion(r*Math.cos(a),r*Math.sin(a))
-  return [s,y+h,d]
+
+// Portal. La viga blanca no es un aro: un semicírculo abombado hacia la
+// explanada y, en el extremo norte, un brazo recto hacia la calle que no
+// rebasa la plataforma.
+// Cinco pies redondos, dos en la puerta, uno en el arco y dos en el brazo.
+const radio=2.776, libre=2.552, canto=.424, ancho=.514
+const brazo=portal.umbral+.05
+const apoyos=[[0,radio],[radio,0],[0,-radio],[-1.21,-radio],[-2.41,-radio]]
+const eje=[[-.291,radio]]
+for(let i=0;i<=32;i++){
+  const a=Math.PI/2-i*Math.PI/32
+  eje.push([radio*Math.cos(a),radio*Math.sin(a)])
 }
+eje.push([brazo,-radio])
+// Una hoja a cada lado, entre el pie de la puerta y el pilar de la reja.
+const postigo=3.681
 
 export function limitesPortada(disco){
   barrera(disco,norte,vuelta,.271)
   for(const [a,b] of tramos)barrera(disco,[x(a),a],[x(b),b],.26)
   for(const d of bancos)barrera(disco,[x(d-.767)+.58,d-.767],[x(d+.767)+.58,d+.767],.394)
-  for(const k of [-1,1])disco(...posicion(2.853,k*2.723),.212)
-  for(const k of [-1,1])barrera(disco,posicion(-.136,k*3.744),posicion(-2.876,k*3.411),.182)
+  for(const [q,b] of apoyos)disco(...posicion(q,b),.212)
+  for(const k of [-1,1]){
+    barrera(disco,posicion(0,k*radio),posicion(0,k*postigo),.182)
+    barrera(disco,posicion(-.136,k*(radio-.21)),posicion(-2.247,k*(radio-.41)),.182)
+  }
 }
 
 function reja(g,a,b,n){
@@ -46,29 +58,77 @@ function reja(g,a,b,n){
   }
 }
 
-// Anillo abierto en el centro, sobre dos machones de la reja y
-// dos pies derechos delgados. El intradós queda visible al entrar.
-function anillo(g){
-  for(let i=0;i<64;i++){
-    const p=(r,h)=>cubierta(i,r,h),q=(r,h)=>cubierta(i+1,r,h)
-    for(const [a,b,h,k,color] of [[4.158,4.158,3.001,3.311,cal],[4.158,3.573,3.311,3.311,0xe8d9c5],
-      [3.573,3.573,3.311,3.001,0xd8c5ad],[3.573,4.158,3.001,3.001,0xe2cdb2]])
-      g.paño(p(a,h),q(a,h),q(b,k),p(b,k),color)
+// Fuste redondo con el arranque enterrado. pie es la cota de la que nace.
+function fuste(g,s,d,pie,alto,r){
+  const hondo=.42
+  g.tubo(s,pie+(alto-hondo)/2,d,r,alto+hondo,rojo)
+  g.tubo(s,pie+.214,d,r*1.17,.43,guinda)
+}
+
+function losa(g){
+  const borde=[]
+  for(let i=0;i<=20;i++){
+    const a=Math.PI/2-i*Math.PI/20
+    borde.push([portal.radio*Math.cos(a),portal.radio*Math.sin(a)])
   }
-  for(const k of [-1,1]){
-    const [s,d]=posicion(2.853,k*2.723)
-    g.tubo(s,y+1.318,d,.174,3.463,rojo)
-    g.tubo(s,y+2.927,d,.218,.188,cal)
-    g.tubo(s,y+.49,d,.221,.513,guinda)
+  const {umbral,vuelo,paso}=portal
+  borde.push([0,-vuelo],[umbral,-vuelo],[umbral,vuelo],[0,vuelo])
+  const p=([q,b],h)=>{
+    const [s,d]=posicion(q,b)
+    return [s,h,d]
   }
-  // Las dos hojas permanecen plegadas hacia la calle.
+  const canto=([q,b],h)=>{
+    const [s,d]=posicion(q,b)
+    return [s,Math.min(h,terrenoFaro(s,d))-.24,d]
+  }
+  for(let i=0;i<borde.length;i++){
+    const a=borde[i],b=borde[(i+1)%borde.length]
+    g.paño(p([-.4,0],y),p(a,y),p(b,y),p([-.4,0],y),i%2?0xcabbab:0xc5b4a2)
+    g.paño(p(a,y),p(b,y),canto(b,y),canto(a,y),cal)
+  }
+  const [a,b,c,d]=[[umbral-paso,-vuelo],[umbral-paso,vuelo],[umbral,vuelo],[umbral,-vuelo]]
+  g.paño(p(a,gradaPortal),p(b,gradaPortal),p(c,gradaPortal),p(d,gradaPortal),0xb9ab9b)
+  for(const [l,r] of [[a,b],[b,c],[a,d]])
+    g.paño(p(l,gradaPortal),p(r,gradaPortal),canto(r,gradaPortal),canto(l,gradaPortal),0xd9cdb9)
+}
+
+function viga(g){
+  const fila=(i,k,h)=>{
+    const [a,b]=eje[Math.max(0,i-1)],[u,v]=eje[Math.min(eje.length-1,i+1)]
+    const l=Math.hypot(u-a,v-b),[q,t]=eje[i]
+    const [s,d]=posicion(q-(v-b)/l*k*ancho/2,t+(u-a)/l*k*ancho/2)
+    return [s,y+libre+h,d]
+  }
+  const caras=[[-1,0,-1,canto,cal],[1,0,1,canto,0xf0e7d8],[-1,canto,1,canto,0xf7f1e4],[-1,0,1,0,0xd9cdbd]]
+  for(let i=1;i<eje.length;i++)for(const [k,h,j,l,c] of caras)
+    g.paño(fila(i-1,k,h),fila(i,k,h),fila(i,j,l),fila(i-1,j,l),c)
+  for(const i of [0,eje.length-1])
+    g.paño(fila(i,-1,0),fila(i,1,0),fila(i,1,canto),fila(i,-1,canto),cal)
+}
+
+// Hoja rígida. Todos los barrotes nacen a la misma cota aunque la
+// acera siga cayendo hacia la calle.
+function hoja(g,a,b,n){
+  const p=(t,h)=>{
+    const [s,d]=posicion(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
+    return [s,y+h,d]
+  }
+  for(const h of [.114,1.667,1.965])g.viga(p(0,h),p(1,h),.05,hierro)
+  for(const t of [0,1])g.viga(p(t,.05),p(t,2.141),.063,hierro)
+  for(let j=1;j<n;j++)g.viga(p(j/n,.114),p(j/n,j%2?2.041:2.19),.031,hierro)
+}
+
+function acceso(g){
+  losa(g)
+  for(const [q,b] of apoyos){
+    const [s,d]=posicion(q,b)
+    fuste(g,s,d,y,libre+.02,.161)
+  }
+  viga(g)
   for(const k of [-1,1]){
-    const p=(s,h)=>{
-      const [a,d]=posicion(-s,k*(3.744-s*.116))
-      return [a,rasanteFaro(a,d)+h,d]
-    }
-    for(const h of [.245,1.667,1.965])g.viga(p(.113,h),p(2.874,h),.055,hierro)
-    for(let j=0;j<=15;j++)g.viga(p(.134+.182*j,.22),p(.134+.182*j,2.19),.036,hierro)
+    hoja(g,[0,k*(radio+.176)],[0,k*(postigo-.02)],6)
+    // Las dos hojas grandes permanecen abiertas hacia la calle.
+    hoja(g,[-.09,k*(radio-.211)],[-2.247,k*(radio-.417)],14)
   }
 }
 
@@ -77,13 +137,13 @@ export function portadaFaro(g){
   reja(g,norte,vuelta,2)
   for(const d of columnas){
     const s=x(d),base=rasanteFaro(s,d)
-    const remate=d===6.774||d===14.45?y+3.079:base+2.167
-    g.caja(s,(base+remate)/2-.324,d,.362,remate-base+.635,.37,rojo,alpha)
-    g.caja(s,base+.203,d,.426,.474,.422,guinda,alpha)
-    g.caja(s,base+.478,d,.441,.101,.437,cal,alpha)
-    g.caja(s,remate-.038,d,.491,.137,.488,cal,alpha)
+    // Los dos pilares que limitan la puerta comparten la cota del portal.
+    const pie=Math.abs(d-portal.d)<4?y:base
+    fuste(g,s,d,Math.min(base,pie),pie+2.451-Math.min(base,pie),.176)
+    g.tubo(s,pie+2.503,d,.232,.117,cal)
+    g.tubo(s,pie+2.606,d,.287,.094,cal)
   }
-  anillo(g)
+  acceso(g)
   for(const d of bancos){
     const s=x(d)+.597
     asiento(g,s,rasanteFaro(s,d),d,alpha-Math.PI/2)

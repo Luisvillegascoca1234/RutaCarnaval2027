@@ -10,8 +10,10 @@ export const terrenoPresidente=(s,d=0)=>altitude(...puntoPresidente(s,d))
 export const primero=4.341,ultimo=30.096,lateral=3.738
 // El primer vuelo queda de frente en Caro. Los descansos altos
 // continúan detrás de los árboles y sus longitudes son estimadas.
+const cima=terrenoPresidente(ultimo),arranque=terrenoPresidente(primero)
+const subida=n=>arranque+(cima-arranque)*n/25
 export const vuelosPresidente=[
-  [primero,10.312,11,4.929],[13.927,18.84,7,6.059],[21.593,26.311,7,terrenoPresidente(ultimo)],
+  [primero,10.312,11,subida(11)],[13.927,18.84,7,subida(18)],[21.593,26.311,7,cima],
 ]
 export const nivelPresidente=(s,d=0)=>{
   let y=terrenoPresidente(primero)

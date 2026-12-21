@@ -113,7 +113,7 @@ function torreDelPatio(g,detalle){
   for(let j=0;j<8;j++){
     const y=(j+.5)*paso
     oscuro(patio,detalle,11.711,2.375,y,paso-.185,3,.051)
-    if(j)for(const f of [.197,.511,.764])oscuro(g,detalle,f*W,2.319,y+.21,1.371,3,.088)
+    if(j)for(const f of [.197,.511,.764])oscuro(g,detalle,f*W,2.319,y+.21,1.371,3,-.071)
     if(!detalle){
       patio.box(11.702,y-paso/2,.68,2.531,.159,1.517,marfil)
       for(const f of [.353,.945])box(f*W,y,.039,.373,paso,.269,marfil)

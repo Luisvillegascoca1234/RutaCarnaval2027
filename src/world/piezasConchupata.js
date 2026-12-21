@@ -5,6 +5,18 @@ export const hierro=0x383c3b, marfil=0xe7d6bc, piedra=0xa99a87, ocre=0xba8651
 export const verde=0x55673b, sombra=0x574e45
 export const lados=[-1,1]
 
+// Las mismas piezas, con la cota de todo el conjunto desplazada.
+export function elevar({caja,tubo,globo,viga,paño},alza){
+  const p=([x,y,z])=>[x,y+alza,z]
+  return {
+    caja:(x,y,...q)=>caja(x,y+alza,...q),
+    tubo:(x,y,...q)=>tubo(x,y+alza,...q),
+    globo:(x,y,...q)=>globo(x,y+alza,...q),
+    viga:(a,b,...q)=>viga(p(a),p(b),...q),
+    paño:(a,b,c,d,col)=>paño(p(a),p(b),p(c),p(d),col),
+  }
+}
+
 export function dividir(a,b,paso,dibujar){
   const dx=b[0]-a[0],dz=b[1]-a[1]
   const n=Math.ceil(Math.hypot(dx,dz)/paso)

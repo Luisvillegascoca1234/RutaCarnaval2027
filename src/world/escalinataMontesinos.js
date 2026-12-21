@@ -1,5 +1,5 @@
 import {
-  pie,giroGradas,vuelos,terreno,largoGradas,semianchoGradas,zocaloGradas,
+  pie,giroGradas,vuelos,terreno,largoGradas,semianchoGradas,zocaloGradas,cotaPie,
 } from './pisoMontesinos'
 
 const crema=0xe2d2af, ocre=0xbc705d, terracota=0xc35946, grada=0xba483b
@@ -81,7 +81,7 @@ function farol({tubo,globo,caja},s,d,y){
 export function escalinataMontesinos(conjunto){
   conjunto(...pie,giroGradas,obstaculo=>{
     const tramos=[],jardines=[],luces=[]
-    let s=0,y=zocaloGradas
+    let s=0,y=zocaloGradas+cotaPie
     for(const [i,[a,b,n,cota]] of vuelos.entries()){
       tramos.push([s,a,y,y,true])
       if(i%2===1||i===0)for(const d of [-2.156,2.156]){

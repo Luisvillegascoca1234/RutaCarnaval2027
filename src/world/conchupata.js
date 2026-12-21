@@ -5,7 +5,7 @@ import { estanqueFaro, limitesEstanque } from './estanqueFaro'
 import { limitesReja, rejaPlata } from './rejaFaro'
 import {
   centroFaro, giroFaro, surFaro, norteFaro, esteFaro, rasanteFaro,
-  explanada, arranque, accesoFaro, desniveles,
+  explanada, arranque, bajada, desniveles, terrenoFaro,
 } from './pisoConchupata'
 import { barrera, cal, guinda, pretil, rojo, sillares } from './piezasConchupata'
 import { limitesTerraza, terrazaDelFaro } from './terrazaFaro'
@@ -71,7 +71,8 @@ function pavimento(g){
   const recta=(x,z)=>[x,rasanteFaro(x,z),z]
   const panel=(a,b,z,t,c)=>g.paño(recta(a,z),recta(a,t),recta(b,t),recta(b,z),c)
   const cortes=[oeste,-60,-58,-56,-54,-52,-49,-46,-43,-40,-37,-34,-31,-28,-25,-22.91,
-    -20,-17,-14,-11,-8,-5,-2,1,4,7,10,13,15.38,16.708,19,21,23,24.817,26.148,28,30.617,32.537,33,35,remate]
+    -20,-17,-14,-11,-8,-5,-2,1,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,bajada.fin,35,remate]
+    .filter(s=>!desniveles.some(([a,b])=>s>a-.4&&s<b+.4)).concat(desniveles.flatMap(([a,b])=>[a,b])).sort((a,b)=>a-b)
   for(let i=1;i<cortes.length;i++){
     const a=cortes[i-1],b=cortes[i]
     if(!desniveles.some(([x])=>x===a))
@@ -83,8 +84,8 @@ function pavimento(g){
     const A=q(a,8),B=q(b,8)
     g.paño(A,B,[b,B[1]-.29,B[2]],[a,A[1]-.29,A[2]],gris)
   }
-  for(const [a,b,n,y] of desniveles){
-    const alto=accesoFaro(a),paso=(b-a)/n,h=(alto-y)/n
+  for(const [a,b,n,alto,bajo] of desniveles){
+    const paso=(b-a)/n,h=(alto-bajo)/n
     for(let j=0;j<n;j++){
       const x=a+j*paso,t=x+paso,v=alto-j*h
       g.paño([x,v,arranque],[x,v,fin],[t,v,fin],[t,v,arranque],loseta)
@@ -95,7 +96,14 @@ function pavimento(g){
 }
 
 function barandaBaja(g,a,b){
-  sillares(g,a,b,explanada-3.761,explanada+.288,Math.round(a[0]*875),false,.543)
+  // El pie del muro sigue la ladera por tramos y queda siempre enterrado.
+  const tramos=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/6)
+  for(let k=0;k<tramos;k++){
+    const p=t=>[a[0]+(b[0]-a[0])*t/tramos,a[1]+(b[1]-a[1])*t/tramos]
+    const l=p(k),r=p(k+1),suelo=Math.min(terrenoFaro(...l),terrenoFaro(...r),
+      ...[l,r].flatMap(([s,d])=>[terrenoFaro(s+1.4,d),terrenoFaro(s,d-1.4),d>13?rasanteFaro(s,arranque):explanada]))
+    sillares(g,l,r,suelo-.42,explanada+.288,Math.round(a[0]*875)+k*31,false,.543)
+  }
   const A=[a[0],explanada+.812,a[1]],B=[b[0],explanada+.812,b[1]]
   pretil(g,A,B,.387,.625,rojo)
   pretil(g,[A[0],A[1]+.085,A[2]],[B[0],B[1]+.085,B[2]],.453,.096,cal)
@@ -108,7 +116,7 @@ function barandaBaja(g,a,b){
 }
 
 const norte=[28.399,norteFaro(28.399)], este=[punta,arranque]
-const bordes=[[[ -11.64,norteFaro(-11.64)],norte],[norte,este],[[14.416,arranque],este]]
+const bordes=[[[ -11.64,norteFaro(-11.64)],norte],[norte,este],[[4.63,arranque],este]]
 
 export function paseoConchupata(conjunto){
   conjunto(...centroFaro,giroFaro,disco=>{

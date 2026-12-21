@@ -1,21 +1,20 @@
 import { jardinPlata } from './agavesLaPlata'
 import { centroSaludPlata, limitesCentroSalud, rotuloSalud } from './centroSaludPlata'
-import { aceraCuesta, anchoBanda, baseCuesta, lomo, seccionesCuesta, seccionCuesta, sueloCuesta } from './pisoCuesta'
+import { aceraCuesta, anchoBanda, bandaCasas, baseCuesta, lomo, nivelCuesta, seccionesCuesta, seccionCuesta, sueloCuesta } from './pisoCuesta'
 import { barrera, cal, pretil, roca, sillares } from './piezasConchupata'
 
 const gris=0x90887b, calzada=0x918d84, acera=0xc5b9a6, arena=0xc0aa85
 const caucho=0x615c53, amarillo=0xe0b452
 const filas=seccionesCuesta
-const cota=(x,d,h)=>sueloCuesta(x,d)+h
 
 function pavimento(g){
   // La malla y la cámara interpolan los mismos quiebros. Al partir
   // las losas se puede doblar la cuesta sin deformar los bordillos.
   const cortes=[0,.711,2.282,4.147,6.212,8.723,10]
   const seccion=d=>{
-    const [,o,e,h]=seccionCuesta(d)
-    const a=o+anchoBanda,b=e-anchoBanda
-    const pt=(x,t)=>[x,cota(x,d,h+t),d]
+    const [,o,e]=seccionCuesta(d)
+    const a=o+anchoBanda,b=e-bandaCasas(d)
+    const pt=(x,t)=>[x,nivelCuesta(x,d)+t,d]
     const piso=x=>pt(x,lomo(d)),cordon=x=>pt(x,aceraCuesta(d))
     const calle=cortes.map(k=>piso(a+(b-a)*k/10))
     return {calle,bordes:[[cordon(o),cordon(a),piso(a)],[cordon(e),cordon(b),piso(b)]]}
@@ -44,9 +43,9 @@ function pavimento(g){
   }
   for(let i=0;i<18;i++){
     const p=(d,j)=>{
-      const [,o,e,h]=seccionCuesta(d)
+      const [,o,e]=seccionCuesta(d)
       const x=o+anchoBanda+(e-o-2*anchoBanda)*(i+j)/18
-      return [x,cota(x,d,h+lomo(d)+.012),d]
+      return [x,nivelCuesta(x,d)+lomo(d)+.012,d]
     }
     for(const a of [-13.704,-13.186]){
       const b=a+.518
@@ -58,13 +57,14 @@ function pavimento(g){
 // Cada hilada toma la inclinación de la línea de coronación.
 // El muro sube desde el vértice estrecho y se apoya en la roca al sur.
 function pared(g,a,b){
-  const [d,,s,h]=a,[z,,x,t]=b
+  const [d,,s]=a,[z,,x]=b
   const alto=y=>.791-Math.min(.574,Math.max(0,(y+13.69)*.044))
-  const c=cota(s,d,h),l=cota(x,z,t),p=c+alto(d),q=l+alto(z)
+  const c=nivelCuesta(s,d),l=nivelCuesta(x,z),p=c+alto(d),q=l+alto(z)
+  const hondo=Math.min(sueloCuesta(s+.5,d),sueloCuesta(x+.5,z))-.38
   const inclinar=([u,y,v])=>[u,y+(q-p)*(v-d)/(z-d),v]
   const cara={paño:(A,B,C,D,col)=>g.paño(inclinar(A),inclinar(D),inclinar(C),inclinar(B),col)}
   const inicio=[s,d],fin=[x,z]
-  sillares(cara,inicio,fin,Math.min(6.56,6.56+p-q),p,Math.round(d*213),d> -8.9,.405)
+  sillares(cara,inicio,fin,Math.min(hondo,hondo+p-q),p,Math.round(d*213),d> -8.9,.405)
   const perfil=(r,y)=>[r[0]-.245,y,r[1]]
   pretil(g,perfil(inicio,p+.051),perfil(fin,q+.051),.424,.161,arena)
   pretil(g,perfil(inicio,p-.071),perfil(fin,q-.071),.371,Math.max(p-c,q-l)+.122,0xac9676)
@@ -80,12 +80,12 @@ function placa(g,p,x,y,b,h,v,c){
   g.paño(p(l,y-h/2,v),p(r,y-h/2,v),p(r,y+h/2,v),p(l,y+h/2,v),c)
 }
 
-const anuncio=frente(8.192,8.635,10.116,.103,-4.431)
-const mural=frente(1.071,-11.444,8.364,-2.677,-5.375)
+const anuncio=frente(8.192,8.635,12.81,.103,-4.431)
+const mural=frente(1.071,-11.444,10.94,-2.677,-5.375)
 const paleta=[0x395da4,0x59a9bc,0xe4af3f,0x7eb28b,0x308573,0xd17036,0xd65d45]
 
 function nicho(g){
-  const p=frente(8.382,4.846,8.917,.246,-4.16)
+  const p=frente(8.382,4.846,11.83,.246,-4.16)
   const arco=(i,r,d)=>p(r*Math.cos(i*Math.PI/11),.482+r*Math.sin(i*Math.PI/11),d)
   for(let j=0;j<11;j++){
     g.paño(arco(j,.533,.083),arco(j+1,.533,.083),p(0,.482,.083),p(0,.482,.083),0x352d26)
@@ -126,9 +126,9 @@ function letreros(escribir){
 
 function costado(g){
   for(let i=2;i<=11;i++)pared(g,filas[i-1],filas[i])
-  roca(g,[6.504,-.514],[8.444,3.473],6.402,
+  roca(g,[6.504,-.514],[8.444,3.473],9.41,
     [.69,1.061,1.22,1.658,1.811,1.921,1.781,1.643,1.356,1.232],1.187,2342)
-  roca(g,[8.444,3.473],[8.129,13.041],6.423,
+  roca(g,[8.444,3.473],[8.129,13.041],9.72,
     [1.223,1.565,1.704,1.641,1.887,1.803,1.986,2.225,2.381,2.483,2.128,1.916],1.781,3124)
   nicho(g)
   carteles(g)

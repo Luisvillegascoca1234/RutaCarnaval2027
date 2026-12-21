@@ -1,4 +1,4 @@
-import { explanada as y, jardinFaro as j, norteFaro, esteFaro } from './pisoConchupata'
+import { explanada as y, jardinFaro as j, norteFaro, esteFaro, rasanteFaro } from './pisoConchupata'
 import { asiento, barrera, cal, farolMirador, guinda, marfil, pretil, rojo, sillares, verde } from './piezasConchupata'
 
 const macetas=Array.from({length:6},(_,i)=>[-12.846+i*4.087,17.984+.061*i])
@@ -36,10 +36,11 @@ export function limitesJardin(disco){
 // Montesinos sólo sobresalen los arbustos recortados.
 function maceta(g,x,z,oval=false){
   const a=oval?1.927:.967,b=oval?1.072:.967
-  const h=y+(oval?j.h:0)
+  // Los alcorques de Montesinos acompañan el comienzo de la rampa.
+  const h=oval?y+j.h:rasanteFaro(x,z)
   const m=24,p=(i,k,d=0)=>[x+(a-d)*Math.cos(i*2*Math.PI/m),h+k,z+(b-d)*Math.sin(i*2*Math.PI/m)]
   for(let i=0;i<m;i++){
-    for(const [lo,hi,c] of [[-.093,.114,guinda],[.114,.634,oval?rojo:marfil],[.634,.745,rojo]])
+    for(const [lo,hi,c] of [[-.187,.114,guinda],[.114,.634,oval?rojo:marfil],[.634,.745,rojo]])
       g.paño(p(i,lo),p(i,hi),p(i+1,hi),p(i+1,lo),c)
     g.paño(p(i,.745),p(i,.745,.175),p(i+1,.745,.175),p(i+1,.745),cal)
     g.paño(p(i,.745,.175),p(i,.602,.175),p(i+1,.602,.175),p(i+1,.745,.175),rojo)
@@ -94,7 +95,7 @@ function jardinAlto(g){
 
 export function mobiliarioFaro(g){
   for(const [x,z] of bancos)asiento(g,x,y,z,-Math.PI/2)
-  for(const [x,z,cesto] of luces)farolMirador(g,x,y,z,cesto)
+  for(const [x,z,cesto] of luces)farolMirador(g,x,rasanteFaro(x,z),z,cesto)
   for(const [a,b] of costados){
     for(const [r,h,c] of [[.386,.393,rojo],[.439,.063,marfil]])
       pretil(g,[a[0],y+r,a[1]],[b[0],y+r,b[1]],.453,h,c)
