@@ -125,7 +125,7 @@ export function estacionarCentro(city,cars,place) {
   estacionarFondoSur(aparcado)
   estacionarPetotSur(aparcado)
   for(const f of [aparcadosNoreste,aparcadosEste,aparcadosSureste,aparcadosOeste])f(aparcado)
-  const giro=Math.PI
+  const giro=Math.PI, arrimados=new Set()
   for(const [index,t] of tramos.entries()){
     const r=random(t.semilla+681), pick=items=>items[Math.floor(r()*items.length)]
     const seis=t.calle==='6 DE OCTUBRE', angosta=t.semicalzada<2.7
@@ -154,7 +154,14 @@ export function estacionarCentro(city,cars,place) {
         if(Math.abs(ux)>6||Math.abs(uz)>6)return false
         return Math.abs(ux*car.c-uz*car.s)<car.w+.86 && Math.abs(ux*car.s+uz*car.c)<car.l+.86
       })
-      if(bloqueaVista || tocaPuesto(car) || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
+      // Un coche separado del muro por una acera ancha deja libre un carril.
+      if(fuera>.12)arrimados.add(car)
+      const cierra=cars.some((v,i)=>{
+        if(i>=original||fuera<=.12&&!arrimados.has(v)||Math.abs((v.x-x)*t.dx+(v.z-z)*t.dz)>6)return false
+        const ancho=Math.abs((v.x-x)*t.nx+(v.z-z)*t.nz)
+        return ancho>1.5&&ancho<v.w+car.w+2.3
+      })
+      if(cierra || bloqueaVista || tocaPuesto(car) || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
         [-car.w,0,car.w].some(q=>city.blocked(x+car.s*f+car.c*q,z+car.c*f-car.s*q))))cars.pop()
     }
   }
