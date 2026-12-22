@@ -241,28 +241,7 @@ const arce = calle('ARCE', 'ARCE', '', '',
     80.87 t1 a08c72`), cerrada))
 
 const montes = calle('PRESIDENTE MONTES', 'PRESIDENTE MONTES', '', '',
-  frente(-1233.17, 1736.86, 'E', [
-    ...fila(0, `
-      6 a1 b39a78 t:86604a
-      12.4 b1 c9b79a c:d9d0a0
-      20 v2 d6cfa8 c:cfcfa0`),
-    // Bloque de siete plantas de ladrillo con testero crema.
-    c(20, 36.4, 20.4, 0xeadfc2, `#20,36.4,.1,3.2:c9bda0 G22.6,3,2.6:5d6468 D26.2,1.4,2.3:4b3a34 C30,3.2,2.6 R34,1.6,1.2,1.2 V22,1.5,1.2,4.1:5b4a40*5+3.1^6+2.75!s =20,36.4,3.2,3.45,.3:c98a55 =20,36.4,20.1,20.4,.35:c98a55`, { lad, r: 'l' }),
-    ...fila(36.4, `
-      46 t1 a99a86
-      55.4 v2 c98a6c t:c9683c
-      64.85 v2 aab0b0 c`),
-  ], cerrada),
-  frente(-1221.95, 1674.63, 'O', [
-    ...fila(0, `
-      11 b1 a98a70 t:8a5a44
-      13.6 t1 b39a78`),
-    // Tapial de adobe con la enredadera; detrás, los bloques de viviendas.
-    tapia(13.6, 39, 4.2, 0xb39a78, '#13.6,39,.1,4:a48a68!d W14.4,29.4,19.6,-6,-23:e6e2da!v W15,28.6,19.8,-24.5,-41:a8483f!v =13.6,39,4.05,4.25,.1:8f7a5c'),
-    tapia(39, 48.6, 4.6, 0xb39a78, '#39,48.6,.1,4.4:a48a68!d P46.6,1,2.1:5b4436'),
-    // Casa verde sobre muro de piedra con cerca de palos.
-    c(48.6, 66.16, 7.4, 0x6fa57f, '#48.6,66.2,.1,3.5:a08c72!p V51,.7,1.8,4.4:3a2f2a V53.2,.7,1.8,4.4:3a2f2a D57,1.6,2.4,4.1:3a2f2a V60.6,1.4,1.4,4.6:3a2f2a V64,1.4,1.4,4.6:3a2f2a |49,66,3.5,1:8a6e50 P50,1.1,2.2:6b4a38 =48.6,66.2,7.1,7.4,.35:8d8a84', { r: 'c' }),
-  ], cerrada),
+  // La torre de ladrillo, el tapial de adobe y la casa verde están en ../oeste/cinturon.js
   frente(-1244.22, 1736.93, 'N', fila(0, `
     9 b1 a98a70 t:8a5a44
     17.9 b1 a98a70 t:8a5a44`), cerrada),

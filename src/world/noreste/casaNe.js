@@ -13,7 +13,8 @@ import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
 //   r c|t|o|u|v|a[:sube][:vuelo][#color]  cubierta: chapa, teja, onda, un agua,
 //                               plana, y a dos aguas con el hastial a la calle
 //   y a-b:y0-y1                 celosía de ladrillos al tresbolillo
-//   u a-b:y0-y1                 camuflaje pintado de los muros del regimiento
+//   u a-b:y0-y1[#color]         camuflaje pintado de los muros del regimiento; con
+//                               color, el de fondo gris y manchas de ese tono
 //   h s[,s..]  esperas          T s[,s..]  tanques      j a-b:y  balcón corrido
 //   P|K|Q[#color]  remate en pretil, cornisa o losa
 //   "TEXTO":s,y:anchoxalto#tinta[/#fondo]    rótulo
@@ -49,7 +50,7 @@ function leer(texto) {
     else if (c === 'z') { const [, a, , color, tipo] = r.match(/^([\d.]+)(#(\w{6}|\w{3}))?([pmsb])?$/); o.zocalo = [+a, color ? hex(color) : 0x8f8877, tipo] }
     else if (c === 'i') { const [, a, b, y0, y1, color, tipo] = r.match(/^([\d.]+)-([\d.]+):([\d.]+)-([\d.]+)(?:#(\w{6}|\w{3}))?([LAC])?$/); o.panos.push([+a, +b, +y0, +y1, color && hex(color), tipo]) }
     else if (c === 'y') { const [ab, y] = r.split(':'); o.celosias.push([...ab.split('-'), ...y.split('-')].map(Number)) }
-    else if (c === 'u') { const [ab, y] = r.split(':'); o.camuflajes.push([...ab.split('-'), ...y.split('-')].map(Number)) }
+    else if (c === 'u') { const [q, color] = r.split('#'), [ab, y] = q.split(':'); o.camuflajes.push([...[...ab.split('-'), ...y.split('-')].map(Number), color && hex(color)]) }
     else if (c === 'n') { const [y, v, ab] = r.split(':'); o.vuelo = [+y, +v, ...(ab ? ab.split('-').map(Number) : [])] }
     else if (c === 'r') { const [q, color] = r.split('#'), [tipo, sube, vuelo] = q.split(':'); o.techo = { tipo, sube: sube && +sube, vuelo: vuelo && +vuelo, color: color && hex(color) } }
     else if (c === 'j') { const [ab, y] = r.split(':'); o.balcones.push([...ab.split('-').map(Number), +y]) }
@@ -228,8 +229,13 @@ function vestir(g, detalle, o, s, k) {
   }
   const plano = (y) => (y >= yv ? arriba : g)
   if (!detalle) {
-    for (const [a, b, y0, y1] of o.camuflajes) lienzo(g, s(a), s(b), y0, y1, 'M', 0xa87c46, .009)
-    for (const [a, b, y0, y1, c, t] of o.panos) lienzo(plano(y0), s(a), s(b), y0, y1, t || 'P', c, .011)
+    for (const [a, b, y0, y1, c] of o.camuflajes) lienzo(g, s(a), s(b), y0, y1, 'M', c ? 0x9c8c7a : 0xa87c46, .009)
+    // Un paño pintado encima de otro se adelanta un poco: así no parpadean.
+    const capas = []
+    o.panos.forEach(([a, b, y0, y1, c, t], i) => {
+      capas[i] = Math.max(0, ...capas.map((n, j) => { const q = o.panos[j]; return Math.min(b, q[1]) - Math.max(a, q[0]) > .05 && Math.min(y1, q[3]) - Math.max(y0, q[2]) > .02 ? n + 1 : 0 }))
+      lienzo(plano(y0), s(a), s(b), y0, y1, t || 'P', c, .011 + .006 * capas[i])
+    })
     for (const [y, c] of o.losas) plano(y).box(W / 2, y, .025, W, .2, .05, c)
     for (const [a, c] of o.pilares) {
       const x = Math.min(W - .13, Math.max(.13, s(a)))
@@ -242,10 +248,10 @@ function vestir(g, detalle, o, s, k) {
     for (const a of o.esperas) for (const [u, v] of [[-.08, -.05], [.08, -.05], [0, -.2]]) line(s(a) + u, H, s(a) + u * 1.6, H + .75 + v, -.1 + v, .025, 0x6b4634)
     for (const [a, b, y0, y1] of o.celosias) for (let y = y0 + .1, j = 0; y < y1; y += .21, j++) for (let q = a + (j % 2 ? .3 : .12); q < b; q += .36) panel(s(q), y, .012, .15, .11, j % 5 ? 0xd9cdb8 : 0x6d5a4a)
     // Camuflaje: manchas pardas y oscuras de borde quebrado sobre el fondo ocre.
-    for (const [a, b, y0, y1] of o.camuflajes) for (let y = y0 + .2, j = 0; y < y1; y += .5, j++) for (let q = a + j * .37 % .8, i = 0; q < b; q += .8, i++) {
+    for (const [a, b, y0, y1, tono] of o.camuflajes) for (let y = y0 + .2, j = 0; y < y1; y += .5, j++) for (let q = a + j * .37 % .8, i = 0; q < b; q += .8, i++) {
       const e = (n) => Math.abs(Math.sin(i * 12.9 + j * 78.2 + n * 37.7 + a) * 437.5) % 1, t = e(0)
       if (t > .62) continue
-      const d = t < .3 ? .012 : .011, c = t < .3 ? 0x35271f : t < .5 ? 0x6b432a : 0xd2b27c
+      const d = t < .3 ? .012 : .011, c = t < .3 ? 0x35271f : t < .5 ? tono ?? 0x6b432a : tono ? 0x6d6a5c : 0xd2b27c
       const P = (u, v) => [s(Math.min(b, Math.max(a, q + u))), Math.min(y1, Math.max(y0, y + v)), d]
       const izq = P(-.35 - .5 * e(1), .3 * e(7) - .15), der = P(.35 + .5 * e(2), .3 * e(8) - .15), m0 = P(-.25 - .2 * e(9), -.16 - .3 * e(3)), m1 = P(.15 + .3 * e(10), -.16 - .3 * e(4)), n0 = P(-.3 + .2 * e(11), .16 + .3 * e(5)), n1 = P(.1 + .35 * e(12), .16 + .3 * e(6))
       g.quad(izq, m0, m1, der, c); g.quad(izq, der, n1, n0, c)
