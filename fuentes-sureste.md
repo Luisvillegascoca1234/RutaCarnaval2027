@@ -124,6 +124,8 @@ Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
 | Potosí, de Sucre a Aldana | 10,6 m | 7,9–8,3 m |
 | Potosí, de Aldana a Arce | 10–11,5 m | 7,5–8,4 m |
 | 6 de Octubre, de Aldana a San Felipe | 11 m | 8,7 m |
+| 6 de Octubre, de Sucre a Murguía | 11,1 m | 8,3 m |
+| 6 de Octubre, de Murguía a Aldana | 11 m | 7,1–8 m |
 | La Plata, de Sucre a Murguía | 10,9 m | 8,2 m |
 | La Plata, de Murguía a Aldana | 11,5 m | 10,9 m, y 9,4 m junto al muro de piedra |
 | Ballivián, de Presidente Montes a La Plata | 10,6 m | 8,8 m |
@@ -134,9 +136,12 @@ Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
 | Tarija, junto al hospital | 10,6 m | 9,7–10,9 m |
 | Arce | 11–11,5 m | 8,7 m al oeste del hospital; 9 m hasta el muro de la iglesia, 11 m hasta su fachada |
 | San Felipe, de Soria Galvarro a 6 de Octubre | 14,5 m | 11,8 m |
+| Montesinos, de La Paz a 6 de Octubre | 14,7 m | 9,2 m |
+| Soria Galvarro, de Montesinos a Caro | 15,8 m | 10,5 m al norte y 8,7 m en Caro |
 
-6 de Octubre sólo tiene panorámicas en las bocacalles de Aldana y San Felipe; el
+6 de Octubre, de Aldana a San Felipe, sólo tiene panorámicas en las bocacalles; el
 resto de la cuadra es del satélite, que enseña una sola fila estacionada, al este.
+De Murguía a Aldana se midió también desde las dos bocacalles, a lo largo de la calle.
 
 La manzana del hospital se corrió entera de 2 a 4 m al este, hasta la línea del
 satélite, y con ella la iglesia del Carmen y su paseo de gradas. Los metros de

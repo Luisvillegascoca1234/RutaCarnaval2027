@@ -432,7 +432,7 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Punta de la Diagonal hacia La Paz', [-670.67, 730.51], [-661.32, 733.8])
   bothWays('De Herrera a la Diagonal por MEDICAL', [-680.32, 709.4], [-674.83, 719.98])
   bothWays('Entrada de Emergencias desde Montesinos', [-690.28, 774.38], [-694.36, 763.5])
-  bothWays('Alrededor del muro curvo de Montesinos', [-636.87, 781.3], [-645.66, 770.45])
+  bothWays('Alrededor del muro curvo de Montesinos', [-637.5, 784.9], [-645.66, 770.45])
   connect('Soria Galvarro', 'Montesinos', 'Caro', soriaMontesinos, soriaCaro, ['O', 'E'])
   connect('La Plata', 'Montesinos', 'Caro', plataMontesinos, plataCaro, ['O', 'E'])
   connect('Montesinos', 'La Plata', 'Soria Galvarro', plataMontesinos, soriaMontesinos)
