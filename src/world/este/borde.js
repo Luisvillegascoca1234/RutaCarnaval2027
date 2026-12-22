@@ -9,9 +9,9 @@ const naranja = 0xd9813a, hormigon = 0xb3aea4, madera = 0x6f5a48, rojo = 0xb23a3
 // acera, como en cinturon.js, y d se aleja de la fachada hacia la calzada.
 const frente = ([x, z], [a, b]) => ({ x, z, giro: Math.atan2(b - z, a - x) })
 const poste = (g, s, d, h = 8, color = hormigon) => { g.tubo(s, h / 2, d, color === madera ? .09 : .13, h, color); g.caja(s, h - .5, d, 1.3, .1, .1, madera); g.caja(s, h - 1.1, d, .9, .08, .08, madera) }
-const farolRojo = (g, s, d) => { g.tubo(s, 4.2, d, .08, 8.4, rojo); g.viga([s, 8.3, d], [s, 8.9, d + 1.9], .09, rojo); g.caja(s, 8.9, d + 2.1, .3, .12, .8, 0xdedbd2) }
+const farol = (g, s, d, color = rojo) => { g.tubo(s, 4.2, d, .08, 8.4, color); g.viga([s, 8.3, d], [s, 8.9, d + 1.9], .09, color); g.caja(s, 8.9, d + 2.1, .3, .12, .8, 0xdedbd2) }
 
-// [izquierda, derecha, árboles [s, d, alto, forma], postes [s, d, alto, material], faroles rojos [s, d]]
+// [izquierda, derecha, árboles [s, d, alto, forma], postes [s, d, alto, material], faroles [s, d, color]]
 const frentes = [
   [[400.76, 315.74], [386.07, 370.97], [], [[10.4, 2.6, 8.4]], []],
   [[386.07, 370.97], [376.01, 413.7], [[11, 1.4, 5.4, 'bare']], [[6, 1.3, 8.2], [33.4, 1.2, 6.4]], []],
@@ -32,6 +32,11 @@ const frentes = [
   [[345.96, 911.26], [255.76, 887.74], [], [[5.6, 1.6, 8], [76.2, 1.6, 8], [77.6, 1.4, 7.4, 1]], [[12, 1.6], [45.2, 1.6], [81.6, 1.6]]],
   [[255.76, 887.74], [233.88, 958.77], [], [[2.4, 1.6, 8], [39.2, 1.6, 8.4]], []],
   [[406.62, 486], [395.61, 526.2], [], [[37, 1.2, 8.2]], []],
+  [[364.35, 905.02], [462.97, 929.67], [[35.4, -1, 6.4, 'pine'], [41, -1, 6.8, 'pine']], [[11.4, -1, 7.4, 1]], [[20.2, -.9], [62, -.9]]],
+  [[459.86, 939.84], [361.28, 915.2], [], [[56, -.7, 7.6], [94.2, -.5, 8, 1], [95, -.6, 8.4]], []],
+  [[361.28, 915.2], [340.71, 983.26], [], [], [[2.4, -3], [35, -3]]],
+  [[223.53, 993.42], [185.41, 1122.29], [[88, -1.7, 4.6, 'bare']], [[90.7, -1.6, 7.6], [122, -1.6, 7.4, 1], [129.4, -1.5, 7.6]], [[4.3, -1.6, 0x5fae90], [37.2, -1.6, 0x5fae90], [70.6, -1.6, 0x5fae90], [104.8, -1.6, 0x5fae90]]],
+  [[315.06, 1015.53], [223.53, 993.42], [], [[35, -1.2, 7.4], [77.4, -1.2, 7.4]], []],
 ]
 
 // Cancha de losas de León y parque infantil, con el origen en su esquina noroeste.
@@ -90,7 +95,7 @@ export function conjuntosBorde(conjunto) {
     const { x, z, giro } = frente(a, b)
     conjunto(x, z, giro, (_, arbol) => {
       for (const [s, d, h, forma] of arboles) arbol(s, d, h, forma)
-      return (g) => { for (const [s, d, h, m] of postes) poste(g, s, d, h, m ? madera : hormigon); for (const [s, d] of faroles) farolRojo(g, s, d) }
+      return (g) => { for (const [s, d, h, m] of postes) poste(g, s, d, h, m ? madera : hormigon); for (const f of faroles) farol(g, ...f) }
     })
   }
   conjunto(306.56, 639.49, .2898, cancha)
@@ -112,6 +117,9 @@ export function aparcadosBorde(aparcado, n) {
     [[386.07, 370.97], [376.01, 413.7], 24, 3, 'sedan', 0x4a5a6c],
     [[256.42, 876.69], [288.48, 885.14], 19.4, 3, 'sedan', 0xa8323a],
     [[395.61, 526.2], [446.57, 539.38], 28.6, 3.2, 'wagon', 0xa8323a],
+    [[459.86, 939.84], [361.28, 915.2], 84, 1.6, 'wagon', 0xe9e8e2],
+    [[459.86, 939.84], [361.28, 915.2], 68.4, 1.6, 'sedan', 0x3c5a4a],
+    [[223.53, 993.42], [185.41, 1122.29], 45, 1.2, 'wagon', 0xe6e5df],
   ]) {
     const { x, z, giro } = frente(a, b)
     aparcado(x + s * Math.cos(giro) - d * Math.sin(giro), z + s * Math.sin(giro) + d * Math.cos(giro), -giro, tipo, color, 0x4c6f9e, n++)
