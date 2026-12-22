@@ -8,10 +8,10 @@ import { createServer } from 'vite'
 const streets = ['6 de Octubre', 'Potosí', 'Pagador']
 const crossings = [
   ['Sotomayor', [-421.2, -342.4], [-319.3, -326.2], [-156.74, -306.91]],
-  ['Pje. Barrientos', null, [-335.47, -273.72], null],
+  ['Pje. Barrientos', null, [-336.1, -271.2], null],
   ['Av. Sargento Flores', [-445.82, -185.76], [-354.47, -173.28], [-205.25, -115.4]],
-  ['Av. Sargento Flores', [-448.66, -170.73], [-357.59, -160.23], [-209.22, -102.35]],
-  ['Lira', [-457.17, -124.2], [-363.55, -122.21], null],
+  ['Av. Sargento Flores', [-448.66, -170.73], [-360.2, -160.5], [-209.22, -102.35]],
+  ['Lira', [-457.17, -124.2], [-365.7, -122.2], null],
   ['Oblitas', [-478.17, 19.93], [-384.55, 24.47], [-240.17, 26.79]],
   ['Av. Villarroel', [-494.05, 121.22], [-395.26, 125.44], [-266.81, 137.96]],
   ['Av. Villarroel', [-495.47, 138.24], [-397.31, 144.77], [-271.85, 157.27]],
@@ -357,9 +357,9 @@ async function checkCenter({ streets, crossings }) {
   // La calzada oeste de Potosí forma parte de la tabla. Comprobar la
   // este, las aperturas de la mediana y la vuelta por el Policlínico.
   const eastN = [-310.78, -325.64]
-  const eastS = [-326.67, -272.3]
-  const arcilia = [-205.25, -312.3]
-  const arciliaMid = [-216.31, -260.1]
+  const eastS = [-327.3, -269.9]
+  const arcilia = [-208, -312.6]
+  const arciliaMid = [-218.9, -257.8]
   const arciliaEnd = [-239.29, -162.21]
   const clinic = [-191.91, -156.26]
   connect('Potosí', soto[0], barrientos[0], eastN, eastS, ['E'])
@@ -615,7 +615,7 @@ async function checkCenter({ streets, crossings }) {
   const soria = [-982.58, 1561.87]
   const plata = [-1072.51, 1538.89]
   bothWays('Por las dos banderas al sur de Aldana', [-890.63, 1602.23], [-897.69, 1622.12])
-  bothWays('De los balcones al consultorio de la 6', [-928.55, 1680.99], [-941.36, 1716.68])
+  bothWays('De los balcones al consultorio de la 6', [-926.4, 1681.8], [-939.2, 1717.5])
   bothWays('Del testero de La Rotonda al zaguán', [-924.31, 1695.81], [-937.5, 1732.06])
   bothWays('Desvío de 6 de Octubre a Tarija', turn, tarija)
   // Frente a la plaza Ingavi el jardín llega hasta la acera este.

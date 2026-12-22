@@ -251,15 +251,16 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           // Dos retículas rectangulares desplazadas definen sus seis lados.
           vec2 street=vec2(roadXY.x+.23965*roadXY.y+233.75,roadXY.y-.23965*roadXY.x)*.97247;
           float lira=roadXY.y+122.21-.02126*clamp(roadXY.x+363.55,-93.62,0.)-.00516*min(roadXY.x+457.17,0.);
-          float ortuno=roadXY.x+225.67+(roadXY.y+218.11)*(roadXY.y< -218.11?.2168:.24365);
+          float ortuno=roadXY.x+227.6+(roadXY.y+218.4)*.2081;
           float oblitas=roadXY.y-27.59-(roadXY.x+190.21)*(roadXY.x< -190.21?.016:.0555);
           if(roadXY.x< -385.)oblitas=roadXY.y-19.93-(roadXY.x+478.17)*(roadXY.x< -478.17?.0261:.0133);
           float prolongacion=roadXY.x+165.81+.2766*(roadXY.y+60.64);
           float parque=roadXY.y-159.56-(roadXY.x+154.93)*.1464;
           float potosi=roadXY.x+384.55+(roadXY.y-24.47)*(roadXY.y<24.47?.14317:.10602);
+          if(roadXY.y< -119.)potosi=roadXY.x+365.7+(roadXY.y+122.2)*.1436;
           float alamedaPotosi=roadXY.x+331.09+(roadXY.y+273.)*(roadXY.y< -273.?.302:.2388);
           float sotomayor=roadXY.y+326.2-(roadXY.x+319.3)*(roadXY.x< -319.3?.151:.12646);
-          float barrientos=roadXY.y+272.3-(roadXY.x+326.67)*.11054;
+          float barrientos=roadXY.y+269.9-(roadXY.x+327.3)*.1116;
           float soria=roadXY.x+950.5+.346*(roadXY.y-1474.);
           float taxis=(roadXY.x+603.66)*.966956+(roadXY.y-1692.06)*.254943;
           float aldana=(roadXY.y-1692.06)*.966956-(roadXY.x+603.66)*.254943;
@@ -279,9 +280,9 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             || (abs(sotomayor)<4.886 && ((roadXY.x> -580. && roadXY.x< -427.)||(roadXY.x> -327. && roadXY.x< -153.)))
             || (abs(barrientos)<4.8 && roadXY.x> -329. && roadXY.x< -212.)
             || (abs(alamedaPotosi)<8.26 && roadXY.y> -331. && roadXY.y< -179.6)
-            || (abs(potosi)<5.22 && roadXY.y> -153. && roadXY.y<120.)
+            || (abs(potosi)<(roadXY.y< -119.?5.7:5.22) && roadXY.y> -153. && roadXY.y<120.)
             || (abs(lira)<4.421 && !seisAsfalto && roadXY.x> -593. && roadXY.x< -251.29)
-            || (abs(ortuno)<4.903 && roadXY.y> -312. && roadXY.y< -163.)
+            || (abs(ortuno)<5.9 && roadXY.y> -312. && roadXY.y< -163.)
             || (abs(oblitas)<5.41 && !seisAsfalto && roadXY.x> -598. && roadXY.x< -134.)
             || (abs(prolongacion)<5.42 && roadXY.y> -196. && roadXY.y< -60.)
             || ${hexagonalNoreste()}

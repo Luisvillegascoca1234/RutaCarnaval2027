@@ -1,5 +1,6 @@
 // Árboles, postes, escaleras, muros y puestos de la zona este.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
+import { aparcadosBorde, conjuntosBorde } from './borde'
 import { arriates, centroEsqueleto, centroOporto, centroPlacita, centroRecinto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, placita, recinto, rotonda, rotulosOporto } from './piezas'
 import { aceraNorte, centroAceraNorte, centroCanchas, centroExplanada, centroJardin, centroLeon, centroMediana, centroReloj, centroTerrazas, explanadaTerminal, jardinTerminal, medianaAgua, medianaLeon, parqueCanchas, plazaReloj, plazaTerrazas, rotulosJardin } from './plazas'
 import { centroEncomiendas, centroObra, esquinaEncomiendas, obraRaika, rotulosEncomiendas } from './cruceRaika'
@@ -7,6 +8,7 @@ import { medianaBrasil, rotondaTerminal } from './isletas'
 import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './terminal'
 
 export function conjuntosEste(conjunto, piezas) {
+  conjuntosBorde(conjunto)
   conjunto(...centroTerminal, terminal, { inscripciones: rotulosTerminal })
   conjunto(...centroTerminal, ovaloTerminal)
   conjunto(...centroOporto, oporto, { inscripciones: rotulosOporto })
@@ -66,4 +68,5 @@ export function aparcadosEste(aparcado) {
   const facultad = villarroel(...centroRecinto)
   for (const [s, d, giro, tipo, color] of [[134, 88, .4, 'wagon', 0xe6e5df], [130.5, 93, .4, 'sedan', 0x2f3438], [127, 49, 1.5, 'micro', 0xeceae2]])
     aparcado(...facultad(s, d), giro - .25, tipo, color, 0x4c6f9e, n++)
+  aparcadosBorde(aparcado, n)
 }

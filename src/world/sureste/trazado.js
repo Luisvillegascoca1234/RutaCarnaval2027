@@ -22,6 +22,13 @@ export function anchosSureste(align, _, mover) {
   align({ muro: .49, borde: .6 },
     [-801.09, 1627.38, -826, 1732.78, 2], [-799.22, 1626.42, -824.63, 1734.35, 2],
     [-815.41, 1733.41, -791.02, 1630.7, 2], [-817.04, 1734.8, -792, 1628.81, 2])
+  // Potosí, de Sucre a Aldana, con las mismas aceras.
+  align({ muro: 0, borde: .1 },
+    [-711.01, 1350.75, -738.28, 1431.05], [-709.09, 1349.76, -737.33, 1432.91], [-728.09, 1434, -700.73, 1353.44], [-730.02, 1435.02, -701.69, 1351.61],
+    [-741.58, 1441.12, -767.03, 1521.5], [-739.69, 1440.13, -766.05, 1523.37], [-756.88, 1524.57, -731.4, 1444.08], [-758.77, 1525.57, -732.39, 1442.25],
+    [-770.26, 1531.6, -797.89, 1617.27], [-768.36, 1530.61, -796.92, 1619.17], [-787.82, 1620.6, -760.11, 1534.67], [-789.71, 1621.56, -761.09, 1532.81])
+  // 6 de Octubre, de Aldana a Ballivián: la acera oeste mide metro y medio largo.
+  align({ muro: 2.39, borde: 2.6 }, [-900.81, 1593.94, -956.92, 1749.48], [-898.88, 1592.99, -956.01, 1751.34])
   // Soria Galvarro, de Aldana a Arce: el mapa ponía el muro oeste siete metros
   // dentro de las casas. Nueve metros entre fachadas hasta San Felipe y doce
   // hasta Arce, medidos en el satélite. Al este, sólo desde Ballivián.

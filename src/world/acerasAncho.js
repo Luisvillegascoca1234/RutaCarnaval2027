@@ -1,6 +1,7 @@
 import { nearest, sample, project } from './path'
 import { islaEstacion } from './playaEstacion'
 import { esUnion } from './bordeOeste'
+import { pasajesNoreste } from './noreste/trazado'
 
 const plazaCentro = project([-17.96957, -67.11473])
 const GRID = 64
@@ -205,6 +206,7 @@ export function ensancharAceras(bloques, getOriginal) {
 
       const sw = distanciaMuro(e, queryBld)
       if (sw > 1.72) continue // Ya tiene acera ensanchada o es parque sin muro
+      if (pasajesNoreste.has(source[i]?.join())) continue
 
       // Comprobar si la arista corre paralela al eje de la Entrada
       const n = nearest(e.mx, e.mz)

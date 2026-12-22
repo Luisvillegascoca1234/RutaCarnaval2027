@@ -42,6 +42,9 @@ usa el satélite sólo donde no hay foto. Casos concretos:
 - **Unos 6000 m estimados**: el resto. De ellos, unos 860 m están en patios y pasajes
   cerrados al paso.
 
+- **Unos 3600 m en el límite de la ciudad**, que se ven y no se pisan: 2100 leídos en
+  las panorámicas y 1550 estimados. Van aparte, en «Límite oriental».
+
 En lo estimado son reales el ancho de cada lote, el patio, la altura aproximada y
 el color de la cubierta. **El revoque, los vanos y los portones son inventados**,
 con el repertorio de las calles vecinas. En esas calles no hay ningún rótulo.
@@ -173,6 +176,44 @@ con el repertorio de las calles vecinas. En esas calles no hay ningún rótulo.
 
 - Observada desde Raika Bakovic. El nombre es descriptivo.
 
+## Límite oriental
+
+Las manzanas que cierran la vista al final de cada calle. No se pisan. Están en
+`src/world/este/cinturon.js`; el arbolado, los postes, los coches y la cancha, en
+`borde.js`. Las fotos son las mismas panorámicas de 2015.
+
+### Con foto, de frente o al sesgo
+
+- **Villarroel**: las dos aceras hasta la segunda transversal, con la plazuela de los
+  arriates redondos, los locales retirados unos 14 m y la mediana que continúa. Más
+  allá se leen de lejos: la altura y el color son fiables, los vanos no tanto.
+- **Aroma A y B, y la calle que las cierra**: observadas, con las dos aceras de esa calle.
+- **21 de Enero**: observada hasta el cruce siguiente. De la acera norte más allá del
+  cruce sólo se distingue la parte este.
+- **Rodríguez y León**: observadas hasta el cruce siguiente, con la cancha abierta y
+  su parque infantil en León.
+- **1 de Noviembre y Herrera**: observadas las dos esquinas y la cuadra que sigue.
+- **Tejerina, al sur de Herrera**: observado el salón de los arcos blancos.
+- **Avenida Tacna**: sólo los primeros 17 m de la acera que asoma entre las casas.
+
+### Estimado
+
+| Tramo | Metros | Apoyo |
+|---|---|---|
+| Tres callejones entre Rodríguez y Herrera, por dentro | 590 | sus bocas salen en las fotos de los cruces; el resto, satélite |
+| Barrio al este de las casas en tira, al norte de Villarroel | 540 | sólo satélite |
+| 21 de Enero, 1 de Noviembre y Herrera tras el segundo cruce | 290 | satélite y foto lejana |
+| Avenida Tacna, desde los 17 m | 80 | satélite |
+| Muretes de los jardines de la Tacna y la plazuela | 70 | satélite |
+
+- En la cancha de León son reales la planta, el cierre y los juegos que se ven desde
+  la calle; las medidas de cada juego son aproximadas.
+- Las casas que asoman detrás de las tapias tienen la altura y el color de la foto.
+  Su fondo sale del satélite.
+- Los coches aparcados son inventados.
+- Quedan con la fachada estimada común del cinturón las manzanas que no se ven desde
+  ninguna calle abierta a menos de 100 m.
+
 ## Calles estimadas
 
 Sin panorámica de frente. Donde una foto de la esquina deja ver el arranque de la
@@ -208,6 +249,8 @@ muro y bordillo (`anchosEste`, en `src/world/este/trazado.js`):
 - **Transversales del sur**: la acera sur retrocede unos 2 m; la norte avanza como
   mucho 1,7 m, para que el eje de la calle siga dentro de la calzada. En esas
   cuadras la calle del modelo puede ser hasta un metro más ancha que la real.
+- **Últimas manzanas, de Rodríguez a Herrera**: el mapa las cortaba entre 11 y 14,5 m
+  antes de su final. Llegan ya al callejón de unos 5 m que muestra el satélite.
 
 ## Rótulos
 

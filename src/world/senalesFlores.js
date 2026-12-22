@@ -90,7 +90,7 @@ export function senalesFlores(g,detalle){
 // El separador deja un paso transversal sin reja en medio de la cuadra.
 // Las lámparas simples hacia la acera son rojas, de doble brazo en los cruces.
 export function alamedasFlores(conjunto){
-  const alameda=(L,divisiones,arboles,luces,arbustos)=>(obstaculo,arbol)=>{
+  const alameda=(L,divisiones,arboles,luces,arbustos,puntas=[])=>(obstaculo,arbol)=>{
     const tramos=[]
     let a=.38
     for(const e of [...divisiones,L+1.26]){
@@ -100,9 +100,18 @@ export function alamedasFlores(conjunto){
       a=e+1.541
     }
     for(const x of arboles)arbol(x,0,7.033+.827*Math.sin(x*.311),'bare')
-    return ({caja,tubo,globo,viga})=>{
+    return ({caja,tubo,globo,viga,paño})=>{
       const claro=0xbcb19d, alambre=0x4b6444
       caja(L/2,.088,0,L,.146,2.476,0xc9bdab)
+      // Remate redondo donde se apoya el semáforo.
+      for(const k of puntas){
+        const s=k<0?0:L,n=8,p=Array.from({length:n+1},(_,i)=>[s+k*1.6*Math.sin(i*Math.PI/n),-1.238*Math.cos(i*Math.PI/n)])
+        for(let i=0;i<n;i++){
+          const [a,b]=p[i],[c,d]=p[i+1]
+          paño([s,.161,0],[s,.161,0],[a,.161,b],[c,.161,d],0xc9bdab)
+          caja((a+c)/2,.08,(b+d)/2,Math.hypot(c-a,d-b)+.03,.16,.1,claro,Math.atan2(-(d-b),c-a))
+        }
+      }
       for(const [a,b] of tramos){
         const c=(a+b)/2,f=b-a
         caja(c,.191,0,f,.082,2.068,0x82814e)
@@ -138,9 +147,9 @@ export function alamedasFlores(conjunto){
   conjunto(-720.6,-211.6,.1291,alameda(130.8,[33.2,65.8,98.1],
     [6.7,17.1,26.3,49.4,71.2,81.3,92.4,117.8],[11.6,55.3,86.8,125.4],[37.4,42.8]))
   conjunto(-578.36,-197.79,.1494,alameda(121.315,[31.174,80.392],
-    [11.046,25.786,37.244,48.324,58.156,73.486,91.584,105.367],[15.227,45.646,72.816,104.12],[6.387,23.416,40.383,63.086,76.332,94.924,114.059]))
+    [11.046,25.786,37.244,48.324,58.156,73.486,91.584,105.367],[15.227,45.646,72.816,104.12],[6.387,23.416,40.383,63.086,76.332,94.924,114.059],[1]))
   conjunto(-437.024,-176.949,.12517,alameda(72.637,[34.19],
-    [7.021,20.588,51.745,64.711],[3.918,36.491,67.817],[12.119,26.719,42.027,55.357,69.647]))
+    [7.021,20.588,51.745,64.711],[3.918,36.491,67.817],[12.119,26.719,42.027,55.357,69.647],[-1,1]))
   conjunto(-345.696,-165.434,.1378,alameda(42.821,[],
-    [7.017,17.513,32.137,38.051],[4.654,26.943],[11.884,23.895,35.844]))
+    [7.017,17.513,32.137,38.051],[4.654,26.943],[11.884,23.895,35.844],[-1]))
 }
