@@ -21,7 +21,7 @@ El mapa de partida ponía a casi todas las calles un ancho supuesto: 10,6, 13,1 
 - Una cuadra se dibuja recta: donde se estrecha o se abre por el camino, el juego lleva el ancho medio y puede separarse uno o dos metros de la foto.
 - En la Panamericana, donde el mapa lleva dos vías juntas, el hueco no se estrecha porque una acabaría dentro de una manzana.
 - No cuentan los edificios retirados de la línea ni las chapas de obra.
-- La ruta del Carnaval no se mueve: sus bordillos llevan las graderías y el desfile. En la 6 de Agosto las fotos dan unos 29 m entre muros y el juego tiene 24,5; la calzada coincide.
+- La ruta del Carnaval no se mueve: sus bordillos llevan las graderías y el desfile. La excepción es la 6 de Agosto: las fotos dan unos 29 m entre muros y el juego tenía 24,5, así que se retiraron los muros (`desplazarSeisAgosto`) y la calzada, que ya coincidía, no se tocó.
 - En las avenidas con jardín central que el juego dibuja como una sola calzada (Brasil, Sargento Flores, Villarroel, Ejército y el norte de Potosí), medir un lado no estrecha la avenida.
 - Los puntos escritos a mano junto a una fachada la acompañan con `src/world/seguirMuro.js`, y lo que hay en la acera acompaña al muro y al bordillo.
 

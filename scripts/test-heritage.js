@@ -260,7 +260,8 @@ try {
   assert.ok(result.staircase.length >= 7 && result.height > 0.8)
   assert.equal(result.door, 13)
   for (const [m, l, r] of result.widths) {
-    if (m < 1400) assert.ok(l + r > 23 && l + r < 26)
+    // Av. 6 de Agosto: unos 29 m entre muros en las fotos; véase fuentes-anchos.md.
+    if (m < 1400) assert.ok(Math.abs(l + r - 29) < 0.6, `m ${m}: ${l + r}`)
     else if (m === 2154) assert.ok(r > 7 && r < 9)
     // Anchos medidos cuadra a cuadra; véase fuentes-ruta.md.
     else {
