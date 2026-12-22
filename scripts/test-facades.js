@@ -73,8 +73,8 @@ try {
       const poses = views.map((v) => registerView(v, blocked))
       // Confirm the diagonal wall, pavement and lights at 794 Mier are
       // registered in the same space as their rendered meshes.
-      const cx = -1042.995,
-        cz = 1135.72
+      const cx = -1044.025,
+        cz = 1139.07
       for (let j = -8; j <= 8; j++) {
         const x = cx + 0.836 * j * 0.182,
           z = cz - 0.549 * j * 0.182
@@ -82,9 +82,9 @@ try {
           throw Error('Acceso de la esquina de Mier y Presidente Montes, muestra ' + j)
       }
       for (const [x, z] of [
-        [-1048.17, 1136.78],
+        [-1049.2, 1140.13],
         [-1039.24, 1130.22],
-        [-1053.9, 1135.14],
+        [-1054.93, 1138.49],
       ]) {
         if (blocked(x, z)) throw Error('Acera ocupada en ' + x + ', ' + z)
       }

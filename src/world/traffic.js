@@ -1790,13 +1790,13 @@ function parking(city) {
   place(2281.03, -1.407, 'hatch', 0x080a0b, -0.054)
   cars.at(-1).lit = true
   // The uphill continuation is visible beyond the corner where the parade turns.
-  place(2294.8, -3.035, 'hatch', 0x201922, -0.025, 17.37)
+  place(2294.8, 0.57, 'hatch', 0x201922, -0.025, 17.37)
   cars.at(-1).lit = true
-  place(2294.8, -4.65, 'compact', 0xbebdb3, -0.017, 12.9)
-  place(2294.8, -4.7, 'sedan', 0x7f7c72, -0.023, 21.8)
-  place(2294.8, -4.74, 'hatch', white, -0.017, 28.3)
-  place(2294.8, -4.85, 'jeep', 0x5a3431, -0.021, 43.3)
-  place(2294.8, -4.92, 'compact', white, -0.02, 51.9)
+  place(2294.8, -1.67, 'compact', 0xbebdb3, -0.036, 12.9)
+  place(2294.8, -2.05, 'sedan', 0x7f7c72, -0.036, 21.8)
+  place(2294.8, -2.35, 'hatch', white, -0.036, 28.3)
+  place(2294.8, -3.1, 'jeep', 0x5a3431, -0.036, 43.3)
+  place(2294.8, -3.42, 'compact', white, -0.036, 51.9)
   // La calle transversal al norte de Mier se ve desde la ochava del banco.
   for (const [dist, lateral, kind, tone, turn] of [
     [22.8, -2.29, 'sedan', 0xedeade, 0.011],
@@ -2116,9 +2116,9 @@ function parking(city) {
   place(2657.05, 2.43, 'sedan', 0x862e31, PI)
   place(2663.12, 2.46, 'hatch', 0x223334, PI)
   place(2668.54, 2.467, 'sedan', 0x737677, PI)
-  place(2690.51, -2.46, 'wagon', white, PI)
-  place(2707.1, -2.48, 'compact', 0x25398a, PI)
-  place(2725.19, -2.547, 'sedan', white, PI)
+  place(2690.51, -3.29, 'wagon', white, PI)
+  place(2707.1, -3.31, 'compact', 0x25398a, PI)
+  place(2725.19, -3.38, 'sedan', white, PI)
   // Bolívar frente al jardín. Se agregan al final para conservar la
   // numeración y las libreas de los vehículos de la ruta.
   const {start,step,count,angle,gaps}=plazaParking

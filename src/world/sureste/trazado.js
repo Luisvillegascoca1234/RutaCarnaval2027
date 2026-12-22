@@ -62,19 +62,19 @@ export function anchosSureste(align, _, mover) {
   // Tarapacá, de Montesinos a Herrera: la vereda oeste está once metros más al este.
   align(11, [233.59, 881.78, 213.7, 954.2], [235.42, 880.73, 214.75, 955.98])
   // Cochabamba, medida por el pie de los muros en las panorámicas: 11,8 m de
-  // Pagador a Velasco Galvarro y unos 12,5 hasta la 6 de Agosto. Al este de
-  // Velasco el paño gira sobre la esquina de la avenida, que es ruta y no se mueve.
+  // Pagador a Velasco Galvarro; de 12,3 en Velasco a 14,5 en la 6 de Agosto.
   align(1.9, [-398.59, 1026.17, -478.95, 1006.2], [-397.54, 1027.97, -480.73, 1007.3])
   align(2.1, [-480.09, 1022.2, -405.45, 1040.74], [-481.18, 1020.38, -403.58, 1039.66])
-  align({ oeste: 5.6 }, [-296.03, 1047.52, -387.33, 1025.35], [-294.93, 1049.32, -389.26, 1026.65])
-  align({ oeste: 4.5 }, [-390.72, 1046.71, -301.26, 1068.01], [-391.77, 1044.92, -299.42, 1066.9])
+  align({ muro: [5.8, 5.6], borde: [5.8, 5.6] }, [-296.03, 1047.52, -387.33, 1025.35], [-294.93, 1049.32, -389.26, 1026.65])
+  align({ muro: [4.5, 0.9], borde: [4.5, 0.9] }, [-390.72, 1046.71, -301.26, 1068.01], [-391.77, 1044.92, -299.42, 1066.9])
   // Ayacucho, de Velasco Galvarro a 6 de Agosto: de doce metros a once y medio. La acera
   // norte baja entera; el chaflán de siete metros la une a la esquina de la avenida.
   align({ oeste: 2.6 }, [-333.58, 1165.79, -417.12, 1139.34], [-334.1, 1167.2, -418.96, 1140.33])
   mover([-333.58, 1165.79, -334.85, 1169.79])
   // Avenida del Ejército, de 6 de Agosto a Raika Bakovic: 26 metros. Sobraba al
-  // norte; el paño gira sobre la esquina de la ruta y se corrige entero en Raika.
-  align({ muro: [3.3, 0], borde: [3.3, 0] }, [-172.57, 1070.21, -269.51, 1042.51], [-171.51, 1072.07, -271.32, 1043.56])
+  // norte en toda la cuadra y al sur sólo en la esquina de la avenida.
+  align({ muro: [3.3, 3.7], borde: [3.3, 3.7] }, [-172.57, 1070.21, -269.51, 1042.51], [-171.51, 1072.07, -271.32, 1043.56])
+  align({ muro: [2, 0], borde: [2, 0] }, [-277.37, 1073.49, -179.45, 1098.41], [-278.45, 1071.67, -177.62, 1097.33])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.

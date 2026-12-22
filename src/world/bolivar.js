@@ -1822,7 +1822,7 @@ function pagadorWires(q, box, s) {
   box(-s, 3.71, 0.243, 0.051, 1.563, 0.058, grey)
   box(-s, 4.06, 0.251, 0.042, 0.048, 0.618, grey)
   for (let j = 0; j < 2; j++) {
-    const z = j ? 9.235 : 0.662,
+    const z = j ? 10.12 : 0.662,
       y = j ? 6.27 : 6.92
     box(s + 0.814, y * 0.5, z, 0.113, y, 0.113, j ? 0x535344 : red)
     box(s + 0.814, 0.561, z, 0.149, 0.872, 0.145, 0x554540)
@@ -1862,7 +1862,7 @@ function pagadorWires(q, box, s) {
     const f = (u, t) => [
       s + 0.814 + dx,
       6.444 - Math.floor(k / 3) * 0.4 - 0.65 * u - (0.279 + 0.107 * k) * Math.sin(u * Math.PI) + t,
-      0.662 + 8.573 * u,
+      0.662 + 9.458 * u,
     ]
     for (let j = 0; j < 14; j++)
       q(f(j / 14, 0), f((j + 1) / 14, 0), f((j + 1) / 14, 0.017), f(j / 14, 0.017), grey)

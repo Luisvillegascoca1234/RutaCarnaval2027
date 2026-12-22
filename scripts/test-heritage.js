@@ -262,7 +262,11 @@ try {
   for (const [m, l, r] of result.widths) {
     if (m < 1400) assert.ok(l + r > 23 && l + r < 26)
     else if (m === 2154) assert.ok(r > 7 && r < 9)
-    else assert.ok(l + r > 9 && l + r < 12)
+    // Anchos medidos cuadra a cuadra; véase fuentes-ruta.md.
+    else {
+      const medido = { 1640: 13.1, 1775: 11.9, 2450: 10, 2720: 14.1 }[m]
+      assert.ok(Math.abs(l + r - medido) < 0.6, `m ${m}: ${l + r}`)
+    }
   }
   await page.close()
   if (!process.argv.includes('--geometry')) {

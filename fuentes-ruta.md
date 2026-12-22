@@ -24,11 +24,32 @@ Cada unidad del modelo corresponde a un metro. El [trazado](src/route-data.json)
 | --- | --- |
 | Héroes del Chaco | Perfil asimétrico por la vía ferroviaria y la maestranza. Las divisiones al este se contrastaron con las primeras casas visibles. |
 | Av. 6 de Agosto | Cerca de 24,5 m de fachada a fachada en la recta de referencia. Los ejes OSM de las calzadas, los cruces y las líneas del tren introducen variaciones. |
-| Mercado y calle Bolívar | En el mercado se reserva más espacio del lado de los puestos. Cerca de Pagador los frentes quedan a unos 9,9 m entre sí. |
+| Mercado y calle Bolívar | En el mercado se reserva más espacio del lado de los puestos. El ancho cambia de cuadra en cuadra; véase la tabla de anchos medidos. |
 | Plaza 10 de Febrero | Las tres calles se modelaron tomando como referencia los 12,56 m de calzada de Presidente Montes. El fondo de la recova se aproxima a 3,59 m. |
 | Cívica | La explanada incorpora la pista, las gradas de hormigón, los muros, los accesos y el entorno del teleférico. La franja reservada a mobiliario y arquitectura es más ancha que la pista de baile. |
 
 El [mapa público de Metro Lineal](https://metrolineal.gamo.gob.bo/) reúne polígonos de los predios y tramos de graderías, según la [explicación del servicio municipal](https://lapatria.bo/enfoque-nacional/carnaval-de-oruro-habilitan-consulta-publica-sobre-metros-lineales-vendidos/). Durante la consulta, el encabezado ya indicaba 2027. Solo se usó para estimar las separaciones entre frentes. Las [357 posiciones longitudinales](src/world/boundaries.json) proceden de proyectar los bordes transversales visibles del plano sobre la ruta y agrupar coincidencias. Se descartan los cortes alejados del eje y se agrupan algunas divisiones pequeñas en el [reparto de fachadas](src/world/frontage.js). Esos límites pueden corresponder a espacios de graderías o a varios locales. No indican propiedad ni ventas de 2026.
+
+### Anchos medidos de la ruta
+
+Los cortes de referencia daban a Bolívar y a Petot un ancho casi constante. Se midió cada cuadra en las panorámicas de 2015 y 2016, por el pie del muro y el bordillo de los dos lados, con la cámara a 3 m de la calzada. El error es de medio metro a un metro. Unas cuadras se estrecharon y otras se ensancharon:
+
+| Tramo | Antes, entre fachadas | Medido | Ahora, entre fachadas y calzada |
+| --- | --- | --- | --- |
+| Av. 6 de Agosto | 24,5 m | 24–26 m | Sin cambio |
+| Bolívar, de Velasco Galvarro a Pagador | 9,9 m | 13,1 m | 13,1 y 8,4 m |
+| Bolívar, de Pagador a Potosí | 9,9 m | 11,9 m | 11,8 y 7,4 m |
+| Bolívar, de Potosí a 6 de Octubre | 10,5 m | 9,2 m | 9,2 y 5 m |
+| Bolívar, de 6 de Octubre a Soria Galvarro | 12 m, con 6,3 de calzada | 12 m, con 5 de calzada | 12 y 5 m |
+| Bolívar, de Soria Galvarro a La Plata, la plaza y de Montes a Washington | 10–10,5 m | Coincide | Sin cambio |
+| Bolívar, de Washington a Camacho | 10,7 m | 9,5 m | 9,3 y 5 m |
+| Bolívar, de Camacho a Petot | 10,7 m | 11,9 m | 12 y 5,8 m |
+| Petot, de Bolívar a Adolfo Mier | 10,4–10,9 m | 14–14,3 m | 14–14,6 y 8,9–9,7 m |
+| Adolfo Mier, de Petot a la Cívica | 10,3 m | 11,2 m | Sin cambio |
+
+Las bocacalles que tocan la ruta se ajustaron con el mismo criterio: 6 de Octubre a los dos lados de Bolívar queda en 8,4–9,3 m, Adolfo Mier junto al banco en 9,3–9,8 m, Cochabamba hacia la 6 de Agosto en 11,9–14,1 m y la avenida del Ejército en 26 m. Los ajustes están en [anchosRuta.js](src/world/anchosRuta.js) y en los perfiles de calle. La mediana de la 6 de Agosto no lleva faroles.
+
+En las fotografías de 2015 abunda la propaganda electoral pintada en los muros. Se conservan cuatro pintadas como muestra de la época y el resto de esos muros aparece repintado.
 
 ### Equipamiento, pasarelas y templo
 

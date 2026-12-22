@@ -80,7 +80,7 @@ un 17 % más estrechas. El error es de unos 0,5 m.
 | Ayacucho, de Camacho a Petot | 10,6 m | 9,3–12,1 m | 10,6 m | Nada |
 | La Plata, de Ayacucho a Junín | 11,2 m | 8,5–8,9 m, sin contar el atrio de Justicia ni el retiro de los balaustres | 9,2 a 8,8 m | Acera oeste, de 2 a 2,4 m |
 | La Plata, de Junín a Adolfo Mier | 11,2 m | 9,8–12 m; 15 m entre dos retiros | 11,2 m | Nada: el ancho vale, pero la calle real va unos 2 m más al este |
-| Adolfo Mier, de Presidente Montes a Washington | 12,7 a 10 m | 7,8–8 m; 10,7 m ante el colegio | 12,7 a 10 m | Nada: la esquina que sobra es la del Banco Mercantil, en la ruta |
+| Adolfo Mier, de Presidente Montes a Washington | 12,7 a 10 m | 7,8–8 m; 10,7 m ante el colegio | 9,3 a 9,8 m | La esquina del Banco Mercantil, unos 3 m |
 
 Las panorámicas dan bien el ancho, pero su posición se desvía de 1 a 3 m de la del juego. Por eso el lado que se mueve sale de
 compararlas con las cuadras vecinas que ya tenían su ancho.

@@ -68,8 +68,8 @@ export function montesFixtures({ box, beam, round }, block) {
   box(0x8f684d, 2.57, 4.191, 1.617, 0.409, 0.026, 0.018)
   // Dos cabezales para el cruce de los peatones.
   for (const [u, v] of [
-    [6.05, 11.664],
-    [8.128, 7.84],
+    [8.75, 9.429],
+    [10.828, 5.605],
   ]) {
     round(0x234833, u, 1.964, v, 0.057, 3.774, 0.055)
     block(u, v, 0.091)
@@ -81,7 +81,7 @@ export function montesFixtures({ box, beam, round }, block) {
     }
   }
   // Poste del lado de la confitería y acometidas en varias direcciones.
-  const pole = [8.131, 10.74, 7.843]
+  const pole = [10.831, 10.74, 5.608]
   const [x, y, z] = pole
   round(0x6c4434, x, y / 2, z, 0.117, y, 0.088, 11)
   block(x, z, 0.15)

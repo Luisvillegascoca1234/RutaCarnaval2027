@@ -3,6 +3,7 @@ import { ajustarAldana } from './aldanaTrazado'
 import { ajustarPotosiNorte } from './potosiNorteTrazado'
 import { ajustarOctubreSur } from './octubreSurTrazado'
 import { ajustarOctubreNorte } from './octubreNorteTrazado'
+import { ajustarRuta, esquinaMercantil } from './anchosRuta'
 import { cortarEsquinas,ochavas } from './ochavas'
 import { anchosZonas } from './zonas'
 import { ensancheSucre } from './sucreTrazado'
@@ -36,12 +37,8 @@ align(aceraAncha(4.02,.9),
   [-720.33,1143.56,-688.56,1059.84],[-722.30,1144.52,-689.43,1057.9],
   [-703.43,1054.51,-735.35,1138.6],[-701.48,1053.58,-734.47,1140.51],
   [-746.84,1228.74,-723.82,1153.68],[-748.72,1229.77,-724.81,1151.81],
-  [-738.82,1148.72,-762.01,1224.34],[-736.97,1147.79,-761.02,1226.21],
-  [-780.77,1318.61,-750.03,1238.13],[-782.74,1319.58,-750.94,1236.32],
-  [-765.25,1233.7,-795.90,1313.95],[-763.28,1232.73,-795,1315.80])
+  [-738.82,1148.72,-762.01,1224.34],[-736.97,1147.79,-761.02,1226.21])
 align(aceraAncha(3.23,.85),
-  [-814.81,1407.73,-784.52,1328.44],[-816.78,1408.69,-785.43,1326.60],
-  [-799.66,1323.78,-830,1403.22],[-797.69,1322.82,-829.09,1405.04],
   [-847.25,1496.8,-818.52,1417.68],[-849.2,1497.77,-819.44,1415.83],
   [-833.70,1413.18,-862.4,1492.23],[-831.74,1412.19,-861.47,1494.07],
   [-882.14,1588.94,-850.94,1506.76],[-884.09,1589.86,-851.84,1504.91],
@@ -186,11 +183,6 @@ align(aceraAncha(1.315,.6),
 // a la altura de las galerías y sigue hasta el mirador de San Francisco.
 align({muro:2.884,borde:3.584},[-879.66,1287.71,-848.38,1208.48,2],[-881.59,1288.68,-849.24,1206.65,2])
 
-// Bolívar entre 6 de Octubre y Soria Galvarro: acera norte ancha (3,60 m)
-// a lo largo de toda la cuadra de la Capilla y el Colegio San Francisco,
-// conservando el bordillo a 3,15 m del eje como el resto del tramo en sections.json.
-align(aceraAncha(.6,2.1),[-795.9,1313.95,-879.66,1287.71],[-795,1315.8,-881.59,1288.68])
-
 // Al sur del teatro. La fachada del Beaterio da a una sola fila de coches.
 align(aceraAncha(4.05,.7),[-898.16,1292.98,-925.71,1375.39],[-896.25,1292,-924.76,1377.28],
   [-910.6,1380.02,-883.06,1297.65],[-912.52,1381.03,-884.02,1295.78])
@@ -275,8 +267,6 @@ align(aceraAncha(1.221,.6),[-585.43,980.24,-653.67,958.2],[-584.3,982.18,-655.65
 
 // El ensanche del paso a desnivel gana ancho a medida que se acerca
 // a la avenida. Se respeta la posición de los retornos sobre la ruta.
-align({oeste:3.48},[-296.03,1047.52,-387.33,1025.35],[-294.93,1049.32,-389.26,1026.65],
-  [-390.72,1046.71,-301.26,1068.01],[-391.77,1044.92,-299.42,1066.9])
 align({oeste:1.015},[-333.58,1165.79,-417.12,1139.34],[-334.1,1167.2,-418.96,1140.33],
   [-421.35,1154.57,-339.05,1180.63],[-422.39,1152.67,-338.53,1179.22],
   [-354.01,1264.37,-443.15,1234.66],[-352.98,1266.29,-444.97,1235.63],
@@ -298,6 +288,7 @@ ajustarOctubreNorte(align,null)
 ajustarPotosiNorte(align,null)
 ajustarPagadorSotomayor(align,null)
 ajustarAldana(align,null)
+ajustarRuta(align)
 align(1.34,[-520.95,268.81,-535.72,372.46])
 // En Oblitas el adoquín se estrecha al dejar las ochavas de Potosí.
 align({oeste:1.535},[-391.37,15.78,-469.43,14.75],[-391.68,17.28,-471.16,16.23],
@@ -331,6 +322,7 @@ function esquinaMovida([x, z], alcance) {
   return mejor
 }
 anchosZonas(align,aceraAncha,mover)
+mover(...esquinaMercantil)
 const originals = new WeakMap()
 export const originalRing = ring => originals.get(ring) || ring
 export function registrarOriginal(ring, source) {

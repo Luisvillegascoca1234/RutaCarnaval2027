@@ -126,12 +126,12 @@ correctas, se descontó antes de repartir lo que sobraba entre los dos lados.
 | Cuadra | Real | Antes | Ahora |
 | --- | --- | --- | --- |
 | Cochabamba, de Pagador a Velasco Galvarro | 11,8 m | 15,8 m | 11,8 m |
-| Cochabamba, de Velasco Galvarro a 6 de Agosto | 12,3–13,4 m | 15,2–20,8 m | 12,3 m en Velasco, 16,5 a media cuadra y 20,8 en la avenida |
+| Cochabamba, de Velasco Galvarro a 6 de Agosto | 12,3–14,5 m | 15,2–20,8 m | 11,9 m en Velasco y 14,1 en la avenida |
 | Ayacucho, de Velasco Galvarro a 6 de Agosto | 11,3 m, y 12,5 m junto a Velasco | 14,1–15,6 m | 11,6–12,1 m |
-| Avenida del Ejército, de 6 de Agosto a Raika Bakovic | 26,2 m | 29,2–31,8 m | 26,1 m en Raika, 28,9 a media cuadra y 31,8 en la avenida |
+| Avenida del Ejército, de 6 de Agosto a Raika Bakovic | 26,2 m | 29,2–31,8 m | 25,8–26,2 m |
 
-Las esquinas de la 6 de Agosto son ruta y no se movieron: donde el muro nace en
-ellas, el paño gira y aún sobra ancho hacia la avenida.
+Las esquinas de Cochabamba y del Ejército con la 6 de Agosto se llevaron también a
+su sitio al ajustar los anchos de la ruta.
 
 De La Rotonda al hospital el mapa daba calles de 10 a 11,6 m entre fachadas.
 Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en

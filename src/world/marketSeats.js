@@ -50,8 +50,9 @@ export function bolivarFixtures() {
         // Ends of the shorter planks stop at the utility poles on the curb.
         if (side === 1 && Math.abs(m - 1542.6) < 1) add(1542.08, side, 4, 3.046)
         else if (side === 1 && Math.abs(m - 1573.5) < 1) add(1573.84, side, 1, 3.022)
-        else if (side === 1 && Math.abs(m - 1630.6) < 1) add(1631.98, side, 4, 3.19)
-        else add(m, side, i, d)
+        else if (side === 1 && Math.abs(m - 1630.6) < 1) add(1631.98, side, 4, 3.94)
+        // De Velasco Galvarro a Pagador la calzada es más ancha.
+        else add(m, side, i, m > 1603 ? d + 0.75 : d)
       }
       end += width + 0.775 + 2.045 * (0.5 + 0.5 * Math.sin(m * 8.73 + j))
     }

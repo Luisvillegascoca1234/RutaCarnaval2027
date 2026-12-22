@@ -728,12 +728,14 @@ export function createStreetSurface(scene, marcasCentro) {
   for (let m = 9; m < 2830; m += 14.1) {
     const { left, right } = profileAt(m)
     if ((m > 2189 && m < 2216) || (m > 2288 && m < 2308)) continue
+    // Pasada la avenida las calzadas de hasta diez metros llevan un solo eje.
+    const eje = m > 1490 ? 5 : 4.2
     for (const s of [-1, 1]) {
       const edge = s > 0 ? left : right
       if (!nodes.some((n) => Math.abs(n.meter - m) < 10))
         stamp(5, m, s * (edge - 0.562), s * 1.071, 15.7)
-      if (edge < 4.2 && s === 1) continue
-      const offset = edge < 4.2 ? 0.047 : s * (edge > 9 ? 4.72 : 1.844)
+      if (edge < eje && s === 1) continue
+      const offset = edge < eje ? 0.047 : s * (edge > 9 ? 4.72 : 1.844)
       stamp(4, m, offset + (r() - 0.5) * 0.16, 2.28, 16.9)
     }
     if (r() > 0.44)

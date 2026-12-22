@@ -352,12 +352,12 @@ export function createCrossings(scene, masonry, festival) {
     sample(1683.71),
     ({ box, beam, round }, block) => {
       const iron = 0x485a50
-      round(iron, 3.46, 2.79, 0, 0.066, 5.58, 0.062)
-      block(3.46, 0, 0.11)
-      beam(iron, [3.46, 5.42, 0], [3.21, 5.818, 0], 0.072)
-      beam(iron, [3.21, 5.818, 0], [0.843, 5.818, 0], 0.069)
+      round(iron, 4.5, 2.79, 0, 0.066, 5.58, 0.062)
+      block(4.5, 0, 0.11)
+      beam(iron, [4.5, 5.42, 0], [4.25, 5.818, 0], 0.072)
+      beam(iron, [4.25, 5.818, 0], [0.843, 5.818, 0], 0.069)
       for (const [x, y] of [
-        [3.46, 3.42],
+        [4.5, 3.42],
         [1.059, 5.478],
       ]) {
         box(0x313638, x, y, 0.15, 0.48, 1.29, 0.25)
@@ -402,7 +402,7 @@ export function createCrossings(scene, masonry, festival) {
       }
       for (const [x, z, h, s] of [
         [-2.866, 5.697, 7.973, 1],
-        [2.713, -4.973, 7.924, -1],
+        [3.3, -4.973, 7.924, -1],
         [-2.77, 31.94, 7.769, 1],
         [-2.6, 58.1, 7.818, 1],
       ]) {
@@ -416,7 +416,7 @@ export function createCrossings(scene, masonry, festival) {
       }
       for (let j = 0; j < 3; j++) {
         wire(
-          [2.713, 7.713 + j * 0.073, -4.973],
+          [3.3, 7.713 + j * 0.073, -4.973],
           [3.81, 6.692 + j * 0.112, 12.51],
           0.312 + j * 0.051,
         )
@@ -427,7 +427,7 @@ export function createCrossings(scene, masonry, festival) {
       wire([-2.866, 7.788, 5.697], [-2.77, 7.599, 31.94], 0.447)
       wire([-2.77, 7.599, 31.94], [-2.6, 7.678, 58.1], 0.669)
       wire([-15, 8.422, 5.22], [4.93, 6.39, 9.12], 0.492)
-      wire([-4.73, 6.118, 9.723], [2.713, 7.709, -4.973], 0.615)
+      wire([-4.73, 6.118, 9.723], [3.3, 7.709, -4.973], 0.615)
       for (const x of [-2.607, 3.126]) {
         const z = x < 0 ? 5.486 : 5.855
         box(0x28282b, x, 0.012, z, 0.49, 0.021, 1.06)
@@ -438,7 +438,7 @@ export function createCrossings(scene, masonry, festival) {
   )
   // Pole-mounted and suspended traffic signals, on the corners visible in the panoramas.
   place(
-    { x: -1042.995, z: 1135.72, yaw: 0.581 },
+    { x: -1044.025, z: 1139.07, yaw: 0.581 },
     ({ box, beam, round }, block) => {
       montesFixtures({ box, beam, round }, block)
       const green = 0x364f40,

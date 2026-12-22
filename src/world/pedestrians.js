@@ -873,12 +873,12 @@ function locations(city, landmarks) {
     shopper(m, d, 0, angle, true)
   // Groups on the kerbs of Mier and Montes, clear of the diagonal entry.
   for (const [x, z, yaw, jacket] of [
-    [-1048.17, 1136.78, 0.84, 0x364550],
-    [-1048.75, 1136.52, 1.72, 0x333238],
-    [-1053.9, 1135.14, 1.01, 0x684e4b],
-    [-1055.84, 1134.32, -1.94, 0x294152],
-    [-1057.73, 1133.81, 1.12, 0x707765],
-    [-1062.06, 1132.62, -1.69, 0x48373b],
+    [-1049.3, 1140.09, 0.84, 0x364550],
+    [-1049.88, 1139.83, 1.72, 0x333238],
+    [-1055.03, 1138.4, 1.01, 0x684e4b],
+    [-1056.95, 1137.5, -1.94, 0x294152],
+    [-1058.8, 1136.95, 1.12, 0x707765],
+    [-1063.1, 1135.65, -1.69, 0x48373b],
     [-1039.24, 1130.22, 1.57, 0x354765],
     [-1039.04, 1129.67, 0.72, 0x483735],
     [-1038.61, 1128.59, 0.83, 0x2f3644],
@@ -977,6 +977,17 @@ function locations(city, landmarks) {
         r() < 0.36 ? 0xc1ab82 : null,
       )
     }
+  }
+  // De Velasco Galvarro a Pagador la calzada real es más ancha que la de los
+  // puestos del mercado: compradores y vendedoras siguen a los bancos.
+  for (const p of people) {
+    if (p.x < -588 || p.x > -495) continue
+    const { meter, dist } = nearest(p.x, p.z)
+    if (meter < 1604 || meter > 1695 || dist < 2.3 || dist > 3.46 || onWalk(p.x, p.z)) continue
+    const q = sample(meter), k = 0.75 / dist
+    p.x += (p.x - q.x) * k
+    p.z += (p.z - q.z) * k
+    if (p.market) p.market.d *= 1 + k
   }
   r = originalStream
   for (const p of people) {
