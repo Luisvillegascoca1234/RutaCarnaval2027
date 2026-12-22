@@ -17,6 +17,8 @@ const estrechadas = [
   [-811.72, 809.88, -812.06, 808.15], [-842.16, 895.13, -843.01, 894.84],
   // La Plata, de Cochabamba a Ayacucho, acera oeste: de 11,2 a 8,4 m arriba y 9,2 abajo.
   [-856.33, 901.55, -853.65, 902.36], [-885.44, 983.7, -883.53, 984.31],
+  // La Plata, de Ayacucho a Junín, acera oeste: de 11,2 a 9,2 m arriba y 8,8 abajo.
+  [-888.98, 993.7, -887.07, 994.31], [-918.28, 1076.41, -916.01, 1077.19],
   // Caro, de Soria Galvarro a La Plata: de 10,6 a 7,4 m en Soria y 6,6 arriba,
   // donde también se acerca la acera sur.
   [-729.25, 828.54, -729.99, 831.68], [-808.05, 799.93, -808.94, 802.27],
