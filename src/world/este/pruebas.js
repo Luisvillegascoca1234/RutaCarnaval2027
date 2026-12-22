@@ -13,10 +13,10 @@ const cruces = {
 
 export const pruebas = {
   tramos: [
-    ...seguir('Raika Backovic', ['el borde norte', 122.7, -19.2], ['Transversal 3', 107.7, 39.8, [O]], ['Transversal 4', 94.6, 89.7, [O, E]],
+    ...seguir('Raika Bakovic', ['el borde norte', 122.7, -19.2], ['Transversal 3', 107.7, 39.8, [O]], ['Transversal 4', 94.6, 89.7, [O, E]],
       ['calle de los Talleres', 77.6, 153.6, [O, E]], ['Av. Villarroel', 64, 199.5, [O, E]]),
-    ...seguir('Raika Backovic', ['Av. Villarroel', 59.4, 214.6], ['la terminal', 23.4, 353.6, [O]]),
-    ...seguir('Raika Backovic', ['Aroma', 18.9, 374.3], ['Rodríguez', ...cruces.raikaRodriguez, [O]], ['León', ...cruces.raikaLeon, [O, E]],
+    ...seguir('Raika Bakovic', ['Av. Villarroel', 59.4, 214.6], ['la terminal', 23.4, 353.6, [O]]),
+    ...seguir('Raika Bakovic', ['Aroma', 18.9, 374.3], ['Rodríguez', ...cruces.raikaRodriguez, [O]], ['León', ...cruces.raikaLeon, [O, E]],
       ['1 de Noviembre', ...cruces.raikaNoviembre, [O]], ['Herrera', -86.4, 791.1, [O, E]]),
     ...seguir('Av. Brasil', ['Aroma A', 165.3, 313.9], ['Aroma B', 153.1, 362.1, [E]], ['21 de Enero', 142.6, 409.5, [E]]),
     ...seguir('Av. Brasil', ['Aroma', 110.2, 398.7], ['Rodríguez', ...cruces.brasilRodriguez, [O, E]], ['León', ...cruces.brasilLeon, [O, E]],

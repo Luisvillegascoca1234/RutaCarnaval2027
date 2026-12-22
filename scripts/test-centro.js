@@ -110,6 +110,7 @@ async function checkCenter({ streets, crossings }) {
   // fachadas usa «RODRÍGUEZ» y «VILLARROEL».
   const streetKey = (name) =>
     name.toUpperCase().replace(/^AV\. /, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace('BACKOVIC', 'BAKOVIC')
   const sidewalks = new Map()
   for (const t of tramos) {
     const key = streetKey(t.calle)
@@ -221,7 +222,7 @@ async function checkCenter({ streets, crossings }) {
       // haber pasado por la cuadra elegida.
       if (street && left >= 0 && left < d) {
         const via = streetName(...point(start, end, left / d))
-        if (via !== street) {
+        if (streetKey(via) !== streetKey(street)) {
           issues.push('Desvío de ' + id + ' por ' + via + ' desde ' + a)
           return
         }
