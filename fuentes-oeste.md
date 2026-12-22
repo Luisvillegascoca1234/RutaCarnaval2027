@@ -28,10 +28,16 @@ Las fachadas viven en `src/world/oeste/tabla.js`, una fila por arista de manzana
 | Caro, de Linares al mirador | Calzada de hexágonos. Edificio amarillo de cuatro plantas con tejadillos en las ventanas y torreones en la esquina de Baptista; casa larga encalada de dos plantas al final | [esquina](https://www.google.com/maps/@?api=1&map_action=pano&pano=kZmxNlwhIPdUg_y3H_EXBQ&heading=268&pitch=12), [torreones](https://www.google.com/maps/@?api=1&map_action=pano&pano=L0DVRz7BRPok7NQ3v43HCQ&heading=285&pitch=12), [casa encalada](https://www.google.com/maps/@?api=1&map_action=pano&pano=XSAqc8tIo400Imns4Nwtlg&heading=265&pitch=8) |
 | Washington, de Presidente Montes al mirador | Hexágonos en la cuesta, tapias altas de adobe, ladrillo de tres y cuatro plantas | [cuesta](https://www.google.com/maps/@?api=1&map_action=pano&pano=frnlnlHGqzosnjByb5_L4A&heading=292&pitch=10), [mirador](https://www.google.com/maps/@?api=1&map_action=pano&pano=vFGsp7tiZN1IrL3T7sx3Uw&heading=300&pitch=12) |
 | Tupiza y León, junto a Presidente Montes | Escalinata de Tupiza y las casas de sus esquinas | mismo recorrido |
+| Caro, acera norte entre La Plata y la casa Puña | Muro de piedra y casa de adobe rajada, casa gris de dos plantas, casa crema con balcón, casa de adobe de una planta y tapia azul con el rótulo de Tigo (julio de 2015) | [casa gris](https://www.google.com/maps/@?api=1&map_action=pano&pano=q7hMEfCVjUnauHzGXOVwmg&heading=60&pitch=12), [balcón](https://www.google.com/maps/@?api=1&map_action=pano&pano=sJjD3F_sle_k7x49pbGjnQ&heading=50&pitch=12), [tapia](https://www.google.com/maps/@?api=1&map_action=pano&pano=0rmcbJYRInxagK3olX2axQ&heading=20&pitch=14) |
+| Washington, lado sur del mirador | Casa de piedra y muretes bajos con los tejados por debajo de la acera; edificio crema con paños de ladrillo sobre las gradas de la Camacho | [tejados](https://www.google.com/maps/@?api=1&map_action=pano&pano=AYnNkyzS9iQ3nNwSnb3PDQ&heading=210&pitch=-2), [edificio](https://www.google.com/maps/@?api=1&map_action=pano&pano=n_15njCU1KBS9wnqQmDjfQ&heading=215&pitch=8) |
 
 El edificio amarillo con tejadillos y el de torreones son la misma casa de esquina, vista
 desde Baptista y desde Caro. Los rótulos se limitan a nombres de comercio legibles.
 No se copian nombres de personas, propaganda política ni pintadas.
+
+Las tres áreas verdes que el mapa daba por césped son otra cosa en el satélite: una plazuela pavimentada con jardineras en
+Baptista, una cancha bajo una nave de techo naranja (en las fotos de 2015 aún estaba descubierta) y el patio pintado de
+un colegio. De la plazuela y del patio no hay fotos a pie de calle: la altura de los muretes y de los aros es estimada.
 
 ## Estimado
 
@@ -65,6 +71,13 @@ y se ven desde las abiertas.
   `sierra.js` añade lo que falta hasta Copernicus; las quebradas y la roca son inventadas.
 - Se retiraron las tres subidas inventadas de `ascents.js` (prolongaciones de Adolfo Mier, Bolívar y Sucre sobre el
   cerro). Caían encima de manzanas y calles que ahora están en su sitio.
-- Error que queda: de 15 a 35 m de menos al suroeste (x −1300, z 1500 a 1600) y de 10 a 20 m
-  al norte (x −1470).
+- `relieveLadera.js` (`scripts/relieve-ladera.py`) lleva a la cota de Copernicus el cerro que no tiene manzanas: la falda este de
+  la Virgen, la oeste, el Pie de Gallo y el Kaluyo. El error medio ahí baja de 14 a 5 m. Vale cero en todas las manzanas y
+  sus calles, en el Santuario y en la corona del monumento.
+- Los caminos cerrados que quedaban bajo la malla del cerro se dibujan encima de ella (`caminosLadera.js`), con el ancho y el
+  firme del satélite. El muro del lado bajo sale de la pendiente, no de una medida.
+- Error que queda: de 15 a 35 m de menos dentro de manzanas terminadas, en x −1300, z 1500 a 1600 y en x −1040, z 1640.
+  Corregirlo mueve la rasante de sus calles.
+- La Washington corona en x −1039, z 656 y baja unos 8 m hacia Petot según los panoramas. En el juego sube 3 m y luego cae.
+  Para igualarla habría que subir 4 m la cresta, bajar hasta 7 m el tramo de x −1060 a −1120 y rellenar hasta 8 m junto a Petot.
 - Los ejes de calle del juego se apartan de 3 a 6 m de los del satélite.
