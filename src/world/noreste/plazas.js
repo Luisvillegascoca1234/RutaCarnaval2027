@@ -342,6 +342,24 @@ function plazaFlores(conjunto) {
   })
 }
 
+// Mediana de la entrada sur del Barrio Jardín: césped, tres pinos y cerquillo blanco.
+function medianaJardin(conjunto) {
+  conjunto(-53.4, -181.4, .229, (bloqueo, plantar) => {
+    for (let s = -9.6; s < 8.6; s += .7) bloqueo(s, 0, .9)
+    for (const [s, h] of [[-4.2, 4.6], [.6, 5], [5, 4.2]]) plantar(s, 0, h, 'pine')
+    return (g) => {
+      const q = [[-10, -1.25], [-10, 1.25], [8.8, 1.1], [9.9, 0], [8.8, -1.1]], v = [...q, q[0]]
+      abanico(g, q, .2, 0x6b8a3c)
+      for (let i = 0; i < 5; i++) {
+        const [a, b] = v[i], [c, d] = v[i + 1], L = hypot(c - a, d - b), giro = atan2(-(d - b), c - a), n = Math.ceil(L / .45)
+        g.caja((a + c) / 2, .14, (b + d) / 2, L + .1, .2, .14, 0xcfc8ba, giro); g.caja((a + c) / 2, .52, (b + d) / 2, L, .035, .03, 0xe9e7df, giro)
+        for (let k = 0; k < n; k++) g.caja(a + (c - a) * k / n, .42, b + (d - b) * k / n, .035, .4, .03, k % 6 ? 0xe9e7df : 0xd9803a, giro)
+      }
+      for (const [s, c] of [[7.4, 0xb5a23c], [-7.6, 0x7c8a3e]]) g.globo(s, .55, 0, .45, c, .42)
+    }
+  })
+}
+
 // Plazuela 5 Esquinas: rotonda del monumento al cuarto centenario. Situada por
 // cruce de seis panorámicas; las alturas salen de las mismas vistas.
 function cincoEsquinas(conjunto) {
@@ -438,5 +456,5 @@ function pasarela(conjunto) {
 }
 
 export function plazasNoreste(conjunto) {
-  for (const f of [canchaTechada, canchaBasquet, plazuela, parqueLongitudinal, trianguloDeJuegos, plazaFlores, cincoEsquinas, pasarela]) f(conjunto)
+  for (const f of [canchaTechada, canchaBasquet, plazuela, parqueLongitudinal, trianguloDeJuegos, plazaFlores, medianaJardin, cincoEsquinas, pasarela]) f(conjunto)
 }

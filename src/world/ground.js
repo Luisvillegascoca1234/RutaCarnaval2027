@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { sample, profileAt, meters, random } from './path'
+import { hexagonalNoreste } from './noreste/suelos'
 import { hexagonalSureste } from './sureste/suelos'
 
 // A map in world metres ties the asphalt wear and the long-range shadows to
@@ -266,6 +267,8 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           float cuestaWashington=roadXY.y-663.-(roadXY.x+1022.)*(roadXY.x< -1022.?.59:.256);
           float cuestaSoria=roadXY.x+982.3+.3526*(roadXY.y-1571.);
           bool surBloque=${hexagonalSureste()};
+          // La 6 de Octubre cruza Lira y Oblitas con su asfalto.
+          bool seisAsfalto=abs(roadXY.x+457.2+.1454*(roadXY.y+124.2))<5.9;
           if((taxis>0. && taxis<24.03 && aldana>-.24 && aldana<59.+.097*taxis)
             || (abs(caroAlta)<4.23 && roadXY.x> -1458. && roadXY.x< -1299.)
             || (abs(cuestaWashington)<4.5 && roadXY.x> -1068. && roadXY.x< -987.)
@@ -277,10 +280,11 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             || (abs(barrientos)<4.8 && roadXY.x> -329. && roadXY.x< -212.)
             || (abs(alamedaPotosi)<8.26 && roadXY.y> -331. && roadXY.y< -179.6)
             || (abs(potosi)<5.22 && roadXY.y> -153. && roadXY.y<120.)
-            || (abs(lira)<4.421 && roadXY.x> -593. && roadXY.x< -251.29)
+            || (abs(lira)<4.421 && !seisAsfalto && roadXY.x> -593. && roadXY.x< -251.29)
             || (abs(ortuno)<4.903 && roadXY.y> -312. && roadXY.y< -163.)
-            || (abs(oblitas)<5.41 && roadXY.x> -598. && roadXY.x< -134.)
+            || (abs(oblitas)<5.41 && !seisAsfalto && roadXY.x> -598. && roadXY.x< -134.)
             || (abs(prolongacion)<5.42 && roadXY.y> -196. && roadXY.y< -60.)
+            || ${hexagonalNoreste()}
             || surBloque) {
             vec2 size=vec2(1.,1.73205), grid=street*3.208;
             vec2 ha=mod(grid,size)-.5*size,hb=mod(grid+.5*size,size)-.5*size;

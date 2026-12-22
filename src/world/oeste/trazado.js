@@ -124,6 +124,13 @@ export function anchosOeste(align) {
 
 // Aristas que no son fachada (cortes del mapa, medianeras): 'x,z' del vértice
 // inicial en el contorno original.
+// Manzana de casas entre Adolfo Mier y la ladera, al oeste del templo del
+// Socavón: el mapa la deja en blanco. Bordillo y línea municipal, como las demás.
+export const manzanasMier = [
+  [0, [[-1471.9, 1002.2], [-1514.6, 989.8], [-1514.6, 948.4], [-1483.7, 948.4]]],
+  [1, [[-1473.2, 1000.4], [-1513, 988.6], [-1513, 950], [-1485.3, 950]]],
+]
+
 export const medianerasOeste = [
   // Plazuela de Montesinos y Presidente Montes: jardineras sin casas.
   // Hueco de la cancha del Anglo y patio interior de Sucre.
@@ -195,6 +202,8 @@ const patios = new Set((`
 0ks16f0km1600kw1630ie14v0io14z0iz1520j91560jk1590ju15d0k515h0kf15k0kq15o0ii14j0j314q0jd14u0jo14y0jy1510k91550kj1590jh14i
 0js14m0uw0h70ul0h40ub0h10ut0hi0ui0hg0u80hd0tx0ha0uq0hu0uf0hs0u50hp0tu0hm0un0i60uc0i30u20i10tr0hy0tg0hv0uk0ii0u90if0tz0ic
 0to0ia0td0i70ta0ij0t00ig0uk0g20uu0g70up0fr0uz0fw0uv0ff0v50fk0v10f30vb0f8
+0l91ao0l61ay0l31b70l01bh0kw1br0ku1au0kr1b40ko1bd0m51b70mg1b90mr1bb
+0e30qw0e60r80so0hi0m21bh0no1bj0nd1bg0n21be0kj1ar0kg1b00kl1bn
 `).match(/\w{6}/g))
 const cifra = (n) => Math.floor(n).toString(36).padStart(3, '0')
 export const enPatiosOeste = (x, z) => x < -600 && patios.has(cifra(x + 2000) + cifra(z))

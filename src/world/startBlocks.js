@@ -4,6 +4,7 @@ import { manzanasSur } from './bordeSur'
 import { ajustarBase, aplicarOchavas, originalRing, registrarOriginal } from './lineaMunicipal'
 import { frentePlaza } from './frentePlaza'
 import { ensancharAceras } from './acerasAncho'
+import { manzanasMier } from './oeste/trazado'
 import cinturon from './cinturon.json'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
@@ -88,5 +89,5 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
 // aristas que declara el trazado de su zona.
 export default {
   ...data,
-  blocks: [...blocks, ...cinturon.blocks.map(([type, ...rings]) => [type, ...rings.map((ring) => ajustarBase(ring, type))])],
+  blocks: [...blocks, ...[...manzanasMier, ...cinturon.blocks].map(([type, ...rings]) => [type, ...rings.map((ring) => ajustarBase(ring, type))])],
 }
