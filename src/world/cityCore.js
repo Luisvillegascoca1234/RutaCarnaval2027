@@ -4,6 +4,7 @@ import { suelosZonas } from './zonas'
 import { muroVillarroel } from './distribuidorVillarroel'
 import { originalRing } from './lineaMunicipal'
 import { sueloOeste } from './oeste/trazado'
+import { sueloNoreste } from './noreste/suelos'
 import { plazaPoint } from './frentePlaza'
 import { splitFrontage } from './frontage'
 import { locateStores, storeAtlas, shopSigns } from './comercio'
@@ -801,7 +802,7 @@ export function createCityCore(scene, options = {}) {
       const huella = centro ? rings.map(centro.contorno) : rings
       const xs = huella[0].map((p) => p[0]),
         zs = huella[0].map((p) => p[1])
-      floor(rings, 0.13, stone.set(sueloOeste(originalRing(rings[0])) ?? 0xb3907a))
+      floor(rings, 0.13, stone.set(sueloOeste(originalRing(rings[0])) ?? sueloNoreste(originalRing(rings[0])) ?? 0xb3907a))
       subdivide(rings, inside, cell, seed)
       buildings.push({
         minX: Math.min(...xs),
