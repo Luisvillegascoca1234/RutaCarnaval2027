@@ -33,8 +33,12 @@ RADIO = {'primary': 6.4, 'secondary': 6.4, 'tertiary': 6.4, 'primary_link': 5, '
          'pedestrian': 3.5, 'service': 3, 'track': 3, 'path': 2.25, 'steps': 2.25, 'footway': 2.25}
 corte, calles, usos = [], [], []
 region = hecho.buffer(ANCHO).intersection(pisable.buffer(ANCHO + 50))
-# Parterres, plazas y patios del interior: no son borde.
+# Parterres, plazas y patios del interior no son borde.
 dentro = unary_union([Polygon(p.exterior) for p in partes(hecho.buffer(13).buffer(-13.5))])
+# Junto al recorrido no se pone nada: el Santuario, la Cívica y el Colegio Socavón se dibujan aparte
+# y aquí parecerían solares. Se filtra al final para no mover los vértices de las demás.
+punto = lambda p: proj(dict(lat=p[0], lon=p[1]))
+ruta = LineString([punto(p) for t in json.load(open('src/route-data.json')) for p in [[t['lat'], t['lng']], *t.get('via', [])]])
 for e in o['elements']:
     t = e.get('tags', {}); pts = [proj(p) for p in e.get('geometry') or []]
     if e['type'] != 'way' or len(pts) < 2: continue
@@ -68,7 +72,7 @@ caras = unary_union(caras)
 cerca = [p for p in partes(abrir(libre, 6)) if caras.intersection(p.buffer(3.2)).length > 6]
 libre = libre.difference(unary_union([caras.buffer(8.5, cap_style='flat').intersection(p) for p in cerca]))
 for pieza in partes(abrir(libre, 6)):
-    if pieza.area < 600: continue
+    if pieza.area < 600 or pieza.distance(ruta) < 240: continue
     pieza = Polygon(pieza.exterior, [h for h in pieza.interiors if Polygon(h).area > 60]).simplify(.55)
     if caras.intersection(pieza.buffer(3.2)).length > 6: tapan.append(pieza); continue
     # Manzana cortada por la extracción: el resto comparte medianera con lo hecho.

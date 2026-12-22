@@ -1,5 +1,6 @@
 import {cuadra,acera,predio as casa,puerta,local,porton,cortina} from './predios'
 import { lote } from './noreste/lotes'
+import { pazEste } from './noreste/colas'
 
 const calle='VILLARROEL'
 const arbolada=arboles=>({arboles,poda:true})
@@ -22,11 +23,12 @@ export const villarroel=[
     ],{sinEje:true})),
   ...cuadra('LA PAZ','BELZU','AROMA',
     acera(-696.56,264.42,[
-      casa(13.971,'adobe',4.753,'piedra',[local('BORDADOS','ropa','blanco'),local('BORDADOS','telas','azul'),puerta('malla')],{roof:'tile'}),
-      casa(7.762,'adobe',4.327,'crema',[puerta(),porton()]),
-      casa(12.44,'cinta',7.438,'salmon',[puerta(),cortina(),puerta()]),
-      casa(13.65,'ladrillo',9.874,'ladrillo',[porton(),puerta()]),
-    ],{sinEje:true,retorno:'fin',conservar:6})),
+      casa(16.349,'adobe',4.753,'piedra',[local('BORDADOS','ropa','blanco'),local('BORDADOS','telas','azul'),puerta('malla')],{roof:'tile'}),
+      casa(9.083,'adobe',4.327,'crema',[puerta(),porton()]),
+      casa(14.557,'cinta',7.438,'salmon',[puerta(),cortina(),puerta()]),
+      casa(15.973,'ladrillo',9.874,'ladrillo',[porton(),puerta()]),
+      ...pazEste,
+    ],{sinEje:true})),
   ...cuadra('BELZU','LA PAZ','VÁSQUEZ',
     acera(-613.24,118.82,[
       casa(13.966,'heladosBelzu',11.193,0xb05c48,[],{plainRoof:true,ladrilloVisto:true}),
