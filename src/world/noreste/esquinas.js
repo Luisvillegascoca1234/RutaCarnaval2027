@@ -135,4 +135,6 @@ export const esquinasNoreste = [
   // 551 y 687, 829 y 831: aceras que se montaban en el pasaje y en la escalinata de León
   [11.62,-280.52,16.1,-273.4], [4.59,-256.17,12.5,-254.5], [15.56,-277.92,16.8,-276.8],
   [-843.201,524.904,-844.6,530.2], [-807.222,524.841,-803.6,530.1],
+  // 780 y 781: la boca de Vásquez en Sotomayor se abre hacia el este
+  [-575.61,-356.31,-573,-355.9], [-577.04,-358.03,-575.2,-357.8],
 ]
