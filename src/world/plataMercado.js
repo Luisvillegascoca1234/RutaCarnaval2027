@@ -59,7 +59,7 @@ export const plataMercado = [
       casa(7.5, 'ladrilloVoladoPlaM', 7.5, 0xd39a4c, { fondo: 7 }),
       casa(12.2, 'dreamToysPlaM', 9.6, 0xdcb060),
       casa(12.8, 'neoclasicaVerdePlaM', 9.6, 0xcdb894),
-    ], { postes: [23, 48], aparcar: [30, 56], semaforo: 'fin', sinSenal: true }),
+    ], { postes: [23, 48], aparcar: [], semaforo: 'fin', sinSenal: true }),
     // Acera este: esquina de la galería, turquesa desconchada, cajones malva,
     // bloque gris, Notaría n.º 1, casa larga de abogados y esquina terracota.
     acera(-874.77, 987.11, [
@@ -70,7 +70,7 @@ export const plataMercado = [
       casa(15.4, 'notariaFrontonPlaM', 9, 0xe3ddcd, { ...propia, fondo: 7 }),
       casa(22, 'abogadosLargaPlaM', 4.75, 0xe3b98c, { fondo: 7 }),
       casa(11, 'esquinaTerracotaPlaM', 7.6, 0xc0603f, { ...esquina, ...propia, fondo: 7 }),
-    ], { postes: [2.2, 40, 78.4], aparcar: [18, 45, 62], semaforo: 'fin', sombrillas: [1.6, 4.4, 72], sinSenal: true }),
+    ], { postes: [2.2, 40, 78.4], aparcar: [18, 34, 62], semaforo: 'fin', sombrillas: [1.6, 4.4, 72], sinSenal: true }),
   ),
   ...cuadra(plata, aya, junin,
     // Acera oeste: edificio municipal, bandas azules, casa déco acanalada,
