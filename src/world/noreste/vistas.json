@@ -57,5 +57,11 @@
   {"id":"velasco2Ne","street":"Prolongación Velasco Galvarro","name":"El edificio blanco y la tapia de adobe","pano":"lCzTosGDwGn7F-jduK5UzQ","lat":-17.9566303,"lng":-67.1062708,"heading":237,"pitch":10,"anchor":{"x":-119.6,"z":-235.7}},
   {"id":"jardin3Ne","street":"Barrio Jardín","name":"La cancha techada desde la calle central","pano":"bKKOCiQKpOh16eGTo-AIWA","lat":-17.9565485,"lng":-67.1054974,"heading":345,"pitch":8,"anchor":{"x":-37.8,"z":-244.8}},
   {"id":"heroes8Ne","street":"Av. Héroes del Chaco","name":"La pasarela sobre la vía","pano":"twUQqHpSmqiac3C4V_wf2A","lat":-17.9555826,"lng":-67.1044215,"heading":45,"pitch":14,"anchor":{"x":79.1,"z":-339.9}},
-  {"id":"velasco3Ne","street":"Prolongación Velasco Galvarro","name":"La casa roja de la medianera","pano":"AwkbNsdK9IOKYOImZquC0Q","lat":-17.9563299,"lng":-67.1061809,"heading":75,"pitch":10,"anchor":{"x":-110.1,"z":-269.1}}
+  {"id":"velasco3Ne","street":"Prolongación Velasco Galvarro","name":"La casa roja de la medianera","pano":"AwkbNsdK9IOKYOImZquC0Q","lat":-17.9563299,"lng":-67.1061809,"heading":75,"pitch":10,"anchor":{"x":-110.1,"z":-269.1}},
+  {"id":"paz13Ne","street":"La Paz","name":"Los bordados de la cuadra de Belzu","pano":"U_ywNzxnst8Xfo4DYc2kvQ","lat":-17.9609623,"lng":-67.111812,"heading":86,"pitch":12,"anchor":{"x":-705.7,"z":246.0}},
+  {"id":"paz14Ne","street":"La Paz","name":"Los miradores de ladrillo y la casa de los balcones","pano":"ITGtshV42m5ce7AO021iBQ","lat":-17.9607645,"lng":-67.1118215,"heading":112,"pitch":12,"anchor":{"x":-706.7,"z":224.0}},
+  {"id":"paz15Ne","street":"La Paz","name":"La casa verde de los marcos blancos","pano":"E1vVIFgnOWMtcyyc2pbfFQ","lat":-17.9605702,"lng":-67.1118385,"heading":75,"pitch":10,"anchor":{"x":-708.5,"z":202.4}},
+  {"id":"heroes9Ne","street":"Av. Héroes del Chaco","name":"El tanque de agua tras el muro blanco","pano":"Kcooftk5SaFXRUxRN4TQ-Q","lat":-17.958,"lng":-67.1049244,"heading":262,"pitch":8,"anchor":{"x":22.8,"z":-83.4}},
+  {"id":"pagador1Ne","street":"Pagador","name":"La cuadra que sube hacia Santa Cruz","pano":"PMmTM_FJF-0StAEDWzxvIg","lat":-17.956061,"lng":-67.1066348,"heading":30,"pitch":8,"anchor":{"x":-158.1,"z":-299.0}},
+  {"id":"potosi1Ne","street":"Potosí","name":"La cuadra que sube hacia Santa Cruz","pano":"Pfg4OYQE9mLnLkrs0kMO8w","lat":-17.9558254,"lng":-67.1081219,"heading":28,"pitch":8,"anchor":{"x":-315.4,"z":-325.2}}
 ]

@@ -165,6 +165,6 @@ export const plataNe = [
     izq(-885, 426.553, `
       12 2.1 T |
       21.4 2.9 C#a89a80 | rc w15:1.2x.9 p20.6#5a332a
-      27 2.3 M#a59c8c |
+      27 2.3 U#b3aca2 | z.4#a59a8a
       30 2.6 M#a8705a | p28.8#8a3a34`, cerrada)),
 ]
