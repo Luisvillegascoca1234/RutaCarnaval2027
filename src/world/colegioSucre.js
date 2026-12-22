@@ -1,6 +1,7 @@
 import { garabato } from './potosiNorteCasas'
 import { volumen, cuatroAguas, dosAguas } from './colegiosPiezas'
 import { tinte } from './mierPetotPiezas'
+import { enSuSitio } from './oeste/esquinas'
 import { casaWashN, ventanal, caja } from './piezasWashingtonNorte'
 
 // Colegio Nacional Mariscal Sucre, en Washington y Junín: el pabellón de
@@ -14,7 +15,7 @@ const metros = ({ W, p }) => (s) => (s - p.desde) * W / p.ancho
 
 // Rectángulo de los patios en coordenadas de la acera: s desde la esquina de
 // Ayacucho hacia Junín, t hacia el interior de la manzana.
-const origen = [-1068.78, 932.33], sur = [-.31, .9507], adentro = [.9507, .31]
+const origen = enSuSitio([-1068.78, 932.33]), sur = [-.31, .9507], adentro = [.9507, .31]
 export function enPatiosWashingtonNorte(x, z) {
   const dx = x - origen[0], dz = z - origen[1]
   const s = dx * sur[0] + dz * sur[1], t = dx * adentro[0] + dz * adentro[1]

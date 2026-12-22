@@ -429,7 +429,7 @@ async function checkCenter({ streets, crossings }) {
   connect('Soria Galvarro', 'Montesinos', 'Caro', soriaMontesinos, soriaCaro, ['O', 'E'])
   connect('La Plata', 'Montesinos', 'Caro', plataMontesinos, plataCaro, ['O', 'E'])
   connect('Montesinos', 'La Plata', 'Soria Galvarro', plataMontesinos, soriaMontesinos)
-  const presCaro = [-918.04, 771.47], presMt = [-901.77, 738.22]
+  const presCaro = [-913.39, 773.05], presMt = [-901.77, 738.22]
   connect('Caro', 'Presidente Montes', 'La Plata', presCaro, plataCaro, ['N', 'S'])
   connect('Montesinos', 'Presidente Montes', 'La Plata', presMt, plataMontesinos, ['S'])
   connect('Presidente Montes', 'Washington', 'Montesinos', [-889.36,682.83], presMt, ['O'])
@@ -903,10 +903,10 @@ async function checkCenter({ streets, crossings }) {
 
   // El mercado de arriba: la manzana del Fermín López, sus puestos y las
   // calles que la rodean. Entre los toldos queda siempre un paso.
-  const caro = { cam: [-1091.5, 709.9], was: [-1008.97, 738.06], mon: [-917.8, 771.5], pla: plataCaro }
-  const cocha = { cam: [-1121.4, 806.4], was: [-1042.09, 833.57], mon: [-948.6, 865.6], pla: [-849.2, 898.3] }
-  const aya = { cam: [-1152.8, 898], was: [-1072.14, 925.53], mon: [-980, 958.9], pla: [-881.9, 990.4] }
-  const jun = { cam: [-1185.6, 990.7], was: [-1102.18, 1018.13], mon: [-1011.1, 1050.1], pla: [-914.3, 1083.2] }
+  const caro = { cam: [-1091.5, 709.9], was: [-1004.84, 739.46], mon: [-913.17, 773.08], pla: plataCaro }
+  const cocha = { cam: [-1121.4, 806.4], was: [-1037.61, 835.09], mon: [-943.67, 867.28], pla: [-849.2, 898.3] }
+  const aya = { cam: [-1152.8, 898], was: [-1066.77, 927.36], mon: [-975.07, 960.58], pla: [-881.9, 990.4] }
+  const jun = { cam: [-1185.6, 990.7], was: [-1097.7, 1019.65], mon: [-1007.7, 1051.26], pla: [-914.3, 1083.2] }
   const nombre = { cam: 'Camacho', was: 'Washington', mon: 'Presidente Montes', pla: 'La Plata' }
   const filas = [['Caro', caro], ['Cochabamba', cocha], ['Ayacucho', aya], ['Junín', jun]]
   for (const [k, [calle, cruce]] of filas.entries()) {
