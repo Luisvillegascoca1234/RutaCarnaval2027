@@ -1,7 +1,8 @@
 import { registerStyles } from '../calleCentroRuntime'
+import { casas } from './casas'
 
 // Alzados singulares de la zona oeste. Forman un bloque de carga propio: el juego
 // lo pide al acercarse a un predio cuyo estilo figure en ids.js.
-export const groups = []
+export const groups = [casas]
 
 registerStyles(groups)
