@@ -195,7 +195,7 @@ export const poniente = [
       32 t1 a08468
       45 n1 a9806a c:8a6a55
       75.2 t1 b39c7c`), cerrada),
-    muro(-406.63, 1787.11, 'O', 10.1, 0xb39c7c),
+    muro(-406.63, 1787.11, 'O', 10.1, 0xb39c7c), muro(-393.8, 1784.31, 'N', 9.91, 0xb39c7c), muro(-399.27, 1795.53, 'S', 4.71),
     frente(-421.78, 1872.95, 'E', fila(0, `
       12 v2 cfd0c8 c
       21 v2 c9cdd0 c:b9bfc2

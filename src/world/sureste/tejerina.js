@@ -198,7 +198,7 @@ export const tejerina = [
       52.4 t1 a99a86
       63.4 a1 a08468 t:6b4535
       77.5 b1 b59a82 t:5f4038`), cerrada),
-    frente(-132.61, 1748.28, 'O', [
+    frente(-132.61, 1748.26, 'O', [
       // Costado de la nave deportiva de bóveda azul y blanca.
       c(0, 28.4, 7.4, 0x3f5fae, `=0,28.4,7.1,7.4,.5:e6e6e2 =0,.4,.1,7.2,.2:e6e6e2*7+4.66 F2.5,3,1.3,5:4b4f55*6+4.66!o #0,28.4,.1,1:2f4a8a D9.6,2.2,2.6:2f4a8a D23.6,2.2,2.6:2f4a8a`, { r: 'c:5f7fc4' }),
       ...fila(28.4, `
