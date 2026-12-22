@@ -21,9 +21,9 @@ export const hexagonalNoreste = () => hexagonales([
   [8.7, -317.8, -330, -281.6, -464], // Potosí, de Sotomayor a Santa Cruz
   [5.6, -128.4, -194, -102, -300.1, -97.4, -321.7, -82.4, -372.2, -61, -450], // Prolongación Velasco Galvarro
   [10, 27, -361, 29.4, -339.6], [6.1, 27.4, -340.2, 78.8, -327.8], // Costados de la plazuela de la fuente; el sur llega hasta los raíles
-  [6, -721.6, 18.6, -596.9, 18], [7, -735, -126.7, -590.4, -124.5], // Oblitas y Lira, de La Paz a Vásquez
-  [5.6, -590.4, -124.5, -597.5, 18], // Vásquez, de Lira a Oblitas
-  [6.6, -579, -361.5, -752, -386.3], // Sotomayor, de Vásquez a La Paz
+  [6, -721.6, 18.6, -594.4, 18], [7, -735, -126.7, -587.4, -123], // Oblitas y Lira, de La Paz a Vásquez
+  [7, -587.4, -123, -594.4, 18], // Vásquez, de Lira a Oblitas
+  [7.6, -578, -361.4, -752, -386.1], // Sotomayor, de Vásquez a La Paz
   [6, -791.6, 272.7, -762.6, 274.6, -711, 272.4], [6.4, -791.7, 391, -754.1, 389.3, -699, 379.8], // Aroma y Rodríguez hasta La Paz
   [6.5, -762.6, 274.6, -754.1, 389.3, -736, 525.1, -735.4, 532], [6.5, -791.6, 268, -791.7, 391, -794.3, 441.9, -799.4, 535], // Soria Galvarro y La Plata
   [7, -856.1, 277.2, -848.7, 296, -841.8, 337.3, -841.6, 390, -847.5, 520.2], // Presidente Montes

@@ -530,6 +530,7 @@ export const octubreNorte = [
       ],
       {
         ...transversal,
+        ensanche: 3.4,
         postes: [0.411, 48.569, 90.04],
         arboles: [75.792, 84.73],
         aparcar: [14.329, 38.424, 68.818],

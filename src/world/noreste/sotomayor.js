@@ -55,7 +55,7 @@ export const sotomayorNe = [
       139.6 7.2 P#a7c6b2 | Q v136.9:4x2@3.7#e4e0d4 i134.4-139.4:.1-2.8#48553a i134.4-139.4:2.4-3.2#5c6b45
       147.8 8.4 L#a9745c | f3 v141.8:4.6x2@3.6#6a3f28 v146:1.5x1.8@3.6#6a3f28 v146:1.5x1.7@6.2#6a3f28 t142.6:5x2.2#46302a
       166 2.8 T#b8a68b | > 160-166:7:5.2:A`,
-    { corte: 3.3, eje: 4.8, arboles: [], postes: [14, 50, 88, 132] })),
+    { corte: 3.3, eje: 5.7, arboles: [], postes: [14, 50, 88, 132] })),
   // 6 de Octubre, entre Sotomayor y la rotonda.
   ...cuadra(seis, cruz, sotomayor,
     izq(-414.85, -347.08, `
