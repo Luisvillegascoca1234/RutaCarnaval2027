@@ -1,5 +1,6 @@
 // Ajustes de trazado de la zona este. Sin dependencias pesadas: lo leen la
 // geometría de las manzanas, las cubiertas y las pruebas.
+import { retranqueos } from './patios'
 
 // Chaflanes: bisel(x, z, a, b, corte, calle, frente), con (x, z) el vértice de
 // la línea municipal y (a, b) el del bordillo, los dos en el contorno original.
@@ -95,6 +96,13 @@ export const medianerasEste = [
   '90.09,338.26', '81.19,336.28', '91.43,295.55', '103.58,253.44', '112.56,255.96',
   '114.36,368.55', '104.22,350.71', '108.14,348.1', '107,342.01', '97.42,339.88', '119.85,257.74', '124.87,258.75', '128.31,266.56', '132.37,270.7', '146.72,276.5', '135.33,281.33', '128.07,290.9', '114.93,339.65', '115.94,349.69', '123.96,362.96',
   '123.23,347.26', '122.53,340.27', '134.93,294.27', '140.15,287.38', '149.67,283.53', '130.7,359.62',
+  // Jardines centrales de Villarroel y paseo arbolado del este: sin edificios.
+  '264.43,261.55', '187.7,242.15', '383.45,293.77', '279.95,264.76', '268.59,245.57', '264.34,244.53', '280.12,195.85',
+  '264.63,260.87', '279.74,265.5', '383.83,292.35', '277.8,195.24',
+  // Cortes cortos de manzana contra otra línea municipal.
+  '385.95,276.57', '388.72,268.49', '387.87,277.08', '237.17,184.45', '66.5,-18.85', '74.12,-12.7', '400.14,280.34', '424.52,183.6',
+  // Borde oriental del mapa: la manzana se corta y no hay calle delante.
+  '260.4,781.04', '292.88,660.51', '299.19,637.65', '331.61,520.59', '344.29,469.16', '360.01,420.46', '374.05,373.43', '391.04,312.8', '425.93,183.98',
   '87.84,358.49', '89.91,362.07', '83.22,363.89', '73.62,361.55', '69.59,357.22', '74.02,354.46', '85.74,357.09',
 ]
 
@@ -106,4 +114,13 @@ const terminal = (x, z) => {
 }
 // Jardín triangular y carril de servicio delante del hotel de Brasil y Aroma.
 const jardinBrasil = (x, z) => z > 405 && z < 455 && (x - 103.46) * .961 + (z - 450.62) * .277 < 21
-export const enPatiosEste = (x, z) => terminal(x, z) || jardinBrasil(x, z)
+// Placita del pabellón, esqueleto de hormigón de Villarroel, que se ve por dentro, y
+// depósitos de la empresa de agua.
+const abiertos = (x, z) => (x > 268 && x < 302 && z > 626 && z < 656) || (x > 178 && x < 240 && z > 168 && z < 238) ||
+  Math.hypot(x - 174, z - 151) < 14 || Math.hypot(x - 134, z - 190) < 14
+// Explanadas y jardines del recinto cultural entre León y 1 de Noviembre.
+const recintoCultural = (x, z) => {
+  const s = (z - 625.96) * .968 - (x - 208.76) * .2506, d = (208.76 - x) * .968 - (z - 625.96) * .2506
+  return s > 0 && s < 114 && d > 0 && d < 62
+}
+export const enPatiosEste = (x, z) => terminal(x, z) || jardinBrasil(x, z) || abiertos(x, z) || recintoCultural(x, z) || retranqueos(x, z)

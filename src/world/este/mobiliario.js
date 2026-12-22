@@ -1,10 +1,17 @@
 // Árboles, postes, escaleras, muros y puestos de la zona este.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
+import { centroEsqueleto, centroOporto, deposito, depositos, esqueleto, jardineras, oporto, paseoEste, rotulosOporto } from './piezas'
 import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './terminal'
 
 export function conjuntosEste(conjunto, piezas) {
   conjunto(...centroTerminal, terminal, { inscripciones: rotulosTerminal })
   conjunto(...centroTerminal, ovaloTerminal)
+  conjunto(...centroOporto, oporto, { inscripciones: rotulosOporto })
+  conjunto(...centroEsqueleto, esqueleto)
+  conjunto(189.6, 242.75, .2425, jardineras(73, 14.6))
+  conjunto(282, 265.15, .2597, jardineras(100, 14.3))
+  conjunto(278.96, 195.54, 1.7996, paseoEste(piezas.banco, piezas.farol))
+  for (const [x, z, r, h] of depositos) conjunto(x, z, 0, deposito(r, h))
   // Césped del jardín de Brasil, partido por el acceso de coches.
   conjunto(115.67, 408.3, 1.852, () => ({ paño }) => {
     for (const [a, b] of [[.4, 17], [21.4, 43.6]]) paño([a, .5, -.5], [b, .5, -.5], [b, .5, -7.6], [a, .5, -7.6], 0x77894f)
