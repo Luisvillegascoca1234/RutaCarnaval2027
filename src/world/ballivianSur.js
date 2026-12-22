@@ -1,4 +1,5 @@
 import { cuadra, acera, predio, puerta, porton, local } from './predios'
+import { cotaMuroLaPlata } from './muroLaPlata'
 
 // Barrio alto entre la prolongación de Aldana y Ballivián. Anchos y vanos de
 // las aceras con panorámica (agosto de 2015) salen de alzados rectificados
@@ -116,7 +117,7 @@ export const ballivianSur = [
       casa(15.3, 'verdeCapotasBalS', 11.8, 0x3f8a74, libre),
       casa(11.6, 'salmonFranjasBalS', 8.7, 0xddc89f),
       casa(12.2, 'blancaAletasBalS', 12.05, 0xdedad2, { sinPlaca: true }),
-    ], { aparcar: [16.5, 24.6, 38], postes: [28.4, 62.5], arboles: [] }),
+    ], { aparcar: [16.5, 24.6, 38], postes: [28.4, 62.5], arboles: [], sinInicio: true }),
   ),
   ...cuadra(ball, montes, plata,
     // Acera norte: esquina anaranjada, adobe ciego, local verde, tienda de
@@ -173,13 +174,10 @@ export const ballivianSur = [
     acera(-966.31, 1613.06, [casa(1.8, 'rinconPatioBalS', 5.15, 0xc9bca2, { sinPlaca: true })], rincon),
     acera(-966.51, 1611.23, [casa(24, 'muroPatioBalS', 5.15, 0xc9bca2, { sinPlaca: true })], rincon),
   ),
-  // Callejón escalonado sin nombre que sale de La Plata.
+  // Muro continuo de cierre entre la contención de La Plata y guijarroEscaleraBalS.
   ...cuadra(plata, aldana, ball,
-    acera(-1092.7, 1616.41, [casa(20.3, 'terrazaCallejonBalS', 7, 0xd8c6a0, libre)], { ...sobria, ...anonima }),
-    acera(-1072.48, 1618.52, [casa(3.8, 'muroCallejonBalS', 2.6, 0x8d8272, libre)], rincon),
-    acera(-1068.81, 1617.44, [casa(4.2, 'muroCallejonBalS', 2.6, 0x8d8272, libre)], rincon),
-    acera(-1066.83, 1613.79, [casa(4.2, 'muroCallejonBalS', 2.6, 0x8d8272, libre)], rincon),
-    acera(-1068.01, 1609.81, [casa(3.8, 'muroCallejonBalS', 2.6, 0x8d8272, libre)], rincon),
-    acera(-1071.38, 1607.98, [casa(17.9, 'torreonLadrilloBalS', 7, 0xb8694a, { sinPlaca: true })], { ...sobria, ...anonima }),
+    acera(-1092.7, 1616.41, [
+      casa(10.87, 'cierreMuroLaPlata', 9.2, 0x948774, { ...libre, nivelar: { cota: cotaMuroLaPlata(64.58) } }),
+    ], { ...sobria, sinInicio: true, sinFin: true }),
   ),
 ]

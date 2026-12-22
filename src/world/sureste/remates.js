@@ -2,22 +2,27 @@
 // Soria al sur de Velasco Galvarro, y San Felipe a los lados de la vía. Los usan
 // aldana.js y pagadorEstacion.js. De norte a sur o de oeste a este.
 import { c, tapia } from './notacion'
+import { cotaMuroLaPlata } from '../muroLaPlata'
 
-const piedra = (a, b, h) => `#${a},${b},0,${h}:cbbf9e!s =${a},${b},${h - .1},${+(h + .06).toFixed(2)},.16:b9ae94`
+const piedra = (a, b, h) => `#${a},${b},-0.6,${h}:cbbf9e!s =${a},${b},${h - .1},${+(h + .06).toFixed(2)},.16:b9ae94`
+const tramo = (a, b, alto, color, v, extras = {}) => c(a, b, alto, color, v, { nivelar: { cota: cotaMuroLaPlata(a) }, ...extras })
+const muroTapia = (a, b, alto, color, v, extras = {}) => tapia(a, b, alto, color, v, { nivelar: { cota: cotaMuroLaPlata(a) }, ...extras })
 
 // Muro de contención de piedra de La Plata, con las casas asomadas encima.
+// Cada tramo se nivela horizontalmente a la cota de su borde norte para que
+// las hiladas de sillares entren en diagonal en la subida.
 export const contencionLaPlata = [
-  c(13.27, 17.6, 6.3, 0xe9e5dc, `V14.4,1,.6,5.1:7a4a3a!v V16.2,1,.6,5.1:7a4a3a!v V14.4,1,.45,4:7a4a3a V16.2,1,.45,4:7a4a3a ${piedra(13.27, 17.6, 3.7)}`, { r: 'c', sinBajante: true }),
-  c(17.6, 26.6, 6, 0xb5614a, `=17.6,26.6,5.85,6.05,.12:8a5a48 =17.6,26.6,5.2,5.32,.06:c98a74 R19.4,1.1,.7,4.35:e6e0d2 R22.6,1.1,.7,4.35:e6e0d2 R25.2,.9,.7,4.35:e6e0d2 ${piedra(17.6, 26.6, 4.1)}`, { r: 'c', sinBajante: true }),
-  c(26.6, 32, 5.6, 0xb7bfa6, `=26.6,32,5.4,5.6,.12:9a7a60 #26.7,31.9,5,5.4:b57a5c!l V28.2,.8,.7,4.25:4a4038 =29.4,31.6,4.2,4.9,.04:b9c0c0 ${piedra(26.6, 32, 4.1)}`, { r: 'c', sinBajante: true }),
-  c(32, 36.8, 5, 0xa39a86, `#32,36.8,4.2,4.9:9a7a60!l ${piedra(32, 36.8, 4.2)} W32.4,34.4,6.9,-2,-7:e6e2da`, { fondo: .4, customRoof: true, sinPlaca: true }),
-  c(36.8, 41, 6.7, 0xe6ddd6, `=36.8,41,6.5,6.7,.15:b5a094 F39,1.4,.8,4.7:dfe3e0!g ${piedra(36.8, 41, 4.1)}`, { r: 'c', sinBajante: true }),
-  c(41, 48.6, 6.2, 0xe9e5dc, `=41,48.6,6,6.2,.12:b9b0a2 #41.2,42.6,5.5,6:b57a5c!l P42.6,.9,1.4,4.2:5fae94 V46.6,1.2,.7,4.8:c4ccc8!g ${piedra(41, 48.6, 4.2)}`, { r: 'c', sinBajante: true }),
-  c(48.6, 53, 6.1, 0xe4e0d6, `Y48.6,53,5.4,6.5,.02:e4e0d6 F51.2,1.8,.7,4.4:5a3036!v ${piedra(48.6, 53, 4.2)}`, { r: 'c', sinBajante: true }),
-  tapia(53, 57.6, 5.2, 0xa39a86, piedra(53, 57.6, 5.1)),
-  tapia(57.6, 62.4, 4.4, 0xa39a86, piedra(57.6, 62.4, 4.3)),
-  // Garita curva de ladrillo sobre el estribo.
-  c(62.4, 64.58, 5.6, 0xb5714f, `L62.4,64.58,4.3,5.6,1,1!n =62.4,64.58,5.45,5.6,.15:a57a5c ${piedra(62.4, 64.58, 4.2)}`),
+  tramo(13.27, 17.6, 6.3, 0xe9e5dc, `V14.4,1,.6,5.1:7a4a3a!v V16.2,1,.6,5.1:7a4a3a!v V14.4,1,.45,4:7a4a3a V16.2,1,.45,4:7a4a3a ${piedra(13.27, 17.6, 3.7)}`, { r: 'c', sinBajante: true }),
+  tramo(17.6, 26.6, 6, 0xb5614a, `=17.6,26.6,5.85,6.05,.12:8a5a48 =17.6,26.6,5.2,5.32,.06:c98a74 R19.4,1.1,.7,4.35:e6e0d2 R22.6,1.1,.7,4.35:e6e0d2 R25.2,.9,.7,4.35:e6e0d2 ${piedra(17.6, 26.6, 4.1)}`, { r: 'c', sinBajante: true }),
+  tramo(26.6, 32, 5.6, 0xb7bfa6, `=26.6,32,5.4,5.6,.12:9a7a60 #26.7,31.9,5,5.4:b57a5c!l V28.2,.8,.7,4.25:4a4038 =29.4,31.6,4.2,4.9,.04:b9c0c0 ${piedra(26.6, 32, 4.1)}`, { r: 'c', sinBajante: true }),
+  tramo(32, 36.8, 5, 0xa39a86, `#32,36.8,4.2,4.9:9a7a60!l ${piedra(32, 36.8, 4.2)} W32.4,34.4,6.9,-2,-7:e6e2da`, { fondo: .4, customRoof: true, sinPlaca: true }),
+  tramo(36.8, 41, 6.7, 0xe6ddd6, `=36.8,41,6.5,6.7,.15:b5a094 F39,1.4,.8,4.7:dfe3e0!g ${piedra(36.8, 41, 4.1)}`, { r: 'c', sinBajante: true }),
+  tramo(41, 48.6, 6.2, 0xe9e5dc, `=41,48.6,6,6.2,.12:b9b0a2 #41.2,42.6,5.5,6:b57a5c!l P42.6,.9,1.4,4.2:5fae94 V46.6,1.2,.7,4.8:c4ccc8!g ${piedra(41, 48.6, 4.2)}`, { r: 'c', sinBajante: true }),
+  tramo(48.6, 53, 6.1, 0xe4e0d6, `Y48.6,53,5.4,6.5,.02:e4e0d6 F51.2,1.8,.7,4.4:5a3036!v ${piedra(48.6, 53, 4.2)}`, { r: 'c', sinBajante: true }),
+  muroTapia(53, 57.6, 5.2, 0xa39a86, piedra(53, 57.6, 5.1)),
+  muroTapia(57.6, 62.4, 4.4, 0xa39a86, piedra(57.6, 62.4, 4.3)),
+  // Parapeto de sillares enlazando a la misma cota con el cierre continuo.
+  muroTapia(62.4, 64.58, 5.55, 0xa39a86, `#62.4,64.58,4.2,5.55:cbbf9e!s #62.4,64.58,-0.9,4.2:cbbf9e!s =62.4,64.58,4.1,4.26,.16:b9ae94`, { nivelar: { cota: cotaMuroLaPlata(64.58) } }),
 ]
 
 // Tapial escalonado con bardas de teja, sobre zócalo de mampuestos claros, que

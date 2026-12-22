@@ -242,10 +242,10 @@ function escaleraAldana(g,detalle){
   const {W,H,box,panel}=g
   if(!detalle){
     const piedra=[0x948777,0xaaa28e,0xbcb6ab,0xa6a393,0xa99b83]
-    box(W/2,H*.5,-4.13,W,H,3.764,0xa39b8e)
-    sillares(g,1.737,W,0,H,piedra,.013,.465)
-    sillares(g,0,1.739,0,H,piedra,-2.186,.465)
-    for(let j=0;j<8;j++)box(.863,.196+j*.228,-.105-j*.284,1.72,.236,.292,0xa69d8e)
+    box(W/2,H*.5-.3,-4.13,W,H+.6,3.764,0xa39b8e)
+    sillares(g,1.737,W,-.6,H+.6,piedra,.013,.465)
+    sillares(g,0,1.739,-.6,H+.6,piedra,-2.186,.465)
+    for(let j=0;j<8;j++)box(.863,j?.196+j*.228:.06,-.105-j*.284,1.72,j?.236:.52,.292,0xa69d8e)
     box(W/2,H+1.141,-3.1,W,2.397,5.938,0xa8a69a)
     box(W/2,H+2.378,-3.1,W,.154,6.117,0x897664)
     panel(W*.38,2.081,.091,4.211,1.285,0xd9d8c6,'cemento')
