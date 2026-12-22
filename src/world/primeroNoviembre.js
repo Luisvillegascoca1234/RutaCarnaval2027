@@ -6,11 +6,10 @@ const liso={plainRoof:true,sinBajante:true},zinc={...liso,roof:'zinc'}
 export const primeroNoviembre=[
   ...cuadra(calle,'POTOSÍ',pag,
     acera(-394.11,634.39,[
-      casa(12.8,'piedraNoviembre',8.418,'arena',[puerta(),chapa(0x954542),puerta('malla')],{plainRoof:true}),
-      casa(18.5,'vecinoGrisNoviembre',7.55,0xa79d8b,[],{plainRoof:true,roof:'flat',sinBajante:true}),
+      casa(31.3,'piedraNoviembre',8.42,0xa89f8c,[],{customBlock:true,muroHasta:0,customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}),
       casa(22.35,'casaSalinasNoviembre',10.35,0xdcc592,[],{customBlock:true,muroHasta:0,plainRoof:true,sinBajante:true,sinPlaca:true}),
       casa(5.85,'brayhan',7.56,0xc89e66,[],{customBlock:true,muroHasta:0,plainRoof:true,sinBajante:true,sinPlaca:true}),
-    ],{paso:56.2,aparcar:[],postes:[11.5]}),
+    ],{paso:56.2,aparcar:[],postes:[]}),
     acera(-458.01,638.73,[
       casa(7.994,'tiendaEsquinaNoviembre',5.327,0xd49b88,[],liso),
       casa(15.124,'salonNoviembre',5.114,'arena',[],zinc),

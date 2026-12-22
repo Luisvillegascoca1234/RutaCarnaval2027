@@ -101,7 +101,7 @@ export const comercioNoviembre=[
       casa(12.006,'obraLeonPotosi',4.47,'ladrillo',[],{...plano,customBlock:true}),
       casa(11.512,'bunker',10.985,0xe3b67d,[],{...plano,ladrilloVisto:true}),
       casa(11.002,'torreSaunas',20.574,0xeddccb,[],{...plano,ladrilloVisto:true}),
-      casa(8.734,'piedraNoviembre',8.418,'arena',[porton(0x83493f),puerta('madera'),puerta('malla')],{...plano,alturaPlaca:3.303}),
-    ],{ensanche:.476,postes:[1.546,18.457,41.268,69.507,91.482,120.576],poda:true,
-       arboles:[3.89,9.052,15.932,22.486,30.866,38.466,45.528,53.034,61.823,78.36,87.975,96.171,104.819,113.914,123.891],aparcar:[]})),
+      casa(8.734,'piedraNoviembre',8.42,0xa89f8c,[],{...plano,customBlock:true,muroHasta:0,customRoof:true,sinBajante:true,sinPlaca:true}),
+    ],{ensanche:.476,postes:[1.546,18.457,41.268,69.507,91.482,128.1],poda:true,
+       arboles:[3.89,9.052,15.932,22.486,30.866,38.466,45.528,53.034,61.823,78.36,87.975,96.171,104.819,113.914,124.4],aparcar:[]})),
 ]
