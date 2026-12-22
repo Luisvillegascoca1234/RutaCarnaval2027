@@ -1,6 +1,13 @@
 import { acera, cuadra, predio as casa } from './predios'
 import { obraSeisAldana, rejaSeisAldana } from './aldanaEsquinas'
-import { volumenRotonda, altoRotonda, ocreRotonda, estiloRoja } from './octubreSurTrazado'
+import {
+  volumenRotonda,
+  altoRotonda,
+  ocreRotonda,
+  estiloRoja,
+  COLOR_MURO_ESQUINA,
+  ALTO_ESQUINA,
+} from './octubreSurTrazado'
 
 const zinc = { plainRoof: true, roof: 'zinc' },
   liso = { plainRoof: true }
@@ -148,8 +155,19 @@ export const octubreSur = [
       -920.05,
       1760.98,
       [
-        casa(9.241, 'rosaTarija', 6.92, 0xcb8c7c, [], liso),
-        casa(10.713, 'boticaTarija', 7.078, 0xf2eee3, [], { ...liso, customRoof: true }),
+        casa(16.6, 'esquinaBallivianTarija', ALTO_ESQUINA, COLOR_MURO_ESQUINA, [], {
+          ...liso,
+          customRoof: true,
+          sinBajante: true,
+          alturaPlaca: 3.12,
+          fondo: 5.2,
+        }),
+        casa(5.8, 'vecinaRosaTarija', 5.6, 0xb47775, [], {
+          ...liso,
+          customRoof: true,
+          sinBajante: true,
+          norte: true,
+        }),
       ],
       { ...callejon, largoPaseo: 6.015, postes: [3.187], aparcar: [] },
     ),

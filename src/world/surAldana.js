@@ -1,6 +1,6 @@
 import { acera, cuadra, predio as casa, puerta, porton } from './predios'
 import { tapiaPotosiAldana, curvaPotosiAldana } from './aldanaEsquinas'
-import { estiloRoja } from './octubreSurTrazado'
+import { estiloRoja, COLOR_MURO_ESQUINA, ALTO_ESQUINA } from './octubreSurTrazado'
 
 const liso = { plainRoof: true },
   zinc = { ...liso, roof: 'zinc' },
@@ -138,8 +138,14 @@ export const surAldana = [
       -914.17,
       1739.01,
       [
-        paño(9.241, 'rosaTarija', 6.92, 0xcb8c7c),
-        paño(10.281, 'tapiaBalconesSur', 4.162, 0xddc190, teja),
+        paño(11.5, 'esquinaBallivianTarija', ALTO_ESQUINA, COLOR_MURO_ESQUINA, {
+          ...liso,
+          customRoof: true,
+          sinBajante: true,
+          alturaPlaca: 3.12,
+          fondo: 5.2,
+        }),
+        paño(8.022, 'tapiaBalconesSur', 4.162, 0xe4dcd0, zinc),
         paño(7.108, 'lienzoAtrio', 7.536, 0xaf5543),
         casa(9.761, 'balcones', 8.008, 0xdbc5a2, [puerta(), puerta(), puerta()], {
           ejes: 3,
