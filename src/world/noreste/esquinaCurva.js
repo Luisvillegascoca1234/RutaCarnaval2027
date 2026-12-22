@@ -1,6 +1,6 @@
 // Edificio en obra de Héroes del Chaco, frente a la vía: cuatro plantas de
 // ladrillo sobre zócalo de hormigón y balcones curvos en la esquina. Los paños
-// rectos están en heroes.js. Medido en las panorámicas de 2015 y 2020.
+// rectos están en heroes.js. Medido en las panorámicas de agosto de 2015.
 const { cos, sin, PI, hypot, atan2 } = Math
 const ladrillo = 0xad6a55, canto = 0xb0a898
 

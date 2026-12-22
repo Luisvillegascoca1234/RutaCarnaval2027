@@ -14,7 +14,7 @@ import { acera, predio } from '../predios'
 const colores = { L: 0xbd8b72, A: 0xb29676, C: 0xb3aea3, P: 0xd8cfba, Z: 0x8b8580, M: 0xba967a, T: 0xb29676, S: 0x9d8a70, J: 0xb9b2a4, V: 0x4c5a38, U: 0xd8cfba }
 const hex = (t) => parseInt(t.length === 3 ? [...t].map((c) => c + c).join('') : t, 16)
 
-function lote(linea, desde) {
+export function lote(linea, desde = 0) {
   const [cabeza, elementos = ''] = linea.split('|')
   const [fin, alto, material, ...resto] = cabeza.trim().split(/\s+/)
   const tipo = material[0], ancho = +(fin - desde).toFixed(2), muro = 'ZMTSJVU'.includes(tipo)
@@ -32,9 +32,9 @@ function lote(linea, desde) {
   return [predio(ancho, 'casaNe', +alto, color, [], extras), +fin]
 }
 
-const lotes = (texto) => {
+const lotes = (texto, inicio = 0) => {
   const filas = []
-  let s = 0
+  let s = inicio
   for (const linea of texto.split('\n')) {
     if (!linea.trim()) continue
     const [p, fin] = lote(linea, s)
@@ -45,6 +45,7 @@ const lotes = (texto) => {
 }
 
 // Aceras cuya izquierda, vista desde la calle, es el oeste o el norte (izq) y
-// aceras que se leen al revés que el orden de los predios (der).
+// aceras que se leen al revés que el orden de los predios (der). Si una ochava se
+// lleva la esquina izquierda, `corte` es la abscisa donde empieza la fachada.
 export const izq = (x, z, texto, opciones) => acera(x, z, lotes(texto), opciones)
-export const der = (x, z, texto, opciones) => acera(x, z, lotes(texto).reverse(), opciones)
+export const der = (x, z, texto, { corte, ...opciones } = {}) => acera(x, z, lotes(texto, corte).reverse(), opciones)

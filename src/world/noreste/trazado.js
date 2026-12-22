@@ -2,10 +2,15 @@
 // geometría de las manzanas, las cubiertas y las pruebas.
 
 import { esquinasNoreste } from './esquinas'
+import { lote } from './lotes'
 
 // Chaflanes: bisel(x, z, a, b, corte, calle, frente), con (x, z) el vértice de
 // la línea municipal y (a, b) el del bordillo, los dos en el contorno original.
-export function chaflanesNoreste(bisel) {}
+export function chaflanesNoreste(bisel) {
+  // Esquina del Liceo Antofagasta en Oblitas y Vásquez.
+  bisel(-606.44, 24.88, -604.83, 23.36, 2.6, 'OBLITAS',
+    lote('3.68 3.1 U#9fc4dc | i.6-3.08:1.1-2.8#eceeee i.05-.4:0-3.1#eceeee i3.28-3.63:0-3.1#eceeee o1.84:2.2x1.5@1.2#4a3c32 z.6#eceeee')[0])
+}
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
 // arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro;
@@ -48,7 +53,9 @@ export const patios = [
   [[66, -154], [126, -140], [130, -124], [68, -134]], [[102, -188], [142, -204], [146, -184], [106, -168]], [[-46, -326], [-30, -326], [-30, -312], [-46, -312]],
   // Medianas y plazas.
   // Regimiento y Hospital Obrero, con sus pabellones en cuarteles.js.
+  // Patio del Liceo Antofagasta y callejón que entra desde Oblitas.
+  [[-641, 27], [-606, 27], [-606, 62], [-641, 62]], [[-764, -24], [-755, -24], [-755, 13], [-764, 13]],
   [[-872, -396], [-766, -383], [-757, -241], [-862, -250]], [[-848, -215], [-755, -200], [-749, -134], [-847, -131]],
   [[80, -452], [96, -452], [98, -384], [78, -330]], [[-32, -372], [24, -356], [22, -344], [-32, -358]], [[24, -350], [70, -346], [68, -332], [24, -342]], [[130, -300], [140, -300], [160, -254], [130, -254]], [[98, -374], [138, -304], [128, -302], [96, -366]],
 ]
-export const enPatiosNoreste = (x, z) => (x > -130 && x < 345 && z > -455 && z < 165 || x < -748 && z < -130) && patios.some((p) => dentro(p, x, z))
+export const enPatiosNoreste = (x, z) => (x > -130 && x < 345 && z > -455 && z < 165 || x < -748 && z < -130 || x < -604 && z > -26 && z < 64) && patios.some((p) => dentro(p, x, z))
