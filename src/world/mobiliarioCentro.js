@@ -8,6 +8,7 @@ import { puestosMercado } from './puestosMercado'
 import { tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { vueloAleman } from './sucreTrazado'
+import { enAcera } from './enAcera'
 
 const metal=0x534f4b, cable=0x2e2927, poste=0x8c8171, claro=0xe8e0d1
 const lados=[-1,1], tint=new T.Color()
@@ -64,18 +65,28 @@ export function equiparCentro(cell,lots) {
       colocar(x,z,{...obj,t})
       return {x,z,t}
     }
+    // Donde la acera real es más estrecha que la nominal, el soporte se
+    // arrima al muro en lugar de quedar en la calzada.
+    const alPie=(s,d)=>{
+      for(let k=d;k>.4;k-=.08)if(enAcera(...punto(s,k+.1)))return k
+      return d
+    }
     const fuerte=lado==='O'||lado==='N'
     if(t.cebraNegra)colocar(...punto(L/2),{tipo:'bordillo',t})
     if(t.baldosas)colocar(...punto(L/2),{tipo:'baldosas',t})
-    if(semaforo)ocupar(semaforo==='inicio'?.637:L-.637,1.188,.316,{tipo:'semaforo'})
+    if(semaforo){
+      const s=semaforo==='inicio'?.637:L-.637
+      ocupar(s,alPie(s,1.188),.316,{tipo:'semaforo'})
+    }
     for(const [j,s] of arboles.entries()) {
       if(s>L-.723)continue
       const h=5.632+r()*2.92
       const estilo=t.copas?.[j]??t.copa??(t.poda||j%5===2?'bare':j%4===0?'thin':'pruned')
-      const [x,z]=punto(s,1.15)
+      const d=alPie(s,1.15)
+      const [x,z]=punto(s,d)
       const c=cell(x,z)
       ;(c.arboles??=[]).push([x,z,h,estilo])
-      ocupar(s,1.15,.201+h*.024,{tipo:'alcorque'})
+      ocupar(s,d,.201+h*.024,{tipo:'alcorque'})
     }
     // Jardineras a nivel de la acera. Se puede andar por la parte
     // interior, a la sombra de las copas, hasta la puerta del garaje.
@@ -114,7 +125,7 @@ export function equiparCentro(cell,lots) {
       if(t.postes?.[i]!==undefined)s=t.postes[i]
       while(usados.some(d=>Math.abs(s-d)<1.713))s+=i===cantidad?-1.12:1.12
       if(s<.82 || s>L-.85 || anterior && s-anterior.s<9)continue
-      const d=1.172+.098*r()
+      const d=alPie(s,1.172+.098*r())
       const mensula=t.mensulas?.[i]||0
       const doble=t.doblePoste===i
       const a=ocupar(s,d,.314,{tipo:'poste',mensula,fuerte,doble,rojo:t.pintados?.includes(i),luz:fuerte||i%2===1,trafo:(fuerte&&i!==0&&r()<.27)||t.transformador===i,seed:semilla+i})
