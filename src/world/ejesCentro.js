@@ -152,16 +152,21 @@ export function juntoAlFrente(x,z,u,v) {
 const celdas=new Map()
 const indice=x=>Math.floor(x/64)
 const clave=(x,z)=>x*1024+z
-for(const t of tramos){
-  const [x,z]=t.punto(0,t.mitad),[a,b]=t.punto(t.L,t.mitad)
-  const radio=t.mitad+(t.ensanche||0)+15
+function abrir(x,z,a,b,radio){
+  const L=Math.hypot(a-x,b-z),dx=(a-x)/L,dz=(b-z)/L
   for(let i=indice(Math.min(x,a)-radio);i<=indice(Math.max(x,a)+radio);i++)
     for(let j=indice(Math.min(z,b)-radio);j<=indice(Math.max(z,b)+radio);j++){
       const id=clave(i,j)
       if(!celdas.has(id))celdas.set(id,[])
-      celdas.get(id).push({x,z,dx:t.dx,dz:t.dz,L:t.L,r2:radio*radio})
+      celdas.get(id).push({x,z,dx,dz,L,r2:radio*radio})
     }
 }
+for(const t of tramos)abrir(...t.punto(0,t.mitad),...t.punto(t.L,t.mitad),t.mitad+(t.ensanche||0)+15)
+// Cuadras de fachadas sin eje, que no abren paso por sí solas. La calle se ve
+// entera y sin esto se cortaba a media cuadra, sin nada delante.
+for(const eje of [
+  [[72.3,718.8],[43.4,822.9]],[[110.9,729.2],[84.9,832]],[[151.9,739.8],[123.6,842.4]],[[191.1,751.3],[163.4,852.5]], // Pasajes de 1 de Noviembre a Herrera
+])for(let i=1;i<eje.length;i++)abrir(...eje[i-1],...eje[i],10)
 
 export function zonaPaseo(x,z,distanciaRuta) {
   if(distanciaRuta<=240 || enIngavi(x,z) || enUnion(x,z) || enPlaya(x,z) || pisoMontesinos(x,z) || pisoPresidente(x,z) || pisoConchupata(x,z))return true
