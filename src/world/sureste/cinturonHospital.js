@@ -2,7 +2,7 @@
 // que baja frente a 6 de Octubre y la primera cuadra de Tarija al sur de Jaén. Se
 // ve desde el paseo por encima del cambio de rasante y no se pisa. Santa Bárbara y
 // el callejón, de los lotes y cubiertas del satélite de 2026, con alzados
-// estimados; Tarija, de sus panorámicas.
+// estimados; Tarija, de sus panorámicas en la acera oeste.
 import { c, calle, cerrada, frente, tapia } from './notacion'
 import { fila } from './sobrias'
 
@@ -74,6 +74,22 @@ const tarija = calle('TARIJA', 'TARIJA', '', '',
     tapia(46.5, 50.5, 2, 0xd9d3c6, 'G49,2.4,1.6:4a4a4c'),
     c(50.5, 55.5, 3.4, 0xc3cbb8, '#50.5,55.5,.1,1.4:a8483c V52.6,1.4,.9,1.6:4a4038 P54.4,.8,1.5:5b3a34 =50.5,55.5,3.2,3.4,.15:a9a298', { r: 'c' }),
     ...fila(55.5, '61.05 b1 b9b3a8 c'),
-  ], cerrada))
+  ], cerrada),
+  // Acera de enfrente, de los lotes y cubiertas del satélite: alzados estimados.
+  frente(-914.95, 2139.29, 'O', fila(0, `
+    5.2 v2 b9b6ae c
+    9.2 b1 dcd8cc c
+    18.7 a1 a08664 t:7d5a48
+    22.6 b1 b5b0a4 c
+    26 v2 a9b0b4 l
+    34.6 v3 d9a03c l
+    41 t1 a98a6a
+    49 t1 a08c72
+    58.4 a1 a98a6a t:8f6048
+    63 b1 c3bcae c
+    70.4 v2 b3ada0 c
+    81 t1 b08a6c
+    90 t1 a98a6a
+    93.13 b1 b5b0a4 c`), cerrada))
 
 export const cinturonHospital = [...santaBarbara, ...callejon, ...tarija]

@@ -1,6 +1,6 @@
-// Vereda oeste de Tarapacá, de Montesinos a Herrera, de las panorámicas de agosto
-// de 2015. Cierra la vista al final de Herrera; las manzanas de enfrente son de la
-// zona este.
+// Vereda oeste de Tarapacá: de Montesinos a Herrera, de las panorámicas de agosto
+// de 2015, y la cuadra que sigue al sur de Montesinos. Cierran la vista al final de
+// Herrera y de Montesinos; las manzanas de enfrente son de la zona este.
 import { c, calle, cerrada, frente, tapia } from './notacion'
 
 // Edificio de cinco pisos de la esquina con Herrera: fajas crema, balcón de vidrio
@@ -8,7 +8,7 @@ import { c, calle, cerrada, frente, tapia } from './notacion'
 export const pisosEsquina = 0xeadcc0
 export const vidrio = (a, b) => `U${a},${b},3.1,16.8,.75:eadcc0 F${+((a + b) / 2).toFixed(2)},${+(b - a - .3).toFixed(2)},2.15,3.6:5d6468^5+2.75!c`
 
-export const cinturonTarapaca = calle('TARAPACÁ', 'TARAPACÁ', 'MONTESINOS', 'HERRERA',
+const norte = calle('TARAPACÁ', 'TARAPACÁ', 'MONTESINOS', 'HERRERA',
   frente(233.59, 881.78, 'O', [
     c(0, 21.2, 3.6, 0xb3a289, '#0,21.2,.1,.6:9c8f7a!p V7.5,.9,.6,1.4!g V10.4,.9,.6,1.4!g V13.3,.9,.6,1.4!g V16.2,.9,.6,1.4!g P19.4,.9,2:6b4a3a #0,21.2,.6,3.4:a8957a!d =0,21.2,3.4,3.6,.25:8a5a48', { r: 't:8a6250' }),
     tapia(21.2, 24.4, 2.6, 0xa9977c, 'J22.8,2.7,2.3:4f9a7c'),
@@ -22,3 +22,28 @@ export const cinturonTarapaca = calle('TARAPACÁ', 'TARAPACÁ', 'MONTESINOS', 'H
       F61.8,3,1.6,3.9:4a4038^5+2.75!v F65.7,2.9,1.6,3.9:4a4038^5+2.75!v F68.5,1.8,1.6,3.9:4a4038^5+2.75!v =59.6,69.7,5.95,6.05,.4:f4ecdc^5+2.75 =59.4,76,16.8,17.2,.8:efe6d2
       R59.9,.8,1.3,1.2 P60.7,.7,2.2:9fb4c4 R62,.9,1.3,1.2 P63.3,1,2.2:e6e8e6 R65.8,1.9,1.3,1.2 R68.2,1.2,1.3,1.2 R70.4,1.8,1.3,1.2 R74.2,2.2,1.3,1.2`, { lad: 1 }),
   ], cerrada))
+
+const sur = calle('TARAPACÁ', 'TARAPACÁ', '', 'MONTESINOS',
+  frente(204.01, 988.29, 'O', [
+    tapia(0, 5, 2.8, 0xa39782, '#0,5,.1,2.6:978b76!d'),
+    tapia(5, 24, 3.2, 0xb0a48c, '#5,24,.1,.6:9c917c!p =5,24,3.05,3.25,.12:8a5f4c'),
+    // Tres niveles revocados con rejas altas y ventanas corridas bajo la cornisa.
+    c(24, 36.5, 8.3, 0xa99f8c, '#24,36.5,.1,.8:958b79!p V29.7,1.5,1.9,2.8!g V32.5,2,1.9,2.8!g V34.9,1.7,1.9,2.8!g V25.3,1.6,1.4,6:4a3a34!s V27.3,1.7,1.4,6:4a3a34!s V29.7,2.2,.55,6.95:4a3a34 V32.7,1.8,1.5,6.2:4a3a34!s V34.8,1.4,1.5,6.2:4a3a34!s =24,36.5,8,8.3,.3:7d8284', { lad: 1 }),
+    c(36.5, 47.5, 5.1, 0xa8977c, '#36.5,47.5,.1,.8:978c7a!p #36.5,47.5,1.6,2.1:8fae9a R38.9,1.7,.5,1 P41.9,.9,1.5:6b4a3a P45.7,1,1.6:4b4038 F39.3,3.8,1.2,3.3:c4ccd0!v V42.3,1.2,1.2,3.3:c4ccd0 F44.9,2.8,1.2,3.3:8fb4c4!v =36.5,47.5,4.85,5.1,.35:8a6a52', { r: 'c' }),
+    c(47.5, 53, 5.3, 0xb3ada0, '#47.5,53,.1,.6:9f998c!p P50,1,2.2:2f2b28 P52.2,.8,2.3:7a4e30 =47.5,53,5.1,5.3,.15:9a8a78', { r: 'l' }),
+    c(53, 56, 5.6, 0x9a4a40, '#53,56,.1,.6:86402f!p P53.6,.8,2.2:c9c4b8 =53,56,5.4,5.6,.2:7f3c34', { r: 'c' }),
+    // Edificio blanco de cuatro plantas con miradores corridos y fajas granates.
+    c(56, 62.5, 13.4, 0xe4ded8, '#56,62.5,.1,2.9:8a4a40 D58.4,1.6,2.4:5b3a2a D61,1.6,2.4:5b3a2a U56.2,62.3,3.1,13,.7:e8e3de F57.4,1.7,1.7,4.6:f0eeea^3+3.3!c F59.4,1.7,1.7,4.6:f0eeea^3+3.3!c F61.3,1.6,1.7,4.6:f0eeea^3+3.3!c =56.2,62.3,4.2,4.4,.78:8f4640^3+3.3 =56.2,62.3,6.4,6.55,.78:8f4640^3+3.3', { lad: 1 }),
+    c(62.5, 67, 5.1, 0xa9c8b4, '#62.5,67,.1,.6:93ae9e!p #62.6,66.9,2.2,2.9:d3d8cc D64.1,1.2,1.9:3f7fa4 P66.4,.9,2:3f7fa4 V63.7,1.2,1,3.3:6b4a3a!s V65.8,1.2,1,3.3:7a3c30!s =62.5,67,4.9,5.1,.2:9a8a74', { r: 'l' }),
+    tapia(67, 76, 2.7, 0xa08c70, '#67.1,75.9,.1,2.6:8f7c62!d P71.7,.9,1.9:5f5a44'),
+    c(76, 83, 6.9, 0xe9e8e4, '#76,83,.1,2.9:c4c3c4 =76,83,2.9,3.2,.4:d9683f =76,83,6.65,6.9,.3:d9683f R76.9,1.1,1.6,1 C78.5,1.4,2.5:e4e4e0 G81.2,2.3,2.6:e2e0d4!v V76.9,1.8,1.3,4.3:4a4a4c!s V81,2,1.3,4.3:4a4a4c!s =76,78,3.45,3.65,.15:a9583f =80,82.2,3.45,3.65,.15:a9583f', { lad: 1 }),
+    c(83, 88.5, 5.6, 0x7fa08c, '#83,88.5,.1,2.4:a0937e!p D83.9,1.5,2.2:3a332e V87,2,.9,1.2:6b5a4a V84.1,1.4,1.1,3.7:7a5a48 V87,2,1.1,3.7:7a5a48 =83,88.5,5.4,5.6,.4:a8543f', { r: 'c' }),
+    c(88.5, 98.5, 5.7, 0xd3d3c4, '#88.5,98.5,.1,2.5:b3a994!p #88.5,91.4,2.6,5.4:93b09c D90,1.9,2.1:6b4038 P93,1.4,2.1:7d8078 V95.3,2,.9,1.2:7a7468 V97.6,1.4,.9,1.2:7a7468 V89.8,1.7,1.1,3.8:5b4a40!s B93,1.4,2.1,2.9:6b4a3a F96.4,3,1.1,3.8:a9c0c4!v =88.5,98.5,5.5,5.7,.35:a8543f', { r: 'c' }),
+    c(98.5, 103.4, 5.6, 0xd9d6ca, '#98.5,103.4,.1,2.4:b3a994!p V100,1.4,.9,1.3:6b7a80 D102,1.5,2.1:7d8890 V99.9,1.2,1.1,3.8:7a6a5c V101.9,1.4,1.1,3.8:7a6a5c =98.5,103.4,5.4,5.6,.35:a8543f', { r: 'c' }),
+    tapia(103.4, 107.4, 3.5, 0xa39782, 'G105.3,3.6,3.1:7a3a40'),
+    c(107.4, 115, 4.6, 0xb0a48e, '#107.4,115,.1,.4:8f8674 R109.7,1.6,1.5,.8 P114,.8,1.9:5b3a34 =107.4,115,4.4,4.6,.12:9a8f7a', { r: 't:8a7d68' }),
+    c(115, 121, 6.4, 0xb3a68c, '#115,121,.1,.4:8f8674 V116.6,1,1,3.6:6b4a3a V118.9,1,1,3.6:6b4a3a P120.2,.9,1.9:3a332e =115,121,6.2,6.4,.15:9a8f7a', { lad: 1, r: 'l' }),
+    c(121, 131.92, 4.6, 0xb0a48e, '#121,131.92,.1,.4:8f8674 P131.4,.6,1.7:6b3a34 =121,131.92,4.4,4.6,.12:9a8f7a', { r: 't:8a7d68' }),
+  ], cerrada))
+
+export const cinturonTarapaca = [...norte, ...sur]
