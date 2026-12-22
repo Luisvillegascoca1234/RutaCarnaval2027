@@ -166,6 +166,7 @@ for(const t of tramos)abrir(...t.punto(0,t.mitad),...t.punto(t.L,t.mitad),t.mita
 // entera y sin esto se cortaba a media cuadra, sin nada delante.
 for(const eje of [
   [[72.3,718.8],[43.4,822.9]],[[110.9,729.2],[84.9,832]],[[151.9,739.8],[123.6,842.4]],[[191.1,751.3],[163.4,852.5]], // Pasajes de 1 de Noviembre a Herrera
+  [[285.6,23.1],[304.7,-77.5]], // Calle entre las transversales norte, al este de Tejerina
 ])for(let i=1;i<eje.length;i++)abrir(...eje[i-1],...eje[i],10)
 
 export function zonaPaseo(x,z,distanciaRuta) {
