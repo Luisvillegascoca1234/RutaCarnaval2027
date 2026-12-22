@@ -126,7 +126,7 @@ export function mobiliarioCinturon(conjunto) {
   gradasBallivian(conjunto)
   for (const [k, d, lista] of podados) for (const [s, h, porte = 'bare'] of lista) {
     const c = calles[k]
-    conjunto(...c(s, d), 0, (_, arbol) => { arbol(0, 0, h, porte); return ({ caja }) => caja(0, .1, 0, .9, .08, .9, 0x7d6b52, -c.giro) })
+    conjunto(...c(s, d), 0, (_, arbol) => { arbol(0, 0, h, porte); return ({ caja }) => caja(0, .1, 0, .9, .08, .9, 0x7d6b52, -c.giro) }, { enAcera: true })
   }
   for (const [x, z, h] of jardin) conjunto(x, z, 0, (_, arbol) => { arbol(0, 0, h, 'copa'); return ({ caja }) => caja(0, .16, 0, 1.7, .2, 1.7, 0x7a7452, .3) })
   for (const [k, d, lista] of palos) for (const [s, h, color] of lista) {
@@ -138,7 +138,7 @@ export function mobiliarioCinturon(conjunto) {
         for (const q of [-.7, -.3, .3, .7]) caja(Math.sin(c.giro) * q, h - .38, Math.cos(c.giro) * q, .07, .16, .07, 0x5b4a40)
         tubo(.02, h - 1.7, .2, .17, .55, 0x6d7072)
       }
-    })
+    }, { enAcera: true })
   }
   for (const [k, d, lista] of farolas) for (const s of lista) {
     const c = calles[k], u = -Math.cos(c.giro), v = Math.sin(c.giro)
@@ -149,7 +149,7 @@ export function mobiliarioCinturon(conjunto) {
         tubo(0, 4.4, 0, .1, 8.8, brea); tubo(0, .5, 0, .14, 1, brea)
         viga([0, 8.7, 0], [u * 1.7, 10.7, v * 1.7], .09, brea); caja(u * 1.9, 10.75, v * 1.9, .26, .16, .6, 0x8d8f8c, c.giro + Math.PI / 2)
       }
-    })
+    }, { enAcera: true })
   }
 }
 // Coches arrimados al bordillo: [calle, separación, abscisas].

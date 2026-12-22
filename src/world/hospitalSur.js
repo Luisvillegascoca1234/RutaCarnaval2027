@@ -22,7 +22,7 @@ export const hospitalSur = [
       pieza(27.3, 'cuerpoHosS', { tramo: [38, 65.3] }),
       pieza(38, 'cuerpoHosS', { tramo: [0, 38] }),
       pieza(16, 'alaEsteHosS'),
-    ], { arboles: [11.8, 18.8, 36, 65, 84.5, 92.5], poda: true, postes: [4.4, 50.7], aparcar: [], semaforo: 'inicio' })),
+    ], { arboles: [11.8, 18.8, 36, 65, 84.5, 92.5], poda: true, postes: [7.6, 50.7], aparcar: [], semaforo: 'inicio' })),
   ...cuadra('TARIJA', 'SAN FELIPE', 'ARCE',
     acera(-865.4, 1815.95, tramos('tarijaHosS', 0, 24, 45.7, 63.9, 90, 115.9).reverse(), { arboles: [], postes: [8, 37, 72, 106], aparcar: [58] })),
   ...cuadra('TARIJA', 'ARCE', 'ACCESO AL HOSPITAL',

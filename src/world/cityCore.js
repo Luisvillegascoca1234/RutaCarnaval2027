@@ -7,6 +7,7 @@ import { sueloOeste } from './oeste/trazado'
 import { sueloNoreste } from './noreste/suelos'
 import { plazaPoint } from './frentePlaza'
 import { splitFrontage } from './frontage'
+import { seguirMuro } from './seguirMuro'
 import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
@@ -652,6 +653,22 @@ export function createCityCore(scene, options = {}) {
   })
   const enLosa = (x, z) =>
     losas.some(([a, b, c, d, r]) => x > a && x < b && z > c && z < d && inside(x, z, r))
+  // Tangente del medio giro entre la arista i y la siguiente (paso 1) o la anterior
+  // (paso -1): lo que se alarga cada pieza por metro que sobresale del bordillo.
+  const medioGiro = (ring, i, paso) => {
+    const n = ring.length
+    const lado = (k) => {
+      const [x, z] = ring[k], [a, b] = ring[(k + 1) % n], d = Math.hypot(a - x, b - z)
+      return d < 0.11 ? null : [(a - x) / d, (b - z) / d]
+    }
+    const [u, v] = lado(i)
+    for (let k = 1; k < n; k++) {
+      const q = lado((i + paso * k + n) % n)
+      if (!q) continue
+      return Math.max(-1.5, Math.min(1.5, (paso * (u * q[1] - v * q[0])) / Math.max(0.05, 1 + u * q[0] + v * q[1])))
+    }
+    return 0
+  }
   const kerb = (ring, outBatch = kerbs, onlyCentro = false) => {
     const source = originalRing(ring)
     ring.forEach(([x, z], i) => {
@@ -665,13 +682,19 @@ export function createCityCore(scene, options = {}) {
       const curva = source[i] === source[(i + 1) % source.length]
       const isCentro =
         n.dist > 54 &&
-        (curva || (centro ? centro.juntoAlFrente((x + a) / 2, (z + b) / 2, u, v) : false))
+        (curva || (centro ? centro.juntoAlFrente([x, z], [a, b], source[i], source[(i + 1) % source.length]) : false))
       const suelto =
         n.dist > 54 && (!isCentro || n.meter > 2839) && !!centro &&
         centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) &&
         !enLosa((x + a) / 2 + v * 0.7, (z + b) / 2 - u * 0.7)
       if (!suelto && ((!isCentro && n.dist > 54) || n.meter > 2839)) return
-      const p = (t, h, o) => [x + u * t + v * o, h, z + v * t - u * o]
+      // En cada esquina las piezas se cortan a inglete con las de la arista vecina.
+      const ini = medioGiro(ring, i, -1), fin = medioGiro(ring, i, 1)
+      const p = (t, h, o) => {
+        const alarga = (k) => Math.max(-d / 2.1, o * k)
+        const s = t < 1e-6 ? -alarga(ini) : t > d - 0.02 ? d + alarga(fin) : t
+        return [x + u * s + v * o, h, z + v * s - u * o]
+      }
       const strip = (start, end, y, dy, z1, z2, col) =>
         outBatch.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
       // Donde la rasante quiebra a media cuadra, una sola pieza volaría
@@ -734,28 +757,13 @@ export function createCityCore(scene, options = {}) {
   const parcelarFn = centro ? centro.parcelar : basicParcelar
   const deferredEdges = centro ? null : []
   let numeroManzana = 0
+  const chaflanCatedral = seguirMuro([-939.585, 1171])
   for (const [t, ...rings] of data.blocks) {
-    // The bank's corner is clipped more deeply in the two views from
-    // Mier. Keep its kerb, footprint, roof and collision polygon together.
-    if (rings[0].some(([x, z]) => Math.hypot(x + 1043, z - 1140) < 2)) {
-      rings[0] = rings[0].map(([x, z]) => {
-        if (Math.abs(x + 1042.55) < 0.025 && Math.abs(z - 1139.25) < 0.025)
-          return [-1041.23, 1134.56]
-        if (Math.abs(x + 1044.06) < 0.025 && Math.abs(z - 1140.06) < 0.025)
-          return [-1044.76, 1136.88]
-        if (Math.abs(x + 1041.28) < 0.025 && Math.abs(z - 1140.28) < 0.025)
-          return [-1039.98, 1135.64]
-        if (Math.abs(x + 1043.7) < 0.025 && Math.abs(z - 1141.77) < 0.025)
-          return [-1044.46, 1138.53]
-        return [x, z]
-      })
-    }
     if (!t) {
       if (
         islaEstacion(originalRing(rings[0])) ||
         esFaro(originalRing(rings[0])) ||
-        rings[0][0].join() === '-1423.06,1003.84' ||
-        rings[0][0].join() === '-1402.69,938.84'
+        ['-1423.06,1003.84', '-1402.69,938.84'].includes(originalRing(rings[0])[0].join())
       )
         continue
       floor(rings, 0.115)
@@ -791,7 +799,7 @@ export function createCityCore(scene, options = {}) {
     if (rings[0].every(([x, z]) => Math.hypot(x - plaza.x, z - plaza.z) < 62)) continue
     const isleta =
       solarEstacion(originalRing(rings[0])) || esFaro(originalRing(rings[0])) ||
-      ['-895.43,1279.13', '-1123.91,1412.63', '-1421.89,1005.34'].includes(rings[0][0].join())
+      ['-895.43,1279.13', '-1123.91,1412.63', '-1421.89,1005.34'].includes(originalRing(rings[0])[0].join())
     const seed = 934595 + numeroManzana++ * 6337
     const sorteo = serieManzana(r, rings[0], seed, parcelarFn)
     if (esUnion(originalRing(rings[0]))) continue
@@ -862,7 +870,7 @@ export function createCityCore(scene, options = {}) {
           lot.z = Z
           // The 1.50 m bevel of the cathedral garden is carried by the iron
           // fence. Do not extrude a separate sliver of shopfront through it.
-          if (Math.hypot(X + 939.585, Z - 1171) < 0.1) continue
+          if (Math.hypot(X - chaflanCatedral[0], Z - chaflanCatedral[1]) < 0.1) continue
           // The custom corner brick building includes this rear roof on Mier.
           if (Math.hypot(X + 1400.725, Z - 1039.555) < 0.12) continue
           // The three overlapping eaves at this triangular block are replaced
@@ -959,6 +967,8 @@ export function createCityCore(scene, options = {}) {
   const groundWalk = paving.mesh(walkMat)
   groundWalk.castShadow = false
   scene.add(groundWalk)
+  // El caz va a ras de la calzada: si no comparte sus aristas, el suelo lo tapa a trechos.
+  divideGrade(kerbs.p, kerbs.i, kerbs.u, kerbs.c)
   const edging = kerbs.mesh(material)
   edging.name = 'Bordillos'
   edging.castShadow = false
@@ -1038,6 +1048,7 @@ export function createCityCore(scene, options = {}) {
       for (const ring of pendingKerbRings) kerb(ring, kb, true)
       pendingKerbRings.length = 0
       if (kb.p.length) {
+        divideGrade(kb.p, kb.i, kb.u, kb.c)
         edgingCentro = kb.mesh(material)
         edgingCentro.name = 'Bordillos'
         edgingCentro.castShadow = false

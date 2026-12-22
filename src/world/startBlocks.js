@@ -75,6 +75,10 @@ const ensanchados = ensancharAceras(baseBlocks, fuenteDe)
 
 // Cada anillo antes de la corrección medida, para volver a calcularla.
 export const trazo = []
+const sinAnchos = new WeakMap()
+// El mismo contorno, con sus ochavas, antes de medir el ancho de las calles. La
+// malla de casas interiores y sus excepciones se declararon sobre él.
+export const contornoPrevio = (ring) => sinAnchos.get(ring)?.() || ring
 const blocks = ensanchados.map(([type, ...rings], i) => [
   type,
   ...rings.map((r, j) => {
@@ -84,6 +88,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
     trazo.push([type, r, fuente])
     const final = aplicarOchavas(desplazar(r, fuente, type), fuente)
     registrarOriginal(final, originalRing(final) === final ? fuente : originalRing(final))
+    if (desplazar(r, fuente, type) !== r) sinAnchos.set(final, () => aplicarOchavas(r, fuente))
     if (recorte) anteriores.set(final, recorte)
     return final
   }),
@@ -93,7 +98,10 @@ const medir = (ring, type) => {
   const base = ajustarBase(ring, type)
   trazo.push([type, base, ring])
   const final = desplazar(base, ring, type)
-  if (final !== base) registrarOriginal(final, ring)
+  if (final !== base) {
+    registrarOriginal(final, ring)
+    sinAnchos.set(final, () => base)
+  }
   return final
 }
 

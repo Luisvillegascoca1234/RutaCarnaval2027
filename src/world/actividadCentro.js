@@ -8,7 +8,7 @@ import { taxisEstacion, paseoEstacion } from './playaEstacion'
 import { puntoUnion, pisoUnion, anguloUnion } from './pisoUnion'
 import { puntoPadilla } from './plazuelaPadilla'
 import { random, nearest } from './path'
-import { saliente, tramos } from './ejesCentro'
+import { pieDeAcera, saliente, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { genteMercado } from './puestosMercado'
 import { tocaPuesto } from './puestosMercadoTrazado'
@@ -192,7 +192,10 @@ export function paseantesCentro(people,open,add,r) {
     const comercio=t.mercado || t.calle==='6 DE OCTUBRE'||t.pagador&&t.z0>840&&t.z0<1410
     const paso=t.mercado?1.663:t.fila?1.241:t.colegio?3.812:comercio?3.82:t.principal?6.124:8.331
     for(let s=1.973+r()*paso;s<t.L-1.5;s+=paso*(.437+1.186*r())){
-      const distancia=t.mercado?1.723+.942*r():.592+.547*r()-(t.ensanche||0)*.58
+      const holgada=t.mercado?1.723+.942*r():.592+.547*r()-(t.ensanche||0)*.58
+      // En las aceras angostas el hombro no asoma sobre el bordillo ni roza el muro.
+      const pie=t.mercado?Infinity:Math.min(...[-1.5,0,1.5].map(q=>pieDeAcera(t,s+q)))
+      const distancia=Math.min(holgada,Math.max(.34-(t.ensanche||0),pie-.5))
       const [x,z]=t.punto(s,distancia)
       const recorre=r()<(t.mercado?.536:.4)
       const tramo=recorre?Math.min(s-.431,t.L-s-.543,.738+r()*1.465):0

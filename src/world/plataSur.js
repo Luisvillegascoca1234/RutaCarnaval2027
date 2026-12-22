@@ -27,8 +27,8 @@ export const plataSur=[
       casa(15.18,'torreSucreOeste',28.13,'cal',[local('RESTAURANT','gastronomia','vino',{toldo:'rayas'}),pasaje(),local('','madera')],{plainRoof:true,fondo:11.39}),
       casa(9.121,'relojSucre',15.613,'marfil',[],{bandera:true,plainRoof:true}),
       casa(10.842,'cinta',14.925,'cal',[puerta(),local('CLÍNICA DENTAL','oficina','marino',{reja:true}),puerta('malla')],{ejes:2}),
-      casa(9.04,'costadoBNB',18.268,'ocre',[],{plainRoof:true}),
-      casa(15.884,'rejaBNB',1.99,'cal',[],patio),
+      casa(9.574,'costadoBNB',18.268,'ocre',[],{plainRoof:true}),
+      casa(15.35,'rejaBNB',1.99,'cal',[],patio),
     ],{aparcar:[],semaforo:'fin',frenteCruce:true,postes:[1.726,27.16,62.3],bolardos:[26,28.7,31.4,34.1,36.8,39.5]}),
     acera(-1095.14,1333.89,[
       casa(15.45,'cornisa',4.974,'gris',[puerta('malla'),local('','madera'),puerta('malla'),puerta('malla')],{marco:0x854c31,moldura:0xdac7ad}),
