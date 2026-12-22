@@ -8,7 +8,7 @@ Las fachadas viven en `src/world/oeste/tabla.js`, una fila por arista de manzana
 
 ## Fuentes
 
-- **Panoramas de Street View, julio y agosto de 2015**, los únicos publicados. Dan ancho, plantas, vanos, muro, zócalo y color de 361 predios,
+- **Panoramas de Street View, julio y agosto de 2015**. Dan ancho, plantas, vanos, muro, zócalo y color de 361 predios,
   unos 3,2 km de frente. La ladera puede haber cambiado desde entonces.
 - **Imagen de satélite**, consultada en diciembre de 2026: ancho de cada predio, tipo y
   color de cubierta, solares, canchas, árboles y ancho de los callejones.
