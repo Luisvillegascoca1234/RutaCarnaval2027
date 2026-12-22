@@ -298,7 +298,7 @@ bisel(-562.44,626.17,-564.18,627.64,2.483,seis,predio(1,'vamesEsquina',9.668,'ar
 bisel(-466.22,627.66,-464.94,629.19,2.046,'POTOSÍ',predio(1,'postigosNoviembre',5.614,0xc6b69f,[],{plainRoof:true,sinBajante:true,sinPlaca:true,roof:'flat'}))
 bisel(-458.01,638.73,-459.06,637.12,2.328,'POTOSÍ',predio(1,'tiendaEsquinaNoviembre',5.327,0xd49b88,[],{plainRoof:true,sinBajante:true,sinPlaca:true}))
 bisel(-469.01,638.22,-466.94,636.75,3.272,'POTOSÍ',predio(1,'curvaRosaNoviembre',8.678,0xcb8a76,[],{curva:3.272,plainRoof:true}))
-bisel(-455.59,628.31,-457.32,629.65,2.546,'POTOSÍ',predio(1,'piedraNoviembre',8.418,'arena',[],{plainRoof:true}))
+bisel(-455.59,628.31,-457.32,629.65,2.546,'POTOSÍ',predio(1,'piedraNoviembre',8.42,0xa89f8c,[],{customBlock:true,muroHasta:0,customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}))
 bisel(-445.28,496.81,-443.51,495.21,3.047,'POTOSÍ',predio(1,'playZoneLeon',19.205,'ladrillo',[],{plainRoof:true,ladrilloVisto:true}))
 bisel(-434.57,496.93,-435.83,495.31,1.818,'POTOSÍ',predio(1,'granitoLeon',4.654,0xbeae95,[],{plainRoof:true}))
 bisel(-323.42,-332.56,-322.32,-330.86,3.253,'POTOSÍ',

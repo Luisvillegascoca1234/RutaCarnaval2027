@@ -2,6 +2,7 @@ import {rotonda} from './esquinaCircular'
 import {ventana} from './carpinteria'
 import {rejas,seto} from './edificiosPagador'
 import {plantaBaja} from './localesCentro'
+import {piedraNoviembre} from './esquinaPotosiNoviembre'
 
 const cal=0xf3f0e9, crema=0xe1cfae, nogal=0x784b31,rojo=0x914637,laton=0xc1a263,
    hierro=0x414449, piedra=0xa0937d, esmeralda=0x338268, cemento=0xa7a197
@@ -195,17 +196,5 @@ function miradoresVerdes(g,detalle){
     }
   }
   if(!detalle)for(const f of [0,1])box(W*f,(H+base)/2,.184,.117,H-base,.514,0xf1e6d3)
-}
-function piedraNoviembre(g,detalle){
-  const {W,p,H,panel,band}=g
-  const n=p.ochava?1:Math.max(2,Math.round(W/3.202))
-  if(!detalle){
-    const m=Math.ceil(W/2.238)
-    for(let j=0;j<4;j++)for(let i=0;i<m;i++)panel(W*(i+.5)/m,(j+.5)*H/4,.021,W/m,H/4,j<1?0xafa18f:0xe5bd88,'piedra')
-    for(const y of [1.257,3.966,4.158,H-.115])band(y,.129,.171,crema)
-    if(!p.ochava)plantaBaja(g,false)
-    else panel(W*.5,1.704,.053,W*.601,3.129,0xc85f48,'madera')
-  }else plantaBaja(g,true)
-  for(let i=0;i<n;i++)ventana(g,detalle,(i+.5)*W/n,6.074,1.786,1.837,nogal,'visillo',.077,3)
 }
 export const viviendasNoviembre={chaletPotosi,torreTerrazas,curvaRosaNoviembre,miradoresVerdes,piedraNoviembre}
