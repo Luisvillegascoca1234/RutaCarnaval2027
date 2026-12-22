@@ -38,6 +38,9 @@ export function anchosSureste(align, _, mover) {
   align({ muro: 0, borde: 0 }, [-653.73, 792.2, -613, 800.91], [-653.13, 790.79, -611.04, 799.79])
   align({ muro: [3.1, 3.75], borde: [3.3, 3.95] }, [-608.58, 785.7, -644.21, 778.08], [-607.47, 787.47, -645.65, 779.3])
   mover([-658.54, 788.8, -658.54, 788.77], [-657.16, 790.5, -656.82, 788.76], [-653.73, 792.2, -653.2, 789.46], [-613, 800.91, -612.32, 797.4])
+  // Soria Galvarro, de Montesinos a Caro: diez metros al norte y ocho y medio en Caro, no dieciséis.
+  align({ muro: [3.4, 3.3], borde: [2.7, 2.6] }, [-717.68, 779.22, -729.25, 828.54], [-715.85, 777.83, -728.18, 830.53])
+  align({ muro: [4.2, 2.3], borde: [4.2, 2.3] }, [-714.28, 833.9, -703.27, 786.98], [-716.05, 834.87, -704.26, 784.65])
   // Soria Galvarro, de Aldana a Arce: el mapa ponía el muro oeste siete metros
   // dentro de las casas. Nueve metros entre fachadas hasta San Felipe y doce
   // hasta Arce, medidos en el satélite. Al este, sólo desde Ballivián.

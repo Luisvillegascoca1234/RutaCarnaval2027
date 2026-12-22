@@ -137,6 +137,7 @@ Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
 | Arce | 11–11,5 m | 8,7 m al oeste del hospital; 9 m hasta el muro de la iglesia, 11 m hasta su fachada |
 | San Felipe, de Soria Galvarro a 6 de Octubre | 14,5 m | 11,8 m |
 | Montesinos, de La Paz a 6 de Octubre | 14,7 m | 9,2 m |
+| Soria Galvarro, de Montesinos a Caro | 15,8 m | 10,5 m al norte y 8,7 m en Caro |
 
 6 de Octubre, de Aldana a San Felipe, sólo tiene panorámicas en las bocacalles; el
 resto de la cuadra es del satélite, que enseña una sola fila estacionada, al este.
