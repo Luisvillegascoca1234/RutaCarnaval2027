@@ -116,6 +116,7 @@ const plazas = new Map([
   ['-1523.31,1150.51', 0xb3ab9c],
   ['-1310.53,1345.98', 0xc9c1b1],
   ['-968.39,1612.37', 0xb2a99b],
+  ['153.63,269.32', 0xbab4a8],
 ])
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
