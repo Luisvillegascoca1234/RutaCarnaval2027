@@ -25,6 +25,8 @@ const movidos=new Map([
   ['-390.22,1032.78',[-389.6,1034.5]],
   // Ayacucho al llegar a la 6 de Agosto, en el medio de la calle ya estrechada.
   ['-336.32,1173.21',[-337,1175.2]],
+  // Calzada norte de la avenida del Ejército en Raika Bakovic, donde el eje iba por la acera.
+  ['-169.5,1079.3',[-170,1081.9]],
 ])
 function rotular([nombre,tipo,puntos]) {
   const p=puntos.map(q=>movidos.get(q.join())??q), via=[nombre,tipo,p]

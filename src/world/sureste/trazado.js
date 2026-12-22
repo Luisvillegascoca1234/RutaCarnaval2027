@@ -56,6 +56,9 @@ export function anchosSureste(align, _, mover) {
   // norte baja entera; el chaflán de siete metros la une a la esquina de la avenida.
   align({ oeste: 2.6 }, [-333.58, 1165.79, -417.12, 1139.34], [-334.1, 1167.2, -418.96, 1140.33])
   mover([-333.58, 1165.79, -334.85, 1169.79])
+  // Avenida del Ejército, de 6 de Agosto a Raika Bakovic: 26 metros. Sobraba al
+  // norte; el paño gira sobre la esquina de la ruta y se corrige entero en Raika.
+  align({ muro: [3.3, 0], borde: [3.3, 0] }, [-172.57, 1070.21, -269.51, 1042.51], [-171.51, 1072.07, -271.32, 1043.56])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.
