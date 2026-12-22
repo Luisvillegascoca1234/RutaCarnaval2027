@@ -12,7 +12,10 @@ const crema = 0xdccfae
 export const estimadas = [
   // Al norte de la avenida Villarroel.
   ...calle('TRANSVERSAL NORTE 1', 'RAIKA BACKOVIC', 'AV. BRASIL',
-    S('26.68,-79.08', 'b15.6gp b21gn m28.6gw d41.4rr t52yy m56.4lo'),
+    // Desde la avenida se ven la valla de la esquina y la casa de ladrillo en obra.
+    sur('26.68,-79.08', [...serie(0, 'b15.6gp b21gn m28.6gw m35.8rr'),
+      lote(48.2, 8.9, 0xb5745d, 'g2.6x2.4@38:n p@41:n g2.6x2.4@45.4:n', ['h2.8x1.6*3', 'h2.8x1.6*3'], { base: 2.9, lad: 1, vu: .8, pret: .1, fondo: 10, cub: ['chapa', 1.3, 0x8a7f76], lat: 0xb5745d }),
+      tapia(56.4, 3, 0x8c8f90, 'g2x2.95*4@48.2-56.4:z', { coro: 0x7a7672 })], anonima),
     S('91.37,-61.75', 'm3gn d12.4lp t23sa t34bn m36.2gn')),
   ...calle('PASAJE SIN SALIDA', 'RAIKA BACKOVIC', 'RAIKA BACKOVIC',
     E('76.6,-15.62', 'm2gn d10.4bn m14an b24.4gp m29gn d35.6bw m42an d48.4so'),
@@ -71,7 +74,8 @@ export const estimadas = [
     E('398.11,279.8', 'j19.6gp j30gk j42gn m51gp b65sk d71.6gp m83.6bk m92gk t99.8bn'),
     O('383.09,57.08', 'm11.6gn b18gn m35gk j42gn j52gk j61.6gp m72gk q77.6ln b84.6yo j100.9gv'),
     O('414.28,180.86', 'm9lk t19.6rr b23.6so d29bw d37.6sk m39.8an'),
-    O('400.51,229.33', 't10.6gp m14gk b20.6gp m26lk t37rr d46sk m49.4gn')),
+    // La manzana acaba en punta: ese final es vereda.
+    oeste('400.51,229.33', [tapia(11.4, .14, 0xb5aea2, '', { coro: 0xb5aea2 }), ...serie(11.4, 'b20.6gp m26lk t37rr d46sk m49.4gn')], anonima)),
   ...calle('BORDE ESTE', 'TRANSVERSAL NORTE 2', 'TRANSVERSAL NORTE 4',
     O('446.38,73.81', 'b4.6gp b12gk m22an j31cn m34.6gk j46cp j56.6cn m60.6gk j69.4sk m74gk j86.6sn d95.6rr w101.2a')),
 

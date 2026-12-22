@@ -9,8 +9,9 @@ const crema = 0xdacdb0, gris = 0xa79f93, cal = 0xe6e2d8, adobe = 0xa8927a, ocre 
 export const raikaTerminal = calle('RAIKA BACKOVIC', 'VILLARROEL', 'RODRIGUEZ',
   oeste('51.99,220.99', [
     lote(5.4, 5.7, crema, 'a3.2x2.3@2:g p.9x1.6@4.9:g', 'v2.2x1.1@1:m v2.2x1.1@3.9:m', { base: 3, rot: [rotulo('BAÑO', 2, 2.75, 1.5, .5, 0xe9e6da, 0x2c5f94)] }),
-    lote(20.4, 8.1, crema, 's2.3x1.5^.5@9:g a2x2.2@12.9:g r1x1.6^.6@16.2:n', 'v2.1x1.4^.7@9.4:m v1.7x1.4^.7@13:m v.9x1.4^.7@15.5:m v.8x1.4^.7@19:m', { base: 3.3, pret: 1.6, pinta: [[5.4, 14.4, 0, 3.8, 0xe9ebe9], [5.4, 9.8, 2.9, 3.8, 0x3f8cc4], [5.4, 14.4, 0, .7, 0x3a68ab]], bandas: [[6.2, .12, 0xb9ab8c]], rot: [rotulo('punto entel', 12.2, 3.1, 3.4, 1.1, 0x2f7fae, 0xf4f3ec), rotulo('entel', 7.2, 1.5, 1.6, 1, 0x2767a5, 0xffffff, .03), rotulo('RECARGAS', 11.3, 1.35, 1.1, .3, null, 0x2b5ea2, .02)], tq: [[19.6, 8.1]] }),
-    lote(26.5, 5.4, 0xcfc4a9, 'r1.4x1.2@22:m p@24.6:m', 'v1.2@22.4:m v1.2@25:m', { base: 2.8 }),
+    lote(18, 7.6, crema, 's2.3x1.5^.5@9:g a2x2.2@12.9:g r1x1.6^.6@16.2:n', 'v2.1x1.4^.7@9.4:m v1.7x1.4^.7@13:m v.9x1.4^.7@15.5:m v.8x1.4^.7@16.9:m', { base: 3.3, pret: 1.1, pinta: [[5.4, 14.4, 0, 3.8, 0xe9ebe9], [5.4, 9.8, 2.9, 3.8, 0x3f8cc4], [5.4, 14.4, 0, .7, 0x3a68ab]], bandas: [[6.2, .12, 0xb9ab8c]], rot: [rotulo('punto entel', 12.2, 3.1, 3.4, 1.1, 0x2f7fae, 0xf4f3ec), rotulo('entel', 7.2, 1.5, 1.6, 1, 0x2767a5, 0xffffff, .03), rotulo('RECARGAS', 11.3, 1.35, 1.1, .3, null, 0x2b5ea2, .02)], tq: [[16.4, 7.6], [17.4, 7.6]] }),
+    // La casa termina en curva (cruceRaika.js) y deja una vereda ancha hasta la avenida.
+    tapia(26.5, .14, 0xb5aea2, '', { coro: 0xb5aea2 }),
   ], { postes: [19.4] }),
   oeste('44.4,246.36', [
     lote(9, 4.2, naranja, 'g1.6x2.2@3.4:n m1.2x1.5@7.9:m', null, { base: 4.2, rot: [rotulo('ALQUILER', 3, 2.5, 1.4, .34, 0xd9d3c2, 0x3b3b3b)], fondo: 5, casa: { d: 5, h: 7.4, color: gris, s: [1.4, 26], altas: 'f8x1.7*2:v', base: 5, cub: ['hastial', .9, 0x8f9390], hondo: 9 } }),
@@ -68,7 +69,7 @@ export const raikaLeon = calle('RAIKA BACKOVIC', 'RODRIGUEZ', 'LEÓN',
     lote(81.6, 7.2, 0x9c8e78, 'r1.4x1@77.6:m r1.6x1@79.8:m', 'v1.3@77.4:m v1.4@79.4:m', { base: 3.8, pinta: [[75.4, 81.6, 0, 1.3, 0xc9b8a6, 'piedra']], cub: ['agua', -1.2, 0x8d7f70], fondo: 9 }),
     lote(102.2, 4.4, 0x9a8c76, 'r1.3x1^1@83.2:m g2.4x2.4@88.4:m r1.6x1^1@93.6:m r.7x1^1@95.7:m r1.4x1^1@98.7:m', null, { pinta: [[81.6, 102.2, 0, 1.3, 0xc9b8a6, 'piedra'], [85.4, 94, 3.2, 4.1, 0xc4bcaa]], toldos: [[88.5, 3.2, 3, 0x8d8a84, .5]], rot: [rotulo('CENTRO EDUCATIVO', 88.9, 3.95, 5, .4, null, 0x3b4a4a, .03), rotulo('"VIRGEN DEL MAR"', 88.9, 3.45, 7, .7, null, 0xb03a3a, .03)], fondo: 8 }),
     lote(112.4, 15.2, 0xd9cfb4, 'a2.2x2.4@103.6:m j3.1x2.4@107.2:b a2x2.4@110.8:m', Array(4).fill('v2.7x1.7^.7@107:n'), { base: 2.9, zoc: [2.8, 0xd3cfc4], vid: [[102.6, 104.8, 3.3, 14.4, 0x3b4a5a, 2, 8, .1], [109.6, 112, 3.3, 13.4, 0x3b4a5a, 2, 7, .1]], bandas: [[2.95, .2, 0xb48c55], [6, .1, 0xb48c55], [9, .1, 0xb48c55], [12, .1, 0xb48c55]], rot: [rotulo('RESIDENCIAL', 109.2, 8.4, .55, 4, 0xe6dfcf, 0xa0392f, .5)], fondo: 14, lat: 0xd6c9a8 }),
-    lote(122.9, 5.9, 0xc87033, 'r1.7x1.2@113.8:n r1.6x1.2@116.8:n p@119.8:m', 'v2x1.4@113.9:n/m v1.8x1.3@116.8:n/m v1.2x1.2@119.5:n/m', { base: 3, mold: 0xe6d6bc }),
+    lote(122.9, 5.9, 0xd5834a, 'r1.7x1.2@113.8:n r1.6x1.2@116.8:n p@119.8:m', 'v2x1.4@113.9:n/m v1.8x1.3@116.8:n/m v1.2x1.2@119.5:n/m', { base: 3, mold: 0xe6d6bc }),
   ], { ini: 3, arboles: [10.8, 30, 67.6], postes: [3.6, 43.2, 63.4, 80.6, 121.2] }),
   este('-25.3,556.67', [
     lote(15.4, 16.6, 0xe6e2d8, 'c1.4@2.2:m c1.4@6.2:m g2@9.6:m c1.6@11.6:m c1.4@13.8:b', Array(4).fill('v1.2x1.5@4.5:c f5.8x1.6^.9@10.6:c v1.1x1.4@14.4:c'), { base: 3.1, vu: .9, zoc: [2.9, 0xa9a296], vid: [[.1, 3.6, 3.6, 15.8, 0x5b7a86, 3, 9, .16]], pinta: [3.1, 6.45, 9.8, 13.15].map((y) => [3.8, 14, y + .1, y + .95, 0xc06a6c]), gab: [[0, 5.4, 6.4, 0x7a4b36, 8], [6.6, 14.8, 2.6, 0x7a4b36, 6]], fondo: 13 }),
@@ -100,6 +101,6 @@ export const raikaNoviembre = calle('RAIKA BACKOVIC', 'LEÓN', '1 DE NOVIEMBRE',
     tapia(81.8, 3.1, 0xc6c0b0, '', { pinta: [[73, 80.6, .6, 2.6, 0x9aa093]] }),
     tapia(85.6, 2.7, 0x7e3230, 'g3.6x2.5@83.7:r'),
     tapia(104.8, 2.8, 0xb29a7b, '', { cub: ['onda', .3, 0xb08a76], zoc: [.5, 0xa89d8d], rota: [[88, 103, .4, 2.3, 12]], casa: { d: 9, h: 4.3, color: adobe, s: [96, 104.8], cub: ['agua', -.9, 0x9a7a66] } }),
-    lote(109.8, 3.6, 0x2b4d9d, 'r2.4x1.2@107:n', null, { zoc: [.7, 0xa8a294], fondo: 4 }),
+    lote(107.7, 4.9, 0xb8a487, '', null, { zoc: [.8, 0x9d8d76], rota: [[104.9, 107.4, 1.4, 4.6, 4]], fondo: 4 }),
   ], { arboles: [35, 43, 61.4], postes: [47.6, 48.8, 104] }),
 )

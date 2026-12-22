@@ -1,7 +1,8 @@
 // Árboles, postes, escaleras, muros y puestos de la zona este.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
 import { centroEsqueleto, centroOporto, centroPlacita, centroRecinto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, placita, recinto, rotulosOporto } from './piezas'
-import { aceraNorte, centroAceraNorte, centroCanchas, centroJardin, centroMediana, centroReloj, centroTerrazas, jardinTerminal, medianaAgua, parqueCanchas, plazaReloj, plazaTerrazas, rotulosJardin } from './plazas'
+import { aceraNorte, centroAceraNorte, centroCanchas, centroJardin, centroLeon, centroMediana, centroReloj, centroTerrazas, jardinTerminal, medianaAgua, medianaLeon, parqueCanchas, plazaReloj, plazaTerrazas, rotulosJardin } from './plazas'
+import { centroEncomiendas, centroObra, esquinaEncomiendas, obraRaika, rotulosEncomiendas } from './cruceRaika'
 import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './terminal'
 
 export function conjuntosEste(conjunto, piezas) {
@@ -12,7 +13,9 @@ export function conjuntosEste(conjunto, piezas) {
   conjunto(...centroRecinto, recinto)
   conjunto(...centroPlacita, placita)
   conjunto(...centroJardin, jardinTerminal, { inscripciones: rotulosJardin })
-  for (const [centro, pieza] of [[centroMediana, medianaAgua], [centroTerrazas, plazaTerrazas], [centroReloj, plazaReloj], [centroCanchas, parqueCanchas], [centroAceraNorte, aceraNorte]])
+  conjunto(...centroEncomiendas, esquinaEncomiendas, { inscripciones: rotulosEncomiendas })
+  conjunto(...centroObra, obraRaika)
+  for (const [centro, pieza] of [[centroMediana, medianaAgua], [centroLeon, medianaLeon], [centroTerrazas, plazaTerrazas], [centroReloj, plazaReloj], [centroCanchas, parqueCanchas], [centroAceraNorte, aceraNorte]])
     conjunto(...centro, pieza(piezas.banco))
   conjunto(189.6, 242.75, .2425, jardineras(73, 14.6))
   conjunto(282, 265.15, .2597, jardineras(100, 14.3))

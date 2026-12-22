@@ -10,6 +10,9 @@ export function chaflanesEste(bisel) {
   bisel(-25.3, 556.67, -27.17, 557.81, 4.5, 'LEÓN', curva('curvaLadrilloEs', 11.2, 0xb9b09c, 4.5, { fondo: 3.2 }))
   bisel(-35.19, 552.68, -34.26, 554.95, 3, 'LEÓN', curva('curvaEs', 9.5, 0xcdc2ac, 3, { fondo: 2, f: 0xe3dfd3, ca: 0xcdc2ac, base: 3.4,
     vanos: [['puerta', 1.3, 1.3, 2.5, 0x2e2a28], ['ventana', 4.75, 1.7, 1, 0x6b4632], ['ventana', 7.3, 1.7, 1, 0x6b4632]] }))
+  // Ochava de adobe con el anuncio pintado del taller.
+  bisel(-38.57, 566.96, -36.68, 565.18, 2.1, 'LEÓN', predio(1, 'casaEs', 4.9, 0xb8a487, [], { o: [0, 3], f: 0xb8a487, baja: '', muroHasta: 0, sinBajante: true, sinPlaca: true, fondo: 3, zoc: [.8, 0x9d8d76], pinta: [[.2, 2.8, 1.05, 3.9, 0x3f78ab]],
+    rot: [['DIESELMAR', 1.5, 3.35, 2.25, .6, null, 0xd8b045, .02], ['LABORATORIO|ESPECIALIZADO EN|BOMBAS INYECTORAS|E INYECTORES', 1.5, 2.1, 2.1, 1.5, null, 0xe6ebee, .02]] }))
   bisel(22.65, 380.79, 21.58, 378.95, 4.8, 'AROMA', curva('curvaBlancaEs', 11.2, 0xe3e1d9, 4.8, { fondo: 3.4 }))
   bisel(151.2, 406.31, 149.47, 407.39, 3, 'BRASIL', curva('curvaSalmonEs', 7.4, 0xcf8a74, 3, { fondo: 2.1 }))
 }
@@ -26,6 +29,9 @@ export function anchosEste(align) {
     [114.09, 36.05, 126.5, -12.65], [112.27, 37.11, 125.43, -14.51],
     [100.95, 85.94, 111.43, 46.31], [99.12, 87, 110.36, 44.47],
     [71.34, 193.35, 98.25, 96.19, 2], [69.46, 194.39, 97.18, 94.35, 2])
+  // La manzana del borde este es en el mapa una tira de dos metros: el fondo de
+  // sus casas, medido en el satélite, llega unos trece.
+  align(11, [425.93, 183.98, 400.14, 280.34], [427.76, 182.92, 401.2, 282.17])
   // Raika Bakovic frente a la antigua terminal y hasta León: la acera este
   // está dibujada sobre la calzada.
   align(-0.8,

@@ -55,6 +55,13 @@ export const pruebas = {
     ['Paralela 6 a Brasil', [215.2, 622.2], [184, 742.8]],
     ['De la terminal a 21 de Enero cruzando Brasil', [118, 392], [142.6, 409.5]],
     ['Acera del jardín triangular', [103, 455], [146, 465]],
+    // Hacia Velasco Galvarro, por delante de las medias cuadras.
+    ['León al norte de la mediana, de Raika a Velasco', [-48.6, 551], [-130, 536.8]],
+    ['León al sur de la mediana, de Raika a Velasco', [-48.4, 562.9], [-130, 542.4]],
+    ['Rodríguez, de Raika a Velasco', [4.1, 430.5], [-99.2, 403]],
+    ['Aroma, de Raika a Velasco', [28.6, 307.2], [-65, 284.6]],
+    ['Transversal entre Aroma y Rodríguez, de Raika a Velasco', [17.6, 352], [-80.4, 326]],
+    ['1 de Noviembre, de Raika a Velasco', [-64.8, 679], [-167.2, 651.4]],
   ],
   cerrado: [
     ['la terminal de buses', 97, 298],
@@ -66,5 +73,7 @@ export const pruebas = {
     ['la empresa de agua', 85, 185],
     ['el patio del colegio de 1 de Noviembre', 110, 712],
     ['el recinto cultural', 170, 670],
+    ['la esquina curva de las encomiendas', 46.6, 228.5],
+    ['el arriate de la mediana de León', -51.6, 556.3],
   ],
 }

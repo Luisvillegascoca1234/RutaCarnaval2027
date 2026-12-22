@@ -393,3 +393,23 @@ export const aceraNorte = (banco) => () => (g) => {
   for (const [s, farol] of [[1.4, 0], [41, 1], [67.3, 1], [90, 0]]) { hexa(s, s + 3, !farol); banco(g, s + 4.1, -1.5, -1); hexa(s + 5.2, s + 8.2, farol) }
   for (const [s, farol] of [[31.2, 0], [35.2, 1], [56.2, 1], [80.4, 1]]) hexa(s, s + 3.2, farol)
 }
+
+// Mediana arbolada de León entre Raika Bakovic y Velasco Galvarro, sobre el islote del
+// mapa: arriates rojos con llagas blancas y bancos. Origen en la punta oeste, s hacia Raika.
+export const centroLeon = [-100, 546, .2104]
+export const medianaLeon = (banco) => (obstaculo, arbol) => {
+  const tramos = [[7, 15], [20, 28], [32.5, 40.5], [45, 54]]
+  for (const [a, b] of tramos) { arbol((a + b) / 2, 0, 6.4 + a % 3 * .3, 'bare'); obstaculo(a + 1.6, 0, 1.3); obstaculo(b - 1.6, 0, 1.3) }
+  return (g) => {
+    const { paño } = g, borde = [[0, -1.2], [1.4, -2.3], [53, -2.3], [56.6, -1.4], [57.9, 0], [56.6, 1.4], [53, 2.3], [1.4, 2.3], [0, 1.2]]
+    losas(paño, [[1.4, -2.3], [53, -2.3], [53, 2.3], [1.4, 2.3]], 18, 2, .17, [0xb7bab9, 0xafb2b1])
+    suelo(paño, [[0, -1.2], [1.4, -2.3], [1.4, 2.3], [0, 1.2]], .17, 0xafb2b1)
+    suelo(paño, [[53, -2.3], [56.6, -1.4], [57.9, 0], [56.6, 1.4], [53, 2.3]], .17, 0xafb2b1)
+    cercar(paño, borde, 0, .17, 0xa5a29b)
+    for (const [a, b] of tramos) {
+      const x = [a, a + .5, a + 1.7, b - 1.7, b - .5, b], o = [.5, 1.1, 1.5, 1.5, 1.1, .5]
+      arriate(g, x.map((s, i) => [s, o[i]]), x.map((s, i) => [s, -o[i]]), { h: .55, muro: 0xa8564b, junta: 0x9a4e44, relleno: 0x8a7a62, llagas: claro })
+    }
+    for (const s of [17.4, 30.2, 42.7]) { banco(g, s - .9, -.6, -1); banco(g, s + .9, .6, 1) }
+  }
+}
