@@ -26,7 +26,7 @@ export const mediasCuadras = [
       lote(70.8, 6, LAD, '', null, { lad: 1, bandas: [[2.9, .26, 0xaea89d, .05], [5, .2, 0xaea89d, .05]], cub: ['agua', .7, 0x8a7f76, .3], fondo: 12 }),
     ], media(4, 70.76, 47.2, { eje: '' }))),
 
-  ...calle('AV. VILLARROEL', 'VELASCO GALVARRO', 'RAIKA BACKOVIC',
+  ...calle('AV. VILLARROEL', 'VELASCO GALVARRO', 'RAIKA BAKOVIC',
     norte('61.11,190.56', [
       // Galpón de paredes desconchadas y la nave del viejo mural de telefonía.
       lote(73, 5.6, 0xb8ab95, 'a1.6x2.2@65.4:r c1.7x2.3@68.7:g p.8x2.1@70.3:v g1.7x2.6@71.9:n', null, { cub: ['hastial', 3.4, 0x8f857b], fondo: 14, pinta: [[64, 66.6, 3.6, 5.2, 0x93b0ba], [70.9, 72.9, .3, 5.3, 0x9aa886], [67.2, 69.4, 4, 5.3, 0xc9c0ae], [68.37, 68.45, 6.48, 6.68, 0xa53a35]], rota: [[63.4, 72.8, 2.7, 5.5, 14], [66, 70.4, 5.6, 7.4, 6]], tigo: [[67.1, 2.4, .34]], rot: [rotulo('', 68.1, 7.4, 2.5, .8, 0x4f7f58, 0xffffff, .05), rotulo("GOLD'S GYM", 68.1, 6.35, 3.7, .8, null, 0xa53a35), rotulo('GUARDA EQUIPAJES', 68.7, 3, 2.3, .45, 0xe9e6da, 0x3a3430)] }),
@@ -42,7 +42,7 @@ export const mediasCuadras = [
       tapia(35, .14, losa, '', { coro: losa, casa: { d: 2.4, h: 16.4, color: 0xd99c86, s: [23.6, 35], hondo: 12, baja: 'c2.2x2.4@25.2:g p1.1@27.2:b c2.2x2.4@29.4:g c2.2x2.4@32.2:g p1@34.2:b', altas: obra(4, 'v1.6x1.5@24.8:k w4.6x1.7^.7@29.3:k v1.6x1.5@33.8:k'), base: 3.4, pret: .4, vu: .4, zoc: [3.2, 0xc8743c], losas: 0xe3cdb8, mira: 0xd99c86, tigo: [[34.4, 2.9, .4]], toldos: [[29.4, 2.4, 2.75, 0xe3d9c0], [32.2, 2.4, 2.75, 0xe3d9c0]], lat: 0xb98272 } }),
     ], media(5, 94.65, 0, { arboles: [6.5], postes: [1, 32.5] }))),
 
-  ...calle('AROMA', 'VELASCO GALVARRO', 'RAIKA BACKOVIC',
+  ...calle('AROMA', 'VELASCO GALVARRO', 'RAIKA BAKOVIC',
     norte('30.65,302.1', [
       tapia(57.8, 3.2, 0xc4a596, 'g2.6x2.4@51.4:r', { casa: { d: 5, h: 3.4, color: adobe, s: [49, 57], cub: ['chapa', 1.1, 0xa39b90] } }),
       lote(66.5, 7, ocre, 'g2.6x2.4@60:m p@62.6:m v1.4x1.2@64.8:m', 'v1.6x1.3*3:m', { base: 3.2, pret: .5, lat: LAD }),
@@ -61,7 +61,7 @@ export const mediasCuadras = [
     ], media(4, 96.68, 0))),
 
   // La transversal entre Aroma y Rodríguez no lleva nombre en el mapa.
-  ...calle('TRANSVERSAL ENTRE AROMA Y RODRIGUEZ', 'VELASCO GALVARRO', 'RAIKA BACKOVIC',
+  ...calle('TRANSVERSAL ENTRE AROMA Y RODRIGUEZ', 'VELASCO GALVARRO', 'RAIKA BAKOVIC',
     norte('19.56,347.07', [
       lote(63, 8.5, LAD, 'g2.4x2.4@58.6:g p@61:m', 'h1.7x1.3*2', { n: 2, base: 3, lad: 1, varillas: 1 }),
       lote(73, 11, 0xc9b391, 'g2.6x2.5@65:m p1@67.6:m c2.4x2.5@70.6:g', ['v1.7x1.4*3:n', 'v1.7x1.4*3:n', 'v1.7x1.4*3:n'], { base: 3.2, vu: .5, pret: .3, losas: 0xb5a07e, lat: LAD, fondo: 10 }),
@@ -79,7 +79,7 @@ export const mediasCuadras = [
       tapia(44.7, 2.9, 0xc9c6bd, 'g2.8x2.4@41.4:g', {}),
     ], media(5, 101.52, 0, { eje: '' }))),
 
-  ...calle('RODRIGUEZ', 'VELASCO GALVARRO', 'RAIKA BACKOVIC',
+  ...calle('RODRIGUEZ', 'VELASCO GALVARRO', 'RAIKA BAKOVIC',
     norte('0.34,423.98', [
       lote(54, 6.6, 0xe6e2d8, 'p@51.8:r', 'v1.3x1.2@52.4:r', { base: 3.1, pinta: [[50.9, 51.6, 0, 6.4, 0x7d2f35], [53.2, 53.9, 0, 6.4, 0x7d2f35]] }),
       lote(64, 9.8, 0xcfa648, 'g2.4x2.5@55.8:m p1.1@58.4:m c2.4x2.5@61.6:g', ['b1.2x2.1@56.6:m v1.4x1.4@59:m b1.2x2.1@61.6:m', 'b1.2x2.1@56.6:m v1.4x1.4@59:m b1.2x2.1@61.6:m'], { base: 3.2, vu: .5, pret: .3, losas: 0xe6d9ac, gab: [[54.2, 58.8, 1.7, 0xa35f45, 8], [59.2, 63.8, 1.7, 0xa35f45, 8]], lat: LAD, fondo: 10 }),
@@ -102,7 +102,7 @@ export const mediasCuadras = [
       lote(49.4, 5.5, 0xc4754a, 'g2.6x2.3@37:m v1.4x1.1@40:m p@42.6:m g2.6x2.3@46.4:m', 'v1.4x1.1*5:m', { base: 2.9, pret: .2, zoc: [2.5, 0xb9966a], lad: 2 }),
     ], media(4, 100.15, 0))),
 
-  ...calle('LEÓN', 'VELASCO GALVARRO', 'RAIKA BACKOVIC',
+  ...calle('LEÓN', 'VELASCO GALVARRO', 'RAIKA BAKOVIC',
     norte('-46.81,545.98', [
       lote(58.5, 6.7, 0xc9a04e, 'p@52.4:m v1.2x1.1@54.3:m g2.5x2.3@56.9:g', 'v1.3x1.2*3:m', { base: 3.1, pret: .5, casa: { d: 6.5, h: 8.2, color: LAD, lad: 1, s: [51, 58], altas: 'h1.6x1.2*2', base: 5.4, hondo: 4 } }),
       lote(66.6, 4.6, 0xcbbd9c, 'a1.6x2.2@60.6:n p1.1x2.2@63.4:n v1.2x1.1@65.4:m', null, { fondo: 7, bandas: [[4.45, .16, 0xa39478]], zoc: [.5, 0x9d958a] }),
@@ -121,7 +121,7 @@ export const mediasCuadras = [
       lote(34.8, 5.6, cal, 'g1.9x2.2@31.2:n p1x2.2@33.7:n', 'v1.3x1.1@31.2:n v1.3x1.1@33.6:n', { base: 2.8, pret: .3 }),
     ], media(5, 92.81, 0, { arboles: [15.1, 29.1] }))),
 
-  ...calle('1 DE NOVIEMBRE', 'VELASCO GALVARRO', 'RAIKA BACKOVIC',
+  ...calle('1 DE NOVIEMBRE', 'VELASCO GALVARRO', 'RAIKA BAKOVIC',
     norte('-60.11,674.68', [
       lote(58.3, 12.2, 0xcfc8b8, 'j2.4x2.6@50.3:g j2.2x2.6@53:n s2.9x2.5@56.1:n', ['', '', ''], { base: 3.2, pret: .2, pinta: [[54.8, 57.4, .35, 2.5, 0x1f2124]], vid: [[49.2, 51.4, 3.6, 5.6, 0x3a4350, 1, 1, .03], [54.6, 57.6, 3.6, 5.6, 0x3a4350, 1, 1, .03], [51.8, 54.2, 3.2, 12, 0x4a5a70, 2, 6, .35], [48.9, 51.7, 6.1, 12, 0x2b2f4c, 2, 3, .85], [54.3, 58, 6.1, 12, 0x2b2f4c, 3, 3, .85]], bandas: [[2.95, .28, 0xdcd6c6, .12]], pilas: [48.95, 51.6, 54.4, 58.05].map((s) => [s, .45, 0xd6cfbe, .1]), rot: [rotulo('CRISTAL', 56.1, 2.1, 1.9, .5, null, 0xc4a75a, .06), rotulo('DISTRIBUCIONES', 56.1, 1.68, 2, .28, null, 0xc4a75a, .06), rotulo('AZTECA   MACONAL', 56.1, 1.2, 2.2, .24, null, 0xe9e8e2, .06)], lat: LAD, fondo: 11 }),
       lote(62.3, 8.1, 0xdcc99a, 'm2.6x2.4@60.3:m', ['v1.7x1.2@60.1:b', 'v1.7x1.2@60.1:b'], { base: 3, pret: .3, pilas: [[58.45, .14, 0x4f3a30, .1]], pinta: [[59, 59.14, 3.2, 7.8, 0x4f3a30], [61.1, 61.24, 3.2, 7.8, 0x4f3a30]], zoc: [.7, 0x8f8a84], lat: LAD }),
@@ -140,7 +140,7 @@ export const mediasCuadras = [
       lote(55.8, 6.5, 0xd8cfb8, 'm2x2.4@53:c p@55:c', 'v1.7x1.3@53:b v.9x1.3@55.1:b', { base: 2.9, vu: .5, pret: .6, pinta: [[52, 54, 3, 3.7, 0xdcdccf, 'ladrillo'], [54.4, 55.6, 3, 3.7, 0xdcdccf, 'ladrillo'], [52, 54, 5.3, 6.3, 0xd6b493]], pilas: [[51.95, .22, 0x5f9a90, .1], [54.2, .3, 0x5f9a90, .1], [55.65, .22, 0x5f9a90, .1]], bandas: [[2.95, .2, 0x5f9a90, .1]], gab: [[52.4, 54, .5, 0x5f9a90, .4]], lat: LAD }),
     ], media(4, 104.57, 0))),
 
-  ...calle('HERRERA', 'VELASCO GALVARRO', 'RAIKA BACKOVIC',
+  ...calle('HERRERA', 'VELASCO GALVARRO', 'RAIKA BAKOVIC',
     norte('-90.1,784.63', [
       lote(61, 5.5, 0xa58a72, 'g2.6x2.4@51:r p@54:m v1.3x1.1@56.6:m v1.3x1.1@59:m', 'v1.4x1.1*4:m', { base: 2.9, pret: .3, casa: { d: 6, h: 7.4, color: LAD, lad: 1, s: [49, 60], altas: 'h1.6x1.2*3', base: 4.6, hondo: 5 } }),
       lote(72.7, 3.6, ocre, 'p@63:m v1.3x1.1@66:m p@69:m v1.2x1.1@71.2:m', null, { fondo: 6, cub: ['chapa', .8, 0xa39b90] }),

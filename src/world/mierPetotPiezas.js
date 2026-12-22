@@ -1,3 +1,4 @@
+import { medianeras } from './medianeras'
 import { Color } from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
@@ -296,20 +297,33 @@ export function tejado(g, detalle, t, y = g.H, a0 = 0, a1 = g.W) {
   const izq = t.agua === 'izq' || t.agua === 'ambas' ? Math.min(L * .45, -dr) : 0
   const der = t.agua === 'der' || t.agua === 'ambas' ? Math.min(L * .45, -dr) : 0
   const e0 = izq ? a0 - vuelo : a0, e1 = der ? a1 + vuelo : a1
+  // En una esquina la medianera va a inglete y el faldón se corta con ella:
+  // entero, asomaría en voladizo sobre la casa de la otra calle.
+  const m0 = g.w && !p.customBlock ? medianeras(g.w) : null
+  const k0 = m0 && !izq && a0 < .05 ? m0.fin / m0.dz : 0, k1 = m0 && !der && a1 > g.W - .05 ? m0.inicio / m0.dz : 0
+  const i0 = (d) => k0 * Math.max(0, -d), i1 = (d) => k1 * Math.max(0, -d)
   if (!detalle) {
-    quad([a0 + izq, y1, dr], [a1 - der, y1, dr], [e1, y0, vuelo], [e0, y0, vuelo], c)
-    quad([a1 - der, y1, dr], [a0 + izq, y1, dr], [e0, y0, db], [e1, y0, db], tinte(c, .9))
+    const c0 = a0 + izq + i0(dr), c1 = a1 - der - i1(dr)
+    quad([c0, y1, dr], [c1, y1, dr], [e1, y0, vuelo], [e0, y0, vuelo], c)
+    quad([c1, y1, dr], [c0, y1, dr], [e0 + i0(db), y0, db], [e1 - i1(db), y0, db], tinte(c, .9))
     for (const [corte, a, e, k] of [[izq, a0, e0, izq], [der, a1, e1, -der]])
       if (corte) quad([e, y0, vuelo], [e, y0, db], [a + k, y1, dr], [a + k, y1, dr], tinte(c, .95))
-      else { const q = a + (a === a0 ? .03 : -.03); quad([q, y0, vuelo * .2], [q, y0, db], [q, y1 - .03, dr], [q, y1 - .03, dr], t.hastial ?? p.color ?? cal) }
-    box(m + (izq - der) / 2, y1 + .03, dr, L - izq - der + .06, .1, .26, t.cresta ?? c)
+      else {
+        const q = (d) => a === a0 ? a + .03 + i0(d) : a - .03 - i1(d)
+        quad([q(0), y0, vuelo * .2], [q(db), y0, db], [q(dr), y1 - .03, dr], [q(dr), y1 - .03, dr], t.hastial ?? p.color ?? cal)
+      }
+    box((c0 + c1) / 2, y1 + .03, dr, c1 - c0 + .06, .1, .26, t.cresta ?? c)
     // Tabla de alero y cielo del vuelo.
     if (t.fascia) box(m, y0 - t.fascia[0] / 2, vuelo * .5, L, t.fascia[0], vuelo * .95, t.fascia[1])
     else box(m, y0 - .05, vuelo * .45, L, .06, vuelo * .86, tinte(p.tabla ?? 0x6d5a4a, .9))
     return
   }
-  const T = (a) => Math.min(1, izq ? (a - e0) / (izq + vuelo) : 1, der ? (e1 - a) / (der + vuelo) : 1)
-  const en = (a, u, dy = .02) => [a, y0 + (y1 - y0) * u + dy, vuelo + (dr - vuelo) * u]
+  const T = (a) => Math.min(1, izq ? (a - e0) / (izq + vuelo) : 1, der ? (e1 - a) / (der + vuelo) : 1,
+    k0 ? ((a - a0) / k0 + vuelo) / (vuelo - dr) : 1, k1 ? ((a1 - a) / k1 + vuelo) / (vuelo - dr) : 1)
+  const en = (a, u, dy = .02) => {
+    const d = vuelo + (dr - vuelo) * u
+    return [k0 || k1 ? Math.max(a0 + i0(d), Math.min(a1 - i1(d), a)) : a, y0 + (y1 - y0) * u + dy, d]
+  }
   const tira = (a, w, u0, u1, col, dy) => quad(en(a - w / 2, u1, dy), en(a + w / 2, u1, dy), en(a + w / 2, u0, dy), en(a - w / 2, u0, dy), col)
   for (const [f0, f1, u0, u1, col] of t.parches || []) quad(en(a0 + f0 * L, u1, .012), en(a0 + f1 * L, u1, .012), en(a0 + f1 * L, u0, .012), en(a0 + f0 * L, u0, .012), col)
   const paso = tipo === 'teja' ? .29 : tipo === 'onda' ? .3 : .2
@@ -321,7 +335,7 @@ export function tejado(g, detalle, t, y = g.H, a0 = 0, a1 = g.W) {
     if (tipo !== 'chapa') box(a + paso / 2, y0 + .035, vuelo + .015, paso * .6, .1, .08, tinte(c, 1.06))
   }
   const largo = Math.hypot(vuelo - dr, sube), hilada = tipo === 'teja' ? .37 : tipo === 'onda' ? 1.1 : 1.7
-  if (!izq && !der) for (let u = hilada / largo; u < .98; u += hilada / largo) { const [, q, d] = en(0, u); box(m, q, d, L, .04, .05, oscuro) }
+  if (!izq && !der) for (let u = hilada / largo; u < .98; u += hilada / largo) { const [, q, d] = en(0, u), l = a0 + i0(d), r = a1 - i1(d); box((l + r) / 2, q, d, r - l, .04, .05, oscuro) }
   if (tipo === 'teja') for (let k = 0, n = Math.round(L * 3.4); k < n; k++) {
     // Tejas repuestas y con líquenes.
     const a = a0 + (Math.floor(r() * (L / paso - 1)) + 1) * paso, u = Math.floor(r() * (largo / hilada - 1)) * hilada / largo

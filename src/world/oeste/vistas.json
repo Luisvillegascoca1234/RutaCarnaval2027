@@ -11,6 +11,11 @@
   {"id":"caroMediaOe","street":"Caro","name":"Casas de colores de la Caro alta","pano":"L0DVRz7BRPok7NQ3v43HCQ","lat":-17.9643096,"lng":-67.117999,"heading":285,"pitch":12,"anchor":{"x":-1360.1,"z":618.2}},
   {"id":"caroBaptistaOe","street":"Caro","name":"Esquina de Caro y Baptista","pano":"kZmxNlwhIPdUg_y3H_EXBQ","lat":-17.9642134,"lng":-67.1182855,"heading":268,"pitch":12,"anchor":{"x":-1390.4,"z":607.5}},
   {"id":"caroFinOe","street":"Caro","name":"Final de la Caro hacia el mirador","pano":"XSAqc8tIo400Imns4Nwtlg","lat":-17.9640911,"lng":-67.1187053,"heading":290,"pitch":10,"anchor":{"x":-1434.8,"z":593.9}},
+  {"id":"caroGrisOe","street":"Caro","name":"Casa gris de dos plantas y bajada de la Caro","pano":"q7hMEfCVjUnauHzGXOVwmg","lat":-17.966066,"lng":-67.1126157,"heading":60,"pitch":12,"anchor":{"x":-790.7,"z":813.5}},
+  {"id":"caroBalconOe","street":"Caro","name":"Casa crema del balcón y casa de adobe","pano":"sJjD3F_sle_k7x49pbGjnQ","lat":-17.966101,"lng":-67.1125221,"heading":50,"pitch":12,"anchor":{"x":-780.8,"z":817.4}},
+  {"id":"caroAzulOe","street":"Caro","name":"Tapia azul junto a la casa Puña","pano":"0rmcbJYRInxagK3olX2axQ","lat":-17.9661703,"lng":-67.112333,"heading":20,"pitch":14,"anchor":{"x":-760.8,"z":825.1}},
   {"id":"wasCaroOe","street":"Washington","name":"Subida de la Washington","pano":"frnlnlHGqzosnjByb5_L4A","lat":-17.9647539,"lng":-67.1146436,"heading":292,"pitch":10,"anchor":{"x":-1005.2,"z":667.6}},
-  {"id":"wasMiradorOe","street":"Washington","name":"Muros de adobe y casas altas","pano":"vFGsp7tiZN1IrL3T7sx3Uw","lat":-17.9645938,"lng":-67.1150625,"heading":300,"pitch":12,"anchor":{"x":-1049.5,"z":649.8}}
+  {"id":"wasMiradorOe","street":"Washington","name":"Muros de adobe y casas altas","pano":"vFGsp7tiZN1IrL3T7sx3Uw","lat":-17.9645938,"lng":-67.1150625,"heading":300,"pitch":12,"anchor":{"x":-1049.5,"z":649.8}},
+  {"id":"wasBalconOe","street":"Washington","name":"Tejados y cerro de la Virgen desde la calle","pano":"AYnNkyzS9iQ3nNwSnb3PDQ","lat":-17.9645407,"lng":-67.1151457,"heading":210,"pitch":-2,"anchor":{"x":-1058.3,"z":643.9}},
+  {"id":"wasCremaOe","street":"Washington","name":"Edificio crema sobre las gradas","pano":"n_15njCU1KBS9wnqQmDjfQ","lat":-17.9644814,"lng":-67.1152298,"heading":215,"pitch":8,"anchor":{"x":-1067.2,"z":637.3}}
 ]

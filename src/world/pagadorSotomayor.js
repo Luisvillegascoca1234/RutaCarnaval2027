@@ -1,3 +1,4 @@
+import { pagadorEste, pagadorOeste } from './noreste/colas'
 import { cuadra, acera, predio as casa } from './predios'
 
 const calle='PAGADOR', soto='SOTOMAYOR', avenida='SARGENTO FLORES'
@@ -54,18 +55,20 @@ export const pagadorSotomayor=[
       frente(10.63,'galeriaPagadorNorte',6.49,0xecd19e),
       frente(3.11,'cocheraSargento',4.26,0xb2a091,{roof:'zinc'}),
     ],{sinFin:true,aparcar:[13.44],postes:[9.99]})),
-  // La cuadra larga que continúa al norte sólo devuelve la esquina.
-  // Se conservan los lotes del fondo y el límite peatonal de Sotomayor.
+  // La cuadra larga que continúa al norte se ve desde la esquina y sigue
+  // cerrada al paso en Sotomayor. Su tramo lejano está en noreste/colas.js.
   ...cuadra(calle,'SANTA CRUZ',soto,
     acera(-151.59,-305.64,[
-      tapia(8.16,0xdbbfb5,'rosada',4.35),
-      frente(5.72,'ventanasEnPunta',9.56,'ladrillo',{ladrilloVisto:true}),
-      tapia(9.64,0xc6b59e,'tres'),
-    ],{retorno:'inicio',conservar:9,sinInicio:true,sinEje:true}),
+      ...pagadorEste,
+      tapia(8.171,0xdbbfb5,'rosada',4.35),
+      frente(5.728,'ventanasEnPunta',9.56,'ladrillo',{ladrilloVisto:true}),
+      tapia(9.653,0xc6b59e,'tres'),
+    ],{sinInicio:true,sinEje:true}),
     acera(-130.45,-427.97,[
-      frente(6.72,'galeriaSotomayor',8.88,0xdbcab3),
-      frente(3.53,'galeriaSotomayor',4.01,0xaeb9b9,{azul:true}),
-      frente(3.38,'galeriaSotomayor',6.78,0x913e37,{granate:true}),
-      tapia(8.79,0xcaba9d,'esquina',4.56),
-    ],{retorno:'inicio',conservar:8,sinInicio:true,sinEje:true})),
+      ...pagadorOeste,
+      frente(6.659,'galeriaSotomayor',8.88,0xdbcab3),
+      frente(3.498,'galeriaSotomayor',4.01,0xaeb9b9,{azul:true}),
+      frente(3.349,'galeriaSotomayor',6.78,0x913e37,{granate:true}),
+      tapia(8.71,0xcaba9d,'esquina',4.56),
+    ],{sinInicio:true,sinEje:true})),
 ]

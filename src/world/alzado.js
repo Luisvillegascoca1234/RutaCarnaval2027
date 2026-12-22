@@ -19,7 +19,7 @@ export function alzado(w, models, paint, signs, text) {
   function plano(x1,d1,x2,d2) {
     const [x,,z]=pt((x1+x2)/2,0,(d1+d2)/2)
     const [a,,b]=pt(x1,0,d1),width=hypot(x2-x1,d2-d1)
-    return alzado({...w,x,z,width,u:2*(a-x)/width,v:2*(b-z)/width,front:{...w.front,retiro:0}},models,paint,signs,text)
+    return alzado({...w,start:false,end:false,limites:undefined,x,z,width,u:2*(a-x)/width,v:2*(b-z)/width,front:{...w.front,retiro:0}},models,paint,signs,text)
   }
   const box = (a, y, d, width, h, depth, c, pitch = 0) =>
     models.box(...pt(a, y, d), width, h, depth, c, yaw, pitch)

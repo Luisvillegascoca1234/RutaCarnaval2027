@@ -3,6 +3,8 @@
 // del juego, y las posiciones de torres, faroles, árboles y bordillos, de cruzar
 // panorámicas de julio y agosto de 2015. s y d son metros en los ejes de cada
 // conjunto: s sigue la calle y d baja hacia el sur.
+import { ShapeUtils, Vector2 } from 'three'
+import { plataformaTerminal } from './isletas'
 import { arco, lienzo, murete } from './piezas'
 
 const granate = 0xb5665a, claro = 0xe2dccf, blanco = 0xeceae2, cemento = 0xb7b1a5, tierra = 0x7d6a53
@@ -122,13 +124,15 @@ export function jardinTerminal(obstaculo, arbol) {
     const { paño, tubo, globo, caja } = g
     const muro = [[3.7, -5.1], [-.5, -3.6], [-3.5, -2.4], [-5.4, -1.4], [-6.6, .2], [-6.8, 2.4], [-6.2, 4.8], [-4.6, 6.7], [-2, 7.8], [1.5, 7.4], [10.5, 1.4], [19.6, -5.1], [20.4, -7.4], [18.4, -13.4], [16.4, -13.7], [10.2, -9.4]]
     const c = [6, -1.6], meter = (k) => muro.map(([s, d]) => { const l = Math.hypot(s - c[0], d - c[1]); return [s + (c[0] - s) * k / l, d + (c[1] - d) * k / l] })
-    // Losas de hormigón entre el jardín, Raika y Aroma.
+    // Hormigón de la plataforma del mapa y, encima, las losas entre el jardín, Raika y Aroma.
+    const planta = plataformaTerminal.map(([x, z]) => [x - centroJardin[0], z - centroJardin[1]])
+    for (const t of ShapeUtils.triangulateShape(planta.map((p) => new Vector2(...p)), [])) suelo(paño, t.map((i) => planta[i]), .14, 0xadb0af)
     for (const [p, tono] of [
       [[[-13.8, -1.5], [-6, -1.6], [-6.8, 2.4], [-14.9, 2.2]], 0xadb0af], [[[-14.9, 2.2], [-6.8, 2.4], [-4.6, 6.7], [-16.8, 8]], 0xa8abaa],
       [[[-16.8, 8], [-4.6, 6.7], [-2.6, 13], [-17.3, 13.5]], 0xadb0af], [[[-17.3, 13.5], [-2.6, 13], [-4.4, 21], [-10, 18.9], [-15.4, 17.4]], 0xa8abaa],
       [[[-4.6, 6.7], [1.5, 7.4], [1, 17.6], [-4.4, 21], [-2.6, 13]], 0xb0b3b2], [[[1.5, 7.4], [10.5, 1.4], [15.2, 8.9], [1, 17.6]], 0xaaadac], [[[10.5, 1.4], [19.6, -5.1], [22, 2], [15.2, 8.9]], 0xb0b3b2],
-    ]) suelo(paño, p, .135, tono)
-    for (const [p, q] of [[[-13.8, -1.5], [-14.9, 2.2]], [[-14.9, 2.2], [-16.8, 8]], [[-16.8, 8], [-17.3, 13.5]], [[-17.3, 13.5], [-15.4, 17.4]], [[-15.4, 17.4], [-10, 18.9]], [[-10, 18.9], [-4.4, 21]]]) { lienzo(paño, p, q, 0, .135, 0xa5a29b); lienzo(paño, q, p, 0, .135, 0xa5a29b) }
+    ]) suelo(paño, p, .15, tono)
+    for (const [p, q] of [[[-13.8, -1.5], [-14.9, 2.2]], [[-14.9, 2.2], [-16.8, 8]], [[-16.8, 8], [-17.3, 13.5]], [[-17.3, 13.5], [-15.4, 17.4]], [[-15.4, 17.4], [-10, 18.9]], [[-10, 18.9], [-4.4, 21]]]) { lienzo(paño, p, q, 0, .15, 0xa5a29b); lienzo(paño, q, p, 0, .15, 0xa5a29b) }
     // Banco corrido, césped seco y verja crema de barrotes.
     const ext = [...muro, muro[0]], dentro = meter(.62), cierre = [...dentro, dentro[0]]
     ext.slice(1).forEach((q, i) => { lienzo(paño, ext[i], q, 0, .5, 0xb3a69c); lienzo(paño, q, ext[i], 0, .5, 0xb3a69c) })
@@ -149,7 +153,7 @@ export function jardinTerminal(obstaculo, arbol) {
     // Valla de anuncios de cara a la calzada.
     tubo(-14.4, 1.2, 11.3, .06, 2.4, 0x4b4d4f); caja(-14.4, 3.4, 11.3, 1.6, 2.4, .2, 0xe4e1d6, 1.1); caja(-14.4, 3.4, 11.3, 1.68, 2.48, .16, 0x3b3d40, 1.1)
     // Plazuela: losas y macetones junto al bordillo.
-    const isla = [[-4.7, 23.3], [1.2, 17.9], [15.1, 9.3], [21.7, 16.3], [35.3, 19.6], [45.8, 16.8], [54, 31.1], [56.8, 39.8]]
+    const isla = [[-7.2, 24], [.4, 17.1], [15.3, 7.8], [22.3, 15.4], [35.3, 18.5], [46.3, 15.4], [55.1, 30.5], [58.4, 41.2]]
     for (const [p, tono] of [[[0, 1, 2], 0xb5b8b7], [[0, 2, 3], 0xadb0af], [[0, 3, 4], 0xb5b8b7], [[0, 4, 7], 0xadb0af], [[4, 5, 6, 7], 0xb5b8b7]]) suelo(paño, p.map((i) => isla[i]), .165, tono)
     for (const [s, d] of [[4.6, 17.2], [9.2, 14.4], [13.8, 11.5], [18.2, 13.8]]) { tubo(s, .4, d, .34, .5, 0xc8c1b3); globo(s, .86, d, .42, 0x64783f, .38) }
     // Quiosco de cristal turquesa con faja blanca.
@@ -167,6 +171,40 @@ export function rotulosJardin(escribir) {
   const [o, e] = [[11.7, 20.2], [14.4, 13]], l = 7.69
   for (const t of [.27, .75]) escribir('punto', 1.7, .5, 0x2b6fb0, (u, v) => { const m = mezcla(o, e, t - u / l); return [m[0] - .33 * .936, 3.38 + v, m[1] - .33 * .351] })
   for (const k of [-1, 1]) escribir('VIVA', .66, .26, 0xf4f4ec, (u, v) => [-12.3 - k * .13 * .435 + k * u * .9, 2.5 + v, 16.6 + k * .13 * .9 + k * u * .435])
+}
+
+// Explanada norte de la terminal: arriates de hierba seca con verja crema, el quiosco azul
+// de chapa con su toldo, el blanco y verde de Raika, una valla en blanco y el alumbrado.
+export const centroExplanada = [104, 245, 0]
+export const explanadaTerminal = (obstaculo) => {
+  const globos = [[-31.6, -9.7], [-15.8, -4], [-4, -4.7], [15, 2], [29.4, 7.3], [50, 12.8]], dobles = [[-32.8, -.4], [-10.3, -3.8], [21.1, 4.2], [41.1, 18.6]]
+  for (const [s, d] of [...globos, ...dobles]) obstaculo(s, d, .3)
+  for (const [s, d, r] of [[40, 13.8, 1.7], [43.4, 14.4, 1.3], [-34.5, -12.5, 1.3], [-34.6, .8, 3.4], [31, 17, 3], [36.4, 19.6, 4], [42, 20.6, 4], [-18.4, -1.4, 1.2], [-20.6, .8, 1.2], [-22.8, 3, 1.2], [-25, 5.2, 1.2]]) obstaculo(s, d, r)
+  return (g) => {
+    const { caja, tubo, paño, globo } = g, crema = 0xe3dcc0, seco = 0x9a9160
+    arriate(g, [[27, 13], [35, 14.6], [45, 17]], [[29.5, 21], [36, 24], [43.5, 26]], { h: .28, muro: 0xa9a498, relleno: seco, barra: crema, y1: 1.15, paso: .26 })
+    arriate(g, [[-38, -3.5], [-34, -3], [-29.5, -2]], [[-37.5, 3.6], [-36, 4.4], [-34.5, 5]], { h: .24, muro: 0xa9a498, relleno: 0x917f60 })
+    arriate(g, [[-27.5, 6.5], [-22, 1.2], [-17, -4]], [[-26.5, 7.3], [-20.6, 2.8], [-15.6, 0]], { h: .28, muro: 0xa9a498, relleno: seco, barra: crema, y1: 1.15, paso: .26 })
+    matas(globo, [[31, 16.6, .5], [38, 18.6, .6], [41.6, 21.6, .5], [-18.4, -1.4, .55], [-21.6, 1.6, .5], [-24.4, 4.6, .5]], .2, [0x8a8a55, 0x77804a, 0x98905c])
+    // Quiosco de chapa azul con el toldo hacia Brasil y la mercadería debajo.
+    const giro = -.243, azul = 0x1f5fb0
+    caja(40, 1.55, 13.8, 2.1, 2.9, 1.9, azul, giro); caja(40, 3.05, 13.8, 2.3, .1, 2.1, 0x2a6cc0, giro)
+    for (let i = -5; i <= 5; i++) caja(40 + i * .19 * .97 + .97 * .24, 1.55, 13.8 + i * .19 * .24 - .97 * .97, .05, 2.86, .04, 0x174e95, giro)
+    caja(43, 2.12, 14.5, 3.9, .22, 2.4, 0x2f74c4, giro)
+    for (const [s, d] of [[45, 13.8], [44.4, 16]]) tubo(s, 1.05, d, .03, 2.1, 0x8d8f8c)
+    caja(43.4, .55, 14.6, 2.6, .8, 1, 0x8d6f58, giro)
+    for (const [i, c] of [0xc8553d, 0xe0b04a, 0x4f8a5a].entries()) caja(42.6 + i * .8, 1.05, 14.4 + i * .19, .6, .2, .7, c, giro)
+    // Quiosco blanco y verde.
+    caja(-34.5, 1.35, -12.5, 2.2, 2.4, 1.7, 0xe9ebe4, giro); caja(-34.5, .75, -12.5, 2.24, 1.1, 1.74, 0x7fae4e, giro); caja(-34.5, 2.62, -12.5, 2.6, .12, 2.1, 0xd4d7d2, giro)
+    // Valla sin leyenda sobre el arriate del oeste.
+    for (const k of [-1.7, 1.7]) tubo(-19.5 + k * .97, 1.7, 1.4 + k * .24, .07, 3.4, 0x55585a)
+    caja(-19.5, 4.4, 1.4, 5, 2.4, .16, 0x2c3c63, giro); caja(-19.5, 4.4, 1.4, 5.14, 2.54, .1, 0x8d9092, giro)
+    for (const [s, d] of globos) farolGlobo(g, s, d, 5.4, 0xb23a34)
+    for (const [s, d] of dobles) {
+      tubo(s, 4.9, d, .1, 9.8, 0xa9a9a3)
+      for (const k of [-1, 1]) { g.viga([s, 9.6, d], [s + k * 1.1, 10, d + k * .3], .05, 0xa9a9a3); caja(s + k * 1.35, 10.02, d + k * .36, .7, .14, .3, 0xd8d6cc, giro) }
+    }
+  }
 }
 
 // Plaza de las terrazas, al norte de Villarroel. Puntos en metros del mapa desde el
@@ -383,7 +421,7 @@ export const aceraNorte = (banco) => () => (g) => {
   const { paño, tubo, globo } = g
   losas(paño, [[-1.4, 0], [104.6, 0], [103, 3], [.8, 3]], 26, 1, .135, [0xc0c3c2, 0xb8bbba])
   suelo(paño, [[-1.4, 0], [.8, 3], [-2.6, 1.6], [-3.4, -1.6]], .135, 0xb8bbba)
-  for (const [p, q] of [[[-3.4, -1.6], [-2.6, 1.6]], [[-2.6, 1.6], [.8, 3]], [[.8, 3], [103, 3]]]) { lienzo(paño, p, q, 0, .135, 0xa5a29b); lienzo(paño, q, p, 0, .135, 0xa5a29b) }
+  for (const [p, q] of [[[-3.4, -1.6], [-2.6, 1.6]], [[-2.6, 1.6], [.8, 3]], [[.8, 3], [103, 3]]]) { lienzo(paño, p, q, 0, .15, 0xa5a29b); lienzo(paño, q, p, 0, .15, 0xa5a29b) }
   const hexa = (a, b, farol) => {
     const x = [a, a + .8, b - .8, b], o = [0, 1.15, 1.15, 0]
     arriate(g, x.map((s, i) => [s, -1.2 + o[i]]), x.map((s, i) => [s, -1.2 - o[i]]), { h: .42, junta: 0xb3594e, relleno: 0x75634d })

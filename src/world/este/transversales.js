@@ -5,7 +5,7 @@ import { antejardin, calle, lote, norte, rotulo, sur, tapia } from './lote'
 // panorámicas de agosto de 2015 asomadas a cada esquina.
 const crema = 0xddd0b1, cal = 0xe6e2d8, gris = 0xa69e92, piedra = 0xa99f91, adobe = 0xb39d7c, vino = 0x7d3134, chapa = 0x8c8f90
 
-export const rodriguez = calle('RODRIGUEZ', 'RAIKA BACKOVIC', 'TARAPACA 1',
+export const rodriguez = calle('RODRIGUEZ', 'RAIKA BAKOVIC', 'TARAPACA 1',
   norte('88.15,446.66', [
     lote(4.2, 9.5, 0xe6e3da, 'c1.4@1.4:g p.9@3.2:n', 'v1.5x1.3@2.2:n', { n: 2, base: 3.3, pret: .8, zoc: [3.2, 0xdedad0] }),
     lote(22.4, 13.4, 0xa9bf87, 'd1.2@5.6:n v1.5x1.2@8.4:n v1.4x1.1@11.4:n v1.4x1.1@14.4:n v1.4x1.1@17.2:n v1.4x1.1@20.2:n', Array(3).fill('v2.2x1.4@6:m v.7x.7^1.4@9.4:m v1.6x1.3@11.4:m v.7x.7^1.4@13.4:m v1.6x1.3@15.4:m v.7x.7^1.4@17.4:m v1.6x1.3@19.4:m v.7x.7^1.4@21.4:m'),
@@ -63,7 +63,7 @@ export const rodriguez = calle('RODRIGUEZ', 'RAIKA BACKOVIC', 'TARAPACA 1',
   ], { arboles: [2.2, 5.8, 21.6, 25.4, 28.8], postes: [.6] }),
 )
 
-export const leon = calle('LEÓN', 'RAIKA BACKOVIC', 'TEJERINA',
+export const leon = calle('LEÓN', 'RAIKA BAKOVIC', 'TEJERINA',
   norte('-35.19,552.68', [
     lote(4.6, 4.9, 0x2a48a4, 'p1x2.1@2.1:n', null, { pinta: [[1.7, 2.6, 2.3, 2.9, 0xe6e4dc]], zoc: [.5, 0xa59d90], fondo: 6 }),
     lote(10.4, 9.5, 0xcdc2ac, 'v1.3x1.2@7.6:m', ['v1.5x1@6.6:m v1.5x1@9:m', 'v1.5x1@6.6:m v1.5x1@9:m'], { base: 3.4, pret: 1.4, zoc: [3.4, 0xe3dfd3], fondo: 8 }),
@@ -108,7 +108,7 @@ export const leon = calle('LEÓN', 'RAIKA BACKOVIC', 'TEJERINA',
   ], { postes: [14.8] }),
 )
 
-export const noviembre = calle('1 DE NOVIEMBRE', 'RAIKA BACKOVIC', 'TEJERINA',
+export const noviembre = calle('1 DE NOVIEMBRE', 'RAIKA BAKOVIC', 'TEJERINA',
   norte('-15.55,685.58', [
     tapia(2, 1, 0xa86a58, ''),
     tapia(10, 2.6, 0xbba487, '', { coro: 0x9a8a72 }),
@@ -153,7 +153,7 @@ export const noviembre = calle('1 DE NOVIEMBRE', 'RAIKA BACKOVIC', 'TEJERINA',
   ], { arboles: [10.4, 14.4, 20.8, 26.2], postes: [.4, 28.6] }),
 )
 
-export const herrera = calle('HERRERA', 'RAIKA BACKOVIC', 'TEJERINA',
+export const herrera = calle('HERRERA', 'RAIKA BAKOVIC', 'TEJERINA',
   norte('-44.47,797.28', [
     tapia(1.6, 1.2, 0xa8433f, ''),
     lote(6.4, 2.9, 0xc2553f, '', null, { cub: ['hastial', .9, 0x9a6a58], fondo: 7 }),
@@ -177,7 +177,7 @@ export const herrera = calle('HERRERA', 'RAIKA BACKOVIC', 'TEJERINA',
   ], { arboles: [2, 12.6, 22.6, 25.2] }),
 )
 
-export const aroma = calle('AROMA', 'RAIKA BACKOVIC', '21 DE ENERO',
+export const aroma = calle('AROMA', 'RAIKA BAKOVIC', '21 DE ENERO',
   sur('22.65,380.79', [
     // Las panorámicas sólo dan nítida la esquina del banco; de Brasil a la
     // mitad se leen volúmenes y colores a través de la terminal.
@@ -197,7 +197,7 @@ export const aroma = calle('AROMA', 'RAIKA BACKOVIC', '21 DE ENERO',
 )
 
 // Calle sin nombre al sur de los talleres, junto al edificio de la empresa de agua.
-export const talleres = calle('CALLE DE LOS TALLERES', 'RAIKA BACKOVIC', 'BORDE OESTE',
+export const talleres = calle('CALLE DE LOS TALLERES', 'RAIKA BAKOVIC', 'BORDE OESTE',
   norte('73.8,147.21', [
     lote(19.4, 6.2, LAD, 'g5x4.6@13:r', null, { lad: 1, bandas: [[2.9, .26, 0xaea89d, .05], [4.8, .26, 0xaea89d, .05]], cub: ['hastial', 3.6, 0x8f8278, .15], pilas: [[4, .3, 0xaea89d, .05], [9.4, .3, 0xaea89d, .05], [16.6, .3, 0xaea89d, .05]], fondo: 16 }),
     lote(29.6, 4.4, LAD, 'x.8x.7^1.4@20 r1.4x1.2@22.6:n r2.6x1.2@26:n', null, { lad: 1, varillas: 1, fondo: 8, casa: { d: 8.4, h: 7.6, color: LAD, s: [27, 31], altas: '', base: 3 } }),

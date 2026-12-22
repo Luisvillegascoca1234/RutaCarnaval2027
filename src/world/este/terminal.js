@@ -218,7 +218,7 @@ function patios({ paño, caja }) {
   paño([47.2, .16, -26], [39.4, .16, -20.4], [36, .16, -12.6], [35.2, .16, 34.8], 0x958f87)
   paño([47.2, .16, -26], [35.2, .16, 34.8], [37.5, .16, 41.4], [47.2, .16, 50.6], 0x958f87)
   paño([23.2, .14, -28], [28.2, .14, -14], [27.3, .14, 36], [23.2, .14, 36], 0x9d968c)
-  paño([23.2, .14, -36], [27.8, .14, -35], [42.4, .14, -32.8], [28.2, .14, -14], 0xa39b8f)
+  paño([42.4, .14, -32.8], [28.2, .14, -14], [23.2, .14, -36], [27.8, .14, -35], 0xa39b8f)
   for (let d = -10; d < 44; d += 4.4) caja(42.4, .17, d, 8.4, .02, .14, 0xd9d3c2, .42)
 }
 
@@ -313,7 +313,8 @@ export function rotulosTerminal(escribir) {
 export function ovaloTerminal(obstaculo, arbol) {
   arbol(-3.6, 63.9, 3.4, 'copa')
   arbol(1.4, 63.7, 2.8, 'copa')
-  return ({ caja, paño, globo }) => {
+  return (g) => {
+    const { caja, paño, globo } = haciaFuera(g, -1.8, 63.7)
     const n = 20, p = (i, r, y) => { const a = i * 2 * Math.PI / n, k = Math.cos(a); return [-1.8 + Math.sign(k) * 5.2 + k * r, y, 63.7 + Math.sin(a) * r] }
     for (let i = 0; i < n; i++) {
       paño(p(i, 3.6, 0), p(i + 1, 3.6, 0), p(i + 1, 3.6, .55), p(i, 3.6, .55), 0xb9b2a5)

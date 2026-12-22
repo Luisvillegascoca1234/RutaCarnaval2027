@@ -56,8 +56,8 @@ export const retirar = (g, q, alza = 0) => ({
 })
 // Cota del terreno bajo el punto (a, d) del lote.
 export const terreno = (g) => (a, d = 0) => { const [x, , z] = g.pt(a, 0, d); return altitude(x, z) - g.p.nivelar.cota + (g.alza ?? 0) }
-const caja = (g, a0, a1, y0, y1, d0, d1, c) => g.box((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2, a1 - a0, y1 - y0, abs(d1 - d0), c)
-const pano = (g, a0, a1, y0, y1, c, d, tile) => g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c, tile)
+export const caja = (g, a0, a1, y0, y1, d0, d1, c) => g.box((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2, a1 - a0, y1 - y0, abs(d1 - d0), c)
+export const pano = (g, a0, a1, y0, y1, c, d, tile) => g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c, tile)
 
 // Planta del cuerpo: en las esquinas se recorta por la bisectriz para no
 // atravesar la fachada de la otra calle.
@@ -76,7 +76,7 @@ export function planta(g, a0, a1, fondo) {
 }
 
 // Vanos ───────────────────────────────────────────────────────────────
-function porton(g, detalle, x, y0, b, h, c) {
+export function porton(g, detalle, x, y0, b, h, c) {
   const { panel, box } = g, y = y0 + h / 2
   if (!detalle) { panel(x, y, .066, b + .16, h + .1, sombra); panel(x, y - .02, .074, b, h - .04, c); panel(x, y0 + h * .82, .078, b, .05, tinte(c, .7)); return }
   const n = max(4, round(b / .3)), m = tinte(c, .74)
@@ -85,7 +85,7 @@ function porton(g, detalle, x, y0, b, h, c) {
   panel(x, y, .086, .05, h, tinte(c, .5)); panel(x, y0 + h - .03, .092, b, .07, m); panel(x, y0 + .42, .083, b, .05, m)
   box(x + .16, y0 + 1.05, .11, .05, .16, .05, 0xc8b98c)
 }
-function puerta(g, detalle, x, y0, b, h, c) {
+export function puerta(g, detalle, x, y0, b, h, c) {
   const { panel, box } = g, y = y0 + h / 2
   if (!detalle) { panel(x, y, .066, b + .18, h + .12, sombra); panel(x, y, .074, b, h, c); return }
   const m = tinte(c, .72)
@@ -339,7 +339,7 @@ const tramos = (W, paso) => { const n = max(1, round(W / paso)); return Array.fr
 // sobre un mortero oscuro.
 const piedras = [0x8d715b, 0x9c8067, 0xae9477, 0x7b6250, 0xbda488, 0x957660, 0xa58c74, 0x86705f]
 const mortero = 0x6d5a4b
-function cantos(g, r, a0, a1, y0, y1, s) {
+export function cantos(g, r, a0, a1, y0, y1, s) {
   const { quad } = g, m = max(1, round((y1 - y0) / .3)), h = (y1 - y0) / m, e = () => r() * .07
   for (let j = 0; j < m; j++) for (let a = a0 - r() * .3; a < a1 - .1;) {
     const l = .22 + .42 * r() * r() + .1 * r(), x = max(a0, a) + .015, X = min(a1, a + l) - .015, y = y0 + h * j + (r() - .5) * .08; a += l

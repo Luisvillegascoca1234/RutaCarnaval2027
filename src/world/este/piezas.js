@@ -70,12 +70,21 @@ export function esqueleto() {
   }
 }
 
+// Farol municipal de fuste rojo con pantalla de cono invertido.
+const farolRojo = (tubo, s, d) => {
+  tubo(s, .3, d, .16, .4, 0x8d8a83)
+  tubo(s, 2.9, d, .055, 5.6, 0xb23a35)
+  tubo(s, 5.72, d, .13, .12, 0xb23a35); tubo(s, 5.88, d, .22, .2, 0xe6e2d4); tubo(s, 6.02, d, .36, .1, 0xc9c8c0)
+}
 // Jardineras de los medianos de Villarroel: bordillo rojo, césped y copas bajas.
 export const jardineras = (largo, tramo, ancho = 1.1) => (obstaculo, arbol) => {
   const n = Math.floor(largo / tramo), centros = Array.from({ length: n }, (_, i) => (i + .5) * largo / n)
   centros.forEach((s, i) => arbol(s + (i % 2 ? 2.6 : -2.2), 0, 2.6 + (i * 7 % 5) * .32, 'copa'))
-  return ({ caja, globo }) => centros.forEach((s, i) => {
+  const faroles = centros.slice(1).map((s) => s - largo / n / 2)
+  for (const s of faroles) obstaculo(s, 0, .28)
+  return ({ caja, globo, tubo }) => centros.forEach((s, i) => {
     const l = largo / n - 3.4
+    if (i) farolRojo(tubo, faroles[i - 1], 0)
     caja(s, .3, 0, l, .34, ancho * 2, 0xb0564a)
     caja(s, .31, 0, l - .3, .37, ancho * 2 - .3, 0x74904f)
     caja(s, .5, 0, l, .06, .12, 0x9c4a40)
@@ -106,6 +115,51 @@ export const explanada = (largo, fondo, parterres) => (obstaculo, arbol) => {
         if (i % 2) paño([s, .44, d], p(i + 1, r - .28, .44), p(i, r - .28, .44), p(i - 1, r - .28, .44), 0x74904f)
       }
       for (const [u, v] of [[-.45, -.2], [.5, .1], [.1, -.55]]) globo(s + u * r, .68, d + v * r, .4, 0x5f7f45, .34)
+    }
+  }
+}
+// Rotonda Ex-Terminal: bordillo inclinado de pintura rojiza gastada y un montículo
+// de tierra con hierba rala. s y d desde el centro.
+export const rotonda = (radio) => (obstaculo) => {
+  obstaculo(0, 0, radio + .1)
+  return ({ paño, globo }) => {
+    const n = 24, p = (i, r, y) => [Math.cos(i * Math.PI * 2 / n) * r, y, Math.sin(i * Math.PI * 2 / n) * r]
+    const banda = (i, r, y, q, h, color) => paño(p(i + 1, r, y), p(i, r, y), p(i, q, h), p(i + 1, q, h), color)
+    const tierra = [0x8c7657, 0x84704f, 0x927d5e], hierba = [0x7f8552, 0x8a8a58, 0x757d4a, 0x908a60]
+    for (let i = 0; i < n; i++) {
+      banda(i, radio, 0, radio - .1, .34, i % 4 ? 0xa9645a : 0xb58a7e)
+      banda(i, radio - .1, .34, radio - .42, .36, i % 5 ? 0xb8786c : 0xc3a99c)
+      banda(i, radio - .42, .3, 2.5, .72 + .05 * Math.sin(i * 2.1), tierra[i % 3])
+      banda(i, 2.5, .72 + .05 * Math.sin(i * 2.1), 1.3, 1.02, hierba[i % 4])
+      if (i % 2) paño(p(i + 1, 1.3, 1.02), p(i - 1, 1.3, 1.02), [0, 1.12, 0], [0, 1.12, 0], hierba[(i >> 1) % 4])
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4, r = .5 + (i * 7 % 16) / 16 * 2.1
+      globo(Math.cos(a) * r, 1.08 - r * r * .055, Math.sin(a) * r, .24, i % 3 ? 0x7a8048 : 0x949064, .13)
+    }
+  }
+}
+// Isleta de Brasil: arriates en huso de murete crema con paños rojos, césped y farolas de dos brazos. [a, b, ancho].
+export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) => {
+  const L = Math.hypot(a - x, b - z)
+  for (const f of farolas) obstaculo(f * L, 0, .3)
+  for (const [c, l] of camas) for (let s = -l / 2 + .8; s < l / 2 - .7; s += .8) obstaculo(c * L + s, 0, ancho * .26 * (1 - Math.abs(s) / l))
+  return ({ paño, caja, tubo }) => {
+    for (const [c, l] of camas) {
+      const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
+      for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
+        const [u, v, q, r] = [s(i), s(i + 1), k * w(i), k * w(i + 1)]
+        const lado = [[u, .11, q], [v, .11, r], [v, .52, r], [u, .52, q]]
+        paño(...(k > 0 ? lado.reverse() : lado), (i + (k > 0)) % 3 ? 0xcfc4b0 : 0x8f3b38)
+        const suelo = [[u, .46, 0], [v, .46, 0], [v, .5, r], [u, .5, q]]
+        paño(...(k < 0 ? suelo : suelo.reverse()), i % 3 ? 0x7b8450 : 0x8a7757)
+      }
+    }
+    for (const f of farolas) {
+      const s = f * L, acero = 0x8f9490
+      tubo(s, .35, 0, .17, .5, 0xaca79c); tubo(s, 4.4, 0, .075, 8.6, acero)
+      caja(s, 8.62, 0, .07, .07, 3.4, acero)
+      for (const k of [-1, 1]) caja(s, 8.58, k * 1.75, .26, .13, .7, 0xd9dad4)
     }
   }
 }
