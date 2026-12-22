@@ -201,10 +201,17 @@ function parqueLongitudinal(conjunto) {
     }
   })
   // Rotonda con árboles al norte del parque y parterres de la mediana sur.
-  conjunto(-16.2, -447, 0, (bloqueo, plantar) => {
-    for (let i = 0; i < 8; i++) bloqueo(3.9 * cos(i * PI / 4), 3.9 * sin(i * PI / 4), 1.7)
-    plantar(-1.6, .8, 7.4, 'bare'); plantar(1.8, -1.6, 6.6, 'bare'); plantar(.8, 2.4, 6, 'pruned')
-    return (g) => { const r = arco(0, 0, 5.2, 0, 2 * PI, 18); cordon(g, r, .35, 1.8, .24); abanico(g, r, .42, 0x8d8a5a) }
+  conjunto(-9.8, -443, 0, (bloqueo, plantar) => {
+    bloqueo(0, 0, 4.4)
+    plantar(-4.2, -3.6, 4.6, 'pine'); plantar(-4.5, 4, 6.6, 'bare'); plantar(1.8, 5.8, 7.2, 'bare'); plantar(5.2, -2.6, 6, 'bare')
+    return (g) => {
+      const r = arco(0, 0, 4.25, 0, 2 * PI, 20)
+      cordon(g, r, .42, 2.6, .26); abanico(g, r.slice(0, 20), .46, 0x6f7f45)
+      // Cerquillo de alambre blanco en arcos y farol de globo.
+      const v = arco(0, 0, 4, 0, 2 * PI, 40)
+      for (let i = 0; i < 40; i++) { const [a, b] = v[i], [c, d] = v[i + 1], m = [(a + c) / 2, 1.02, (b + d) / 2]; g.viga([a, .5, b], m, .026, 0xe4e2da); g.viga(m, [c, .5, d], .026, 0xe4e2da) }
+      lampara(g, -1.6, .4, 0x9aa09f)
+    }
   })
   conjunto(7.6, -352.2, .285, (bloqueo, plantar) => {
     for (const s of [-16, -9.6, -3, 3.4, 9.8, 16]) plantar(s, 0, 5.6 + (s * s % 4) * .5, 'bare')
