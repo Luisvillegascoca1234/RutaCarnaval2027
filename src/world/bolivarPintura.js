@@ -4,6 +4,7 @@
 import { createSanFranciscoArt } from './sanFranciscoArt'
 import { velasco } from './bolivarVelasco'
 import * as T from 'three'
+import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import city from './startBlocks'
 import { originalRing } from './lineaMunicipal'
 import { nearest, sample, random } from './path'
@@ -619,6 +620,18 @@ function elevation(c, id) {
   plans.set(id, overlays)
 }
 
+const noopGrad = { addColorStop() {} }
+const noopFn = () => {}
+const noopCtx = new Proxy(
+  {},
+  {
+    get(_, k) {
+      if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => noopGrad
+      return noopFn
+    },
+  },
+)
+
 export function createBolivarPaint(scene) {
   let built = false,
     disposeSigns = null,
@@ -631,25 +644,14 @@ export function createBolivarPaint(scene) {
   function ensureBuilt() {
     if (built) return
     built = true
-    const coarse = matchMedia('(pointer:coarse)').matches
+    const coarse = isCoarse()
+    const size = isPhone() ? 768 : coarse ? 1024 : 2048
     const signs = bolivarSigns(scene, coarse)
     const sfArt = createSanFranciscoArt(scene, coarse)
-    const canvas = document.createElement('canvas'),
-      columns = 6,
+    const columns = 6,
       rows = Math.ceil(plots.length / columns)
-    canvas.width = canvas.height = coarse ? 1024 : 2048
-    const cx = canvas.getContext('2d'),
-      cw = canvas.width / columns,
-      ch = canvas.height / rows
     for (let i = 0; i < plots.length; i++) {
-      cx.save()
-      cx.translate((i % columns) * cw, Math.floor(i / columns) * ch)
-      cx.scale(cw / 512, ch / 256)
-      cx.beginPath()
-      cx.rect(0, 0, 512, 256)
-      cx.clip()
-      elevation(cx, i)
-      cx.restore()
+      if (!plans.has(i)) elevation(noopCtx, i)
     }
     const positions = [],
       uv = [],
@@ -733,9 +735,30 @@ export function createBolivarPaint(scene) {
     geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     geometry.setIndex(indices)
     geometry.computeVertexNormals()
-    texture = new T.CanvasTexture(canvas)
-    texture.colorSpace = T.SRGBColorSpace
-    texture.anisotropy = 4
+    texture = lazyCanvasTexture(
+      () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = size
+        const cx = canvas.getContext('2d'),
+          cw = canvas.width / columns,
+          ch = canvas.height / rows
+        for (let i = 0; i < plots.length; i++) {
+          cx.save()
+          cx.translate((i % columns) * cw, Math.floor(i / columns) * ch)
+          cx.scale(cw / 512, ch / 256)
+          cx.beginPath()
+          cx.rect(0, 0, 512, 256)
+          cx.clip()
+          elevation(cx, i)
+          cx.restore()
+        }
+        return canvas
+      },
+      (tex) => {
+        tex.colorSpace = T.SRGBColorSpace
+        tex.anisotropy = 4
+      },
+    )
     material = new T.MeshLambertMaterial({ map: texture, side: T.DoubleSide })
     windowGlass(scene, material)
     mesh = new T.Mesh(geometry, material)

@@ -2,6 +2,7 @@
 // dibuja a mano: sale de la misma función que pone las paredes invisibles, así
 // que crece solo cuando se abren calles nuevas.
 import city from './trazaCentro'
+import { isPhone } from './gpuMemory'
 import { zonaPaseo } from './ejesCentro'
 import { nearest, vertices, nodes } from './path'
 
@@ -281,14 +282,16 @@ const MINI = { escala: 0.32, k: 2, margen: 320 }
 let copia = null
 function fondoMini() {
   if (copia) return copia
+  // El teléfono guarda la copia a media resolución; el encuadre no cambia.
+  const k = isPhone() ? 1 : MINI.k
   const c = caja(),
     w = (c.x1 - c.x0 + MINI.margen * 2) * MINI.escala,
     h = (c.z1 - c.z0 + MINI.margen * 2) * MINI.escala
   const lienzo = document.createElement('canvas')
-  lienzo.width = Math.ceil(w * MINI.k)
-  lienzo.height = Math.ceil(h * MINI.k)
-  pintarPlano(lienzo.getContext('2d'), w, h, (c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2, MINI.escala, MINI.k)
-  copia = { lienzo, x0: c.x0 - MINI.margen, z0: c.z0 - MINI.margen, s: MINI.escala * MINI.k }
+  lienzo.width = Math.ceil(w * k)
+  lienzo.height = Math.ceil(h * k)
+  pintarPlano(lienzo.getContext('2d'), w, h, (c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2, MINI.escala, k)
+  copia = { lienzo, x0: c.x0 - MINI.margen, z0: c.z0 - MINI.margen, s: MINI.escala * MINI.k, amplia: MINI.k / k }
   return copia
 }
 export function minimapa(canvas, { x, z, yaw, marcador, carnaval }) {
@@ -300,7 +303,13 @@ export function minimapa(canvas, { x, z, yaw, marcador, carnaval }) {
   g.fillStyle = COLOR.fuera
   g.fillRect(0, 0, w, h)
   const en = (a, b) => [(a - x) * f.s + w / 2, (b - z) * f.s + h / 2]
-  g.drawImage(f.lienzo, w / 2 - (x - f.x0) * f.s, h / 2 - (z - f.z0) * f.s)
+  g.drawImage(
+    f.lienzo,
+    w / 2 - (x - f.x0) * f.s,
+    h / 2 - (z - f.z0) * f.s,
+    f.lienzo.width * f.amplia,
+    f.lienzo.height * f.amplia,
+  )
   if (carnaval) {
     g.save()
     g.setTransform(f.s, 0, 0, f.s, w / 2 - x * f.s, h / 2 - z * f.s)

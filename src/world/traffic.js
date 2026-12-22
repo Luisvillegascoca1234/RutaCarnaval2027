@@ -3,6 +3,7 @@ import { arrimarCoches } from './arrimarCoches'
 // Ordinary street view. Vehicle types and liveries interpreted from the panoramas.
 // Signs, fleet numbers and plates are illustrative. No registration data is used.
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { pasajeOcupado } from './pasajesCentro'
 import { marketBlocked } from './marketAisle'
 import { streetEnamel } from './vehiclePaint'
@@ -45,10 +46,12 @@ const sizes = {
 }
 
 function graphics() {
+  const scale = isPhone() ? 0.5 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 1024
+  canvas.width = canvas.height = 1024 * scale
   const c = canvas.getContext('2d'),
     areas = {}
+  if (scale !== 1) c.scale(scale, scale)
   const rnd = random(72)
   c.fillStyle = '#fff'
   c.fillRect(0, 0, 1024, 1024)
@@ -397,10 +400,10 @@ function batch(areas) {
       ['position', positions, 3],
       ['color', colors, 3],
       ['uv', uv, 2],
-      ['coat', finishes, 1],
       ['road', roads, 3],
     ])
       g.setAttribute(name, new T.Float32BufferAttribute(data, n))
+    g.setAttribute('coat', new T.Uint8BufferAttribute(finishes, 1))
     // Body panels are indexed once, including both sides of the glazing.
     g.setIndex(indices)
     g.computeVertexNormals()
@@ -2187,13 +2190,14 @@ function distantCar(g, car) {
     }
     g.box(brake, s * w * 0.823, 0.681, -l, 0.261, 0.191, 0.044)
     g.box(lamp, s * w * 0.71, 0.696, l, 0.328, 0.119, 0.042)
+    const segs = isPhone() ? 6 : 10
     for (const z of [front, rear]) {
       const pt = (j, d, h) => [
         s * (w + h),
-        r + sin((j * PI) / 5) * d * r,
-        z + cos((j * PI) / 5) * d * r,
+        r + sin((j * PI * 2) / segs) * d * r,
+        z + cos((j * PI * 2) / segs) * d * r,
       ]
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < segs; i++) {
         g.face(pt(i, 1, -0.164), pt(i + 1, 1, -0.164), pt(i + 1, 1, 0.031), pt(i, 1, 0.031), black)
         g.face(
           pt(i, 1, 0.031),
@@ -2319,13 +2323,22 @@ export function createTraffic(scene, city, { streetSurface = true } = {}) {
       if (!show) return
       pedestrians ??= createPedestrians(root, city, landmarks)
       pedestrians.update(time, x, z, camera, this.blocked)
+      const phone = isPhone()
+      const loadD2 = (phone ? 105 : 253) ** 2
+      const dropD2 = (phone ? 135 : 327) ** 2
       for (const chunk of chunks.values()) {
         const d = (x - chunk.x) ** 2 + (z - chunk.z) ** 2
-        const alcance=chunk.barrio ? (chunk.far?29:38) : (chunk.far?68:84)
-        const far = chunk.detail && d > alcance ** 2
+        const alcance = phone
+          ? chunk.barrio
+            ? chunk.far ? 18 : 24
+            : chunk.far ? 26 : 34
+          : chunk.barrio
+            ? chunk.far ? 29 : 38
+            : chunk.far ? 68 : 84
+        const far = d > alcance ** 2
         if (chunk.mesh && chunk.far !== far) release(chunk)
-        if (!chunk.mesh && d < 253 ** 2) build(chunk, far)
-        if (chunk.mesh && d > 327 ** 2) release(chunk)
+        if (!chunk.mesh && d < loadD2) build(chunk, far)
+        if (chunk.mesh && d > dropD2) release(chunk)
       }
     },
     dispose() {

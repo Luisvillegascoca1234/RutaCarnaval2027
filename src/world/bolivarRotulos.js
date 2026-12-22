@@ -2,6 +2,7 @@
 // Fraction along frontage, centre height, width, height and stand-off in metres.
 // Keep the lettering on one atlas so every panel adds just four vertices.
 import * as T from 'three'
+import { isPhone, lazyCanvasTexture } from './gpuMemory'
 
 const signs = [
   [1701, 0.695, 3.021, 2.484, 1.021, 0.637, 'JHACIEL - CEL', 'tigo', '#2a3967'],
@@ -354,25 +355,11 @@ function draw(ctx, [m, u, y, w, h, d, title, sub, bg, ink = paper]) {
 }
 
 export function bolivarSigns(scene, coarse) {
-  const canvas = document.createElement('canvas')
-  const C = canvas.getContext('2d')
-  canvas.width = canvas.height = coarse ? 1024 : 2048
-  const rows = Math.ceil(signs.length / 4),
-    size = canvas.width / 4,
-    rh = canvas.height / rows
+  const dim = isPhone() ? 768 : coarse ? 1024 : 2048
+  const rows = Math.ceil(signs.length / 4)
   const vertices = [],
     indices = [],
     uv = []
-  signs.forEach((sign, i) => {
-    C.save()
-    C.translate((i % 4) * size, Math.floor(i / 4) * rh)
-    C.scale(size / 480, rh / 160)
-    C.beginPath()
-    C.rect(0, 0, 480, 160)
-    C.clip()
-    draw(C, sign)
-    C.restore()
-  })
   function attach(key, a, b, u, v, W) {
     for (let j = 0; j < signs.length; j++) {
       const [id, x, y, w, h, d] = signs[j]
@@ -397,9 +384,30 @@ export function bolivarSigns(scene, coarse) {
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
-    const tex = new T.CanvasTexture(canvas)
-    tex.colorSpace = T.SRGBColorSpace
-    tex.anisotropy = 4
+    const tex = lazyCanvasTexture(
+      () => {
+        const canvas = document.createElement('canvas')
+        const C = canvas.getContext('2d')
+        canvas.width = canvas.height = dim
+        const size = canvas.width / 4,
+          rh = canvas.height / rows
+        signs.forEach((sign, i) => {
+          C.save()
+          C.translate((i % 4) * size, Math.floor(i / 4) * rh)
+          C.scale(size / 480, rh / 160)
+          C.beginPath()
+          C.rect(0, 0, 480, 160)
+          C.clip()
+          draw(C, sign)
+          C.restore()
+        })
+        return canvas
+      },
+      (t) => {
+        t.colorSpace = T.SRGBColorSpace
+        t.anisotropy = 4
+      },
+    )
     const mat = new T.MeshLambertMaterial({ map: tex, side: T.DoubleSide })
     const panel = new T.Mesh(geo, mat)
     panel.name = 'Letreros entre Pagador y Potosí'

@@ -3,6 +3,7 @@
 // ascent, and modern 2024–2026 Estación Socavón del Teleférico (OSM WAY 1210449613).
 // Local +x points uphill towards the Socavón, +z north along Avenida Cívica towards Calle Junín.
 import * as T from 'three'
+import { isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
 import { altitude, floorAtDatum, levelObject } from './grade'
 import { plazaPaverMap } from './socavonArt'
@@ -149,14 +150,22 @@ function kit(parent) {
 }
 
 function texture(w, h, paint) {
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  paint(canvas.getContext('2d'))
-  const map = new T.CanvasTexture(canvas)
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 4
-  return map
+  const scale = isPhone() && Math.max(w, h) >= 1024 ? 0.5 : 1
+  return lazyCanvasTexture(
+    () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(w * scale)
+      canvas.height = Math.round(h * scale)
+      const ctx = canvas.getContext('2d')
+      if (scale !== 1) ctx.scale(scale, scale)
+      paint(ctx)
+      return canvas
+    },
+    (map) => {
+      map.colorSpace = T.SRGBColorSpace
+      map.anisotropy = 4
+    },
+  )
 }
 
 function banner(line, bg = '#85253a', fg = '#fff4dc') {

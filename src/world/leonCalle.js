@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lazyCanvasTexture } from './gpuMemory'
 import { sample, random } from './path'
 
 // Winter pollards along 6 de Agosto. Main limbs end at pruning scars,
@@ -99,39 +100,45 @@ function billboard(place) {
     },
     145,
   )
-  const canvas = document.createElement('canvas')
-  canvas.width = 768
-  canvas.height = 420
-  const c = canvas.getContext('2d')
-  const bg = c.createLinearGradient(0, 185, 0, 428)
-  bg.addColorStop(0, '#fcfcfa')
-  bg.addColorStop(0.78, '#cbe3e8')
-  bg.addColorStop(1, '#80c08d')
-  c.fillStyle = bg
-  c.fillRect(0, 0, 768, 420)
-  for (const [word, y, size, color] of [
-    ['NUTRICIÓN', 93, 64, '#525660'],
-    ['HERBALIFE', 161, 67, '#6bab56'],
-    ['Una vida activa', 213, 32, '#5d6066'],
-    ['y saludable', 250, 32, '#5d6066'],
-  ]) {
-    c.fillStyle = color
-    c.font = 'bold ' + size + 'px Arial'
-    c.fillText(word, 52, y)
-  }
-  for (const [color, path] of [
-    ['#362e37', 'M486 421 Q499 352 490 227 Q452 13 602 29 Q716 40 694 230 L758 420Z'],
-    ['#deaca1', 'M438 420 Q474 258 573 235 L563 187 H635 L640 236 Q750 276 768 420Z'],
-    ['#1991b2', 'M473 420L525 252 Q601 396 673 245 L748 420Z'],
-    ['#f1c5b8', 'M537 111 Q632 118 646 67 Q694 184 596 224 Q524 211 537 111Z'],
-    ['#914b50', 'M566 173 Q599 184 618 170 Q599 204 566 173'],
-    ['#553c3c', 'M549 130 Q563 119 578 132 Q565 138 549 130 M606 128 Q625 115 637 126 Q624 134 606 128'],
-  ]) {
-    c.fillStyle = color
-    c.fill(new Path2D(path))
-  }
-  const map = new T.CanvasTexture(canvas)
-  map.colorSpace = T.SRGBColorSpace
+  const map = lazyCanvasTexture(
+    () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 768
+      canvas.height = 420
+      const c = canvas.getContext('2d')
+      const bg = c.createLinearGradient(0, 185, 0, 428)
+      bg.addColorStop(0, '#fcfcfa')
+      bg.addColorStop(0.78, '#cbe3e8')
+      bg.addColorStop(1, '#80c08d')
+      c.fillStyle = bg
+      c.fillRect(0, 0, 768, 420)
+      for (const [word, y, size, color] of [
+        ['NUTRICIÓN', 93, 64, '#525660'],
+        ['HERBALIFE', 161, 67, '#6bab56'],
+        ['Una vida activa', 213, 32, '#5d6066'],
+        ['y saludable', 250, 32, '#5d6066'],
+      ]) {
+        c.fillStyle = color
+        c.font = 'bold ' + size + 'px Arial'
+        c.fillText(word, 52, y)
+      }
+      for (const [color, path] of [
+        ['#362e37', 'M486 421 Q499 352 490 227 Q452 13 602 29 Q716 40 694 230 L758 420Z'],
+        ['#deaca1', 'M438 420 Q474 258 573 235 L563 187 H635 L640 236 Q750 276 768 420Z'],
+        ['#1991b2', 'M473 420L525 252 Q601 396 673 245 L748 420Z'],
+        ['#f1c5b8', 'M537 111 Q632 118 646 67 Q694 184 596 224 Q524 211 537 111Z'],
+        ['#914b50', 'M566 173 Q599 184 618 170 Q599 204 566 173'],
+        ['#553c3c', 'M549 130 Q563 119 578 132 Q565 138 549 130 M606 128 Q625 115 637 126 Q624 134 606 128'],
+      ]) {
+        c.fillStyle = color
+        c.fill(new Path2D(path))
+      }
+      return canvas
+    },
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace
+    },
+  )
   const ad = new T.Mesh(new T.PlaneGeometry(10.714, 5.923), new T.MeshLambertMaterial({ map }))
   ad.rotation.y = Math.PI
   ad.position.set(17.498, 10.17, -0.118)

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { sample } from './path'
-import { plazaTrees, marketTrees } from './plazaTrees'
+import { acquireTreeMaterials, plazaTrees, marketTrees, releaseTreeMaterials } from './plazaTrees'
 import {
   PLAZA_COORD,
   PLAZA_ROT,
@@ -362,12 +362,12 @@ function gardenMaterials(rand) {
   }
 }
 
-function square(root, b, rand, block, rings) {
+function square(root, b, rand, block, rings, treeMats) {
   const { box, beam, bud, at, cylinder, sphere, panel } = b
   const mats = gardenMaterials(rand)
   const shade = (x, z, w, d, y = 0.133, a = 0) =>
     panel('shade', mats.ao, 0xffffff, x, y, z, w, d, a, -PI / 2)
-  const grove = plazaTrees(root, b, block, shade)
+  const grove = plazaTrees(root, b, block, shade, treeMats)
   function surface(material) {
     const pos = [],
       uv = [],
@@ -929,7 +929,8 @@ export function createPlaza(scene, project) {
   const blocked = createPlazaBlocked(centre, beds)
   let built = false,
     market = null,
-    flow = null
+    flow = null,
+    treeMats = null
   function ensureBuilt() {
     if (built) return
     built = true
@@ -937,7 +938,8 @@ export function createPlaza(scene, project) {
     const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
     const b = kit(root)
     const noop = () => {}
-    const materials = square(root, b, rand, noop, [])
+    treeMats = acquireTreeMaterials()
+    const materials = square(root, b, rand, noop, [], treeMats)
     market = marketTrees([], materials)
     marketHolder.add(market)
     monuments(b, noop)
@@ -971,9 +973,12 @@ export function createPlaza(scene, project) {
         })
       geometries.forEach((g) => g.dispose())
       materials.forEach((m) => {
+        if (m.userData?.sharedTree) return
         m.map?.dispose()
         m.dispose()
       })
+      releaseTreeMaterials(treeMats)
+      treeMats = null
     },
   }
 }

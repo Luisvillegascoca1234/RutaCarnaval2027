@@ -1,15 +1,18 @@
 import * as T from 'three'
+import { isPhone, releaseCanvasOnUpload } from './gpuMemory'
 import { random } from './path'
 
 // Reflections are ray-projected onto two parallel streetscapes. A separate
 // garden face replaces the inward-facing facades beside 10 de Febrero. This
 // provides parallax across the windows without any additional scene renders.
 export function streetEnamel(material) {
+  const scale = isPhone() ? 0.5 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = 2048
-  canvas.height = 832
+  canvas.width = 2048 * scale
+  canvas.height = 832 * scale
   const c = canvas.getContext('2d'),
     r = random(163)
+  if (scale !== 1) c.scale(scale, scale)
   function rect(x, y, w, h, color) {
     c.fillStyle = color
     c.fillRect(x, y, w, h)
@@ -174,6 +177,7 @@ export function streetEnamel(material) {
   map.wrapT = T.RepeatWrapping
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 2
+  releaseCanvasOnUpload(map)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.streetStrip = { value: map }
     shader.vertexShader =

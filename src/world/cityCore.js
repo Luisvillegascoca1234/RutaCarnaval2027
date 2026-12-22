@@ -15,6 +15,7 @@ import { crearLetras } from './letreros'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
 import { streetSurface } from './ground'
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { islaEstacion, solarEstacion } from './playaEstacion'
 import { esUnion, esRancheria, esFaro } from './bordeOeste'
 import data, { recorteInicial } from './startBlocks'
@@ -669,77 +670,96 @@ export function createCityCore(scene, options = {}) {
     }
     return 0
   }
+  const phone = isPhone()
+  const buildDist = phone ? 175 : 308
+  const releaseDist = phone ? 215 : 346
+  const detailDist = phone ? 78 : 158
+  const detailVis = phone ? 96 : 178
+  const letterVis = phone ? 94 : 168
+  const detailReleaseDist = 135
+  const kerbEdge = (ring, source, i, outBatch, onlyCentro = false) => {
+    const [x, z] = ring[i]
+    const [a, b] = ring[(i + 1) % ring.length]
+    const d = Math.hypot(a - x, b - z)
+    if (d < 0.11) return
+    const u = (a - x) / d,
+      v = (b - z) / d
+    const n = nearest((x + a) / 2, (z + b) / 2)
+    if (onlyCentro && n.dist <= 54) return
+    const curva = source[i] === source[(i + 1) % source.length]
+    const isCentro =
+      n.dist > 54 &&
+      (curva || (centro ? centro.juntoAlFrente([x, z], [a, b], source[i], source[(i + 1) % source.length]) : false))
+    const suelto =
+      n.dist > 54 && (!isCentro || n.meter > 2839) && !!centro &&
+      centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) &&
+      !enLosa((x + a) / 2 + v * 0.7, (z + b) / 2 - u * 0.7)
+    if (!suelto && ((!isCentro && n.dist > 54) || n.meter > 2839)) return
+    // En cada esquina las piezas se cortan a inglete con las de la arista vecina.
+    const ini = medioGiro(ring, i, -1), fin = medioGiro(ring, i, 1)
+    const p = (t, h, o) => {
+      const alarga = (k) => Math.max(-d / 2.1, o * k)
+      const s = t < 1e-6 ? -alarga(ini) : t > d - 0.02 ? d + alarga(fin) : t
+      return [x + u * s + v * o, h, z + v * s - u * o]
+    }
+    const strip = (start, end, y, dy, z1, z2, col) =>
+      outBatch.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
+    // Donde la rasante quiebra a media cuadra, una sola pieza volaría
+    // sobre la calzada: partir el caz en tramos cortos.
+    const cota = (t) => altitude(x + u * t, z + v * t)
+    const muestras = suelto ? Math.max(5, Math.ceil(d / 2)) : 5
+    const quiebra = Array.from({ length: muestras - 1 }, (_, i) => (i + 1) / muestras).some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
+    const piezas = quiebra ? Math.ceil(d / (suelto ? 0.8 : 2)) : 1
+    for (let k = 0; k < piezas; k++) {
+      const t = (d * k) / piezas,
+        end = (d * (k + 1)) / piezas
+      strip(t, end, 0.001, 0.11, 0, 0, 0x60595a)
+      strip(t, end, 0.004, 0.003, 0.01, 0.41, 0x827a70)
+      strip(t, end, 0.004, 0.004, 0.406, 0.43, 0x635d56)
+    }
+    const mier =
+      (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
+      (x === ringside[0] && z === ringside[1])
+    const count = Math.max(1, Math.round(d / (suelto ? (quiebra ? 0.8 : 4) : mier ? 1.5 : 1.35))),
+      step = d / count
+    for (let k = 0; k < count; k++) {
+      const t = k * step,
+        end = t + step - 0.011
+      const yellow = suelto
+        ? false
+        : isCentro
+        ? !curva && (k < 2 || k >= count - 2)
+        : n.meter < 170
+          ? false
+          : mier
+            ? k % 2 === 0
+            : (n.meter < 1480 && k % 5 < 2) || (k === 0 && d > 10)
+      strip(t, end, 0.02, 0.094, 0.026, 0.026, yellow ? 0xc4984d : mier ? 0x33302e : 0x948779)
+      strip(t, end, 0.094, 0.13, 0.026, -0.016, yellow ? 0xe0b559 : mier ? 0x393834 : 0xbbb1a2)
+      strip(
+        t,
+        end,
+        0.13,
+        0.13,
+        -0.016,
+        -0.17,
+        yellow ? 0xe7bb62 : mier ? 0x454240 : k % 3 === 0 ? 0xb5aba2 : 0xc2b7aa,
+      )
+    }
+  }
   const kerb = (ring, outBatch = kerbs, onlyCentro = false) => {
     const source = originalRing(ring)
-    ring.forEach(([x, z], i) => {
-      const [a, b] = ring[(i + 1) % ring.length]
-      const d = Math.hypot(a - x, b - z)
-      if (d < 0.11) return
-      const u = (a - x) / d,
-        v = (b - z) / d
-      const n = nearest((x + a) / 2, (z + b) / 2)
-      if (onlyCentro && n.dist <= 54) return
-      const curva = source[i] === source[(i + 1) % source.length]
-      const isCentro =
-        n.dist > 54 &&
-        (curva || (centro ? centro.juntoAlFrente([x, z], [a, b], source[i], source[(i + 1) % source.length]) : false))
-      const suelto =
-        n.dist > 54 && (!isCentro || n.meter > 2839) && !!centro &&
-        centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) &&
-        !enLosa((x + a) / 2 + v * 0.7, (z + b) / 2 - u * 0.7)
-      if (!suelto && ((!isCentro && n.dist > 54) || n.meter > 2839)) return
-      // En cada esquina las piezas se cortan a inglete con las de la arista vecina.
-      const ini = medioGiro(ring, i, -1), fin = medioGiro(ring, i, 1)
-      const p = (t, h, o) => {
-        const alarga = (k) => Math.max(-d / 2.1, o * k)
-        const s = t < 1e-6 ? -alarga(ini) : t > d - 0.02 ? d + alarga(fin) : t
-        return [x + u * s + v * o, h, z + v * s - u * o]
+    if (progressive && outBatch === kerbs && !onlyCentro) {
+      for (let i = 0; i < ring.length; i++) {
+        const [x, z] = ring[i],
+          [a, b] = ring[(i + 1) % ring.length]
+        if (Math.hypot(a - x, b - z) < 0.11) continue
+        const c = cell((x + a) / 2, (z + b) / 2)
+        ;(c.kerbEdges ??= []).push([ring, source, i])
       }
-      const strip = (start, end, y, dy, z1, z2, col) =>
-        outBatch.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
-      // Donde la rasante quiebra a media cuadra, una sola pieza volaría
-      // sobre la calzada: partir el caz en tramos cortos.
-      const cota = (t) => altitude(x + u * t, z + v * t)
-      const muestras = suelto ? Math.max(5, Math.ceil(d / 2)) : 5
-      const quiebra = Array.from({ length: muestras - 1 }, (_, i) => (i + 1) / muestras).some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
-      const piezas = quiebra ? Math.ceil(d / (suelto ? 0.8 : 2)) : 1
-      for (let k = 0; k < piezas; k++) {
-        const t = (d * k) / piezas,
-          end = (d * (k + 1)) / piezas
-        strip(t, end, 0.001, 0.11, 0, 0, 0x60595a)
-        strip(t, end, 0.004, 0.003, 0.01, 0.41, 0x827a70)
-        strip(t, end, 0.004, 0.004, 0.406, 0.43, 0x635d56)
-      }
-      const mier =
-        (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
-        (x === ringside[0] && z === ringside[1])
-      const count = Math.max(1, Math.round(d / (suelto ? (quiebra ? 0.8 : 4) : mier ? 1.5 : 1.35))),
-        step = d / count
-      for (let k = 0; k < count; k++) {
-        const t = k * step,
-          end = t + step - 0.011
-        const yellow = suelto
-          ? false
-          : isCentro
-          ? !curva && (k < 2 || k >= count - 2)
-          : n.meter < 170
-            ? false
-            : mier
-              ? k % 2 === 0
-              : (n.meter < 1480 && k % 5 < 2) || (k === 0 && d > 10)
-        strip(t, end, 0.02, 0.094, 0.026, 0.026, yellow ? 0xc4984d : mier ? 0x33302e : 0x948779)
-        strip(t, end, 0.094, 0.13, 0.026, -0.016, yellow ? 0xe0b559 : mier ? 0x393834 : 0xbbb1a2)
-        strip(
-          t,
-          end,
-          0.13,
-          0.13,
-          -0.016,
-          -0.17,
-          yellow ? 0xe7bb62 : mier ? 0x454240 : k % 3 === 0 ? 0xb5aba2 : 0xc2b7aa,
-        )
-      }
-    })
+      return
+    }
+    for (let i = 0; i < ring.length; i++) kerbEdge(ring, source, i, outBatch, onlyCentro)
   }
   const plaza = project([-17.96957, -67.11473])
   function floor(rings, y, tint = white) {
@@ -790,7 +810,7 @@ export function createCityCore(scene, options = {}) {
           )
         } else {
           kerb(ring)
-          if (!centro) pendingKerbRings.push(ring)
+          if (!centro && !progressive) pendingKerbRings.push(ring)
         }
       }
       continue
@@ -924,7 +944,7 @@ export function createCityCore(scene, options = {}) {
     if (conBordillo.has(ring[0].join())) {
       const borde = [...ring].reverse()
       kerb(borde)
-      if (!centro) pendingKerbRings.push(borde)
+      if (!centro && !progressive) pendingKerbRings.push(borde)
     }
     if (jardin) floor([ring], 0.123, stone.set(jardin))
     else if (ring.every(([x, z]) => nearest(x, z).dist > 9))
@@ -967,12 +987,14 @@ export function createCityCore(scene, options = {}) {
   const groundWalk = paving.mesh(walkMat)
   groundWalk.castShadow = false
   scene.add(groundWalk)
-  // El caz va a ras de la calzada: si no comparte sus aristas, el suelo lo tapa a trechos.
-  divideGrade(kerbs.p, kerbs.i, kerbs.u, kerbs.c)
-  const edging = kerbs.mesh(material)
-  edging.name = 'Bordillos'
-  edging.castShadow = false
-  scene.add(edging)
+  if (!progressive && kerbs.p.length) {
+    // El caz va a ras de la calzada: si no comparte sus aristas, el suelo lo tapa a trechos.
+    divideGrade(kerbs.p, kerbs.i, kerbs.u, kerbs.c)
+    const edging = kerbs.mesh(material)
+    edging.name = 'Bordillos'
+    edging.castShadow = false
+    scene.add(edging)
+  }
   const paint = new Batch()
   streetscape(scene, paint, cylinder, blocked)
   const markings = paint.mesh(material)
@@ -1067,7 +1089,8 @@ export function createCityCore(scene, options = {}) {
       if (now !== prev) touchedCells.add(c)
     }
     for (const c of cells.values()) {
-      if (c.group && c.items.some((w) => w.front?.plaza)) touchedCells.add(c)
+      if (c.group && (c.items.some((w) => w.front?.plaza) || (progressive && c.kerbEdges?.length)))
+        touchedCells.add(c)
     }
     for (const c of touchedCells) {
       c.hasFront = !!c.inscripciones || c.items.some((w) => w.front)
@@ -1110,6 +1133,38 @@ export function createCityCore(scene, options = {}) {
     }
   }
 
+  function pruneUnusedAtlases() {
+    if (!phone) return
+    const used = new Set()
+    for (const c of cells.values()) {
+      if (!c.group) continue
+      for (const m of c.group.children) if (m.material) used.add(m.material)
+    }
+    if (mierMat && !used.has(mierMat)) {
+      mierMat.map?.dispose()
+      mierMat.dispose()
+      mierMat = null
+    }
+    if (shopMat && !used.has(shopMat)) {
+      shopMat.map?.dispose()
+      shopMat.dispose()
+      shopMat = null
+    }
+    if (marketMat && !used.has(marketMat)) {
+      marketMat.map?.dispose()
+      marketMat.dispose()
+      marketMat = null
+    }
+    for (let k = 0; k < frontMats.length; k++) {
+      const fm = frontMats[k]
+      if (fm && !used.has(fm)) {
+        fm.map?.dispose()
+        fm.dispose()
+        frontMats[k] = null
+      }
+    }
+  }
+
   function triggerKey(key) {
     let p = null
     if (key === 'mier') p = ensureMier()
@@ -1121,13 +1176,15 @@ export function createCityCore(scene, options = {}) {
       const wrapped = p
         .then((ok) => {
           inFlight.delete(key)
-          if (disposed || ok === false) return
+          if (disposed) return
           let marked = false
           for (const c of cells.values()) {
             if (c.group && c.waitingChunks?.has(key)) {
               c.waitingChunks.delete(key)
-              c.dirty = true
-              marked = true
+              if (ok !== false && c.waitingChunks.size === 0) {
+                c.dirty = true
+                marked = true
+              }
             }
           }
           if (marked) needsRebuild = true
@@ -1207,7 +1264,7 @@ export function createCityCore(scene, options = {}) {
     }
     c.group = new T.Group()
     if (c.arboles && centro) {
-      groveMaterials ??= centro.treeMaterials()
+      groveMaterials ??= centro.acquireTreeMaterials()
       const grove = centro.plazaTrees(c.group, {}, () => {}, () => {}, groveMaterials)
       for (const tree of c.arboles) grove.tree(...tree)
       grove.finish()
@@ -1245,6 +1302,17 @@ export function createCityCore(scene, options = {}) {
       }
     }
     if (walls.p.length) c.group.add(ajustada(walls.mesh(getMasonry())))
+    if (progressive && c.kerbEdges?.length) {
+      const kb = new Batch()
+      for (const [ring, source, idx] of c.kerbEdges) kerbEdge(ring, source, idx, kb, false)
+      if (kb.p.length) {
+        divideGrade(kb.p, kb.i, kb.u, kb.c)
+        const km = kb.mesh(material)
+        km.name = 'Bordillos'
+        km.castShadow = false
+        c.group.add(km)
+      }
+    }
     scene.add(c.group)
   }
 
@@ -1296,10 +1364,26 @@ export function createCityCore(scene, options = {}) {
     c.detailsBuilt = true
   }
 
+  function releaseDetails(c) {
+    if (!c.group || !c.detailsBuilt) return
+    for (const key of ['details', 'panels', 'letters']) {
+      if (c[key]) {
+        c.group.remove(c[key])
+        c[key].geometry.dispose()
+        c[key] = null
+      }
+    }
+    c.detailsBuilt = false
+  }
+
   function updateVisibility(c, d) {
-    if (c.details) c.details.visible = d < 178
-    if (c.panels) c.panels.visible = d < 178
-    if (c.letters) c.letters.visible = d < 168
+    if (phone && c.detailsBuilt && d > detailReleaseDist) {
+      releaseDetails(c)
+      return
+    }
+    if (c.details) c.details.visible = d < detailVis
+    if (c.panels) c.panels.visible = d < detailVis
+    if (c.letters) c.letters.visible = d < letterVis
   }
 
   function preloadAt(x, z) {
@@ -1309,7 +1393,7 @@ export function createCityCore(scene, options = {}) {
     }
     const seen = new Set()
     for (const c of cells.values()) {
-      if (Math.hypot(c.x - x, c.z - z) > 308) continue
+      if (Math.hypot(c.x - x, c.z - z) > buildDist) continue
       const keys = collectNeededChunks(c, centro)
       if (keys.length && c.group) {
         c.waitingChunks ??= new Set()
@@ -1372,6 +1456,7 @@ export function createCityCore(scene, options = {}) {
 
     if (!firstFrame && !centroApplied) {
       ensureCentroGrid()
+      if (!urgent) return
     }
     if (!firstFrame && !groundFinished && centroApplied) {
       groundMask.finishFull(lots, centro.rodaduras)
@@ -1400,24 +1485,27 @@ export function createCityCore(scene, options = {}) {
     }
 
     const queue = []
+    let releasedAny = false
     for (const c of cells.values()) {
       const d = Math.hypot(c.x - x, c.z - z)
-      if (d > 346) {
+      if (d > releaseDist) {
+        if (c.group) releasedAny = true
         release(c)
         continue
       }
-      if (d > 308) continue
+      if (d > buildDist) continue
       if (c.group && !c.dirty) {
         updateVisibility(c, d)
         if (!firstFrame && c.waitingChunks?.size) {
           for (const k of c.waitingChunks) triggerKey(k)
         }
-        if (d >= 158 || c.detailsBuilt || !c.hasFront) continue
+        if (d >= detailDist || c.detailsBuilt || !c.hasFront) continue
       }
       const dot = flen > 1e-4 && d > 1 ? ((c.x - x) * fx + (c.z - z) * fz) / d : 0
       const score = d * (1 - 0.35 * dot)
       queue.push({ c, d, dot, score })
     }
+    if (releasedAny) pruneUnusedAtlases()
 
     if (!queue.length) {
       hasPendingCells = false
@@ -1430,10 +1518,10 @@ export function createCityCore(scene, options = {}) {
       let remaining = 0
       for (const item of queue) {
         const { c, d, dot } = item
-        const immediate = d < 145 && (d < 62 || flen <= 1e-4 || dot > 0.08)
+        const immediate = d < (phone ? 120 : 145) && (d < 62 || flen <= 1e-4 || dot > 0.08)
         if (immediate) {
           buildBase(c, true)
-          if (d < 145 && !c.detailsBuilt && c.hasFront) buildDetails(c)
+          if (d < detailDist && !c.detailsBuilt && c.hasFront) buildDetails(c)
           updateVisibility(c, d)
         } else {
           remaining++
@@ -1449,9 +1537,9 @@ export function createCityCore(scene, options = {}) {
       let built = 0
       for (const item of queue) {
         const { c, d } = item
-        if (d < 165 || performance.now() - t0 < budgetMs) {
+        if (d < (phone ? 125 : 165) || performance.now() - t0 < budgetMs) {
           buildBase(c)
-          if (d < 158 && !c.detailsBuilt && c.hasFront) buildDetails(c)
+          if (d < detailDist && !c.detailsBuilt && c.hasFront) buildDetails(c)
           updateVisibility(c, d)
           built++
         } else {
@@ -1470,7 +1558,7 @@ export function createCityCore(scene, options = {}) {
     for (const { c, d } of queue) {
       if (built > 0 && performance.now() - t0 >= budgetMs) break
       buildBase(c)
-      if (d < 158 && !c.detailsBuilt && c.hasFront) buildDetails(c)
+      if (d < detailDist && !c.detailsBuilt && c.hasFront) buildDetails(c)
       updateVisibility(c, d)
       built++
     }
@@ -1526,9 +1614,9 @@ export function createCityCore(scene, options = {}) {
         edgingCentro.geometry.dispose()
         edgingCentro = null
       }
-      for (const mat of Object.values(groveMaterials || {})) {
-        mat.map.dispose()
-        mat.dispose()
+      if (groveMaterials) {
+        centro?.releaseTreeMaterials(groveMaterials)
+        groveMaterials = null
       }
       masonry?.map.dispose()
       masonry?.dispose()

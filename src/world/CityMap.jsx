@@ -305,6 +305,8 @@ export default function CityMap({ jugador, marcador, lugar, viajar, marcar, cerr
       cancelAnimationFrame(cuadro)
       clearTimeout(reloj)
       clearTimeout(largo)
+      canvas.width = 0
+      canvas.height = 0
     }
   }, [])
   useEffect(() => api.current?.pedir(), [marcador, lugar])

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import stores from './comercios.json'
 import { random, sample, nearest } from './path'
 
@@ -70,10 +71,12 @@ const palette = {
   computer: ['#333032', '#34cede'],
 }
 function bakeStoreCanvas() {
+  const scale = isPhone() ? 0.5 : 1
   const cv = document.createElement('canvas')
-  cv.width = 2048
-  cv.height = 1536
+  cv.width = 2048 * scale
+  cv.height = 1536 * scale
   const c = cv.getContext('2d')
+  if (scale !== 1) c.scale(scale, scale)
   const gloss = c.createLinearGradient(0, 0, 0, 128)
   gloss.addColorStop(0, '#0005')
   gloss.addColorStop(0.25, '#ffffff12')

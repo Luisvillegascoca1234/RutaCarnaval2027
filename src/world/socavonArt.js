@@ -1,12 +1,15 @@
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 
 // Original vector and tempera-style studies for the retablo and Marian banners.
 // These are drawn at load time and do not require a network or a Street View image.
 export function sacredArt() {
+  const scale = isPhone() ? 0.5 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = 2048
-  canvas.height = 1536
+  canvas.width = 2048 * scale
+  canvas.height = 1536 * scale
   const c = canvas.getContext('2d')
+  if (scale !== 1) c.scale(scale, scale)
   let seed = 61355
   const r = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   function grad(a, b, x = 0, y = 0, u = 512, v = 768) {

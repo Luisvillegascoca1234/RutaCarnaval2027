@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lazyCanvasTexture } from './gpuMemory'
 import { sample } from './path'
 
 // East pavement, starting at Héroes del Chaco. The pole locations are
@@ -275,10 +276,12 @@ function powerLine(b, block, origin) {
 // The five metal panels over the approach are present in the historic view
 // of Héroes del Chaco. Recreate the lettering and pictograms locally.
 function signFace(w, h) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 2048
-  canvas.height = 256
-  const c = canvas.getContext('2d')
+  const map = lazyCanvasTexture(
+    () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 2048
+      canvas.height = 256
+      const c = canvas.getContext('2d')
   const chalk = '#fffcf3',
     ink = '#272429'
   const gradient = c.createLinearGradient(0, 0, 0, 256)
@@ -406,9 +409,13 @@ function signFace(w, h) {
       c.fill()
     }
   }
-  const map = new T.CanvasTexture(canvas)
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 8
+      return canvas
+    },
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace
+      tex.anisotropy = 8
+    },
+  )
   const mesh = new T.Mesh(
     new T.PlaneGeometry(w, h),
     new T.MeshLambertMaterial({ map, emissive: 0x10110b }),

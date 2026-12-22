@@ -5,6 +5,7 @@ import { bisaPaint, bisaDetails } from './bisa'
 import { hotelPaint, hotelDetails } from './mierHotel'
 import { pharmacyPaint, pharmacyDetails } from './mierBotica'
 import * as T from 'three'
+import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
 
 // Elevaciones propias. El origen de cada alzado es la esquina inferior izquierda.
@@ -49,12 +50,16 @@ const bays = [1.6, 4.55, 7.69, 11.41, 16.91]
 const W = 4096,
   H = 2048
 export function createMierAtlas() {
-  const canvas = document.createElement('canvas'),
-    low = matchMedia('(pointer:coarse)').matches ? 0.5 : 1
-  canvas.width = W * low
-  canvas.height = H * low
-  const c = canvas.getContext('2d'),
-    r = random(766)
+  return lazyCanvasTexture(
+    () => {
+      const canvas = document.createElement('canvas'),
+        low = isPhone() ? 0.25 : isCoarse() ? 0.5 : 1
+      canvas.width = W * low
+      canvas.height = H * low
+      // Pintado con la gráfica a este tamaño, el atlas cuelga algunos controladores Intel
+      // y se pierde el contexto WebGL: en el teléfono se pinta por software.
+      const c = canvas.getContext('2d', { willReadFrequently: isPhone() }),
+        r = random(766)
   const rect = (x, y, w, h, fill) => {
     c.fillStyle = fill
     c.fillRect(x, y, w, h)
@@ -449,10 +454,13 @@ export function createMierAtlas() {
     }
     c.restore()
   }
-  const tex = new T.CanvasTexture(canvas)
-  tex.anisotropy = 8
-  tex.colorSpace = T.SRGBColorSpace
-  return tex
+      return canvas
+    },
+    (tex) => {
+      tex.anisotropy = 8
+      tex.colorSpace = T.SRGBColorSpace
+    },
+  )
 }
 
 export function mierFacade(atlas, models, w, pt, box) {
