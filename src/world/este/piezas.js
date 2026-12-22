@@ -98,8 +98,11 @@ export const esquinaAroma = (obstaculo) => {
 export const jardineras = (largo, tramo, ancho = 1.1) => (obstaculo, arbol) => {
   const n = Math.floor(largo / tramo), centros = Array.from({ length: n }, (_, i) => (i + .5) * largo / n)
   centros.forEach((s, i) => arbol(s + (i % 2 ? 2.6 : -2.2), 0, 2.6 + (i * 7 % 5) * .32, 'copa'))
-  return ({ caja, globo }) => centros.forEach((s, i) => {
+  const faroles = centros.slice(1).map((s) => s - largo / n / 2)
+  for (const s of faroles) obstaculo(s, 0, .28)
+  return ({ caja, globo, tubo }) => centros.forEach((s, i) => {
     const l = largo / n - 3.4
+    if (i) farolRojo(tubo, faroles[i - 1], 0)
     caja(s, .3, 0, l, .34, ancho * 2, 0xb0564a)
     caja(s, .31, 0, l - .3, .37, ancho * 2 - .3, 0x74904f)
     caja(s, .5, 0, l, .06, .12, 0x9c4a40)
