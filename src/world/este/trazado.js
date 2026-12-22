@@ -139,7 +139,8 @@ function callesMedidas(align, mover) {
   los([4.4, 1.3], [3.55, .45], [-5.24, 688.07, 19.16, 577.19], [-7.02, 689.18, 18.04, 575.33])
   los(0, -.85, [-18.04, 695.88, -44.47, 797.28], [-16.2, 694.78, -43.41, 799.13])
   los(4.4, 3.55, [-34.24, 800.06, -7.73, 698.37], [-36.07, 801.13, -8.81, 696.57])
-  // Paralelas 1 a 4 a Brasil: sobra casi todo por el oeste.
+  // Paralelas 1 a 4 a Brasil: sobra casi todo por el oeste. En las panorámicas de sus bocas, con la
+  // cámara a 3,05 m, miden de 5,4 a 6,5 m.
   los(3.7, 2.85,
     [130.68, 468.61, 99.34, 587.2], [132.52, 467.54, 100.41, 589.01],
     [170.14, 478.82, 139.32, 597.12], [171.97, 477.74, 140.4, 598.94],
@@ -148,7 +149,7 @@ function callesMedidas(align, mover) {
     [109.63, 589.75, 140.95, 471.26], [107.79, 590.84, 139.88, 469.44],
     [149.58, 599.79, 180.4, 481.47], [147.76, 600.85, 179.33, 479.65],
     [229.55, 620.17, 259.32, 501.89], [227.74, 621.24, 258.23, 500.06])
-  // La 3 es casi un pasillo: se estrecha por los dos lados.
+  // En la 3 sobra por los dos lados.
   los(3, 2.15, [209.85, 489.09, 179.06, 607.79], [211.68, 488.01, 180.14, 609.64])
   los(1.4, .55, [189.33, 610.41, 220.11, 491.75], [187.5, 611.52, 219.03, 489.92])
   // Pasaje sin salida al este de Raika Bakovic: el fondo hace chaflán y se lleva por esquinas.

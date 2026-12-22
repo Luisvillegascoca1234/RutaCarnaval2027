@@ -97,7 +97,9 @@ export const estimadas = [
   // Calles paralelas al este de Avenida Brasil, entre Rodríguez y León.
   ...calle('PARALELA 1 A BRASIL', 'RODRIGUEZ', 'LEÓN',
     E('109.63,589.75', 'm10ak m20.6lk j29.6cn j36.4cn b40.4yo j47.6gp j53gn j63cn j75cn t85.6ln m92gk b97gp m112gk d121so m122.6gn'),
-    O('130.68,468.61', 'd12.4gn m29.6gk d35lk m41gn b55bw j66.6cn m70gk b79.4gp j93.4yv b101.6gp m105gn t118cn m122.7ak')),
+    // Los últimos 17 m, junto a León, son una franja de tierra con un cordón de piedra y las casas detrás.
+    oeste('130.68,468.61', [...serie(0, 'd12.4gn m29.6gk d35lk m41gn b55bw j66.6cn m70gk b79.4gp j93.4yv b101.6gp m105.6lk'),
+      tapia(122.7, .3, 0x9a8f80, '', { coro: 0x8a7f70, tierra: 3.7, casa: { d: 3.6, h: 2.7, hondo: 6, color: 0xc4b395, s: [105.6, 115.4], baja: 'p@107.4:r v1.2x.9@110.4:m', cub: ['chapa', .7, 0xa39a8f] } })], anonima)),
   ...calle('PARALELA 2 A BRASIL', 'RODRIGUEZ', 'LEÓN',
     E('149.58,599.79', 'm12gn b21.4gp j31cn j42cn j54.4sk j63.6gp j75gn j82.6gp b93.6sn d105.4rr q115.6lk d122.3gp'),
     O('170.14,478.82', 'b10.6gn m15.6gk j34.6cn j46.4cn t51.6gp m61.6gk b64.8rr d69.8bp j78.8cn b85sk j91cn d100yo m104gk d114.6gp m122.2gn')),
