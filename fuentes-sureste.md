@@ -75,7 +75,7 @@ cruce. Lo demás lleva alzados sobrios y sin rótulos.
 | Sucre | Esquinas de Raika y Brasil observadas, con la casa de fiestas de tres órdenes de arcos; el resto, estimado |
 | Murguía y Aldana | Esquinas de Raika y Brasil observadas, con el edificio de balcones curvos de Murguía; el resto, estimado |
 | Tejerina, al sur de Montesinos | Esquinas con Ejército, Ayacucho, Junín, Mier y Bolívar observadas; el resto, estimado |
-| Tarapacá, vereda oeste | Esquinas con Ejército, Ayacucho, Junín, Mier y Bolívar observadas; el resto, estimado |
+| Tarapacá, vereda oeste, de Ejército a Bolívar | Esquinas con Ejército, Ayacucho, Junín, Mier y Bolívar observadas; el resto, estimado |
 | Callejón entre Bolívar, Sucre y Murguía, y pasajes de chalés al norte | Estimado por satélite. La torre de once plantas de Sucre también |
 | Patios de manzana y remates de calles ciegas | Estimado por satélite |
 | Andén, playa de vías, vagones y talleres | Posición, largo y colores de cubierta del satélite; alzados estimados |
@@ -148,6 +148,38 @@ En Junín y Ayacucho, entre la 6 de Agosto y Raika Bakovic, la calle mide unos
 14 m y el mapa daba 10,6 m. El muro sur gira sobre la esquina de la 6 de Agosto
 hasta retirarse 4,2 m y 3,8 m en la de Raika Bakovic. Los lotes ya estudiados
 junto a la ruta conservan ancho y alzado, y se retiran entre 0 y 2 m con el giro.
+
+## Los límites de la ciudad
+
+Manzanas que se ven desde el borde del paseo y no se pisan. Sustituyen a la
+fachada estimada común del cinturón. Están en
+[cinturonSoria.js](src/world/sureste/cinturonSoria.js),
+[cinturonPagador.js](src/world/sureste/cinturonPagador.js),
+[cinturonHospital.js](src/world/sureste/cinturonHospital.js) y
+[cinturonTarapaca.js](src/world/sureste/cinturonTarapaca.js).
+
+| Lugar | Observado | Estimado |
+| --- | --- | --- |
+| Soria Galvarro, vereda oeste, de Ballivián a San Felipe | Panorámicas de 2015: lotes, plantas, colores y vanos | Las dos últimas cuadras, de San Felipe al sur, por satélite |
+| Ballivián, de Soria Galvarro a La Plata | Vereda sur y peldaños de la calzada, en panorámicas de 2015 | Los peldaños se adaptaron a la calle ya estrechada; su número es aproximado |
+| La Plata, de Ballivián a Arce | Las dos veredas, en panorámicas de 2015 | Las cuadras al sur de Arce, por satélite |
+| San Felipe, al oeste de Soria Galvarro | Las dos veredas hasta La Plata y la vereda sur siguiente, en panorámicas de 2015 | Vereda norte al oeste de La Plata |
+| Torres de La Plata y la de atrás | Planta y alto, en el satélite de 2026. Son posteriores a las fotos | Fachadas |
+| Arce y Presidente Montes, al oeste de Soria Galvarro | Lotes y cubiertas, por satélite | Alzados |
+| San Felipe, vereda sur, de Potosí a la vía | Panorámicas de agosto de 2015 | Fondos de lote |
+| Potosí, Pagador y Velasco Galvarro, de San Felipe a Santa Bárbara, y Arce entre ellas | Panorámicas de 2015: lotes, alturas, vanos, árboles, postes y faroles de brazo naranja | Lo que tapan los árboles y los fondos de lote. En Potosí las fotos muestran un solar donde el satélite de 2026 tiene plazuela y cancha: se siguió el satélite |
+| Borde de la playa de vías, al este de Velasco Galvarro | Muros y cubiertas, por satélite | Alzados |
+| Santa Bárbara, detrás del hospital, y el callejón ajardinado que baja de ella | Lotes, cubiertas, matas y una losa en obra, por satélite | Alzados |
+| Tarija, al sur de Jaén | Vereda oeste, en panorámicas | Vereda este: lotes y cubiertas del satélite, alzados estimados |
+| Tarapacá, vereda oeste, de Herrera a Montesinos y la cuadra siguiente | Panorámicas de agosto de 2015: edificio de cinco pisos de la esquina, tapias, casa de tres niveles revocada y edificio blanco de miradores | Fondos de lote. El frente a Montesinos de la casa de la esquina, por satélite |
+
+Dos veredas se corrieron hasta donde las ponen las fotos: la oeste de Velasco
+Galvarro, 3,5 m entre San Felipe y Arce, y la oeste de Tarapacá, 11 m entre
+Herrera y Montesinos.
+
+Quedan con la fachada estimada común las manzanas sin panorámica a más de 100 m
+del paseo: el resto de Tarija y Santa Bárbara hacia el sur, el fondo de
+Presidente Montes y las del colegio al este de la vía.
 
 ## Calzadas
 
