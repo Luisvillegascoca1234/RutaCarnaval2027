@@ -8,6 +8,7 @@ import { altitude, cerroLibre } from './grade'
 import { cajaSierra, cotaSierra } from './oeste/sierra'
 import { pisaCamino } from './oeste/caminos'
 import { mallaLadera } from './oeste/ladera'
+import { casasLadera } from './noreste/huellas'
 
 // Projected OpenStreetMap summit positions (metres). Heights, ravines and
 // individual hillside dwellings are artistic estimates from the street views.
@@ -95,7 +96,7 @@ export function hillFloor(x, z) {
 }
 
 const pieKaluyo = [
-  [0, -850], [200, -862], [385, -866], [402, -899], [520, -899],
+  [0, -927], [72, -927], [80, -907], [166, -907], [186, -903], [262, -867], [370, -866], [384, -901], [402, -899], [520, -899],
   [560, -926], [596, -950], [625, -985], [690, -1010],
 ]
 let cordillera = null
@@ -128,6 +129,8 @@ function levantarCordillera() {
   // Falda oriental sobre la Washington. El pie sigue las casas del lado
   // alto de la calle y la ladera sube hasta la avenida Panorámica. La misma
   // forma se descuenta en scripts/relieve.py al preparar el suelo.
+  // El pie se ha retirado después al poniente de la Soria Galvarro, donde hay
+  // manzanas, y en las gradas de Rodríguez, que quedaban bajo la ladera.
   const falda = (x, z) => {
     let i = 1
     while (i < pieKaluyo.length - 1 && z > pieKaluyo[i][0]) i++
@@ -268,7 +271,8 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
       const floors = r() < 0.49 ? 1 : r() < 0.84 ? 2 : 3
       // Las que quedarían dentro de la sierra se asientan sobre ella.
       const suelo = x < -1540 ? max(y, getSierra().at(x, z)) : y
-      if (suelo > cap + 6 || pisaCamino(x, z, w / 2 + 1)) return
+      // En la ladera de la Soria Galvarro las casas salen de sus huellas.
+      if (suelo > cap + 6 || pisaCamino(x, z, w / 2 + 1) || (x > -1126 && z < 404)) return
       residential.house(x, z, suelo + 0.72, d, w, 3.06 * floors, angle, floors)
       if (walk) homes.push({ x, z, w: w / 2 + 0.18, d: d / 2 + 0.18 })
     }
@@ -321,6 +325,7 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
         if (j % 7 === 6) continue
         terrace(kaluyo, x, z, 0.06 * sin(j), 40)
       }
+    for (const [x, z, d, w, giro, plantas] of casasLadera()) residential.house(x, z, kaluyo.at(x, z) + .72, d, w, 2.9 * plantas, giro, plantas)
     const village = residential.mesh()
     atmospheric(village.material)
     root.add(village)

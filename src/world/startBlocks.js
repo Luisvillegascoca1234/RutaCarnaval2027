@@ -6,6 +6,7 @@ import { frentePlaza } from './frentePlaza'
 import { ensancharAceras } from './acerasAncho'
 import { manzanasMier } from './oeste/trazado'
 import cinturon from './cinturon.json'
+import { manzanasNoreste } from './noreste/trazado'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
 // Keep the raw polygons intact and adjust the pavement and building together.
@@ -89,5 +90,5 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
 // aristas que declara el trazado de su zona.
 export default {
   ...data,
-  blocks: [...blocks, ...[...manzanasMier, ...cinturon.blocks].map(([type, ...rings]) => [type, ...rings.map((ring) => ajustarBase(ring, type))])],
+  blocks: [...blocks, ...[...manzanasMier, ...cinturon.blocks, ...manzanasNoreste].map(([type, ...rings]) => [type, ...rings.map((ring) => ajustarBase(ring, type))])],
 }
