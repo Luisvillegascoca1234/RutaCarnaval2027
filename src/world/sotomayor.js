@@ -1,3 +1,4 @@
+import { potosiEste, potosiOeste } from './noreste/colas'
 import { acera, cuadra, predio as casa, puerta, porton, local, cortina } from './predios'
 
 const liso={plainRoof:true}
@@ -102,18 +103,20 @@ export const sotomayor=[
       casa(18.435,'odontologiaSotoNorte',7.056,0xd2cabc,[],liso),
     ].map(p=>({...p,fondo:6.4})),{adoquin:true,postes:[7.36,33.41,71.538,102.11,131.51],aparcar:[],eje:4.1})),
   // La esquina de la clínica, al norte del último cruce transitable.
-  // Sólo se detalla la primera parte de la cuadra de Santa Cruz.
+  // El tramo de Potosí hasta Santa Cruz está en noreste/colas.js.
   ...cuadra(pot,'SANTA CRUZ',sur,
     acera(-291.25,-452.44,[
-      casa(10.1,'adobe',4.715,'piedra',[puerta(),puerta()]),
-      casa(10.63,'vecindad',7.524,'cemento',[puerta(),puerta(),porton()]),
-      casa(10.555,'adobe',4.043,0xbbb0a0,[puerta(),puerta(),puerta()]),
-      casa(4.971,'portadaTejas',3.912,'cal',[],liso),
-      casa(7.534,'polimedica',10.653,0xeee3b8,[],{...liso,customRoof:true}),
-    ],{retorno:'inicio',conservar:6,sinInicio:true,sinEje:true}),
+      ...potosiOeste,
+      casa(10.701,'adobe',4.715,'piedra',[puerta(),puerta()]),
+      casa(11.262,'vecindad',7.524,'cemento',[puerta(),puerta(),porton()]),
+      casa(11.183,'adobe',4.043,0xbbb0a0,[puerta(),puerta(),puerta()]),
+      casa(5.267,'portadaTejas',3.912,'cal',[],liso),
+      casa(7.982,'polimedica',10.653,0xeee3b8,[],{...liso,customRoof:true}),
+    ],{sinInicio:true,sinEje:true}),
     acera(-304.22,-330.15,[
-      casa(14.134,'ladrillo',7.632,'ladrillo',[porton(),puerta()]),
-      casa(10.412,'cinta',7.27,0xe4ddcd,[puerta(),puerta(),local('','visillo')],{marco:0x754232,ejes:3}),
-      casa(11.273,'smileSoto',7.694,0xd0a96f,[],liso),
-    ],{retorno:'inicio',conservar:7,sinInicio:true,sinEje:true})),
+      ...potosiEste,
+      casa(13.506,'ladrillo',7.632,'ladrillo',[porton(),puerta()]),
+      casa(9.949,'cinta',7.27,0xe4ddcd,[puerta(),puerta(),local('','visillo')],{marco:0x754232,ejes:3}),
+      casa(10.772,'smileSoto',7.694,0xd0a96f,[],liso),
+    ],{sinInicio:true,sinEje:true})),
 ]
