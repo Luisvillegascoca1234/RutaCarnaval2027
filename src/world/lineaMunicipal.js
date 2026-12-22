@@ -4,6 +4,7 @@ import { ajustarPotosiNorte } from './potosiNorteTrazado'
 import { ajustarOctubreSur } from './octubreSurTrazado'
 import { ajustarOctubreNorte } from './octubreNorteTrazado'
 import { cortarEsquinas,ochavas } from './ochavas'
+import { anchosZonas } from './zonas'
 import { ensancheSucre } from './sucreTrazado'
 // El ancho por tipo de vía asignaba casi 13 m de calzada a toda 6 de
 // Octubre. Entre Ayacucho y Bolívar se ve una fila de vehículos y al sur
@@ -305,6 +306,7 @@ align(aceraAncha(1.357,.55),[-443.67,486.11,-541.77,491.09],[-442.36,487.55,-543
   [-543.55,501.79,-445.28,496.81],[-544.85,500.36,-443.51,495.21])
 align(aceraAncha(1.087,.55),[-558.02,492.33,-673.8,505.23],[-556.74,493.7,-675.14,506.895],
   [-670.97,515.58,-559.74,503.19,2],[-672.61,514.27,-557.97,501.48,2])
+anchosZonas(align,aceraAncha)
 const originals = new WeakMap()
 export const originalRing = ring => originals.get(ring) || ring
 export function registrarOriginal(ring, source) {

@@ -1,6 +1,10 @@
 import { paseantesVillarroel } from './paseoVillarroel'
 import { estacionarFondoSur } from './fondoSur'
 import { estacionarPetotSur } from './petotSurSubida'
+import { aparcadosNoreste } from './noreste/mobiliario'
+import { aparcadosEste } from './este/mobiliario'
+import { aparcadosSureste } from './sureste/mobiliario'
+import { aparcadosOeste } from './oeste/mobiliario'
 import { taxisEstacion, paseoEstacion } from './playaEstacion'
 import { puntoUnion, pisoUnion, anguloUnion } from './pisoUnion'
 import { puntoPadilla } from './plazuelaPadilla'
@@ -119,6 +123,7 @@ export function estacionarCentro(city,cars,place) {
   taxisEstacion(aparcado)
   estacionarFondoSur(aparcado)
   estacionarPetotSur(aparcado)
+  for(const f of [aparcadosNoreste,aparcadosEste,aparcadosSureste,aparcadosOeste])f(aparcado)
   const giro=Math.PI
   for(const [index,t] of tramos.entries()){
     const r=random(t.semilla+681), pick=items=>items[Math.floor(r()*items.length)]

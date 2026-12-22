@@ -87,8 +87,14 @@ import { caroOeste } from './caroOeste'
 import { cochabambaLinares } from './cochabambaLinares'
 import { ayacuchoRampa } from './ayacuchoRampa'
 import { petotSur } from './petotSur'
+import { acerasNoreste } from './noreste/aceras'
+import { acerasEste } from './este/aceras'
+import { acerasSureste } from './sureste/aceras'
+import { acerasOeste } from './oeste/aceras'
+import { medianerasZonas } from './zonas'
 
-export const aceras = [...ballivian,...floresOeste,...sotomayor,...barrientos,...paseoPotosi,...acerasUnion,...laPaz,...callejonTupiza,...soriaRancheria,...soriaHerrera,...soriaCaro,...frentesDiagonal,...gradasMontesinos,...prediosPresidente,...frenteExplanada,...plataMontesinos,...plataAvaroa,...plataLeon,...surAldana,...comercioNoviembre,...aldana,...potosiNorte,...octubreSur,...octubreNorte,...octubre,...potosi,...pagadorNorte,...pagadorSur,...transversalesNorte,...junin,...adolfoMier,...sucre,...murguia,...sargentoFlores,...oblitas,...villarroel,...aroma,...rodriguez,...leon,...primeroNoviembre,...herrera,...velasco,...velascoNorte,...ayacucho,...soria,...plataSur,...octubreComercial,...potosiComercial,...montesinos,...washington,...cochabambaOeste,...colegiosOeste,...sucreColegios,...linaresColegios,...bolivarEste,...bolivarOeste,...sucreMontes,...enlaceSocavon,...mierPetot,...transversalesSucre,...mercadoLopez,...washingtonNorte,...ayacuchoMercado,...cochabambaMercado,...juninMercado,...montesMercado,...camachoMercado,...caroCochabambaOeste,...plataMercado,...ayacuchoJuninOeste,...linaresMercado,...petotMercado,...mercadoBordes,...caroSur,...hospitalSur,...ballivianSur,...murguiaSur,...caroOeste,...cochabambaLinares,...ayacuchoRampa,...petotSur,...arceSur,...sanFelipe]
+export const aceras = [...ballivian,...floresOeste,...sotomayor,...barrientos,...paseoPotosi,...acerasUnion,...laPaz,...callejonTupiza,...soriaRancheria,...soriaHerrera,...soriaCaro,...frentesDiagonal,...gradasMontesinos,...prediosPresidente,...frenteExplanada,...plataMontesinos,...plataAvaroa,...plataLeon,...surAldana,...comercioNoviembre,...aldana,...potosiNorte,...octubreSur,...octubreNorte,...octubre,...potosi,...pagadorNorte,...pagadorSur,...transversalesNorte,...junin,...adolfoMier,...sucre,...murguia,...sargentoFlores,...oblitas,...villarroel,...aroma,...rodriguez,...leon,...primeroNoviembre,...herrera,...velasco,...velascoNorte,...ayacucho,...soria,...plataSur,...octubreComercial,...potosiComercial,...montesinos,...washington,...cochabambaOeste,...colegiosOeste,...sucreColegios,...linaresColegios,...bolivarEste,...bolivarOeste,...sucreMontes,...enlaceSocavon,...mierPetot,...transversalesSucre,...mercadoLopez,...washingtonNorte,...ayacuchoMercado,...cochabambaMercado,...juninMercado,...montesMercado,...camachoMercado,...caroCochabambaOeste,...plataMercado,...ayacuchoJuninOeste,...linaresMercado,...petotMercado,...mercadoBordes,...caroSur,...hospitalSur,...ballivianSur,...murguiaSur,...caroOeste,...cochabambaLinares,...ayacuchoRampa,...petotSur,...arceSur,...sanFelipe,
+  ...acerasNoreste,...acerasEste,...acerasSureste,...acerasOeste]
 export const frentes = new Map(aceras.map(a=>[[a.x,a.z].join(),a]))
 
 // Mantener las divisiones y abscisas originales para las cuatro esquinas
@@ -127,7 +133,7 @@ const huecoAnglo=new Set(['-1530.61,1166.46','-1529.28,1168.42','-1503.79,1176.4
 export function surveyedLots(ring,i,edge,seed) {
   const source=originalRing(ring)
   // Las manzanas prolongadas hasta San Felipe comparten medianera.
-  if(medianerasSur.has(source[i].join()))
+  if(medianerasSur.has(source[i].join()) || medianerasZonas.has(source[i].join()))
     return {lots:[],keep:()=>false}
   // No hay locales mirando a la medianera de los dos pabellones.
   if(source[i][0]===-565.83 && source[i][1]===272.14 && source[0][0]===-696.4)

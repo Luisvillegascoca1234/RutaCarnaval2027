@@ -1,4 +1,8 @@
 import center from './vistasCentro.json'
+import noreste from './noreste/vistas.json'
+import este from './este/vistas.json'
+import sureste from './sureste/vistas.json'
+import oeste from './oeste/vistas.json'
 
 // Una misma toma puede mirar a más de un edificio. La clave del enlace es
 // estable al añadir otras vistas a la calle o al cambiar el orden del paseo.
@@ -23,7 +27,7 @@ export function panoramaLinks({ pano, lat, lng, heading, pitch }) {
 }
 
 export const streetGroups = new Map()
-export const streetViews = center.map((entry) => {
+export const streetViews = [...center, ...noreste, ...este, ...sureste, ...oeste].map((entry) => {
   if (!streetGroups.has(entry.street)) streetGroups.set(entry.street, [])
   const group = streetGroups.get(entry.street)
   const view = { eye: 2.8, fov: 69, ...entry, index: group.length, ...panoramaLinks(entry) }

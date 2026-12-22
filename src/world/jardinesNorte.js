@@ -23,6 +23,10 @@ import { patiosHospital } from './patiosHospital'
 import { paseoTarija } from './patiosArceSur'
 import { cuestaPetot } from './cuestaPetot'
 import { canchaSoria } from './canchaSoria'
+import { conjuntosNoreste } from './noreste/mobiliario'
+import { conjuntosEste } from './este/mobiliario'
+import { conjuntosSureste } from './sureste/mobiliario'
+import { conjuntosOeste } from './oeste/mobiliario'
 import { castroPadilla } from './plazuelaPadilla'
 import * as T from 'three'
 import {random} from './path'
@@ -154,6 +158,7 @@ export function jardinesNorte(cell,disco) {
   jardineraGradas(conjunto)
   arboladoPetotSur(conjunto)
   escalinataPetot(conjunto)
+  for(const f of [conjuntosNoreste,conjuntosEste,conjuntosSureste,conjuntosOeste])f(conjunto,{cell,disco,banco,farol,jardin})
   conjunto(-279.18,147.44,.106,alamedaVillarroel(banco,farol,jardin,monumento))
   conjunto(-256.82,149.37, .0875,alameda(75.01,1))
   conjunto(-213.24,-111.56,-2.494,parterre(24.38,true))

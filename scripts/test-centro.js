@@ -783,6 +783,14 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Pasaje norte entre Petot y Linares', [-1325.5, 1079.4], [-1386, 1060.2])
   bothWays('Pasaje sur entre Petot y Linares', [-1327, 1096], [-1392, 1077])
 
+  // Las cuatro zonas de alrededor traen sus propios recorridos.
+  for (const zona of ['noreste', 'este', 'sureste', 'oeste']) {
+    const { pruebas } = await import(`/src/world/${zona}/pruebas.js`)
+    for (const tramo of pruebas.tramos) connect(...tramo)
+    for (const paso of pruebas.pasos) bothWays(...paso)
+    for (const [sitio, x, z] of pruebas.cerrado) check(city.blocked(x, z), 'Se atraviesa ' + sitio)
+  }
+
   // El mercado de arriba: la manzana del Fermín López, sus puestos y las
   // calles que la rodean. Entre los toldos queda siempre un paso.
   const caro = { cam: [-1091.5, 709.9], was: [-1008.97, 738.06], mon: [-917.8, 771.5], pla: plataCaro }

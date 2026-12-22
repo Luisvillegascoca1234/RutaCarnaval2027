@@ -12,6 +12,8 @@ const modulos = [
   'transversalesSucre', 'washington', 'mercadoLopez', 'washingtonNorte', 'ayacuchoMercado', 'cochabambaMercado', 'juninMercado',
   'montesMercado', 'camachoMercado', 'plataMercado', 'mercadoBordes', 'caroCochabambaOeste', 'ayacuchoJuninOeste', 'petotMercado',
   'linaresMercado', 'ballivianSur', 'murguiaSur', 'caroSur', 'hospitalSur', 'sanFelipe', 'arceSur', 'caroOeste', 'cochabambaLinares', 'ayacuchoRampa', 'petotSur',
+  // Zonas: fichero dentro de su carpeta y nombre de la lista.
+  ['noreste/aceras', 'acerasNoreste'], ['este/aceras', 'acerasEste'], ['sureste/aceras', 'acerasSureste'], ['oeste/aceras', 'acerasOeste'],
 ]
 const alto = 6.9
 const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false }, logLevel: 'error', appType: 'custom' })
@@ -26,8 +28,8 @@ try {
     r.forEach((a, k) => aristas.set(a.join(), [a, r[(k + 1) % r.length]]))
   }
   const filas = []
-  for (const nombre of modulos)
-    for (const acera of (await cargar(nombre))[nombre]) {
+  for (const [fichero, lista] of modulos.map((m) => (Array.isArray(m) ? m : [m, m])))
+    for (const acera of (await cargar(fichero))[lista]) {
       const arista = aristas.get([acera.x, acera.z].join())
       if (!arista) continue
       const [[x, z], [c, d]] = arista, largo = Math.hypot(c - x, d - z), u = (c - x) / largo, v = (d - z) / largo

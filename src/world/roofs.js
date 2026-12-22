@@ -1,6 +1,7 @@
 import { enPatiosNorte } from './octubreNorteTrazado'
 import { enAndenAldana } from './aldanaTrazado'
 import { enPatiosColegios } from './colegiosTrazado'
+import { enPatiosZonas } from './zonas'
 import { enPatiosBolivarOeste } from './bolivarOesteTrazado'
 import { enMercadoLopez } from './mercadoLopezNaves'
 import { enPatiosWashingtonNorte } from './colegioSucre'
@@ -334,7 +335,7 @@ export function subdivide(rings, inside, cell, seed) {
 
 export function interior(models, faces, lot, leaves, cylinder) {
   const { x, z, u, v, sw, sd, seed } = lot
-  if (enAndenAldana(x,z) || enPatiosNorte(x,z) || enPatiosColegios(x,z) || enPatiosBolivarOeste(x,z) || enMercadoLopez(x,z) || enPatiosWashingtonNorte(x,z) || enSolaresMercado(x,z) || enHospital(x,z) || enPatiosArceSur(x,z)) return
+  if (enAndenAldana(x,z) || enPatiosNorte(x,z) || enPatiosColegios(x,z) || enPatiosBolivarOeste(x,z) || enMercadoLopez(x,z) || enPatiosWashingtonNorte(x,z) || enSolaresMercado(x,z) || enHospital(x,z) || enPatiosArceSur(x,z) || enPatiosZonas(x,z)) return
   // Jardín rosado de Sucre, abierto detrás de su verja.
   if (Math.hypot(x+1149.27,z-1325.91)<1) return
   // Patio arbolado y cubierta a dos aguas del Museo de Arte Sacro.

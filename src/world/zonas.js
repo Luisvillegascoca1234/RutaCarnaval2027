@@ -1,0 +1,18 @@
+// Las cuatro zonas que completan la ciudad alrededor del centro. Cada una vive
+// en su carpeta y se engancha aquí, de modo que varias personas puedan levantar
+// calles a la vez sin tocar los mismos ficheros. Este módulo sólo trae trazado:
+// las aceras, los alzados y el mobiliario se importan desde donde se usan.
+import { anchosNoreste, chaflanesNoreste, medianerasNoreste, enPatiosNoreste } from './noreste/trazado'
+import { anchosEste, chaflanesEste, medianerasEste, enPatiosEste } from './este/trazado'
+import { anchosSureste, chaflanesSureste, medianerasSureste, enPatiosSureste } from './sureste/trazado'
+import { anchosOeste, chaflanesOeste, medianerasOeste, enPatiosOeste } from './oeste/trazado'
+
+export const anchosZonas = (align, aceraAncha) => {
+  for (const f of [anchosNoreste, anchosEste, anchosSureste, anchosOeste]) f(align, aceraAncha)
+}
+export const chaflanesZonas = (bisel) => {
+  for (const f of [chaflanesNoreste, chaflanesEste, chaflanesSureste, chaflanesOeste]) f(bisel)
+}
+export const medianerasZonas = new Set([...medianerasNoreste, ...medianerasEste, ...medianerasSureste, ...medianerasOeste])
+export const enPatiosZonas = (x, z) =>
+  enPatiosNoreste(x, z) || enPatiosEste(x, z) || enPatiosSureste(x, z) || enPatiosOeste(x, z)

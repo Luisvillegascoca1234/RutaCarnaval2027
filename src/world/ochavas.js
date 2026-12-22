@@ -8,6 +8,7 @@ import { ajustarPotosiNorte } from './potosiNorteTrazado'
 import { ajustarOctubreSur } from './octubreSurTrazado'
 import { ajustarOctubreNorte } from './octubreNorteTrazado'
 import { puntosArco } from './esquinaCircular'
+import { chaflanesZonas } from './zonas'
 import {predio,local,puerta} from './predios'
 
 // Intersecciones donde la puerta, la rotonda acristalada o la farmacia
@@ -310,6 +311,7 @@ ajustarOctubreNorte(null,bisel)
 ajustarPotosiNorte(null,bisel)
 ajustarPagadorSotomayor(null,bisel)
 ajustarAldana(null,bisel)
+chaflanesZonas(bisel)
 const contornos=new WeakMap()
 export const contorno=ring=>contornos.get(ring)??ring
 export function cortarEsquinas(ring,original){
