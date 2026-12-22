@@ -428,4 +428,7 @@ export const barrioJardinNe = [
       49 2.4 P#e6e2d6 | w41.4:.5x.4@1.6#3a6a9a t44:1x1.7#6a3a30 w47.2:1.2x.8@1.2#3a302c z.5#b5604a rt:.7:.4#c98a7c
       65 5.9 L#c27058 | n2.8:.35 f2.8 i52-53.4:2.8-5.9#a85a48L i57.6-59.4:2.8-5.9#a85a48L i61.4-62.8:2.8-5.9#a85a48L v50.4,54.8,56,60.4,64:1.3x1.1@3.9#4a4038 w53.2,56.6,60:1.1x.9@1.4#3a302c z.5#8f8877 rc:.5
       67.2 .3 S |`, { sinEje: true, postes: [.4, 18.6, 44.6, 65.6] })),
+  // Costado del edificio blanco sobre la mediana de la entrada.
+  ...cuadra(jardin, velasco, chaco,
+    der(-67.95, -194.15, '6.2 6.2 P#dedacd | m3.1:5.6x1.1@3.7#3a4650 w.9,1.9,2.9,3.9,4.9:.35x1.3@1.1#3a4650 z.8#9a8f84', { sinEje: true })),
 ]
