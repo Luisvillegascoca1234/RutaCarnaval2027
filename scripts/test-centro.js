@@ -801,6 +801,20 @@ async function checkCenter({ streets, crossings }) {
     return v
   }
   const losas = [...data.blocks.map(([, r]) => r), ...data.parks]
+  // Los postes y los árboles de cada cuadra van sobre la losa. Si un ajuste de
+  // ancho mueve el muro y olvida el bordillo, se quedan en la calzada.
+  const { equiparCentro } = await import('/src/world/mobiliarioCentro.js')
+  const equipo = []
+  equiparCentro(() => ({ equipo }), [])
+  const pisos = data.blocks.filter(([t]) => !t).map(([, r]) => r)
+  let plantados = 0
+  for (const { x, z, tipo, t } of equipo) {
+    if (tipo !== 'poste' && tipo !== 'alcorque') continue
+    plantados++
+    const enAcera = [0, 0.65].some((d) => [[d, 0], [-d, 0], [0, d], [0, -d]].some(([u, v]) => pisos.some((r) => dentro(x + u, z + v, r))))
+    check(enAcera, (tipo === 'poste' ? 'Poste' : 'Árbol') + ' en la calzada de ' + t.calle + ' ' + [x.toFixed(1), z.toFixed(1)])
+  }
+  check(plantados > 3000, 'Sólo ' + plantados + ' postes y árboles comprobados')
   // La playa de la estación y el Faro se dibujan con su propia obra.
   const { islaEstacion } = await import('/src/world/playaEstacion.js')
   const { esFaro } = await import('/src/world/bordeOeste.js')
