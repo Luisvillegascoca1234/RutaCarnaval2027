@@ -22,8 +22,8 @@ const cuadras = [
   [-263.2, 1832, -276.5, 1882, 22.7, 1],
 ]
 const { hypot, atan2, round, max } = Math
-const eje = -1.2, medio = .95
-const ladrillo = 0xa85a47, junta = 0xd3b3a0, tierra = 0x6f5f48, cemento = 0xb7ad9b, poste = 0xc48b69
+const eje = -1.2, medio = .95, cesped = 0x66793f
+const ladrillo = 0xa85a47, junta = 0xc2a797, tierra = 0x8f826c, cemento = 0xb7ad9b, poste = 0xc48b69
 const lonas = [0xc94a45, 0xd98c88, 0xe08a48, 0xc94a45, 0xe6dfcd, 0xd97f86, 0x4b7fb0, 0xd8a24a]
 
 function farola({ caja, tubo, viga }, s, y) {
@@ -35,21 +35,39 @@ function farola({ caja, tubo, viga }, s, y) {
     caja(s, y + 9.28, eje + q * 2.1, .26, .13, .7, 0xd9d6cc)
   }
 }
+// Mata de hoja menuda: ramas finas y hojas sueltas, sin contorno cerrado.
+function mata({ paño, viga }, s, y, d, R, h, n, color, r) {
+  for (let k = 0; k < 3 + n / 30; k++) {
+    const a = r() * 6.283, w = R * (.3 + .6 * r())
+    viga([s, y, d], [s + Math.cos(a) * w, y + h * (.6 + .45 * r()), d + Math.sin(a) * w], .018, 0x7a6a50)
+  }
+  for (let k = 0; k < n; k++) {
+    const a = r() * 6.283, v = r() ** .8, w = R * Math.sqrt(r()) * (.55 + .6 * Math.sin(Math.PI * (.15 + .7 * v))), q = .022 + R * (.035 + .05 * r()), b = r() * 6.283, c = r() * 1.6 - .8
+    const X = s + Math.cos(a) * w, Y = y + h * v, D = d + Math.sin(a) * w, e = (l, m) => [X + Math.cos(b) * l - Math.sin(b) * m * c, Y + m, D + Math.sin(b) * l + Math.cos(b) * m * c]
+    paño(e(-q, 0), e(0, -q * .7), e(q * 1.1, .02), e(0, q * .8), tinte(color, .68 + .4 * v + .25 * r()))
+  }
+}
+// Jardinera en piezas de unos 15 m, de cabeza redonda, con tierra seca y maleza.
 function jardinera(g, a, b, verde) {
-  const { caja, paño, globo, viga } = g, m = (a + b) / 2, L = b - a, r = random(round(a * 31 + b * 7))
-  for (const q of [-1, 1]) {
-    caja(m, .36, eje + q * medio, L, .5, .2, ladrillo)
-    caja(m, .63, eje + q * medio, L, .06, .26, junta)
-    for (let s = a + .6; s < b; s += 1.6) caja(s, .37, eje + q * (medio + .005), .07, .5, .21, junta)
-    caja(q < 0 ? a : b, .41, eje, .24, .6, 2.1, ladrillo)
+  const { caja, paño } = g, L = b - a, r = random(round(a * 31 + b * 7)), n = max(1, round(L / 15)), R = medio + .1
+  for (let i = 0; i < n; i++) {
+    const p = a + L * i / n + R, f = a + L * (i + 1) / n - R
+    for (const [s, u] of [[p, -1], [f, 1]]) for (let k = 0; k < 8; k++) {
+      const [A, B] = [k, k + 1].map((v) => [Math.sin(v * Math.PI / 8) * u, -Math.cos(v * Math.PI / 8)]), pt = ([x, z], R, y) => [s + x * R, y, eje + z * R], i = u > 0 ? [A, B] : [B, A]
+      paño(pt(i[1], R, .06), pt(i[0], R, .06), pt(i[0], R, .62), pt(i[1], R, .62), k % 3 === 1 ? tinte(ladrillo, 1.06) : ladrillo)
+      paño(pt(i[1], R + .03, .66), pt(i[0], R + .03, .66), pt(i[0], R - .23, .66), pt(i[1], R - .23, .66), junta)
+      paño(pt(i[1], R + .03, .6), pt(i[0], R + .03, .6), pt(i[0], R + .03, .66), pt(i[1], R + .03, .66), junta)
+      paño(pt(i[1], R - .22, .6), pt(i[0], R - .22, .6), [s, .6, eje], [s, .6, eje], tierra)
+    }
+    for (const q of [-1, 1]) {
+      caja((p + f) / 2, .36, eje + q * medio, f - p, .5, .2, ladrillo)
+      caja((p + f) / 2, .635, eje + q * medio, f - p, .05, .26, junta)
+      for (let s = p + .4; s < f; s += 1.6) caja(s, .37, eje + q * (medio + .005), .06, .5, .21, junta)
+    }
+    paño([p, .6, eje + medio], [f, .6, eje + medio], [f, .6, eje - medio], [p, .6, eje - medio], tierra)
   }
-  paño([a, .52, eje + medio], [b, .52, eje + medio], [b, .52, eje - medio], [a, .52, eje - medio], tierra)
-  for (let s = a + 3; s < b - 2; s += 5 + r() * 7) {
-    if (r() > verde) continue
-    const h = .35 + r() * .5
-    globo(s, .55 + h * .6, eje, .4 + r() * .3, r() < .5 ? 0x6f7a4a : 0x82844f, h)
-    if (r() < .3) { viga([s + 1, .5, eje], [s + 1.1, 2.6, eje + .1], .07, 0x6b5a48); globo(s + 1.1, 2.9, eje + .1, .7, 0x74794c, .8) }
-  }
+  for (let s = a + 1.2; s < b - 1; s += 1.1 + r() * 2.4) if (r() < verde) mata(g, s, .6, eje + (r() - .5) * 1.1, .12 + r() * .16, .12 + r() * .22, 14, r() < .6 ? 0x868a5c : 0x9a8f62, r)
+  for (let s = a + 4 + r() * 9; s < b - 3; s += 13 + r() * 14) mata(g, s, .6, eje, .65 + r() * .3, .8 + r() * .5, 420, r() < .5 ? 0x8c8a55 : 0x7f8650, r)
 }
 function cordon({ caja, paño }, a, b) {
   for (const q of [-1, 1]) caja((a + b) / 2, .2, eje + q * .62, b - a, .2, .18, cemento)
@@ -104,7 +122,7 @@ export function centroBrasil(conjunto) {
           }
         }
         return (g) => {
-          if (alta) jardinera(g, a, b, n < 2 ? .5 : .75); else cordon(g, a, b)
+          if (alta) jardinera(g, a, b, n < 2 ? .65 : .9); else cordon(g, a, b)
           for (let s = i ? 12 : 8; s < b; s += 34) farola(g, s, alta ? .5 : .2)
           const t = random(90 + n * 7 + i)
           for (const p of puestos) puesto(g, ...p, t)
@@ -132,8 +150,8 @@ export function centroBrasil(conjunto) {
   })
 }
 
-// Bandejas de Ejército y de Montesinos: cordón rojo de juntas blancas, tierra
-// con césped a trechos y farolas; la de Montesinos, con arbustos recortados.
+// Bandejas de Ejército y de Montesinos: cordón rojo de juntas blancas,
+// césped y farolas; la de Montesinos, con arbustos recortados.
 const bandejas = [
   [-155, 1094.8, -92, 1111.1, 1.4], [-54, 1119.7, 37, 1142.4, 1.4], [67, 1148.4, 150, 1167.7, 1.4],
   [2, 924.6, 46, 933.1, 1.7, 1], [50, 934, 88, 941.3, 3.3, 1],
@@ -143,8 +161,10 @@ export function bandejasAvenidas(conjunto) {
     const L = hypot(x1 - x0, z1 - z0), u = [(x1 - x0) / L, (z1 - z0) / L], k = max(1, round(L / 48)), D = L / k
     for (let i = 0; i < k; i++) conjunto(x0 + u[0] * D * i, z0 + u[1] * D * i, atan2(u[1], u[0]), (bloqueo, arbol) => {
       for (let s = m * .6; s < D; s += m * 1.3) bloqueo(s, 0, m)
-      if (!jardin) for (let s = 10; s < D; s += 21) arbol(s, .3, 5.2, 'bare')
-      else if (m > 2) for (let s = 6; s < D; s += 13) arbol(s, -1.2, 5, 'bare')
+      const arboles = []
+      if (!jardin) for (let s = 10; s < D; s += 21) arboles.push([s, .3, 5.2])
+      else if (m > 2) for (let s = 6; s < D; s += 13) arboles.push([s, -1.2, 5])
+      for (const [s, d, h] of arboles) arbol(s, d, h, 'bare')
       return (g) => {
         const { caja, paño, tubo, globo } = g, r = random(311 + n * 5 + i), rojo = 0xb4685d
         for (const q of [-1, 1]) {
@@ -152,9 +172,15 @@ export function bandejasAvenidas(conjunto) {
           for (let s = .8; s < D; s += 1.5) caja(s, .32, q * m, .05, .39, .38, 0xe6ddd2)
         }
         for (const [s, si] of [[0, !i], [D, i === k - 1]]) if (si) caja(s, .3, 0, .36, .38, m * 2, rojo)
-        for (let s = 0; s < D - .1; s += D / 6) paño([s, .42, m], [s + D / 6, .42, m], [s + D / 6, .42, -m], [s, .42, -m], r() < (jardin ? .85 : .45) ? 0x75824c : 0x857355)
+        paño([0, .42, m], [D, .42, m], [D, .42, -m], [0, .42, -m], cesped)
+        for (let s = .5, j = 0; s < D - .5; s += .16 + r() * .3, j++) {
+          const d = (r() * 2 - 1) * (m - .5), w = .12 + r() * .22, a = r() * 3.14, x = Math.cos(a) * w, z = Math.sin(a) * w, y = .424 + (j % 7) * .002
+          paño([s - x, y, d - z], [s + z * .7, y, d - x * .7], [s + x, y, d + z], [s - z * .6, y, d + x * .6], r() < .05 ? 0x7d7a4c : tinte(cesped, .88 + .26 * r()))
+        }
+        // Alcorque de tierra al pie de cada árbol.
+        for (const [s, d] of arboles) tubo(s, .43, d, .62, .03, 0x7d6b52)
         if (jardin) {
-          for (let s = 2.4; s < D; s += 4.4) { tubo(s, .7, .5, .07, .7, 0x5d4a3a); globo(s, 1.4, .5, .78, r() < .5 ? 0x4f6336 : 0x5a6e3d, .62) }
+          for (let s = 2.4; s < D; s += 4.4) { tubo(s, .7, .5, .05, .7, 0x5d4a3a); mata(g, s, .85, .5, .62, 1.05, 330, r() < .5 ? 0x5f7540 : 0x6a7d48, r) }
           for (const q of [-1, 1]) { for (const y of [.62, .85]) caja(D / 2, y, q * (m - .3), D, .03, .03, 0x5f8f5a); for (let s = .5; s < D; s += 2.4) caja(s, .65, q * (m - .3), .03, .5, .03, 0x5f8f5a) }
           for (let s = 9; s < D; s += 24) { tubo(s, 2.6, -.4, .06, 4.5, 0xd9d9d2); globo(s, 5, -.4, .25, 0xf0eee4) }
         } else for (let s = 20; s < D; s += 34) {
