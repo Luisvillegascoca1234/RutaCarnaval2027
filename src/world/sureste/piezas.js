@@ -5,7 +5,7 @@ import { tinte, lados } from '../mierPetotPiezas'
 // izquierdo de la acera mirando desde la calle (ver notacion.js):
 //   V12.4,1.4,1.3,4:532*3+2.6^2+2.9!as
 //   tipo, eje, ancho, alto, base : color * repetición+paso ^ plantas+paso ! opciones
-const sombra = 0x2b2623, hueso = 0xece7da, hierro = 0x34322f, hormigon = 0xa9a298, obra = 0x9d8b7c
+const sombra = 0x2b2623, hueso = 0xece7da, hierro = 0x34322f, hormigon = 0xa9a298, obra = 0xdcd8b2
 const ficha = /^([A-Z=#~|/%])([-\d.,]+)(?::([\da-f]+))?(?:\*(\d+)\+(-?[\d.]+))?(?:\^(\d+)\+([\d.]+))?(?:!(\w+))?$/
 const color = (t) => t == null ? undefined : parseInt(t.length === 3 ? t.replace(/./g, '$&$&') : t, 16)
 const leidas = new WeakMap()
