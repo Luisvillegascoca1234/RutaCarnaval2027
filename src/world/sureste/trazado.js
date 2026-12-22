@@ -45,6 +45,13 @@ export function anchosSureste(align, _, mover) {
   align(3.5, [-621.77, 1860.74, -645.97, 1957.51], [-619.93, 1859.57, -644.86, 1959.26])
   // Tarapacá, de Montesinos a Herrera: la vereda oeste está once metros más al este.
   align(11, [233.59, 881.78, 213.7, 954.2], [235.42, 880.73, 214.75, 955.98])
+  // Cochabamba, medida por el pie de los muros en las panorámicas: 11,8 m de
+  // Pagador a Velasco Galvarro y unos 12,5 hasta la 6 de Agosto. Al este de
+  // Velasco el paño gira sobre la esquina de la avenida, que es ruta y no se mueve.
+  align(1.9, [-398.59, 1026.17, -478.95, 1006.2], [-397.54, 1027.97, -480.73, 1007.3])
+  align(2.1, [-480.09, 1022.2, -405.45, 1040.74], [-481.18, 1020.38, -403.58, 1039.66])
+  align({ oeste: 5.6 }, [-296.03, 1047.52, -387.33, 1025.35], [-294.93, 1049.32, -389.26, 1026.65])
+  align({ oeste: 4.5 }, [-390.72, 1046.71, -301.26, 1068.01], [-391.77, 1044.92, -299.42, 1066.9])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.

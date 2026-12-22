@@ -115,6 +115,20 @@ relieve, algo menor que la de la foto, y por eso las huellas son más largas.
 
 6 de Octubre frente al hospital pasa de 13 a 10 m entre fachadas.
 
+Junto a la 6 de Agosto las transversales salían más anchas que las reales. Se
+midieron de frente y por el pie del muro, no por el alero, con la altura de
+cámara ajustada entre panorámicas vecinas (±1 m). El plano queda unos dos metros
+al norte de las panorámicas; ese desvío, medido en las cuadras vecinas ya
+correctas, se descontó antes de repartir lo que sobraba entre los dos lados.
+
+| Cuadra | Real | Antes | Ahora |
+| --- | --- | --- | --- |
+| Cochabamba, de Pagador a Velasco Galvarro | 11,8 m | 15,8 m | 11,8 m |
+| Cochabamba, de Velasco Galvarro a 6 de Agosto | 12,3–13,4 m | 15,2–20,8 m | 12,3 m en Velasco, 16,5 a media cuadra y 20,8 en la avenida |
+
+Las esquinas de la 6 de Agosto son ruta y no se movieron: donde el muro nace en
+ellas, el paño gira y aún sobra ancho hacia la avenida.
+
 De La Rotonda al hospital el mapa daba calles de 10 a 11,6 m entre fachadas.
 Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
 7 a 9 m en casi todas, y lo que sobraba estaba casi siempre al oeste o al sur:

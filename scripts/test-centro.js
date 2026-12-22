@@ -576,7 +576,7 @@ async function checkCenter({ streets, crossings }) {
 
   bothWays('Zócalo de Caro junto a HU-AL', [-464.47, 937], [-453.82, 931.5])
   bothWays('Cochabamba por Ferromín', [-487.44, 999.01], [-498.1, 1004.96])
-  bothWays('La lona de Impacto y la imprenta Luz', [-471.93, 1009.03], [-478.21, 998.11])
+  bothWays('La lona de Impacto y la imprenta Luz', [-471.93, 1010.99], [-478.21, 998.11])
   bothWays('Imprenta Aiker y su transformador', [-623.49, 1082.62], [-618.43, 1094.64])
   bothWays('Tintorería bajo los dos letreros', [-610.42, 1097.46], [-598.95, 1092.39])
   bothWays('Ormoj junto a los semáforos de Junín', [-642.43, 1160.53], [-654.05, 1165.89])
@@ -586,7 +586,7 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Espejos de Jhoana hacia Junín', [-522.15, 1211.31], [-528.3, 1199.43])
   bothWays('Paso ante la lanería de Junín', [-538.51, 1197.85], [-548.98, 1202.84])
   bothWays('Umbral de Pagador en 1 de Noviembre', [-404.24, 642.39], [-398.51, 652.11])
-  bothWays('Tubos de la ferretería en Cochabamba', [-484.48, 1028.32], [-474.16, 1022.59])
+  bothWays('Tubos de la ferretería en Cochabamba', [-484.48, 1028.32], [-474.16, 1020.43])
   bothWays('Vuelta al farol de Sofía', [-557.23, 1274.14], [-567.89, 1279.89])
   bothWays('La frutería y El Especial', [-542.01, 1286.57], [-548.01, 1275.35])
   bothWays('La Moderna junto a la lechería', [-567.54, 1286.91], [-562.73, 1296.8])
