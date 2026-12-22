@@ -39,9 +39,10 @@ try {
       // Los predios van de oeste a este y de norte a sur; aquí, desde a.
       const invertir = Math.abs(v) > Math.abs(u) ? v > 0 : u > 0
       const predios = invertir ? acera.predios : [...acera.predios].reverse()
-      const escala = largo / predios.reduce((s, p) => s + p.width, 0)
+      // De una media cuadra (`conservar`) sólo cuenta su tramo de la acera.
+      const propio = predios.reduce((s, p) => s + p.width, 0), escala = acera.conservar ? 1 : largo / propio
       const tramos = []
-      let s = 0
+      let s = acera.conservar && (acera.retorno === 'inicio') === invertir ? largo - propio : 0
       for (const p of predios) {
         const fin = s + p.width * escala
         if (p.h <= alto) {
