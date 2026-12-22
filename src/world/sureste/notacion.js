@@ -24,7 +24,7 @@ export const tapia = (s0, s1, alto, color, v = '', extras = {}) => c(s0, s1, alt
 // Los predios se anotan siempre de izquierda a derecha; el motor los pide de
 // norte a sur y de oeste a este.
 export const frente = (x, z, lado, predios, opciones = {}) =>
-  acera(x, z, lado === 'O' || lado === 'N' ? [...predios].reverse() : predios, opciones)
+  acera(x, z, lado === 'O' || lado === 'S' ? [...predios].reverse() : predios, opciones)
 export const calle = (nombre, eje, desde, hasta, ...frentes) => cuadra(nombre, desde, hasta, ...frentes.map((f) => ({ eje, ...f })))
 // Calles de fondo: no se abren al paseo.
 export const cerrada = { sinEje: true, arboles: [], postes: [], aparcar: [] }
