@@ -89,18 +89,22 @@ const mediana = (largo) => (_, arbol) => {
 }
 // Obra redonda de la esquina norte de Villarroel: zócalo de ladrillo, calaminas viejas
 // y la planta alta abierta entre la losa y el anillo de la cubierta.
-const redonda = () => ({ paño, tubo, caja }) => {
-  const s = 4.1, d = -4.1, n = 20, ladrillo = 0xa9664f, losa = 0xaaa59b, chapas = [0x8a6b52, 0x7f8d92, 0x9d8a70, 0x77858c, 0x6f5644]
-  const muro = (r, y0, y1, color) => arco(s, d, r, 0, Math.PI * 2, n).slice(1).forEach((q, i, l) => {
-    const p = i ? l[i - 1] : [s + r, d], c = Array.isArray(color) ? color[i * 3 % color.length] : color
-    lienzo(paño, p, q, y0, y1, c); lienzo(paño, q, p, y0, y1, c)
-  })
-  const techo = (r, y, color, abajo) => { const l = arco(s, d, r, 0, Math.PI * 2, n); for (let i = 0; i < n; i += 2) { const p = [[s, y, d], ...[0, 1, 2].map((k) => [l[i + k][0], y, l[i + k][1]])]; paño(...(abajo ? p : p.reverse()), color) } }
-  muro(3.3, .1, 1.1, ladrillo); muro(3.28, 1.1, 3, chapas)
-  for (const [y0, y1, c] of [[3, 3.4, losa], [5.8, 6.15, losa], [6.15, 7, ladrillo]]) muro(3.95, y0, y1, c)
-  techo(3.95, 3, losa, 1); techo(3.95, 3.4, losa); techo(3.95, 5.8, 0xcfc5b0, 1); techo(3.95, 6.6, 0xb0a99c)
-  for (const [q, c] of arco(s, d, 3.7, 0, Math.PI * 2, 8).slice(1)) tubo(q, 2.95, c, .16, 5.8, losa)
-  caja(s + 1.4, 4.6, d - 1.4, 4, 2.4, .2, ladrillo); caja(s + 2.2, 4.6, d + .6, .2, 2.4, 3.6, ladrillo)
+const redonda = (obstaculo) => {
+  const s = 1.48, d = -2.32, n = 24
+  obstaculo(s, d, 4.8)
+  return ({ paño, tubo, caja }) => {
+    const ladrillo = 0xa9664f, losa = 0xaaa59b, chapas = [0x8a6b52, 0x7f8d92, 0x9d8a70, 0x77858c, 0x6f5644]
+    const muro = (r, y0, y1, color) => arco(s, d, r, 0, Math.PI * 2, n).slice(1).forEach((q, i, l) => {
+      const p = i ? l[i - 1] : [s + r, d], c = Array.isArray(color) ? color[i * 3 % color.length] : color
+      lienzo(paño, p, q, y0, y1, c); lienzo(paño, q, p, y0, y1, c)
+    })
+    const techo = (r, y, color, abajo) => { const l = arco(s, d, r, 0, Math.PI * 2, n); for (let i = 0; i < n; i += 2) { const p = [[s, y, d], ...[0, 1, 2].map((k) => [l[i + k][0], y, l[i + k][1]])]; paño(...(abajo ? p : p.reverse()), color) } }
+    muro(4, .1, 1.1, ladrillo); muro(3.98, 1.1, 3, chapas)
+    for (const [y0, y1, c] of [[3, 3.4, losa], [5.8, 6.15, losa], [6.15, 7, ladrillo]]) muro(4.95, y0, y1, c)
+    techo(4.95, 3, losa, 1); techo(4.95, 3.4, losa); techo(4.95, 5.8, 0xcfc5b0, 1); techo(4.95, 6.6, 0xb0a99c)
+    for (const [q, c] of arco(s, d, 4.65, 0, Math.PI * 2, 8).slice(1)) tubo(q, 2.95, c, .16, 5.8, losa)
+    caja(s + 1.4, 4.6, d - 1.7, 5.2, 2.4, .2, ladrillo); caja(s + 2.6, 4.6, d + .6, .2, 2.4, 4.2, ladrillo)
+  }
 }
 // Jardín triangular de la avenida Tacna, visto entre las casas.
 const jardin = (puntos, arboles) => (_, arbol) => { for (const [s, d, h] of arboles) arbol(s, d, h, 'bare'); return ({ paño }) => suelo(paño, puntos, .2, 0x8f8c62) }

@@ -13,6 +13,9 @@ export function chaflanesNoreste(bisel) {
   // Casa gris de tres plantas en Vásquez y Sotomayor, con el ventanal en la esquina.
   bisel(-575.35, -371.12, -577.07, -369.85, 3, 'VÁSQUEZ',
     lote('4.24 8.4 C#968f82 | Q f2.9,5.7 m2.12:3.6x1.8@3.4#2f3438 m2.12:3.6x1.5@6.2#2f3438 w3.4:1x1.2@1.3#5f262c')[0])
+  // Enfrente, la casa de ladrillo de tres plantas con la reja en el chaflán.
+  bisel(-591.39, -358.46, -589.83, -359.76, 3.3, 'VÁSQUEZ',
+    lote('4.65 11.2 L#a9745c | f3,6.4,9.6#a08a76 v2.32:3.7x1.7@4.2#7a4a2e v2.32:3.7x1.7@7.3#7a4a2e i.1-.7:.1-2.5#3c2e29 i3.95-4.55:.1-2.5#3c2e29 g2.32:3.1x2.5#4a2a22')[0])
 }
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
