@@ -11,6 +11,9 @@ import { casa } from './juninMercado'
 // los cruces (ver fuentes-centro.md). Las posiciones son metros desde el
 // extremo izquierdo de cada paño, mirando desde la calle.
 const lote = (s0, s1, alto, color, datos = {}, estilo = 'casaArcS') => casa(s0, s1, alto, color, { sinPlaca: true, ...datos }, estilo)
+// San Felipe baja poco: las casas siguen la acera hasta el dintel y asientan a
+// nivel desde la primera losa. En las cuestas del hospital ver aNivel.
+const frente = (s0, s1, alto, color, datos, estilo) => lote(s0, s1, alto, color, { nivelar: undefined, ...datos }, estilo)
 const tinta = 0x2b2c30, grana = 0x6f2c2f, vino = 0x5a3540, roble = 0x6a4a35, hueso = 0xeeebe2, gris = 0xb2aca1, metal = 0x6f7678, ladrillo = 0xa5654c
 const ventana = (s, b, y0, h, c = metal, o = {}) => ['ventana', s, b, h, c, y0, o]
 const reja = (s, b, y0, h, c = roble, o = {}) => ['reja', s, b, h, c, y0, { reja: 0x3a3734, ...o }]
@@ -25,7 +28,7 @@ const seis = '6 DE OCTUBRE', soria = 'SORIA GALVARRO', sf = 'SAN FELIPE', arce =
 
 const sanFelipe = cuadra(sf, soria, seis, acera(-1052.79, 1783.65, [
   // Esquina de Soria: revoque rugoso rojo ladrillo, faja y coronación blancas.
-  lote(66.2, 79.5, 7.3, 0x9d6e65, {
+  frente(66.2, 79.5, 7.3, 0x9d6e65, {
     fondo: 9, remate: 'pretil', remateColor: 0xe9e3d6, bandas: [[4.82, .2, 0xe6dfd1, .1]], zocs: [[69.4, 79.5, .95, 0xb9a893, 'baldosa', 0x9a8b78]], pinta: [[66.2, 69.4, 0, .75, 0x8d5449]],
     vanos: [
       ['porton', 67.95, 2.5, 2.65, 0x8a5450, .1, { marco: 0xe6dfd1, ancho: .1, hojas: 4, cuart: 4 }], puerta(71, .95, 2.2, 0x6d2f2f, { hojas: 1, mont: .35, marco: 0xd9d6c6, ancho: .1 }, .35),
@@ -36,7 +39,7 @@ const sanFelipe = cuadra(sf, soria, seis, acera(-1052.79, 1783.65, [
     garabatos: [[75.6, 77.4, 1.35, 0xb89a62]], desconchones: [[66.4, 79.4, 1, 4.6, 46, 0x8c5f57], [66.4, 79.4, 5.2, 7, 26, 0xa97b71], [66.3, 79.4, 1, 3, 16, 0xb38c80]],
   }),
   // Casa blanca del rótulo «Santa Rosa»: revoque desprendido en el piso alto.
-  lote(55.8, 66.2, 6.7, 0xdfdfdb, {
+  frente(55.8, 66.2, 6.7, 0xdfdfdb, {
     fondo: 9, remate: 'pretil', remateColor: 0xc9b99c, bandas: [[4.28, .12, 0xb59f86, .1]], pinta: [[55.8, 66.2, 0, .62, 0xbdb3a3]], tanques: [[57.1, -2.2, 6.75, .62, 1.2]],
     vanos: [
       puerta(56.1, 1.1, 2.5, 0x57403f, { hojas: 2, cuart: 4, marco: 0xb9ad9b, ancho: .08 }, .2), puerta(59.35, 1.65, 2.45, 0x57403f, { hojas: 2, cuart: 4, marco: 0xb9ad9b, ancho: .06 }, .3),
@@ -48,33 +51,33 @@ const sanFelipe = cuadra(sf, soria, seis, acera(-1052.79, 1783.65, [
     desconchones: [[55.9, 66.1, 4.4, 5.6, 40, 0xc7bcaa], [60.4, 63, 4.5, 5.4, 26, 0xb9ad9a], [55.9, 66.1, .3, 1.2, 22, 0xb2a797]],
   }),
   // Muro encalado sobre sillares con el portón de calamina oxidada.
-  lote(42.6, 55.8, 3.7, 0xdedbd0, {
+  frente(42.6, 55.8, 3.7, 0xdedbd0, {
     fondo: 1.1, customRoof: true, remate: 'pretil', remateColor: 0xb7aa92, zoc: sillar(1.12), oxido: [49.3, 2.85, 2.95],
     detras: [[50, 55.7, -1.4, -9, 0, 3.9, 0x8f7a62]], cubiertas: [['agua', 50, 55.7, -1.4, -9, 3.9, 1.7, 0x7f6a58, { vuelo: .2, hastial: 0x8a745c }]],
     vanos: [puerta(53.35, 1.0, 2.25, 0x5b3a2c, { hojas: 1, marco: 0xb8ab93, ancho: .08 }, .12)], afiches: [[53.05, 53.65, 1.35, 2.1, 0xb7302f, [['o', .4, .7, .22, 0, 0xe2b59a], ['p', .5, .28, .8, .2, 0xe9e2d2]], .07]],
     medidores: [[47, .95, .42, .55, 0x8c8577]], garabatos: [[44.9, 46.9, 1.72, tinta], [51.4, 52.4, 1.9, tinta]], desconchones: [[43, 55.6, 1.2, 3.5, 30, 0xcbbd9f]],
   }, 'corralArcS'),
-  lote(27.2, 42.6, 5.05, 0xe9e8e2, { customBlock: true, customRoof: true, muroHasta: 0, nivelar: true }, 'chaletArcS'),
+  frente(27.2, 42.6, 5.05, 0xe9e8e2, { customBlock: true, customRoof: true, muroHasta: 0 }, 'chaletArcS'),
   // Edificio crema de tres plantas y su cuerpo estrecho de la cochera.
-  lote(24.6, 27.2, 8.7, 0xddd6c4, {
+  frente(24.6, 27.2, 8.7, 0xddd6c4, {
     fondo: 9, remate: 'pretil', remateColor: 0xa5584f, caras: [['der', 4.6, 8.6, -9, -.05]],
     vanos: [['cortina', 25.85, 2.1, 2.4, 0x6d3338, .08], ventana(25.9, 2, 3.75, 1.45, 0x6b3a30, { hojas: 4, tile: 'cortina', poyo: 0xefe9d6 }), ventana(25.9, 2, 6.5, 1.4, 0x5c2f2b, { hojas: 3, tile: 'cristal', poyo: 0xefe9d6 })],
     placas: [[25.9, 4.48, 1.96, 1.3, 0x8a6a3c, .05]], bajantes: [[24.7, .2, 8.5, 0x5a2f2c]],
   }),
-  lote(16.6, 24.6, 8.7, 0xe2d9c4, {
+  frente(16.6, 24.6, 8.7, 0xe2d9c4, {
     fondo: 9, remate: 'pretil', remateColor: 0xa5584f, caras: [['izq', 4.1, 8.6, -9, -.05]], pinta: [[16.6, 24.6, 0, .78, 0x84565a]], vuelos: [[16.6, 24.6, 2.98, 8.62, .8, 0xebe6d8]],
     vanos: [ventana(18.5, 2, 1.28, 1.6, 0x6b3a35, { hojas: 3, poyo: hueso }), ventana(21.4, 2, 1.28, 1.6, 0x6b3a35, { hojas: 3, poyo: hueso }), puerta(23.5, .95, 2.25, 0x5f2a2c, { hojas: 1, cuart: 4 }, .22)],
     sobre: [[.8, [3.78, 6.45].flatMap((y) => [ventana(18.75, 3.4, y, 1.75, 0x6b3a30, { hojas: 5, poyo: hueso }), ventana(22.55, 3.15, y, 1.75, 0x6b3a30, { hojas: 5, poyo: hueso })])]],
     bajantes: [[16.72, .3, 8.5, 0x5a2f2c]], medidores: [[17, .82, .4, .55, 0xe6e2d6]],
   }, 'tresPisosArcS'),
   // Casa de muro aceituna y zócalo rosado, con cubierta de calamina.
-  lote(8.9, 16.6, 4.2, 0x8c8570, {
+  frente(8.9, 16.6, 4.2, 0x8c8570, {
     fondo: 7, tejado: chapa(.7, .14, 0x6d5148, { fascia: [.06, 0x5a4038] }), pinta: [[8.9, 15.2, 0, .85, 0xa8666a], [15.2, 16.6, 0, 1.1, 0xa8666a]], detras: [[11, 12.1, -3.1, -4.2, 4.6, 5.75, 0xd9d6cc]],
     vanos: [puerta(13, 1.05, 2.05, 0x84423e, { hojas: 2, cuart: 3, marco: 0x7a7460, ancho: .05 }, .22)], tigos: [[13.05, 2.72, .24, { burbujas: 'no' }]], placas: [[13.05, 2.72, .1, .1, 0xd98a3a, .02]],
     medidores: [[16.15, .82, .42, .56, 0xe9e4d8]], cables: [[13.2, 3, 4.2]], desconchones: [[9, 16.4, .1, .9, 18, 0x9a4a50], [9.4, 16.2, 1.6, 3.9, 14, 0xa39c88], [13.4, 14.2, 2.3, 2.7, 6, 0xc9c2b0]],
   }),
   // Esquina de 6 de Octubre con la planta alta volada.
-  lote(0, 8.9, 5.95, 0xcdbf9f, {
+  frente(0, 8.9, 5.95, 0xcdbf9f, {
     customRoof: true, vuelo: [0, 8.9], vuelta: 'izq', zoc: sillar(1.12, 0xa39a88), cubiertas: [['cuatro', -.2, 8.8, .3, -7.2, 6.2, .7, 0x8f7f74, { vuelo: .1 }]],
     vanos: [['tienda', 1.5, 1.05, 2.35, 0xe5e0d2, .15, { marco: 0xe5e0d2, ancho: .09 }], ventana(6.3, 2.2, 1.28, 1.35, 0x6f3a38, { hojas: 3, tile: 'abarrotes', marco: 0xeeebe2, ancho: .08 })],
     placas: [[1.75, 2.28, .5, .3, 0xc22f30, .04]], bajantes: [[8.75, .1, 5.9, 0x6b2f2c]], desconchones: [[2.4, 8.6, 1.2, 2.8, 14, 0xe0d5bc]],
