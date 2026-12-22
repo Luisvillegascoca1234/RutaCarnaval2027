@@ -2,8 +2,23 @@
 // Anglo Americano en el hueco de la manzana sobre Baptista, el parque
 // Postel con su fuente frente a la portada de Murguía y las canchas de
 // arcilla del club de tenis entre Sucre, Baptista y Linares.
+import data from './startBlocks'
+import { originalRing } from './lineaMunicipal'
+
 const lados=[-1,1], {cos,sin,PI,hypot,ceil}=Math
 const verde=0x3f6e55, acero=0x8b8f91, linea=0xf1f0ea
+
+function verticeMuro(X,Z){
+  for(const [tipo,...rings] of data.blocks){
+    if(!tipo)continue
+    for(const ring of rings){
+      const fuente=originalRing(ring)
+      const i=fuente.findIndex(([x,z])=>Math.abs(x-X)<.05 && Math.abs(z-Z)<.05)
+      if(i>=0)return ring[i]
+    }
+  }
+  return [X,Z]
+}
 
 function borde(bloqueo,x,d,X,D,r=.19){
   const n=ceil(hypot(X-x,D-d)/.31)
@@ -11,50 +26,73 @@ function borde(bloqueo,x,d,X,D,r=.19){
 }
 
 // Origen en el centro de la boca del hueco, s hacia el fondo de la
-// manzana y d hacia Sucre. Un muro con portón de chapa cierra Baptista.
+// manzana y d hacia Sucre. El muro y la nave se ajustan a las jambas
+// reales del bloque y se dibujan enteros para que seguirTrazado no parta
+// la bóveda ni deje la tapia suelta en la acera.
 function canchaAnglo(conjunto){
-  conjunto(-1527.3,1157.45,.318,(bloqueo)=>{
-    for(let d=-9.8;d<=9.8;d+=.3)bloqueo(.12,d,.2)
+  const x0=-1527.3, z0=1157.45, ang=.318, ca=cos(ang), sa=sin(ang)
+  const local=([X,Z])=>[(X-x0)*ca+(Z-z0)*sa, -(X-x0)*sa+(Z-z0)*ca]
+  const [sN,dN]=local(verticeMuro(-1524.04,1148.44))
+  const [sS,dS]=local(verticeMuro(-1530.61,1166.46))
+  const sMuro=Math.max(sN,sS)+.12
+  const d0=dN-.18, d1=dS+.18, dMid=(d0+d1)/2, ancho=d1-d0
+  const sIni=Math.max(1.1,sMuro+.35), sFin=28.6
+  const c0=sIni+2, c1=26.4, cMid=(c0+c1)/2
+  conjunto(x0,z0,ang,(bloqueo)=>{
+    for(let d=d0;d<=d1;d+=.3)bloqueo(sMuro,d,.2)
+    if(sMuro-sS>.35)for(let s=sS;s<=sMuro;s+=.3)bloqueo(s,dS,.2)
+    if(sMuro-sN>.35)for(let s=sN;s<=sMuro;s+=.3)bloqueo(s,dN,.2)
     return ({caja,tubo,paño,viga})=>{
-      caja(.12,1.46,0,.26,2.92,19.6,0xe5d9bc)
-      caja(.12,2.98,0,.34,.12,19.7,0xd6ccb2)
-      caja(-.03,1.22,3.6,.05,2.36,4.2,0xf2f1ec)
-      for(let k=0;k<8;k++)caja(-.06,.18+k*.3,3.6,.02,.03,4.12,0xcfcec8)
-      caja(-.03,.12,0,.05,.24,19.6,0xb8ab90)
+      caja(sMuro,1.46,dMid,.26,2.92,ancho,0xe5d9bc)
+      caja(sMuro,2.98,dMid,.34,.12,ancho+.1,0xd6ccb2)
+      caja(sMuro-.15,1.22,3.6,.05,2.36,4.2,0xf2f1ec)
+      for(let k=0;k<8;k++)caja(sMuro-.18,.18+k*.3,3.6,.02,.03,4.12,0xcfcec8)
+      caja(sMuro-.15,.12,dMid,.05,.24,ancho,0xb8ab90)
+      // Retorno lateral si una jamba vecina se retranqueó más que la otra.
+      for(const [sJ,dJ,sig] of [[sS,dS,1],[sN,dN,-1]]){
+        const L=sMuro-sJ
+        if(L<=.35)continue
+        const sm=(sJ+sMuro)/2
+        caja(sm,1.46,dJ,L+.26,2.92,.26,0xe5d9bc)
+        caja(sm,2.98,dJ,L+.34,.12,.34,0xd6ccb2)
+        caja(sm,.12,dJ-sig*.15,L+.2,.24,.05,0xb8ab90)
+      }
       // Piso de la cancha con las líneas de fútbol de salón.
-      paño([1.4,.15,-8.7],[28.2,.15,-8.7],[28.2,.15,8.7],[1.4,.15,8.7],0x4f7f84)
-      paño([3.2,.16,-7.2],[26.4,.16,-7.2],[26.4,.16,7.2],[3.2,.16,7.2],0x3f6c74)
-      for(const [a,b,c,e] of [[3.2,-7.2,26.4,-7.2],[3.2,7.2,26.4,7.2],[3.2,-7.2,3.2,7.2],[26.4,-7.2,26.4,7.2],[14.8,-7.2,14.8,7.2]]){
+      paño([sIni+.25,.15,-8.7],[28.2,.15,-8.7],[28.2,.15,8.7],[sIni+.25,.15,8.7],0x4f7f84)
+      paño([c0,.16,-7.2],[c1,.16,-7.2],[c1,.16,7.2],[c0,.16,7.2],0x3f6c74)
+      for(const [a,b,c,e] of [[c0,-7.2,c1,-7.2],[c0,7.2,c1,7.2],[c0,-7.2,c0,7.2],[c1,-7.2,c1,7.2],[cMid,-7.2,cMid,7.2]]){
         const w=.06
         paño([a-w,.17,b-w],[c+w,.17,b-w],[c+w,.17,e+w],[a-w,.17,e+w],linea)
       }
       for(let i=0;i<20;i++){
-        const p=k=>[14.8+1.8*cos(PI*k/10),.17,1.8*sin(PI*k/10)]
-        const q=k=>[14.8+1.68*cos(PI*k/10),.17,1.68*sin(PI*k/10)]
+        const p=k=>[cMid+1.8*cos(PI*k/10),.17,1.8*sin(PI*k/10)]
+        const q=k=>[cMid+1.68*cos(PI*k/10),.17,1.68*sin(PI*k/10)]
         paño(p(i),p(i+1),q(i+1),q(i),linea)
       }
       // Columnas, cerchas en arco y la bóveda de calamina.
       const n=14, arco=i=>[-9.3*cos(PI*i/n),6.4+3.4*sin(PI*i/n)]
-      for(let s=1.6;s<=28.3;s+=4.45){
-        for(const k of lados)tubo(s,3.2,k*9.3,.13,6.4,acero)
+      const sCol0=sIni+.5, sCol1=28.3
+      for(let k=0;k<=6;k++){
+        const s=sCol0+(sCol1-sCol0)*k/6
+        for(const side of lados)tubo(s,3.2,side*9.3,.13,6.4,acero)
         for(let i=0;i<n;i++){
-          const [d0,y0]=arco(i),[d1,y1]=arco(i+1)
-          viga([s,y0-.25,d0],[s,y1-.25,d1],.12,acero)
+          const [d0a,y0]=arco(i),[d1a,y1]=arco(i+1)
+          viga([s,y0-.25,d0a],[s,y1-.25,d1a],.12,acero)
         }
       }
       for(let i=0;i<n;i++){
-        const [d0,y0]=arco(i),[d1,y1]=arco(i+1)
-        paño([1.1,y0,d0],[28.6,y0,d0],[28.6,y1,d1],[1.1,y1,d1],i%2?0xc4c8c4:0xcfd2ce)
-        paño([28.6,6.4,0],[28.6,y0,d0],[28.6,y1,d1],[28.6,6.4,0],0xe2dccb)
+        const [d0a,y0]=arco(i),[d1a,y1]=arco(i+1)
+        paño([sIni,y0,d0a],[sFin,y0,d0a],[sFin,y1,d1a],[sIni,y1,d1a],i%2?0xc4c8c4:0xcfd2ce)
+        paño([sFin,6.4,0],[sFin,y0,d0a],[sFin,y1,d1a],[sFin,6.4,0],0xe2dccb)
       }
-      for(const k of lados)paño([1.1,6.4,k*9.3],[28.6,6.4,k*9.3],[28.6,3.6,k*9.3],[1.1,3.6,k*9.3],0xe9e3d3)
-      for(const [s,k] of [[2.3,1],[27.3,-1]]){
+      for(const k of lados)paño([sIni,6.4,k*9.3],[sFin,6.4,k*9.3],[sFin,3.6,k*9.3],[sIni,3.6,k*9.3],0xe9e3d3)
+      for(const [s,k] of [[sIni+1.2,1],[27.3,-1]]){
         tubo(s,1.65,0,.08,3.3,0x2d3133)
         caja(s+k*.55,3.2,0,.05,1.05,1.8,linea)
         tubo(s+k*.85,3.02,0,.23,.03,0xd2552c)
       }
     }
-  })
+  },{entero:true})
 }
 
 // Origen en la esquina noroeste del parque, junto a Petot. s hacia
