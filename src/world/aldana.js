@@ -6,6 +6,7 @@ import {
   verdePotosiAldana, balconPotosiAldana, tapiaPotosiAldana, curvaPotosiAldana,
   nayjama, balconPagadorAldana, puntoEntelAldana, escuelaAldana, cafeAldana, puntaAldana,
 } from './aldanaEsquinas'
+import { contencionLaPlata, naveSoria } from './sureste/remates'
 
 const calle='ALDANA', soria='SORIA GALVARRO', seis='6 DE OCTUBRE', pot='POTOSÍ', pag='PAGADOR'
 const vel='VELASCO GALVARRO'
@@ -104,8 +105,9 @@ export const aldana=[
   // transversal en La Plata y hasta el portón del recinto de Soria.
   ...cuadra('LA PLATA',calle,'BALLIVIÁN',
     acera(-1089.19,1606.12,[
-      casa(13.86,'escaleraAldana',4.23,0xa59881,[],patio),
-    ],{...libre,largoPaseo:13.871,sinFin:true,retorno:'fin',conservar:4})),
+      casa(13.27,'escaleraAldana',4.23,0xa59881,[],patio),
+      ...contencionLaPlata,
+    ],{...libre,largoPaseo:13.871,sinFin:true})),
   ...cuadra(soria,calle,'BALLIVIÁN',
     acera(-992.08,1564.92,[
       casa(12.73,'retornoPiedraAldana',6.52,0xb9ac92,[],patio),
@@ -124,8 +126,9 @@ export const aldana=[
       barrio(19.8,'taller',6.2,'taupe',[porton(0x7a3f38),puerta(),porton(0x5f6466)],{roof:'zinc',zocalo:0x8d8270}),
     ],{...libre,largoPaseo:150,postes:[31,72,113],aparcar:[40,66,98,128]}),
     acera(-988.95,1602.81,[
-      casa(14.9,'patioNaveAldana',5.138,0xa8987d,[],patio),
-      casa(9.25,'tapial',4.11,'arena',[porton(0x773e36)]),
-    ],{...libre,largoPaseo:24.573,sinFin:true,retorno:'fin',conservar:1})),
+      casa(14.79,'patioNaveAldana',5.138,0xa8987d,[],patio),
+      casa(9.18,'tapial',4.11,'arena',[porton(0x773e36)]),
+      ...naveSoria,
+    ],{...libre,largoPaseo:24.573,sinFin:true})),
   ...pagadorEstacion,
 ]

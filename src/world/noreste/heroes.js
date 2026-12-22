@@ -2,9 +2,9 @@ import { cuadra } from '../predios'
 import { der, izq } from './lotes'
 
 // Av. Héroes del Chaco al norte del viaducto, con la calle norte de la manzana de
-// Raika Backovic y la hilera de viviendas ferroviarias que da a la vía. Medidas
+// Raika Bakovic y la hilera de viviendas ferroviarias que da a la vía. Medidas
 // sobre las panorámicas de agosto de 2015 (ver fuentes-noreste.md).
-const chaco = 'HÉROES DEL CHACO', raika = 'RAIKA BACKOVIC', trans = 'TRANSVERSAL DE RAIKA BACKOVIC'
+const chaco = 'HÉROES DEL CHACO', raika = 'RAIKA BAKOVIC', trans = 'TRANSVERSAL DE RAIKA BAKOVIC'
 
 export const heroesNe = [
   // Acera este, de norte a sur.

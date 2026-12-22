@@ -1,10 +1,10 @@
 import { cuadra } from '../predios'
 import { der, izq } from './lotes'
 
-// Manzanas al este de Raika Backovic, sin una sola panorámica. Frentes, cubiertas,
+// Manzanas al este de Raika Bakovic, sin una sola panorámica. Frentes, cubiertas,
 // patios y solares se leyeron en el satélite; las plantas, en el desplome y la
 // sombra de cada volumen. Puertas y ventanas son supuestas: sin rótulos.
-const raika = 'RAIKA BACKOVIC', trans = 'TRANSVERSAL DE RAIKA BACKOVIC', tejerina = 'SARGENTO TEJERINA'
+const raika = 'RAIKA BAKOVIC', trans = 'TRANSVERSAL DE RAIKA BAKOVIC', tejerina = 'SARGENTO TEJERINA'
 const cerrada = { sinEje: true }
 
 export const fondoEsteNe = [

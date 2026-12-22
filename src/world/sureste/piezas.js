@@ -1,3 +1,4 @@
+import { sillares } from '../aldanaPiedra'
 import { tinte, lados } from '../mierPetotPiezas'
 
 // Alzado por datos de la zona sureste. Cada predio trae sus piezas en una
@@ -364,11 +365,13 @@ export function casaSe(g, detalle) {
 }
 
 // Paños pintados o aplacados sobre el muro.
-function pano({ panel, mosaico, quad, r }, detalle, a, b, y0, y1, c, o, z) {
-  const m = (a + b) / 2, y = (y0 + y1) / 2, L = b - a, h = y1 - y0
+function pano(g, detalle, a, b, y0, y1, c, o, z) {
+  const { panel, mosaico, quad, r } = g, m = (a + b) / 2, y = (y0 + y1) / 2, L = b - a, h = y1 - y0
   if (!detalle) {
     if (o.includes('l')) mosaico(m, y, z + .012, L, h, c ?? obra, 'ladrillo', 1.9, 1.9)
     else if (o.includes('p')) mosaico(m, y, z + .012, L, h, c ?? 0xb5a88f, 'piedra', 2.3, 1.15)
+    // Mampostería de bloques desiguales.
+    else if (o.includes('s')) sillares(g, a, b, y0, h, [.84, .93, 1, 1.06, 1.12].map((k) => tinte(c ?? 0xb5a88f, k)), z + .012, .43)
     else if (o.includes('d')) return
     else panel(m, y, z + .012, L, h, c ?? hueso, o.includes('a') ? 'azulejos' : undefined)
     return
