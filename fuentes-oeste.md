@@ -67,17 +67,19 @@ límite del paseo queda tras el cambio de rasante.
 ## Ancho de las calles
 
 El mapa abre casi todas las calles del mercado de arriba a 10,6 u 11,2 m. Estas se midieron de pie de muro a pie de muro en las
-panorámicas de 2015, proyectadas al suelo. La cámara va a 2,9 m: es la altura con la que casa el suelo que comparten dos panorámicas
-vecinas. Con los 2,5 m habituales las calles salen un 15 % más estrechas. El error es de unos 0,5 m.
+panorámicas de 2015, proyectadas al suelo. La cámara va a 3,0 m: es la altura con la que casa el asfalto que comparten dos
+panorámicas vecinas (mediana de 74 pares; la misma en las pasadas de julio y de agosto). Con los 2,5 m habituales las calles salen
+un 17 % más estrechas. El error es de unos 0,5 m.
 
 | Calle | Mapa | Medido | Juego | Qué se movió |
 | --- | --- | --- | --- | --- |
-| Ayacucho, de Washington a Camacho | 10,6 m | 8,0–8,7 m; más en dos entrantes | 8,2 m | Acera norte, 2,4 m |
-| La Plata, de Caro a Cochabamba | 11,2 m | 6,6–8 m | 7,3 m | Acera oeste, 3 m; este, 0,9 m |
-| Caro, de Soria Galvarro a La Plata | 10,6 m | 7,2–7,5 m en Soria, 5,8–6,9 m arriba | 7,4 a 6,6 m | Acera norte, de 3,2 a 2,5 m; sur, 1,5 m en La Plata |
-| Ayacucho, de Camacho a Petot | 10,6 m | 9–11,7 m | 10,6 m | Nada |
-| La Plata, de Cochabamba a Ayacucho | 11,2 m | 7,5–9,1 m | 11,2 m | Nada todavía: sobran unos 2,7 m, al oeste |
-| Adolfo Mier, de Presidente Montes a Washington | 12,7 a 10 m | 7,5–7,7 m; 10,3 m ante el colegio | 12,7 a 10 m | Nada: la esquina que sobra es la del Banco Mercantil, en la ruta |
+| Ayacucho, de Washington a Camacho | 10,6 m | 8,3–9 m; más en dos entrantes | 8,2 m | Acera norte, 2,4 m |
+| La Plata, de Caro a Cochabamba | 11,2 m | 6,8–8,3 m | 7,3 m | Acera oeste, 3 m; este, 0,9 m |
+| La Plata, de Cochabamba a Ayacucho | 11,2 m | 7,8–9,4 m, más ancha hacia Ayacucho | 8,4 a 9,2 m | Acera oeste, de 2,8 a 2 m |
+| Caro, de Soria Galvarro a La Plata | 10,6 m | 7,4–7,8 m en Soria, 6–7,1 m arriba | 7,4 a 6,6 m | Acera norte, de 3,2 a 2,5 m; sur, 1,5 m en La Plata |
+| Ayacucho, de Camacho a Petot | 10,6 m | 9,3–12,1 m | 10,6 m | Nada |
+| La Plata, de Ayacucho a Junín | 11,2 m | 8,6–8,9 m, en dos panorámicas | 11,2 m | Nada todavía: sobran unos 2 m |
+| Adolfo Mier, de Presidente Montes a Washington | 12,7 a 10 m | 7,8–8 m; 10,7 m ante el colegio | 12,7 a 10 m | Nada: la esquina que sobra es la del Banco Mercantil, en la ruta |
 
 Las panorámicas dan bien el ancho, pero su posición se desvía de 1 a 3 m de la del juego. Por eso el lado que se mueve sale de
 compararlas con las cuadras vecinas que ya tenían su ancho.
