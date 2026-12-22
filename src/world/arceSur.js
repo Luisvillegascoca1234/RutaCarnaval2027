@@ -1,5 +1,6 @@
 // Manzanas que rodean el Hospital General por el oeste, por detrás y por el
 // sureste, hasta la calle Santa Bárbara.
+import { alzaHospital } from './grade'
 import { acera, cuadra } from './predios'
 import { casa } from './juninMercado'
 
@@ -202,7 +203,7 @@ const trasera = cuadra(via, seis, 'TARIJA',
 
 // Manzana de la iglesia: Arce sobre la terraza, a unos 2,1 m de la calzada.
 // La cota de la terraza baja 1,9 m de Potosí a Tarija.
-const cotaArce = (m) => 14.1 - 1.9 * m / 51.4
+const cotaArce = (m) => 14.1 + alzaHospital - 1.9 * m / 51.4
 const terraza = (s0, s1, alto, color, datos = {}, estilo = 'terrazaArcS') => lote(s0, s1, alto, color, { fondo: 8, nivelar: { cota: +cotaArce((s0 + s1) / 2).toFixed(3) }, terraza: [cotaArce(s0), cotaArce(s1)], ...datos }, estilo)
 const propio = { customBlock: true, customRoof: true, muroHasta: 0 }
 const teja = (sube, vuelo, color, o = {}) => ({ tipo: 'teja', sube, vuelo, color, ...o })
@@ -228,16 +229,16 @@ const iglesia = [
     }),
   ], cerrada)),
   ...cuadra('TARIJA', arce, via, acera(-888.6, 1981.6, [
-    lote(0, 2.9, 5, 0xbbae97, { ...propio, nivelar: { cota: 0 } }, 'paseoArcS'),
+    lote(0, 2.9, 5, 0xbbae97, { ...propio, nivelar: { cota: alzaHospital } }, 'paseoArcS'),
     // Edificio rosado contiguo a la iglesia, de ventanas hondas y blancas.
     lote(2.9, 19, 6.9, 0xc0968e, {
-      nivelar: { cota: 12.2 }, fondo: 9, customRoof: true, cubiertas: [['par', 2.4, 19, .2, -9, 6.9, 1.7, 0x7d5c48]], pinta: [[16.3, 19, 0, 6.9, 0xe9e7e0], [2.9, 9, 0, 1.4, 0xb3ada2], [9, 13, 0, .7, 0xb3ada2]],
+      nivelar: { cota: 12.2 + alzaHospital }, fondo: 9, customRoof: true, cubiertas: [['par', 2.4, 19, .2, -9, 6.9, 1.7, 0x7d5c48]], pinta: [[16.3, 19, 0, 6.9, 0xe9e7e0], [2.9, 9, 0, 1.4, 0xb3ada2], [9, 13, 0, .7, 0xb3ada2]],
       vanos: [puerta(4.3, 1, 2.15, 0xe6e4dc, { hojas: 1 }), ...[[6, 3.9], [8.1, 1.7], [10.1, 3.9], [11.3, 3.9], [10.1, 1.4], [11.3, 1.4], [13.9, 3.9], [15.1, 3.9], [13.9, 1.4], [15.1, 1.4]].map(([s, y]) => ventana(s, .75, y, 1.7, 0xe4e1d8, { hojas: 1, tile: 'cristal', marco: 0xf1efe8, ancho: .14, poyo: 0xf1efe8 })), ...[17, 18.2].flatMap((s) => [1.2, 3, 4.9].map((y) => ventana(s, .5, y, .7, 0x55585a, { hojas: 1, tile: 'cristal' })))],
       afiches: [[4.05, 4.55, 1.1, 1.8, 0x3f6fa3, [['p', .5, .7, .7, .25, 0xf0efe9]], .07]], bajantes: [[16.2, .2, 6.7, 0xe9e7e0]],
     }),
     // Casa crema de cuerpos volados, sobre el estribo de piedra.
     lote(19, 29.5, 6.6, 0xe6ddc6, {
-      nivelar: { cota: 16.6 }, muroHasta: 0, fondo: 9, remate: 'losa', remateColor: 0xd6ccb2, detras: [[19, 29.5, -.02, -9, -5, .1, 0xa9a396]], vuelos: [[20.2, 24, 2.9, 6.4, 1, 0xede5d0], [25.4, 28.8, 2.9, 5.4, .7, 0xede5d0]],
+      nivelar: { cota: 16.6 + alzaHospital }, muroHasta: 0, fondo: 9, remate: 'losa', remateColor: 0xd6ccb2, detras: [[19, 29.5, -.02, -9, -5, .1, 0xa9a396]], vuelos: [[20.2, 24, 2.9, 6.4, 1, 0xede5d0], [25.4, 28.8, 2.9, 5.4, .7, 0xede5d0]],
       vanos: [puerta(25, 1, 2.15, 0x5b4030, { hojas: 1 }), ventana(22, 2, 1, 1.3, 0x5b4a40, { hojas: 3 }), ventana(27.6, 1.6, 1, 1.3, 0x5b4a40, { hojas: 3 })], sobre: [[1, [ventana(22.1, 2.8, 3.8, 1.5, 0x5b4a40, { hojas: 4 })]], [.7, [ventana(27.1, 2.4, 3.6, 1.3, 0x5b4a40, { hojas: 3 })]]],
     }),
     lote(29.5, 39.5, 8.4, 0xb98a72, { customRoof: true, fondo: 9, armazon: { pisos: 3, base: 2.8, alto: 2.75, pilares: [29.7, 34.5, 39.3] }, cubiertas: [['pinon', 29.5, 39.5, 0, -9, 8.4, 1.6, 0xc9a85c, { hastial: 0xb98a72 }]], vanos: [puerta(30.8, .95, 2.1, 0x5b4030, { hojas: 1 }), ventana(36.8, 1.8, 1, 1.2, 0x5d5a56, { hojas: 3 }), ...[3.7, 6.4].flatMap((y) => [32, 36.9].map((s) => ventana(s, 2.2, y, 1.3, 0x5d5a56, { hojas: 4 })))] }, 'armazonArcS'),

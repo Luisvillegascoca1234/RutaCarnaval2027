@@ -859,6 +859,21 @@ async function checkCenter({ streets, crossings }) {
         })
   check(bordes > 1000, 'Pocas aceras con bordillo: ' + bordes)
 
+  // El eje de una calle va por su calzada: de él salen los bordillos, los coches,
+  // el guía y el plano. Dentro de una manzana, la calle queda sin nada de eso.
+  const casas = data.blocks.filter(([t]) => t).map(([, r]) => ({ r, xs: r.map((p) => p[0]), zs: r.map((p) => p[1]) }))
+    .map(({ r, xs, zs }) => [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), r])
+  for (const [calle, , p] of data.roads)
+    p.slice(1).forEach((b, i) => {
+      const a = p[i], L = distance(a, b)
+      let metros = 0
+      for (let s = 0; s < L; s++) {
+        const x = a[0] + ((b[0] - a[0]) * s) / L, z = a[1] + ((b[1] - a[1]) * s) / L
+        if (casas.some(([x0, x1, z0, z1, r]) => x > x0 && x < x1 && z > z0 && z < z1 && dentro(x, z, r))) metros++
+      }
+      check(metros < 2, 'Calle por dentro de las casas: ' + (calle || 'sin nombre') + ' ' + a + ' → ' + b)
+    })
+
   // Las cuatro zonas de alrededor traen sus propios recorridos.
   for (const zona of ['noreste', 'este', 'sureste', 'oeste']) {
     const { pruebas } = await import(`/src/world/${zona}/pruebas.js`)
