@@ -32,6 +32,7 @@ export const pruebas = {
     ['Camacho de Caro a Tupiza', [-1089, 706], [-1069, 645]],
     ['Sucre al pie de las gradas', [-1638, 1165], [-1674, 1153]],
     ['Washington al norte de Caro', [-997, 702], [-1006, 730]],
+    ['Gradas de León', [-807, 529.6], [-846, 531.5]],
     ['Bajada junto a las canchas', [-1545, 1305], [-1516, 1312.6]],
     ['Aroma de La Paz a Soria Galvarro', [-752, 272], [-712, 271]],
   ],
