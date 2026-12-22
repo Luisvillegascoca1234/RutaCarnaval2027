@@ -1,5 +1,4 @@
 import { paseantesVillarroel } from './paseoVillarroel'
-import { estacionarFondoSur } from './fondoSur'
 import { estacionarPetotSur } from './petotSurSubida'
 import { aparcadosNoreste } from './noreste/mobiliario'
 import { aparcadosEste } from './este/mobiliario'
@@ -121,7 +120,6 @@ export function estacionarCentro(city,cars,place) {
     aparcado(x,z,fni.giro-Math.PI/2+yaw,tipo,color,color,433)
   }
   taxisEstacion(aparcado)
-  estacionarFondoSur(aparcado)
   estacionarPetotSur(aparcado)
   for(const f of [aparcadosNoreste,aparcadosEste,aparcadosSureste,aparcadosOeste])f(aparcado)
   const giro=Math.PI

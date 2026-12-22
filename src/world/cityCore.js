@@ -943,7 +943,6 @@ export function createCityCore(scene, options = {}) {
   let ocupado = () => false
   let edgingCentro = null
   if (centro) {
-    centro.fondoSur(cell)
     ocupado = centro.equiparCentro(cell, lots)
   }
   let groveMaterials
@@ -1051,7 +1050,6 @@ export function createCityCore(scene, options = {}) {
         prevCounts.set(c, (c.equipo?.length || 0) + (c.paseos?.length || 0) + (c.arboles?.length || 0))
       }
     }
-    mod.fondoSur(cell)
     ocupado = mod.equiparCentro(cell, lots)
     for (const [c, prev] of prevCounts) {
       const now = (c.equipo?.length || 0) + (c.paseos?.length || 0) + (c.arboles?.length || 0)
