@@ -12,7 +12,10 @@ const crema = 0xdccfae
 export const estimadas = [
   // Al norte de la avenida Villarroel.
   ...calle('TRANSVERSAL NORTE 1', 'RAIKA BAKOVIC', 'AV. BRASIL',
-    S('26.68,-79.08', 'b15.6gp b21gn m28.6gw d41.4rr t52yy m56.4lo'),
+    // Desde la avenida se ven la valla de la esquina y la casa de ladrillo en obra.
+    sur('26.68,-79.08', [...serie(0, 'b15.6gp b21gn m28.6gw m35.8rr'),
+      lote(48.2, 8.9, 0xb5745d, 'g2.6x2.4@38:n p@41:n g2.6x2.4@45.4:n', ['h2.8x1.6*3', 'h2.8x1.6*3'], { base: 2.9, lad: 1, vu: .8, pret: .1, fondo: 10, cub: ['chapa', 1.3, 0x8a7f76], lat: 0xb5745d }),
+      tapia(56.4, 3, 0x8c8f90, 'g2x2.95*4@48.2-56.4:z', { coro: 0x7a7672 })], anonima),
     S('91.37,-61.75', 'm3gn d12.4lp t23sa t34bn m36.2gn')),
   ...calle('PASAJE SIN SALIDA', 'RAIKA BAKOVIC', 'RAIKA BAKOVIC',
     E('76.6,-15.62', 'm2gn d10.4bn m14an b24.4gp m29gn d35.6bw m42an d48.4so'),
@@ -71,7 +74,8 @@ export const estimadas = [
     E('398.11,279.8', 'j19.6gp j30gk j42gn m51gp b65sk d71.6gp m83.6bk m92gk t99.8bn'),
     O('383.09,57.08', 'm11.6gn b18gn m35gk j42gn j52gk j61.6gp m72gk q77.6ln b84.6yo j100.9gv'),
     O('414.28,180.86', 'm9lk t19.6rr b23.6so d29bw d37.6sk m39.8an'),
-    O('400.51,229.33', 't10.6gp m14gk b20.6gp m26lk t37rr d46sk m49.4gn')),
+    // La manzana acaba en punta: ese final es vereda.
+    oeste('400.51,229.33', [tapia(11.4, .14, 0xb5aea2, '', { coro: 0xb5aea2 }), ...serie(11.4, 'b20.6gp m26lk t37rr d46sk m49.4gn')], anonima)),
   ...calle('BORDE ESTE', 'TRANSVERSAL NORTE 2', 'TRANSVERSAL NORTE 4',
     O('446.38,73.81', 'b4.6gp b12gk m22an j31cn m34.6gk j46cp j56.6cn m60.6gk j69.4sk m74gk j86.6sn d95.6rr w101.2a')),
 
@@ -111,12 +115,6 @@ export const estimadas = [
     E('167,853.42', 'j17vp m29gk d37gp m41gk b47yo j57cn j70cn d80.6gp j93.4gn d106.2yo', cerrada),
     O('185.31,748.48', 'd13.6rn m21.6ak j29gp m39.6gk b47rr j58.6cn j70.6cn t84.6gw j93bn m99.6bn m106.2rn', cerrada)),
 
-  // Mercado de puestos entre la terminal y Aroma.
-  ...calle('AROMA', 'RAIKA BAKOVIC', 'AV. BRASIL',
-    norte('104.84,391.77', [...puestos(0, 18, 3), ...puestos(18, 46, 3.1, 0x8a8f90), ...puestos(46, 63.7, 3)])),
-  ...calle('MERCADO DE LA TERMINAL', 'RAIKA BAKOVIC', 'AV. BRASIL',
-    oeste('63.1,361.27', puestos(0, 9.6), cerrada), oeste('93.79,368.79', puestos(0, 16.5), cerrada), oeste('102.05,383.08', puestos(0, 9.1), cerrada),
-    sur('69.66,368.31', puestos(0, 14.1), cerrada), sur('49.23,369.92', puestos(0, 16.4), cerrada), sur('83.32,371.64', puestos(0, 10.8), cerrada), sur('43.28,375.33', puestos(0, 8), cerrada)),
   ...calle('TEJERINA', 'AROMA B', 'RODRIGUEZ',
     E('246.94,432.03', 'j12.6bp m25gk t28.6gw m32gk b35.6gw d39.2lk', {}),
     O('246.7,391.5', 'd7lk b15.6gw t25.6gy b35lk m39.1gk', {}),

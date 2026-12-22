@@ -65,7 +65,7 @@ export const rodriguez = calle('RODRIGUEZ', 'RAIKA BAKOVIC', 'TARAPACA 1',
 
 export const leon = calle('LEÓN', 'RAIKA BAKOVIC', 'TEJERINA',
   norte('-35.19,552.68', [
-    lote(4.6, 4.4, 0x2f4f9d, 'p@1.2:n c1.6x2.2@3.2:a', null, { zoc: [.6, 0xa59b8c], cub: ['chapa', .5, 0xa49a8e], fondo: 6 }),
+    lote(4.6, 4.9, 0x2a48a4, 'p1x2.1@2.1:n', null, { pinta: [[1.7, 2.6, 2.3, 2.9, 0xe6e4dc]], zoc: [.5, 0xa59d90], fondo: 6 }),
     lote(10.4, 9.5, 0xcdc2ac, 'v1.3x1.2@7.6:m', ['v1.5x1@6.6:m v1.5x1@9:m', 'v1.5x1@6.6:m v1.5x1@9:m'], { base: 3.4, pret: 1.4, zoc: [3.4, 0xe3dfd3], fondo: 8 }),
   ]),
   norte('11.28,564.38', [
@@ -94,8 +94,11 @@ export const leon = calle('LEÓN', 'RAIKA BAKOVIC', 'TEJERINA',
     tapia(37.4, 2.6, 0x9fae9a, 'g1.2x2@35.4:g'),
   ], { arboles: [31.4], postes: [8.4, 34.2] }),
   sur('-48.66,568.35', [
-    lote(10.2, 9.6, LAD, 'd1.4@2.2:m g2.6@6.2:y v1.2x1@9:g', ['h2.4x1.5*3', 'h5x1.8^.4@5'], { base: 3, lad: 1, vu: .5, pret: .9, pinta: [[0, 10.2, 0, 2.9, gris]], varillas: 1, fondo: 5.6 }),
-  ]),
+    // Casa de adobe ochavada (trazado.js), portón rojo y el adobe que sigue.
+    lote(5.5, 4.9, 0xb8a487, 'k.6x.7^1.2@4:m', null, { zoc: [.8, 0x9d8d76], rota: [[2.3, 5.3, 1.2, 4.6, 5]], fondo: 6 }),
+    tapia(8.8, 2.9, 0xa8453f, 'g3x2.7@7.2:r', { coro: 0x8f3b36 }),
+    lote(10.2, 3.9, 0xb8a487, '', null, { zoc: [.5, 0x9d8d76], rota: [[8.9, 10, .8, 3.4, 3]], fondo: 6 }),
+  ], { ini: 2.1 }),
   sur('19.16,577.19', [
     lote(6.6, 6, 0xa7c9c6, 'v1.4x1@2:n p@4.6:m', 'v1.5x1.1@2:n v1.5x1.1@4.8:n', { base: 3, zoc: [.9, 0xb0aa9e], bandas: [[5.9, .16, 0xe2ddd0, .08]] }),
     tapia(14.6, 2.5, 0xb9a98f, 'g2.4x2.2@9.6:r', { casa: { d: 5, h: 3.2, color: 0xc9bda5, cub: ['chapa', .9, 0xa59b90] } }),
@@ -196,7 +199,7 @@ export const aroma = calle('AROMA', 'RAIKA BAKOVIC', '21 DE ENERO',
 // Calle sin nombre al sur de los talleres, junto al edificio de la empresa de agua.
 export const talleres = calle('CALLE DE LOS TALLERES', 'RAIKA BAKOVIC', 'BORDE OESTE',
   norte('73.8,147.21', [
-    lote(19.4, 8.6, LAD, 'g5x4.6@13:r', null, { lad: 1, cub: ['hastial', 2.4, 0x8f8278, .3], pilas: [[4, .3, 0xaea89d, .05], [9.4, .3, 0xaea89d, .05], [16.6, .3, 0xaea89d, .05]], fondo: 16 }),
+    lote(19.4, 6.2, LAD, 'g5x4.6@13:r', null, { lad: 1, bandas: [[2.9, .26, 0xaea89d, .05], [4.8, .26, 0xaea89d, .05]], cub: ['hastial', 3.6, 0x8f8278, .15], pilas: [[4, .3, 0xaea89d, .05], [9.4, .3, 0xaea89d, .05], [16.6, .3, 0xaea89d, .05]], fondo: 16 }),
     lote(29.6, 4.4, LAD, 'x.8x.7^1.4@20 r1.4x1.2@22.6:n r2.6x1.2@26:n', null, { lad: 1, varillas: 1, fondo: 8, casa: { d: 8.4, h: 7.6, color: LAD, s: [27, 31], altas: '', base: 3 } }),
     lote(37.4, 7.8, LAD, 'x.6x.8^1.4@30.4 m1.6x2.6@31.8:y r1.8x1.2@35.4:n', 'k1x1.7@31.6:b', { base: 4, lad: 1, cub: ['agua', .5, 0x8f8278, .3] }),
     lote(42.4, 7.8, 0xc99b4a, 'v1.4x1.2@39.6:n', 'v2x1.4@39.6:m', { base: 3.6, bandas: [[3.4, .4, 0x7d4a37, .05], [4.6, .3, 0x7d4a37, .05]], cub: ['agua', .5, 0x8f8278, .3] }),

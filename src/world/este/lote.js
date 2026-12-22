@@ -38,10 +38,13 @@ const calcular = (lista, ini = 0) => {
 }
 // Izquierda → derecha es S→N en la acera oeste y E→O en la sur: el motor pide
 // los predios, los árboles y los postes de norte a sur y de oeste a este.
-const lado = (invertir) => (clave, lista, { ini = 0, ...opciones } = {}) => {
+// En una media cuadra (`conservar`) `largo` es la acera completa: los lotes van
+// sólo en su tramo, pero árboles y postes se reparten por toda ella.
+const lado = (invertir) => (clave, lista, { ini = 0, largo, ...opciones } = {}) => {
   const [x, z] = clave.split(',').map(Number), p = calcular(lista, ini), { fin } = lista.at(-1)
+  const cota = (s) => invertir ? (largo ?? fin) - s : s - (largo ? 0 : ini)
   for (const k of ['arboles', 'postes', 'aparcar'])
-    if (opciones[k]) opciones[k] = opciones[k].map((s) => +(invertir ? fin - s : s - ini).toFixed(2)).sort((a, b) => a - b)
+    if (opciones[k]) opciones[k] = opciones[k].map((s) => +cota(s).toFixed(2)).sort((a, b) => a - b)
   return acera(x, z, invertir ? p.reverse() : p, { aparcar: [], ...opciones })
 }
 export const oeste = lado(true), sur = lado(true), este = lado(false), norte = lado(false)
