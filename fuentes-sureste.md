@@ -83,6 +83,10 @@ Ballivián, el este. La cuesta que arranca en Aldana es de bloques hexagonales
 (panorámica `Hew71H`, 2015); más arriba no hay fotos y se deja el asfalto que
 parece ver el satélite. Las gradas de su acera oeste no están: dependen del relieve.
 
+6 de Octubre frente al hospital pasa de 13 a 10 m entre fachadas moviendo la
+acera oeste. La manzana del hospital queda como estaba, con sus muros hasta 4 m
+al oeste del satélite hacia el sur; el ancho de las dos calles que la bordean es el real.
+
 ## Qué se recorre
 
 - **Abiertas al paso:** Raika Bakovic de Herrera a Murguía; Brasil de Herrera a
