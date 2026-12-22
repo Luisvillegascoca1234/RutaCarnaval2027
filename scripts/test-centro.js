@@ -548,7 +548,7 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Bajo el medallón del Rectorado', [-673.44, 1002.58], [-679.46, 1020.28])
   check(city.blocked(-677.03, 1015.39), 'Se atraviesa el cajero del Rectorado')
   bothWays('Por el zócalo de Herrera y 6 de Octubre', [-595.48, 705.19], [-588.17, 715.41])
-  bothWays('Potosí frente al garaje de Lira', [-371.49, -109.31], [-373.47, -96.07])
+  bothWays('Potosí frente al garaje de Lira', [-375.1, -109.31], [-376.7, -96.07])
   bothWays('La acera de las recargas de Lira', [-363.4, -80.13], [-365.19, -67.82])
   bothWays('La franja libre tras los setos de Huari', [-379.44, -54.29], [-383.58, -25.65])
   bothWays('La cortina de chapa al sur de Oblitas', [-394.34, 58.7], [-395.72, 71.87])
