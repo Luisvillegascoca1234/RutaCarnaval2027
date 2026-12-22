@@ -19,9 +19,24 @@ export function anchosNoreste(align, aceraAncha, mover) {
   mover(...esquinasNoreste)
 }
 
+// Manzanas que faltan en ../cinturon.json porque el pie del cerro las cubría: la
+// que da al poniente de la Soria Galvarro, entre Oblitas y Belzu, su vecina al
+// sur de Belzu y la punta de la de enfrente. Contornos del satélite; la línea de
+// la Soria Galvarro, a cinco metros del eje de sus panorámicas.
+export const manzanasNoreste = [
+  [0, [[-905.6, 73.6], [-926.3, 73.6], [-926.3, 59.1], [-915, 54.72], [-897.84, 47.49], [-876.83, 41.29], [-875.06, 48.84], [-860.94, 87.03], [-842.73, 120.32], [-843.75, 126.18], [-872.16, 144.06], [-905.6, 164.34]]],
+  [0, [[-863, 262], [-871.43, 244.73], [-901.5, 182.56], [-904.87, 170.24], [-863.36, 146.09], [-853, 140.9], [-853, 157], [-863, 157]]],
+  [0, [[-853, 91.97], [-857.9, 75.09], [-870.5, 51.4], [-869.21, 53], [-853, 53]]],
+  [1, [[-904, 161.5], [-904, 72], [-924.7, 72], [-924.7, 60.2], [-914.4, 56.2], [-897.3, 49], [-878, 43.3], [-876.6, 49.3], [-862.4, 87.7], [-844.4, 120.6], [-845.2, 125.2], [-873, 142.7]]],
+  [1, [[-861.6, 259.6], [-870, 244], [-900, 182], [-903, 171], [-862.6, 147.5], [-851.6, 142.1], [-851.6, 158.2], [-861.6, 158.6]]],
+  [1, [[-851.95, 91.4], [-856.4, 74.5], [-868.3, 52.1], [-851.95, 52.3]]],
+]
+
 // Aristas que no son fachada (cortes del mapa, medianeras): 'x,z' del vértice
 // inicial en el contorno original.
 export const medianerasNoreste = [
+  // Fondo de saco junto a la cancha de básquet, esquirlas de esquina y costado del pasaje al este.
+  '-60.63,-314.17', '-61.34,-315.91', '-56.3,-344.82', '-56.64,-347.44', '-61.93,-348.85', '-11.14,-206.28', '242.52,-277.78', '244.16,-280.23', '457.83,20.64', '458.96,32.39',
   // Mediana de la vía férrea en Héroes del Chaco y playa abierta al norte del patio.
   '89.6,-449.1', '91.24,-434.18', '91.53,-413.41', '91.67,-381.64', '89.5,-371.56', '84.97,-359.55', '79.11,-334.72', '83.21,-362.93', '85.24,-395', '84.66,-428.72',
   '95.06,-386.28', '93.88,-383.16', '48.85,-246.98', '55.99,-266.63', '61.64,-286.97',
@@ -37,6 +52,14 @@ export const medianerasNoreste = [
   // El borde del mapa parte estas manzanas hacia La Plata; al parque Unión sólo
   // le da la espalda el coliseo.
   '-818.21,14.33', '-820.9,116.53', '-579.88,370.79', '-565.83,272.14',
+  // Límites: cortes entre manzanas que en realidad son una sola, lados interiores
+  // del regimiento y la mediana ajardinada de la Av. Gran Chaco.
+  '-830.84,-86.6', '-875.16,-314.74', '-878.71,-364.55', '-881.32,-401.26', '-893.53,-317.27', '-896.31,-318.89', '-898.13,-325.86', '-882.64,-333.5', '-898.54,-335.76',
+  '-809.4,-488.57', '-800.17,-397.97', '-788.17,-500.41', '-817.78,-496.56', '-819.09,-494.9',
+  '-757.38,-572.38', '-729.24,-613.1', '-676.24,-702.58', '-666.55,-702.1', '-666.15,-701.36', '-716.07,-617.11', '-742.16,-570.71', '-753.5,-553.89', '-762.45,-545.63', '-768.35,-545.28', '-770.07,-561.37',
+  // Lados de las manzanas de la Soria Galvarro que tocan a otra o al cerro.
+  '-904,161.5', '-904,72', '-924.7,72', '-851.6,142.1', '-851.6,158.2', '-861.6,158.6', '-868.3,52.1', '-851.95,52.3',
+  '-861.5,259.76', '-861.5,158.5', '-851.5,158.07', '-851.85,91.63', '-851.85,52.2',
 ]
 
 // Puntos donde no debe levantarse una casa interior genérica.
@@ -54,6 +77,9 @@ export const patios = [
   [[322, -330], [338, -378], [352, -374], [420, -354], [396, -258], [372, -262], [326, -278], [334, -310]],
   // Centros de manzana de Barrio Jardín con casas bajas a los cuatro lados.
   [[66, -154], [126, -140], [130, -124], [68, -134]], [[102, -188], [142, -204], [146, -184], [106, -168]], [[-46, -326], [-30, -326], [-30, -312], [-46, -312]],
+  // Límites: regimiento, punta de la gasolinera, Facultad Técnica y mediana de Gran Chaco.
+  [[-1084, -592], [-860, -716], [-786, -716], [-774, -393], [-868, -396], [-862, -260], [-980, -276], [-1060, -290]], [[-404, -514], [-414, -513], [-427, -540], [-401, -546]],
+  [[-276, -458], [-124, -434], [-90, -568], [-240, -592]], [[-774, -541], [-748, -541], [-660, -700], [-672, -708], [-733, -612]],
   // Medianas y plazas.
   // Regimiento y Hospital Obrero, con sus pabellones en cuarteles.js.
   // Patio del Liceo Antofagasta y callejón que entra desde Oblitas.
@@ -61,4 +87,4 @@ export const patios = [
   [[-872, -396], [-766, -383], [-757, -241], [-862, -250]], [[-848, -215], [-755, -200], [-749, -134], [-847, -131]],
   [[80, -452], [96, -452], [98, -384], [78, -330]], [[-32, -372], [24, -356], [22, -344], [-32, -358]], [[24, -350], [70, -346], [68, -332], [24, -342]], [[130, -300], [140, -300], [160, -254], [130, -254]], [[98, -374], [138, -304], [128, -302], [96, -366]],
 ]
-export const enPatiosNoreste = (x, z) => (x > -130 && x < 420 && z > -455 && z < 165 || x < -748 && z < -130 || x < -604 && z > -26 && z < 64) && patios.some((p) => dentro(p, x, z))
+export const enPatiosNoreste = (x, z) => (x > -130 && x < 420 && z > -455 && z < 165 || x < -660 && z < -130 || x < -84 && z < -430 || x < -604 && z > -26 && z < 64) && patios.some((p) => dentro(p, x, z))

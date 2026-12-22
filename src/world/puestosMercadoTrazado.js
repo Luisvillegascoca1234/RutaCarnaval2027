@@ -1,4 +1,5 @@
 import { random } from './path'
+import { enSuSitio } from './oeste/esquinas'
 
 // Puestos de la feria del mercado Fermín López en Washington (Junín–Caro),
 // Ayacucho y Cochabamba (Camacho–Montes). Posición, densidad y color de los
@@ -8,7 +9,8 @@ import { random } from './path'
 // Cada calle se mide desde una línea de fachada: s a lo largo (de norte a sur
 // o de oeste a este) y d hacia la fachada de enfrente, a unos 10,6 m. Las
 // aceras llegan hasta d=2,2. n indica hacia dónde queda la calzada.
-const eje = (a, b, signo) => {
+const eje = (inicio, fin, signo) => {
+  const a = enSuSitio(inicio), b = enSuSitio(fin)
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L
   const nx = -dz * signo, nz = dx * signo
   return { L, dx, dz, nx, nz, punto: (s, d) => [a[0] + dx * s + nx * d, a[1] + dz * s + nz * d] }

@@ -153,6 +153,18 @@ function angloBolivar(g,detalle){
   vano(g,detalle,4.1,1.22,2.62,0xf0eee6,'madera',0x4a3a30)
 }
 
+// Chaflán de Baptista y Bolívar: la misma ala baja y encalada, con una
+// ventana enrejada y el alero de calamina doblando la esquina.
+function angloEsquina(g,detalle){
+  const {W,box}=g, H=4.64
+  if(!detalle){
+    volumen(g,0,W,0,-.7,0,H,0xf3f0e6)
+    box(W/2,H+.04,-.1,W+.5,.1,1.1,chapa)
+    box(W/2,.42,.025,W,.84,.06,0xd6d1c5)
+  }
+  ventanaReja(g,detalle,W/2,2.3,1.12,1.9,0xf0eee6,0xf6f5f0,.03,2)
+}
+
 // Casa de líneas aerodinámicas tras un jardín. a=0 al este: el ala de
 // dos plantas remata en una esquina redonda, la torre cilíndrica se
 // adelanta junto al cuerpo principal y el adobe desconchado del vecino
@@ -215,4 +227,4 @@ function torreDecoBolivar(g,detalle){
   }
 }
 
-export const colegioAnglo={angloAmericano,angloSucre,muroTigoAnglo,angloPrimaria,angloBolivar,torreDecoBolivar}
+export const colegioAnglo={angloAmericano,angloSucre,muroTigoAnglo,angloPrimaria,angloBolivar,angloEsquina,torreDecoBolivar}

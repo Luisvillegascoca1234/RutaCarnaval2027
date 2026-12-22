@@ -39,6 +39,31 @@ Las tres áreas verdes que el mapa daba por césped son otra cosa en el satélit
 Baptista, una cancha bajo una nave de techo naranja (en las fotos de 2015 aún estaba descubierta) y el patio pintado de
 un colegio. De la plazuela y del patio no hay fotos a pie de calle: la altura de los muretes y de los aros es estimada.
 
+## Borde de la ciudad
+
+Manzanas que se ven desde el límite del paseo y no se pisan (`cinturon.js`, `bordeBallivian.js`, `bordeWashington.js`,
+`bordeLadera.js`). Panoramas de agosto de 2015; los anchos, sobre la ortofoto de cada acera.
+
+| Borde | Levantado sobre la foto | Panoramas |
+| --- | --- | --- |
+| Ballivián, acera sur, de La Plata a Presidente Montes (81,5 m) | Solar con calaminas, edificio de miradores ochavados con pilastras rosadas, tres obras sin terminar, casa crema, casa granate, casa gris y el tapial de la estación de bombeo | [oeste](https://www.google.com/maps/@?api=1&map_action=pano&pano=OwXi2tTfrzfx9ggC6tD7eA&heading=225&pitch=6), [obras](https://www.google.com/maps/@?api=1&map_action=pano&pano=1tpvoOXGDg2HkPC_dpzusQ&heading=170&pitch=12) |
+| Presidente Montes, primera cuesta | Este: tapial y torre de ladrillo con la escalera pintada. Oeste: casa verde sobre muro de piedra, con su costado blanco en las gradas, cochera y dos bloques de departamentos rojos y blancos | [cruce](https://www.google.com/maps/@?api=1&map_action=pano&pano=x7FQ7cnaMhiWyK4a7DnNhg&heading=225&pitch=8) |
+| Washington, acera oeste al norte de la Panorámica (69,8 m) | Nueve casas: crema y parda, obra con portón rojo, casa de los anuncios de cerveza, casa parda, casa rosada, ladrillo con marquesina, casita de ladrillo, adobe descarnado y casa gris; detrás, un bloque de ladrillo | [sur](https://www.google.com/maps/@?api=1&map_action=pano&pano=qGIMYcCfOQbl7pFAJod6qA&heading=15&pitch=6), [rosada](https://www.google.com/maps/@?api=1&map_action=pano&pano=MfZ38ygFmu14JIyQDXzhlA&heading=325&pitch=10), [norte](https://www.google.com/maps/@?api=1&map_action=pano&pano=RUT0gp47TwktNJxX9PQA-A&heading=290&pitch=10) |
+| Av. Panamericana, final sur | Corte de roca con una casa enlucida, una casita y un edificio ochavado de ladrillo encima, la escalera y el muro azul con la máscara en mosaico. Los lemas políticos del muro no se copian | [muro](https://www.google.com/maps/@?api=1&map_action=pano&pano=uG9IPVZm7n6GuyPZmR_dcw&heading=280&pitch=8), [escalera](https://www.google.com/maps/@?api=1&map_action=pano&pano=iQAgk6OxH6NiuOl_usrIEA&heading=280&pitch=8) |
+| Adolfo Mier, acera norte junto al templo (41,5 m) | Verja, pilar con gradas, tapial con puerta crema, casa ocre de dos plantas y dos casas bajas; detrás, el pabellón anaranjado. El mapa dejaba esa manzana en blanco: el contorno sale del satélite | [cruce](https://www.google.com/maps/@?api=1&map_action=pano&pano=rNbiSn3yTVLGcXq7WbCzyw&heading=285&pitch=3) |
+
+Estimado en el borde: los demás lados de esas manzanas, el resto de Presidente Montes cuesta arriba (39 m al este y 16 m
+al oeste), la acera este del final de la Panamericana y las casas de la Panorámica, a más de 60 m. Tienen el ancho y la
+cubierta del satélite; los vanos y los colores se reparten como en las manzanas de al lado. De las fachadas de la tabla son
+estimados el fondo de los cuerpos, los coches y el paso de los postes. También son estimados el alto del campanario blanco junto al
+templo de Adolfo Mier, que se ve en la foto, y el de la nave del polideportivo, cuya planta sale del satélite.
+
+Las casas y los caminos que se levantan sobre el cerro (`ladera.js`) son las huellas del satélite, con altura estimada y un terraplén
+de piedra hasta el suelo. Van en la malla del cerro para compartir su niebla.
+
+La calzada del final de la Panamericana baja unos 7 m entre z 1375 y 1433, cuando la real sube unos 3. No se pisa y desde el
+límite del paseo queda tras el cambio de rasante.
+
 ## Estimado
 
 - **Baptista** al norte y al suroeste, **Av. del Minero**, **Presidente Montes** al norte de

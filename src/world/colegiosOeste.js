@@ -41,6 +41,7 @@ export const colegiosOeste=[
     acera(-1539.27,1254.52,[
       casa(52.61,'tapiaTenis',3.06,0xf1efe6,[],propio),
     ],{postes:[4.1,46.3],aparcar:[]})),
+  ...cuadra(bap,bol,sucre,acera(-1510.42,1111.07,[casa(2.13,'angloEsquina',4.64,0xf3f0e6,[],propio)],sinEje)),
   ...cuadra(bol,bap,lin,
     acera(-1508.83,1109.66,[
       casa(27,'angloBolivar',4.64,0xf3f0e6,[],propio),

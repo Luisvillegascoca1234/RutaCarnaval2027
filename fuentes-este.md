@@ -4,7 +4,8 @@ Qué se observó, con qué fecha, y qué se estimó en cada calle. El método y 
 fuentes generales están en [fuentes-centro.md](fuentes-centro.md).
 
 La zona va de Raika Bakovic al borde oriental del mapa, a los dos lados de la
-antigua terminal de buses. Las medidas de este documento son metros de línea de
+antigua terminal de buses. Incluye también las quince medias cuadras que llegan a
+Raika Bakovic desde Velasco Galvarro. Las medidas de este documento son metros de línea de
 fachada en el modelo.
 
 ## Fuentes y fechas
@@ -34,9 +35,11 @@ usa el satélite sólo donde no hay foto. Casos concretos:
 ## Resumen
 
 - **Unos 6600 m observados**: hay una panorámica a menos de 18 m de la fachada.
+- **Unos 640 m de medias cuadras hacia Velasco Galvarro**: 180 m observados de
+  frente; el resto, leído en escorzo desde las esquinas o completado con el satélite.
 - **Unos 185 m leídos de lejos**: la acera norte de Villarroel, a unos 35 m, por
   encima de los jardines centrales.
-- **Unos 6100 m estimados**: el resto. De ellos, 940 m están en patios y pasajes
+- **Unos 6000 m estimados**: el resto. De ellos, unos 860 m están en patios y pasajes
   cerrados al paso.
 
 En lo estimado son reales el ancho de cada lote, el patio, la altura aproximada y
@@ -53,16 +56,26 @@ con el repertorio de las calles vecinas. En esas calles no hay ningún rótulo.
   transporte frente a la terminal. Banco Unión en la esquina de Aroma.
 - **De Rodríguez a León**: observada, con Fe y Alegría y el centro educativo
   Virgen del Mar.
-- **De León a Herrera**: observada. Las dos esquinas curvas de León salen de las
-  panorámicas del cruce.
+- **De León a Herrera**: observada. La esquina noreste de León es curva y la
+  noroeste, una casa baja de adobe en chaflán con el tablero del laboratorio diésel.
+- **Cruce con Villarroel**: observado desde los cuatro lados. Al noroeste, la torre
+  de ladrillo en obra con la esquina curva; al suroeste, la casa redonda de
+  encomiendas. El mapa ponía césped y árboles donde hay calzada.
 
 ### Antigua terminal de buses
 
 - Observados los costados de Villarroel, Raika Bakovic y Brasil, y la torre del
   hotel. La planta es la de OpenStreetMap.
-- Estimados el interior de los pasajes de boletería, la parte del patio que no se ve
-  desde la calle y las casetas del mercado del lado de Aroma, que sólo se ven por la
-  cubierta.
+- Estimados el interior de los pasajes de boletería y la parte del patio que no se ve
+  desde la calle.
+- **Explanada de Villarroel**: observada. Faroles, valla, quioscos azul y blanco y
+  arriates con verja se han situado cruzando varias panorámicas; el contorno de los
+  arriates es el del satélite. La valla va sin leyenda.
+- **Jardín cercado y plazuela de Aroma**: observados desde Raika Bakovic: verja, banco
+  corrido, reloj, faroles y quiosco de cristal. La mitad que da a Brasil está
+  estimada con el satélite.
+- La nave y los puestos que hoy hay entre la terminal y Aroma, y los toldos de la
+  explanada, no estaban en 2015 y no se representan.
 - La posición de los autobuses y coches aparcados es orientativa.
 
 ### Avenida Villarroel
@@ -73,11 +86,22 @@ con el repertorio de las calles vecinas. En esas calles no hay ningún rótulo.
 - **Acera norte**: leída a unos 35 m. Volúmenes, colores y rótulos grandes son
   fiables; los vanos de planta baja, aproximados.
 
+- **De Velasco Galvarro a Raika Bakovic**: observadas las dos aceras: los hastiales
+  pintados, SETRAE, los murales de jugos y el edificio de miradores curvos. Al
+  hastial del gimnasio le falta su mitad oeste, que cae en un lote ya estudiado.
+- **Mediana de Raika Bakovic a Brasil**: observada: arriates en zigzag, pila larga y
+  grifo gigante.
+- **Plaza de las terrazas y acera norte**: observadas desde la avenida. El lado norte
+  de la plaza está estimado con el satélite.
+
 ### Avenida Brasil
 
 - Observada entera, de la terminal a Herrera, con la torre del Hotel Oporto y su
   cuerpo bajo acristalado en la esquina de 21 de Enero.
 - El jardín triangular delante del hotel de Aroma tiene la forma del satélite.
+
+- La mediana está partida en tres isletas, con los pasos de coches del satélite. Los
+  arriates de murete crema y rojo son los de las fotos; su número es aproximado.
 
 ### 21 de Enero, Aroma A y Aroma B
 
@@ -110,6 +134,29 @@ con el repertorio de las calles vecinas. En esas calles no hay ningún rótulo.
 - Observadas de Raika Bakovic a la última paralela. El patio de la facultad y
   el techado se ven a través de la verja.
 
+### Medias cuadras hacia Velasco Galvarro
+
+- **1 de Noviembre**: observadas las dos aceras. Las fachadas del sur están unos
+  3,6 m por detrás de la línea del mapa; aquí siguen sobre ella.
+- **Aroma, Rodríguez, León, Herrera y la transversal entre Aroma y Rodríguez**: no
+  hay panorámicas dentro de la cuadra. Se leen en escorzo desde Raika Bakovic y se
+  completan con el satélite: plantas, colores y cubiertas son fiables; los vanos de
+  los lotes más alejados, no.
+- **Mediana de León**: observada la mitad que da a Raika Bakovic. La otra repite el
+  mismo arriate.
+- **Callejón de los talleres y Héroes del Chaco**: observadas las esquinas; el
+  interior sale del satélite.
+- Los lotes ya estudiados junto a la ruta no cambian. Por eso quedan en ángulo recto
+  dos esquinas que en las fotos son redondeadas: la nave de los talleres y la de la
+  transversal sin nombre.
+
+### Plaza del reloj y canchas
+
+- **Plaza del reloj**: observada entera: torre, podio, arriates, fuente y la cancha
+  vecina.
+- **Parque de la cancha de losas**, al noreste: sin panorámicas cerca. Trazado,
+  setos, columpio y rotonda salen sólo del satélite.
+
 ### Aroma, de Raika Bakovic a 21 de Enero
 
 - Sólo la esquina de Banco Unión tiene foto nítida. Los otros 59 m son volúmenes y
@@ -138,11 +185,10 @@ calle, ese tramo se ha copiado de ella; el resto sale de la cubierta.
 | Prolongación de Brasil al norte de Villarroel | 367 | ninguno |
 | Sargento Tejerina, al norte de Villarroel | 313 | ninguno |
 | Paralela este a Tejerina | 390 | esquina de Villarroel |
-| Borde este | 101 | ninguno |
+| Borde este | 101 | ninguno; el fondo de la manzana, unos 13 m, es el del satélite |
 | Callejón entre Raika Bakovic y Brasil | 678 | cruces con las transversales |
 | Paralelas 1 a 4 a Brasil, de Rodríguez a León | 978 | sus dos bocacalles |
 | Pasajes 1 a 4, de 1 de Noviembre a Herrera (cerrados) | 828 | sus dos bocacalles |
-| Aroma y mercado de la terminal | 147 | a través de la terminal |
 | Tejerina, de Aroma B a Rodríguez | 119 | sus dos bocacalles |
 
 Los pasajes 1 a 4 no figuran en OpenStreetMap. Se ven en el satélite y en sus

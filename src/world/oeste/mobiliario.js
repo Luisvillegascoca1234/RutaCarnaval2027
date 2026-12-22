@@ -1,7 +1,6 @@
 import { altitude } from '../grade'
 import { caserioOeste } from './caserio'
 import { plazuelasOeste } from './plazuelas'
-import { caminosLadera } from './caminosLadera'
 
 // Árboles, postes, canchas y coches de la zona oeste. Los postes siguen la
 // línea que se ve en las panorámicas de cada calle; su paso exacto es estimado.
@@ -16,6 +15,7 @@ const postes = `
 -1223.9,525.8,1.02- -1249.4,538.1,1.27- -1280.6,545.6,1.48- -1313.4,547.4,1.56- -1341.5,542.7,1.78- -1368.3,531.9,1.96- -1398.1,518.3,2.03- -1428.5,503.1,2.03- -1454.8,490.0,2.03-
 -1483.0,477.9,1.86- -1288.9,633.6,-3.01 -1284.8,602.9,-3.01- -1771.7,1127.4,2.84 -1548.7,1261.5,-0.07 -1560.2,1291.3,0.45- -1576.9,1314.2,0.77- -1601.4,1338.6,1.04- -1629.5,1351.8,1.21-
 -1658.6,1367.4,0.83- -1681.7,1388.3,0.83- -1703.7,1408.3,0.83- -1408.7,716.4,-2.86 -1403.8,686.8,3.03- -1417.2,656.3,2.47- -1435.5,633.4,2.47- -1439.7,606.1,-2.85-
+-1221.9,1677.9,0.34 -1231.9,1706.2,0.34- -1241.8,1733.5,0.34- -1476.3,1000.4,1.86 -1508.0,991.0,1.86-
 `
 // x,z,alto y forma (c copa, p conífera), leídos en la imagen de satélite.
 const arboles = `
@@ -32,6 +32,7 @@ const coches = `
 -1646.3,1100.9,2.05,jb9bfc2 -1676.3,1126.1,2.88,w4a5257 -1714.9,1255.5,5.96,hb9bfc2 -1729.3,1298.1,5.96,heceeec -1609.2,1514.6,4.9,w6d1f2c -1602.3,1513.5,1.75,w4a5257 -1586.5,1510.9,1.75,j8a2f2f -1505.3,1525.5,4.1,w47564b -1460.0,1558.1,0.97,sd9dbd9
 -1420.4,1572.5,4.65,hd9dbd9 -1363.5,1595.4,0.67,s2a2c2e -1550.0,1090.2,1.28,j4a5257 -1543.3,1092.2,1.28,j2a2c2e -914.1,580.2,2.68,j2a2c2e -1087.2,628.5,1.06,hb9bfc2 -1100.9,620.4,4.2,md9dbd9 -960.7,688.0,4.82,h1f2f55 -1408.7,738.4,3.62,w8a2f2f
 -1433.6,701.8,3.82,jeceeec -1452.7,681.6,0.77,j4a5257 -1474.5,664.6,0.9,w47564b -1480.0,660.4,4.07,w1f2f55 -1650.7,598.3,4.45,m4a5257
+-1224.4,1688.6,5.94,ja8262b -1230.6,1706.6,5.94,wd9dbd9 -1205.9,1675.2,1.2,j2a2c2e -946.1,624.6,2.44,w2c3550 -957.2,636.7,2.38,s4a5257
 `
 const lista = (texto) => texto.trim().split(/\s+/)
 const tipos = { h: 'hatch', s: 'sedan', w: 'wagon', j: 'jeep', m: 'micro' }
@@ -49,7 +50,6 @@ function bocaDeGradas(conjunto) {
 }
 export function conjuntosOeste(conjunto, piezas) {
   caserioOeste(conjunto)
-  caminosLadera(conjunto)
   bocaDeGradas(conjunto)
   let previo
   for (const [i, poste] of lista(postes).entries()) {
