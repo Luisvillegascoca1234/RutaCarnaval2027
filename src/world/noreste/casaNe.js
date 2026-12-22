@@ -13,6 +13,7 @@ import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
 //   r c|t|o|u|v|a[:sube][:vuelo][#color]  cubierta: chapa, teja, onda, un agua,
 //                               plana, y a dos aguas con el hastial a la calle
 //   y a-b:y0-y1                 celosía de ladrillos al tresbolillo
+//   u a-b:y0-y1                 camuflaje pintado de los muros del regimiento
 //   h s[,s..]  esperas          T s[,s..]  tanques      j a-b:y  balcón corrido
 //   P|K|Q[#color]  remate en pretil, cornisa o losa
 //   "TEXTO":s,y:anchoxalto#tinta[/#fondo]    rótulo
@@ -27,11 +28,11 @@ const casos = {
   x: ['tapiado', 1.4, 1.25, 1, 0], p: ['puerta', .95, 2.1, .06, 0x6a4a35], q: ['chapa', .95, 2.1, .06, 0x5d6266], g: ['chapa', 2.8, 2.4, .06, 0x6b5a50],
   t: ['tablas', 2.6, 2.3, .06, 0x7a6248], c: ['cortina', 2.6, 2.5, .08, 0x8e8c86], e: ['tienda', 2, 2.2, .06, 0x6a4a35], l: ['balconera', 1.3, 2.1, 0, 0x4a4038], m: ['cristalera', 2, 2, 1, 0x3c4a58],
 }
-const propios = { L: 0xbd8b72, M: 0xba967a, A: 0xb29676, T: 0xb29676, C: 0xb3aea3, P: 0xd8cfba }
-const texturas = { L: ['ladrillo', 1.6, 1.5], M: ['ladrillo', 1.6, 1.5], A: ['ladrillo', 2.6, 1.9], T: ['ladrillo', 2.6, 1.9], C: ['cemento', 6, 5] }
+const propios = { L: 0xbd8b72, M: 0xba967a, A: 0xb29676, T: 0xb29676, C: 0xb3aea3, P: 0xd8cfba, U: 0xd8cfba }
+const texturas = { L: ['ladrillo', 1.6, 1.5], M: ['ladrillo', 1.6, 1.5], A: ['estuco', 5.2, 4.4], T: ['estuco', 5.2, 4.4], C: ['cemento', 6, 5], U: ['estuco', 5, 4] }
 
 function leer(texto) {
-  const o = { vanos: [], losas: [], pilares: [], panos: [], textos: [], esperas: [], tanques: [], balcones: [], celosias: [] }
+  const o = { vanos: [], losas: [], pilares: [], panos: [], textos: [], esperas: [], tanques: [], balcones: [], celosias: [], camuflajes: [] }
   for (const t of texto.match(/"[^"]*"\S*|\S+/g) || []) {
     const c = t[0], r = t.slice(1)
     if (c === '"') {
@@ -48,6 +49,7 @@ function leer(texto) {
     else if (c === 'z') { const [, a, , color, tipo] = r.match(/^([\d.]+)(#(\w{6}|\w{3}))?([pmsb])?$/); o.zocalo = [+a, color ? hex(color) : 0x8f8877, tipo] }
     else if (c === 'i') { const [, a, b, y0, y1, color, tipo] = r.match(/^([\d.]+)-([\d.]+):([\d.]+)-([\d.]+)(?:#(\w{6}|\w{3}))?([LAC])?$/); o.panos.push([+a, +b, +y0, +y1, color && hex(color), tipo]) }
     else if (c === 'y') { const [ab, y] = r.split(':'); o.celosias.push([...ab.split('-'), ...y.split('-')].map(Number)) }
+    else if (c === 'u') { const [ab, y] = r.split(':'); o.camuflajes.push([...ab.split('-'), ...y.split('-')].map(Number)) }
     else if (c === 'n') { const [y, v, ab] = r.split(':'); o.vuelo = [+y, +v, ...(ab ? ab.split('-').map(Number) : [])] }
     else if (c === 'r') { const [q, color] = r.split('#'), [tipo, sube, vuelo] = q.split(':'); o.techo = { tipo, sube: sube && +sube, vuelo: vuelo && +vuelo, color: color && hex(color) } }
     else if (c === 'j') { const [ab, y] = r.split(':'); o.balcones.push([...ab.split('-').map(Number), +y]) }
@@ -84,6 +86,17 @@ function lienzo(g, a0, a1, y0, y1, tipo, color, d) {
   const t = texturas[tipo], c = color ?? propios[tipo]
   if (t) g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, t[0] === 'ladrillo' ? tenir(c) : c, t[0], t[1], t[2])
   else g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c)
+}
+// El barro del revoque se cae por paños y deja las hiladas de adobe a la vista.
+function caidos(g, a0, a1, H, color, d) {
+  // Azar propio: el del predio reparte los vanos igual en las dos pasadas.
+  let k = 0
+  const q = () => { const t = Math.sin(g.p.s0 * 3.7 + g.W * 1.3 + ++k * 12.9) * 4375.8; return t - Math.floor(t) }
+  for (let a = a0 + .3 + q(), n = 0; a < a1 - 1.2 && n < 6; a += 3 + 5 * q(), n++) {
+    const b = Math.min(a1 - a - .1, 1 + 2 * q()), h = Math.min(H * .5, .5 + 1.2 * q()), y = n % 3 ? .02 : Math.max(.02, H - h - .15), c = tenir(tinte(color, .92))
+    g.mosaico(a + b / 2, y + h / 2, d, b, h, c, 'ladrillo', 2.6, 1.9)
+    if (n % 3) g.mosaico(a + b * .4, y + h * 1.14, d, b * .6, h * .28, c, 'ladrillo', 2.6, 1.9)
+  }
 }
 const prisma = (g, a0, a1, y0, y1, d0, d1, c) => g.box((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2, a1 - a0, y1 - y0, Math.abs(d1 - d0), c)
 
@@ -135,20 +148,23 @@ const calaminas = [0xb9b2a8, 0xa86a58, 0xcac6be, 0x8f7b6c, 0xb0685a, 0xa59a8e, 0
 // Casa detrás de un muro o de un jardín: su volumen, una cubierta a un agua y
 // las ventanas que asoman.
 function cuerpo(g, detalle, c, s, k) {
-  const x0 = s(c.a), x1 = s(c.b), f = -c.d, fondo = Math.min(8, Math.max(4, (x1 - x0) * .8))
-  const baja = !c.o.techo && c.alto <= 3.7, q = g.plano(x0, f, x1, f), cara = { ...q, H: c.alto, p: { ...g.p, color: c.color, tipo: c.tipo, s0: c.a, width: c.b - c.a, fondo } }
+  const baja = !c.o.techo && c.alto <= 3.7
+  // Las casas bajas llegan a la medianera: su calamina sigue en la vecina.
+  const x0 = s(c.a) - (baja ? .22 : 0), x1 = s(c.b) + (baja ? .22 : 0), f = -c.d, fondo = baja ? Math.min(8.4, Math.max(6.6, (x1 - x0) * .9)) : Math.min(8, Math.max(4, (x1 - x0) * .8))
+  const q = g.plano(x0, f, x1, f), cara = { ...q, H: c.alto, p: { ...g.p, color: c.color, tipo: c.tipo, s0: c.a, width: c.b - c.a, fondo } }
   if (!detalle) {
     prisma(g, x0, x1, 0, c.alto, f - .02, f - fondo, c.color)
     lienzo(q, 0, q.W, 0, c.alto, c.tipo, c.color, .006)
     if (!c.o.techo && !baja) g.quad([x0 - .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .5, f - fondo - .1], [x0 - .15, c.alto + .5, f - fondo - .1], 0x9a9189)
   }
   // Las casas bajas llevan calamina a dos aguas y, las del Barrio Jardín, un
-  // lucernario con sus tres ventanitas sobre la cumbrera.
-  if (baja) tejado(cara, detalle, { tipo: 'onda', sube: .95, vuelo: .45, color: calaminas[Math.floor((c.a * 7 + x1 * 3 + c.color % 11) % calaminas.length)], fondo })
+  // lucernario corrido con sus tres ventanas a media falda.
+  const sube = baja ? 1.45 : 1.3
+  if (baja) tejado(cara, detalle, { tipo: 'onda', sube, vuelo: .55, color: calaminas[Math.floor((c.a * 7 + x1 * 3 + c.color % 11) % calaminas.length)], fondo })
   if ((baja || c.o.techo) && c.plantas === 1 && c.tipo === 'P' && x1 - x0 > 4.6 && c.alto < 3.3) {
-    const a = q.W * .55, y = c.alto + .75, d = -fondo / 2
-    if (!detalle) { q.box(a, y + .45, d + .1, 2.7, .95, 1.5, tinte(c.color, 1.04)); q.box(a, y + .97, d + .15, 3, .1, 1.9, 0x8d4a40) }
-    else for (const u of [-.85, 0, .85]) q.panel(a + u, y + .55, d + .87, .62, .4, 0x33312f)
+    const l = Math.min(4.8, q.W * .6), a = q.W * .52, y = c.alto + sube * .62, d = -fondo * .36
+    if (!detalle) { q.box(a, y + .42, d - .7, l, 1.05, 1.5, tinte(c.color, 1.04)); q.box(a, y + .98, d - .6, l + .3, .1, 1.95, 0x9a4a40) }
+    else for (const u of [-1, 0, 1]) q.panel(a + u * l * .31, y + .56, d + .07, l * .25, .48, 0x33312f)
   }
   const n = Math.max(1, Math.round((x1 - x0) / 3))
   for (let j = 0; j < c.plantas; j++) for (let i = 0; i < n; i++) hueco(cara, detalle, ['cristalera', (i + .5) * q.W / n, 1.3, 1.15, 0x4a4038, c.alto * j / c.plantas + 1.05])
@@ -207,6 +223,7 @@ function vestir(g, detalle, o, s, k) {
   }
   const plano = (y) => (y >= yv ? arriba : g)
   if (!detalle) {
+    for (const [a, b, y0, y1] of o.camuflajes) lienzo(g, s(a), s(b), y0, y1, 'M', 0xa87c46, .009)
     for (const [a, b, y0, y1, c, t] of o.panos) lienzo(plano(y0), s(a), s(b), y0, y1, t || 'P', c, .011)
     for (const [y, c] of o.losas) plano(y).box(W / 2, y, .025, W, .2, .05, c)
     for (const [a, c] of o.pilares) {
@@ -219,6 +236,15 @@ function vestir(g, detalle, o, s, k) {
   } else {
     for (const a of o.esperas) for (const [u, v] of [[-.08, -.05], [.08, -.05], [0, -.2]]) line(s(a) + u, H, s(a) + u * 1.6, H + .75 + v, -.1 + v, .025, 0x6b4634)
     for (const [a, b, y0, y1] of o.celosias) for (let y = y0 + .1, j = 0; y < y1; y += .21, j++) for (let q = a + (j % 2 ? .3 : .12); q < b; q += .36) panel(s(q), y, .012, .15, .11, j % 5 ? 0xd9cdb8 : 0x6d5a4a)
+    // Camuflaje: manchas pardas y oscuras de borde quebrado sobre el fondo ocre.
+    for (const [a, b, y0, y1] of o.camuflajes) for (let y = y0 + .2, j = 0; y < y1; y += .5, j++) for (let q = a + j * .37 % .8, i = 0; q < b; q += .8, i++) {
+      const e = (n) => Math.abs(Math.sin(i * 12.9 + j * 78.2 + n * 37.7 + a) * 437.5) % 1, t = e(0)
+      if (t > .62) continue
+      const d = t < .3 ? .012 : .011, c = t < .3 ? 0x35271f : t < .5 ? 0x6b432a : 0xd2b27c
+      const P = (u, v) => [s(Math.min(b, Math.max(a, q + u))), Math.min(y1, Math.max(y0, y + v)), d]
+      const izq = P(-.35 - .5 * e(1), .3 * e(7) - .15), der = P(.35 + .5 * e(2), .3 * e(8) - .15), m0 = P(-.25 - .2 * e(9), -.16 - .3 * e(3)), m1 = P(.15 + .3 * e(10), -.16 - .3 * e(4)), n0 = P(-.3 + .2 * e(11), .16 + .3 * e(5)), n1 = P(.1 + .35 * e(12), .16 + .3 * e(6))
+      g.quad(izq, m0, m1, der, c); g.quad(izq, der, n1, n0, c)
+    }
     for (const [a, b, y] of o.balcones) g.railing(s((a + b) / 2), y, .8, (b - a) * k, .9, 0x4b4038)
   }
   if (o.zocalo) zocalo(g, detalle, 0, W, o.zocalo[0], o.zocalo[1], { p: 'piedra', m: 'mamposteria', s: 'sillar', b: 'baldosa' }[o.zocalo[2]])
@@ -242,16 +268,19 @@ export function casaNe(g, detalle) {
   for (const c of cuerpos) cuerpo(g, detalle, c, s, k)
   if (tipo === 'S') return solar(g, detalle, H)
   if (tipo === 'V') return seto(g, detalle, H)
-  const muro = 'ZMTJ'.includes(tipo), alto = tipo === 'J' ? Math.min(.8, H * .4) : H
+  const muro = 'ZMTJU'.includes(tipo), alto = tipo === 'J' ? Math.min(.8, H * .4) : H
   if (!detalle) {
     if (tipo === 'Z') panel(W / 2, H / 2, 0, W, H, p.color, 'metal')
     else if (muro) {
       // Cerramiento sin casa: muro de doble cara con su albardilla.
       prisma(g, 0, W, 0, alto, -.02, -.24, tinte(p.color, .92))
       lienzo(g, 0, W, 0, alto, tipo, p.color, .004)
-      if (tipo === 'T') box(W / 2, alto + .05, -.12, W, .12, .42, 0x8b765c)
-      if (tipo === 'M') box(W / 2, alto + .03, -.12, W, .07, .32, hormigon)
-    } else lienzo(g, 0, W, 0, o.vuelo ? o.vuelo[0] : H, tipo, p.color, .006)
+      if (tipo === 'T') { caidos(g, 0, W, alto, p.color, .008); box(W / 2, alto + .05, -.12, W, .12, .42, 0x8b765c) }
+      if (tipo === 'M' || tipo === 'U') box(W / 2, alto + .03, -.12, W, .07, .32, hormigon)
+    } else {
+      lienzo(g, 0, W, 0, o.vuelo ? o.vuelo[0] : H, tipo, p.color, .006)
+      if (tipo === 'A') caidos(g, 0, W, H, p.color, .009)
+    }
   } else if (tipo === 'Z') {
     for (let a = .12; a < W; a += .24) panel(a, H / 2, .012, .05, H, tinte(p.color, a % .48 < .24 ? .72 : 1.15))
     for (let a = 0; a <= W; a += 2.4) box(Math.min(W - .05, a + .05), H / 2, -.08, .09, H + .1, .09, 0x5d4c3c)
