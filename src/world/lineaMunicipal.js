@@ -17,7 +17,7 @@ function align(inset, ...pairs) {
   const muro = obj ? (soloOeste ? inset.oeste : inset.muro) : inset
   const borde = obj ? (soloOeste ? inset.oeste : inset.borde) : inset
   for (const [x, z, a, b, pasos = 1] of pairs) {
-    alignments.set(x + ',' + z, { muro, borde, end: [a, b], pasos, soloOeste })
+    alignments.set(x + ',' + z, { muro, borde, end: [a, b], pasos, soloOeste, fijos: inset.fijos })
   }
 }
 // Retirar sólo el muro respecto del bordillo ensancha la acera sin
@@ -347,6 +347,8 @@ export function ajustarBase(ring, tipo = 1) {
     if (adjusted === ring) adjusted = ring.slice()
     for (const sign of [-1, 1]) {
       const j = sign === -1 ? i : (i + spec.pasos) % n
+      // Un extremo fijo es la esquina de una acera ya medida: el paño gira sobre él.
+      if (spec.fijos?.includes(sign < 0 ? '-' : '+')) continue
       if (spec.soloOeste && ring[j][0] === Math.max(ring[i][0], spec.end[0])) continue
       const [x, z] = ring[j], [a, b] = ring[(j + sign + n) % n]
       // [inicio, fin] gira la línea cuando el mapa se desvía de la calle.

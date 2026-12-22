@@ -1,6 +1,7 @@
 import * as T from 'three'
 import relieve from './relieve.js'
 import relieveSur from './relieveSur.js'
+import relieveOeste from './relieveOeste.js'
 
 // Subida desde Presidente Montes hasta Petot. El cambio de rasante sigue
 // los cruces de las manzanas. Pendiente inferida de las vistas de Mier y
@@ -23,23 +24,45 @@ export const uphill = (x, z) => -A * (x + 1040) - B * (z - 1131)
 // ALOS AW3D30 y NASADEM) y de los perfiles de cada calle. Se regenera
 // con scripts/relieve.py. JS y el shader interpolan los mismos triángulos.
 // relieveSur.js continúa la malla hasta el hospital y la calle Santa Bárbara.
-const { paso, s0, t0, columnas } = relieve
+// relieveOeste.js la ensancha por los barrios del cerro.
+const { paso, s0, t0 } = relieve
+const { columnas } = relieveOeste
 const filas = [...relieve.filas, ...relieveSur]
 const ultimaS = columnas - 1, ultimaT = filas.length - 1
 const nudos = new Float32Array(columnas * filas.length)
 filas.forEach((fila, j) => fila.forEach((cm, i) => (nudos[j * columnas + i] = cm / 100)))
+const alza = new Float32Array(nudos.length), manzanas = new Float32Array(nudos.length)
+relieveOeste.filas.forEach((fila, j) => fila.forEach((cm, i) => {
+  const k = (j + relieveOeste.fila) * columnas + i + relieveOeste.columna
+  nudos[k] += alza[k] = cm / 100
+  manzanas[k] = relieveOeste.manzanas[j][i] / 9
+}))
 // Coordenadas en pasos de la malla. a crece cuesta arriba y b hacia el sur.
 const mallaA = (x, z) => (uphill(x, z) - s0) / paso
 const mallaB = (x, z) => (-B * (x + 1040) + A * (z - 1131) - t0) / paso
-function incremento(x, z) {
+function enMalla(valores, x, z) {
   const a = mallaA(x, z), b = mallaB(x, z)
   if (!(a > 0 && b > 0 && a < ultimaS && b < ultimaT)) return 0
   const i = Math.floor(a), j = Math.floor(b), k = i + j * columnas
   const f = a - i, g = b - j
   return f + g <= 1
-    ? nudos[k] * (1 - f - g) + nudos[k + 1] * f + nudos[k + columnas] * g
-    : nudos[k + columnas + 1] * (f + g - 1) + nudos[k + 1] * (1 - g) + nudos[k + columnas] * (1 - f)
+    ? valores[k] * (1 - f - g) + valores[k + 1] * f + valores[k + columnas] * g
+    : valores[k + columnas + 1] * (f + g - 1) + valores[k + 1] * (1 - g) + valores[k + columnas] * (1 - f)
 }
+const incremento = (x, z) => enMalla(nudos, x, z)
+// Lo que relieveOeste.js levanta la rasante en un punto, y la parte del cerro
+// de hill.js que queda sobre ella: ninguna donde hay calles y manzanas.
+export const alzaOeste = (x, z) => enMalla(alza, x, z)
+export function descontarAlza(mesh) {
+  mesh.updateWorldMatrix(true, false)
+  const p = mesh.geometry.attributes.position, v = new T.Vector3()
+  for (let k = 0; k < p.count; k++) {
+    v.fromBufferAttribute(p, k).applyMatrix4(mesh.matrixWorld)
+    p.setY(k, p.getY(k) - alzaOeste(v.x, v.z))
+  }
+  return mesh
+}
+export const cerroLibre = (x, z) => 1 - enMalla(manzanas, x, z)
 // Suma acumulada de nudos con corrección. Permite saltar en un paso
 // los triángulos del llano, donde la malla no tiene ninguna arista.
 const cuenta = new Uint32Array((columnas + 1) * (filas.length + 1))

@@ -256,7 +256,11 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           float soria=roadXY.x+950.5+.346*(roadXY.y-1474.);
           float taxis=(roadXY.x+603.66)*.966956+(roadXY.y-1692.06)*.254943;
           float aldana=(roadXY.y-1692.06)*.966956-(roadXY.x+603.66)*.254943;
+          float caroAlta=roadXY.y-640.-.3424*(roadXY.x+1295.);
+          float cuestaWashington=roadXY.y-663.-(roadXY.x+1022.)*(roadXY.x< -1022.?.59:.256);
           if((taxis>0. && taxis<24.03 && aldana>-.24 && aldana<59.+.097*taxis)
+            || (abs(caroAlta)<4.23 && roadXY.x> -1458. && roadXY.x< -1299.)
+            || (abs(cuestaWashington)<4.5 && roadXY.x> -1068. && roadXY.x< -987.)
             || (abs(soria)<3.334 && roadXY.y>1477. && roadXY.y<1561.)
             || (abs(parque)<15.1 && roadXY.x> -158. && roadXY.x< -94.)
             || (abs(street.x)<5.74 && street.y> -49. && street.y<196.)
@@ -281,7 +285,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           }
           // Natural Andean hillside earth/scree along the Tobogán and Calvario slope
           // so gradedPavement blends seamlessly into Cerro Pie de Gallo's rocky toe.
-          float hillToe=smoothstep(-1421.,-1429.,roadXY.x)*smoothstep(945.5,939.,roadXY.y)*smoothstep(715.,745.,roadXY.y);
+          float hillToe=smoothstep(-1421.,-1429.,roadXY.x)*smoothstep(945.5,939.,roadXY.y)*smoothstep(884.,898.,roadXY.y);
           vec3 scree=mix(vec3(.49,.41,.33),vec3(.74,.64,.52),clamp(.45+.55*(mineral-.5)+.38*(sand-.5)+.28*(grit-.5),0.,1.));
           diffuseColor.rgb=mix(diffuseColor.rgb,scree,hillToe*.72);
           float spec=pow(1.-max(.0,normalize(cameraPosition-floorPoint).y),5.);

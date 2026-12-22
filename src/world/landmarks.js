@@ -3,6 +3,7 @@ import * as T from 'three'
 import { createConvento, conventoFloor, conventoBlocked } from './convento'
 import { createTobogan, toboganFloor, toboganBlocked, isChute } from './tobogan'
 import { createHill, hillFloor } from './hill'
+import { altitude, alzaOeste, descontarAlza } from './grade'
 import { createCrossings, track } from './bridges'
 import { createSocavon, socavonFloor, socavonBlocked, socavonInside } from './socavon'
 import { createCivica, civicaFloor } from './civica'
@@ -144,6 +145,16 @@ export function telefericoElevation(t, reach = 849.1) {
   }
   return TELEFERICO_NODES.at(-1)[1]
 }
+
+// Las alturas del cable se midieron sobre la rasante anterior al relieve del
+// oeste. Las cabinas llevan cota absoluta, así no se tuercen con la ladera.
+export function colgarTeleferico(cables, material) {
+  descontarAlza(cables)
+  const cabina = material.clone()
+  cabina.userData.gradeDatum = 0
+  return cabina
+}
+export const cotaCabina = (t, reach, x, z) => telefericoElevation(t, reach) + altitude(x, z) - alzaOeste(x, z)
 
 // Monumento a la Virgen del Socavón (45.4 m on Cerro Santa Bárbara, opened 2013):
 // Slatted light-gray octagonal chapel base, 360° glass observation gallery, white
@@ -518,8 +529,9 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
   const reach = Math.hypot(end.x - start.x, end.z - start.z)
   const upperStation = add(TELEFERICO_UPPER, yaw, upperTerminal, true)
   const cableway = add(TELEFERICO_LOWER, yaw, (b) => buildTelefericoLine(b, reach), true)
-  const proto = buildTelefericoCabin(masonry).mesh(distant)
-  const gondolas = new T.InstancedMesh(proto.geometry, distant, TELEFERICO_CABIN_COUNT)
+  const colgante = colgarTeleferico(cableway, distant)
+  const proto = buildTelefericoCabin(masonry).mesh(colgante)
+  const gondolas = new T.InstancedMesh(proto.geometry, colgante, TELEFERICO_CABIN_COUNT)
   gondolas.frustumCulled = false
   scene.add(gondolas)
   pieces.push(gondolas)
@@ -554,13 +566,9 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
       const side = i < perSide ? 1 : -1
       let t = (time / 192 + (i % perSide) / perSide) % 1
       if (side < 0) t = 1 - t
-      pose
-        .makeRotationY(yaw)
-        .setPosition(
-          start.x + (end.x - start.x) * t + side * 2.0 * cos(yaw),
-          telefericoElevation(t, reach),
-          start.z + (end.z - start.z) * t - side * 2.0 * sin(yaw),
-        )
+      const cx = start.x + (end.x - start.x) * t + side * 2.0 * cos(yaw)
+      const cz = start.z + (end.z - start.z) * t - side * 2.0 * sin(yaw)
+      pose.makeRotationY(yaw).setPosition(cx, cotaCabina(t, reach, cx, cz), cz)
       gondolas.setMatrixAt(i, pose)
     }
     gondolas.instanceMatrix.needsUpdate = true
@@ -578,6 +586,7 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
     gondolas.dispose()
     material.dispose()
     distant.dispose()
+    colgante.dispose()
   }
 
   return {

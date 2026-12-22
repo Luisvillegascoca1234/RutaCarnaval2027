@@ -40,7 +40,8 @@ import {
   upperTerminal,
   buildTelefericoLine,
   buildTelefericoCabin,
-  telefericoElevation,
+  colgarTeleferico,
+  cotaCabina,
   TELEFERICO_LOWER,
   TELEFERICO_UPPER,
   TELEFERICO_CABIN_COUNT,
@@ -246,8 +247,9 @@ function createProgressiveLandmarks(scene, proj, festival) {
   const reach = hypot(end.x - start.x, end.z - start.z)
   const upperStation = add(TELEFERICO_UPPER, cableYaw, upperTerminal, true)
   const cableway = add(TELEFERICO_LOWER, cableYaw, (b) => buildTelefericoLine(b, reach), true)
-  const proto = buildTelefericoCabin(landmarkMasonry).mesh(distant)
-  const gondolas = new T.InstancedMesh(proto.geometry, distant, TELEFERICO_CABIN_COUNT)
+  const colgante = colgarTeleferico(cableway, distant)
+  const proto = buildTelefericoCabin(landmarkMasonry).mesh(colgante)
+  const gondolas = new T.InstancedMesh(proto.geometry, colgante, TELEFERICO_CABIN_COUNT)
   gondolas.frustumCulled = false
   scene.add(gondolas)
   pieces.push(gondolas)
@@ -398,13 +400,9 @@ function createProgressiveLandmarks(scene, proj, festival) {
         const side = i < perSide ? 1 : -1
         let t = (time / 192 + (i % perSide) / perSide) % 1
         if (side < 0) t = 1 - t
-        pose
-          .makeRotationY(cableYaw)
-          .setPosition(
-            start.x + (end.x - start.x) * t + side * 2.0 * cos(cableYaw),
-            telefericoElevation(t, reach),
-            start.z + (end.z - start.z) * t - side * 2.0 * sin(cableYaw),
-          )
+        const cx = start.x + (end.x - start.x) * t + side * 2.0 * cos(cableYaw)
+        const cz = start.z + (end.z - start.z) * t - side * 2.0 * sin(cableYaw)
+        pose.makeRotationY(cableYaw).setPosition(cx, cotaCabina(t, reach, cx, cz), cz)
         gondolas.setMatrixAt(i, pose)
       }
       gondolas.instanceMatrix.needsUpdate = true
@@ -434,6 +432,7 @@ function createProgressiveLandmarks(scene, proj, festival) {
       gondolas.dispose()
       material.dispose()
       distant.dispose()
+      colgante.dispose()
     },
   }
 }
