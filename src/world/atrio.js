@@ -4,6 +4,7 @@
 import { random } from './path'
 import { altitude, divideGrade, levelObject } from './grade'
 import { atrioTileMap, plazaPaverMap, asphaltMap, unescoPlaqueMap } from './socavonArt'
+import { buildAceraColegio, buildColegioSocavon, colegioBlocked, COLEGIO_COTA } from './colegioSocavon'
 
 const { PI, cos, sin, hypot, abs, max, min, floor, atan2 } = Math
 const ends = [-1, 1]
@@ -70,23 +71,6 @@ const booths = [
   [21.2, 23.8, 0x8a2835],
 ]
 
-// U.E. Nuestra Señora del Socavón (OSM way/1158454888) across Adolfo Mier on SW rim
-// L-shaped 4-story school (yellow/cream upper stories + terracotta-red ground floor).
-const ueWings = [
-  { x: -45.5, z: -46.5, w: 32.0, d: 13.5, yaw: 0.56, h: 14.2 },
-  { x: -35.8, z: -66.5, w: 13.0, d: 34.0, yaw: 0.56, h: 13.4 },
-]
-
-function pointInBox(x, z, cx, cz, hw, hd, yaw) {
-  const dx = x - cx,
-    dz = z - cz
-  const c = cos(yaw),
-    s = sin(yaw)
-  const u = dx * c - dz * s
-  const v = dx * s + dz * c
-  return abs(u) < hw && abs(v) < hd
-}
-
 export function atrioBlocked(x, z) {
   if (z > 62 || z < -95 || x > 32 || x < -72) return false
   // Monumento al Minero fenced enclosure (way/555820292)
@@ -101,10 +85,8 @@ export function atrioBlocked(x, z) {
   if (lanterns.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 0.14)) return true
   // Religious souvenir kiosks
   if (booths.some(([a, b]) => abs(x - a) < 1.35 && abs(z - b) < 1.55)) return true
-  // U.E. Nuestra Señora del Socavón school wings across Adolfo Mier
-  if (ueWings.some((w) => pointInBox(x, z, w.x, w.z, w.w * 0.5 + 0.35, w.d * 0.5 + 0.35, w.yaw)))
-    return true
-  return false
+  // U.E. Nuestra Señora del Socavón, on Baptista across Adolfo Mier
+  return colegioBlocked(x, z)
 }
 
 // Helper: convert Santuario local (lx, lz) to world (wx, wz)
@@ -640,64 +622,6 @@ function buildMonumentoMinero(b) {
   }
 }
 
-// Prominent 4-story yellow/cream & terracotta-red U.E. Nuestra Señora del Socavón
-// directly across Adolfo Mier on the SW rim (visible far left in 2025 photo).
-function buildUESocavon(b) {
-  const { box } = b
-  const yellow = 0xead47c,
-    yellowBand = 0xd6c072,
-    red = 0xb23c2f,
-    parapet = 0xd8cdb8,
-    glass = 0x333c44
-  for (const wing of ueWings) {
-    const { x, z, w, d, yaw, h } = wing
-    const c = cos(yaw),
-      s = sin(yaw)
-    const pt = (u, y, v) => [x + u * c + v * s, y, z - u * s + v * c]
-    const wBox = (col, u, y, v, bw, bh, bd) => box(col, ...pt(u, y, v), bw, bh, bd, 0, yaw)
-
-    // Deep stone plinth skirt (-4.2 m to 0) for steep SW slope
-    wBox(0x8e867c, 0, -2.1, 0, w + 0.2, 4.2, d + 0.2)
-    // Ground floor: terracotta-red plaster (0..3.4 m)
-    wBox(red, 0, 1.7, 0, w, 3.4, d)
-    // Upper 3 floors: warm butter-yellow stucco (3.4..h)
-    wBox(yellow, 0, 3.4 + (h - 3.4) * 0.5, 0, w, h - 3.4, d)
-    // Roof parapet & slab
-    wBox(parapet, 0, h + 0.28, 0, w + 0.24, 0.56, d + 0.24)
-    wBox(0x9a948a, 0, h + 0.1, 0, w - 0.3, 0.16, d - 0.3)
-
-    // Floor slab bands & windows on both long faces + both ends
-    for (let fl = 0; fl < 4; fl++) {
-      const yBase = fl === 0 ? 0.0 : 3.4 + (fl - 1) * 3.55
-      const wy = yBase + 1.85
-      if (fl > 0) wBox(yellowBand, 0, yBase, 0, w + 0.16, 0.18, d + 0.16)
-      const colsLong = max(3, floor(w / 4.2))
-      for (let i = 0; i < colsLong; i++) {
-        const u = -w * 0.42 + (i / max(1, colsLong - 1)) * w * 0.84
-        for (const side of ends) {
-          const v = side * (d * 0.5 + 0.04)
-          wBox(0x4c4036, u, wy, v, 2.05, 1.68, 0.12)
-          wBox(glass, u, wy, v + side * 0.04, 1.85, 1.48, 0.06)
-          wBox(cream, u, wy - 0.88, v + side * 0.06, 2.25, 0.12, 0.22)
-          wBox(0x6c6054, u, wy, v + side * 0.07, 0.06, 1.48, 0.05)
-        }
-      }
-      const colsEnd = max(2, floor(d / 4.4))
-      for (let i = 0; i < colsEnd; i++) {
-        const v = -d * 0.36 + (i / max(1, colsEnd - 1)) * d * 0.72
-        for (const side of ends) {
-          const u = side * (w * 0.5 + 0.04)
-          wBox(0x4c4036, u, wy, v, 0.12, 1.68, 1.95)
-          wBox(glass, u + side * 0.04, wy, v, 0.06, 1.48, 1.75)
-          wBox(cream, u + side * 0.06, wy - 0.88, v, 0.22, 0.12, 2.15)
-        }
-      }
-    }
-    // Rooftop water tank
-    wBox(0x3a4650, w * 0.25, h + 1.05, 0, 1.4, 1.4, 1.4)
-  }
-}
-
 // UNESCO 2001 Heritage Plaque Monument on north flank of Plaza del Folklore
 function buildUnescoMonument(T, b, parent, disposables) {
   const { box, column } = b
@@ -742,6 +666,7 @@ export function buildPlazaEnsemble(T, root, origin, az, { zTop, stepRunAt, layer
   disposables.push(propMat)
   const pg = layer(propsGroup, propMat, 'Postes, faroles y quioscos')
   const rng = random(765155)
+  buildAceraColegio(pg)
   for (const pole of poles) floods(pg, ...pole)
   flagpole(pg, flagpoles[0][0], flagpoles[0][1], [0xc62828, 0xf2c029, 0x1e8449]) // Bolivia
   flagpole(pg, flagpoles[1][0], flagpoles[1][1], [0xa81c24, 0xb8222a, 0xa81c24]) // Oruro crimson
@@ -765,7 +690,7 @@ export function buildPlazaEnsemble(T, root, origin, az, { zTop, stepRunAt, layer
   levelObject(mineroGroup, mineroCota)
 
   // 4. Horizontally leveled U.E. Nuestra Señora del Socavón (OSM way/1158454888) across Adolfo Mier
-  const [uWx, uWz] = toWorld(ueWings[0].x, ueWings[0].z)
+  const [uWx, uWz] = toWorld(...COLEGIO_COTA)
   const ueCota = altitude(uWx, uWz)
   const ueGroup = new T.Group()
   ueGroup.position.set(origin.x, 0, origin.z)
@@ -774,7 +699,7 @@ export function buildPlazaEnsemble(T, root, origin, az, { zTop, stepRunAt, layer
   const ueMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   disposables.push(ueMat)
   const ug = layer(ueGroup, ueMat, 'Colegio Nuestra Señora del Socavón')
-  buildUESocavon(ug)
+  buildColegioSocavon(ug)
   ug.finish()
   levelObject(ueGroup, ueCota)
 

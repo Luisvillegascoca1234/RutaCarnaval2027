@@ -4,14 +4,14 @@ const soria='SORIA GALVARRO', seis='6 DE OCTUBRE', potosi='POTOSÍ', calle='AYAC
 export const ayacucho=[
   ...cuadra(calle,'LA PLATA',soria,
     acera(-796.73,1012.07,[
-      casa(13.84,'casona',8.33,'limon',[puerta(),puerta(),puerta('porton')]),
+      casa(13.84,'terracotaAyacuchoPlaM',7.65,'teja',[],{customRoof:true}),
       casa(15.82,'balcones',8.55,'rosaViejo',[puerta(),local('','libros'),puerta(),pasaje()],{ejes:4,marco:0x604d40}),
       casa(9.39,'portal',6.95,'arena',[cortina(0xb8a88b),puerta()]),
       casa(18.36,'cinta',11.37,'teja',[puerta(),puerta('porton'),puerta(),cortina()],{marco:0xf1e7cb}),
       casa(26.3,'donato',11.97,'perla',[],{plainRoof:true}),
     ],{aparcar:[11.3,16.9,34.9,52.4],baranda:[70.53,82.64],colegio:true,semaforo:'fin',rojo:true}),
     acera(-878.31,997.11,[
-      casa(13.49,'mirador',12.45,'cal',[puerta(),porton(),puerta()]),
+      casa(13.49,'justiciaAyacuchoPlaM',16.4,'cal',[],{customBlock:true,customRoof:true,muroHasta:0,sinPlaca:true}),
       casa(15.35,'balcones',8.29,'arena',[puerta(),puerta(),cortina(0x5e5a49),puerta()],{marco:0x573d30}),
       casa(13.16,'adobe',5.17,'rosa',[puerta('porton'),puerta()]),
       casa(16.86,'cinta',8.02,'cal',[puerta(),porton(),puerta(),cortina()],{marco:0x836653}),

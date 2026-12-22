@@ -151,7 +151,8 @@ export function bisaDetails({
   band,
   lateralEnd,
 }) {
-  const n = side ? 4 : 5,
+  // El segundo tramo de La Plata sólo lleva los dos últimos ejes.
+  const n = lateralEnd ? 2 : side ? 4 : 5,
     unit = width / n
   const rows = side ? Array.from({ length: n }, (_, i) => unit * (i + 0.5)) : openings
   const cross = side ? Array.from({ length: n + 1 }, (_, i) => unit * i) : stations
@@ -162,15 +163,6 @@ export function bisaDetails({
     z = side ? cap : width + 0.972
   if (side) {
     for (let i = 0; i < n; i++) surface('bisaLateral', i * unit, 0.01, 0, (i + 1) * unit, 9.98)
-  }
-  if (lateralEnd) {
-    b(9, 4.99, 0.071, 6.1, 10.07, 0.169, 0xe9e1d2)
-    for (let i = 0; i < 2; i++) {
-      const x = 7.51 + 2.96 * i
-      b(x, 1.733, 0.17, 1.52, 3.33, 0.06, 0x342622)
-      for (let j = -5; j <= 5; j++) b(x + j * 0.133, 1.79, 0.211, 0.119, 3.28, 0.049, 0x753822)
-      b(x, 6.1, 0.133, 1.31, 1.84, 0.092, 0x474240)
-    }
   }
   function fan(x, y, r, high) {
     const p = (t, r, d) => [x + r * Math.cos(t), y + r * Math.sin(t), d]
@@ -352,7 +344,7 @@ export function bisaDetails({
     for (let j = 0; j < 6; j++) b(end, 6.561 + j * 0.557, 0.486, 0.093, 0.044, 0.97, walnut)
   }
 
-  const roofEnd = lateralEnd ? 6.11 : width,
+  const roofEnd = width,
     roofStart = side && !lateralEnd ? -1.091 : 0
   for (const [y, dy, d, col] of [
     [9.549, 0.191, 1.28, walnut],
@@ -371,7 +363,7 @@ export function bisaDetails({
         [roofStart, 9.912, 1.418],
         [roofEnd, 9.912, 1.418],
         [roofEnd, 11.954, -5.945],
-        [6.196, 11.954, -5.945],
+        [lateralEnd ? 0 : 6.196, 11.954, -5.945],
       ]
     : [
         [0, 9.913, 1.486],

@@ -1,0 +1,536 @@
+import { ventana } from './carpinteria'
+import { tigo } from './octubreNortePiezas'
+import { garabato, vano } from './potosiNorteCasas'
+import { volumen, cuatroAguas, dosAguas, ventanaReja, teja, chapa, hierro } from './colegiosPiezas'
+import { vanosBolO, contorno, lienzo, tapa, corrida, barrotes, arbolPodado, verjaArcos, mancha } from './piezasBolivarOeste'
+import { fachadasBolivarLinares } from './fachadasBolivarLinares'
+import { fachadasCamachoBolO } from './fachadasCamachoBolO'
+
+// Fachadas singulares de la Bolívar entre Camacho y Petot, el tramo de
+// la ruta del carnaval que sube hacia los colegios del oeste. Medidas
+// sobre alzados rectificados de las panorámicas de agosto de 2015 (ver
+// fuentes-centro.md). Coordenadas de alzado: a de izquierda a
+// derecha mirando desde la vereda, d positivo hacia la calle. En la acera
+// norte a=0 queda al oeste; en la acera sur, al este.
+const cal=0xf4f1e8, nogal=0x6a3b2a, naranja=0xdd8a45
+
+// Esquina con Petot, acera norte (a=0 en Petot). Edificio de cuatro
+// plantas en crema con despiece de juntas y alféizares naranjas. Un
+// chaflán de 2.6 m corta la esquina: en la primera planta las ventanas de
+// aluminio lo envuelven a ras del muro; las dos últimas vuelan 0.5 m con
+// el sofito naranja. Al este, la caja de escalera naranja con ventanales
+// partidos, la marquesina y la puerta de madera.
+function esquinaPetotBolO(g,detalle){
+  const {W,H,p,box,quad}=g
+  const crema=p.color, gris=0xb9bcb8, rojo=0x7a3428, junta=0xd9c79c
+  const c=2.6, v=.5, f=-9, tope=15.8, base=6.15, fin=3.9, e0=8.25
+  const muro=contorno(W,c,f,0,-1), vuelo=[[-v,-c],...contorno(W,c,f,v,-1).slice(1,3),[fin,v]]
+  // Tres tramos de la ventana corrida: retorno a Petot, chaflán y Bolívar.
+  const franja=(q,largo)=>{
+    const [,[a1,d1],[a2,d2]]=q
+    return [[[a1,d1-largo],[a1,d1]],[[a1,d1],[a2,d2]],[[a2,d2],[a2+largo,d2]]]
+  }
+  if(!detalle){
+    // Medianera de 9 m hacia Petot, 6 cm por detrás del frente vecino.
+    volumen(g,.06,e0,-c,f,0,H-.03,crema)
+    lienzo(g,[[0,-c-.05],[0,-c],[c,0],[e0,0]],0,H,crema)
+    tapa(g,[[0,-c],[c,0],[e0,0],[e0,-c],[0,-c]],H,0xcfc3a4)
+    volumen(g,e0,W,.12,f+2,0,tope,naranja)
+    for(const y of [.18])box((c+e0)/2,y,.03,e0-c,.36,.06,0xcf9a72)
+    // Plantas voladas con su sofito inclinado.
+    lienzo(g,vuelo,base,H,crema)
+    lienzo(g,[[fin,v],[fin,0]],base,H,naranja)
+    tapa(g,[...vuelo,[fin,0],[c,0],[0,-c]],H,0xe6d9b8)
+    const pie=[[0,-c],[0,-c],[c,0],[fin,0]]
+    for(let i=1;i<4;i++)quad([pie[i-1][0],base-.28,pie[i-1][1]],[pie[i][0],base-.28,pie[i][1]],[vuelo[i][0],base,vuelo[i][1]],[vuelo[i-1][0],base,vuelo[i-1][1]],naranja)
+    for(const y of [base+.35,9.75])lienzo(g,vuelo.map(([a,d],i)=>[a-(i<2?.06:0),d+(i>1?.06:0)]),y-.05,y+.05,naranja)
+    box((e0+W)/2,2.62,.36,W-e0+.2,.16,.72,0xeadfc2)
+    g.panel((e0+W)/2,1.28,.135,W-e0,2.55,0xe6d8b2)
+  }
+  const n1=franja(contorno(W,c,f,0,-1),.62), n2=franja(vuelo,.6)
+  for(const [tramos,y,h,b] of [[n1,3.95,1.55,.02],[n2,7.45,1.75,.02],[n2,10.75,1.75,.02]])
+    for(const [i,[q,r]] of tramos.entries())corrida(g,detalle,q,r,y,h,gris,'cortina',i===1?4:1,b)
+  // Planta baja enrejada, también doblando la esquina.
+  for(const [i,[q,r]] of franja(muro,.5).entries()){
+    const s=corrida(g,detalle,q,r,1.85,1.4,0x8a8f90,'cristal',i===1?3:1,.02)
+    if(detalle)barrotes(s,s.W/2,1.85,s.W,1.62,rojo,.16,.13)
+  }
+  for(const y of [3.95,7.2,10.3])ventana(g,detalle,7.35,y,1.75,1.5,gris,'cortina',.03,3)
+  ventana(g,detalle,7.6,1.85,1.75,1.5,0x8a8f90,'cristal',.03,3)
+  if(detalle)barrotes(g,7.6,1.85,1.95,1.72,rojo,.2,.13)
+  for(const [y,h] of [[4.1,2.4],[7,2.5],[10,2.7],[13.1,2.4]])ventana(g,detalle,9.6,y,1.2,h,gris,'espejo',.15,2)
+  vano(g,detalle,9.95,1.15,2.25,0x3b2a22,'madera',0x7a5a44,.15)
+  ventana(g,detalle,11.05,1.65,.5,1.5,0x8a8f90,'cristal',.15,1)
+  if(!detalle){
+    // Despiece del revoque y bajante gris.
+    for(const a of [4.6,5.6,6.45])g.panel(a,H/2,.006,.02,H,junta)
+    for(let y=1;y<H;y+=1.05)g.panel((fin+e0)/2+.1,y,.006,e0-fin-.2,.02,junta)
+  }else{
+    barrotes(g,11.05,1.65,.6,1.65,rojo,.3,.12)
+    garabato(g,3,5.6,1.75,0x2b7f86,.02)
+    garabato(g,3.3,5.2,1.25,0x2b7f86,.022)
+    g.ring(4.4,1.45,.024,.42,.5,.05,0x2b7f86,12)
+  }
+}
+
+// Casa de tres plantas junto a la esquina de Petot. El ala oeste (p.ala)
+// es más baja, con un portón granate bajo la franja naranja que une sus
+// dos ventanas. El cuerpo principal tiene la planta baja chapada en piedra
+// blanca con portón, ventana y puerta de persiana, y las plantas altas
+// voladas 0.4 m sobre ménsulas naranjas, con carpintería granate.
+function naranjaBlancaBolO(g,detalle){
+  const {W,H,p,box,panel,mosaico}=g
+  const vino=0x7a2a22
+  if(p.ala){
+    if(!detalle){
+      panel(2.5,(2.5+H)/2,.02,1,H-2.5,naranja)
+      box(W/2,H-.06,.16,W,.18,.34,vino)
+      box(.15,H/2,.1,.1,H,.1,vino)
+      mosaico(W/2,1.2,.012,W,2.4,0xf3f1ea,'piedra',.6,.3)
+    }
+    vano(g,detalle,2.4,2.3,2.05,0x4a2520,'cochera',0x8e3a30)
+    if(!detalle)panel(2.4,2.4,.05,2.3,.28,0x5a2a24)
+    ventana(g,detalle,2.3,4.15,1.5,1.3,vino,'visillo',.04,3)
+    ventana(g,detalle,2.3,6.85,1.5,.75,vino,'cristal',.04,3)
+    return
+  }
+  const v=.4, y0=2.75
+  if(!detalle){
+    mosaico(W/2,1.4,.014,W,2.75,0xf3f1ea,'piedra',.6,.3)
+    box(W/2,(y0+H)/2,v/2,W,H-y0,v,p.color)
+    for(const a of [.3,2.1,W-.35])box(a,y0-.12,v/2,.3,.3,v,naranja)
+    box(W/2,H-.06,v/2+.12,W+.1,.22,v+.24,vino)
+    box(W-.12,H/2,v+.05,.1,H,.1,vino)
+    // Franjas naranjas entre los ejes de ventanas.
+    for(const x of [1.9,5.35])for(const [a,b] of [[y0,3.4],[5.15,6.35]])panel(x,(a+b)/2,v+.012,.95,b-a,naranja)
+    for(const x of [1.9,5.35])for(const y of [3.385,6.335])box(x,y,v+.12,2.4,.15,.26,naranja)
+  }
+  vano(g,detalle,.85,1.55,2.1,0x4a2520,'cochera',0x8e3a30)
+  for(const [x,y,b,h] of [[3.25,1.55,1.65,1.2],[5.65,1.1,1.6,2.05]]){
+    if(!detalle){
+      panel(x,y,.03,b+.1,h+.1,0x4a2520)
+      panel(x,y,.045,b,h,0x9a4236,'cortinaMetal')
+    }
+  }
+  for(const y of [4.25,7.2])for(const x of [1.9,5.35])ventana(g,detalle,x,y,2,1.6,vino,'visillo',v+.02,3)
+}
+
+// Concesionario de Toyosa. Portada roja con frontis blanco, zaguán
+// acristalado cuyo lienzo sale en diagonal hasta la línea de fachada y tres
+// paños de escaparate sobre zócalo blanco. La franja alta del vidrio lleva
+// película gris con las marcas: Lexus, Hino, Yamaha, Volvo y Bridgestone.
+// Detrás, una nave blanca a dos aguas (fondo según el satélite).
+function toyosaBolO(g,detalle){
+  const {W,box,panel,label,ring,line,quad}=g
+  const rojo=0xcc2230, marino=0x1f2a4a, gris=0xc9cbc7, muro=0xe9e7e0, blanco=0xf6f5f1
+  const pelicula=0xa9aaa1, tinta=0x55585c, f=-23, alto=7.75, r=-2.3
+  const e0=1.2, q0=8.3, e1=10, v1=W-.9, y1=.75, y2=3.35, y3=5.1, paso=(v1-e1)/3
+  const diag=g.plano(q0,r,e1,0)
+  if(!detalle){
+    for(const [a0,a1] of [[0,e0],[v1,W]]){
+      volumen(g,a0,a1,.08,-.6,0,y3+.1,rojo)
+      box((a0+a1)/2,.22,.06,a1-a0+.1,.44,.14,blanco)
+    }
+    // Escaparate a ras y lienzo del zaguán.
+    box((e1+v1)/2,y1/2,-.02,v1-e1,y1,.14,0xecebe6)
+    panel((e1+v1)/2,(y1+y2)/2,-.02,v1-e1,y2-y1,0xffffff,'cristal')
+    panel((e1+v1)/2,(y2+y3)/2,-.02,v1-e1,y3-y2,pelicula)
+    panel((e0+q0)/2,1.7,r,q0-e0,3.4,0xffffff,'cristal')
+    panel((e0+q0)/2,4.25,r,q0-e0,1.7,pelicula)
+    diag.panel(diag.W/2,1.7,.01,diag.W,3.3,0xffffff,'cristal')
+    diag.panel(diag.W/2,4.25,.01,diag.W,1.7,pelicula)
+    volumen(g,e0-.02,e0+.1,0,r,0,y3,rojo)
+    quad([e0,y3,0],[e1,y3,0],[q0,y3,r],[e0,y3,r],0xb02330)
+    quad([e0,.13,0],[e1,.13,0],[q0,.13,r],[e0,.13,r],0x8e8b85)
+    box(W/2,5.35,.12,W+.04,.5,.46,rojo)
+    box(W/2,6.68,-.1,W,2.16,.3,blanco)
+    // Nave trasera.
+    volumen(g,.1,W-.1,-.25,f,y3,7.35,muro)
+    volumen(g,.1,.4,-.6,f,0,y3,muro)
+    volumen(g,W-.4,W-.1,-.6,f,0,y3,0xb9b4a6)
+    volumen(g,.1,W-.1,f+.3,f,0,y3,muro)
+    dosAguas(g,4.2,20.2,-.9,f,7.35,2.7,0xcdd0cc,{paralela:false,vuelo:.12,hastial:0xeeeee9})
+    // Franja tricolor pegada al vidrio.
+    for(const [k,c] of [0xc8372f,0xe5c232,0x3c8b52].entries())panel((e1+v1)/2,1.93-.06*k,0,v1-e1,.06,c)
+    // Emblema de Toyota: tres elipses entrelazadas.
+    ring(3.7,6.75,.07,1,.72,.11,0x8f9194,20)
+    ring(3.7,6.92,.072,.46,.5,.1,0x8f9194,16)
+    ring(3.7,6.86,.074,.26,.55,.09,0x8f9194,16)
+    return
+  }
+  const montante=(h,a,d=.02)=>h.box(a,(y1+y3)/2-.3,d,.09,y3-y1+.6,.1,gris)
+  for(let k=0;k<=3;k++)montante(g,e1+k*paso)
+  box((e1+v1)/2,y2,.02,v1-e1,.09,.1,gris)
+  for(const a of [e0+.15,3.6,6,q0])box(a,2.5,r+.04,.09,5,.1,gris)
+  box((e0+q0)/2,y2,r+.04,q0-e0,.09,.1,gris)
+  diag.box(diag.W/2,y2,.03,diag.W,.09,.08,gris)
+  panel((e0+q0)/2,1.25,r+.05,q0-e0-.4,.26,0xf1e9e8)
+  ring(4.8,1.25,r+.06,.1,.07,.02,rojo,12)
+  const y=4.35
+  // Lexus, Hino, Yamaha, Volvo y Bridgestone.
+  ring(7.2,y,r+.03,.52,.36,.06,tinta,20)
+  line(7.35,y+.25,6.98,y-.12,r+.04,.09,tinta); line(6.98,y-.12,7.6,y-.16,r+.04,.09,tinta)
+  label('LEXUS',7.2,y-.62,r+.03,1.5,.26,tinta)
+  const h=diag.W/2
+  diag.ring(h,y+.05,.03,.42,.42,.09,0xb8403c,18)
+  for(const k of [-.14,.14])diag.line(h+k-.08,y-.3,h+k+.08,y+.4,.035,.1,0xb8403c)
+  diag.label('HINO',h,y-.65,.03,1.1,.26,0x33363a)
+  const [m1,m2,m3]=[.5,1.5,2.5].map(k=>e1+k*paso)
+  ring(m1,y+.12,0,.38,.38,.08,0xb8403c,18)
+  for(let k=0;k<3;k++){const t=Math.PI/2+k*2*Math.PI/3; line(m1,y+.12,m1+.36*Math.cos(t),y+.12+.36*Math.sin(t),.01,.11,0xb8403c)}
+  label('YAMAHA',m1,y-.6,0,1.5,.32,0xb8403c)
+  ring(m2,y,0,.46,.46,.15,tinta,20)
+  line(m2+.42,y+.42,m2+.72,y+.72,.01,.14,tinta)
+  panel(m2,y,.01,1.35,.34,0x2b4a94)
+  label('VOLVO',m2,y,.02,1.2,.26,0xe8e8e8)
+  label('B',m3,y+.15,0,.8,.95,0x2b2b2d)
+  quad([m3-.42,y-.3,.012],[m3-.1,y-.3,.012],[m3+.02,y+.62,.012],[m3-.3,y+.62,.012],0xb8403c)
+  label('BRIDGESTONE',m3,y-.6,0,1.9,.26,0x2b2b2d)
+  label('TOYOTA',8.1,6.7,.07,5.3,1.05,0xd0202e)
+  label('Toyosa S.A.',17.8,6.65,.07,4.1,.85,marino)
+  // Reflectores negros sobre brazos encima de la faja roja.
+  for(const a of [1.6,9.6,15.1,21.2]){
+    box(a,5.75,.36,.06,.06,.5,0x222222)
+    box(a,5.86,.62,.36,.24,.2,0x1b1b1b)
+  }
+}
+
+// Tapia azul de un taller con el portón doble, el número 1042 y tres
+// logos de Tigo pintados. Remate desmoronado y cubiertas de calamina
+// bajas detrás del muro.
+function muroTigoBolO(g,detalle){
+  const {W,H,box,panel,label,quad,r}=g
+  const azul=0x2f4f9e, cima=H-.18
+  if(!detalle){
+    volumen(g,0,W,0,-.3,0,cima,azul)
+    for(let a=0;a<W-.05;){
+      const b=Math.min(W-a,.5+r()*1.3), h=.04+r()*.26
+      box(a+b/2,cima+h/2,-.15,b,h,.26,r()<.3?0x7e7a70:azul)
+      a+=b
+    }
+    // Portada blanca de tablero con cornisa y portón de dos hojas.
+    for(const [a,b] of [[4.85,5.35],[8.1,8.6]])volumen(g,a,b,.06,-.32,0,2.95,0xeeece6)
+    volumen(g,4.85,8.6,.06,-.32,2.55,2.95,0xeeece6)
+    box(6.725,3.02,.08,4,.14,.24,0xf4f2ec)
+    panel(6.725,1.3,.02,2.75,2.5,0x2a4c9c)
+    panel(9.6,1.25,.02,1.4,2.4,0x2a4c9c)
+    panel(9.6,2.26,.03,1.2,.28,0x9fb0b8)
+    // Manchas de óxido bajo la coronación.
+    for(const [a,b,h] of [[5.3,.22,.2],[6.1,.08,.7],[6.3,.06,.5],[7.4,.3,.16],[8.4,.07,.6],[10.9,.16,.14]])panel(a,cima-h/2,.012,b,h,0x9b7a4e)
+    quad([.3,H-.5,-.3],[W-.3,H-.5,-.3],[W-.3,H-1.2,-9.5],[.3,H-1.2,-9.5],chapa)
+    quad([.3,H-.2,-9.5],[W-.3,H-.2,-9.5],[W-.3,H-.9,-17],[.3,H-.9,-17],0xa9ada9)
+    volumen(g,0,W,-17,-17.25,0,H-.9,0xa59c90)
+    return
+  }
+  panel(6.725,3.38,.02,.5,.26,0x2a3a5c)
+  label('1042',6.725,3.38,.03,.42,.19,0xe8e2c8)
+  // Tableros del portón y de la puerta.
+  for(const [x0,n,b] of [[5.35,4,.6875],[8.9,2,.7]])for(let i=0;i<n;i++)for(const [y,h] of [[.5,.6],[1.5,1.05]]){
+    const a=x0+(i+.5)*b
+    box(a,y,.035,b-.16,h,.03,0x3560b4)
+    if(i)box(x0+i*b,1.2,.04,.04,2.2,.03,0x1f3c7c)
+  }
+  for(const [x,y,r] of [[3.6,1.7,1.02],[11.7,1.6,.94]])g.ring(x,y,.04,r,r,.05,0xf2f0ea,24)
+  // Desconchado ancho junto al primer logo.
+  panel(2,1.75,.016,.55,3.1,0xd8d2c0)
+  panel(1.85,.45,.017,.95,.9,0xa9a08c)
+  tigo(g,3.6,1.7,.02,.98)
+  tigo(g,11.7,1.6,.02,.9)
+  tigo(g,13.35,2.75,.02,.3)
+}
+
+// Casa angosta de color terracota: portón de madera, antepecho blanco y
+// un mirador volado de cinco paños con visillos bajo una faja terracota.
+function galeriaVidrioBolO(g,detalle){
+  const {W,H,box,panel}=g
+  const v=.5, barro=0xb0603f, y0=2.95, y1=4.85, n=5, b=(W-.3)/n
+  vano(g,detalle,2.15,2.6,1.95,0x4a2e24,'cochera',0x7c4030)
+  if(!detalle){
+    panel(W/2,1.05,.012,W,2.1,0xb98a76)
+    box(W/2,(2.15+y0)/2,v/2,W,y0-2.15,v,0xd0b7a0)
+    box(W/2,(y0+H)/2,v/2-.02,W,H-y0,v-.04,barro)
+    box(W/2,H-.04,.42,W+.1,.14,.84,0x8c8377)
+  }
+  for(let i=0;i<n;i++){
+    const x=.15+b*(i+.5)
+    if(!detalle)panel(x,(y0+y1)/2,v+.01,b-.09,y1-y0,0xffffff,i===1||i===2?'visillo':'cortina')
+    else{
+      box(x-b/2,(y0+y1)/2,v+.02,.09,y1-y0,.08,nogal)
+      box(x,(y0+y1)/2+.4,v+.02,b-.09,.05,.05,nogal)
+    }
+  }
+  if(detalle)box(W/2,y0,v+.03,W,.08,.1,0xf6f3ea)
+}
+
+// Bolivian English Institute (1969-1996), casa crema de dos plantas que
+// dobla a Camacho tras el jardín. Paños terracota entre las ventanas altas,
+// faja blanca corrida, zócalo rosado y el letrero ilustrado del instituto
+// sobre la ventana enrejada. El volumen lo pone beiCamachoBolO.
+function beiBolO(g,detalle){
+  const {W,H,box,panel,label,ring}=g
+  const barro=0xa9543a, rosado=0xc39c86, azul=0x1f3d7a
+  if(!detalle){
+    volumen(g,0,W,0,-1,0,H,0xe9dcc0)
+    panel(W/2,1.2,.012,W,2.4,rosado)
+    panel(1.4,.35,.014,2.8,.7,0xd9cbb4)
+    panel(7.6,.55,.014,2.6,1.1,0xe7dcc6)
+    box(W/2,3.05,.05,W,1.15,.1,0xf1ece0)
+    for(const [a,b] of [[1.6,.85],[5.65,.9],[9.1,.8]])panel(a,4.3,.02,b,1.55,barro)
+    panel(9.3,1.3,.02,.55,2.6,0xb4694e)
+    box(W/2,H-.05,.22,W+.1,.12,.44,0x8c8377)
+    panel(7.45,2.92,.115,2.6,1.3,0xe4eef2)
+  }else{
+    for(let a=.45;a<W-.3;a+=1.15)box(a,H-.17,.2,.06,.08,.36,0x7b5a43)
+    for(const a of [2.1,5.95])box(a,H/2,.14,.09,H-.3,.09,0x5a4a40)
+    label('BOLIVIAN ENGLISH INSTITUTE',7.45,3.4,.125,2.35,.14,azul)
+    label('1969 - 1996',6.58,3.22,.125,.6,.08,0x33363a)
+    label('Res. Min. N° 902',8.3,3.22,.125,.7,.07,0x33363a)
+    panel(7.45,2.43,.121,2.45,.23,0x2c3a40)
+    label('27 AÑOS DE DESTACADA CONTRIBUCIÓN',7.45,2.485,.125,2.35,.09,0xf0ead6)
+    label('A LA EDUCACIÓN BOLIVIANA',7.2,2.375,.125,1.8,.08,0xf0ead6)
+    ring(7.45,2.88,.122,.16,.16,.09,azul,16)
+    ring(7.45,2.88,.124,0,0,.14,0xc9b26a,12)
+    panel(6.62,2.98,.122,.5,.3,0xe9a5a0)
+    panel(8.25,2.95,.122,.5,.36,0xe3b43a)
+    label('NOELIA',3.85,2.15,.03,1.1,.24,0x33272a)
+    label('+',3.85,1.86,.03,.2,.2,0x33272a)
+    label('STEFY',3.85,1.6,.03,.95,.24,0x33272a)
+    label('LAS MEJORES',3.85,1.28,.03,1.5,.24,0x33272a)
+  }
+  for(const [a,b,n] of [[.62,1,2],[3.55,2.9,4],[7.4,2.4,5]])ventana(g,detalle,a,4.35,b,1.25,nogal,'visillo',.03,n)
+  ventanaReja(g,detalle,.75,1.6,1.3,1.1,nogal,0xe6e0d2,.03,3)
+  ventanaReja(g,detalle,7.6,1.65,2.4,1.1,nogal,hierro,.03,5)
+  vano(g,detalle,2.05,.75,1.75,0x4a2e24,'madera',0x8a4a38,.03)
+}
+
+// Jardincillo de la esquina de Camacho: bordillo rojo y verja verde de
+// arquillos. El césped y los árboles son de beiCamachoBolO.
+function jardinCamachoBolO(g,detalle){
+  const {W,box}=g
+  if(!detalle){
+    box(W/2,.14,-.1,W,.28,.2,0x9a3b2e)
+  }else verjaArcos(g,0,W,-.1)
+  arbolPodado(g,detalle,2.1,-1.6,4.3)
+}
+
+// Edificio rosa y blanco de la esquina SE de Petot (a=W en Petot). Al
+// este, una planta baja rosada con terraza de antepecho blanco y, detrás,
+// un cuerpo rosa con tres filas de ventanas entre cantos blancos. La
+// esquina es un cuarto de cilindro de 5.5 m: dos plantas rosa viejo y tres
+// blancas voladas 0.5 m con ventanas rebajadas y repisas. El resto del
+// edificio, sobre Petot, es de torreRosaPetotTsu; cotas comunes.
+function torreCurvaBolO(g,detalle){
+  const {W,box,panel,quad,line}=g
+  const rosa=0xc47e7c, claro=0xd9a29b, blanco=0xf1efe9, repisa=0xe2ddd4, marco=0x4a4340
+  const R=5.5, v=.5, y1=5.2, top=13.5, c=W-R, a0=4.75, f=-11, n=12
+  const giro=(t,e,y)=>[c+(R+e)*Math.sin(t),y,-R+(R+e)*Math.cos(t)]
+  const cinta=(t0,t1,e,y0,y1,col,e1=e)=>{
+    const m=Math.max(1,Math.round((t1-t0)/(Math.PI/2/n)))
+    for(let i=0;i<m;i++){
+      const a=t0+(t1-t0)*i/m, b=t0+(t1-t0)*(i+1)/m
+      quad(giro(a,e,y0),giro(b,e,y0),giro(b,e1,y1),giro(a,e1,y1),col)
+    }
+  }
+  const Q=Math.PI/2
+  if(!detalle){
+    // Cuerpo este: planta baja con terraza y torre retranqueada.
+    volumen(g,0,a0,0,-1.3,0,2.95,rosa)
+    box(2.35,3.4,.1,4.7,1,.2,0xf6f3ee)
+    box(a0-.1,3.4,-.6,.2,1,1.3,0xf6f3ee)
+    volumen(g,0,a0+.5,-1.3,f,0,12.2,claro)
+    box(.2,(2.9+12.5)/2,-1.2,.4,9.6,.24,0xf6f3ee)
+    panel(2.4,4.65,-1.28,3.9,1.5,0x8c3f3b)
+    // Cuerpo recto y sus plantas blancas voladas.
+    volumen(g,a0,c,0,f,0,y1,rosa)
+    volumen(g,a0,c,v,f,y1,top,blanco)
+    quad([a0-.02,y1,v],[a0-.02,y1,-1.3],[a0-.02,top+.9,-1.3],[a0-.02,top+.9,v],0xf6f3ee)
+    volumen(g,a0-.02,a0+.4,v,-1.3,top,top+.9,0xf6f3ee)
+    volumen(g,c,W,-R,-R-.2,0,top,blanco)
+    // Cuarto de cilindro.
+    cinta(0,Q,0,0,y1,rosa)
+    cinta(0,Q,.02,0,.75,0xeeeae2)
+    cinta(0,Q,0,y1-.02,y1,blanco,v)
+    cinta(0,Q,v,y1,top,blanco)
+    for(let i=0;i<n;i++)quad([c,top,-R],giro(Q*i/n,v,top),giro(Q*(i+1)/n,v,top),giro(Q*(i+1)/n,v,top),0xcfcabf)
+    panel((a0+c)/2,.375,.02,c-a0,.75,0xeeeae2)
+    panel(1.0,.3,.02,2,.6,0xeeeae2); panel(3.7,.3,.02,2,.6,0xeeeae2)
+    // Antenas y tanque de la azotea.
+    for(const [a,h] of [[6.3,2.2],[9,2.8]]){
+      box(a,top+h/2,-4,.06,h,.06,0x55575a)
+      box(a,top+h-.2,-4,1.3,.05,.05,0x55575a)
+    }
+  }
+  // Ventanas de la curva: tres por planta, centradas en 15, 45 y 75 grados.
+  for(const [y,h,e] of [[1.95,1.15,0],[4.45,1.05,0],[6.7,1.45,v],[9.3,1.45,v],[11.9,1.45,v]])
+    for(const t of [.3,.82,1.32]){
+      const b=.17
+      if(!detalle){
+        cinta(t-b-.012,t+b+.012,e+.025,y-h/2-.05,y+h/2+.05,marco)
+        cinta(t-b,t+b,e+.04,y-h/2,y+h/2,0x8d8a7a)
+        cinta(t-b,t+b,e+.045,y+h*.18,y+h/2,0x5c625f)
+        cinta(t-b-.03,t+b+.03,e+.16,y-h/2-.2,y-h/2-.07,e?repisa:rosa)
+        cinta(t-b-.03,t+b+.03,e+.02,y-h/2-.07,y-h/2-.07,e?repisa:rosa,e+.16)
+      }else{
+        for(const k of [-1,-.34,.34,1])cinta(t+k*b-.006,t+k*b+.006,e+.06,y-h/2,y+h/2,marco)
+        cinta(t-b,t+b,e+.06,y+h*.16,y+h*.2,marco)
+        if(y<2)for(let k=-5;k<=5;k++)cinta(t+k*b/5-.002,t+k*b/5+.002,e+.12,y-h/2,y+h/2,0x3a2f2c)
+      }
+    }
+  // Bajantes amarillentas que dividen la curva.
+  if(!detalle)for(const t of [.56,1.07])cinta(t-.007,t+.007,v+.05,y1,top,0xcdbf9a)
+  vano(g,detalle,1.75,1.15,2.15,0x2f2b2a,'metal',0x4c5257,.03)
+  ventanaReja(g,detalle,3.15,1.6,.75,1.1,0xf0ece4,hierro,.03,1)
+  for(const y of [6.15,8.3,10.35]){
+    ventana(g,detalle,1.2,y,1.05,.95,0x9a5a55,'visillo',-1.27,2)
+    ventana(g,detalle,3.15,y,1.5,.95,0x9a5a55,'cortina',-1.27,2)
+  }
+  if(detalle)line(a0-.05,3.9,a0-.05,5.2,-.1,.05,0x9a9a96)
+}
+
+// Casa blanca de dos plantas con las ventanas altas enmarcadas por un gran
+// recuadro rojo; dos puertas de madera y ventana con reja. a=0 al este.
+function franjaRojaBolO(g,detalle){
+  const {W,H,box,panel}=g
+  const rojo=0xd8262c
+  if(!detalle){
+    panel(W/2,4.05,.02,W-.5,2.15,rojo)
+    box(W/2,H-.08,.12,W,.16,.3,0xdedcd6)
+  }
+  for(const a of [1.85,4.5])ventana(g,detalle,a,4.1,2.2,1.2,0xf2f0ea,'visillo',.04,3)
+  vano(g,detalle,1.05,.85,1.95,0x7a4a22,'madera',0xe0a05c,.03)
+  vano(g,detalle,2.75,1.2,1.95,0x7a4a22,'cochera',0xe0a05c,.03)
+  ventanaReja(g,detalle,4.6,1.15,1.1,1.5,0xe8eef0,0xdde6ea,.03,2)
+}
+
+// Centro de Educación Especial ABOPANE, Bolívar 1636. Casa vieja de una
+// planta: revoque pardo picado con el adobe a la vista, cornisa crema
+// desmoronada, ventanas cegadas con tablas claras y el letrero blanco de
+// letras verdes. a=0 al este.
+function abopaneBolO(g,detalle){
+  const {W,H,box,panel,label,ring}=g
+  const verde=0x2e7d3a, adobe=0xa58462
+  if(!detalle){
+    box(W/2,3.95,.09,W,.35,.18,0xd8cfba)
+    box(W/2,4.2,.16,W,.12,.32,0xcfc5ae)
+    panel(5.4,(4.3+H)/2,.02,10.8,H-4.3,0xe4dcc8)
+    panel(12.2,4.4,.022,2.6,.35,adobe,'ladrillo')
+    panel(.2,2.7,.012,.4,2.6,adobe,'ladrillo')
+    for(const [a,y,b,h,c] of [[11.1,.95,1.5,1.7,adobe],[10.4,3.1,2.4,.6,0xc7b79c],[8.8,.6,1.9,.8,0xbfb096],[12.9,3.35,1.2,.8,adobe],[5.6,.5,1.6,.7,0x8f8372],[9.6,2.2,1.1,.7,0x9b907e]])
+      mancha(g,a,y,b,h,c)
+    panel(4.35,2,.09,2.2,2.2,0xf4f3ef)
+    // Ventanas cegadas con tablas crema.
+    for(const [a,b] of [[2.05,1.05],[7,1.95]]){
+      panel(a,1.95,.02,b+.16,2.2,0x6c6254)
+      panel(a,1.95,.035,b,2.06,0xe6ddc4)
+      box(a,.86,.09,b+.3,.12,.18,0xd8cfba)
+    }
+    panel(6.55,1.9,.045,.7,1.5,0x1f1d1c)
+  }else{
+    label('CENTRO DE EDUCACIÓN ESPECIAL',4.35,2.95,.1,2.05,.13,verde)
+    label('ABOPANE',4.35,2.68,.1,1.2,.27,verde)
+    for(const x of [3.55,5.15]){
+      ring(x,2.72,.1,0,0,.08,verde,8)
+      box(x,2.5,.1,.16,.3,.01,verde)
+    }
+    for(let y=2.4;y>1.05;y-=.16)panel(4.35,y,.1,1.4+.5*g.r(),.05,0x6f9a76)
+    for(const y of [1.25,1.6,1.95,2.3,2.65]){
+      panel(2.05,y,.05,1.05,.03,0xa39a84)
+      panel(7.45,y,.05,1.05,.03,0xa39a84)
+    }
+    label('BOLÍVAR 1636',12.4,2.75,.03,.8,.09,0x3a3a3a)
+  }
+  vano(g,detalle,12.4,1.05,2.2,0x5a5048,'madera',0x9a9186,.03)
+}
+
+// Edificio de ladrillo sin revocar de ocho plantas. Las dos primeras están
+// enlucidas en blanco con fajas rosada y roja tras una verja verde; las
+// seis altas llevan dos alas voladas con cantos de hormigón y, al centro,
+// un cuerpo saliente acristalado entre dos rehundidos con ventanucos.
+function torreLadrilloBolO(g,detalle){
+  const {W,H,box,panel,mosaico}=g
+  const rosa=0xe39aa8, rojo=0xc22f3b, hormigon=0xaeb0a4, blanco=0xf0eee9
+  const base=6.1, alto=(H-base)/6, v=.45, alas=[[0,4.3],[9.3,W]], centro=[5.4,8.2]
+  const claro=0xe3b7a2
+  if(!detalle){
+    panel(W/2,3.05,.012,W,6.1,blanco)
+    panel(W/2,3.35,.02,W,.75,rosa)
+    panel(W/2,1.25,.02,W,.35,rosa)
+    for(const [a0,a1] of alas)panel((a0+a1)/2,5.45,.02,a1-a0,.75,rojo)
+    // El muro solo asoma en las dos calles entre los cuerpos volados.
+    for(const a of [4.85,8.75])mosaico(a,(base+H)/2,.014,1.1,H-base,claro,'piedra',1.1,.8)
+    for(const [a0,a1] of alas){
+      box((a0+a1)/2,(base+H)/2,v/2,a1-a0,H-base,v,0xb98a74)
+      mosaico((a0+a1)/2,(base+H)/2,v+.012,a1-a0,H-base,claro,'piedra',1.5,.8)
+      for(let k=0;k<=6;k++)panel((a0+a1)/2,Math.min(H-.15,base+alto*k+.15),v+.02,a1-a0,.4,hormigon)
+    }
+    // Cuerpo central: arranca blanco en la segunda planta.
+    const [c0,c1]=centro, vc=.7
+    box((c0+c1)/2,4.95,vc/2,c1-c0,1.1,vc,blanco)
+    box((c0+c1)/2,(5.5+H)/2,vc/2,c1-c0,H-5.5,vc,0xb98a74)
+    mosaico((c0+c1)/2,(5.5+H)/2,vc+.012,c1-c0,H-5.5,claro,'piedra',1.5,.8)
+    box(W/2,H+.12,-.3,W,.24,1.6,hormigon)
+    // Caseta de la azotea, tanque y cubierta de teja.
+    box(6.8,H+1.2,-4.4,4.4,2.4,3.4,0xc08a70)
+    cuatroAguas(g,4.6,9,-2.7,-6.1,H+2.4,1,teja,.3)
+    g.round(2.4,H+.2,H+1.7,-3.2,.62,0x2a2c2e,.62,10)
+    // Huecos oscuros de la planta baja y ranuras altas.
+    for(const [a,b] of [[2.2,1.9],[4.7,1.1],[6.4,1.3],[10.4,2]])panel(a,1.05,.03,b,1.95,0x26211f)
+    for(const a of [2.2,10.6])panel(a,2.72,.03,2.2,.18,0x2f2b2a)
+  }
+  for(const [a0,a1] of alas){
+    const a=(a0+a1)/2
+    ventana(g,detalle,a,4.95,2.1,1.35,0x4a4644,'cristal',.03,2)
+    for(let k=0;k<6;k++)ventana(g,detalle,a,base+alto*k+1.75,3.05,1.55,0xd9dbd6,k%2?'visillo':'cristal',v+.02,4)
+  }
+  for(let k=0;k<6;k++)ventana(g,detalle,6.8,base+alto*k+1.35,2.4,1.65,0xc9ccc8,'espejo',.72,3)
+  for(const a of [4.85,8.75])for(let k=0;k<6;k++)ventana(g,detalle,a,base+alto*k+1.6,.6,1.05,0xe9e6e0,'cristal',.03,1)
+  if(detalle){
+    const verde=0x2f8a6a
+    for(const [a0,a1] of [[.5,4.2],[4.4,8],[8.3,12.7]])g.railing((a0+a1)/2,.05,.42,a1-a0,1.75,verde)
+    for(const a of [.45,4.3,8.15,12.75])box(a,1,.42,.09,1.95,.09,verde)
+  }
+}
+
+// Casona blanca de la esquina de Camacho (a=0 en Camacho): puerta con
+// montante, ventanas altas enrejadas, cornisa de listel ocre y portón de
+// madera. Sobre la mitad este, una buhardilla de 5.4 m con cornisa
+// escalonada ocre y frontón curvo.
+function casonaBuhardaBolO(g,detalle){
+  const {W,H,box,panel,arch,label}=g
+  const ocre=0xb9826a, claro=0xd3a78c
+  if(!detalle){
+    box(W/2,5,.08,W,.18,.18,claro)
+    box((5.1+W)/2,H-.12,.1,W-5.06,.24,.24,claro)
+    // Buhardilla: muro, cornisa escalonada y frontón de medio punto.
+    volumen(g,.35,5.1,.02,-2.6,5,9,cal)
+    for(const [y,h,s] of [[9.08,.16,.1],[9.28,.24,.2],[9.52,.24,.3],[9.7,.12,.38]]){
+      box(.85,y,-1.25+s/2,1.7+s,h,2.6+s,ocre)
+      box(4.6,y,-1.25+s/2,1.7+s,h,2.6+s,ocre)
+    }
+    volumen(g,1.5,4,-.02,-.5,9,9.7,cal)
+    for(const [r,d] of [[1.05,.06],[1.25,.16]])arch(2.72,9.35,d,r,r,.2,ocre,r<1.1?cal:null,14,.3)
+    panel(5.05,3.5,.02,.12,3,0xd9d4c8)
+    volumen(g,8.6,9.2,-2.4,-3,H,H+1.9,0xe2dcd0)
+    box(8.9,H+1.95,-2.7,.8,.14,.8,ocre)
+    // Recercados sencillos y repisas.
+    for(const [a,b] of [[6.3,2.1],[10.05,1.7]])box(a,.36,.12,b,.14,.24,claro)
+    panel(2.45,2.72,.05,1.85,.6,0x8a6a4a,'cristal')
+  }else{
+    label('MI BEBE',8.3,.95,.02,1,.18,0x9a938a)
+    label('EMZ',13.5,1.12,.02,.5,.2,0x2a4a4c)
+    label('BRANDON',14,.8,.02,1.3,.26,0x1f3a3c)
+    label('VOLVE',15.1,.5,.02,1.1,.3,0x2a6a70)
+    for(let i=1;i<4;i++)box(1.53+i*.46,2.72,.08,.05,.6,.04,0x6a4a2e)
+  }
+  ventana(g,detalle,2.72,6.55,1.75,2.4,0x8a6a5a,'visillo',.05,2)
+  vano(g,detalle,2.45,1.85,2.25,0x6a3f22,'porton',0xc98a4e,.03)
+  ventanaReja(g,detalle,6.3,1.85,1.75,2.75,0x5a3a2c,hierro,.03,2)
+  ventanaReja(g,detalle,10.05,1.85,1.35,2.75,0x5a3a2c,hierro,.03,2)
+  vano(g,detalle,11.95,2.2,2.35,0x6a3f22,'cochera',0xb9743c,.03)
+}
+
+export const fachadasBolivarOeste={
+  vanosBolO, esquinaPetotBolO, naranjaBlancaBolO, toyosaBolO, muroTigoBolO, galeriaVidrioBolO,
+  beiBolO, jardinCamachoBolO, torreCurvaBolO, franjaRojaBolO, abopaneBolO, torreLadrilloBolO,
+  casonaBuhardaBolO, ...fachadasBolivarLinares, ...fachadasCamachoBolO,
+}

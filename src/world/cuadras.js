@@ -54,8 +54,40 @@ import { splitFrontage } from './frontage'
 import { octubre } from './octubre'
 import { washington } from './washington'
 import { cochabambaOeste } from './cochabambaOeste'
+import { colegiosOeste } from './colegiosOeste'
+import { bolivarEste } from './bolivarEste'
+import { bolivarOeste } from './bolivarOeste'
+import { sucreMontes } from './sucreMontes'
+import { enlaceSocavon } from './enlaceSocavon'
+import { mierPetot } from './mierPetot'
+import { sucreColegios } from './sucreColegios'
+import { linaresColegios } from './linaresColegios'
+import { transversalesSucre } from './transversalesSucre'
+import { mercadoLopez } from './mercadoLopez'
+import { washingtonNorte } from './washingtonNorte'
+import { ayacuchoMercado } from './ayacuchoMercado'
+import { cochabambaMercado } from './cochabambaMercado'
+import { juninMercado } from './juninMercado'
+import { montesMercado } from './montesMercado'
+import { mercadoBordes } from './mercadoBordes'
+import { caroSur } from './caroSur'
+import { hospitalSur } from './hospitalSur'
+import { medianerasSur } from './bordeSur'
+import { camachoMercado } from './camachoMercado'
+import { caroCochabambaOeste } from './caroCochabambaOeste'
+import { plataMercado } from './plataMercado'
+import { linaresMercado } from './linaresMercado'
+import { petotMercado } from './petotMercado'
+import { ayacuchoJuninOeste } from './ayacuchoJuninOeste'
+import { arceSur } from './arceSur'
+import { sanFelipe } from './sanFelipe'
+import { ballivianSur } from './ballivianSur'
+import { murguiaSur } from './murguiaSur'
+import { caroOeste } from './caroOeste'
+import { cochabambaLinares } from './cochabambaLinares'
+import { ayacuchoRampa } from './ayacuchoRampa'
 
-export const aceras = [...ballivian,...floresOeste,...sotomayor,...barrientos,...paseoPotosi,...acerasUnion,...laPaz,...callejonTupiza,...soriaRancheria,...soriaHerrera,...soriaCaro,...frentesDiagonal,...gradasMontesinos,...prediosPresidente,...frenteExplanada,...plataMontesinos,...plataAvaroa,...plataLeon,...surAldana,...comercioNoviembre,...aldana,...potosiNorte,...octubreSur,...octubreNorte,...octubre,...potosi,...pagadorNorte,...pagadorSur,...transversalesNorte,...junin,...adolfoMier,...sucre,...murguia,...sargentoFlores,...oblitas,...villarroel,...aroma,...rodriguez,...leon,...primeroNoviembre,...herrera,...velasco,...velascoNorte,...ayacucho,...soria,...plataSur,...octubreComercial,...potosiComercial,...montesinos,...washington,...cochabambaOeste]
+export const aceras = [...ballivian,...floresOeste,...sotomayor,...barrientos,...paseoPotosi,...acerasUnion,...laPaz,...callejonTupiza,...soriaRancheria,...soriaHerrera,...soriaCaro,...frentesDiagonal,...gradasMontesinos,...prediosPresidente,...frenteExplanada,...plataMontesinos,...plataAvaroa,...plataLeon,...surAldana,...comercioNoviembre,...aldana,...potosiNorte,...octubreSur,...octubreNorte,...octubre,...potosi,...pagadorNorte,...pagadorSur,...transversalesNorte,...junin,...adolfoMier,...sucre,...murguia,...sargentoFlores,...oblitas,...villarroel,...aroma,...rodriguez,...leon,...primeroNoviembre,...herrera,...velasco,...velascoNorte,...ayacucho,...soria,...plataSur,...octubreComercial,...potosiComercial,...montesinos,...washington,...cochabambaOeste,...colegiosOeste,...sucreColegios,...linaresColegios,...bolivarEste,...bolivarOeste,...sucreMontes,...enlaceSocavon,...mierPetot,...transversalesSucre,...mercadoLopez,...washingtonNorte,...ayacuchoMercado,...cochabambaMercado,...juninMercado,...montesMercado,...camachoMercado,...caroCochabambaOeste,...plataMercado,...ayacuchoJuninOeste,...linaresMercado,...petotMercado,...mercadoBordes,...caroSur,...hospitalSur,...ballivianSur,...murguiaSur,...caroOeste,...cochabambaLinares,...ayacuchoRampa,...arceSur,...sanFelipe]
 export const frentes = new Map(aceras.map(a=>[[a.x,a.z].join(),a]))
 
 // Mantener las divisiones y abscisas originales para las cuatro esquinas
@@ -89,14 +121,23 @@ export function parcelar(ring, i) {
 // La subdivisión antigua sigue dando la semilla de la manzana. Cambiar el
 // ancho de un predio no debe cambiar los techos de otra calle. El alzado
 // dibuja de izquierda a derecha mirando desde la calzada.
+const huecoAnglo=new Set(['-1530.61,1166.46','-1529.28,1168.42','-1503.79,1176.45','-1502.15,1176.3',
+  '-1501.14,1175.22','-1495.9,1158.92','-1496.34,1157.08'])
 export function surveyedLots(ring,i,edge,seed) {
   const source=originalRing(ring)
+  // Las manzanas prolongadas hasta San Felipe comparten medianera.
+  if(medianerasSur.has(source[i].join()))
+    return {lots:[],keep:()=>false}
   // No hay locales mirando a la medianera de los dos pabellones.
   if(source[i][0]===-565.83 && source[i][1]===272.14 && source[0][0]===-696.4)
     return {lots:[],keep:()=>false}
   // La malla de origen sigue el césped del colegio. El cerramiento
   // hacia Murguía es recto y abarca ambas alas y la escalinata.
   if(i>1 && i<15 && source[1][0]===-1128.49 && source[1][1]===1425.61)
+    return {lots:[],keep:()=>false}
+  // La cancha techada del Anglo Americano ocupa el hueco de la manzana
+  // abierto a Baptista. Un muro con portón la cierra hacia la calle.
+  if(huecoAnglo.has(source[i].join()))
     return {lots:[],keep:()=>false}
   // El acceso al andén es un hueco de la manzana ferroviaria. El hastial
   // y las verjas de la estación reemplazan los lotes de ambos costados.

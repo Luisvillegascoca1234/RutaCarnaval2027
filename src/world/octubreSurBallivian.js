@@ -1,4 +1,5 @@
 import { ventana } from './carpinteria'
+import { medido } from './piezasSanFelipe'
 import { vano, garabato } from './potosiNorteCasas'
 import { cal, blanco, pino, lados, puertaVieja, revestir } from './octubreNortePiezas'
 import {
@@ -214,19 +215,30 @@ function abarrotesSur(g, detalle) {
   }
 }
 
-function remateRosaSur(g, detalle) {
-  const { W, H, box, band } = g
-  if (!detalle) {
-    revestir(g, 1.014, 0x785446, 'azulejos')
-    box(0.354 * W, H - 1.713, 0.326, 0.693 * W, 3.308, 0.689, 0xc7867c)
-    band(H - 0.113, 0.157, 0.988, 0xa0594e)
-    band(5.588, 0.144, 0.216, 0xb67065)
-  }
-  vano(g, detalle, 0.273 * W, 1.745, 2.615, 0xd2bbb1, 'cortinaMetal', blanco)
-  puertaVieja(g, detalle, 0.781 * W, 1.286, 2.692, nogal)
-  ventana(g, detalle, 0.241 * W, 8.06, 1.224, 1.749, blanco, 'cortina', 0.712, 2)
-  ventanaBaja(g, detalle, 0.776 * W, 1.428, 4.329, 1.587)
-}
+// Casa granate de la esquina de San Felipe: una sola persiana a Potosí, zócalo
+// de baldosa y los pisos altos volados, que siguen en `chaflanGranateSfeS`.
+const remateRosaSur = medido(0, 3.8, (e) => {
+  const rojo = 0xc27a74, coral = 0xbb6656, y0 = 6.46
+  e.base(() => {
+    e.caja(0, 3.8, y0, e.g.H, -0.4, 0.67, coral)
+    e.trama(0, 3.8, 0.9, y0, rojo, 'cemento', 3, 3, 0.012)
+    e.zocalo(0.95, 0x5d4038, 'baldosa', 0, 3.8, 0x6d544c)
+    for (const s of [0.2, 1.9]) e.caja(s, s + 0.24, y0 - 0.3, y0, 0, 0.5, 0xe4ddd2)
+    e.caja(0, 3.8, y0 - 0.03, y0, 0, 0.69, 0xe4ddd2)
+  })
+  e.persiana(1.15, 2.75, 2.75, 0xe6e4de)
+  e.marco(1.15, 2.75, 0.1, 2.75, 0.1, 0xeae6de, 0.09)
+  e.caja(0.95, 3, 3.08, 3.15, 0, 0.16, 0x9a5a4e)
+  e.en(0.67, (m) => {
+    m.ventana(0.35, 1.65, 7.35, 8.9, 0xf0ede6, { hojas: 2, tile: 'cortina' })
+    m.marco(0.35, 1.65, 7.35, 8.9, 0.09, 0xf0ede6, 0.08, true)
+  })
+  e.fino(() => {
+    e.caja(0.35, 0.72, 0.62, 1.15, 0, 0.05, 0xd8d5cc)
+    e.tubo(0.3, 0.9, y0 - 0.1, 0xcfc6bb, 0.06)
+    e.linea(0.3, 4.9, 3.8, 5.2, 0.025, 0x2a2624, 0.04)
+  })
+})
 
 function verdeBallivian(g, detalle) {
   const { W, H, box, band, panel } = g
@@ -256,32 +268,7 @@ function verdeBallivian(g, detalle) {
   puerta(g, detalle, 0.917 * W, 1.05, 2.703, pino, cal, 0.105)
 }
 
-// Borde sin calle en el plano. La franja entre las dos cubiertas tiene
-// la forma de la cuña que dejan Tarija y Potosí al separarse hacia el sur.
-function patiosBallivian(g, detalle) {
-  if (detalle) return
-  const { W, box, quad } = g
-  const fondos = [19.978, 19.017, 17.94, 17.128, 16.01, 14.126, 13.137, 12.117, 11.04]
-  const colores = [0x9f5545, 0xb4a291, 0x806d61, 0xaf5539, 0x99806f]
-  const n = fondos.length,
-    d = (W - 16.81) / n
-  for (let j = 0; j < n; j++) {
-    const a = 8.51 + j * d,
-      b = a + d + 0.07,
-      h = [3.753, 5.291, 4.171, 3.98, 3.21][j % 5]
-    const c = colores[j % 5],
-      f = fondos[j]
-    box((a + b) / 2, h / 2, f / 2 - 2.889, b - a, h, f + 5.84, j % 2 ? 0xc4966f : 0xd2ae88)
-    for (let s of lados) {
-      const x = s > 0 ? a : b,
-        z = (a + b) / 2
-      quad([x, h, -5.96], [x, h, f], [z, h + 1.236, f], [z, h + 1.236, -5.96], c)
-    }
-  }
-}
-
 export const potosiBallivian = {
-  patiosBallivian,
   tapiaBalconesSur,
   cuatroPortadasSur,
   aquaPotosiSur,

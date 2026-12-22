@@ -46,7 +46,7 @@ export const plataMontesinos=[
       {...tigo,width:10.089},
     ],{postes:[8.646,41.597,63.207,82.309],aparcar:[12.672,48.221],sinInicio:true}),
     acera(-914.26,778.23,[
-      casa(14.168,'revoqueGastado',4.887,0xd2c9b8,[],{...liso,nivelar:true,marco:0x625342,
+      casa(14.168,'revoqueGastado',4.887,0xb9b0a2,[],{...liso,nivelar:true,marco:0x625342,
         vanos:[[.516,1.377,'porton',2.359,0x838b86]],cinta:3.328,pinta:[.71,.926],grieta:.387}),
       casa(10.148,'torreOnduladaCaro',19.192,0xe5d4bb,[],{...liso,ladrilloVisto:true,nivelar:true}),
       casa(6.038,'revoqueGastado',3.591,0xa29583,[],{...liso,nivelar:true,
@@ -63,8 +63,9 @@ export const plataMontesinos=[
       casa(6.913,'revoqueGastado',3.254,0xcebfb2,[],{...liso,nivelar:true,vanos:[[.722,1.243,'madera',2.302]],pinta:[.124,.447]}),
       casa(8.136,'casasDelEstanque',4.211,0xe5d9cb,[],{...liso,nivelar:true,marco:0x825644,
         vanos:[[.591,2.741,'porton',2.808,0xa47369]],chapa:0xafa68f,customRoof:true,alto:.876}),
-      casa(6.976,'casasDelEstanque',3.562,0xe0d1b9,[],{...liso,nivelar:true,marco:0x726256,
-        vanos:[[.645,1.456,'porton',2.46,0xa2a19b]],chapa:0xc0c5c1,customRoof:true}),
+      casa(3.726,'casasDelEstanque',3.562,0xe0d1b9,[],{...liso,nivelar:true,marco:0x726256,
+        vanos:[[.4,1.3,'porton',2.46,0xa2a19b]],chapa:0xc0c5c1,customRoof:true}),
+      casa(3.25,'miradoresCaroPlaM',9.35,0xe3ebe6,[],{...liso,nivelar:true,customBlock:true,customRoof:true,muroHasta:0,sinPlaca:true}),
     ],{postes:[6.28,34.561,72.353],aparcar:[38.57,79.228],sinInicio:true})),
   // En el extremo de Herrera se sube entre la roca y un mirador
   // acristalado. No hay imagen intermedia por estas gradas.

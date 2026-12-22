@@ -4,6 +4,7 @@ import { expositores } from './localesCentro'
 import * as T from 'three'
 import { random } from './path'
 import { jardinesNorte } from './jardinesNorte'
+import { puestosMercado } from './puestosMercado'
 import { tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { vueloAleman } from './sucreTrazado'
@@ -222,6 +223,7 @@ export function equiparCentro(cell,lots) {
       }
     }
   }
+  puestosMercado(cell,disco,ocupado)
   return ocupado
 }
 

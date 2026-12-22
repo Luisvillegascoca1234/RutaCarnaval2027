@@ -1,5 +1,13 @@
 import { enPatiosNorte } from './octubreNorteTrazado'
 import { enAndenAldana } from './aldanaTrazado'
+import { enPatiosColegios } from './colegiosTrazado'
+import { enPatiosBolivarOeste } from './bolivarOesteTrazado'
+import { enMercadoLopez } from './mercadoLopezNaves'
+import { enPatiosWashingtonNorte } from './colegioSucre'
+import { enSolaresMercado } from './solaresMercado'
+import { enHospital } from './patiosHospital'
+import { enPatiosArceSur } from './patiosArceSur'
+import { topeInterior } from './interioresBajos'
 import * as T from 'three'
 import { random, nearest, sample } from './path'
 
@@ -150,7 +158,8 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west, cortes) {
   const surface =
     { tile: 0, zinc: 1, flat: 2 }[w.front?.roof] ??
     (warehouse ? 1 : kind < (west ? 0.49 : 0.27) ? 0 : kind < 0.71 ? 1 : 2)
-  const col = pick([clay, zinc, concrete][surface], r)
+  const sorteo = pick([clay, zinc, concrete][surface], r)
+  const col = w.front?.losa ?? sorteo // canto de azotea observado
   color.set(col).multiplyScalar(0.92 + 0.17 * r())
   const base = h + 0.12 + r() * 0.16
   const s = width * 0.5
@@ -325,7 +334,9 @@ export function subdivide(rings, inside, cell, seed) {
 
 export function interior(models, faces, lot, leaves, cylinder) {
   const { x, z, u, v, sw, sd, seed } = lot
-  if (enAndenAldana(x,z) || enPatiosNorte(x,z)) return
+  if (enAndenAldana(x,z) || enPatiosNorte(x,z) || enPatiosColegios(x,z) || enPatiosBolivarOeste(x,z) || enMercadoLopez(x,z) || enPatiosWashingtonNorte(x,z) || enSolaresMercado(x,z) || enHospital(x,z) || enPatiosArceSur(x,z)) return
+  // Jardín rosado de Sucre, abierto detrás de su verja.
+  if (Math.hypot(x+1149.27,z-1325.91)<1) return
   // Patio arbolado y cubierta a dos aguas del Museo de Arte Sacro.
   if (x> -794 && x< -746 && z>628 && z<655 || x> -795 && x< -779 && z>618 && z<678) return
   // El cobertizo rojo del patio ya se ve por encima de la tapia del Faro.
@@ -432,18 +443,22 @@ export function interior(models, faces, lot, leaves, cylinder) {
   // La calamina de la tintorería de Ayacucho cubre un ala baja
   // que continúa hacia el interior hasta el patio del portón.
   const trasTintoreria = z > 1099 && z < 1119 && x + .339*z > -232 && x + .339*z < -219
-  const h =
+  // Tras una fachada baja ninguna casa interior sobresale hacia la calle.
+  const tope = topeInterior(x, z)
+  const libre =
     trasPortales || trasTintoreria || (x > -352 && x < -331 && z > 277 && z < 303)
       ? 2.943
       : x > -1034 && x < -1016 && z > 1120 && z < 1148
       ? 5.78
       : (r() < 0.52 ? 3.1 : r() < 0.81 ? 6.35 : 9.57) + r() * 0.53
+  const h = Math.min(libre, tope)
   const cx = (sw - w) * 0.48,
     cz = (sd - d) * 0.5
   const col = pick(walls, r)
   box(cx, h * 0.5, cz, w, h, d, col)
   const flat = r() < 0.18
-  const peak = flat ? h : h + 0.84 + 0.68 * r()
+  const alza = flat ? 0 : 0.84 + 0.68 * r()
+  const peak = h + (h < libre || tope < Infinity ? Math.min(alza, 0.75) : alza)
   const roof = r() < 0.52 ? 0 : 1
   color.set(pick(roof ? zinc : clay, r))
   const lo = cx - w * 0.5,

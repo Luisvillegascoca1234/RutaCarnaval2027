@@ -6,7 +6,7 @@ import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
-import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarPredio, uphill } from './grade'
+import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
 import { streetSurface } from './ground'
 import * as T from 'three'
 import { islaEstacion, solarEstacion } from './playaEstacion'
@@ -113,6 +113,9 @@ const plazas = new Map([
   ['-187.94,147.89', 0xcdbfaf],
   ['-141.98,9.44', 0xe1bb93],
   ['-261.42,-161.08', 0xbbb09f],
+  ['-1523.31,1150.51', 0xb3ab9c],
+  ['-1310.53,1345.98', 0xc9c1b1],
+  ['-968.39,1612.37', 0xb2a99b],
 ])
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
@@ -211,6 +214,13 @@ class Batch {
 // pendiente. La corrección no alcanza al suelo ni al siguiente lote.
 function enLadera(w, capas, construir) {
   const punto = w.front.nivelar
+  // Un conjunto escalonado en el cerro da sus alturas como cotas absolutas.
+  if (punto.cota != null) {
+    const antes = marcarCapas(capas)
+    construir()
+    capas.forEach((c, i) => nivelarCota(punto.cota, c.p, antes[i][0]))
+    return
+  }
   const cota = punto === true ? altitude(w.x, w.z) : altitude(...punto)
   const desde = marcarCapas(capas)
   construir()
@@ -300,7 +310,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
     if (w.shops) shopSigns(shops, w, pt, box)
     if (w.front.plaza) {
       if (plazaSurMod && centro) plazaSurMod.plazaSur(centro.alzado(w, models, center), false)
-    } else if (w.front.calle) {
+    } else if (w.front.calle && !w.front.feature) {
       if (centro) centro.calleCentro(centro.alzado(w, models, center), false)
     } else if (w.front.pagador) {
       const pag = getPagador()
@@ -650,9 +660,18 @@ export function createCityCore(scene, options = {}) {
       const p = (t, h, o) => [x + u * t + v * o, h, z + v * t - u * o]
       const strip = (start, end, y, dy, z1, z2, col) =>
         outBatch.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
-      strip(0, d, 0.001, 0.11, 0, 0, 0x60595a)
-      strip(0, d, 0.004, 0.003, 0.01, 0.41, 0x827a70)
-      strip(0, d, 0.004, 0.004, 0.406, 0.43, 0x635d56)
+      // Donde la rasante quiebra a media cuadra, una sola pieza volaría
+      // sobre la calzada: partir el caz en tramos cortos.
+      const cota = (t) => altitude(x + u * t, z + v * t)
+      const quiebra = [0.2, 0.4, 0.6, 0.8].some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
+      const piezas = quiebra ? Math.ceil(d / 2) : 1
+      for (let k = 0; k < piezas; k++) {
+        const t = (d * k) / piezas,
+          end = (d * (k + 1)) / piezas
+        strip(t, end, 0.001, 0.11, 0, 0, 0x60595a)
+        strip(t, end, 0.004, 0.003, 0.01, 0.41, 0x827a70)
+        strip(t, end, 0.004, 0.004, 0.406, 0.43, 0x635d56)
+      }
       const mier =
         (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
         (x === ringside[0] && z === ringside[1])
@@ -1203,6 +1222,7 @@ export function createCityCore(scene, options = {}) {
       close = new Batch()
     const texto = getLettering().texto
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
+    for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     const capas = [detail, close, signs]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)

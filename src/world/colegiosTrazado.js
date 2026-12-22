@@ -1,0 +1,45 @@
+// Interiores de manzana que ocupan los colegios del oeste y sus vecinos
+// abiertos: el bloque de la esquina y el salón del Anglo Americano, la
+// terraza y la nave del coliseo del Colegio Alemán, las canchas del club
+// de tenis, el jardín del pabellón de teja y el auditorio del Postel.
+// Las cubiertas interiores genéricas no deben tapar esos volúmenes.
+// Contorno del club de tenis en OSM (586634068): las casas genéricas
+// del este de la manzana quedan fuera.
+const clubTenis=[[-1540.5,1201.7],[-1506.3,1211.8],[-1522.4,1262.4],[-1508.3,1266.7],
+  [-1523.4,1305.9],[-1557.2,1295.2],[-1541.5,1262.4],[-1541.5,1205.1]]
+function dentro(x,z,anillo){
+  let v=false
+  for(let i=0,j=anillo.length-1;i<anillo.length;j=i++){
+    const [a,b]=anillo[i],[c,d]=anillo[j]
+    if(b>z!==d>z && x<(c-a)*(z-b)/(d-b)+a)v=!v
+  }
+  return v
+}
+// Jardines, cocheras y traseras de Linares, Murguía, Petot, Camacho y
+// Washington. Cada franja va del extremo izquierdo al derecho del frente,
+// mirando desde la calle, y se mete `fondo` metros en la manzana entre las
+// abscisas s0 y s1.
+const franjas=[
+  [-1489.75,1308.99,-1405.18,1329.24,0,87,14],[-1408.4,1339.37,-1493.09,1319.09,0,87,16],
+  [-1462.07,1225.3,-1489.75,1308.99,0,88,13],[-1502.11,1312.59,-1472.24,1222.29,0,95,11],[-1502.11,1312.59,-1472.24,1222.29,53,62,24],
+  [-1468.97,1212.2,-1443.02,1130.08,0,86,11],[-1468.97,1212.2,-1443.02,1130.08,28,63,15],
+  [-1305.57,1358.38,-1226.14,1382.84,0,83,14],[-1229.9,1392.77,-1308.9,1368.44,0,83,12],[-1229.9,1392.77,-1308.9,1368.44,0,37,18],
+  [-1246.5,1434.9,-1229.9,1392.77,0,45,14],[-1226.14,1382.84,-1197.16,1302.71,0,22,10],
+  [-1505.44,1322.65,-1558.89,1305.08,0,56,18],[-1519.27,1364.46,-1505.44,1322.65,0,44,17],
+  [-1280.37,1279.01,-1305.57,1358.38,0,83,11],[-1405.18,1329.24,-1379.89,1249.62,0,83,11],
+  [-1319.06,1365.38,-1399.2,1341.8,0,83,13],[-1319.06,1365.38,-1399.2,1341.8,19,36,30],[-1408.4,1339.37,-1434.04,1420.12,0,24,13],[-1399.2,1341.8,-1426.08,1426.43,0,24,11],
+].map(([a,b,c,d,s0,s1,fondo])=>{ const L=Math.hypot(c-a,d-b); return {a,b,u:(c-a)/L,v:(d-b)/L,s0,s1,fondo} })
+const enFranja=(x,z)=>franjas.some(f=>{
+  const s=(x-f.a)*f.u+(z-f.b)*f.v, h=(x-f.a)*f.v-(z-f.b)*f.u
+  return s>f.s0-1.5 && s<f.s1+1.5 && h>-1 && h<f.fondo
+})
+export function enPatiosColegios(x,z){
+  if(x>-1600 && x< -1190 && z>1125 && z<1440 && enFranja(x,z))return true
+  // Casa interior que asomaba sobre el jardín blanco de Linares.
+  if(Math.hypot(x+1436.4,z-1174.1)<1)return true
+  if(x>-1543 && x< -1503 && z>1158 && z<1207)return true
+  if(x>-1632 && x< -1545 && z>1168 && z<1262)return true
+  if(dentro(x,z,clubTenis))return true
+  if(x>-1600 && x< -1547 && z>1135 && z<1188.19+(x+1549.81)*.3162)return true
+  return x>-1393 && x< -1305 && z>1288 && z<1345
+}

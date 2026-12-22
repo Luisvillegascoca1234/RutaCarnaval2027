@@ -1,4 +1,5 @@
 import data from './city.json'
+import { callesSur } from './bordeSur'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -40,5 +41,6 @@ export default {
     ['Lira',5,[[-592.9,-124.9],[-457.17,-124.2]]],
     ['Av. Sargento Flores',6,[[-590.7,-193.2],[-448.66,-170.73]]],
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
+    ...callesSur,
   ]
 }

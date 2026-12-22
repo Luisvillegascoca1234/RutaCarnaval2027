@@ -33,7 +33,21 @@ import { tejasPotosi } from './tejasPotosi'
 import { copiasDeLaSeis } from './patioDeLasCopias'
 import { libreriasEnLaSeis } from './libreriasDeLaSeis'
 import { ingresoRectorado } from './rectoradoSeis'
+import { colegioAnglo } from './angloAmericano'
+import { coliseoColegioAleman } from './coliseoAleman'
+import { colegioPostel } from './colegioPostel'
+import { fachadasBolivarEste } from './fachadasBolivarEste'
+import { fachadasBolivarOeste } from './fachadasBolivarOeste'
+import { fachadasSucreMontes } from './fachadasSucreMontes'
+import { fachadasEnlaceSocavon } from './fachadasEnlaceSocavon'
+import { fachadasMierPetot } from './fachadasMierPetot'
+import { fachadasSucreColegios } from './fachadasSucreColegios'
+import { fachadasLinaresColegios } from './fachadasLinaresColegios'
+import { fachadasMurguiaColegios } from './fachadasMurguiaColegios'
+import { fachadasMurguiaEste } from './fachadasMurguiaEste'
+import { fachadasTransversalesSucre } from './fachadasTransversalesSucre'
 
+// Los estilos del mercado de arriba van en centroMercado.js.
 export const groups = [
   edificiosUniversidad,
   edificiosAyacucho,
@@ -69,6 +83,19 @@ export const groups = [
   copiasDeLaSeis,
   libreriasEnLaSeis,
   ingresoRectorado,
+  colegioAnglo,
+  coliseoColegioAleman,
+  colegioPostel,
+  fachadasBolivarEste,
+  fachadasBolivarOeste,
+  fachadasSucreMontes,
+  fachadasEnlaceSocavon,
+  fachadasMierPetot,
+  fachadasSucreColegios,
+  fachadasLinaresColegios,
+  fachadasMurguiaColegios,
+  fachadasMurguiaEste,
+  fachadasTransversalesSucre,
 ]
 
 registerStyles(groups)

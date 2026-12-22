@@ -1,5 +1,6 @@
 import * as T from 'three'
 import relieve from './relieve.js'
+import relieveSur from './relieveSur.js'
 
 // Subida desde Presidente Montes hasta Petot. El cambio de rasante sigue
 // los cruces de las manzanas. Pendiente inferida de las vistas de Mier y
@@ -21,7 +22,9 @@ export const uphill = (x, z) => -A * (x + 1040) - B * (z - 1131)
 // Procede de tres modelos de elevación abiertos (Copernicus GLO-30,
 // ALOS AW3D30 y NASADEM) y de los perfiles de cada calle. Se regenera
 // con scripts/relieve.py. JS y el shader interpolan los mismos triángulos.
-const { paso, s0, t0, columnas, filas } = relieve
+// relieveSur.js continúa la malla hasta el hospital y la calle Santa Bárbara.
+const { paso, s0, t0, columnas } = relieve
+const filas = [...relieve.filas, ...relieveSur]
 const ultimaS = columnas - 1, ultimaT = filas.length - 1
 const nudos = new Float32Array(columnas * filas.length)
 filas.forEach((fila, j) => fila.forEach((cm, i) => (nudos[j * columnas + i] = cm / 100)))

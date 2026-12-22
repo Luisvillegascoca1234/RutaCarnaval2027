@@ -4,6 +4,7 @@ import './centroNorte'
 import './centroOctubreNorte'
 import './centroMedio'
 import './centroPlaza'
+import './centroMercado'
 import './centroSur'
 
 // Importing calleCentro.js directly (e.g. scripts/test-centro.js) synchronously

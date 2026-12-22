@@ -6,6 +6,8 @@ import { puntoPadilla } from './plazuelaPadilla'
 import { random, nearest } from './path'
 import { tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
+import { genteMercado } from './puestosMercado'
+import { tocaPuesto } from './puestosMercadoTrazado'
 
 // Metros desde la esquina norte de cada cuadra. Reparto aproximado de
 // vehículos, con colas de minibuses en los semáforos y huecos junto a
@@ -143,7 +145,7 @@ export function estacionarCentro(city,cars,place) {
         if(Math.abs(ux)>6||Math.abs(uz)>6)return false
         return Math.abs(ux*car.c-uz*car.s)<car.w+.86 && Math.abs(ux*car.s+uz*car.c)<car.l+.86
       })
-      if(bloqueaVista || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
+      if(bloqueaVista || tocaPuesto(car) || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
         [-car.w,0,car.w].some(q=>city.blocked(x+car.s*f+car.c*q,z+car.c*f-car.s*q))))cars.pop()
     }
   }
@@ -217,6 +219,7 @@ export function paseantesCentro(people,open,add,r) {
   }
   paseoEstacion(people,open,add)
   paseantesVillarroel(people,open,add)
+  genteMercado(people,open,add)
 }
 
 // Caminantes del pasaje y las veredas de la plazuela. Comprobar cada

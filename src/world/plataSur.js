@@ -148,7 +148,7 @@ export const plataSur=[
       casa(11.7,'balcones',9.157,'crema',[puerta(),local('LIBRERÍA','libros','blanco',{vertical:'LIBRERÍA'}),puerta('malla')],{marco:0xf2eede,ejes:3}),
     ],{postes:[2.066,23.3,51.04],aparcar:[],sinFin:true}),
     acera(-1106.27,1330.54,[
-      casa(13.837,'cinta',11.054,'crema',[puerta('porton'),local('FARMACIA','botica','verde'),puerta()],{marco:0xb99163}),
+      casa(9.4,'vivaMontesSucM',8.3,0xd8b277,[],{customBlock:true,customRoof:true,muroHasta:0,sinPlaca:true,sinBajante:true,plainRoof:true}),
       casa(16.796,'mirador',12.542,'cal',[local('Doña Filo','gastronomia','oro',{parte:2}),porton(0xe2e0d4)],{marco:0xe3e4d8}),
       casa(15.872,'balcones',8.783,0xb46c62,[local('FOTOCOPIAS','malla','blanco',{vertical:'FOTOCOPIAS'}),puerta('malla'),puerta('porton'),puerta('malla'),puerta()],{marco:0x89979b,ejes:5,moldura:0xe7ddbf}),
       casa(11.159,'construccion',12.163,'ladrillo',[local('','afiches'),puerta(),local('','afiches')]),

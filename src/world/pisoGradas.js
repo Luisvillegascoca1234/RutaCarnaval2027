@@ -4,6 +4,8 @@ import { altitude } from './grade.js'
 // (OSM 918075837), Rodríguez (918075833) y Tupiza (397153585). El trazado y
 // el ancho proceden del plano. No hay vistas de cerca, así que el reparto de
 // los vuelos es estimado: se ajusta a la ladera con contrahuellas de 17 cm.
+// Las del sur de Murguía (OSM 93271212) son dos escaleras a los lados de una
+// jardinera, sin pasamanos, como en las panorámicas de julio de 2015.
 const MODULO = 3.9, HUELLA = 0.325, CONTRAHUELLA = 0.17
 const RESALTE = 0.05
 
@@ -18,7 +20,9 @@ export const gradasCerro = [
   { a: [-841.46, 387.13], b: [-894.23, 390.31], desde: 6.2, hasta: 46.6, ancho: 2.98 },
   { a: [-867.4, 596.72], b: [-895.58, 595.64], desde: 6.3, hasta: 28.2, ancho: 2.62, remate: 0 },
   { a: [-895.58, 595.64], b: [-926.59, 600.25], desde: -0.55, llano: 1.1, hasta: 25.6, ancho: 2.61 },
-].map(({ a, b, desde, hasta, ancho, llano = 0, remate = 1.6 }) => {
+  { a: [-1215.91, 1562.25], b: [-1278.71, 1543.95], desde: 6, hasta: 54, ancho: 1.25, libre: true },
+  { a: [-1217.38, 1567.28], b: [-1280.18, 1548.98], desde: 9, hasta: 54, ancho: 1.15, libre: true },
+].map(({ a, b, desde, hasta, ancho, llano = 0, remate = 1.6, libre }) => {
   const largo = Math.hypot(b[0] - a[0], b[1] - a[1])
   const u = (b[0] - a[0]) / largo, v = (b[1] - a[1]) / largo
   const punto = (s, d = 0) => [a[0] + u * s - v * d, a[1] + v * s + u * d]
@@ -40,11 +44,12 @@ export const gradasCerro = [
     cota = alto
   }
   anterior = remate ? undefined : cota
-  return { origen: a, giro: Math.atan2(v, u), punto, u, v, desde, hasta, remate, ancho, vuelos }
+  return { origen: a, giro: Math.atan2(v, u), punto, u, v, desde, hasta, remate, ancho, vuelos, libre }
 })
 
 export function pisoGradas(x, z) {
-  if (x > -786 || x < -930 || z < 380 || z > 606) return 0
+  const norte = x < -786 && x > -930 && z > 380 && z < 606
+  if (!norte && !(x < -1218 && x > -1280 && z > 1543 && z < 1568)) return 0
   for (const { origen, u, v, desde, hasta, remate, ancho, vuelos } of gradasCerro) {
     const dx = x - origen[0], dz = z - origen[1]
     const s = dx * u + dz * v, d = dz * u - dx * v

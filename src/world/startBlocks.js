@@ -1,5 +1,6 @@
 import data from './trazaCentro'
 import {bordeOeste,manzanasOeste} from './bordeOeste'
+import { manzanasSur } from './bordeSur'
 import { ajustarBase, aplicarOchavas, originalRing, registrarOriginal } from './lineaMunicipal'
 import { frentePlaza } from './frentePlaza'
 import { ensancharAceras } from './acerasAncho'
@@ -61,7 +62,7 @@ function prepararBase(ring, nuevo, tipo) {
   return ajustado
 }
 
-const baseBlocks = [...data.blocks, ...manzanasOeste].map(([type, ...rings], i) => [
+const baseBlocks = [...data.blocks, ...manzanasOeste, ...manzanasSur].map(([type, ...rings], i) => [
   type,
   ...rings.map(r => prepararBase(r, i >= data.blocks.length, type)),
 ])

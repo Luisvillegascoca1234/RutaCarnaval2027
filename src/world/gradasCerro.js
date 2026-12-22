@@ -7,9 +7,9 @@ const zanca = 0x9b9184, hierro = 0x4c5250
 // Peldaños de hormigón de bordillo a bordillo y pasamanos en el eje. Las
 // aceras quedan a los lados como rampas al pie de las puertas.
 export function subidasDelCerro(conjunto) {
-  for (const { origen, giro, punto, ancho, desde, vuelos, remate } of gradasCerro) {
+  for (const { origen, giro, punto, ancho, desde, vuelos, remate, libre } of gradasCerro) {
     conjunto(...origen, giro, (disco) => {
-      for (const q of vuelos)
+      if (!libre) for (const q of vuelos)
         for (let s = q.s + 0.2; s < q.arriba; s += 0.4) disco(s, 0, 0.09)
       return ({ paño, viga, tubo }) => {
         const pie = (s, d) => altitude(...punto(s, d)) - 0.12
@@ -35,6 +35,7 @@ export function subidasDelCerro(conjunto) {
           for (let k = 0; k < q.peldaños; k++)
             losa(q.s + k * paso, q.s + (k + 1) * paso, q.cota + k * alto, q.cota + (k + 1) * alto, k % 2 ? huella : huellaB)
           losa(q.arriba, q.fin, q.alto, q.alto, huella)
+          if (libre) continue
           for (const h of [0.52, 0.93])
             viga([q.s + 0.12, q.cota + alto + h, 0], [q.arriba - 0.12, q.alto + h, 0], 0.045, hierro)
           for (const t of [0, 0.5, 1]) {

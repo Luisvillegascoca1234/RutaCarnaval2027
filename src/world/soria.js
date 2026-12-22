@@ -48,7 +48,7 @@ export const soria=[
     ],{aparcar:[],semaforo:'fin',frenteCruce:true})),
   ...cuadra('JUNÍN','LA PLATA',calle,
     acera(-830.27,1105.02,[
-      casa(12.65,'casona',9.192,'marfil',[puerta(),puerta('porton'),puerta(),puerta()]),
+      casa(12.65,'entelJuninPlaM',5.45,0xd6c9ab,[],{plainRoof:true}),
       casa(10.83,'adobe',5.12,'crema',[local('','cristal'),puerta('porton'),cortina(0x958571)]),
       casa(17.54,'balcones',9.213,'humo',[puerta(),porton(0x985f48),puerta(),local('FOTOCOPIAS','madera','blanco',{vertical:'FOTOCOPIAS'})],{marco:0x8e4937}),
       casa(9.66,'tapial',6.73,'rosa',[puerta('madera'),cortina(0xa75b47),puerta()]),

@@ -4,6 +4,7 @@ import { smooth, noise, rockMap, erosion } from './altiplano'
 import { neighbourhoods } from './terraces'
 import { atmospheric, cityHorizon } from './oruroHorizon'
 import { bench, onAscent, createAscents } from './ascents'
+import { vaguadaPetot } from './cuestaPetot'
 
 // Projected OpenStreetMap summit positions (metres). Heights, ravines and
 // individual hillside dwellings are artistic estimates from the street views.
@@ -111,7 +112,12 @@ function westernRange() {
       124 - hypot((x + 1162) * 0.543, (z - 325) * 0.514),
       103 - hypot((x + 1557) * 0.426, (z - 331) * 0.39),
     )
-    return max(min(h, (690 - z) * 0.52) + smooth(h / 35) * erosion(x, z), falda(x, z))
+    // Caro sigue al oeste de Petot con casas a los dos lados: el pie queda
+    // detrás de su acera norte. Pendientes ajustadas a Copernicus GLO-30.
+    const d = (674.46 + 0.341 * (x + 1190.25) - z) * 0.9465 - 14
+    const foot = max(d * 0.34 + max(0, d - 62) * 0.5, (-1395 - x) * 0.25)
+    const low = min(h, foot)
+    return min(max(min(low, (690 - z) * 0.52) + smooth(low / 35) * erosion(x, z), falda(x, z)), vaguadaPetot(x, z))
   })
   const rubiales = relief(-3050, -745, 22, 61, 151, (x, z) => {
     const flank = max(

@@ -1,3 +1,4 @@
+import { ochavaTurquesa } from './caroNorte'
 import { casaDePaves, grisTupiza, casaMarfilTupiza, ochavaDeLeon, puertaEnLaPlata } from './plataAvaroa'
 import { ingresoPresidente } from './prediosPresidente'
 import { casaSobreLaRoca } from './plataMontesinos'
@@ -188,6 +189,39 @@ bisel(-956.69,1464.52,-955.73,1466.35,2.8,soria,predio(1,'casaRosa',5.859,'rosa'
 bisel(-960.25,1474.53,-958.29,1473.52,3.471,soria,predio(1,'casaMurguia',8.72,0xe0a82e,[],{plainRoof:true}))
 bisel(-945.03,1478.89,-945.96,1477.05,2.67,soria,predio(1,'donaFiloMurguia',11.2,0xc2b9a5,[],{plainRoof:true}))
 const plata='LA PLATA'
+bisel(-921.87,1086.49,-919.95,1085.57,3.3,plata,predio(1,'esquinaBlancaBor',8.7,0xf2efe9,[],{cara:'ochava',customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}))
+bisel(-944.72,872.51,-945.67,870.62,2.1,'PRESIDENTE MONTES',predio(1,'chaflanOcreMonM',8.6,0xcba250,[],{nivelar:[-944.72,872.51],fondo:2.4,customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}))
+bisel(-955.72,868.81,-953.82,867.88,1.5,'PRESIDENTE MONTES',predio(1,'chaflanAnviledMonM',7.8,0xf6edd4,[],{nivelar:[-959.8,867.4],fondo:2,plainRoof:true,sinBajante:true,sinPlaca:true}))
+bisel(-1007.2,1057.13,-1008.21,1055.19,2.1,'PRESIDENTE MONTES',predio(1,'chaflanAleroMonM',9.3,0xf0eeea,[],{nivelar:[-998.99,1059.95],fondo:2.4,customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}))
+bisel(-1002.23,734.84,-1004.13,735.74,3.6,'WASHINGTON',ochavaTurquesa(predio))
+bisel(-1086.72,716.7,-1087.68,714.78,3.2,'CAMACHO',predio(1,'ochavaOcreBor',4.6,0xd6ab6c,[],{customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}))
+bisel(-1012.21,731.27,-1011.29,733.18,3.2,'WASHINGTON',predio(1,'ladrilloCaroBor',22.6,0xb9674a,[],{cara:'ochava',customBlock:true,muroHasta:0,customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}))
+bisel(-1091.99,703.63,-1091.04,705.56,3.6,'CAMACHO',predio(1,'consulBor',13.6,0x9fdcb2,[],{cara:'ochava',customBlock:true,muroHasta:0,customRoof:true,plainRoof:true,sinBajante:true,sinPlaca:true}))
+// Caro y Cochabamba entre Petot y Camacho: chaflanes vistos en 2015.
+const ochavaCocW=(estilo,alto,color,nivelar,extras={})=>predio(1,estilo,alto,color,[],{plainRoof:true,roof:'flat',sinBajante:true,sinPlaca:true,nivelar,...extras})
+bisel(-1096.73,713.2,-1094.85,712.27,2.8,'CARO',ochavaCocW('rejasOchavaCocW',9.7,0xa3937f,[-1096.73,713.2],{fondo:2}))
+bisel(-1124.7,799.65,-1123.74,801.56,2.25,'COCHABAMBA',ochavaCocW('babyOchavaCocW',4.25,0xe6c581,[-1124.7,799.65],{customRoof:true,fondo:1.6}))
+bisel(-1128.05,809.71,-1126.15,808.77,3.2,'COCHABAMBA',ochavaCocW('ocreOchavaCocW',17.4,0xcba677,[-1128.05,809.71],{fondo:2.2}))
+bisel(-1183.66,671.17,-1185.52,672.1,2.1,'CARO',ochavaCocW('cocaOchavaCocW',5.9,0xd6d4cf,[-1183.66,671.17],{fondo:1.5}))
+bisel(-1186.84,681.29,-1187.8,679.35,3.2,'CARO',ochavaCocW('vivaOchavaCocW',6.9,0xeceef0,[-1186.84,681.29],{fondo:2.2}))
+bisel(-1214.55,769.53,-1216.43,770.49,3,'COCHABAMBA',ochavaCocW('pollosOchavaCocW',9.2,0xbb7d66,[-1214.55,769.53],{fondo:2.1}))
+bisel(-1217.86,779.6,-1218.8,777.71,2.2,'COCHABAMBA',ochavaCocW('esquinaToldosCocW',5,0x7390bf,[-1217.86,779.6],{fondo:1.5}))
+// Ayacucho y Junín al oeste de Camacho: chaflanes vistos en 2015.
+bisel(-1245.37,859.87,-1247.27,860.79,3.3,'AYACUCHO',ochavaCocW('obraOchavaAyuW',18.6,0x9a958a,[-1245.37,859.87],{customBlock:true,muroHasta:0,customRoof:true}))
+bisel(-1248.69,869.93,-1249.65,868.01,2.6,'AYACUCHO',ochavaCocW('cocaOchavaAyuW',7.6,0xd6cbb3,[-1248.69,869.93],{fondo:1.8}))
+bisel(-1159.57,901.26,-1157.65,900.34,2.3,'AYACUCHO',ochavaCocW('jambasOchavaAyuW',5.35,0xe0dac8,[-1159.57,901.26],{customRoof:true,fondo:1.6}))
+bisel(-1274.99,952.87,-1276.85,953.79,1.4,'JUNÍN',ochavaCocW('comibolOchavaAyuW',4.1,0xa8352e,[-1274.99,952.87],{customRoof:true,fondo:1}))
+bisel(-1192.34,994.08,-1190.47,993.16,1.5,'JUNÍN',ochavaCocW('entelOchavaAyuW',6.45,0xd8c79c,[-1192.34,994.08],{customRoof:true,fondo:1}))
+// Petot de Caro a Junín, acera oeste: chaflanes vistos en 2015.
+bisel(-1258.69,866.41,-1256.82,865.48,2.6,'PETOT',ochavaCocW('ochavaBlancaPetM',5.75,0xe9e8e3,[-1258.69,866.41],{fondo:1.8}))
+bisel(-1255.37,856.34,-1254.44,858.26,2,'PETOT',ochavaCocW('ochavaVerdePetM',6.1,0x97c971,[-1255.37,856.34],{fondo:1.4}))
+bisel(-1227.88,776.15,-1225.98,775.23,3,'PETOT',ochavaCocW('ochavaVerdegrisPetM',5.7,0xb7bfb2,[-1227.88,776.15],{fondo:2.1}))
+bisel(-1224.58,766.08,-1223.61,768.01,4.4,'PETOT',ochavaCocW('rotondaColiseumPetM',13,0xb09a7a,[-1224.58,766.08],{curva:4.4,fondo:3}))
+bisel(-1196.87,677.85,-1194.99,676.89,2.7,'PETOT',ochavaCocW('ochavaDentalPetM',5.35,0xdcc79a,[-1196.87,677.85],{fondo:1.9}))
+// Presidente Montes al sur de Aldana: chaflanes vistos en 2015.
+bisel(-1181.07,1584.3,-1182.01,1582.34,1.8,'PRESIDENTE MONTES',ochavaCocW('azulTigoOchavaBalS',5.05,0x2b48a6,[-1181.07,1584.3],{customRoof:true,fondo:1.3}))
+bisel(-1191.87,1580.02,-1190.02,1579.17,1.8,'PRESIDENTE MONTES',ochavaCocW('litigioOchavaBalS',6.35,0xb09a80,[-1191.87,1580.02],{customRoof:true,fondo:1.3}))
+bisel(-1207.59,1665.89,-1209.45,1666.77,2.6,'PRESIDENTE MONTES',ochavaCocW('naranjaOchavaBalS',6.2,0xcf7450,[-1207.59,1665.89],{customRoof:true,fondo:1.8}))
 bisel(-737.17,582.58,-735.82,580.8,1.914,'TUPIZA',grisTupiza(1))
 bisel(-738.34,571.74,-736.69,573,3.517,'TUPIZA',casaMarfilTupiza(1))
 bisel(-742.94,530.13,-741.61,528.5,1.963,'LEÓN',ochavaDeLeon(1))

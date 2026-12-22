@@ -99,35 +99,13 @@ export const surAldana = [
       -816.09,
       1792.13,
       [
-        paño(10.952, 'centroPotosiSur', 6.836, 0xf2cabb),
-        paño(4.831, 'terrazaPotosiSur', 4.51, 0xf1cbc0),
-        paño(11.548, 'celestePotosiSur', 6.741, 0xd8ccbc, zinc),
-        paño(10.762, 'abarrotesSur', 6.546, 0xf1e9e3),
-        paño(6.725, 'remateRosaSur', 9.823, 0xc98079),
+        paño(12.6, 'centroPotosiSur', 6.836, 0xf2cabb),
+        paño(4.5, 'terrazaPotosiSur', 4.51, 0xf1cbc0),
+        paño(12.5, 'celestePotosiSur', 6.741, 0xd8ccbc, zinc),
+        paño(11.418, 'abarrotesSur', 6.546, 0xf1e9e3),
+        paño(3.8, 'remateRosaSur', 9.823, 0xb4625a, { plainRoof: true, muroHasta: 0.1 }),
       ],
       { ...fin, postes: [], aparcar: [] },
-    ),
-  ),
-  // Este borde oblicuo es un corte de la malla original. La última
-  // medianera de la fila automática sobresalía en la acera de Potosí.
-  // Se cubren los patios hasta el fondo visual que sigue a San Felipe.
-  ...cuadra(
-    'PATIOS DE BALLIVIÁN',
-    'TARIJA',
-    potosi,
-    acera(
-      -826.62,
-      1789.18,
-      [
-        paño(97.59, 'patiosBallivian', 4.833, 0xbaa785, {
-          customBlock: true,
-          customRoof: true,
-          muroHasta: 0,
-          sinBajante: true,
-          sinPlaca: true,
-        }),
-      ],
-      { sinEje: true, sinInicio: true, sinFin: true },
     ),
   ),
   // En Ballivián sólo son visibles los extremos desde las transversales.

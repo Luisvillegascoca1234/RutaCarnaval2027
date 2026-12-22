@@ -38,12 +38,6 @@ export const pagadorEstacion=[
       casa(9.315,'blancoPagador',4.376,0xd3cec5,[],plano),
       casa(9.618,'farmaciaPagadorSur',8.691,0xc8806c,[],{...plano,ladrilloVisto:true}),
     ],{sinFin:true,largoPaseo:51.62,postes:[2.783,37.672],aparcar:[6.51,19.31,25.84,39.614,46.237]})),
-  // Los dos primeros vanos de la antigua partición del solar dan
-  // continuidad a la fábrica baja de la UTO hacia San Felipe.
-  ...cuadra(san,'POTOSÍ',pag,
-    acera(-697.28,1825.55,[
-      {...fniBallivian(23.067),alaSur:true,sinPlaca:true},
-    ],{sinEje:true,sinInicio:true,retorno:'inicio',conservar:8})),
   ...cuadra(ball,pag,vel,
     acera(-618.72,1749.18,[
       casa(9.011,'publicidadPagador',4.49,0xe3dccf,[],plano),

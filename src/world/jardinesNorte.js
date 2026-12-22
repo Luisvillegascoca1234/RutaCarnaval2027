@@ -16,6 +16,12 @@ import { escalinataMontesinos } from './escalinataMontesinos'
 import { plazaRancheria } from './rancheria'
 import { parqueUnion } from './parqueUnion'
 import { parqueBolivar } from './parqueBolivar'
+import { patiosColegios } from './patiosColegios'
+import { jardineraGradas } from './jardineraGradas'
+import { patiosHospital } from './patiosHospital'
+import { paseoTarija } from './patiosArceSur'
+import { cuestaPetot } from './cuestaPetot'
+import { canchaSoria } from './canchaSoria'
 import { castroPadilla } from './plazuelaPadilla'
 import * as T from 'three'
 import {random} from './path'
@@ -34,6 +40,9 @@ const plazas=new Map([
   ['-187.94,147.89',0xcdbfaf],
   ['-141.98,9.44',0xe1bb93],
   ['-261.42,-161.08',0xbbb09f],
+  ['-1523.31,1150.51',0xb3ab9c],
+  ['-1310.53,1345.98',0xc9c1b1],
+  ['-968.39,1612.37',0xb2a99b],
 ])
 export const pavimentoJardin=ring=>plazas.get(ring[0].join())
 const {sin,cos,PI}=Math
@@ -136,6 +145,12 @@ export function jardinesNorte(cell,disco) {
   islaPlayaEstacion(conjunto)
   castroPadilla(conjunto, banco)
   parqueBolivar(conjunto,banco,farol)
+  patiosColegios(conjunto,banco,farol)
+  patiosHospital(conjunto)
+  paseoTarija(conjunto)
+  cuestaPetot(conjunto)
+  canchaSoria(conjunto)
+  jardineraGradas(conjunto)
   conjunto(-279.18,147.44,.106,alamedaVillarroel(banco,farol,jardin,monumento))
   conjunto(-256.82,149.37, .0875,alameda(75.01,1))
   conjunto(-213.24,-111.56,-2.494,parterre(24.38,true))

@@ -1,4 +1,5 @@
 import { acera,cuadra,predio as casa } from './predios'
+import { caroNorte } from './caroNorte'
 
 const liso={sinBajante:true,sinPlaca:true,plainRoof:true,nivelar:true}
 const montes='PRESIDENTE MONTES'
@@ -67,8 +68,9 @@ export const prediosPresidente=[
     ],{sinEje:true})),
   ...cuadra('CARO','WASHINGTON',montes,
     acera(-919.35,765.4,[
+      ...caroNorte,
       casa(7.614,'revoqueGastado',4.28,0x488d88,[],{...liso,marco:0x644e3f,customRoof:true,metal:1,
         vanos:[[.362,1.453,'reja',1.468],[.767,1.328,'madera']],grieta:.587,contador:.903}),
       ingresoPresidente(7.317),
-    ],{retorno:'inicio',conservar:6,postes:[],aparcar:[],sinInicio:true})),
+    ],{postes:[19.6,52],aparcar:[14,27,40,62],arboles:[],sinInicio:true})),
 ]

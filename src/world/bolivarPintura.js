@@ -1,7 +1,6 @@
 // Calle Bolívar, between Pagador and La Plata. Basements and
 // shopwindows face the street at a common human scale. Each shop keeps its
 // own height, fascia and interior; signed coordinates identify the frontage.
-import { createCamachoArt } from './bolivarCamachoArt'
 import { createSanFranciscoArt } from './sanFranciscoArt'
 import { velasco } from './bolivarVelasco'
 import * as T from 'three'
@@ -623,7 +622,6 @@ function elevation(c, id) {
 export function createBolivarPaint(scene) {
   let built = false,
     disposeSigns = null,
-    disposeCamacho = null,
     disposeSanFrancisco = null,
     mesh = null,
     geometry = null,
@@ -636,7 +634,6 @@ export function createBolivarPaint(scene) {
     const coarse = matchMedia('(pointer:coarse)').matches
     const signs = bolivarSigns(scene, coarse)
     const sfArt = createSanFranciscoArt(scene, coarse)
-    disposeCamacho = createCamachoArt(scene, coarse)
     const canvas = document.createElement('canvas'),
       columns = 6,
       rows = Math.ceil(plots.length / columns)
@@ -758,7 +755,6 @@ export function createBolivarPaint(scene) {
     dispose() {
       if (!built) return
       disposeSigns()
-      disposeCamacho()
       disposeSanFrancisco()
       scene.remove(mesh)
       geometry.dispose()

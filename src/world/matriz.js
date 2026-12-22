@@ -826,8 +826,13 @@ export function cathedral({ b, wire, quad, arch, surface }) {
     [28.3, -3.3, 4.9, 1.35],
   ])
     cypress(x, z, h, rad)
-  // Edificio sobre La Plata, al norte del jardín.
-  b(4.012, 4.144, -18.019, 8.031, 8.288, 12.342, 0xefe6d5)
+  // Edificio sobre La Plata, al norte del jardín. La calle no corre paralela
+  // a la nave: la cara oeste entra hasta la línea municipal, y su fachada es
+  // fortalezaPlaM.
+  b(4.489, 4.144, -18.019, 7.077, 8.288, 12.342, 0xefe6d5)
+  quad([0.95, 0, -24.19], [0, 0, -11.848], [0, 8.288, -11.848], [0.95, 8.288, -24.19], 0xefe6d5)
+  quad([0, 0, -11.848], [0.95, 0, -11.848], [0.95, 8.288, -11.848], [0, 8.288, -11.848], 0xefe6d5)
+  quad([0, 8.288, -11.848], [0.95, 8.288, -11.848], [0.95, 8.288, -24.19], [0.95, 8.288, -24.19], 0xefe6d5)
   for (let j = 0; j < 2; j++) {
     const x = 2.123 + j * 3.759
     b(x, 5.964, -11.794, 1.965, 2.018, 0.164, 0x514d49)
@@ -837,13 +842,6 @@ export function cathedral({ b, wire, quad, arch, surface }) {
     b(x, 5.656, -11.132, 2.14, 0.044, 0.06, 0xebede2)
     for (let i = -8; i <= 8; i++) b(x + i * 0.127, 5.229, -11.127, 0.026, 0.821, 0.031, chalk)
   }
-  for (let k = 0; k < 4; k++) {
-    const z = -13.452 - k * 2.835
-    b(-0.01, 5.974, z, 0.073, 2.008, 1.639, shadow)
-    b(-0.013, 1.685, z, 0.092, 3.143, 2.415, 0x26363f)
-    for (const i of [-1, 0, 1]) b(-0.091, 5.967, z + i * 0.835, 0.19, 2.143, 0.143, chalk)
-  }
-  for (const h of [4.197, 7.446, 8.231]) b(-0.067, h, -17.938, 0.25, 0.182, 12.376, chalk)
   quad(
     [0, 8.197, -11.793],
     [8.042, 8.197, -11.793],
@@ -860,8 +858,6 @@ export function cathedral({ b, wire, quad, arch, surface }) {
   b(1.889, 1.602, -11.839, 2.709, 3.072, 0.179, shadow)
   b(1.897, 3.654, -11.692, 4.011, 1.296, 0.531, 0x293f66)
   surface('fortaleza', -0.097, 3.021, -11.401, 3.894, 4.271)
-  b(-0.048, 3.657, -15.222, 0.313, 1.312, 7.51, 0x293f66)
-  surface('fortaleza', -0.228, 3.051, -18.836, -0.228, 4.242, -11.664)
   // Red de cables tendidos desde el poste de la verja hacia ambas calles.
   const pole = [0.689, 10.597, 0.43],
     dark = 0x463626

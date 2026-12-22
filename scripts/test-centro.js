@@ -39,8 +39,10 @@ async function checkCenter({ streets, crossings }) {
   const { default: data } = await import('/src/world/startBlocks.js')
   const { aceras, frentes, parcelar, surveyedLots } = await import('/src/world/cuadras.js')
   const { originalRing } = await import('/src/world/lineaMunicipal.js')
+  const { ochavas } = await import('/src/world/ochavas.js')
   const { alzado } = await import('/src/world/alzado.js')
   const { calleCentro } = await import('/src/world/calleCentro.js')
+  const { hasStyle, styleChunk } = await import('/src/world/calleCentroRuntime.js')
   const { swatches } = await import('/src/world/materialesCentro.js')
   const { plazaPoint, plazaParking } = await import('/src/world/frentePlaza.js')
   const { puntoPadilla } = await import('/src/world/plazuelaPadilla.js')
@@ -89,6 +91,15 @@ async function checkCenter({ streets, crossings }) {
     }
     for (const detalle of [false, true]) calleCentro(alzado(lot, builder, builder), detalle)
   }
+
+  // La prueba carga todos los estilos de golpe; el juego los pide por bloques.
+  // Uno sin listar en CHUNK_STYLES sólo se vería genérico en la partida.
+  const sinBloque = new Set()
+  for (const { predios } of aceras)
+    for (const { estilo } of predios) if (hasStyle(estilo) && !styleChunk(estilo)) sinBloque.add(estilo)
+  for (const { frente } of ochavas.values())
+    if (frente && hasStyle(frente.estilo) && !styleChunk(frente.estilo)) sinBloque.add(frente.estilo)
+  check(!sinBloque.size, 'Estilos sin bloque de carga: ' + [...sinBloque].join(' '))
 
   // Buscar la clave anterior al ajuste del ancho y comprobar los metros
   // realmente ocupados. En Bolívar hay lotes originales que se conservan.
@@ -589,11 +600,17 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Pasillo entre taxis', [-596.27, 1695.92], [-608.93, 1743.38])
   check(city.blocked(-595.28, 1733.17), 'Servicios de la estación atravesables')
   connect('Velasco Galvarro', 'Ballivián', 'fin del paseo', velascoB, velascoEnd, ['O', 'E'])
-  // San Felipe sólo proporciona fondo tras el límite jugable.
-  check(outside(-963.86, 1791.38), 'El paseo de 6 de Octubre pasa el límite de la malla')
-  check(outside(-935.2, 1797.06), 'El paseo de Tarija pasa el límite de la malla')
-  check(outside(-822.01, 1816.63), 'El paseo de Potosí pasa el límite de la malla')
-  check(outside(-695.19, 1838.19), 'El paseo de Pagador pasa el límite de la malla')
+  // El recorrido acaba en el Hospital San Juan de Dios: su manzana se rodea
+  // por San Felipe, Tarija, 6 de Octubre y la vía de servicio.
+  const felipeOctubre = [-963.87, 1791.41], felipeTarija = [-859.6, 1810.5], arceTarija = [-883, 1926], viaHospital = [-1000.6, 1957]
+  bothWays('6 de Octubre hasta San Felipe', octoberEnd, felipeOctubre)
+  connect('San Felipe', '6 de Octubre', 'Tarija', felipeOctubre, felipeTarija, ['N', 'S'])
+  connect('Tarija', 'San Felipe', 'Arce', felipeTarija, arceTarija, ['O', 'E'])
+  connect('6 de Octubre', 'San Felipe', 'la vía del hospital', felipeOctubre, viaHospital, ['O', 'E'])
+  bothWays('Vía de servicio detrás del hospital', viaHospital, [-950, 1972.5])
+  for (const [x, z] of [[-1011, 2008], [-898, 2030], [-843, 2045], [-1110, 1990]])
+    check(outside(x, z), 'El recorrido pasa del hospital en ' + [x, z])
+  check(outside(-703.5, 1868), 'El paseo de Pagador pasa el límite de la malla')
   check(outside(-612.07, 1854.64), 'El paseo de Velasco Galvarro pasa el límite de la malla')
 
   // Cambiar de calle entre los puestos de Campero y los coches estacionados
@@ -708,6 +725,79 @@ async function checkCenter({ streets, crossings }) {
     check(city.blocked(...p), 'Rampa atravesable en ' + p)
   bothWays('Lateral sur de Villarroel', [-163, 169], [-101, 177])
   bothWays('Bajo el distribuidor', [-45, 170], [-51, 190])
+
+  // Entorno de los colegios Anglo Americano y Postel y del coliseo del
+  // Colegio Alemán. Murguía y Petot frente al Postel no tienen eje propio:
+  // el parque separa la acera norte de la calzada.
+  const bapSucre = [-1546.57, 1194.77], linSucre = [-1465.48, 1218.76]
+  const petSucre = [-1373.73, 1245.91], camSucre = [-1283.87, 1272.5]
+  const bapBol = [-1513.38, 1103.7], linBol = [-1436.21, 1126.11]
+  const petMur = [-1402.15, 1335.4], camMur = [-1312.24, 1361.87]
+  connect('Sucre', 'Baptista', 'Linares', bapSucre, linSucre, ['N', 'S'])
+  connect('Sucre', 'Linares', 'Petot', linSucre, petSucre, ['N', 'S'])
+  connect('Sucre', 'Petot', 'Camacho', petSucre, camSucre, ['N', 'S'])
+  // A media cuadra la manzana del Anglo se abre a la cancha techada: el
+  // muro con portón no tiene acera propia y sólo se exige la vereda oeste.
+  connect('Baptista', 'Bolívar', 'Sucre', bapBol, bapSucre, ['O'])
+  connect('Bolívar', 'Baptista', 'Linares', bapBol, linBol, ['S'])
+  connect('Linares', 'Bolívar', 'Sucre', linBol, linSucre, ['O'])
+  connect('Camacho', 'Sucre', 'Murguía', camSucre, camMur, ['O', 'E'])
+  connect('Murguía', 'Petot', 'Camacho', petMur, camMur, ['S'])
+  bothWays('Sucre frente al coliseo del Colegio Alemán', bapSucre, [-1600.4, 1178.6], 'Sucre')
+  bothWays('Baptista frente al club de tenis', bapSucre, [-1545.2, 1230], 'Baptista')
+  bothWays('Del Anglo Americano al parque Postel', bapSucre, petMur)
+  // Bolívar entre Montes y Camacho, Washington hasta Sucre y la acera
+  // este de Camacho: ruta del desfile al oeste de la plaza.
+  const monBol = [-1067.4, 1240.16], wasBol = [-1159.61, 1210.66], camBol = [-1250.96, 1182]
+  const wasSuc = [-1190.25, 1299.17], camMier = [-1217.76, 1090.08]
+  connect('Bolívar', 'Presidente Montes', 'Washington', monBol, wasBol, ['N', 'S'])
+  connect('Bolívar', 'Washington', 'Camacho', wasBol, camBol, ['N', 'S'])
+  connect('Washington', 'Bolívar', 'Sucre', wasBol, wasSuc, ['E', 'O'])
+  connect('Camacho', 'Adolfo Mier', 'Bolívar', camMier, camBol, ['E'])
+  bothWays('Acera norte de Bolívar frente al Comando', [-1150.55, 1209.76], [-1078.51, 1232.88])
+  bothWays('Acera sur de Bolívar frente a Maukas', [-1152.93, 1216.65], [-1077.11, 1240.99])
+  bothWays('Acera norte de Bolívar ante la torre', [-1241.66, 1180.86], [-1166.28, 1204.48])
+  bothWays('Acera sur de Bolívar ante Hexagone', [-1244.44, 1188.18], [-1168.86, 1211.87])
+  bothWays('Washington por la acera este', [-1158.7, 1219.33], [-1183.97, 1292.36])
+  bothWays('Washington por la acera oeste', [-1165.89, 1217.51], [-1191.11, 1290.39])
+  bothWays('Camacho por la acera este', [-1216.88, 1098.53], [-1244.58, 1175.22])
+  // Calles que unen la plaza, los colegios y el Socavón.
+  const petBol = [-1342.5, 1156.2], petMier = [-1316.6, 1056.2], linMier = [-1407.6, 1020.6], bapMier = [-1477.3, 1004.6]
+  const linMur = [-1496.64, 1312.79], wasMur = [-1222.87, 1389.39], monSuc = [-1100.6, 1326.4]
+  connect('Bolívar', 'Camacho', 'Petot', camBol, petBol, ['N', 'S'])
+  connect('Bolívar', 'Petot', 'Linares', petBol, linBol, ['N', 'S'])
+  connect('Camacho', 'Bolívar', 'Sucre', camBol, camSucre, ['O', 'E'])
+  connect('Petot', 'Bolívar', 'Sucre', petBol, petSucre, ['O', 'E'])
+  connect('Petot', 'Adolfo Mier', 'Bolívar', petMier, petBol, ['O', 'E'])
+  connect('Linares', 'Adolfo Mier', 'Bolívar', linMier, linBol, ['O', 'E'])
+  connect('Baptista', 'Adolfo Mier', 'Bolívar', bapMier, bapBol, ['E'])
+  connect('Adolfo Mier', 'Baptista', 'Linares', bapMier, linMier, ['S'])
+  connect('Linares', 'Sucre', 'Murguía', linSucre, linMur, ['O', 'E'])
+  connect('Murguía', 'Linares', 'Petot', linMur, petMur, ['N', 'S'])
+  connect('Murguía', 'Camacho', 'Washington', camMur, wasMur, ['N', 'S'])
+  connect('Sucre', 'Camacho', 'Washington', camSucre, wasSuc, ['N', 'S'])
+  connect('Sucre', 'Washington', 'Presidente Montes', wasSuc, monSuc, ['N', 'S'])
+  // La acera este es el frente de la plaza: sale de plazaPlots.
+  connect('Presidente Montes', 'Bolívar', 'Sucre', monBol, monSuc, ['O'])
+  connect('Washington', 'Sucre', 'Murguía', wasSuc, wasMur, ['O', 'E'])
+  bothWays('Pasaje norte entre Petot y Linares', [-1325.5, 1079.4], [-1386, 1060.2])
+  bothWays('Pasaje sur entre Petot y Linares', [-1327, 1096], [-1392, 1077])
+
+  // El mercado de arriba: la manzana del Fermín López, sus puestos y las
+  // calles que la rodean. Entre los toldos queda siempre un paso.
+  const caro = { cam: [-1091.5, 709.9], was: [-1008.97, 738.06], mon: [-917.8, 771.5], pla: plataCaro }
+  const cocha = { cam: [-1121.4, 806.4], was: [-1042.09, 833.57], mon: [-948.6, 865.6], pla: [-849.2, 898.3] }
+  const aya = { cam: [-1152.8, 898], was: [-1072.14, 925.53], mon: [-980, 958.9], pla: [-881.9, 990.4] }
+  const jun = { cam: [-1185.6, 990.7], was: [-1102.18, 1018.13], mon: [-1011.1, 1050.1], pla: [-914.3, 1083.2] }
+  const nombre = { cam: 'Camacho', was: 'Washington', mon: 'Presidente Montes', pla: 'La Plata' }
+  const filas = [['Caro', caro], ['Cochabamba', cocha], ['Ayacucho', aya], ['Junín', jun]]
+  for (const [k, [calle, cruce]] of filas.entries()) {
+    for (const [a, b] of [['cam', 'was'], ['was', 'mon'], ['mon', 'pla']])
+      connect(calle, nombre[a], nombre[b], cruce[a], cruce[b], ['N', 'S'])
+    if (k)
+      for (const a of ['cam', 'was', 'mon', 'pla'])
+        connect(nombre[a], filas[k - 1][0], calle, filas[k - 1][1][a], cruce[a], ['O', 'E'])
+  }
 
   // Descargar las celdas anteriores al saltar de un extremo al otro
   // conserva el presupuesto de memoria sin imponer una cifra por fachada.

@@ -12,6 +12,7 @@ const vel='VELASCO GALVARRO'
 const plano={plainRoof:true}
 const patio={...plano,customBlock:true,muroHasta:0}
 const libre={aparcar:[],postes:[]}
+const barrio=(ancho,estilo,alto,color,locales,extras)=>casa(ancho,estilo,alto,color,locales,{nivelar:true,...extras})
 
 // Descenso hacia Velasco Galvarro, de oeste a este. La fachada sur junto
 // a La Plata es una sola contención: las casas se ven encima de la piedra.
@@ -109,7 +110,19 @@ export const aldana=[
     acera(-992.08,1564.92,[
       casa(12.73,'retornoPiedraAldana',6.52,0xb9ac92,[],patio),
       casa(9.17,'adobe',5.648,0xb9a58c,[puerta(),puerta('malla')],{roof:'zinc'}),
-    ],{...libre,largoPaseo:22.015,sinFin:true,retorno:'fin',conservar:12}),
+      // Hasta Ballivián no llega ninguna panorámica: anchos, alturas y
+      // cubiertas siguen el satélite; los vanos son supuestos.
+      barrio(13.2,'cinta',7.4,0xaebfc6,[porton(0x4f6272),puerta(),cortina()],{marco:0x5a6470,zocalo:0x8d8f90}),
+      barrio(12.4,'adobe',4.3,'taupe',[puerta(),puerta('malla')],{roof:'tile',zocalo:0x8d8270}),
+      barrio(16.4,'galpon',8.6,0xc9c6bd,[porton(0x6a7076),puerta('metal')],{roof:'zinc',zocalo:0x9a968c}),
+      barrio(11.6,'tapial',3.3,'arena',[porton(0x6d4a38)],{zocalo:0x8d8270}),
+      barrio(10.4,'mirador',6.4,'ocre',[local('','abarrotes'),puerta()],{roof:'tile',marco:0x6f4a38,zocalo:0x97826a}),
+      barrio(14.6,'tapial',3.6,'perla',[porton(0x59636a),puerta('metal')],{zocalo:0x9a9184}),
+      barrio(13,'taller',5.1,'cemento',[porton(0x69665f),puerta()],{roof:'zinc'}),
+      barrio(18.6,'vecindad',5.8,0xb98468,[puerta(),porton(0x6a4632),puerta('malla')],{roof:'tile',marco:0xd8c8ac,zocalo:0x8a7562}),
+      barrio(11.4,'adobe',4.6,'marfil',[puerta(),puerta('malla')],{roof:'zinc',zocalo:0x9a8e7a}),
+      barrio(19.8,'taller',6.2,'taupe',[porton(0x7a3f38),puerta(),porton(0x5f6466)],{roof:'zinc',zocalo:0x8d8270}),
+    ],{...libre,largoPaseo:150,postes:[31,72,113],aparcar:[40,66,98,128]}),
     acera(-988.95,1602.81,[
       casa(14.9,'patioNaveAldana',5.138,0xa8987d,[],patio),
       casa(9.25,'tapial',4.11,'arena',[porton(0x773e36)]),

@@ -8,12 +8,14 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
   const coarse = matchMedia('(pointer:coarse)').matches
   const scale = coarse ? 1 : 2
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 2048 * scale
+  // Del borde norte del mapa a la calle Santa Bárbara, detrás del hospital.
+  canvas.width = 2048 * scale
+  canvas.height = 2304 * scale
   const ctx = canvas.getContext('2d')
   ctx.scale(scale, scale)
   ctx.translate(1750, 256)
   ctx.fillStyle = '#edffff'
-  ctx.fillRect(-1750, -256, 2048, 2048)
+  ctx.fillRect(-1750, -256, 2048, 2304)
   ctx.globalCompositeOperation = 'darken'
   const r = random(31867)
   // Reuse 2 pre-built tyre-wear gradients instead of allocating ~1,800 linear gradients.
@@ -203,7 +205,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             `
         #include <color_fragment>
         vec2 roadXY=floorPoint.xz;
-        vec3 wear=texture2D(streetMap,(roadXY+vec2(1750.,256.))/2048.).rgb;
+        vec3 wear=texture2D(streetMap,(roadXY+vec2(1750.,256.))/vec2(2048.,2304.)).rgb;
         float mineral=texture2D(granules,roadXY*.002).g;
         float sand=texture2D(granules,roadXY*.013).r;
         float grit=texture2D(granules,roadXY*.166).b;
