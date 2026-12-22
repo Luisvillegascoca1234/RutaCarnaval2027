@@ -697,7 +697,7 @@ function cristalWashBor(g, detalle) {
     for (const y of [3.45, 6.6, 9.75, H]) box(W / 2, y, .35, W, .3, .9, 0xe4dbc4)
   }
   for (const y of [3.75, 6.9, 10.05]) { vidriera(g, detalle, W * .3, W - .35, y, y + 2.7, .57, 0x31444c, { n: 5, tile: 'cristal', tono: 0x6fa0a8, alto: .4 }); vidriera(g, detalle, .45, W * .24, y + .7, y + 2.3, .57, 0x6a5a48, { n: 2, alto: .7 }) }
-  huecos(g, detalle, [['cortina', W * .26, W * .34, 2.7, 0xc9b98a, .1], ['cortina', W * .66, W * .3, 2.7, 0xa9adb0, .1], ['puerta', W * .91, .95, 2.4, 0x5a4a3a, .1, { hojas: 1, vidrio: .5, cuart: 2 }]])
+  huecos(g, detalle, [['cortina', W * .26, W * .34, 2.7, 0xc9b98a, .1], ['cortina', W * .66, W * .3, 2.95, 0xa9adb0, .1], ['puerta', W * .91, .95, 3.15, 0x5a4a3a, .1, { hojas: 1, vidrio: .5, cuart: 2 }]])
 }
 
 // Edificio Consul, en la esquina de Camacho: bajo verde menta con fajas
