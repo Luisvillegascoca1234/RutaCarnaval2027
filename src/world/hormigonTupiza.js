@@ -117,8 +117,10 @@ function hormigonTupiza(g,detalle){
     for(const f of [.126,.348]){
       const s=W*f
       ventana(g,detalle,s,6.31,W*.178,1.887,cedro,'visillo',.064,4)
-      if(!detalle)panel(s,2.957,.056,W*.172,1.882,0xb04e50,'cortinaMetal')
-      else g.frame(s,2.957,.159,W*.172,1.882,gris,.121,.124)
+      // El de cuesta arriba crece hasta la viga: la acera le tapa el pie.
+      const [y,h]=f<.2?[3.18,2.33]:[2.957,1.882]
+      if(!detalle)panel(s,y,.056,W*.172,h,0xb04e50,'cortinaMetal')
+      else g.frame(s,y,.159,W*.172,h,gris,.121,.124)
     }
     if(!detalle)box(.228,3.673,.214,.355,7.323,.423,ocre)
     return

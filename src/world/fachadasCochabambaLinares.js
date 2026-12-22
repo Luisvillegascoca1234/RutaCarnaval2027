@@ -178,7 +178,7 @@ const esquinaBlancaCoL = medido(75, 88.9, (e) => {
   const c = 0xeceae4, gr = 0x7f8583
   e.pano(75, 88.9, 0, 5.4, c); e.trama(75, 88.9, 0, .85, 0xa59b88, 'piedra', 1.3, .65, .05); e.caja(75, 88.9, .85, .92, 0, .08, 0xc5bfb0); calvas(e, 85, 88.7, 1.2, 3, 10, 0xd3d0c8)
   for (const [a, b] of [[75.5, 76.3], [77.6, 79.8], [81.6, 84.2], [85.7, 87.2]]) { e.ventana(a, b, 3.55, 4.75, pardo, { hojas: b - a > 1.5 ? 4 : 2, cuadros: 2, tile: 'cortina', d: .04 }); barrotes(e, a, b, 3.5, 4.8, 0x3a3634, .13, .2); poyo(e, a, b, 3.5, c) }
-  for (const [a, b] of [[77.6, 79.8], [81.6, 84.2]]) { e.ventana(a, b, 1.1, 2.25, pardo, { hojas: 4, tile: 'cortina', d: .04 }); barrotes(e, a, b, 1.05, 2.3, 0x3a3634, .13, .16) } tableros(e, 75.4, 76.3, .1, 2.2, 0x6b3432, 1, .04); e.ventana(86, 87.4, 1.3, 2, pardo); gabinete(e, 76.9, .6, 0xcfc9bd); e.tubo(80.7, .2, 5.3, 0x6b6e6c); e.garabato(84.9, 85.7, 1.8, tinta)
+  for (const [a, b] of [[77.6, 79.8], [81.6, 84.2]]) { e.ventana(a, b, 1.1, 2.25, pardo, { hojas: 4, tile: 'cortina', d: .04 }); barrotes(e, a, b, 1.05, 2.3, 0x3a3634, .13, .16) } tableros(e, 75.4, 76.3, .1, 2.2, 0x6b3432, 1, .04); e.ventana(86, 87.4, 1.5, 2.25, pardo); gabinete(e, 76.9, .6, 0xcfc9bd); e.tubo(80.7, .2, 5.3, 0x6b6e6c); e.garabato(84.9, 85.7, 1.8, tinta)
   e.tejado(chapa(.9, .5, gr, { agua: 'der' }))
 })
 
@@ -311,7 +311,7 @@ const muralAzulCoL = medido(33.3, 49.86, (e) => {
 const muralEsquinaCoL = medido(0, 7, (e) => { const az = 0x2f62a8; e.pano(0, 7, 0, 3.5, az); e.caja(0, 7, 3.4, 3.6, -.1, .4, 0x9a9488); letras(e, [['EVO', 4.9, 6.6, 1.9, .55]], 0xe9eef2); e.ventana(1.6, 3.2, 1.3, 2.4, 0x5a6a72); calvas(e, .2, 6.8, .1, .7, 8, 0x8a8478); e.caja(0, 7, 3.6, 6.6, -6, -.3, lad); e.en(-.3, (m) => { m.trama(0, 7, 3.6, 6.6, claro, 'ladrillo', 1.9, 1.3, .01); m.ventana(2, 4, 4.3, 5.5, 0x4a6a8a, { hojas: 4 }) }) })
 const verdeAltaCoL = medido(7, 17, (e) => {
   e.pano(7, 11.5, 0, 3.2, 0x4a7a5c); e.puerta(8.4, 10.4, 2.5, 0x7a3a34, { hojas: 2 }); e.pano(7, 8, .1, 3.1, hueso, .02); e.caja(7, 11.5, 3.2, 6.6, -.4, .5, 0xe3e6df); e.en(.5, (m) => { m.ventana(7.6, 9, 4.1, 5.6, 0x3f6a4a, { hojas: 2, cuadros: 2 }); m.ventana(9.7, 11, 4.1, 5.6, 0x3f6a4a, { hojas: 2, cuadros: 2 }); m.pano(7, 11.5, 3.2, 3.5, 0x4a7a5c, .02) })
-  e.pano(11.5, 17, 0, 3.2, 0x9f988c); e.persiana(12.2, 14.2, 2.6, 0xb0b3b1); e.puerta(15, 16, 2.3, 0x6b5a4c, { hojas: 1 }); e.caja(11.5, 17, 3.2, 7.4, -.4, .8, 0xa8a196); e.en(.8, (m) => { vidriera(m, 12, 16.5, 4.3, 6.8, 5, 0x55707c, 0x3a3d40, .02, [5.6]) }); e.caja(11.4, 17.1, 7.3, 7.55, -.4, .95, 0xb9b3a8)
+  e.pano(11.5, 17, 0, 3.2, 0x9f988c); e.persiana(12.2, 14.2, 2.6, 0xb0b3b1); e.puerta(15, 16, 3.12, 0x6b5a4c, { hojas: 1 }); e.caja(11.5, 17, 3.2, 7.4, -.4, .8, 0xa8a196); e.en(.8, (m) => { vidriera(m, 12, 16.5, 4.3, 6.8, 5, 0x55707c, 0x3a3d40, .02, [5.6]) }); e.caja(11.4, 17.1, 7.3, 7.55, -.4, .95, 0xb9b3a8)
 })
 // Esquina vieja de adobe con cornisa y bajos enlucidos.
 const adobeEsquinaCoL = medido(0, 22, (e) => {

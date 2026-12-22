@@ -13,7 +13,7 @@ const azulTigoCaO = medido(0, 12.9, (e) => {
   const azul = 0x24439a, r = .82
   e.pano(0, 12.9, 0, 4.6, 0xa39480); e.pano(4.8, 12.9, .35, 4.6, azul, .02); calvas(e, 0, 4.7, .3, 4.2, 20, 0x8a765e); calvas(e, 4.8, 12.8, .3, .8, 14, 0x9b8b76)
   e.fino(() => { for (let k = 0; k < 28; k++) { const t = k / 28 * 6.283, u = (k + 1) / 28 * 6.283, w = 1 / e.k; e.linea(11.5 + Math.cos(t) * r * w, 2.35 + Math.sin(t) * r, 11.5 + Math.cos(u) * r * w, 2.35 + Math.sin(u) * r, .05, 0xffffff, .035) } })
-  e.texto('tigo', 10.95, 12.05, 2.36, .5, 0xffffff, .04); e.puerta(1.9, 2.8, 2.2, granate, { hojas: 1 }); e.ventana(3.4, 4.3, 1.3, 2.3, pardo)
+  e.texto('tigo', 10.95, 12.05, 2.36, .5, 0xffffff, .04); e.puerta(1.9, 2.8, 2.85, granate, { hojas: 1 }); e.ventana(3.4, 4.3, 1.65, 2.65, pardo)
   e.tejado(chapa(1, .15, 0x9b9088))
 })
 // Adobe con portada de cornisas y puerta roja.
