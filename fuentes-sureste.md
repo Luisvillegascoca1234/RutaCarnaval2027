@@ -50,6 +50,12 @@ la ciudad.
 | Adolfo Mier, de Raika Bakovic a Brasil | julio y agosto de 2015, sólo las esquinas | Lo visible desde [Raika](https://www.google.com/maps/@?api=1&map_action=pano&pano=6kWRDcxh4NCz9S1YQJp8lA&heading=104&pitch=5) y [Brasil](https://www.google.com/maps/@?api=1&map_action=pano&pano=rDIh9LInhFvyx7MaC7OIjQ&heading=278&pitch=6) | El centro de la cuadra, peatonal y cubierto de puestos, por satélite |
 | Adolfo Mier, de Brasil a Tarapacá | agosto de 2015 | [Las dos veredas](https://www.google.com/maps/@?api=1&map_action=pano&pano=ikXivHFyTgBArFxs6PbCMQ&heading=105&pitch=5) y el lado norte del Mercado Bolívar | Cubierta del mercado, por satélite |
 | Bolívar, de Raika Bakovic a Tarapacá | agosto de 2015 | [Primeras casas](https://www.google.com/maps/@?api=1&map_action=pano&pano=q3XTvwdYEIPSyMm_V_vn2g&heading=88&pitch=6), [puestos](https://www.google.com/maps/@?api=1&map_action=pano&pano=xJKgvG-4nY3437xQO_-vwQ&heading=266&pitch=7), [alojamientos y bancos](https://www.google.com/maps/@?api=1&map_action=pano&pano=5Gcg-XfkXzWjFPDgAJa1lw&heading=78&pitch=9), [esquina de Brasil](https://www.google.com/maps/@?api=1&map_action=pano&pano=_l5vzEicbIJn5-u1GMXXzA&heading=300&pitch=6), edificio Sajama, torre de cintas verdes y [lado sur del mercado](https://www.google.com/maps/@?api=1&map_action=pano&pano=ENFaiuyW1FSJ8Eh4i0zF1Q&heading=75&pitch=5) | Lo que tapan los puestos y las naves del mercado |
+| Junín, de la 6 de Agosto a Raika Bakovic | agosto de 2015 | [Casa Bella, muebles MR y Mueblería Concepción](https://www.google.com/maps/@?api=1&map_action=pano&pano=Jb1XVzUp1tLlYbrJRpX8ng&heading=23&pitch=6), la casa lila de primer alto volado y [la vereda sur](https://www.google.com/maps/@?api=1&map_action=pano&pano=gwxHTvJ43-rqCYxOj5s_CA&heading=254&pitch=12): edificio andino coral, bloque blanco y granate, esqueleto de losas quebradas | Fondos de lote y lo que tapan los muebles |
+| Ayacucho, de la 6 de Agosto a Raika Bakovic | agosto de 2015 | [Torre azul de la esquina](https://www.google.com/maps/@?api=1&map_action=pano&pano=ETijQgAy-uHWzns0Lr7EMw&heading=28&pitch=8), casa turquesa y tienda verde al norte; [torre ocre de paños granates](https://www.google.com/maps/@?api=1&map_action=pano&pano=RWwHbpNUKEk5yY-jVSn_Qg&heading=134&pitch=14), la casa celeste baja y la pared encalada al sur | Plantas bajas tras los toldos de la vereda sur |
+| Avenida del Ejército, de la 6 de Agosto a Raika Bakovic | julio y agosto de 2015 | [Ferretería Ferrosur, casa de piedra y farmacia](https://www.google.com/maps/@?api=1&map_action=pano&pano=y9Z3O8hZNC9bplNKIUKRqg&heading=11&pitch=5), torre curva de vidrio azul; [Vital, repuestos y edificio blanco](https://www.google.com/maps/@?api=1&map_action=pano&pano=7bxesbTW-piNrzdYLuAYdw&heading=233&pitch=8) y la [jardinera central](https://www.google.com/maps/@?api=1&map_action=pano&pano=mm7dm1DqtvZewl-j5s2EyQ&heading=288&pitch=4) | Alturas por encima de 12 m |
+| Bolívar, de la 6 de Agosto a Raika Bakovic | agosto de 2015 | [Obra de cuatro plantas, muro de adobe y galería verde agua](https://www.google.com/maps/@?api=1&map_action=pano&pano=5tbvV-WzxvVXKpzbZNoHgA&heading=70&pitch=8) al norte; [casetas y obra de ladrillo](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IzSsfR0yM_Ly35D17_0OA&heading=250&pitch=10) al sur | Lo que tapan los puestos. Los fondos de las casetas, por satélite |
+| La Plata y Soria Galvarro, al sur de Velasco Galvarro | 2015 | [Muro de contención](https://www.google.com/maps/@?api=1&map_action=pano&pano=KnfoN-LODFbBe0TNfE_s-w&heading=178&pitch=8) con las casas asomadas y tapial escalonado de Soria | Fondo de las casas. La cuesta de Soria se dibuja en llano |
+| San Felipe, de Pagador a Velasco Galvarro | agosto de 2015 | [Farmacia de la esquina, casa amarilla y casa roja](https://www.google.com/maps/@?api=1&map_action=pano&pano=eSADbKWYSk_S-zVQTWmi6Q&heading=10&pitch=7), galpón de hastial y pared de franja azul | Fondos de lote |
 
 ## Calles sin fotografía propia
 
@@ -61,6 +67,11 @@ cruce. Lo demás lleva alzados sobrios y sin rótulos.
 | --- | --- |
 | Montesinos, de Raika Bakovic a Brasil | Se ve en oblicuo [desde Brasil](https://www.google.com/maps/@?api=1&map_action=pano&pano=7dikWmmR-jV4qaYuJbo0bA&heading=283&pitch=5): balcones de aspas verdes, lubricantes y el muro de zócalo de piedra. Los primeros 48 m de la vereda norte, por satélite |
 | Caro | Esquinas de Brasil observadas; el interior, estimado |
+| Adolfo Mier, de la 6 de Agosto a Raika Bakovic | Casetas, pretiles blancos, casa beige, casa rosada y bloque de ladrillo de la vereda sur vistos [desde Raika](https://www.google.com/maps/@?api=1&map_action=pano&pano=6kWRDcxh4NCz9S1YQJp8lA&heading=286&pitch=6); la vereda norte, por satélite |
+| Caro y Montesinos, de la 6 de Agosto a Raika Bakovic | Volúmenes y cubiertas del satélite; el caserón, la torre de vidrio y el ladrillo de cuatro plantas, por sus sombras. Vanos estimados |
+| Herrera, vereda sur, de la 6 de Agosto a Raika Bakovic | Los seis lotes y los árboles podados, vistos [desde Raika](https://www.google.com/maps/@?api=1&map_action=pano&pano=sbMU_VY-NsKQESBpsBEsog&heading=265&pitch=6); las plantas bajas del fondo, estimadas |
+| Callejón de la vía, entre Bolívar y Sucre, mitad sur | Tapias y cubiertas del satélite |
+| San Felipe, a través de la playa de vías | Es el corte del plano, no una calle: tapia, costado de nave, portón de los carriles y casa de ladrillo, por satélite |
 | Sucre | Esquinas de Raika y Brasil observadas, con la casa de fiestas de tres órdenes de arcos; el resto, estimado |
 | Murguía y Aldana | Esquinas de Raika y Brasil observadas, con el edificio de balcones curvos de Murguía; el resto, estimado |
 | Tejerina, al sur de Montesinos | Esquinas con Ejército, Ayacucho, Junín, Mier y Bolívar observadas; el resto, estimado |
@@ -69,6 +80,24 @@ cruce. Lo demás lleva alzados sobrios y sin rótulos.
 | Patios de manzana y remates de calles ciegas | Estimado por satélite |
 | Andén, playa de vías, vagones y talleres | Posición, largo y colores de cubierta del satélite; alzados estimados |
 
+## Patios y plazuela
+
+Las ocho áreas verdes del mapa no lo son: ninguna tiene césped continuo. Están
+dibujadas en [patios.js](src/world/sureste/patios.js).
+
+| Lugar | Observado | Estimado |
+| --- | --- | --- |
+| Colegio de San Felipe con Raika Bakovic | Cancha de tablero azul y círculo naranja, gradería rosada, columpios y muro azul de zócalo de piedra, por satélite de 2026 y [foto de 2015](https://www.google.com/maps/@?api=1&map_action=pano&pano=RXuh4ZtP3a0RLGJ3kIDqLg&heading=265&pitch=4) | Tableros y reflectores. El muro lleva sólo los colores |
+| Colegio al norte de Ayacucho | Losa de círculo amarillo y pabellón de cubierta roja, por satélite | Fachada del pabellón |
+| Manzana entre Montesinos y Caro | Playa de maniobra, nave gris a dos aguas, cancha de colores, cobertizos, graderío de losa y pérgola, por satélite | Alturas, por las sombras; costados |
+| Solar entre Bolívar y Sucre | Galpón rojo, bloque de losa de borde quebrado y cobertizos, por satélite | Alturas y ventanas. Buena parte queda en sombra |
+| Plazuela de Herrera | Sendas de hormigón, jardineras de cordón rosado, busto, faroles verdes y arbolado, por satélite y [foto de 2015](https://www.google.com/maps/@?api=1&map_action=pano&pano=7UdqyNqJY9__n0SYrg5W9w&heading=98&pitch=4) | Bancos y trazado de las jardineras del fondo |
+| Patio de la nave deportiva, entre Brasil y Tejerina | Bóveda azul de franjas claras, patio y cobertizos, por satélite | Alturas y costado de poniente |
+
+Los quiebres de pocos metros entre dos frentes, que el plano trae como aristas
+sueltas, se cierran con un paño liso de 3,4 m. Es un remate estimado: no hay
+foto de cada uno.
+
 ## Ancho de las calles
 
 El mapa daba calles más estrechas o desplazadas respecto de las fachadas. El
@@ -76,12 +105,18 @@ retiro de cada vereda se midió entre líneas de fachada, por correlación entre
 panorámicas vecinas o en el satélite, y está en
 [anchos.js](src/world/sureste/anchos.js). No se tocó el relieve.
 
+En Junín y Ayacucho, entre la 6 de Agosto y Raika Bakovic, la calle mide unos
+14 m y el mapa daba 10,6 m. El muro sur gira sobre la esquina de la 6 de Agosto
+hasta retirarse 4,2 m y 3,8 m en la de Raika Bakovic. Los lotes ya estudiados
+junto a la ruta conservan ancho y alzado, y se retiran entre 0 y 2 m con el giro.
+
 ## Qué se recorre
 
 - **Abiertas al paso:** Raika Bakovic de Herrera a Murguía; Brasil de Herrera a
   Sucre por sus dos calzadas; Herrera, Montesinos, Caro, Ejército, Ayacucho,
-  Junín, Adolfo Mier, Bolívar y Sucre entre Raika Bakovic y Brasil; y el
-  callejón de Murguía a Sucre.
+  Junín, Adolfo Mier, Bolívar y Sucre entre Raika Bakovic y Brasil; Ejército,
+  Ayacucho, Junín y Bolívar entre la 6 de Agosto y Raika Bakovic; y el callejón
+  de Murguía a Sucre.
 - **Cerradas, vistas de fondo:** todo lo que queda al este de Brasil, al sur de
   Sucre por Brasil y al sur de Murguía por Raika Bakovic, los pasajes, los
   patios y la playa de vías.

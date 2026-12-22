@@ -55,5 +55,14 @@
   {"id":"bolivarBrasil1Se","street":"Bolívar","name":"Esquina de Raika Bakovic","pano":"q3XTvwdYEIPSyMm_V_vn2g","lat":-17.972051,"lng":-67.1075339,"heading":88,"pitch":6,"anchor":{"x":-253.2,"z":1479.0}},
   {"id":"bolivarBrasil2Se","street":"Bolívar","name":"De Raika Bakovic a Brasil","pano":"xJKgvG-4nY3437xQO_-vwQ","lat":-17.9721247,"lng":-67.1072512,"heading":266,"pitch":7,"anchor":{"x":-223.3,"z":1487.2}},
   {"id":"bolivarBrasil3Se","street":"Bolívar","name":"Alojamientos y bancos","pano":"5Gcg-XfkXzWjFPDgAJa1lw","lat":-17.9721526,"lng":-67.1071595,"heading":78,"pitch":9,"anchor":{"x":-213.6,"z":1490.3}},
-  {"id":"bolivarBrasil4Se","street":"Bolívar","name":"Esquina de Brasil","pano":"_l5vzEicbIJn5-u1GMXXzA","lat":-17.9722065,"lng":-67.1069723,"heading":300,"pitch":6,"anchor":{"x":-193.8,"z":1496.3}}
+  {"id":"bolivarBrasil4Se","street":"Bolívar","name":"Esquina de Brasil","pano":"_l5vzEicbIJn5-u1GMXXzA","lat":-17.9722065,"lng":-67.1069723,"heading":300,"pitch":6,"anchor":{"x":-193.8,"z":1496.3}},
+  {"id":"juninAgosto1Se","street":"Junín","name":"Casa Bella y las mueblerías","pano":"Jb1XVzUp1tLlYbrJRpX8ng","lat":-17.9704484,"lng":-67.1075972,"heading":23,"pitch":6,"anchor":{"x":-259.9,"z":1300.8}},
+  {"id":"juninAgosto2Se","street":"Junín","name":"Edificios de la vereda sur","pano":"gwxHTvJ43-rqCYxOj5s_CA","lat":-17.9704187,"lng":-67.1076984,"heading":254,"pitch":12,"anchor":{"x":-270.6,"z":1297.5}},
+  {"id":"ayacuchoAgosto1Se","street":"Ayacucho","name":"Esquina de la torre azul","pano":"ETijQgAy-uHWzns0Lr7EMw","lat":-17.9696821,"lng":-67.107237,"heading":28,"pitch":8,"anchor":{"x":-221.8,"z":1215.6}},
+  {"id":"ayacuchoAgosto2Se","street":"Ayacucho","name":"Torre ocre y casa celeste","pano":"RWwHbpNUKEk5yY-jVSn_Qg","lat":-17.9696246,"lng":-67.1074318,"heading":134,"pitch":14,"anchor":{"x":-242.4,"z":1209.2}},
+  {"id":"ejercitoAgosto1Se","street":"Av. del Ejército","name":"Ferreterías de la vereda norte","pano":"y9Z3O8hZNC9bplNKIUKRqg","lat":-17.9684591,"lng":-67.1070271,"heading":11,"pitch":5,"anchor":{"x":-198.2,"z":1080.7}},
+  {"id":"ejercitoAgosto2Se","street":"Av. del Ejército","name":"Torre de vidrio y repuestos","pano":"7bxesbTW-piNrzdYLuAYdw","lat":-17.9685148,"lng":-67.107011,"heading":233,"pitch":8,"anchor":{"x":-197.9,"z":1085.8}},
+  {"id":"ejercitoAgosto3Se","street":"Av. del Ejército","name":"Hacia la 6 de Agosto","pano":"mm7dm1DqtvZewl-j5s2EyQ","lat":-17.9685904,"lng":-67.106717,"heading":288,"pitch":4,"anchor":{"x":-166.8,"z":1094.2}},
+  {"id":"bolivarAgosto1Se","street":"Bolívar","name":"Feria de la vereda norte","pano":"5tbvV-WzxvVXKpzbZNoHgA","lat":-17.9718711,"lng":-67.1081569,"heading":70,"pitch":8,"anchor":{"x":-319.1,"z":1459.0}},
+  {"id":"bolivarAgosto2Se","street":"Bolívar","name":"Hacia la 6 de Agosto","pano":"-IzSsfR0yM_Ly35D17_0OA","lat":-17.9719763,"lng":-67.1077759,"heading":250,"pitch":10,"anchor":{"x":-278.8,"z":1470.7}}
 ]
