@@ -356,4 +356,28 @@ const este = cuadra('LÍMITE ESTE', '', '',
     100 3.4 P#c9b8a0 | rt#a8604a w85,91,97:1.4x1.1@1.1 p88
     120.5 5.4 L#b0745c | Q f2.7 v103,109,115:1.8x1.2@3.6#4a4038 c106:3x2.4#8e8c86 p113`))
 
-export const cinturonNorteNe = [...esquinas, ...busch, ...octubre, ...santaCruz, ...calles, ...poniente, ...chaco, ...este]
+// La calle que sale al norte de la rotonda, de las panorámicas de su isleta.
+const isleta = cuadra('CALLE DEL BARRIO JARDÍN', '', '',
+  on(-31.73, -458.52, `
+    7 2.5 P#cfa36a | q5.4:1x2.1#d8d8d4
+    17.6 2.7 P#d9d0b0 | z.25#8a4a3a w10:.3x.5@1#3a3a3a > 9-17.4:3:3.2:P#e2dac4:1 rc#a05048
+    21.8 2.5 P#c9b48c | rt:.5:.5#b98a6c t19.8:3.4x2.2#a8682c`),
+  es(-25.66, -479.08, `
+    9.2 2.35 L#a8604a | z.65#c9b48cb i0-.4:0-2.3#c9b48c i6-6.3:0-2.3#c9b48c i7.3-7.6:0-2.3#c9b48c p6.8:.9x2#9a6a34 > .4-9:3.2:3.4:P#d8c8ac:1 rc#a05048
+    12 2.3 P#24564c | rc:.6:.4#a86a68 g10.6:2.4x2.1#3f9a5c > 9.3-12:3:5.8:P#8a4038 v10.4:1.3x1.2@3.9#d8c8ac
+    18.6 1.8 J#4f9a6a | z.45#a8a8a4 k12.2,18.4#24564c > 12.2-18.4:3:3.1:P#b0545c:1 w13.8,16.6:1.4x1.2@1#2e2a2a rc#a86a5c
+    24 2.7 C#a49c8e | rc:.8:.6#8a9298 w20:1.1x1.1@.9#4a3a32 p21.8:.9x2#7a5434 q23.3:1.1x2#3a3a3a
+    27.1 8.7 L#a8604a | Q f2.9,5.8 w25.6:1.4x1.3@1.2#3a3a34 m25.6:1.8x1.5@3.9#4a5a48 v25.6:1.5x1.3@6.8#3a3a34`),
+  es(-22.06, -482.23, `
+    6.1 8.7 L#a8604a | Q f2.9,5.8 t2:2.7x2.3#b8863a q5:1x2.1#8a8f90 m2.2:2.6x1.7@3.8#4a5a48 v4.9:1.3x1.5@3.8#4a5a48 m2.2:2.6x1.6@6.7#4a5a48 v4.9:1.3x1.4@6.7#4a5a48`),
+  on(-12.98, -460.34, `
+    3 2.9 P#c9b68c | rt:.5:.5#a8866a t1.5:2.4x2.2#6a4026
+    8 2.9 P#c9b68c | P#a8683c z.3#a8743c w5.6:1.2x1@1.3#4a3a32
+    10 2.2 P#8fb09a | g9:1.8x2#4f9478
+    12.7 1.9 J#7fae98 | z.6#c8b48c k10.1,11.4,12.6#9cc0b0 > 10.1-12.6:3:3:P#cdb68c:1 rc#a85a50`),
+  on(-14.04, -461.75, '4.6 3.1 C#a08c6c |'), on(-10.87, -472.84, '2.6 3.1 C#a08c6c |'),
+  on(-12.22, -479.76, `
+    3.6 2.6 P#8e3c34 | g1.9:2.4x2.2#2c2a28
+    7.1 2.9 C#a08c6c | q4.4:.9x2#5a2c28`))
+
+export const cinturonNorteNe = [...isleta, ...esquinas, ...busch, ...octubre, ...santaCruz, ...calles, ...poniente, ...chaco, ...este]

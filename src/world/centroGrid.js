@@ -1,7 +1,6 @@
 export { juegosVillarroel } from './jardinesNorte'
 export { contorno } from './ochavas'
 export { juntoAlFrente, zonaPaseo } from './ejesCentro'
-export { fondoSur } from './fondoSur'
 export { equiparCentro, mobiliario } from './mobiliarioCentro'
 export { plazaTrees, treeMaterials } from './plazaTrees'
 export { parcelar, surveyedLots } from './cuadras'
