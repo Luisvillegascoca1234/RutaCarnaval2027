@@ -1,6 +1,6 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
-import { centrarNoreste } from './noreste/ejes'
+import { centrarNoreste, parqueNoreste } from './noreste/ejes'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -19,6 +19,7 @@ function rotular(via) {
 
 export default {
   ...data,
+  parks:data.parks.map(parqueNoreste),
   roads:[...data.roads.map(rotular),
     // OSM 314860175/176/184 y los tres tramos de gradas 918075833,
     // 918075837 y 397153585. La Plata enlaza con el pie de la cuesta.

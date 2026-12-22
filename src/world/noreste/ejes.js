@@ -30,3 +30,20 @@ export const centrarNoreste = ([nombre, ancho, p]) => [nombre, ancho, p.flatMap(
   return [centros.get(v.join()) || v, ...(quiebre ? [quiebre] : [])]
 })]
 
+// Plazas y parques, por el primer vértice de su contorno en el mapa. Tenían el mismo
+// corrimiento y tapaban media calzada; van sobre lo que se ve en el satélite.
+const parques = new Map([
+  // Las dos losas de la cancha de básquet, a este lado de las casas.
+  ['-94.32,-322.52', [[-94.32, -316.2], [-98.86, -305.49], [-98.29, -303.51], [-67.66, -295.28], [-65.2, -308.3]]],
+  ['-94.32,-319.11', [[-94.1, -316], [-98.29, -305.21], [-73.61, -298.4], [-70.4, -309.6]]],
+  // Parque longitudinal, cancha techada y su entorno.
+  ['-33.33,-399.69', [[-31.5, -397.8], [-20.3, -394.2], [-7.5, -434.2], [-18.7, -437.8]]],
+  ['-21.13,-331.88', [[-15, -328], [-22, -300], [-5, -296], [2, -324]]],
+  ['-18.01,-350.32', [[-15.1, -344.8], [-27.6, -291.8], [8.2, -282.8], [20.9, -336]]],
+  // Plazuela de la fuente.
+  ['33.91,-373.59', [[36.4, -365.8], [33.2, -344.3], [34.2, -343], [68.3, -333.8], [71.8, -336.2], [71.6, -356], [70.2, -357.4]]],
+  // Terreno de la futura plaza y triángulo de juegos.
+  ['93.77,-380.96', [[103.3, -373.5], [102, -365.8], [96.4, -352.9], [90.2, -319.6], [91.4, -318], [129, -308.9], [133.2, -310.6]]],
+  ['132.35,-296.13', [[137.6, -288.4], [132.1, -258.5], [153.8, -253.8], [138.8, -288.7]]],
+])
+export const parqueNoreste = (ring) => parques.get(ring[0].join()) || ring

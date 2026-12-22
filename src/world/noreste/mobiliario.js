@@ -69,9 +69,8 @@ export function conjuntosNoreste(conjunto) {
   terreno(conjunto, patios[1], 0xb39c76, 1.4)
   explanada(conjunto, mediana, -452, -333, 0xb09c88)
   explanada(conjunto, playa, -321, -230, 0xb09c88)
-  // Terreno de la futura plaza y triángulo de juegos, sin pavimentar.
-  explanada(conjunto, [[93.77, -380.96], [80.43, -318.83], [129.51, -305.78]], -381, -305, 0xb39f88)
-  explanada(conjunto, [[132.35, -296.13], [123.56, -264.64], [149.37, -258.68]], -297, -258, 0xad9d8a)
+  // Terreno de la futura plaza, sin pavimentar.
+  explanada(conjunto, [[103.3, -373.5], [102, -365.8], [96.4, -352.9], [90.2, -319.6], [91.4, -318], [129, -308.9], [133.2, -310.6]], -373.5, -308.9, 0xb39f88)
   plazasNoreste(conjunto)
   ferrocarrilNoreste(conjunto)
   aldeasNoreste(conjunto)
