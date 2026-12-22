@@ -1,15 +1,15 @@
-import { altitude } from './grade'
+import { altitude, alzaHospital } from './grade'
 import { caja } from './piezasBolivarEste'
 
 // Piezas del Hospital General San Juan de Dios (ver hospitalSur.js). El
 // conjunto se escalona en la falda del cerro, así que todas sus alturas son
-// cotas absolutas en metros: y=0 es el llano y cada muro baja hasta el terreno.
+// cotas absolutas en metros: y=0 es alzaHospital y cada muro baja al terreno.
 export const sillar = 0xc6baa6, blanco = 0xf2f1ec, ocre = 0xcfb184, menta = 0xb4d9cf, granate = 0x7a2f33, nogal = 0x5f3a2c, hormigon = 0xc4c1b9, chapaRoja = 0x9b4f42
 
 // Cota del terreno bajo un punto del alzado.
 export const terreno = (g, a, d = 0) => {
   const [x, , z] = g.pt(a, 0, d)
-  return altitude(x, z)
+  return altitude(x, z) - alzaHospital
 }
 
 // Rebaja el alzado a coordenadas propias de un tramo: s0 es la abscisa del
