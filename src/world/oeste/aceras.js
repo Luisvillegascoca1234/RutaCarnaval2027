@@ -8,7 +8,7 @@ import { tabla } from './tabla'
 //   c casa, e edificio, g galpón: cubierta, plantas y muro («7cg2l»)
 //   t tapia, j jardín tras tapia: medios metros de alto y muro («4ta» → «4t5a»)
 //   m muro de contención y r talud de roca: metros de alto;  s solar, k cancha,
-//   b baranda: nada más
+//   b baranda, y escalera de paso: nada más
 // y, detrás, campos opcionales:
 //   :PDV/VV  vanos por planta, de izquierda a derecha y de abajo arriba
 //            (P portón, G portón ancho, D puerta, T cortina, A tienda abierta,
@@ -25,7 +25,7 @@ export const pinturas = {
   a: 0xb09372, b: 0xeeeae0, c: 0xe9d9b8, d: 0xe6b48c, e: 0xa9cbd6, f: 0xd78f94, g: 0xb5b0a6, h: 0xd9d8d2, i: 0x6f93b5, j: 0xe9c76b, k: 0x8d6a50, l: 0xc58468,
   m: 0xb9d8c4, n: 0xd98a4e, o: 0xd2a566, p: 0xe3bdb0, r: 0xa9513f, s: 0xdd9c80, t: 0xc56b4a, u: 0xb9a6c0, v: 0x7fa88a, w: 0xf5f1e6, x: 0xcfc4ae, y: 0xd3c2a2, z: 0xd9ccb2,
 }
-const estilos = { c: 'casaOe', e: 'casaOe', g: 'galponOe', t: 'tapiaOe', j: 'jardinOe', m: 'muroOe', s: 'solarOe', k: 'canchaOe', r: 'taludOe', b: 'barandaOe' }
+const estilos = { c: 'casaOe', e: 'casaOe', g: 'galponOe', t: 'tapiaOe', j: 'jardinOe', m: 'muroOe', s: 'solarOe', k: 'canchaOe', r: 'taludOe', b: 'barandaOe', y: 'escaleraOe' }
 const acabados = new Set(['l', 'a', 'z', 'g', 'x'])
 const tono = (c, f) => [16, 8, 0].reduce((q, s) => q | Math.min(255, Math.round(((c >> s) & 255) * f)) << s, 0)
 

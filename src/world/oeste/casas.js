@@ -406,6 +406,11 @@ export function galponOe(g, detalle) {
   if (!detalle) {
     const q = (a, d, A, E) => quad([a, y0, d], [A, y0, E], [A, H, E], [a, H, d], o.lateral)
     q(W, 0, W - cf, -D); q(W - cf, -D, ci, -D); q(ci, -D, 0, 0)
+    for (const [a, d, A, E] of [[W, 0, W - cf, -D], [W - cf, -D, ci, -D], [ci, -D, 0, 0]]) {
+      const l = g.plano(a, d, A, E), L = Math.hypot(A - a, E - d), v = round(L / 4.4)
+      for (let k = 0; k < v; k++) for (let y = H - 1.3; y > max(T(a, d), T(A, E)) + 1.2; y -= 2.9) l.panel(L * (k + .5) / v, y, .03, 2, .95, 0xaeb8bc, 'cristal')
+      if (H - max(T(a, d), T(A, E)) > 4.6) for (let k = 0; k <= v; k++) l.panel(.15 + (L - .3) * k / max(1, v), (y0 + H) / 2, .02, .28, H - y0, tinte(o.lateral, .9))
+    }
     quad([0, y0, 0], [W, y0, 0], [W, H, 0], [0, H, 0], o.color)
     for (let k = 0; k <= n; k++) { const a = .15 + (W - .3) * k / n; caja(g, a - .15, a + .15, y0, H, 0, .1, tinte(o.color, .88)) }
     caja(g, 0, W, H - .22, H + .04, 0, .12, tinte(o.color, .82)); caja(g, 0, W, y0, F + .7, 0, .04, tinte(o.color, .75))
@@ -421,6 +426,26 @@ export function galponOe(g, detalle) {
   }
 }
 
+// Escalera de paso entre dos calles, entre muretes y con pasamanos.
+export function escaleraOe(g, detalle) {
+  const { W, p } = g, D = p.oe.d ?? 13, T = terreno(g), m = W / 2, e = .22
+  const n = max(6, min(36, round(max(abs(T(m, -D) - T(m)) / .19, D / .8)))), c = [0xaaa498, 0x9f998e]
+  if (!detalle) {
+    for (let k = 0; k < n; k++) {
+      const d0 = -D * k / n, d1 = -D * (k + 1) / n, y = max(T(m, d0), T(m, d1)) + .06
+      caja(g, e, W - e, min(T(m, d0), T(m, d1)) - .3, y, d1, d0, c[k % 2])
+    }
+    for (const a of [e / 2, W - e / 2]) for (let k = 0; k < 6; k++) {
+      const d0 = -D * k / 6, d1 = -D * (k + 1) / 6
+      caja(g, a - e / 2, a + e / 2, min(T(a, d0), T(a, d1)) - .4, max(T(a, d0), T(a, d1)) + .55, d1, d0, 0xb4ad9f)
+    }
+  } else for (let k = 0; k <= 6; k++) {
+    const d = -D * k / 6, y = T(e, d), q = -D * (k + 1) / 6, Y = T(e, q)
+    g.box(e * 1.4, y + .75, d, .05, 1.1, .05, 0x5e6a72)
+    if (k < 6) g.quad([e * 1.4, y + 1.24, d], [e * 1.4, Y + 1.24, q], [e * 1.4, Y + 1.3, q], [e * 1.4, y + 1.3, d], 0x5e6a72)
+  }
+}
+
 // Canchas: malla sobre postes y piso verde o de tierra.
 export function canchaOe(g, detalle) {
   const { W, p, box, panel } = g, o = p.oe, T = terreno(g), l = tramos(W, 3)
@@ -431,4 +456,4 @@ export function canchaOe(g, detalle) {
   }
 }
 
-export const casas = { casaOe, tapiaOe, muroOe, solarOe, jardinOe, galponOe, canchaOe, taludOe, barandaOe }
+export const casas = { casaOe, tapiaOe, muroOe, solarOe, jardinOe, galponOe, canchaOe, taludOe, barandaOe, escaleraOe }
