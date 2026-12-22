@@ -171,7 +171,7 @@ for(const eje of [
   [[-997,702],[-1005,726]], // Washington, al norte de Caro
   [[-1545,1305],[-1518,1312]], // Bajada junto a las canchas
   [[-748,272],[-718,271]], // Aroma, de La Paz a Soria Galvarro
-  [[-591.5,-150],[-592,-184]], // Vásquez, de Lira a Sargento Flores
+  [[-589.5,-140],[-586.3,-186]], // Vásquez, de Lira a Sargento Flores
   [[-594,-108],[-596,2]], // Vásquez, de Oblitas a Lira
   [[-601,34],[-606,108]], // Vásquez, de Belzu a Oblitas
   [[-100,-297.5],[-39,-281.5]], // Calle del Barrio Jardín, de Velasco Galvarro a la cancha techada
