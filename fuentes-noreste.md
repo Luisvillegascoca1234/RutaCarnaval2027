@@ -219,6 +219,19 @@ su sitio y con su tamaño y giro, según las huellas de edificios de
 [Overture Maps](https://overturemaps.org) (Google Open Buildings, Microsoft ML Buildings y
 OpenStreetMap, ODbL). Sus plantas, colores y ventanas son estimados.
 
+## Calles con su ancho, pero corridas de sitio
+
+Medidas sobre las panorámicas, con la cámara a 3 m de la calzada. El ancho del juego se parece al
+real; la calle entera está desplazada.
+
+- **La calle al este de la rotonda del Barrio Jardín**, en su primera cuadra: unos 3 o 4 m al sur
+  de su sitio.
+- **Oblitas, de Vásquez a la 6 de Octubre**: unos 2,5 m al norte.
+- **Vásquez al sur de Oblitas, acera oeste**: sin medir. En la panorámica hay una obra que tapa la
+  línea de fachada.
+- **Sotomayor, de La Paz a Vásquez**: en la realidad se curva cerca de 1 m a media cuadra; aquí
+  es recta.
+
 ## Calles cerradas al paseo y límites del mapa
 
 - **La Plata, Presidente Montes y las cuadras de Belzu, Aroma, Rodríguez y León que suben al
