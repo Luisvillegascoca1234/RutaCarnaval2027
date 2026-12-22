@@ -1,4 +1,5 @@
 import { Color } from 'three'
+import { altitude } from '../grade'
 import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
 
 // Alzado de las casas corrientes de la zona a partir de la línea que las
@@ -259,7 +260,7 @@ function vestir(g, detalle, o, s, k) {
     for (const [a, b, y] of o.balcones) g.railing(s((a + b) / 2), y, .8, (b - a) * k, .9, 0x4b4038)
   }
   if (o.zocalo) zocalo(g, detalle, 0, W, o.zocalo[0], o.zocalo[1], { p: 'piedra', m: 'mamposteria', s: 'sillar', b: 'baldosa' }[o.zocalo[2]])
-  for (const [t, a, ...v] of o.auto ? [...repartir(g, H).map(([q, a, ...v]) => [q, a / k + p.s0, ...v]), ...o.vanos] : o.vanos) abertura(plano(v[3]), detalle, [t, s(a), ...v])
+  for (const [t, a, ...v] of o.auto ? [...sobreCuesta(g, H, repartir(g, H)).map(([q, a, ...v]) => [q, a / k + p.s0, ...v]), ...o.vanos] : o.vanos) abertura(plano(v[3]), detalle, [t, s(a), ...v])
   for (const [palabra, a, y, b, h, tinta, fondo] of o.textos) {
     if (!detalle) { if (fondo != null) plano(y).panel(s(a), y, .05, b + .2, h + .16, fondo) } else plano(y).label(palabra, s(a), y, .07, b, h, tinta)
   }
@@ -271,6 +272,23 @@ function vestir(g, detalle, o, s, k) {
     else tejado(g, detalle, { tipo: { c: 'chapa', t: 'teja', o: 'onda' }[t], sube, vuelo: vuelo + v, color, fondo })
   }
   if (o.remate) remate({ ...arriba, p: { ...p, remate: o.remate[0], remateColor: o.remate[1] } }, detalle)
+}
+
+// Junto a una escalinata la casa sigue a nivel y el suelo sube por delante. En las
+// fachadas sin foto cada puerta guarda su alto sobre el peldaño que tiene delante,
+// las ventanas del lado alto suben con él y el vano que ya no cabe se ciega.
+function sobreCuesta(g, H, vanos) {
+  if (g.p.nivelar !== true) return vanos
+  const cota = (a) => { const [x, , z] = g.pt(a, 0, 0); return altitude(x, z) }, centro = cota(g.W / 2), sube = (a) => cota(a) - centro
+  if (Math.max(Math.abs(sube(0)), Math.abs(sube(g.W))) < .6) return vanos
+  const tope = Math.min(H, ...vanos.map((v) => v[5]).filter((y) => y > 2.6)) - .25
+  return vanos.flatMap(([t, a, b, h, c, y, ...r]) => {
+    const d = sube(a), filo = Math.max(sube(a - b / 2), sube(a + b / 2))
+    if (y > 2.6) return y - filo > .6 ? [[t, a, b, h, c, y, ...r]] : []
+    if (y < .5) { const alto = Math.min(tope - y, h + filo); return alto - d > 1.85 ? [[t, a, b, alto, c, y, ...r]] : [] }
+    const base = Math.max(y, Math.min(y + d, tope - h))
+    return base - filo > .5 ? [[t, a, b, h, c, base, ...r]] : []
+  })
 }
 
 export function casaNe(g, detalle) {

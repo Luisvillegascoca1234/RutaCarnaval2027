@@ -615,7 +615,7 @@ async function checkCenter({ streets, crossings }) {
   const soria = [-982.58, 1561.87]
   const plata = [-1072.51, 1538.89]
   bothWays('Por las dos banderas al sur de Aldana', [-890.63, 1602.23], [-897.69, 1622.12])
-  bothWays('De los balcones al consultorio de la 6', [-928.55, 1680.99], [-941.36, 1716.68])
+  bothWays('De los balcones al consultorio de la 6', [-926.4, 1681.8], [-939.2, 1717.5])
   bothWays('Del testero de La Rotonda al zaguán', [-924.31, 1695.81], [-937.5, 1732.06])
   bothWays('Desvío de 6 de Octubre a Tarija', turn, tarija)
   // Frente a la plaza Ingavi el jardín llega hasta la acera este.
