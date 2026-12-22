@@ -85,6 +85,10 @@ const calles = {
   plataEste: linea(-1124.3, 1705.6, -1142, 1756), plataOeste: linea(-1153, 1754.1, -1134.5, 1702.6),
   soriaOeste: linea(-1081.8, 1879.6, -1060.6, 1780.1), ballivianSur: linea(-1134.5, 1702.6, -1210.4, 1672.9),
   plataSurEste: linea(-1146.1, 1766.2, -1180.1, 1862.4), plataSurOeste: linea(-1188.7, 1854.6, -1156.8, 1764.2),
+  sanFelipePotosi: linea(-702.3, 1845.1, -801.5, 1828.7), sanFelipePagador: linea(-618.3, 1861.4, -691.9, 1847),
+  potosiEste: linea(-801.5, 1828.7, -814, 1928.2), pagadorOeste: linea(-726.8, 1941.3, -702.3, 1845.1), pagadorEste: linea(-691.9, 1847, -716.3, 1943.2),
+  velascoOeste: linea(-642.5, 1958.2, -618.3, 1861.4), velascoEste: linea(-606, 1862.8, -629.9, 1958.4),
+  velascoSurOeste: linea(-675.7, 2076.6, -648.5, 1967.8), velascoSurEste: linea(-633.7, 1973.7, -660.2, 2079.7),
 }
 // Calle, separación de la fachada y [abscisa, alto, porte] de cada árbol.
 const podados = [
@@ -93,11 +97,22 @@ const podados = [
   ['plataOeste', 1.2, [[19, 2.7, 'copa'], [22.2, 2.8, 'copa']]],
   ['soriaOeste', 1.4, [[24, 5.4], [38, 5.8], [47, 5.2], [58.4, 5.4], [69, 5.6], [78.6, 5.4], [87.4, 5.8], [95.6, 5.4]]],
   ['plataSurEste', 1.3, [[13, 5.6], [21.5, 5.2], [30, 5.8], [38.4, 5.4], [55, 5.6]]],
+  ['sanFelipePotosi', 1.35, [[5, 5.8], [8, 5.2, 'copa'], [11.5, 5.6], [29.5, 6.2], [37, 5.4], [53, 5.8], [59.5, 5.2, 'copa'], [70, 6], [74, 5.4]]],
+  ['sanFelipePagador', 1.35, [[10.5, 5.8], [28, 5.4], [45, 6], [51.5, 5.2, 'copa'], [57, 5.6], [63.5, 5.8]]],
+  ['velascoOeste', 1.4, [[8, 6.2], [14, 5.8], [26, 6.4], [38, 5.6], [43, 6], [62, 6.4], [74, 5.8], [85, 6.2], [92, 5.6]]],
+  ['velascoEste', 1.4, [[2, 6], [48, 6.4], [54, 5.8], [60, 6.2], [66.5, 5.6], [71, 6], [95, 5.8]]],
+  ['velascoSurOeste', 1.4, [[14.6, 6], [21.5, 6.4], [27.4, 5.4], [45.3, 7], [52.3, 7.2], [63.8, 5.8], [89.8, 7], [100.8, 5.8]]],
+  ['velascoSurEste', 1.4, [[4.8, 12], [20.8, 11.4], [35.5, 10.8], [81.6, 9.6], [88, 11], [103.5, 9]]],
 ]
+// Farolas de brazo de Velasco Galvarro, con su poste naranja.
+const farolas = [['velascoSurOeste', 1.6, [19.3, 60, 99.4]], ['velascoOeste', 1.6, [32, 68]]]
 const palos = [
   ['sanFelipeSur', 1.5, [[4.8, 9, 0xc3bfb4], [31, 7.2, 0xc3bfb4], [48.8, 10.4, 0x8a6448]]], ['sanFelipeNorte', 1.5, [[7.8, 8.8, 0x9a7a4a], [40.3, 7.6, 0xa9a69c], [79, 7.8, 0xb9b6ac]]],
   ['plataEste', 1.35, [[49.8, 7.6, 0x9a7a52], [12, 7.4, 0x9a7a52]]], ['plataOeste', 1.35, [[28.4, 8.2, 0xb5b2a8]]], ['soriaOeste', 1.5, [[98.6, 7.4, 0xc3bfb4], [64, 7.6, 0xc3bfb4], [30, 7.6, 0x8a6448]]],
   ['plataSurOeste', 1.35, [[88.6, 9.2, 0xc3bfb4], [52, 8, 0x8a6448]]], ['ballivianSur', 1.4, [[10, 6.4, 0xb5b2a8], [35.8, 6.6, 0xb5b2a8], [52.8, 7.2, 0xc3bfb4]]],
+  ['sanFelipePotosi', 1.5, [[28, 8.4, 0xc3bfb4], [62, 8.2, 0x8a6448], [91, 8, 0xb9b6ac], [98, 9, 0xc3bfb4]]], ['sanFelipePagador', 1.5, [[51, 8.6, 0xc3bfb4]]],
+  ['potosiEste', 1.35, [[39, 8.2, 0x9a7a52], [80, 8, 0xb5b2a8]]], ['pagadorEste', 1.35, [[20, 8.4, 0xc3bfb4], [95.5, 8.8, 0xb9b6ac]]],
+  ['velascoSurOeste', 1.6, [[49.6, 7.2, 0x7a5a44], [95, 7.8, 0x7a5a44]]], ['velascoSurEste', 1.6, [[108.4, 11.4, 0x6b4a3c]]],
 ]
 export function mobiliarioCinturon(conjunto) {
   gradasBallivian(conjunto)
@@ -116,6 +131,17 @@ export function mobiliarioCinturon(conjunto) {
       }
     })
   }
+  for (const [k, d, lista] of farolas) for (const s of lista) {
+    const c = calles[k], u = -Math.cos(c.giro), v = Math.sin(c.giro)
+    conjunto(...c(s, d), 0, (bloqueo) => {
+      bloqueo(0, 0, .2)
+      return ({ tubo, viga, caja }) => {
+        const brea = 0xb5622f
+        tubo(0, 4.4, 0, .1, 8.8, brea); tubo(0, .5, 0, .14, 1, brea)
+        viga([0, 8.7, 0], [u * 1.7, 10.7, v * 1.7], .09, brea); caja(u * 1.9, 10.75, v * 1.9, .26, .16, .6, 0x8d8f8c, c.giro + Math.PI / 2)
+      }
+    })
+  }
 }
 // Coches arrimados al bordillo: [calle, separación, abscisas].
 const flota = ['hatch', 'wagon', 'jeep', 'sedan', 'micro', 'wagon', 'hatch'], pinturas = [0xd9dcdc, 0x3a4450, 0xf0efe8, 0x8f2f2f, 0x5f87a6, 0xb9bcbc, 0x2b2c30]
@@ -123,5 +149,7 @@ export function cochesCinturon(aparcado) {
   let n = 0
   for (const [k, d, lista] of [
     ['soriaOeste', 3.1, [13, 19.4, 27, 41.8, 52.6, 63.2, 73.8, 82.6]], ['sanFelipeSur', 3, [16.6, 65]], ['plataSurEste', 2.9, [9.4, 44]], ['plataSurOeste', 2.9, [66, 91.4]], ['plataEste', 2.7, [33.8]], ['ballivianSur', 3, [24, 56.6]],
+    ['sanFelipePotosi', 3, [41, 66]], ['sanFelipePagador', 3, [20]], ['potosiEste', 2.9, [22, 57]], ['pagadorOeste', 2.9, [24, 63]], ['pagadorEste', 2.9, [41]],
+    ['velascoOeste', 3.1, [19.6, 55.4, 79]], ['velascoEste', 3.1, [30, 82]], ['velascoSurOeste', 3.1, [73.6, 80.6]], ['velascoSurEste', 3.1, [59.6]],
   ]) for (const s of lista) { const c = calles[k]; aparcado(...c(s, d), c.giro + (n % 3 ? 0 : Math.PI), flota[n % 7], pinturas[(n * 3) % 7], 0x2879ae, 50100 + (n >> 2)); n++ }
 }

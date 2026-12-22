@@ -7,6 +7,7 @@ import { agostoJunin } from './agostoJunin'
 import { ayacucho } from './ayacucho'
 import { bolivar } from './bolivar'
 import { brasil } from './brasil'
+import { cinturonPagador } from './cinturonPagador'
 import { cinturonSoria } from './cinturonSoria'
 import { ejercito } from './ejercito'
 import { junin } from './junin'
@@ -21,5 +22,5 @@ export const acerasSureste = [
   ...raika, ...brasil, ...ejercito, ...montesinos, ...ayacucho, ...junin,
   ...mier, ...bolivar, ...tejerina, ...transversales, ...poniente,
   ...agostoJunin, ...agostoAyacucho, ...agostoEjercito, ...agostoBolivar, ...agostoFondo,
-  ...cinturonSoria,
+  ...cinturonSoria, ...cinturonPagador,
 ]

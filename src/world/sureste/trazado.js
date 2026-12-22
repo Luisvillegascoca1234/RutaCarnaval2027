@@ -34,6 +34,8 @@ export function anchosSureste(align, _, mover) {
   align(3, [-974.46, 1797.19, -996.02, 1891.33], [-972.64, 1795.98, -994.88, 1893.06])
   align(2.4, [-998.37, 1902.08, -1016.53, 2002.8, 2], [-996.63, 1900.87, -1015.32, 2004.58, 2])
   align(3.2, [-1063.78, 1779.57, -1084.91, 1879.09], [-1061.98, 1778.34, -1083.74, 1880.82])
+  // Velasco Galvarro, de San Felipe a Arce: la vereda oeste, a su sitio en las panorámicas.
+  align(3.5, [-621.77, 1860.74, -645.97, 1957.51], [-619.93, 1859.57, -644.86, 1959.26])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.
