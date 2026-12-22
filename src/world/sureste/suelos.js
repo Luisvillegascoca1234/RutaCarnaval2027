@@ -1,5 +1,4 @@
-// Suelo de las plazuelas de la zona sureste: [primer vértice del contorno, color]. Las que
-// figuran aquí no reciben césped ni arbolado al azar: van dibujadas en mobiliario.js.
+import { hexagonales } from '../hexagonal'
 
 // Calzadas de bloque hexagonal, cuadra por cuadra según las panorámicas de 2015-2016. El resto
 // de la zona es asfalto, incluidos los cruces de la Av. Brasil hasta la Adolfo Mier.
@@ -25,21 +24,9 @@ const bloquesHexagonales = [
   [11.4, -229.4, 1714.8, -256.3, 1821.5],
   [9.8, -260, 1821, -287.8, 1929.6],
 ]
-// El mismo dato como condición GLSL. Solo se evalúa dentro del recuadro de esas calles.
-export const hexagonalSureste = () => {
-  const n = (v) => v.toFixed(2)
-  const tramos = bloquesHexagonales.flatMap(([ancho, ...p]) => {
-    const lista = []
-    for (let i = 0; i + 3 < p.length; i += 2) {
-      const [x, z, a, b] = p.slice(i, i + 4)
-      const largo = Math.hypot(a - x, b - z)
-      lista.push(`bloque(roadXY-vec2(${n(x)},${n(z)}),vec3(${((a - x) / largo).toFixed(5)},` +
-        `${((b - z) / largo).toFixed(5)},${n(largo)}),${n(ancho)})`)
-    }
-    return lista
-  })
-  return `(roadXY.x> -400. && roadXY.x<130. && roadXY.y>1176. && roadXY.y<1932. && (${tramos.join('||')}))`
-}
+export const hexagonalSureste = () => hexagonales(bloquesHexagonales)
+// Suelo de las plazuelas de la zona sureste: [primer vértice del contorno, color]. Las que
+// figuran aquí no reciben césped ni arbolado al azar: van dibujadas en mobiliario.js.
 export const suelosSureste = [
   ['-416.6,1902.3', 0xb9b2a2], // patio del colegio de San Felipe
   ['-391.35,1241.58', 0xa89a80], // colegio al norte de Ayacucho

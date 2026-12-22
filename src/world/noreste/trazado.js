@@ -22,6 +22,8 @@ export function anchosNoreste(align, aceraAncha, mover) {
 // Aristas que no son fachada (cortes del mapa, medianeras): 'x,z' del vértice
 // inicial en el contorno original.
 export const medianerasNoreste = [
+  // Fondo de saco junto a la cancha de básquet, esquirlas de esquina y costado del pasaje al este.
+  '-60.63,-314.17', '-61.34,-315.91', '-56.3,-344.82', '-56.64,-347.44', '-61.93,-348.85', '-11.14,-206.28', '242.52,-277.78', '244.16,-280.23', '457.83,20.64', '458.96,32.39',
   // Mediana de la vía férrea en Héroes del Chaco y playa abierta al norte del patio.
   '89.6,-449.1', '91.24,-434.18', '91.53,-413.41', '91.67,-381.64', '89.5,-371.56', '84.97,-359.55', '79.11,-334.72', '83.21,-362.93', '85.24,-395', '84.66,-428.72',
   '95.06,-386.28', '93.88,-383.16', '48.85,-246.98', '55.99,-266.63', '61.64,-286.97',
