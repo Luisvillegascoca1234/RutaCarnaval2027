@@ -252,6 +252,96 @@ function trianguloDeJuegos(conjunto) {
   })
 }
 
+// Farola roja de dos brazos, la de toda la avenida Sargento Flores.
+function farolaRoja({ caja, tubo, viga }, s, d, giro = 0) {
+  const u = cos(giro), v = sin(giro)
+  tubo(s, 4.5, d, .088, 8.85, 0xa6322c); tubo(s, .72, d, .132, 1.27, 0x8d2d2e)
+  for (const k of lados) { viga([s, 8.75, d], [s + k * .62 * u, 9.03, d + k * .62 * v], .08, 0x9b4835); caja(s + k * .74 * u, 9, d + k * .74 * v, .58, .15, .34, 0xb7b4a4, giro) }
+}
+// Macizo entre muretes: pared, remate claro y tierra con pasto. pts convexo.
+function macizo(g, pts, h, muro, tierra) {
+  const o = [...pts, pts[0]]
+  for (let i = 0; i < pts.length; i++) {
+    const [a, b] = o[i], [c, e] = o[i + 1], L = hypot(c - a, e - b), giro = atan2(-(e - b), c - a)
+    g.caja((a + c) / 2, .13 + h / 2, (b + e) / 2, L + .12, h, .26, muro, giro); g.caja((a + c) / 2, .13 + h, (b + e) / 2, L + .12, .06, .3, 0xd9d2c4, giro)
+  }
+  const area = pts.reduce((t, [a, b], i) => t + a * o[i + 1][1] - b * o[i + 1][0], 0)
+  abanico(g, area > 0 ? pts : [...pts].reverse(), .1 + h, tierra)
+}
+const ovalo = (x, z, a, b, giro, n = 16) => arco(0, 0, 1, 0, 2 * PI, n).slice(0, n).map(([u, v]) => [x + a * u * cos(giro) - b * v * sin(giro), z + a * u * sin(giro) + b * v * cos(giro)])
+
+// Encuentro de Sargento Flores con La Paz: el islote redondo del cruce y la plaza
+// alargada que separa las dos calzadas frente al Hospital Obrero. Contornos del
+// satélite; muretes, estatua, mástiles y arbolado, de las panorámicas de 2024.
+function plazaFlores(conjunto) {
+  // Aquí las fachadas, ajustadas a las panorámicas, quedan 2,8 m al norte del satélite.
+  const norte = 2.8
+  const losa = 0xc9c3b6, piedra = 0xc2bcae, teja = 0xa8402f, cesped = 0x77803f, seco = 0x8c7a4c
+  // [contorno de la losa, número de aristas con bordillo] y lo que lleva encima.
+  const trozo = (X, Z, borde, filos, setos, arboles, dibujo) => conjunto(X, Z - norte, 0, (bloqueo, plantar) => {
+    const p = local(X, Z), q = borde.map((v) => p(...v)), m = setos.map((v) => ({ ...v, pts: v.pts.map((w) => p(...w)) }))
+    for (const { pts } of m) cerco(bloqueo, [...pts, pts[0]], .45)
+    for (const [x, z, h, forma] of arboles) plantar(...p(x, z), h, forma)
+    const extra = dibujo?.(p, bloqueo)
+    return (g) => {
+      const area = q.reduce((t, [a, b], i) => t + a * q[(i + 1) % q.length][1] - b * q[(i + 1) % q.length][0], 0)
+      abanico(g, area > 0 ? q : [...q].reverse(), .13, losa)
+      for (const i of filos) { const [a, b] = q[i], [c, e] = q[(i + 1) % q.length]; g.caja((a + c) / 2, .07, (b + e) / 2, hypot(c - a, e - b) + .1, .15, .24, 0xb9b0a1, atan2(-(e - b), c - a)) }
+      for (const v of m) {
+        macizo(g, v.pts, v.h, v.muro, v.tierra)
+        const [u, w] = v.pts.reduce(([a, b], [c, e]) => [a + c / v.pts.length, b + e / v.pts.length], [0, 0])
+        v.pts.forEach(([a, b], i) => { if (i % 5 === 1) g.globo(u + (a - u) * .6, .3 + v.h, w + (b - w) * .6, .34, [0x5d7a45, 0x748a4c, 0x4f6a3c][i % 3], .42) })
+      }
+      extra?.(g)
+    }
+  })
+  trozo(-782, -223, [[-806, -231.2], [-780, -230.6], [-764, -230], [-760.8, -227], [-760.2, -216], [-762.6, -213.1], [-782.5, -216.2], [-806, -220.4]], [0, 1, 2, 3, 4, 5, 6], [
+    { pts: ovalo(-799.4, -225.4, 6.4, 4.4, .12), h: .8, muro: teja, tierra: seco },
+    { pts: [[-779.6, -229.6], [-764.6, -228.8], [-763, -226.8], [-771, -226.4], [-779, -227]], h: .22, muro: piedra, tierra: cesped },
+    { pts: [[-778.8, -217.6], [-764.4, -215.6], [-763.6, -214.2], [-778.8, -216.3]], h: .22, muro: piedra, tierra: cesped },
+  ], [[-764.8, -224.6, 9.4, 'pine'], [-769.6, -227.8, 7.6, 'pine'], [-776, -228.2, 5.2, 'copa'], [-770, -215.9, 6.6, 'bare'], [-781.4, -218.4, 4.6, 'copa']], (p, bloqueo) => {
+    const [a, b] = p(-787.4, -222.6), pared = arco(a, b, 4.9, PI * .5, PI * 1.5, 12)
+    cerco(bloqueo, pared, .4); bloqueo(a, b, .7)
+    return (g) => {
+      const { caja, tubo, globo } = g
+      for (let i = 0; i < 12; i++) { const [c, d] = pared[i], [e, f] = pared[i + 1], y = .13 + 1.25 - Math.abs(i - 5.5) * .07; caja((c + e) / 2, y / 2 + .06, (d + f) / 2, hypot(e - c, f - d) + .1, y, .34, teja, atan2(-(f - d), e - c)); caja((c + e) / 2, y + .08, (d + f) / 2, hypot(e - c, f - d) + .1, .08, .4, 0xd9d2c4, atan2(-(f - d), e - c)) }
+      // Mástiles sin bandera detrás del murete y la estatua blanca en su pedestal.
+      for (let i = 1; i < 12; i += 1.5) { const t = PI * (.5 + i / 12); tubo(a + 5.7 * cos(t), 4.6, b + 5.7 * sin(t), .045, 9, 0xc3c6c8) }
+      caja(a, .85, b, 1.05, 1.5, 1.05, 0xd6d3ca); caja(a, 1.66, b, 1.2, .12, 1.2, 0xc4c0b5)
+      for (const k of lados) { tubo(a + k * .13, 2.15, b, .1, .95, 0xdedbd2); tubo(a + k * .31, 2.95, b, .07, .75, 0xdedbd2) }
+      caja(a, 2.95, b, .5, .8, .3, 0xdedbd2); globo(a, 3.56, b, .18, 0xdedbd2, .22)
+      farolaRoja(g, ...p(-774.2, -221.6), PI / 2)
+      for (const [x, z, t] of [[-772, -218.2, .13], [-772, -225.6, .1], [-781.6, -225, -PI / 2]]) banca(g, ...p(x, z), t)
+    }
+  })
+  trozo(-822, -227, [[-838, -233.8], [-806, -231.2], [-806, -220.4], [-838, -223.6]], [0, 2], [
+    { pts: ovalo(-830.4, -227.8, 6, 3.4, .1), h: .5, muro: teja, tierra: cesped },
+    { pts: ovalo(-816, -226, 6, 3.4, .1), h: .5, muro: teja, tierra: seco },
+  ], [[-826.4, -227.6, 7.4, 'pine'], [-819, -226.4, 6.4, 'copa'], [-813, -225.4, 7, 'pine'], [-834, -232.4, 4.2, 'thin'], [-822, -231.4, 4.4, 'thin'], [-809.4, -230.4, 4.2, 'thin']],
+  (p) => (g) => farolaRoja(g, ...p(-823.2, -223.2), PI / 2))
+  trozo(-855, -231, [[-872, -238.2], [-838, -233.8], [-838, -223.6], [-872, -226.8]], [0, 2, 3], [
+    { pts: ovalo(-848.4, -229.8, 7.4, 3.5, .11), h: .5, muro: teja, tierra: cesped },
+    { pts: ovalo(-864.6, -231.8, 6, 3.5, .11), h: .5, muro: teja, tierra: seco },
+  ], [[-845.4, -229.8, 8, 'pine'], [-851.6, -230, 6.6, 'copa'], [-862.4, -231.6, 7.4, 'pine'], [-841, -233.2, 4.2, 'thin'], [-856.4, -234.8, 4.4, 'thin']],
+  (p) => (g) => farolaRoja(g, ...p(-856.6, -226.4), PI / 2))
+  // Islote del cruce, con su plano inclinado de mosaico.
+  conjunto(-745.6, -216.4 - norte, .12, (bloqueo) => {
+    bloqueo(0, 0, 2.6)
+    return (g) => {
+      const n = 14, r = arco(0, 0, 2.9, 0, 2 * PI, n), t = arco(0, 0, 2.3, 0, 2 * PI, n), tonos = [0x9d8f5a, 0x4f7f72, 0xb7a988, 0x6a8f8a, 0xa8694a]
+      abanico(g, r.slice(0, n), .15, 0xb9b3a7)
+      const alto = (s) => .75 + s * .16
+      for (let i = 0; i < n; i++) {
+        const [a, b] = t[i], [c, d] = t[i + 1], [e, f] = r[i], [k, l] = r[i + 1]
+        g.caja((e + k) / 2, .08, (f + l) / 2, hypot(k - e, l - f) + .06, .16, .2, 0xaaa296, atan2(-(l - f), k - e))
+        g.paño([c, .13, d], [a, .13, b], [a, alto(a), b], [c, alto(c), d], 0xb98f80)
+        g.paño([0, alto(0), 0], [c, alto(c), d], [a, alto(a), b], [0, alto(0), 0], tonos[i % 5])
+      }
+      farolaRoja(g, .2, 0, PI / 2)
+    }
+  })
+}
+
 function pasarela(conjunto) {
   // Paso elevado de hormigón con barandas y discos rojos sobre la vía. En cada
   // torre, un tramo corto baja del tablero al descanso norte y otro largo vuelve
@@ -303,5 +393,5 @@ function pasarela(conjunto) {
 }
 
 export function plazasNoreste(conjunto) {
-  for (const f of [canchaTechada, canchaBasquet, plazuela, parqueLongitudinal, trianguloDeJuegos, pasarela]) f(conjunto)
+  for (const f of [canchaTechada, canchaBasquet, plazuela, parqueLongitudinal, trianguloDeJuegos, plazaFlores, pasarela]) f(conjunto)
 }
