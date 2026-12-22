@@ -176,6 +176,7 @@ for(const eje of [
   [[-594,-108],[-596,2]], // Vásquez, de Oblitas a Lira
   [[-601,34],[-606,108]], // Vásquez, de Belzu a Oblitas
   [[-100,-297.5],[-39,-281.5]], // Calle del Barrio Jardín, de Velasco Galvarro a la cancha techada
+  [[285.6,23.1],[304.7,-77.5]], // Calle entre las transversales norte, al este de Tejerina
 ])for(let i=1;i<eje.length;i++)abrir(...eje[i-1],...eje[i],10)
 
 export function zonaPaseo(x,z,distanciaRuta) {
