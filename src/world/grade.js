@@ -5,6 +5,7 @@ import relieveOeste from './relieveOeste.js'
 import relieveLadera from './relieveLadera.js'
 import relieveCuestas from './relieveCuestas.js'
 import relieveCalles from './relieveCalles.js'
+import cuestaPagador from './cuestaPagador.js'
 
 // Subida desde Presidente Montes hasta Petot. El cambio de rasante sigue
 // los cruces de las manzanas. Pendiente inferida de las vistas de Mier y
@@ -31,34 +32,41 @@ export const uphill = (x, z) => -A * (x + 1040) - B * (z - 1131)
 // por la ladera sin manzanas. relieveCuestas.js levanta la loma de Aldana, La
 // Plata y Soria Galvarro, que las dos primeras dejaban en el llano,
 // y relieveCalles.js nivela de acera a acera las calles que cruzan la ladera.
-const { paso, s0, t0 } = relieve
-const { columnas } = relieveOeste
+const { paso, t0 } = relieve
+const este = cuestaPagador.este || 0
+const s0 = relieve.s0 - este * paso
+const columnas = relieveOeste.columnas + este
 const filas = [...relieve.filas, ...relieveSur]
 const ultimaS = columnas - 1, ultimaT = filas.length - 1
 const nudos = new Float32Array(columnas * filas.length)
-filas.forEach((fila, j) => fila.forEach((cm, i) => (nudos[j * columnas + i] = cm / 100)))
+filas.forEach((fila, j) => fila.forEach((cm, i) => (nudos[j * columnas + i + este] = cm / 100)))
 const alza = new Float32Array(nudos.length), manzanas = new Float32Array(nudos.length)
 relieveOeste.filas.forEach((fila, j) => fila.forEach((cm, i) => {
-  const k = (j + relieveOeste.fila) * columnas + i + relieveOeste.columna
+  const k = (j + relieveOeste.fila) * columnas + i + relieveOeste.columna + este
   nudos[k] += alza[k] = cm / 100
   manzanas[k] = relieveOeste.manzanas[j][i] / 9
 }))
 const ladera = new Float32Array(nudos.length)
 relieveLadera.filas.forEach((fila, j) => fila.match(/../g).forEach((par, i) => {
-  const k = (j + relieveLadera.fila) * columnas + i + relieveLadera.columna
+  const k = (j + relieveLadera.fila) * columnas + i + relieveLadera.columna + este
   ladera[k] = (parseInt(par, 36) - 648) / 10
   nudos[k] += ladera[k]
   alza[k] += ladera[k]
 }))
 const cuestas = new Float32Array(nudos.length)
 relieveCuestas.filas.forEach((fila, j) => fila.match(/../g).forEach((par, i) => {
-  const k = (j + relieveCuestas.fila) * columnas + i + relieveCuestas.columna
+  const k = (j + relieveCuestas.fila) * columnas + i + relieveCuestas.columna + este
   nudos[k] += cuestas[k] = parseInt(par, 36) / 50
 }))
 const calles = new Float32Array(nudos.length)
 relieveCalles.filas.forEach((fila, j) => fila.match(/../g).forEach((par, i) => {
-  const k = (j + relieveCalles.fila) * columnas + i + relieveCalles.columna
+  const k = (j + relieveCalles.fila) * columnas + i + relieveCalles.columna + este
   nudos[k] += calles[k] = (parseInt(par, 36) - 648) / 50
+}))
+const pagador = new Float32Array(nudos.length)
+cuestaPagador.filas.forEach((fila, j) => fila.forEach((cm, i) => {
+  const k = (j + cuestaPagador.fila) * columnas + i + cuestaPagador.columna
+  nudos[k] += pagador[k] = cm / 100
 }))
 // Coordenadas en pasos de la malla. a crece cuesta arriba y b hacia el sur.
 const mallaA = (x, z) => (uphill(x, z) - s0) / paso
@@ -77,6 +85,8 @@ const incremento = (x, z) => enMalla(nudos, x, z)
 export const alzaLadera = (x, z) => enMalla(ladera, x, z)
 // Lo que relieveCalles.js mueve el suelo en un punto.
 export const alzaCalles = (x, z) => enMalla(calles, x, z)
+// Lo que cuestaPagador.js levanta Pagador y sus cruces al sur de la FNI.
+export const alzaPagador = (x, z) => enMalla(pagador, x, z)
 // La manzana del hospital sube en bloque: alzaHospital en todos sus puntos.
 export const alzaHospital = relieveCuestas.hospital
 // Lo que relieveCuestas.js levanta la calle en un punto.
