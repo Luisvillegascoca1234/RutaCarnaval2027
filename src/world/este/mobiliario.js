@@ -1,6 +1,7 @@
 // Árboles, postes, escaleras, muros y puestos de la zona este.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
-import { centroEsqueleto, centroOporto, centroPlacita, centroRecinto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, placita, recinto, rotulosOporto } from './piezas'
+import { centroEsqueleto, centroOporto, centroPlacita, centroRecinto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, placita, recinto, rotonda, rotulosOporto } from './piezas'
+import { rotondaTerminal } from './isletas'
 import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './terminal'
 
 export function conjuntosEste(conjunto, piezas) {
@@ -14,6 +15,8 @@ export function conjuntosEste(conjunto, piezas) {
   conjunto(282, 265.15, .2597, jardineras(100, 14.3))
   conjunto(185.43, 258.55, .2419, explanada(94.69, 11.8, [[91.4, 5, 2.4, 0], [76.4, 5, 2, 5.4], [58, 5.4, 2.4, 4.8], [34.6, 5, 3, 6], [15.6, 5.4, 3.2, 0]]))
   conjunto(287.59, 284.02, .266, explanada(100.1, 11.8, [[94, 5, 2.6, 5.2], [72, 5.4, 2.6, 6.2], [53.4, 5, 2.4, 5], [32, 5.4, 2.8, 6.4], [12, 5, 2.4, 5.6]]))
+  const [x0, z0, radio] = rotondaTerminal
+  conjunto(x0, z0, 0, rotonda(radio))
   // Arbolado de la acera norte, que no tiene calzada propia en el mapa.
   conjunto(285.77, 241.41, .2387, (_, arbol) => { for (const s of [14, 34, 54, 76]) arbol(s, 1.6, 5.4 + s % 3 * .4, 'bare'); return () => {} })
   conjunto(278.96, 195.54, 1.7996, paseoEste(piezas.banco, piezas.farol))

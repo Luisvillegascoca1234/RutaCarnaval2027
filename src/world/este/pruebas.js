@@ -55,8 +55,11 @@ export const pruebas = {
     ['Paralela 6 a Brasil', [215.2, 622.2], [184, 742.8]],
     ['De la terminal a 21 de Enero cruzando Brasil', [118, 392], [142.6, 409.5]],
     ['Acera del jardín triangular', [103, 455], [146, 465]],
+    ['Rotonda Ex-Terminal por el norte', [158.5, 233], [180.5, 234]],
+    ['Rotonda Ex-Terminal por el sur', [160, 243], [179, 242]],
   ],
   cerrado: [
+    ['la isleta de la Rotonda Ex-Terminal', 170, 236],
     ['la terminal de buses', 97, 298],
     ['la torre del Hotel Oporto', 121, 416],
     ['el jardín triangular', 112, 438],

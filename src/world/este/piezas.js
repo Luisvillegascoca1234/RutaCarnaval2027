@@ -109,6 +109,27 @@ export const explanada = (largo, fondo, parterres) => (obstaculo, arbol) => {
     }
   }
 }
+// Rotonda Ex-Terminal: bordillo inclinado de pintura rojiza gastada y un montículo
+// de tierra con hierba rala. s y d desde el centro.
+export const rotonda = (radio) => (obstaculo) => {
+  obstaculo(0, 0, radio + .1)
+  return ({ paño, globo }) => {
+    const n = 24, p = (i, r, y) => [Math.cos(i * Math.PI * 2 / n) * r, y, Math.sin(i * Math.PI * 2 / n) * r]
+    const banda = (i, r, y, q, h, color) => paño(p(i + 1, r, y), p(i, r, y), p(i, q, h), p(i + 1, q, h), color)
+    const tierra = [0x8c7657, 0x84704f, 0x927d5e], hierba = [0x7f8552, 0x8a8a58, 0x757d4a, 0x908a60]
+    for (let i = 0; i < n; i++) {
+      banda(i, radio, 0, radio - .1, .34, i % 4 ? 0xa9645a : 0xb58a7e)
+      banda(i, radio - .1, .34, radio - .42, .36, i % 5 ? 0xb8786c : 0xc3a99c)
+      banda(i, radio - .42, .3, 2.5, .72 + .05 * Math.sin(i * 2.1), tierra[i % 3])
+      banda(i, 2.5, .72 + .05 * Math.sin(i * 2.1), 1.3, 1.02, hierba[i % 4])
+      if (i % 2) paño(p(i + 1, 1.3, 1.02), p(i - 1, 1.3, 1.02), [0, 1.12, 0], [0, 1.12, 0], hierba[(i >> 1) % 4])
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4, r = .5 + (i * 7 % 16) / 16 * 2.1
+      globo(Math.cos(a) * r, 1.08 - r * r * .055, Math.sin(a) * r, .24, i % 3 ? 0x7a8048 : 0x949064, .13)
+    }
+  }
+}
 // Bancos y faroles del paseo arbolado que baja de los talleres a Villarroel.
 export const paseoEste = (banco, farol) => () => (g) => {
   for (const s of [7, 19, 31, 43]) { banco(g, s, -1.5, -1); banco(g, s + 5, 1.5, 1) }
