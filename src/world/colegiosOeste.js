@@ -79,7 +79,7 @@ export const colegiosOeste=[
   // Murguía frente al parque Postel y su vereda sur.
   ...cuadra(mur,pet,cam,
     acera(-1311.89,1343.26,[
-      casa(26,'postelAulas',11.2,0xe9dcc0,[],propio),
+      casa(26,'postelAulas',9.9,0xe6dfd0,[],propio),
       casa(30,'postelPortada',7.6,0xe8d9b5,[],propio),
       casa(25.5,'naranjaPos',9.4,0xcf7a45,[],{...propio,customRoof:true,plainRoof:true}),
     ],{...sinEje,colegio:true})),

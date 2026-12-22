@@ -768,42 +768,90 @@ function chapasMur(g, detalle) {
 // verdes y tubos turquesa; en los bajos, persiana y puertas de madera.
 function cilindrosPet(g, detalle) {
   const { W, H, panel, round } = g, muro = 0xe6e0d0, verde = 0x3f8f72, arena = 0xd8c39a
+  const norte = g.plano(0, -11, 0, 0)
   if (!detalle) {
     volumen(g, 0, W, 0, -11, 0, H, muro)
     for (const x of [3.1, 8.1]) for (let k = 0; k < 6; k++) {
       const y = 3.3 + k * 2.6
-      round(x, y, y + 1.05, -.15, 1.55, arena, 1.55, 16); round(x, y + 1.05, y + 2.35, -.15, 1.45, 0x3c5a52, 1.45, 16)
-      round(x, y + 2.35, y + 2.6, -.15, 1.6, verde, 1.6, 16); round(x, y - .06, y + .08, -.15, 1.62, verde, 1.62, 16)
+      round(x, y, y + 1.05, -.35, 1.5, arena, 1.5, 16); round(x, y + 1.05, y + 2.35, -.35, 1.4, 0x3c5a52, 1.4, 16)
+      round(x, y + 2.35, y + 2.6, -.35, 1.55, verde, 1.55, 16); round(x, y - .06, y + .08, -.35, 1.56, verde, 1.56, 16)
     }
-    const f = g.plano(0, -11, 0, 0)
-    for (let k = 0; k < 5; k++) for (const [x, b, h] of [[1.6, 1.7, .7], [4.2, .8, .7], [6.3, .7, .7], [8.6, 1.6, .7]]) { f.panel(x, 5.2 + k * 2.6, .02, b + .12, h + .12, 0x5a5850); f.panel(x, 5.2 + k * 2.6, .03, b, h, k % 2 ? 0x8a9a96 : 0x59666a) }
-    for (const x of [4.9, 5.6, 6.3]) round(x, 3.2, H + .3, .35, .11, 0x4fae96, .11, 8)
-    volumen(g, 0, W, .5, -11, H, H + .5, 0x5a4a3c)
+    // Medianera norte hacia Sucre: fajas de ventanas apaisadas y bloques de vidrio (panorámica 2015).
+    for (let k = 0; k < 5; k++) {
+      const y = 6.2 + k * 2.55
+      for (const [x, b, h] of [[1.7, 2.2, .72], [4.5, 1.0, .72], [6.6, 1.1, .68], [8.8, 2.2, .72]]) {
+        norte.panel(x, y, .02, b + .14, h + .14, 0x5a5850)
+        norte.panel(x, y, .03, b, h, (k + Math.round(x)) % 2 ? 0x7b8b86 : 0x556368)
+      }
+    }
+    for (const x of [4.9, 5.6, 6.3]) round(x, 3.2, H + .3, .22, .1, 0x4fae96, .1, 8)
+    volumen(g, 0, W, .35, -11, H, H + .48, 0x5a4a3c)
     panel(2, 1.3, .02, 2.8, 2.5, 0xa9a49a, 'cortinaMetal'); panel(9.4, 1.3, .02, 1.4, 2.5, 0x9a9488, 'cortinaMetal')
-    volumen(g, 4, 7.6, .25, 0, 2.7, 3.15, 0xb5a28a)
-  } else for (const x of [3.1, 8.1]) for (let k = 0; k < 6; k++) for (let i = 1; i < 8; i++) {
-    const t = Math.PI * i / 8, y = 3.3 + k * 2.6
-    g.box(x + 1.47 * Math.cos(t), y + 1.7, -.15 + 1.47 * Math.sin(t), .06, 1.3, .06, 0xb7913f)
+    volumen(g, 4, 7.6, .2, 0, 2.7, 3.15, 0xb5a28a)
+  } else {
+    for (const x of [3.1, 8.1]) for (let k = 0; k < 6; k++) for (let i = 1; i < 8; i++) {
+      const t = Math.PI * i / 8, y = 3.3 + k * 2.6
+      g.box(x + 1.42 * Math.cos(t), y + 1.7, -.35 + 1.42 * Math.sin(t), .06, 1.3, .06, 0xb7913f)
+    }
+    for (let k = 0; k < 5; k++) {
+      const y = 6.2 + k * 2.55
+      for (const [x, b] of [[1.7, 2.2], [8.8, 2.2]]) norte.panel(x, y, .035, .05, .7, 0x3f4345)
+    }
   }
   hoja(g, detalle, 4.1, 5.4, 2.55, 0xa8743a, { marco: 0x7a5226 }); hoja(g, detalle, 6.1, 7.4, 2.55, 0xa8743a, { marco: 0x7a5226 })
 }
 
-// Torre blanca de doce plantas con dormitorios en retícula de huecos
-// apaisados y antepechos salientes.
+// Torre beige de doce plantas: retícula apaisada hacia Petot, columna vertical
+// de logias rehundidas de antepecho terracota en el costado sur (frente al
+// Postel) y ventanas con balcones salientes en la cara este hacia el parque.
 function torreBlancaPet(g, detalle) {
-  const { W, H, panel } = g, muro = 0xeceae4, n = Math.round(W / 2.45), b = W / n, pisos = Math.floor((H - 4) / 2.72)
+  const { W, H, panel } = g, muro = 0xe1d8c5, canto = 0xcbc1ac, terracota = 0x9d5c3e, D = -15
+  const n = Math.round(W / 2.45), b = W / n, pisos = Math.floor((H - 4) / 2.72)
+  const sur = g.plano(W, 0, W, D), este = g.plano(W, D, 0, D), norte = g.plano(0, D, 0, 0)
   if (!detalle) {
-    volumen(g, 0, W, 0, -15, 0, H, muro)
-    volumen(g, 0, W, .55, 0, 3.3, 3.7, 0xd3d0c8); volumen(g, 0, W, .3, -15, H, H + .4, 0xd3d0c8)
+    volumen(g, 0, W, 0, D, 0, H, muro)
+    volumen(g, 0, W, .48, 0, 3.3, 3.7, canto); volumen(g, 0, W, .25, D - .15, H, H + .42, canto)
     for (let k = 0; k < pisos; k++) {
       const y = 4 + k * 2.72
-      volumen(g, 0, W, .35, 0, y - .2, y + .75, muro)
-      for (let i = 0; i < n; i++) panel((i + .5) * b, y + 1.5, .012, b - .55, 1.4, (i * 7 + k * 3) % 5 ? 0x59636b : 0x8b8f8e)
+      // Frente a Petot.
+      volumen(g, 0, W, .3, 0, y - .2, y + .75, muro)
+      for (let i = 0; i < n; i++) panel((i + .5) * b, y + 1.5, .012, b - .55, 1.4, (i * 7 + k * 3) % 5 ? 0x525c64 : 0x7e8382)
+      // Costado sur visible desde Murguía: columna vertical de logias rehundidas.
+      if (y > 9.0) {
+        const lx = 10.4, lw = 2.05
+        sur.panel(lx, y + 1.25, .02, lw, 2.05, 0x3b3530)
+        sur.panel(lx, y + .65, .035, lw - .16, .88, terracota)
+        sur.box(lx, y + 2.25, .05, lw + .18, .12, .12, canto)
+        sur.box(lx, y + .22, .05, lw + .18, .12, .12, canto)
+        for (const s of [-1, 1]) sur.box(lx + s * (lw / 2 + .06), y + 1.24, .05, .14, 2.15, .14, canto)
+      }
+      // Cara este visible desde el parque Postel: fajas de ventanas y balcones salientes.
+      if (y > 9.0) {
+        este.panel(W * .32, y + 1.45, .02, W * .52, 1.32, 0x4c575e)
+        este.box(W * .32, y + .72, .05, W * .56, .16, .12, canto)
+        const bx = W * .78, bw = W * .34
+        este.box(bx, y + .42, .65, bw, .92, 1.25, muro)
+        este.box(bx, y + .92, 1.24, bw + .06, .12, .14, canto)
+        este.panel(bx, y + 1.55, .02, bw - .4, 1.35, 0x454f56)
+      }
+      // Parte alta de la cara norte sobre cilindrosPet.
+      if (y > 19.5) {
+        for (const x of [3.8, 7.5, 11.2]) norte.panel(x, y + 1.4, .02, 1.8, 1.1, 0x525c64)
+      }
     }
     for (let i = 0; i < n; i++) panel((i + .5) * b, 1.6, .012, b - .5, 2.7, [0x5a4636, 0x59636b, 0x8d8a82][i % 3], i % 3 === 1 ? undefined : 'cortinaMetal')
+    // Caseta de ascensores en la azotea.
+    volumen(g, W * .25, W * .72, -3.5, -10.5, H + .4, H + 2.6, muro)
   } else {
     for (let i = 0; i <= n; i++) panel(Math.min(W - .1, Math.max(.1, i * b)), (H + 3.7) / 2, .03, .3, H - 3.7, muro)
-    for (let k = 0; k < pisos; k++) for (let i = 0; i < n; i++) panel((i + .5) * b, 5.5 + k * 2.72, .03, .06, 1.4, 0x3d4247)
+    for (let k = 0; k < pisos; k++) {
+      const y = 4 + k * 2.72
+      for (let i = 0; i < n; i++) panel((i + .5) * b, y + 1.5, .03, .06, 1.4, 0x3d4247)
+      if (y > 9.0) {
+        sur.panel(10.4, y + 1.68, .04, 1.85, .05, 0x2b2724)
+        for (const fx of [.14, .28, .42, .56]) este.panel(W * fx, y + 1.45, .035, .08, 1.35, muro)
+      }
+    }
   }
 }
 

@@ -201,7 +201,7 @@ export const sucreColegios = [
         tejado: { tipo: 'teja', sube: .5, vuelo: .1, color: 0xb08a78, fondo: 5 }, placas: [[.1, 3.3, .45, .22, 0x26406f]], roturas: [[1.5, 7.5, .5, 3.3, 9, 0xb19c80]],
         vanos: [reja(1, 1, 1.15, 1.5, 0x5a4a42, { reja: 0x4a4644 }), reja(5.8, 1.35, 1.1, 1.5, 0x5a4a42, { reja: 0x4a4644, hojas: 3 }), ['puerta', 8.55, 1.05, 2.4, 0x8a5a4c, .25, { hojas: 1 }]],
       }),
-    ], { aparcar: [11.5, 27.3, 44, 57.2, 74.4], postes: [18.4, 48.4, 82.4], arboles: [3, 10, 16.2, 34.6, 40.6, 61.2, 70, 79], poda: true })),
+    ], { aparcar: [11.5, 27.3, 44, 57.2, 74.4], postes: [18.4, 48.4, 82.4], arboles: [3, 10, 16.2, 34.6, 40.6, 61.2, 70, 79], poda: true, paso: 75.5 })),
 
   // Camacho al sur de Sucre. Las esquinas se ven desde Sucre; el resto de
   // la cuadra no tiene panorámicas y se estima por el satélite.
@@ -224,7 +224,7 @@ export const sucreColegios = [
       hito(24, 'torreBlancaPet', 38.2, 0xeceae4),
       casa(0, 8, 3.4, 0xe7dcc4, { fondo: .5, zoc: [.5, 0xa99a7e], remate: 'pretil', vanos: [['chapa', 4, 3, 2.7, 0x4c5a3a, .1]] }),
       hito(29.3, 'flancoPostelPet', 9, 0xeae2cc),
-    ], { ...sinEje, arboles: [24, 34], poda: true }),
+    ], { eje: 7.0, colegio: true, arboles: [25, 36, 76.5], poda: true, postes: [6, 44, 79.8], aparcar: [18, 30, 56, 65] }),
     // Retallos de la manzana junto al parque: jardín abierto, sin edificio.
     acera(-1391.97, 1320.38, [hito(12.01, 'jardinPostelPet', .3, 0x7f9455)], { ...sinEje, aparcar: [] }),
     acera(-1389.73, 1319.11, [hito(2.57, 'jardinPostelPet', .3, 0x7f9455)], { ...sinEje, aparcar: [] }),
