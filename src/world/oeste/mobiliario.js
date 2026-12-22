@@ -1,7 +1,6 @@
 import { altitude } from '../grade'
 import { caserioOeste } from './caserio'
 import { plazuelasOeste } from './plazuelas'
-import { caminosLadera } from './caminosLadera'
 
 // Árboles, postes, canchas y coches de la zona oeste. Los postes siguen la
 // línea que se ve en las panorámicas de cada calle; su paso exacto es estimado.
@@ -51,7 +50,6 @@ function bocaDeGradas(conjunto) {
 }
 export function conjuntosOeste(conjunto, piezas) {
   caserioOeste(conjunto)
-  caminosLadera(conjunto)
   bocaDeGradas(conjunto)
   let previo
   for (const [i, poste] of lista(postes).entries()) {

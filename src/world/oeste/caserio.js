@@ -11,12 +11,15 @@ const suelo = (x, z) => altitude(x, z) + hillFloor(x, z)
 const num = (s) => parseInt(s, 36)
 const oscuro = (c, f) => [16, 8, 0].reduce((q, s) => q | Math.min(255, Math.round(((c >> s) & 255) * f)) << s, 0)
 
-export function caserioOeste(conjunto) {
+// enCerro separa las que se levantan sobre el cerro (ladera.js) de las que están
+// entre las manzanas.
+export function caserioOeste(conjunto, enCerro = false) {
   const celdas = new Map()
   for (const h of huellas.match(/\w{15}/g)) {
     const x = num(h.slice(0, 3)) / 2 - 2000, z = num(h.slice(3, 6)) / 2 + 400
     // En el cerro abierto ya las reparte hill.js sobre su propio relieve.
     if (cerroLibre(x, z) > (z < 615 || x > -1460 ? .3 : .9)) continue
+    if (hillFloor(x, z) > .5 !== enCerro) continue
     const c = h.slice(12).replace(/./g, '$&$&')
     const casa = { x, z, w: num(h.slice(6, 8)) / 4, d: num(h.slice(8, 10)) / 4, a: num(h[10]) * Math.PI / 36, n: +h[11], c: parseInt(c, 16), k: (Math.imul(Math.round(x * 2), 7919) ^ Math.imul(Math.round(z * 2), 104729)) >>> 0 }
     const id = Math.floor(x / lado) + ',' + Math.floor(z / lado)

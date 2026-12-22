@@ -7,6 +7,7 @@ import { vaguadaPetot } from './cuestaPetot'
 import { altitude, cerroLibre } from './grade'
 import { cajaSierra, cotaSierra } from './oeste/sierra'
 import { pisaCamino } from './oeste/caminos'
+import { mallaLadera } from './oeste/ladera'
 
 // Projected OpenStreetMap summit positions (metres). Heights, ravines and
 // individual hillside dwellings are artistic estimates from the street views.
@@ -323,6 +324,10 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
     const village = residential.mesh()
     atmospheric(village.material)
     root.add(village)
+    // Casas y caminos reales de la ladera, con la niebla del cerro.
+    const ladera = mallaLadera()
+    atmospheric(ladera.material)
+    root.add(ladera)
   }
 
   return {
