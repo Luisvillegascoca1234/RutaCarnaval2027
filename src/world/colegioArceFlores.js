@@ -147,12 +147,6 @@ function azulFlores(g,detalle){
     for(let i=0;i<7;i++)panel((i+.51)*W/7,3.384,-4.698,1.237,1.395,0x6c5551,'oficina')
   }else{
     label('Oruro',W*.182,4.698,.127,W*.205,.577,cal)
-    label('ROSSIO',W*.149,2.809,.064,W*.244,1.083,cal)
-    label('MAS',W*.502,2.841,.053,W*.236,1.483,blanco)
-    label('IPSP',W*.504,1.579,.059,W*.125,.444,cal)
-    label('ROSSIO',W*.82,2.551,.08,W*.226,.805,0xe7e7d6)
-    g.line(W*.737,1.415,W*.773,1.073,.064,.139,cal)
-    g.line(W*.773,1.073,W*.849,1.982,.065,.15,cal)
     garabato(g,W*.024,W*.215,1.461,0xcfe0e3)
   }
   for(const t of [.332,.683]){

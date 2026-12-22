@@ -109,11 +109,8 @@ function blancaHerreraOeste(g,detalle) {
     for(const y of [4.331,6.538])band(y,.102,.119,cal)
     if(!seis)plantaBaja(g,false)
   }else if(seis){
-    // Resto de la pintura mural en la foto de julio de 2015.
-    label('MAS',W*.476,3.386,.053,W*.831,1.36,azul)
-    for(let i=0;i<3;i++)g.line(W*(.224+.067*i),1.523,W*(.443+.067*i),2.442,.052,.183,azul)
+    // En 2015 llevaba propaganda electoral; aquí, el muro repintado.
     panel(W*.753,1.989,.049,W*.234,1.432,0xe1ded6)
-    label('I.P.',W*.782,.757,.066,.766,.426,cal)
   }else plantaBaja(g,true)
   const n=seis?1:3
   for(let i=0;i<n;i++)ventana(g,detalle,(i+.5)*W/n,5.412,1.488,1.49,0x684839,'visillo',.061,2)

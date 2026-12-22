@@ -372,8 +372,7 @@ function portonCivicaMierO(g, detalle) {
   if (!detalle) {
     box(p0 / 2, H / 2 - .1, -.14, p0, H - .2, .28, 0xe3dfd6)
     box(p0 / 2, H - .12, -.14, p0 + .06, .12, .4, 0xb4aa9a)
-    panel(3.6, 2.25, .012, 3.1, 1.95, 0x5e86b4)
-    panel(4.25, 1.75, .018, 1.35, 1.6, 0xd9a88c)
+    panel(3.6, 2.0, .012, 3.1, 1.7, 0x9fb2c6)
     panel(1.15, 1.9, .012, 1.9, 3.2, 0xf1f0ea)
     zocalo(g, false, 0, p0, .42, 0xbdb3a4)
     for (const [a, b] of [[p0 + .1, .55], [W - .42, .84]]) {
@@ -383,6 +382,8 @@ function portonCivicaMierO(g, detalle) {
     for (const [s, c] of [[-1, 0x5a3426], [1, 0x231f1f]]) panel(gm + s * q / 2, 1.8, .03, q - .04, 3.4, tinte(c, 1.3), 'metal')
     panel(gm, 3.62, .02, g1 - g0, .16, 0x1d1b1b)
   } else {
+    // La pintura vieja del muro asoma a trozos bajo el encalado.
+    for (let k = 0; k < 26; k++) panel(2.2 + r() * 2.8, 1.25 + r() * 1.5, .016, .18 + r() * .5, .1 + r() * .3, [0xe3dfd6, 0xf1f0ea, 0xd6cfc4][k % 3])
     for (const s of lados) {
       const x = gm + s * q / 2
       frame(x, 1.8, .08, q - .14, 3.3, s < 0 ? 0x452619 : 0x171616, .06, .05)

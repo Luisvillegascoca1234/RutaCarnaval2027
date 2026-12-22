@@ -930,20 +930,12 @@ export function leonPaint(id, tools) {
       wall(3, 490)
       door(168, 152, 144, red, 2, true)
     }
-    if (p === -922 || p === -933 || p === -912) {
+    // De la tapia de campaña queda el paño central; los otros dos van repintados.
+    if (p === -922) {
       rect(0, 54, 512, 377, 0x345579)
-      if (p === -922) {
-        text('Víctor Hugo', 232, 137, 386, 119, cream, 'Georgia')
-        text('GOBERNADOR', 268, 260, 452, 89, cream)
-        text('2020', 376, 354, 165, 77, cream)
-      } else if (p === -933) {
-        text('PODER', 401, 139, 205, 62, cream)
-        text('IP', 398, 261, 136, 109, cream)
-        text('Rossío', 133, 161, 203, 85, cream, 'Georgia')
-      } else {
-        text('Somos', 278, 178, 298, 71, cream)
-        text('MAS', 333, 287, 293, 161, cream)
-      }
+      text('Víctor Hugo', 232, 137, 386, 119, cream, 'Georgia')
+      text('GOBERNADOR', 268, 260, 452, 89, cream)
+      text('2020', 376, 354, 165, 77, cream)
     }
     wall(26, 481, true)
     wall(55, 432)

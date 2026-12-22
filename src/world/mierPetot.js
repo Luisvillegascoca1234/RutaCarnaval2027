@@ -168,8 +168,7 @@ export const mierPetot = [
       norte(0, 9.9, 3.75, 0xe3dfd6, propio, 'portonCivicaMierO'),
       norte(9.9, 15.9, 3.9, 0xd9cdb6, {
         fondo: .4, remate: 'pretil', remateColor: 0xc9bca4, zoc: mamposteria(.45),
-        pinta: [[9.95, 15.9, .15, 2.25, 0x2b6ca4], [9.95, 15.9, 2.25, 3.0, 0xd9d2c2], [11.0, 13.4, 2.2, 2.32, 0xd98a8a]],
-        textos: [['MAS-IPSP VIVIANA', 13.4, 2.68, 3.9, .34, 0x5a93bd], ['ALCALDESA', 13.0, .78, 4.7, .62, tiza]],
+        pinta: [[9.95, 15.9, .15, 2.25, 0x2b6ca4], [9.95, 15.9, 2.25, 3.0, 0xd9d2c2]],
         roturas: [[10, 15.8, .2, 2.2, 46, 0xd9a583], [10, 15.8, .2, 1.2, 14, 0xcbbca4]],
       }),
       norte(15.9, 25.4, 4.9, 0xddd1b8, {
@@ -216,8 +215,7 @@ export const mierPetot = [
       norte(80.3, 92.6, 4.3, 0xe2d6bc, {
         tejado: { tipo: 'chapa', sube: 1.0, vuelo: .35, color: 0xb9bcba, fascia: [.2, 0x9a9c98] }, zoc: mamposteria(.85, 0x94866e),
         pinta: [[80.65, 81.2, 1.9, 4.0, azulMas], [81.75, 82.35, .82, 2.65, azulMas], [82.35, 82.55, .82, 2.65, 0x1f1f22], [82.55, 82.75, .82, 2.65, tiza], [82.75, 91.5, .82, 2.65, azulMas], [91.5, 91.7, .82, 2.65, tiza], [91.7, 91.9, .82, 2.65, 0x1f1f22], [91.9, 92.6, .82, 2.65, azulMas]],
-        textos: [['MAS', 80.92, 3.2, .5, .26, tiza], ['MAS', 82.05, 2.15, .5, .24, tiza], ['IPSP', 82.05, 1.4, .5, .18, tiza], ['VICTOR HUGO V.', 85.1, 2.32, 4.5, .5, tiza], ['GOBERNADOR', 85.75, 1.44, 5.8, 1.0, tiza],
-          ['M', 88.95, 2.3, .46, .42, tiza], ['A', 89.4, 1.8, .46, .42, tiza], ['S', 89.95, 1.3, .46, .42, tiza], ['A', 90.6, 2.05, .46, .5, tiza], ['S', 91.1, 1.45, .46, .5, tiza], ['PIPO', 87.6, 3.1, 2.3, .7, 0x6fb0d6], ['LPC', 92.25, 1.8, 1.2, .34, tiza, { roll: -Math.PI / 2 }]],
+        textos: [['PIPO', 87.6, 3.1, 2.3, .7, 0x6fb0d6], ['LPC', 92.25, 1.8, 1.2, .34, tiza, { roll: -Math.PI / 2 }]],
         vanos: [['reja', 85.3, 1.35, .75, 0x46352c, 2.75], ['reja', 90.95, 1.3, .75, 0x46352c, 3.0]], bajantes: [[81.6, .8, 3.9, acero]], garabatos: [[81.8, 82.7, 2.85, 0x3a3a3a]],
         roturas: [[82.8, 91.4, .85, 1.1, 10, 0xb9ab8e]],
       }),
@@ -238,7 +236,7 @@ export const mierPetot = [
         textos: [['SUBE', 118.4, 2.5, 1.4, .34, 0x8fb7d3], ['DORIS ROCABADO', 119.2, 1.6, 4.9, .48, tiza], ['ASAMBLEÍSTA', 119.3, .95, 3.7, .42, tiza], ['LPC', 116.05, 1.5, 1.1, .2, tiza, { roll: -Math.PI / 2 }]],
         garabatos: [[121.4, 122.4, 1.55, tiza]], roturas: [[116.6, 122.2, .55, 1.3, 14, 0x6fa3c9]],
       }),
-      norte(123.0, 126.5, 3.4, 0xe4d8be, { fondo: .4, remate: 'pretil', remateColor: 0xd2c6a9, zoc: mamposteria(.85, 0xa89a7c), garabatos: [[123.1, 124.2, 1.5, 0x5b8fa8], [124.2, 126.3, 1.4, 0x7c9fae]], textos: [['MAS', 125.3, 2.55, .5, .3, 0xa8423a]] }),
+      norte(123.0, 126.5, 3.4, 0xe4d8be, { fondo: .4, remate: 'pretil', remateColor: 0xd2c6a9, zoc: mamposteria(.85, 0xa89a7c), garabatos: [[123.1, 124.2, 1.5, 0x5b8fa8], [124.2, 126.3, 1.4, 0x7c9fae]] }),
       norte(126.5, 137.92, 4.05, 0xe7dcc4, {
         ...pabellonCam, nivelar: pabellon,
         tejado: { tipo: 'chapa', sube: 1.15, vuelo: .5, color: 0xa9988c, fascia: [.22, acero], agua: 'der' },

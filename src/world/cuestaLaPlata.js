@@ -59,7 +59,6 @@ function placa(g,p,x,y,b,h,v,c){
 }
 
 const anuncio=frente(8.192,8.635,12.81,.103,-4.431)
-const mural=frente(1.071,-11.444,10.94,-2.677,-5.375)
 const paleta=[0x395da4,0x59a9bc,0xe4af3f,0x7eb28b,0x308573,0xd17036,0xd65d45]
 
 function nicho(g){
@@ -77,11 +76,6 @@ function nicho(g){
 }
 
 function carteles(g){
-  placa(g,mural,0,0,6.026,1.72,.038,0x336287)
-  placa(g,mural,2.449,0,.842,1.104,.059,0xdddaca)
-  placa(g,mural,2.449,0,.759,1.025,.069,0x416988)
-  g.viga(mural(2.164,.411,.088),mural(2.74,-.437,.088),.071,cal)
-  g.viga(mural(2.164,-.441,.088),mural(2.741,.413,.088),.072,cal)
   const p=anuncio
   placa(g,p,0,0,1.913,1.053,.064,0x9f345b)
   placa(g,p,0,-.254,1.128,.137,.086,amarillo)
@@ -93,7 +87,6 @@ function carteles(g){
 function letreros(escribir){
   rotuloSalud(escribir)
   const texto=(p,s,b,h,x,y,d,c)=>escribir(s,b,h,c,(u,v)=>p(x+u,y+v,d))
-  texto(mural,'MAS - IPSP',4.583,.817,-.413,.034,.073,0xd5d1c0)
   for(const [i,l] of [...'MENINOS'].entries()){
     const x=(i-3)*.205
     texto(anuncio,l,.199,.273,x,.214,.096,cal)

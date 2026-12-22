@@ -303,7 +303,7 @@ const salmonAltoCoL = medido(18.7, 33.3, (e) => {
 const muralAzulCoL = medido(33.3, 49.86, (e) => {
   const az = 0x2f62a8, bl = 0xe9eef2
   e.pano(33.3, 49.86, 0, 3.5, 0x8f8a80); e.pano(33.6, 49.8, .1, 3.2, az, .015); calvas(e, 33.7, 49.7, .1, .6, 16, 0x8a8478); e.caja(33.3, 49.86, 3.4, 3.6, -.1, .5, 0x9a9488); for (const [a, b] of [[36, 38.4], [39.7, 42.2], [44, 46]]) { e.pano(a - .08, b + .08, .1, 2.9, 0x3a2f2a, .03); e.persiana(a, b, 2.85, 0x8f5a40) }
-  letras(e, [['CON', 34.1, 35.3, 1.75, .36], ['EVO', 34, 35.4, 1.3, .42], ['VAMOS', 33.9, 35.6, .85, .34], ['CLAUDIA', 46.4, 49.2, 1.1, .5]], bl); e.fino(() => { e.vertical('MAS', 39.05, .5, 2.7, .55, bl, .045); e.linea(34.3, 2.8, 34.9, 2.3, .16, bl, .045); e.linea(34.35, 2.35, 34.85, 2.75, .05, bl, .046); for (let k = 0; k < 3; k++) e.linea(35 + k * .18, 2.2, 35.3 + k * .18, 2.75, .04, bl, .045) }); e.ventana(47, 48.2, 1.7, 2.6, 0x5a6a72)
+  e.pano(33.8, 35.8, .7, 2.9, bl, .02); e.pano(46.2, 49.4, .8, 1.6, bl, .02); e.ventana(47, 48.2, 1.7, 2.6, 0x5a6a72)
   // Casa de ladrillo retirada por encima de las tiendas.
   e.caja(33.3, 49.86, 3.5, 6.6, -9, -.6, lad); e.caja(38, 49.86, 6.6, 8.6, -9, -2.2, lad); e.en(-.6, (m) => { m.trama(33.3, 49.86, 3.6, 6.6, claro, 'ladrillo', 1.9, 1.3, .01); for (const [a, b] of [[35.2, 36.5], [38.4, 39.8], [42, 43.4], [46, 48]]) m.ventana(a, b, 4.1, 5.2, 0x4a5a62, { hojas: 3 }); m.caja(33.3, 49.86, 6.45, 6.65, 0, .1, 0xa39e94) }); e.en(-2.2, (m) => { m.trama(38, 49.86, 6.6, 8.6, claro, 'ladrillo', 1.9, 1.3, .01); m.ventana(41, 42.6, 7.1, 8.1, 0x4a5a62, { hojas: 3 }) })
 })
