@@ -24,8 +24,8 @@ export const villarroel = calle('AV. VILLARROEL', 'RAIKA BACKOVIC', 'TEJERINA',
     ...puestos(78.6, 94.9, 2.8),
   ], { arboles: [45, 61, 64.6], postes: [40, 71] }),
   // Vuelta de los puestos hacia la calle lateral.
-  norte('166.59,217.08', [lote(3.9, 2.9, 0x4f7a9c, 'c2.8x2.2@2:a', null, { cub: ['chapa', .4, 0xa9a299], fondo: 3 })]),
-  norte('169.56,217.24', [lote(3, 2.9, 0xb5aea2, 'c2.2x2.2@1.5:v', null, { cub: ['chapa', .4, 0xa9a299], fondo: 3 })]),
+  norte('166.59,217.08', [lote(3.9, 2.9, 0x4f7a9c, 'c2.8x2.2@2:a', null, { cub: ['chapa', .4, 0xa9a299], fondo: 3 })], { sinEje: true }),
+  norte('169.56,217.24', [lote(3, 2.9, 0xb5aea2, 'c2.2x2.2@1.5:v', null, { cub: ['chapa', .4, 0xa9a299], fondo: 3 })], { sinEje: true }),
   norte('223.8,234.67', [
     // Muro de ladrillo del esqueleto de hormigón (piezas.js).
     tapia(35, 1.75, 0xb0705a, '', { coro: 0x9c6a56 }),
@@ -65,7 +65,7 @@ export const villarroel = calle('AV. VILLARROEL', 'RAIKA BACKOVIC', 'TEJERINA',
     lote(84, 11, LAD, 'g2.6x2.4@76.4:r p@79:m c2.2@81.8:g', 'v1.8x1.4*3:n', { n: 3, base: 2.9, lad: 1, vu: .3, zoc: [2.8, 0xa99f90], fondo: 11 }),
     lote(94, 6.4, cal, 'v1.6x1.2@86.4:n p@88.8:m g2.4x2.3@92:n', 'v1.6x1.2*3:n', { base: 2.9, vu: .3 }),
     lote(104.5, 10.8, 0xc49a84, 'c2.4@96.2:g c2.4@99.4:g p@102.4:m', 'v1.9x1.5*3:n', { n: 2, base: 3.2, lad: 1, zoc: [3, 0xb9b0a2], pret: .5, fondo: 11 }),
-  ], { arboles: [28, 50, 70, 90] }),
+  ], { sinEje: true }),
 )
 
 export const rotonda = [

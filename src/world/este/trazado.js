@@ -1,10 +1,18 @@
 // Ajustes de trazado de la zona este. Sin dependencias pesadas: lo leen la
 // geometría de las manzanas, las cubiertas y las pruebas.
+import { predio } from '../predios'
 import { retranqueos } from './patios'
 
 // Chaflanes: bisel(x, z, a, b, corte, calle, frente), con (x, z) el vértice de
 // la línea municipal y (a, b) el del bordillo, los dos en el contorno original.
-export function chaflanesEste(bisel) {}
+const curva = (estilo, h, color, radio, extras) => predio(1, estilo, h, color, [], { curva: radio, plainRoof: true, sinPlaca: true, sinBajante: true, ...extras })
+export function chaflanesEste(bisel) {
+  bisel(-25.3, 556.67, -27.17, 557.81, 4.5, 'LEÓN', curva('curvaLadrilloEs', 11.2, 0xb9b09c, 4.5, { fondo: 3.2 }))
+  bisel(-35.19, 552.68, -34.26, 554.95, 3, 'LEÓN', curva('curvaEs', 9.5, 0xcdc2ac, 3, { fondo: 2, f: 0xe3dfd3, ca: 0xcdc2ac, base: 3.4,
+    vanos: [['puerta', 1.3, 1.3, 2.5, 0x2e2a28], ['ventana', 4.75, 1.7, 1, 0x6b4632], ['ventana', 7.3, 1.7, 1, 0x6b4632]] }))
+  bisel(22.65, 380.79, 21.58, 378.95, 4.8, 'AROMA', curva('curvaBlancaEs', 11.2, 0xe3e1d9, 4.8, { fondo: 3.4 }))
+  bisel(151.2, 406.31, 149.47, 407.39, 3, 'BRASIL', curva('curvaSalmonEs', 7.4, 0xcf8a74, 3, { fondo: 2.1 }))
+}
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
 // arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro.
@@ -38,6 +46,9 @@ export function anchosEste(align) {
     [-49.83, 677.31, -27.76, 566.98], [-51.58, 678.43, -28.94, 565.2])
   align({ muro: [-5.2, -4.4], borde: [-5.2, -4.4] },
     [-62.56, 685, -90.1, 784.63], [-60.71, 683.94, -89.06, 786.48])
+  // León nace ancha en Raika Bakovic: la casa de ladrillo queda seis metros al norte.
+  align({ muro: [-3, -6.2], borde: [-1.6, -4] },
+    [11.28, 564.38, -25.3, 556.67], [12.39, 566.15, -27.17, 557.81])
   // Avenida Brasil: al sur de León las dos líneas van unos 4 m al oeste.
   align({ muro: [0, -1.8], borde: [0, -1.8] },
     [85.49, 456.92, 57.83, 576.71], [87.28, 455.84, 58.94, 578.57])
@@ -49,10 +60,11 @@ export function anchosEste(align) {
     [42.3, 699.76, 70.6, 590.99], [40.48, 700.82, 69.52, 589.17])
   align(-3.6, [24.27, 706.09, -2.7, 808.45, 2], [26.12, 705, -1.48, 810.32, 2])
   align(3.6, [12.64, 812.55, 39.58, 710, 2], [10.95, 813.65, 38.53, 708.16, 2])
-  // Transversales cuya calzada real va unos metros más al sur que en el mapa.
+  // Transversales cuya calzada real va unos metros más al sur que en el mapa. La acera
+  // norte avanza como mucho 1,7 m para que el eje siga dentro de la calzada.
   align(-2,
     [-7.73, 698.37, 24.27, 706.09], [-8.81, 696.57, 26.12, 705])
-  align(2,
+  align(1.7,
     [26.99, 695.84, -5.24, 688.07], [28.08, 697.65, -7.02, 689.18])
   align(-2.4,
     [39.58, 710, 68.67, 717.85], [38.53, 708.16, 70.51, 716.79],
@@ -60,24 +72,34 @@ export function anchosEste(align) {
     [114.54, 730.18, 148.27, 738.9], [113.45, 728.35, 150.12, 737.83],
     [155.53, 740.78, 185.31, 748.48], [154.47, 738.96, 187.12, 747.4],
     [192.57, 750.36, 229.69, 759.96], [191.48, 748.53, 231.52, 758.88])
-  align(2.4,
+  align(1.5,
     [180.22, 736.22, 42.3, 699.76], [181.3, 738.05, 40.48, 700.82],
     [232.72, 749.79, 190.48, 738.87], [233.7, 751.6, 188.65, 739.95])
   align(-2.4,
     [256.97, 394.12, 360.01, 420.46], [255.9, 392.3, 361.95, 419.4])
-  align(2.4,
+  align(1.5,
     [363.41, 410.38, 259.68, 383.87], [364.39, 412.18, 257.84, 384.95])
   align(-1.8,
     [171.5, 320.91, 259.48, 343.22], [170.41, 319.09, 261.32, 342.14],
     [269.74, 345.87, 374.05, 373.43], [268.67, 344.04, 375.91, 372.37])
-  align(1.8,
+  align(1.7,
     [262.31, 333, 174.07, 310.63], [263.35, 334.81, 172.25, 311.71],
     [376.91, 363.22, 272.58, 335.66], [377.96, 365.05, 270.71, 336.72])
+  // 21 de Enero: la acera sur real mide tres metros y queda más al sur; la norte
+  // avanza lo que deja el eje.
+  align({ muro: [-.6, -3.3], borde: [-.4, -2.4] },
+    [146.93, 416.13, 234.11, 439.56], [146.38, 414.43, 235.91, 438.49])
+  align({ muro: -3.3, borde: -2.4 },
+    [244.35, 442.31, 315.64, 461.46], [325.87, 464.21, 344.29, 469.16],
+    [243.25, 440.46, 317.48, 460.4], [324.82, 462.37, 346.09, 468.09])
+  align(1.5,
+    [236.7, 429.28, 151.2, 406.31], [346.78, 458.85, 246.94, 432.03],
+    [237.76, 431.12, 149.47, 407.39], [347.88, 460.7, 245.1, 433.09])
   // Lo mismo, hacia el este, en las calles paralelas del borde.
   align(-2.4,
     [276.33, 619.76, 303.28, 513.26], [274.52, 620.79, 302.19, 511.43],
     [190.48, 738.87, 219.07, 628.43], [188.65, 739.95, 217.98, 626.63])
-  align(2.4,
+  align(1.5,
     [293.01, 510.61, 262.52, 628.91], [208.76, 625.96, 180.22, 736.22],
     [210.59, 624.86, 181.3, 738.05])
   align({ muro: [0, -3], borde: [0, -3] },
