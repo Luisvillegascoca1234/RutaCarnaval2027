@@ -1,3 +1,4 @@
+import { suelosNoreste } from './noreste/suelos'
 import { muroVillarroel } from './distribuidorVillarroel'
 import { originalRing } from './lineaMunicipal'
 import { plazaPoint } from './frentePlaza'
@@ -116,6 +117,7 @@ const plazas = new Map([
   ['-1523.31,1150.51', 0xb3ab9c],
   ['-1310.53,1345.98', 0xc9c1b1],
   ['-968.39,1612.37', 0xb2a99b],
+  ...suelosNoreste,
 ])
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
