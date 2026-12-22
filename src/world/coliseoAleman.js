@@ -78,8 +78,8 @@ function flancoColiseo(g,detalle){
   if(!detalle)nave.panel(5.5,11.3,.03,6.2,.9,sombra,'cristal')
 }
 
-// Muro del club de tenis con olas verdes pintadas. a=0 al este y a=W en
-// la esquina de Baptista, donde un machón remata la tapia.
+// Muro del club de tenis sobre Sucre con olas verdes pintadas. a=0 al este y
+// a=W junto al pilar izquierdo de la puerta diagonal en la esquina de Baptista.
 const bandaTenis=[[0,1.3],[3,.9],[5.6,2.9],[7.8,3.1],[9.6,2.4],[11,2.3],[12.5,2.8],[14.5,3.6],[16.2,4.2]]
 const bandaTenisAlta=[[15.4,.3],[17.6,1.25],[20.4,1.1],[22.3,1.66],[23.7,2.3],[25.3,3.1],[27,3.25],[30,2.4],[32.6,4.2],[36.7,4.2]]
 const bajoTenis=[[14.8,0],[16.2,1.5],[16.7,4.2]], bajoTenisAlto=[[32.6,0],[33.6,1.85],[35.1,2.8],[36.7,2.75]]
@@ -90,19 +90,18 @@ function perfilTenis(p,x){
   return p[p.length-1][1]
 }
 function muroTenis(g,detalle){
-  const {W,box,quad,line,panel,ring,label}=g, h=5.4, z=1.2, e=W/37.4, claro=0xbfd6c4, verde=0x7fb28c
+  const {W,box,quad,panel,ring,label}=g, h=5, z=1.15, e=W/37.4, claro=0xbfd6c4, verde=0x7fb28c
   const franja=(a,b,alto,bajo,d,c,mas=0)=>{ for(let x=a;x<b-.01;x+=.4){ const q=Math.min(b,x+.4), y=t=>z+Math.min(h-z,perfilTenis(alto,t)+mas), y0=t=>z+(bajo&&t>bajo[0][0]?perfilTenis(bajo,t):0); quad([x*e,Math.min(y0(x),y(x)),d],[q*e,Math.min(y0(q),y(q)),d],[q*e,y(q),d],[x*e,y(x),d],c) } }
   if(!detalle){
     volumen(g,0,W,0,-.28,0,h,0xeeece8)
     box(W/2,h+.05,-.14,W,.1,.42,0x7d6a4c)
-    franja(0,16.7,bandaTenis,bajoTenis,.012,claro,.28); franja(15.4,36.7,bandaTenisAlta,bajoTenisAlto,.012,claro,.28)
-    franja(0,16.7,bandaTenis,bajoTenis,.018,verde); franja(15.4,36.7,bandaTenisAlta,bajoTenisAlto,.018,0xa6c9ad)
+    franja(0,16.7,bandaTenis,bajoTenis,.012,claro,.28); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.012,claro,.28)
+    franja(0,16.7,bandaTenis,bajoTenis,.018,verde); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.018,0xa6c9ad)
     panel(W/2,z/2,.02,W,z,0x8d7c7e)
-    box(W-.36,2.45,-.12,.72,4.9,.78,0xc3b8a6); box(W-.36,4.96,-.12,.8,.12,.86,0x9b8d78)
     return
   }
   // Cintas quebradas de borde negro con su sol naranja.
-  for(const [a,b,y,q] of [[5.7,8.3,.85,.3],[14,18.2,2.9,.55],[27.6,30,1.4,.3],[31.8,34.4,2.75,.36]]){
+  for(const [a,b,y,q] of [[5.7,8.3,.85,.3],[14,18.2,2.9,.55],[27.6,30,1.4,.3],[31.8,34.4,2.6,.34]]){
     const n=5, pt=k=>[(a+(b-a)*k/n)*e,z+y+(k%2?-q:q)*(1-.09*k)], m=k=>{const [x0,y0]=pt(Math.floor(k)),[x1,y1]=pt(Math.min(n,Math.floor(k)+1)),t=k%1,s=t*t*(3-2*t);return [x0+(x1-x0)*t,y0+(y1-y0)*s]}
     for(const [d,w,c] of [[.024,.4,0x34343c],[.028,.27,0xe3e0e2]])for(let k=0;k<n*5;k++){const [x0,y0]=m(k/5),[x1,y1]=m((k+1)/5);quad([x0,y0-w/2,d],[x1,y1-w/2,d],[x1,y1+w/2,d],[x0,y0+w/2,d],c)}
     ring((a+b)/2*e,z+y+q+.3,.026,.13,.13,.05,0xd9a25c,14)
@@ -111,7 +110,65 @@ function muroTenis(g,detalle){
   for(const [a,b,y,c] of [[8.4,11.4,1.38,0x2a2a2a],[13.4,15,1.4,0x2a2a2a],[15.6,19,1.7,0x303033],[19.4,21.4,1.75,0xd9ddd9],[21.8,25.6,1.75,0x2b2b2b],[1.2,4.4,1.06,0xd9d6d2],[5,9,1.02,0xe3e0e4],[17.4,21,1.02,0x4a6d9c],[31.6,34,1.75,0x5b97c4],[34.3,36.2,1.8,0x35353a]])
     garabato(g,a*e,b*e,y,c,.034)
   for(const [x,y,b,k] of [[2.5,.5,2.2,.88],[13,.4,2.6,1.1],[19,.7,2.4,.9],[30.5,.5,3,1.08]])panel(x*e,y,.022,b,.5,tinte(0x8d7c7e,k))
-  quad([W-.02,.3,.4],[W-.02,.3,.42],[W-.02,3.7,.42],[W-.02,3.7,.4],0x8d8a84)
+  // Medidor junto al pilar y postes altos de la malla atrapapelotas.
+  box(W-1.35,1.38,.08,.32,.46,.16,0xe2dfd5)
+  for(let x=4;x<W-2;x+=7)box(x,h+.85,-.14,.05,1.7,.05,0x5c5a54)
+}
+
+// Puerta diagonal del Oruro Tenis Club en el chaflán de Sucre y Baptista:
+// dos pilares altos de cemento gastado y reja verde de dos hojas, calada
+// arriba y abajo para dejar ver la cancha de polvo de ladrillo. a=0 lado Sucre.
+function puertaTenis(g,detalle){
+  const {W,box,panel,mosaico,quad}=g
+  const pIzq=.72, pDer=.68, hIzq=5.05, hDer=4.55
+  const a0=pIzq, a1=W-pDer, mid=(a0+a1)/2, d=-.22
+  const verdeReja=0x2e664c, chapaVerde=0x376a52
+  if(!detalle){
+    // Pilares de cemento gastado flanqueando el chaflán.
+    volumen(g,0,pIzq,.06,-.7,0,hIzq,0xb8ae9a)
+    mosaico(pIzq/2,hIzq/2,.065,pIzq,hIzq,0xc2b8a4,'cemento',1.8,1.8)
+    box(pIzq/2,hIzq+.05,-.32,pIzq+.06,.1,.82,0x9e9482)
+    panel(.08,2.2,.068,.16,4.2,0xeceae2)
+    volumen(g,a1,W,.06,-.68,0,hDer,0xb5ab97)
+    mosaico(a1+pDer/2,hDer/2,.065,pDer,hDer,0xbfb5a1,'cemento',1.8,1.8)
+    box(a1+pDer/2,hDer+.05,-.31,pDer+.06,.1,.8,0x9c9280)
+    // Umbral y entrada de tierra roja hasta las canchas, con malla verde al fondo.
+    suelo(g,a0-.1,a1+.1,.06,-.55,.04,0xb4ac9e)
+    suelo(g,-.2,W+.2,-.55,-13.8,.14,0xb8643f)
+    quad([.2,.15,-4.4],[W-.2,.15,-4.4],[W-.2,.15,-4.52],[.2,.15,-4.52],0xf0eee6)
+    quad([.2,.15,-9.8],[W-.2,.15,-9.8],[W-.2,.15,-9.92],[.2,.15,-9.92],0xf0eee6)
+    // Red de tenis y paraviento verde visibles a través de la reja calada.
+    box(mid,.6,-7.1,W-.6,.82,.04,0x2b302e)
+    box(mid,1.03,-7.1,W-.6,.07,.05,0xf1f0ea)
+    volumen(g,.1,W-.1,-10.8,-10.9,0,2.25,0x397a61)
+    for(const x of [.5,mid,W-.5])box(x,1.7,-10.85,.07,3.4,.07,0x2f5e4b)
+    // Reja verde calada de dos hojas: abierta abajo (0.08..0.70) y arriba (2.38..3.48).
+    for(const x of [a0+.04,mid-.04,mid+.04,a1-.04])box(x,1.78,d,.06,3.4,.06,verdeReja)
+    for(const y of [.1,.7,2.38,2.94,3.46]){
+      box((a0+mid)/2,y,d,mid-a0-.06,.055,.055,verdeReja)
+      box((mid+a1)/2,y,d,a1-mid-.06,.055,.055,verdeReja)
+    }
+    for(const [l,r] of [[a0+.07,mid-.07],[mid+.07,a1-.07]]){
+      const n=Math.max(5,Math.round((r-l)/.19))
+      for(let i=1;i<n;i++)box(l+(r-l)*i/n,1.78,d,.028,3.36,.028,verdeReja)
+      box((l+r)/2,1.54,d,r-l,1.64,.026,chapaVerde)
+      panel((l+r)/2,1.54,d+.016,r-l,1.64,0x457c61,'metal')
+    }
+    return
+  }
+  // Óxido y pintura gastada sobre la chapa media, con textura para evitar parches planos.
+  const manchas=[
+    [a0+.38,1.32,.52,.42,0x5a5741],[a0+1.08,1.72,.58,.46,0x64503b],[a0+.82,1.12,.44,.34,0x48624d],
+    [mid+.44,1.56,.56,.48,0x624f3a],[mid+1.16,1.28,.54,.44,0x575640],[mid+.92,1.88,.48,.38,0x4a6650],
+    [a0+.56,1.68,.18,.22,0x9fa095],[mid+.72,1.42,.2,.18,0x9b9d92],
+  ]
+  for(const [x,y,b,h,c] of manchas)panel(x,y,d+.02,b,h,c,'estuco')
+  for(const [l,r] of [[a0+.07,mid-.07],[mid+.07,a1-.07]])box((l+r)/2,1.54,d+.012,r-l,.04,.04,verdeReja)
+  // Desconchones claros en los pilares y postes altos de la red.
+  for(const [x,y,b,h,c] of [[.14,1.6,.22,1.8,0xe6e3da],[.48,.42,.38,.75,0x998f7e],[a1+.28,.45,.42,.8,0x978d7c]])
+    panel(x,y,.072,b,h,c)
+  box(pIzq/2,hIzq+.85,-.32,.05,1.7,.05,0x5c5a54)
+  box(a1+pDer/2,hDer+.85,-.31,.05,1.7,.05,0x5c5a54)
 }
 
 function ola(g,a0,a1,d,base,amplitud,c){
@@ -119,34 +176,51 @@ function ola(g,a0,a1,d,base,amplitud,c){
   const y=x=>base+amplitud*Math.sin(x*.41)+.22*amplitud*Math.sin(x*1.27)
   for(let i=0;i<n;i++){
     const x0=a0+(a1-a0)*i/n, x1=a0+(a1-a0)*(i+1)/n
-    g.quad([x0,.26,d],[x1,.26,d],[x1,y(x1)+amplitud,d],[x0,y(x0)+amplitud,d],c)
+    g.quad([x0,.56,d],[x1,.56,d],[x1,y(x1)+amplitud,d],[x0,y(x0)+amplitud,d],c)
   }
 }
 
-// Tapia del tenis sobre Baptista: portón verde junto a la esquina,
-// muro pintado y el pabellón con cubierta de teja al sur. a=0 al norte.
+const bandaTapia=[[0,3.55],[3.5,3.35],[7.5,2.75],[12,2.15],[17.5,2.65],[23,1.85],[29.5,2.55],[36,1.75],[42,2.2]]
+
+// Tapia del club sobre Baptista: arranca alta desde el pilar derecho de la
+// puerta diagonal con olas verdes y murete de piedra en la base hasta la casa
+// club al sur. a=0 al norte (pilar de la puerta).
 function tapiaTenis(g,detalle){
-  const {W,box,panel,railing}=g, h=2.62
+  const {W,box,quad,mosaico}=g, fin=42, h0=4.45, h1=3.92
+  const alto=a=>h0+(h1-h0)*a/fin
   if(!detalle){
-    volumen(g,0,1.1,0,-.8,0,3.62,0xe9e6dc)
-    volumen(g,5.4,6.2,0,-.6,0,3.42,0xd8d4ca)
-    volumen(g,6.2,44.8,0,-.3,0,h,0xeeece3)
-    ola(g,6.2,44.8,.012,1.04,.48,0x86bf90)
-    box(3.25,.18,-.05,4.3,.36,.25,0xd8d4ca)
-    panel(3.25,1.36,-.02,4.2,2.08,0x4e8a6a,'metal')
+    // Paño del muro pintado con remate inclinado hacia la casa club.
+    quad([0,0,0],[fin,0,0],[fin,h1,0],[0,h0,0],0xeeece3)
+    quad([fin,0,-.3],[0,0,-.3],[0,h0,-.3],[fin,h1,-.3],0xe5e2d8)
+    quad([0,h0,0],[fin,h1,0],[fin,h1,-.3],[0,h0,-.3],0xc6bfb2)
+    quad([0,h0+.07,.04],[fin,h1+.07,.04],[fin,h1+.07,-.34],[0,h0+.07,-.34],0x9e927f)
+    quad([0,h0,.04],[fin,h1,.04],[fin,h1+.07,.04],[0,h0+.07,.04],0x9e927f)
+    // Olas verdes suaves que arrancan altas junto al pilar derecho.
+    for(const [d,mas,c] of [[.012,.26,0xbfd7c3],[.017,0,0x7fb48a]]){
+      for(let a=0;a<fin-.01;a+=.6){
+        const b=Math.min(fin,a+.6), ya=Math.min(alto(a)-.08,perfilTenis(bandaTapia,a)+mas), yb=Math.min(alto(b)-.08,perfilTenis(bandaTapia,b)+mas)
+        quad([a,.56,d],[b,.56,d],[b,yb,d],[a,ya,d],c)
+      }
+    }
+    // Murete bajo de piedra rústica al pie de la tapia (desde el poste).
+    const m0=1.45, hm=.56, dm=.38
+    box((m0+fin)/2,hm/2,dm/2,fin-m0,hm,dm,0x9d9079)
+    mosaico((m0+fin)/2,hm/2,dm+.004,fin-m0,hm,0xaa9d84,'piedra',2.1,1.1)
+    quad([m0,hm+.01,0],[fin,hm+.01,0],[fin,hm+.01,dm+.02],[m0,hm+.01,dm+.02],0xb3a68e)
     // Casa club: 17 m sobre Baptista y 16 m de fondo, techo de cuatro
     // aguas claro y un anexo blanco de losa hacia las canchas del norte.
-    volumen(g,44.8,W+7.2,0,-16,0,3.92,0xe6dccb)
-    cuatroAguas(g,44.8,W+7.2,0,-16,3.92,1.9,0xc9c1b2,.5)
-    volumen(g,42.4,44.8,-3.5,-13,0,3.1,0xf1efe9)
-    g.box(43.6,3.16,-8.25,2.5,.12,9.6,0xdedbd2)
-    box(25.5,h+.04,-.15,38.6,.08,.36,0xcfcbc1)
+    volumen(g,fin,W+7.2,0,-16,0,3.92,0xe6dccb)
+    cuatroAguas(g,fin,W+7.2,0,-16,3.92,1.9,0xc9c1b2,.5)
+    volumen(g,fin-2.4,fin,-3.5,-13,0,3.1,0xf1efe9)
+    box(fin-1.2,3.16,-8.25,2.5,.12,9.6,0xdedbd2)
     return
   }
-  railing(3.25,2.42,-.05,4.2,.92,0x3e7a5a)
-  for(const x of [47.4,50.9])ventanaReja(g,detalle,x,1.95,1.35,1.2,0x6b3b2c,0xece6d8,.03,2)
-  garabato(g,8,15,.8,0x3a3a3a,.022)
-  garabato(g,30,36,1,0x6b8cc9,.022)
+  for(const x of [fin+2.6,fin+6.1])ventanaReja(g,detalle,x,1.95,1.35,1.2,0x6b3b2c,0xece6d8,.03,2)
+  for(const [a,b,y,c] of [[1.6,7.2,1.45,0x353538],[8.5,14.8,1.2,0x3a3a3a],[17.4,23.2,1.35,0x4c4a46],[27.5,34.5,1.25,0x5a7cb5]])
+    garabato(g,a,b,y,c,.024)
+  // Piedras irregulares coronando el murete y postes de la red superior.
+  for(let a=1.7;a<fin-.4;a+=.95)box(a,.58,.19,.62,.09,.33,(Math.round(a*5)%3)?0x9b8e76:0xb6a990)
+  for(let a=4.5;a<fin-2;a+=7.5)box(a,alto(a)+.75,-.15,.05,1.5,.05,0x5c5a54)
 }
 
 // Tapia del club al sur de la casa club, sobre Baptista y la calle sin
@@ -251,4 +325,4 @@ function jardinPabellon(g,detalle){
   pabellonAnglo(g,detalle)
 }
 
-export const coliseoColegioAleman={cercoTenis,clubTenis,coliseoAleman,terrazaColiseo,flancoColiseo,muroTenis,tapiaTenis,muroTejaSucre,jardinPabellon}
+export const coliseoColegioAleman={cercoTenis,clubTenis,coliseoAleman,terrazaColiseo,flancoColiseo,muroTenis,puertaTenis,tapiaTenis,muroTejaSucre,jardinPabellon}

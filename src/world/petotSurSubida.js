@@ -1,3 +1,5 @@
+import { seguirTrazado } from './seguirMuro'
+
 // Arbolado y postes de Petot al sur de Murguía y la escalinata verde que sale
 // al cerro en el eje de la calle. Se miran desde el cruce: el recorrido no
 // llega hasta aquí (ver fuentes-centro.md).
@@ -19,7 +21,7 @@ const arboles = [
 // Jardín de la casa blanca: el arbusto de la esquina, el seto alto y oscuro
 // y las matas del fondo.
 const jardin = [[4.9, 3, 4.7, 'copa'], [12.8, 1.7, 3.9, 'pruned'], [30.4, 3, 7.4, 'pine'], [32.6, 3.6, 7.8, 'pine'], [34.6, 2.8, 5.6, 'copa'], [37.2, 2.4, 5, 'pruned']]
-const postes = [[23.4, -8.3], [54.5, -8.3], [83, -8.3]]
+const postes = [[23.4, -8.6], [54.5, -8.6], [83, -8.6]]
 
 export function arboladoPetotSur(conjunto) {
   conjunto(-1408.4, 1339.37, Math.atan2(.9533, -.3027), (disco, arbol) => {
@@ -86,5 +88,5 @@ const coches = [
 export function estacionarPetotSur(aparcado) {
   const giro = Math.atan2(.3027, -.9533)
   for (const [s, d, a, tipo, color] of coches)
-    aparcado(-1408.4 - .3027 * s - .9533 * d, 1339.37 + .9533 * s - .3027 * d, giro + a, tipo, color, color, 20000 + Math.floor(s / 28))
+    aparcado(...seguirTrazado(-1408.4 - .3027 * s - .9533 * d, 1339.37 + .9533 * s - .3027 * d), giro + a, tipo, color, color, 20000 + Math.floor(s / 28))
 }

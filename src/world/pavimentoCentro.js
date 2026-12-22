@@ -55,6 +55,15 @@ export function marcasCentro(stamp){
       const n=Math.max(4,Math.floor((semi*2-.15)/.824))
       for(let i=0;i<n;i++)pintar(i%4,t.paso,centro+.824*(i-(n-1)/2),.451,2.649,0xebe5ce)
     }
+    if(t.flecha){
+      const {s,sentido=1,raya,desv=0}=t.flecha, {centro,semi}=calzada(t,s)
+      const eje=centro+desv, sig=Math.sign(t.nx*Math.cos(giro)-t.nz*Math.sin(giro))||1
+      if(raya!=null)pintar(0,raya,centro,semi*2-.4,.22,0xe8e4db)
+      pintar(0,s-sentido*.38,eje,.34,2.45,0xebe5ce)
+      pintar(1,s+sentido*.8,eje-.28,.28,1.05,0xebe5ce,sentido*sig*.66)
+      pintar(2,s+sentido*.8,eje+.28,.28,1.05,0xebe5ce,-sentido*sig*.66)
+      pintar(3,s+sentido*.94,eje,.4,.52,0xebe5ce)
+    }
     if(unico && L>28){
       for(let s=L*.31;s<L-10;s+=38+r()*35)pintar(6,s,calzada(t,s).centro+.675-r()*1.991,.713,.713,0xb3aba5,6*r())
       if(!adoquin && (pagador || t.discontinua)){

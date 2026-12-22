@@ -222,6 +222,10 @@ bisel(-1196.87,677.85,-1194.99,676.89,2.7,'PETOT',ochavaCocW('ochavaDentalPetM',
 // Petot y Murguía, lado sur: el muro de ladrillo y el portón amarillo.
 bisel(-1408.4,1339.37,-1406.48,1338.29,2.5,'PETOT',ochavaCocW('muroOchavaPetS',3.2,0xa1735c,[-1408.4,1339.37],{customBlock:true,muroHasta:0,customRoof:true,fondo:.3}))
 bisel(-1399.2,1341.8,-1400.19,1339.94,3.2,'PETOT',ochavaCocW('portonAmarilloPetS',2.75,0x8795a3,[-1399.2,1341.8],{customBlock:true,muroHasta:0,customRoof:true,fondo:.3}))
+// Oruro Tenis Club (Sucre y Baptista): esquina en ángulo agudo con portón
+// diagonal; el bordillo corta más para mantener ~1,35 m de acera paralela.
+ochavas.set('-1541.03,1201.94',{corte:4.35,frente:predio(1,'puertaTenis',5,0xb8ae9a,[],{calle:'SUCRE',ochava:true,customBlock:true,customRoof:true,muroHasta:0,sinPlaca:true,sinBajante:true,plainRoof:true,nivelar:true})})
+ochavas.set('-1542.6,1199.91',{corte:5.75})
 // Presidente Montes al sur de Aldana: chaflanes vistos en 2015.
 bisel(-1181.07,1584.3,-1182.01,1582.34,1.8,'PRESIDENTE MONTES',ochavaCocW('azulTigoOchavaBalS',5.05,0x2b48a6,[-1181.07,1584.3],{customRoof:true,fondo:1.3}))
 bisel(-1191.87,1580.02,-1190.02,1579.17,1.8,'PRESIDENTE MONTES',ochavaCocW('litigioOchavaBalS',6.35,0xb09a80,[-1191.87,1580.02],{customRoof:true,fondo:1.3}))

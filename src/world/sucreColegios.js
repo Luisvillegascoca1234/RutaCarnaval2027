@@ -25,7 +25,7 @@ export const sucreColegios = [
   // de vidrios azules, los machones del solar y la casona gris de Linares.
   ...cuadra(sucre, bap, lin,
     acera(-1541.03, 1201.94, [
-      hito(37.4, 'muroTenis', 5.4, 0xf4f2ea),
+      hito(34.4, 'muroTenis', 5, 0xf4f2ea),
       hito(8, 'espejoSuc', 10.9, 0xe2b48f),
       hito(6.4, 'machonesSuc', 3.2, 0xa29b8f),
       casa(0, 19.94, 7.7, 0xa8a196, {
@@ -38,7 +38,7 @@ export const sucreColegios = [
         vanos: [['puerta', 3.55, 1.5, 3.55, 0x8a3b3a, .1, { mont: .65, marco: hueso, ancho: .42, hojas: 2, cuart: 4 }],
           ['balconera', 12.95, 1.35, 3, 0x8a3b3a, .1, { marco: hueso, ancho: .38 }]],
       }),
-    ], { aparcar: [40.2, 47.1, 60.4], postes: [1.4, 35.2, 68.9], arboles: [6.1, 12.4, 18.8, 25.3, 53, 71], poda: true })),
+    ], { aparcar: [37.2, 44.1, 57.4], postes: [1.4, 34, 66.2], arboles: [4.8, 11.2, 17.6, 24.1, 50, 67], poda: true, paso: .4 })),
 
   // Baptista, acera este, Bolívar–Sucre: el adobe largo de la esquina, la
   // casa esmeralda, la ocre de ventanas blancas y el jardín de cipreses.

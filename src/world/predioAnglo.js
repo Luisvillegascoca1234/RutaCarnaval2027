@@ -1,6 +1,8 @@
 import { altitude } from './grade'
 import { desplazar } from './anchosMedidos'
 import { moverEntero } from './moverEntero'
+import data from './startBlocks'
+import { originalRing } from './lineaMunicipal'
 
 // Predios interiores del Colegio Anglo Americano en ambas aceras de Baptista:
 // - Oeste (tras el pabellón histórico): coliseo cubierto de bóveda plateada,
@@ -16,6 +18,15 @@ const techoRojo = 0xc64d36, techoRojoOsc = 0xb0412d, pisoPatio = 0x9b6b4d, losaP
 function borde(bloqueo, x, d, X, D, r = .19) {
   const n = Math.max(1, ceil(hypot(X - x, D - d) / .3))
   for (let i = 0; i <= n; i++) bloqueo(x + (X - x) * i / n, d + (D - d) * i / n, r)
+}
+
+// Dónde quedó un vértice de muro del mapa de partida.
+function verticeMuro(X, Z) {
+  for (const [tipo, ...rings] of data.blocks) if (tipo) for (const ring of rings) {
+    const i = originalRing(ring).findIndex(([x, z]) => Math.abs(x - X) < .05 && Math.abs(z - Z) < .05)
+    if (i >= 0) return ring[i]
+  }
+  return [X, Z]
 }
 
 // Marco exacto de la fachada del jardín histórico en Baptista oeste (arista 8
@@ -123,41 +134,53 @@ function campusOesteAnglo(conjunto) {
 // crema con remate de ladrillo, pilastra alta junto al portón blanco de chapa
 // acanalada, y bóveda con lucernarios rectangulares visibles desde arriba.
 function canchaEsteAnglo(conjunto) {
-  conjunto(-1527.3, 1157.45, .318, (bloqueo, plantar) => {
-    for (let d = -9.8; d <= 9.8; d += .3) bloqueo(.12, d, .2)
+  // El muro va de jamba a jamba de los edificios vecinos, ya en su línea medida,
+  // y se dibuja entero: así no queda suelto en la acera ni parte la bóveda.
+  const x0 = -1527.3, z0 = 1157.45, ang = .318
+  const local = ([X, Z]) => [(X - x0) * cos(ang) + (Z - z0) * sin(ang), -(X - x0) * sin(ang) + (Z - z0) * cos(ang)]
+  const [sN, dN] = local(verticeMuro(-1524.04, 1148.44)), [sS, dS] = local(verticeMuro(-1530.61, 1166.46))
+  const m = Math.max(sN, sS) + .12, d0 = dN - .18, d1 = dS + .18, sIni = Math.max(1.1, m + .35), medio = (sIni + 28.4) / 2
+  conjunto(x0, z0, ang, (bloqueo, plantar) => {
+    for (let d = d0; d <= d1; d += .3) bloqueo(m, d, .2)
+    for (const [s, d] of [[sN, dN], [sS, dS]]) if (m - s > .35) for (let k = s; k <= m; k += .3) bloqueo(k, d, .2)
     // Molle frondoso que asoma tras el portón de chapa sobre Baptista (Street View).
-    plantar(1.4, 7.2, 8.5, 'copa')
+    plantar(m + 1.3, 7.2, 8.5, 'copa')
     return ({ caja, tubo, paño, viga }) => {
       // Muro sobre Baptista con zócalo, remate de ladrillo, pilastra alta y
       // portón blanco acanalado cerrando el tramo sin huecos (Street View).
-      caja(.12, 1.48, -4.4, .28, 2.96, 10.8, 0xe6dbc0)
-      caja(.12, 3.02, -4.4, .36, .14, 10.9, 0xb5795e)
-      caja(.12, 1.48, 7.8, .28, 2.96, 4.0, 0xe6dbc0)
-      caja(.12, 3.02, 7.8, .36, .14, 4.1, 0xb5795e)
-      caja(-.04, .18, -4.4, .06, .36, 10.8, 0xb7aa90)
-      caja(-.04, .18, 7.8, .06, .36, 4.0, 0xb7aa90)
+      for (const [a, b] of [[d0, 1], [5.8, d1]]) {
+        const c = (a + b) / 2, L = b - a
+        caja(m, 1.48, c, .28, 2.96, L, 0xe6dbc0)
+        caja(m, 3.02, c, .36, .14, L + .1, 0xb5795e)
+        caja(m - .16, .18, c, .06, .36, L, 0xb7aa90)
+      }
+      // Retorno hasta la jamba vecina si está más retirada que el muro.
+      for (const [s, d] of [[sN, dN], [sS, dS]]) if (m - s > .35) {
+        caja((s + m) / 2, 1.48, d, m - s + .28, 2.96, .26, 0xe6dbc0)
+        caja((s + m) / 2, 3.02, d, m - s + .36, .14, .34, 0xb5795e)
+      }
       // Pilastra alta junto al lado norte del portón (d = 1.0..2.1).
-      caja(.14, 1.95, 1.55, .52, 3.9, 1.12, 0xe5dac0)
-      caja(.14, 3.95, 1.55, .6, .14, 1.22, 0xcbc2ae)
+      caja(m + .02, 1.95, 1.55, .52, 3.9, 1.12, 0xe5dac0)
+      caja(m + .02, 3.95, 1.55, .6, .14, 1.22, 0xcbc2ae)
       // Portón doble blanco acanalado a ras de acera (d = 2.1..5.8).
-      caja(.04, 1.38, 3.95, .08, 2.74, 3.74, 0xf2f1ec)
-      for (let d = 2.2; d <= 5.7; d += .24) caja(-.02, 1.38, d, .03, 2.68, .05, 0xd4d3cc)
-      caja(-.02, 1.38, 3.95, .04, 2.72, .06, 0xbab9b2)
+      caja(m - .08, 1.38, 3.95, .08, 2.74, 3.74, 0xf2f1ec)
+      for (let d = 2.2; d <= 5.7; d += .24) caja(m - .14, 1.38, d, .03, 2.68, .05, 0xd4d3cc)
+      caja(m - .14, 1.38, 3.95, .04, 2.72, .06, 0xbab9b2)
       // Piso deportivo y líneas de fútbol de salón / básquet.
-      paño([1.2, .15, -8.8], [28.4, .15, -8.8], [28.4, .15, 8.8], [1.2, .15, 8.8], 0x4f7f84)
-      paño([3.2, .16, -7.2], [26.4, .16, -7.2], [26.4, .16, 7.2], [3.2, .16, 7.2], 0x3f6c74)
-      for (const [a, b, c, e] of [[3.2, -7.2, 26.4, -7.2], [3.2, 7.2, 26.4, 7.2], [3.2, -7.2, 3.2, 7.2], [26.4, -7.2, 26.4, 7.2], [14.8, -7.2, 14.8, 7.2]]) {
+      paño([sIni + .1, .15, -8.8], [28.4, .15, -8.8], [28.4, .15, 8.8], [sIni + .1, .15, 8.8], 0x4f7f84)
+      paño([sIni + 2, .16, -7.2], [26.4, .16, -7.2], [26.4, .16, 7.2], [sIni + 2, .16, 7.2], 0x3f6c74)
+      for (const [a, b, c, e] of [[sIni + 2, -7.2, 26.4, -7.2], [sIni + 2, 7.2, 26.4, 7.2], [sIni + 2, -7.2, sIni + 2, 7.2], [26.4, -7.2, 26.4, 7.2], [medio, -7.2, medio, 7.2]]) {
         const w = .06
         paño([a - w, .17, b - w], [c + w, .17, b - w], [c + w, .17, e + w], [a - w, .17, e + w], linea)
       }
       for (let i = 0; i < 20; i++) {
-        const p = (k) => [14.8 + 1.8 * cos(PI * k / 10), .17, 1.8 * sin(PI * k / 10)]
-        const q = (k) => [14.8 + 1.68 * cos(PI * k / 10), .17, 1.68 * sin(PI * k / 10)]
+        const p = (k) => [medio + 1.8 * cos(PI * k / 10), .17, 1.8 * sin(PI * k / 10)]
+        const q = (k) => [medio + 1.68 * cos(PI * k / 10), .17, 1.68 * sin(PI * k / 10)]
         paño(p(i), p(i + 1), q(i + 1), q(i), linea)
       }
       // Columnas metálicas, cerchas en arco y bóveda plateada con 6 lucernarios por faldón.
       const n = 14, arco = (i) => [-9.3 * cos(PI * i / n), 6.4 + 3.4 * sin(PI * i / n)]
-      for (let s = 1.6; s <= 28.4; s += 4.45) {
+      for (let s = sIni + .5; s <= 28.4; s += (27.8 - sIni) / 6) {
         for (const k of lados) tubo(s, 3.2, k * 9.3, .13, 6.4, acero)
         for (let i = 0; i < n; i++) {
           const [d0, y0] = arco(i), [d1, y1] = arco(i + 1)
@@ -170,23 +193,23 @@ function canchaEsteAnglo(conjunto) {
         // 6 lucernarios claros a lo largo de ambos lados del arco (como en el satélite).
         if (i === 3 || i === 4 || i === 9 || i === 10) {
           for (let k = 0; k < 12; k++) {
-            const s0 = 1.1 + 27.5 * k / 12, s1 = 1.1 + 27.5 * (k + 1) / 12
+            const s0 = sIni + (28.6 - sIni) * k / 12, s1 = sIni + (28.6 - sIni) * (k + 1) / 12
             paño([s0, y0, d0], [s1, y0, d0], [s1, y1, d1], [s0, y1, d1], k % 2 ? 0xedf0ea : baseCol)
           }
         } else {
-          paño([1.1, y0, d0], [28.6, y0, d0], [28.6, y1, d1], [1.1, y1, d1], baseCol)
+          paño([sIni, y0, d0], [28.6, y0, d0], [28.6, y1, d1], [sIni, y1, d1], baseCol)
         }
         paño([28.6, 6.4, 0], [28.6, y0, d0], [28.6, y1, d1], [28.6, 6.4, 0], 0xe2dccb)
       }
-      for (const k of lados) paño([1.1, 6.4, k * 9.3], [28.6, 6.4, k * 9.3], [28.6, 3.6, k * 9.3], [1.1, 3.6, k * 9.3], 0xe9e3d3)
+      for (const k of lados) paño([sIni, 6.4, k * 9.3], [28.6, 6.4, k * 9.3], [28.6, 3.6, k * 9.3], [sIni, 3.6, k * 9.3], 0xe9e3d3)
       // Tableros de básquet en ambos extremos.
-      for (const [s, k] of [[2.3, 1], [27.3, -1]]) {
+      for (const [s, k] of [[sIni + 1.2, 1], [27.3, -1]]) {
         tubo(s, 1.65, 0, .08, 3.3, 0x2d3133)
         caja(s + k * .55, 3.2, 0, .05, 1.05, 1.8, linea)
         tubo(s + k * .85, 3.02, 0, .23, .03, 0xd2552c)
       }
     }
-  })
+  }, { entero: true })
 }
 
 // Letras de trazos rectos pintadas en el piso del patio («ANGLO» leído de sur

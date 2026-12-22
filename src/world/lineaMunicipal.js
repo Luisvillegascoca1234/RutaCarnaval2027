@@ -7,6 +7,7 @@ import { ajustarRuta, esquinaMercantil } from './anchosRuta'
 import { cortarEsquinas,ochavas } from './ochavas'
 import { anchosZonas } from './zonas'
 import { esquinasLaPaz } from './laPazTrazado'
+import { esquinasBaptistaSur } from './colegiosTrazado'
 import { ensancheSucre } from './sucreTrazado'
 // El ancho por tipo de vía asignaba casi 13 m de calzada a toda 6 de
 // Octubre. Entre Ayacucho y Bolívar se ve una fila de vehículos y al sur
@@ -327,6 +328,7 @@ function esquinaMovida([x, z], alcance) {
 anchosZonas(align,aceraAncha,mover)
 mover(...esquinaMercantil)
 mover(...esquinasLaPaz)
+mover(...esquinasBaptistaSur)
 const originals = new WeakMap()
 export const originalRing = ring => originals.get(ring) || ring
 export function registrarOriginal(ring, source) {
