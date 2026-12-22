@@ -1,4 +1,5 @@
 import {cuadra,acera,predio as casa,puerta,local,porton,cortina} from './predios'
+import { lote } from './noreste/lotes'
 
 const calle='VILLARROEL'
 const arbolada=arboles=>({arboles,poda:true})
@@ -49,8 +50,10 @@ export const villarroel=[
     ],{...belzu,arboles:[19.9,27.05,34.279,49.846,69.179,74.916,78.772,83.734],poda:true,postes:[4.71,44.86,81.54],aparcar:[8.7,37.188,44.022,86.28]})),
   ...cuadra('VÁSQUEZ','OBLITAS','BELZU',
     acera(-606.44,24.88,[
-      casa(19.314,'escuela',7.38,'crema',[],{plainRoof:true}),
-      casa(24.477,'tapial',4.13,'piedra',[puerta(),porton(0x98897a)]),
+      // Muro del Liceo Antofagasta y casa vecina, vistos desde la esquina de Oblitas.
+      lote('16.71 3.1 U#9fc4dc | i0.55-2.45:1.15-2.75#eceeee i3.25-5.15:1.15-2.75#eceeee i5.95-7.85:1.15-2.75#eceeee i9.25-11.15:1.15-2.75#eceeee i11.45-13.35:1.15-2.75#eceeee i13.75-15.65:1.15-2.75#eceeee i8.3-8.75:0-3.1#eceeee i16.2-16.65:0-3.1#eceeee o1.5,4.2,6.9,10.2,12.4,14.7:1.6x1.4@1.25#4a3c32 z.6#eceeee')[0],
+      lote('10 7.2 P#e6e2dc | Q#b5483c f3.1#b5483c v1.8,4.9,8.1:2x1.3@4.3#3a302c w1.6,8:1.5x1.2 g5:2.6x2.4#6a2a2c z1#d9a898')[0],
+      casa(14.477,'tapial',4.13,'piedra',[puerta(),porton(0x98897a)]),
       casa(10.821,'adobe',4.62,'arena',[cortina(),puerta()]),
       casa(12.371,'cinta',7.948,'blanco',[puerta(),porton(),puerta()]),
       casa(11.58,'patio',3.91,'marfil',[puerta(),porton(0x84826b),puerta('malla')]),
