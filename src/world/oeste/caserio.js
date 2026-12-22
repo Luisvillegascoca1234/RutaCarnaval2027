@@ -5,7 +5,7 @@ import { huellas } from './huellas'
 // Las casas que se ven por encima de las fachadas, desde las calles altas y
 // desde el cerro: volumen, cubierta y ventanas menudas sobre la huella real.
 const muros = [0xa8876b, 0xb08d70, 0x9c7d63, 0xa98c6d, 0xb39878, 0x98806a, 0xb5a58f, 0xcfc4ae, 0xa8876b, 0xb39072, 0x9f8468, 0xc2b59f]
-const lado = 48
+const lado = 48, terraplen = [0x85705a, 0x7b6751, 0x8f7a62]
 // Suelo que se ve: la rasante más el relieve del Pie de Gallo donde aflora.
 const suelo = (x, z) => altitude(x, z) + hillFloor(x, z)
 const num = (s) => parseInt(s, 36)
@@ -25,15 +25,33 @@ export function caserioOeste(conjunto) {
   }
   for (const [id, casas] of celdas) {
     const [X, Z] = id.split(',').map((q) => (+q + .5) * lado)
-    conjunto(X, Z, 0, () => ({ paño }) => { for (const c of casas) casa(paño, c, X, Z) }, { cotaAbsoluta: true })
+    conjunto(X, Z, 0, () => ({ paño }) => { for (const c of casas) (c.w > 12 ? nave : casa)(paño, c, X, Z) }, { cotaAbsoluta: true })
   }
+}
+
+// Polideportivo cubierto: zócalo de hormigón hasta la explanada, costados
+// abiertos entre pilares y bóveda de chapa con su franja de luz. El largo, el
+// ancho y la cubierta son los del satélite; la altura, estimada.
+function nave(paño, { x, z, w, d, a, c }, X, Z) {
+  const u = Math.cos(a), v = Math.sin(a), P = (s, y, t) => [x + s * u - t * v - X, y, z + s * v + t * u - Z]
+  const cotas = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([s, t]) => suelo(x + s * u - t * v, z + s * v + t * u))
+  const bajo = Math.min(...cotas) - .5, F = Math.min(...cotas) * .6 + Math.max(...cotas) * .4, H = F + 5.6, zocalo = 0xb0a89a, pilar = 0x7f8a8c, dentro = 0x4c4f4e
+  const lado = (s, t, S, T, n) => {
+    paño(P(s, bajo, t), P(S, bajo, T), P(S, F, T), P(s, F, t), terraplen[0]); paño(P(s, F, t), P(S, F, T), P(S, F + 1.1, T), P(s, F + 1.1, t), zocalo)
+    for (let k = 0; k < n; k++) { const f = (q) => [s + (S - s) * q, t + (T - t) * q], [e, g] = f(k / n), [E, G] = f((k + .12) / n), [i, j] = f((k + 1) / n); paño(P(e, F + 1.1, g), P(E, F + 1.1, G), P(E, H, G), P(e, H, g), pilar); paño(P(E, F + 1.1, G), P(i, F + 1.1, j), P(i, H - .9, j), P(E, H - .9, G), dentro); paño(P(E, H - .9, G), P(i, H - .9, j), P(i, H, j), P(E, H, G), 0xa9adab) }
+  }
+  lado(-w, -d, w, -d, 6); lado(w, -d, w, d, 4); lado(w, d, -w, d, 6); lado(-w, d, -w, -d, 4)
+  const arco = [[-1.05, 0], [-.72, 1.7], [-.28, 2.75], [.28, 2.75], [.72, 1.7], [1.05, 0]], tonos = [oscuro(c, .8), oscuro(c, .88), 0xf0efe9, oscuro(c, .84), oscuro(c, .76)]
+  arco.slice(1).forEach(([t, h], k) => { const [T, g] = arco[k]; paño(P(w + .6, H + g, T * d), P(-w - .6, H + g, T * d), P(-w - .6, H + h, t * d), P(w + .6, H + h, t * d), tonos[k]); for (const s of [-w, w]) { paño(P(s, H, T * d), P(s, H, t * d), P(s, H + h, t * d), P(s, H + g, T * d), 0x9da3a2); paño(P(s, H, t * d), P(s, H, T * d), P(s, H + g, T * d), P(s, H + h, t * d), 0x9da3a2) } })
 }
 
 function casa(paño, { x, z, w, d, a, n, c, k }, X, Z) {
   const u = Math.cos(a), v = Math.sin(a), P = (s, y, t) => [x + s * u - t * v - X, y, z + s * v + t * u - Z]
   const cotas = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([s, t]) => suelo(x + s * u - t * v, z + s * v + t * u))
   const bajo = Math.min(...cotas), alto = Math.max(...cotas), F = Math.max(bajo, alto - 1.4) + .15, H = F + 2.65 * n, y0 = bajo - .5
-  const muro = muros[k % 12], q = (s, t, S, T) => paño(P(s, y0, t), P(S, y0, T), P(S, H, T), P(s, H, t), muro)
+  // En la cuesta la casa se apoya en un terraplén de piedra, no en un muro de su color.
+  const muro = muros[k % 12], pie = F - bajo > 1.4 ? F - .1 : y0, piedra = terraplen[k % 3]
+  const q = (s, t, S, T) => { paño(P(s, pie, t), P(S, pie, T), P(S, H, T), P(s, H, t), muro); if (pie > y0) paño(P(s, y0, t), P(S, y0, T), P(S, pie, T), P(s, pie, t), piedra) }
   q(-w, -d, w, -d); q(w, -d, w, d); q(w, d, -w, d); q(-w, d, -w, -d)
   // Las cubiertas pardas y sin brillo suelen ser losas; el resto, chapa o teja.
   const claro = (c >> 16 & 255) + (c >> 8 & 255) + (c & 255), forma = k >> 5 & 7

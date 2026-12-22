@@ -1,4 +1,5 @@
 import { altitude } from '../grade'
+import { cinturon } from './cinturon'
 import { tabla } from './tabla'
 
 // Lotes de las laderas del oeste. Cada fila de tabla.js es una arista de
@@ -68,7 +69,7 @@ function lote(codigo, semilla, cota) {
 // cuesta o sin salida, quedan sin eje.
 const adoquinadas = new Set(['CARO', 'WASHINGTON'])
 const opciones = { aparcar: [], arboles: [], postes: [] }
-export const acerasOeste = tabla.trim().split('\n').map((fila, k) => {
+export const acerasOeste = [tabla, cinturon].flatMap((t) => t.trim().split('\n')).map((fila, k) => {
   const [clave, via, lotes] = fila.split('|'), [x, z] = clave.split(',').map(Number), calle = via.replace('*', ''), cota = Math.round(altitude(x, z))
   return { x, z, calle: calle || 'LADERA OESTE', sinEje: calle === via, adoquin: adoquinadas.has(calle), desde: '', hasta: '', ...opciones, predios: lotes.split(' ').map((c, j) => lote(c, 1 + k * 131 + j * 17, cota)) }
 })
