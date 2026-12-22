@@ -105,7 +105,8 @@ function obrasBallCn(g, detalle) {
     for (let k = 0; k < 10; k++) remiendo(g, A(15.5 + 14 * r()), B + 5.1, .4 + .8 * r(), .2, junta, 1.262, k)
   }
   puerta(g, detalle, A(2.2), B + .05, .95, 2, 0x5a4636); porton(g, detalle, A(5.3), B + .05, 2.9, 2.6, 0x66383a)
-  zincs(g, detalle, A(7.3), A(14.9), 2.9, 441, zinc, .06, .3); zincs(g, detalle, A(14.9), A(30.4), 2.55, 449, oxidado, .28, .3)
+  zincs(g, detalle, A(7.3), A(14.9), 2.9, 441, zinc, .06, .3); zincs(g, detalle, A(14.9), W + .02, 2.55, 449, oxidado, .28, .3)
+  if (!detalle) caja(g, W - .06, W + .06, T(W) - .5, T(W) + 2.75, -.1, .42, 0x8a7355)
 }
 
 // Edificio de miradores ochavados entre dos pilastras rosadas.
@@ -278,4 +279,7 @@ function bloquesMontesCn(g, detalle) {
   porton(g, detalle, 25.2, T(25.2) + .05, 3.2, 2.35, 0x8a6a4c); porton(g, detalle, 30.4, T(30.4) + .05, 1.9, 2.1, 0x9c4a40)
 }
 
-export const bordeBallivian = { bajosBallCn, obrasBallCn, rosaBallCn, cercoBallCn, tapialMontesCn, torreMontesCn, casaVerdeCn, costadoVerdeCn, bloquesMontesCn }
+// Punta de la cuña: la cubre el muro de piedra de costadoVerdeCn.
+const vacioCn = () => {}
+
+export const bordeBallivian = { vacioCn, bajosBallCn, obrasBallCn, rosaBallCn, cercoBallCn, tapialMontesCn, torreMontesCn, casaVerdeCn, costadoVerdeCn, bloquesMontesCn }

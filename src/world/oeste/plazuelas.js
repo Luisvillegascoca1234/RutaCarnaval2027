@@ -123,7 +123,14 @@ function muroPanamericana(conjunto, altitude) {
   }, { cotaAbsoluta: true })
 }
 
+// Rendijas entre una manzana del paseo y la del borde, tapadas por la casa de la
+// esquina: la de Washington con la Panorámica y la de Presidente Montes.
+function rendijas(conjunto) {
+  for (const [x, z, r] of [[-980.05, 653.3, 1.2], [-1221.1, 1673.7, 1.3]]) conjunto(x, z, 0, (obstaculo) => { obstaculo(0, 0, r); return () => {} })
+}
+
 export function plazuelasOeste(conjunto, altitude) {
+  rendijas(conjunto)
   muroPanamericana(conjunto, altitude)
   plazuelaBaptista(conjunto)
   naveTechada(conjunto, altitude)
