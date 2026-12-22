@@ -4,6 +4,7 @@ import { manzanasSur } from './bordeSur'
 import { ajustarBase, aplicarOchavas, originalRing, registrarOriginal } from './lineaMunicipal'
 import { frentePlaza } from './frentePlaza'
 import { ensancharAceras } from './acerasAncho'
+import cinturon from './cinturon.json'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
 // Keep the raw polygons intact and adjust the pavement and building together.
@@ -82,7 +83,9 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
   }),
 ])
 
+// Las manzanas que rodean la ciudad (scripts/cinturon.py) van al final y sin
+// retoques: ni las semillas ni las aceras de lo que ya existe cambian.
 export default {
   ...data,
-  blocks,
+  blocks: [...blocks, ...cinturon.blocks],
 }

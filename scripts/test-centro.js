@@ -103,7 +103,7 @@ async function checkCenter({ streets, crossings }) {
 
   // Buscar la clave anterior al ajuste del ancho y comprobar los metros
   // realmente ocupados. En Bolívar hay lotes originales que se conservan.
-  check(aceras.length === frentes.size, 'Acera duplicada')
+  check(aceras.length === new Set(aceras.map((a) => [a.x, a.z].join())).size, 'Acera duplicada')
   const pending = new Set(frentes.keys())
   const axes = new Set(tramos.map((t) => [t.x, t.z].join()))
   // El mapa conserva «Rodriguez» y «Av. Villarroel». El registro de
