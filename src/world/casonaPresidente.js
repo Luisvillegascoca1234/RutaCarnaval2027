@@ -79,8 +79,8 @@ function casonaPresidente(g,detalle){
   }
   if(lateral){
     ventanaAlta(g,detalle,W*.831,3.603)
-    portada(g,detalle,W*.592,.431,1.396,2.764)
-    portada(g,detalle,W*.209,.988,1.694,3.072)
+    portada(g,detalle,W*.592,1.35,1.396,2.764)
+    portada(g,detalle,W*.209,2.15,1.694,2.9)
   }else{
     for(const f of [.163,.531,.944])ventanaAlta(g,detalle,W*f,3.603)
     portada(g,detalle,W*.747,.197,1.483,2.978)

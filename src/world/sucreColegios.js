@@ -114,7 +114,7 @@ export const sucreColegios = [
         remate: 'pretil', remateColor: 0xb9b4a4, pinta: [[15.2, 16.1, .6, 2.5, 0xd4746a], [19.1, 20.35, .6, 2.6, 0xd4746a], [21.75, 23.2, .6, 2.6, 0xd4746a], [26.3, 28, .6, 3.05, 0xd4746a], [23.2, 26.3, .6, 1.3, 0xd4746a]],
         zocs: [[15.2, 16.1, .6, 0x6a2a28], [19.1, 20.35, .6, 0x6a2a28], [21.75, 28, .6, 0x6a2a28]], lineas: [[19.1, 20.35, .1, .6, .42, 0xe0d2a8, true], [21.75, 28, .1, .6, .45, 0xe0d2a8, true]],
         medidores: [[20.05, 1.45]], garabatos: [[23.8, 25.6, 1.05, 0x4a3a38], [26.4, 27.8, 1.25, 0x7a3a38]],
-        vanos: [['espiga', 17.6, 2.8, 2.5, 0x7a4430, .1, { hojas: 2 }], ['puerta', 21.05, 1.15, 2.6, 0x4a2a28, .1, { cuart: 4, dintel: 0x8a4a48 }], reja(24.8, 2.9, 1.2, 1.45, 0x6a3a34, { reja: 0xe3dfd3, hojas: 4, poyo: 0x5e2c28 })],
+        vanos: [['espiga', 17.6, 2.8, 3, 0x7a4430, .1, { hojas: 2 }], ['puerta', 21.05, 1.15, 2.6, 0x4a2a28, .1, { cuart: 4, dintel: 0x8a4a48 }], reja(24.8, 2.9, 1.2, 1.45, 0x6a3a34, { reja: 0xe3dfd3, hojas: 4, poyo: 0x5e2c28 })],
       }),
       hito(12.4, 'ladrilloAltoSuc', 14.6, 0xb8623f),
       hito(8.8, 'piedraSuc', 8.3, 0xd8c9a6),
