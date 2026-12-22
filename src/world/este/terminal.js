@@ -19,8 +19,6 @@ export function terminal(obstaculo) {
   // Pilares del pórtico, costados de la fachada y recorte entre pasajes.
   for (const s of [-10.6, -4.9, 1.2, 7.3, 13.4]) obstaculo(s, norte - 2.4, .55)
   for (const [s, d] of [[-49, -5.4], [-49, -2.4], [-49, .4], [-46.4, 1.6]]) obstaculo(s, d, 1.1)
-  // Nave de encomiendas junto al jardín.
-  for (let i = 0; i < 8; i++) obstaculo(-23 - i * 2.25, 47.6 + i * 2.2, 2.1)
   return (g) => {
     const cara = (s, d) => haciaFuera(g, s, d)
     cuerpo(cara(-1, 0))
@@ -273,7 +271,7 @@ const verja = ({ caja }, a, b, col = 0xd9d5c6, zocalo = .5, zoc = rosa, poste = 
 }
 export { verja as verjaEste }
 
-// Dos naves blancas a dos aguas al sur y las verjas del recinto.
+// Nave blanca a dos aguas al sur y las verjas del recinto.
 function naves(g) {
   const { caja, paño } = g
   const nave = (p, q, w, h, puertas, sale = 1) => {
@@ -290,7 +288,6 @@ function naves(g) {
       caja(x, 2.45, z, 1.7, .12, .16, 0xc77a55, giro)
     }
   }
-  nave([-39.5, 64.6], [-21.8, 46.6], 7.6, 3.1, 7, -1)
   nave([21.2, 45.4], [36.8, 61.2], 13.6, 3.6, 8, -1)
   // Patio de autobuses hacia Brasil y salida por Raika Bakovic.
   verja(g, [47.3, -25.2], [47.3, 50.6])

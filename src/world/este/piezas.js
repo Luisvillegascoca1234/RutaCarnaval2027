@@ -123,7 +123,7 @@ export const deposito = (r, h) => () => ({ tubo }) => {
 
 // Suelos y volúmenes que las aceras no alcanzan a describir. Los puntos se dan
 // en planta, [s, d]; `lienzo` levanta un muro visto desde su derecha.
-const lienzo = (paño, p, q, y0, y1, color, sale = 0) => {
+export const lienzo = (paño, p, q, y0, y1, color, sale = 0) => {
   const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * sale, (q[0] - p[0]) / l * sale]
   const [a, b] = [p, q].map(([s, d]) => [s + n[0], d + n[1]])
   paño([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], color)
@@ -146,13 +146,13 @@ const pabellon = ({ paño }, esquinas, h, color, pretil, caras) => {
   paño(...esquinas.map(([s, d]) => [s, h + .1, d]), 0xb9b4aa)
 }
 // Murete bajo de jardín que sigue una lista de puntos, con el remate a tramos blancos.
-const murete = (paño, puntos, h, ancho, color, claro = color) => puntos.slice(1).forEach((q, i) => {
+export const murete = (paño, puntos, h, ancho, color, claro = color) => puntos.slice(1).forEach((q, i) => {
   const p = puntos[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * ancho, (q[0] - p[0]) / l * ancho]
   const [a, b] = [p, q].map(([s, d]) => [s + n[0], d + n[1]])
   lienzo(paño, a, b, 0, h, color); lienzo(paño, q, p, 0, h, color)
   paño([a[0], h, a[1]], [b[0], h, b[1]], [q[0], h, q[1]], [p[0], h, p[1]], i % 2 ? claro : color)
 })
-const arco = (s, d, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [s + r * Math.cos(t), d + r * Math.sin(t)] })
+export const arco = (s, d, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [s + r * Math.cos(t), d + r * Math.sin(t)] })
 
 // Manzana del recinto cultural: s de Brasil a la Paralela 6, d de León a 1 de Noviembre.
 export const centroRecinto = [67.5, 590.2, .2478]

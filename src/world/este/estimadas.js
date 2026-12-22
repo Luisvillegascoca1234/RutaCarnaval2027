@@ -111,12 +111,6 @@ export const estimadas = [
     E('167,853.42', 'j17vp m29gk d37gp m41gk b47yo j57cn j70cn d80.6gp j93.4gn d106.2yo', cerrada),
     O('185.31,748.48', 'd13.6rn m21.6ak j29gp m39.6gk b47rr j58.6cn j70.6cn t84.6gw j93bn m99.6bn m106.2rn', cerrada)),
 
-  // Mercado de puestos entre la terminal y Aroma.
-  ...calle('AROMA', 'RAIKA BACKOVIC', 'AV. BRASIL',
-    norte('104.84,391.77', [...puestos(0, 18, 3), ...puestos(18, 46, 3.1, 0x8a8f90), ...puestos(46, 63.7, 3)])),
-  ...calle('MERCADO DE LA TERMINAL', 'RAIKA BACKOVIC', 'AV. BRASIL',
-    oeste('63.1,361.27', puestos(0, 9.6), cerrada), oeste('93.79,368.79', puestos(0, 16.5), cerrada), oeste('102.05,383.08', puestos(0, 9.1), cerrada),
-    sur('69.66,368.31', puestos(0, 14.1), cerrada), sur('49.23,369.92', puestos(0, 16.4), cerrada), sur('83.32,371.64', puestos(0, 10.8), cerrada), sur('43.28,375.33', puestos(0, 8), cerrada)),
   ...calle('TEJERINA', 'AROMA B', 'RODRIGUEZ',
     E('246.94,432.03', 'j12.6bp m25gk t28.6gw m32gk b35.6gw d39.2lk', {}),
     O('246.7,391.5', 'd7lk b15.6gw t25.6gy b35lk m39.1gk', {}),
