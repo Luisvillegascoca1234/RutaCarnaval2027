@@ -209,7 +209,7 @@ export const potosiNorte=[
       casa(9.534,'retiroFlores',3.713,0xcfb493,[],{tapia:true,roof:'zinc'}),
       casa(10.606,'retiroFlores',4.863,0xcfb493,[],{retiro:1.284,roof:'zinc'}),
       casa(27.62,'obraAros',17.066,0xc7bfb1,[],{customBlock:true,muroHasta:4.442,sinPlaca:true}),
-    ],{...adoquin,eje:'POTOSÍ',sinInicio:true,aparcar:[34.164,62.1],arboles:[6.73,41.28],poda:true,postes:[20.71,43.01,81.17]})),
+    ],{...adoquin,eje:'POTOSÍ',ensanche:1.7,sinInicio:true,aparcar:[34.164,62.1],arboles:[6.73,41.28],poda:true,postes:[20.71,43.01,81.17]})),
 
   ...cuadra('LIRA','6 DE OCTUBRE',calle,
     acera(-368.07,-127.61,[
