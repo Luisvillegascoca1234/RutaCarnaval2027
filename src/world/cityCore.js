@@ -1,3 +1,5 @@
+import { calzadaCuesta } from './calzadaCuesta'
+import { medianeras } from './medianeras'
 import { suelosZonas } from './zonas'
 import { muroVillarroel } from './distribuidorVillarroel'
 import { originalRing } from './lineaMunicipal'
@@ -325,17 +327,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
       if (isZoneLoaded(key)) frontFace((fronts[key] ??= new Batch()), pt, w)
     }
     if (w.front.customBlock) return
-    let dz = w.front.fondo ?? (w.m < 170 && w.m > 76 && w.side < 0 && w.dist < 14 ? 0.32 : Math.min(7.5, s * 1.6))
-    const limites = w.limites
-    if (limites) {
-      if (limites.inicio) dz = Math.min(dz, (limites.izq + width * 0.84) / limites.inicio)
-      if (limites.fin) dz = Math.min(dz, (limites.der + width * 0.84) / limites.fin)
-    }
-    // Mitre the party walls at street corners. A full rectangular extrusion can
-    // protrude through the shopfront on the next street, hiding its windows.
-    const inset = Math.min(s * 0.83, dz * 0.44)
-    const corteA = Math.max(w.start ? inset : 0, limites ? limites.inicio * dz - limites.izq : 0)
-    const corteB = Math.max(w.end ? inset : 0, limites ? limites.fin * dz - limites.der : 0)
+    const { dz, inicio: corteA, fin: corteB } = medianeras(w), limites = w.limites
     const footprint = [
       [-s, -0.035],
       [s, -0.035],
@@ -612,6 +604,10 @@ export function createCityCore(scene, options = {}) {
   const ground = new T.Mesh(gradedPavement(), groundMat)
   ground.receiveShadow = true
   scene.add(ground)
+  // La Plata se separa del suelo para subir junto al paredón del Faro.
+  const cuesta = new T.Mesh(calzadaCuesta(), groundMat)
+  cuesta.receiveShadow = true
+  scene.add(cuesta)
 
   const cells = new Map()
   const pillars = []
