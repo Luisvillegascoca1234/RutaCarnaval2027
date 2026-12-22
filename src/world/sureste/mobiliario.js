@@ -2,6 +2,7 @@
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
 import { bandejasAvenidas, centroBrasil, filasBrasil } from './avenidaBrasil'
 import { cochesCinturon, mobiliarioCinturon } from './cinturonMobiliario'
+import { cochesPagadorSur, mobiliarioPagadorSur } from '../pagadorSurDetalle'
 import { patiosSureste } from './patios'
 import { playaVias } from './playaVias'
 import { gradasSoria } from './gradasSoria'
@@ -13,6 +14,7 @@ export function conjuntosSureste(conjunto) {
   gradasSoria(conjunto)
   patiosSureste(conjunto)
   mobiliarioCinturon(conjunto)
+  mobiliarioPagadorSur(conjunto)
 }
 
 // Coches parados: aparcado(x, z, giro, tipo, color, franja, extension). La
@@ -20,4 +22,5 @@ export function conjuntosSureste(conjunto) {
 export function aparcadosSureste(aparcado) {
   filasBrasil(aparcado)
   cochesCinturon(aparcado)
+  cochesPagadorSur(aparcado)
 }

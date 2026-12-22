@@ -117,7 +117,7 @@ const palos = [
   ['plataEste', 1.35, [[49.8, 7.6, 0x9a7a52], [12, 7.4, 0x9a7a52]]], ['plataOeste', 1.35, [[28.4, 8.2, 0xb5b2a8]]], ['soriaOeste', 1.5, [[98.6, 7.4, 0xc3bfb4], [64, 7.6, 0xc3bfb4], [30, 7.6, 0x8a6448]]],
   ['plataSurOeste', 1.35, [[88.6, 9.2, 0xc3bfb4], [52, 8, 0x8a6448]]], ['ballivianSur', 1.4, [[10, 6.4, 0xb5b2a8], [35.8, 6.6, 0xb5b2a8], [52.8, 7.2, 0xc3bfb4]]],
   ['sanFelipePotosi', 1.5, [[28, 8.4, 0xc3bfb4], [62, 8.2, 0x8a6448], [91, 8, 0xb9b6ac], [98, 9, 0xc3bfb4]]], ['sanFelipePagador', 1.5, [[51, 8.6, 0xc3bfb4]]],
-  ['potosiEste', 1.35, [[39, 8.2, 0x9a7a52], [80, 8, 0xb5b2a8]]], ['pagadorEste', 1.35, [[20, 8.4, 0xc3bfb4], [95.5, 8.8, 0xb9b6ac]]],
+  ['potosiEste', 1.35, [[39, 8.2, 0x9a7a52], [80, 8, 0xb5b2a8]]],
   ['tarapacaOeste', 1.6, [[4.6, 7.4, 0xc3bfb4], [6.4, 6.8, 0xb9b6ac], [46.4, 8.6, 0xb5a08c]]],
   ['santaBarbaraSur', 1.5, [[3, 8, 0x8a6448], [36, 8, 0x8a6448], [69, 8, 0x8a6448], [101, 8, 0x8a6448]]],
   ['velascoSurOeste', 1.6, [[49.6, 7.2, 0x7a5a44], [95, 7.8, 0x7a5a44]]], ['velascoSurEste', 1.6, [[108.4, 11.4, 0x6b4a3c]]],
@@ -158,7 +158,7 @@ export function cochesCinturon(aparcado) {
   let n = 0
   for (const [k, d, lista] of [
     ['soriaOeste', 3.1, [13, 19.4, 27, 41.8, 52.6, 63.2, 73.8, 82.6]], ['sanFelipeSur', 3, [16.6, 65]], ['plataSurEste', 2.9, [9.4, 44]], ['plataSurOeste', 2.9, [66, 91.4]], ['plataEste', 2.7, [33.8]], ['ballivianSur', 3, [24, 56.6]],
-    ['sanFelipePotosi', 3, [41, 66]], ['sanFelipePagador', 3, [20]], ['potosiEste', 2.9, [22, 57]], ['pagadorOeste', 2.9, [24, 63]], ['pagadorEste', 2.9, [41]],
+    ['sanFelipePotosi', 3, [41, 66]], ['sanFelipePagador', 3, [20]], ['potosiEste', 2.9, [22, 57]],
     ['velascoOeste', 3.1, [19.6, 55.4, 79]], ['velascoEste', 3.1, [30, 82]], ['velascoSurOeste', 3.1, [73.6, 80.6]], ['velascoSurEste', 3.1, [59.6]],
   ]) for (const s of lista) { const c = calles[k]; aparcado(...c(s, d), c.giro + (n % 3 ? 0 : Math.PI), flota[n % 7], pinturas[(n * 3) % 7], 0x2879ae, 50100 + (n >> 2)); n++ }
 }

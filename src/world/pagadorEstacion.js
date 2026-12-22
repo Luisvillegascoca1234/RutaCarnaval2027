@@ -30,15 +30,15 @@ export const pagadorEstacion=[
       fniBallivian(38.65),
       casa(13.66,'portadaFni',7.561,0xe7d4ad,[],{...patio,sinPlaca:true}),
       {...fniBallivian(19.74),alaSur:true},
-    ],{...extremo,ensanche:1.617,baldosas:'damero',largoPaseo:50.5,postes:[2.83,29.16],
-      arboles:[.958,6.09,14.592,18.949,22.47,27.23,32.6,37.154],poda:true}),
+    ],{...extremo,ensanche:1.617,baldosas:'damero',postes:[2.83,29.16,54.5],
+      arboles:[.958,6.09,14.592,18.949,22.47,27.23,32.6,37.154,56.2,62.1,67.8],poda:true}),
     acera(-687.11,1828.55,[
       esquinaGris(25.578),
       casa(17.811,'copiasPagador',4.32,0xcf8b81,[],{roof:'zinc'}),
       casa(11.71,'tigoPagador',4.218,0x3764a0,[],plano),
       casa(9.315,'blancoPagador',4.376,0xd3cec5,[],plano),
       casa(9.618,'farmaciaPagadorSur',8.691,0xc8806c,[],{...plano,ladrilloVisto:true}),
-    ],{sinFin:true,largoPaseo:51.62,postes:[2.783,37.672],aparcar:[6.51,19.31,25.84,39.614,46.237]})),
+    ],{sinFin:true,semaforo:'fin',postes:[2.783,37.672],aparcar:[6.51,19.31,25.84,39.614,46.237,56.5]})),
   ...cuadra(ball,pag,vel,
     acera(-618.72,1749.18,[
       casa(9.011,'publicidadPagador',4.49,0xe3dccf,[],plano),
