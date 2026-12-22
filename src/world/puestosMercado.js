@@ -140,8 +140,7 @@ function huella(p, disco) {
 }
 
 // Se llama al final de equiparCentro, con los postes y árboles ya puestos.
-// Un puesto se retira si su propio sitio está ocupado o si, entre él y un
-// poste de la acera, no quedan 2,2 m de paso.
+// Un puesto se retira si su sitio está ocupado.
 export function puestosMercado(cell, disco, ocupado) {
   const porCelda = new Map()
   for (const p of puestos) {
@@ -149,10 +148,6 @@ export function puestosMercado(cell, disco, ocupado) {
     p.vivo = true
     for (let s = -p.w / 2; s <= p.w / 2 + .01 && p.vivo; s += p.w / 6) {
       for (let d = -p.f / 2; d <= p.f / 2; d += p.f / 4) if (!libre(s, d)) p.vivo = false
-    }
-    // El margen lateral deja sitio para rodear el poste por la calzada.
-    if (p.pasillo) for (let s = -p.w / 2 - 1.6; s <= p.w / 2 + 1.6; s += .2) {
-      for (let d = p.f / 2 + .1; d <= p.f / 2 + 2; d += .2) if (!libre(s, d)) p.vivo = false
     }
   }
   for (const p of puestos) {
@@ -188,7 +183,7 @@ export function genteMercado(people, open, add) {
     const k = r(), j = r(), q = r()
     if (p.vivo === false || p.tipo === 'caseta' && !p.venta || p.tipo === 'kiosco' && !p.abierto) continue
     const haciaCalle = Math.atan2(p.nx, p.nz), pos = (s, d) => [p.x + p.dx * s + p.nx * d, p.z + p.dz * s + p.nz * d]
-    const alto = p.d < 2.2 || p.d > 8.4 ? .116 : .005
+    const alto = .116
     if (k < .72) {
       const sentada = p.tipo === 'manta' || k < .22
       const [x, z] = pos((j - .5) * p.w * .4, p.tipo === 'caseta' ? 0 : p.tipo === 'manta' ? -p.f * .28 : p.tipo === 'carro' ? -.75 : -.5)
