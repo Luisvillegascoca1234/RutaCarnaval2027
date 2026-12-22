@@ -98,8 +98,10 @@ export function ferrocarrilNoreste(conjunto) {
   for (const linea of vias) for (let i = 0; i + 1 < linea.length; i++) {
     const [a, b] = linea[i], [c, e] = linea[i + 1], L = hypot(c - a, e - b)
     conjunto((a + c) / 2, (b + e) / 2, atan2(e - b, c - a), () => ({ caja }) => {
-      for (const k of lados) caja(0, .215, k * .5, L + .1, .1, .07, riel)
-      for (let s = -L / 2 + .6; s < L / 2; s += 2.4) caja(s, .15, 0, .24, .05, 2, 0x7d6c5a)
+      // En el paso a nivel los rieles van embebidos en la calzada, sin durmientes a la vista.
+      const paso = (t) => { const z = b + (e - b) * t; return z > -335 && z < -318 }, n = Math.ceil(L / 2)
+      for (const k of lados) for (let i = 0; i < n; i++) caja(-L / 2 + (i + .5) * L / n, paso((i + .5) / n) ? .12 : .215, k * .5, L / n + .02, .1, .07, riel)
+      for (let s = -L / 2 + .6; s < L / 2; s += 2.4) if (!paso(s / L + .5)) caja(s, .15, 0, .24, .05, 2, 0x7d6c5a)
     })
   }
   for (const [x, z, giro, tipo] of coches) conjunto(x, z, giro, (bloqueo) => {

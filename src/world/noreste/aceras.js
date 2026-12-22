@@ -2,6 +2,8 @@
 // de esta carpeta y aquí sólo se reúnen.
 import { barrioJardinNe } from './barrioJardin'
 import { bordesNe } from './bordes'
+import { cinturonNe } from './cinturon'
+import { cinturonNorteNe } from './cinturonNorte'
 import { floresNe } from './flores'
 import { fondoEsteNe } from './fondoEste'
 import { heroesNe } from './heroes'
@@ -15,4 +17,4 @@ import { vasquezNe } from './vasquez'
 import { velascoNe } from './velasco'
 
 export const acerasNoreste = [...raikaNe, ...heroesNe, ...velascoNe, ...barrioJardinNe, ...fondoEsteNe, ...bordesNe,
-  ...sotomayorNe, ...floresNe, ...laPazNe, ...liraNe, ...soriaNe, ...plataNe, ...vasquezNe]
+  ...sotomayorNe, ...floresNe, ...laPazNe, ...liraNe, ...soriaNe, ...plataNe, ...vasquezNe, ...cinturonNe, ...cinturonNorteNe]

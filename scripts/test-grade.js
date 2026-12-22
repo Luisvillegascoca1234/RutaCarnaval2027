@@ -206,6 +206,15 @@ for (const [x, z, u, v, giro] of [[-770, 526, -1, 0, true], [-460, 520, 1, 0, fa
   if (giro) for (const k of [2, 3]) assert.ok(Math.abs(alto(k) - alto(k + 4)) < 0.05)
   else assert.deepEqual(p.slice(0, 24), antes)
 }
+// Las dos cuestas medidas en las panorámicas suben sin saltos y a nivel de lado a lado.
+for (const [nombre, x, z, a, b, tope] of [['San Felipe', -1056, 1775.8, -982, 1788.2, 0.125], ['Presidente Montes', -1213, 1671, -1237, 1736, 0.21]]) {
+  const L = Math.hypot(a - x, b - z), u = (a - x) / L, v = (b - z) / L
+  for (let s = 0; s + 6 <= L; s += 3) {
+    const h = (q, d = 0) => altitude(x + u * q - v * d, z + v * q + u * d)
+    assert.ok(Math.abs(h(s + 6) - h(s)) / 6 < tope, `${nombre} da un salto a ${s} m`)
+    assert.ok(Math.abs(h(s, 3) - h(s, -3)) / 6 < 0.08, `${nombre} se ladea a ${s} m`)
+  }
+}
 const p = [-915, 0.126, 1170, -1341, 0.126, 1050, -1460, 0.126, 1131]
 const rgb = [0, 0, 1, 1, 0, 0, 0, 1, 0]
 const tex = [0, 0, 1, 0, 0, 1]

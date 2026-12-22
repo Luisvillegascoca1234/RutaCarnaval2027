@@ -1,6 +1,7 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
 import { centrarNoreste, parqueNoreste } from './noreste/ejes'
+import { centrarOeste } from './oeste/esquinas'
 import { callesNorte } from './callesNorte'
 import { medianaBrasil, plataformaTerminal, isleta } from './este/isletas'
 
@@ -67,5 +68,5 @@ export default {
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
     ...callesSur,
     ...callesNorte,
-  ].map(centrarNoreste)
+  ].map(centrarNoreste).map(centrarOeste)
 }

@@ -1,12 +1,13 @@
 import { tinte } from './piezasBolivarEste'
+import { enSuSitio } from './oeste/esquinas'
 
 // Interior de la manzana del mercado, según la imagen satelital reciente
 // (teselas consultadas en diciembre de 2026) y las vistas desde los accesos:
 // tres naves de calamina parda sobre pies de hierro, la cubierta blanca
 // nueva, el callejón de puestos y los tejados de Santo Domingo y las casas
 // de Montes. e crece al este desde Washington y s al sur desde Cochabamba.
-const origen = [-1038.76, 840.31], giro = Math.atan2(28.5, 83.04)
-const manzana = [[-1065.49, 922.25], [-983.78, 952], [-955.72, 868.81], [-1038.76, 840.31]]
+const origen = enSuSitio([-1038.76, 840.31]), giro = Math.atan2(28.5, 83.04)
+const manzana = [[-1065.49, 922.25], [-983.78, 952], [-955.72, 868.81], [-1038.76, 840.31]].map(enSuSitio)
 
 // Descarta los volúmenes genéricos de roofs.js dentro de esta manzana.
 export function enMercadoLopez(x, z) {

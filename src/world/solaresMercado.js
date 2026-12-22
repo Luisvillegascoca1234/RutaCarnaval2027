@@ -1,3 +1,5 @@
+import { enSuSitio } from './oeste/esquinas'
+
 // Solares abiertos en torno al mercado de arriba y al sur de Murguía, vistos en las panorámicas
 // de 2015: sin volúmenes de relleno detrás de la tapia. Cada uno parte de un
 // extremo de la acera: [x, z, x final, z final, desde, hasta, fondo].
@@ -42,7 +44,7 @@ const solares = [
   [-1209.97, 1516.67, -1206.48, 1562.48, 26.7, 46, 9], // tapia de teja
   [-1206.48, 1562.48, -1188.55, 1569.92, 0, 19.4, 9], // la misma, al doblar la esquina
   [-1216.01, 1568.73, -1284.4, 1548.77, 9.4, 26, 7], // muro de adobe de las gradas
-]
+].map(([a, b, c, d, ...resto]) => [...enSuSitio([a, b]), ...enSuSitio([c, d]), ...resto])
 export function enSolaresMercado(x, z) {
   return solares.some(([a, b, c, d, desde, hasta, fondo]) => {
     const L = Math.hypot(c - a, d - b), u = (c - a) / L, v = (d - b) / L
