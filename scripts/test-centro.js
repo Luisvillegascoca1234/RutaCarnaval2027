@@ -233,6 +233,13 @@ async function checkCenter({ streets, crossings }) {
     const [x, z] = g.punto(s, d)
     check(!data.blocks.some(([tipo, ring]) => tipo && enAnillo(ring, x, z)), 'Gradas dentro de una casa ' + [x.toFixed(1), z.toFixed(1)])
   }
+  // Tampoco tapa las plazas, los patios ni los baldíos que ya están dibujados.
+  for (const park of data.parks) {
+    const [cx, cz] = park.reduce((s, p) => [s[0] + p[0] / park.length, s[1] + p[1] / park.length], [0, 0])
+    const puntos = [[cx, cz], ...park.map(([x, z]) => [x + (cx - x) * 0.15, z + (cz - z) * 0.15])]
+    for (const [, ring] of cinturon.blocks)
+      check(!puntos.some(([x, z]) => enAnillo(ring, x, z)), 'Manzana del cinturón sobre una plaza ' + ring[0])
+  }
   for (const { x, z } of senalesRuta)
     if (z > 300 && Math.hypot(x + 893, z - 1283) > 6)
       check(data.blocks.some(([, ring]) => enAnillo(ring, x, z)), 'Semáforo en la calzada ' + [x.toFixed(1), z.toFixed(1)])
