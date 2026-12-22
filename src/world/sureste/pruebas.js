@@ -16,8 +16,10 @@ const naciente = {
   Ayacucho: [-102, 1252], Junín: [-126.5, 1341], 'Adolfo Mier': [-143, 1403.5], Bolívar: [-169, 1505], Sucre: [-199, 1616],
 }
 // Cruces con la 6 de Agosto de las cuadras abiertas entre la ruta y Raika Bakovic.
-const agosto = { 'Avenida del Ejército': [-280.2, 1056.3], Ayacucho: [-313, 1182.5], Junín: [-335.2, 1275], Bolívar: [-383.4, 1439.9] }
+const agosto = { Ayacucho: [-313, 1182.5], Junín: [-335.2, 1275], Bolívar: [-383.4, 1439.9] }
 const cuadras = (calle, cruces) => Object.entries(cruces).slice(1).map(([hasta, b], i) => [calle, Object.keys(cruces)[i], hasta, Object.values(cruces)[i], b, []])
+// En la avenida del Ejército, una calzada a cada lado de la bandeja.
+const calzadas = [[[-281, 1050], [-172, 1079]], [[-281, 1064.5], [-174, 1091.5]]]
 // El eje más próximo a la calzada sur es, en el mapa, el del paso a desnivel.
 const mapa = { 'Avenida del Ejército': 'Paso a Desnivel Av. Del Ejército' }
 
@@ -25,7 +27,8 @@ export const pruebas = {
   tramos: [
     ...cuadras('Raika Backovic', raika), ...cuadras('Av. Brasil', poniente), ...cuadras('Av. Brasil', naciente),
     ...Object.keys(poniente).map((cruce) => [mapa[cruce] ?? cruce, 'Raika Bakovic', 'Brasil', raika[cruce], poniente[cruce], []]),
-    ...Object.keys(agosto).map((cruce) => [cruce.replace('Avenida', 'Av.'), '6 de Agosto', 'Raika Bakovic', agosto[cruce], raika[cruce], []]),
+    ...Object.keys(agosto).map((cruce) => [cruce, '6 de Agosto', 'Raika Bakovic', agosto[cruce], raika[cruce], []]),
+    ...calzadas.map(([a, b]) => ['Av. del Ejército', '6 de Agosto', 'Raika Bakovic', a, b, []]),
   ],
   pasos: [
     ['el cruce de Brasil en Caro', poniente.Caro, naciente.Caro],

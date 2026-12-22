@@ -153,7 +153,7 @@ export function centroBrasil(conjunto) {
 // Bandejas de Ejército y de Montesinos: cordón rojo de juntas blancas,
 // césped y farolas; la de Montesinos, con arbustos recortados.
 const bandejas = [
-  [-265.6, 1060.1, -184, 1082.2, 1.4], [-155, 1094.8, -92, 1111.1, 1.4], [-54, 1119.7, 37, 1142.4, 1.4], [67, 1148.4, 150, 1167.7, 1.4],
+  [-265.6, 1060.1, -184, 1083.7, 1.4], [-155, 1094.8, -92, 1111.1, 1.4], [-54, 1119.7, 37, 1142.4, 1.4], [67, 1148.4, 150, 1167.7, 1.4],
   [2, 924.6, 46, 933.1, 1.7, 1], [50, 934, 88, 941.3, 3.3, 1],
 ]
 export function bandejasAvenidas(conjunto) {

@@ -178,12 +178,12 @@ export const transversalesNorte=[
       casa(16.5,'talleresHerrera',14.56,'ladrillo',[local('','ferreteria'),cortina(),puerta('malla'),local('','repuestos')],{plainRoof:true}),
       casa(13.6,'cinta',7.91,'gris',[cortina(),local('BON BAR','gastronomia','negro',{bandera:'BON BAR'}),puerta()]),
       casa(13.7,'galeria',18.73,'cal',[puerta('malla'),local('','oficina'),puerta()]),
-    ],{eje:'Paso a Desnivel Av. Del Ejército',retorno:'fin',conservar:3,postes:[7.4,41.3],aparcar:[9,16.3,22.9,39.4,46.4],baldosas:true}),
+    ],{eje:8.3,retorno:'fin',conservar:3,postes:[7.4,41.3],aparcar:[9,16.3,22.9,39.4,46.4],baldosas:true}),
     acera(-390.72,1046.71,[
       casa(25.2,'talleresHerrera',17.42,'ladrillo',[cortina(),local('','ferreteria','gris',{muestras:true}),puerta(),local('','ferreteria'),cortina(),local('','ferreteria','gris',{muestras:true})],{plainRoof:true}),
       casa(12.2,'mirador',10.54,'arena',[puerta(),porton(0x633737),cortina()]),
       casa(13.7,'ladrillo',17.4,'ladrillo',[puerta(),cortina(),porton()]),
-    ],{eje:'Paso a Desnivel Av. Del Ejército',retorno:'fin',conservar:3,postes:[4.1,47.4],aparcar:[17.7,24.5,31.4,39.2],semaforo:'inicio',doble:true})),
+    ],{eje:6.2,retorno:'fin',conservar:3,postes:[4.1,47.4],aparcar:[17.7,24.5,31.4,39.2],semaforo:'inicio',doble:true})),
   ...cuadra('AYACUCHO',vel,'6 DE AGOSTO',
     acera(-333.58,1165.79,[
       casa(13.8,'luminex',21.63,'crema',[puerta('malla'),cortina(0xb8b680),local('aquí entel','celulares','blanco',{bandera:'entel'})],{plainRoof:true}),

@@ -84,8 +84,8 @@ function plazas(t,r) {
 
 export function estacionarCentro(city,cars,place) {
   // Minibús que espera delante de las oficinas de la estación.
-  place(nearest(-133.32,72.81).meter,0,'micro',0xf2f2ec)
-  Object.assign(cars.at(-1),{x:-133.32,z:72.81,s:.101,c:-Math.sqrt(1-.101**2),
+  place(nearest(-134.9,71.6).meter,0,'micro',0xf2f2ec)
+  Object.assign(cars.at(-1),{x:-134.9,z:71.6,s:.101,c:-Math.sqrt(1-.101**2),
     barrio:true,extension:313,stripe:0xe6e6de,destination:'center'})
   // La batería interior de la agencia de La Plata se apoya en la
   // plataforma del patio, unos centímetros por encima de la acera.

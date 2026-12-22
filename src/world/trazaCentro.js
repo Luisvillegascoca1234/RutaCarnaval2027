@@ -28,6 +28,12 @@ const movidos=new Map([
   ['-1096.63,1610.67',[-1094.9,1609.7]],['-1237.91,1734.36',[-1236.7,1734.8]],['-1236.2,1741.74',[-1235,1742.1]],
   ['-704.27,1347.4',[-703.5,1347.7]],['-734.91,1437.62',[-733.7,1438.0]],['-763.56,1528.11',[-762.4,1528.5]],['-1010.67,1353.36',[-1009.4,1353.8]],
   ['-1042.72,1446.13',[-1042.2,1446.3]],['-891.51,1591.38',[-891.4,1591.4]],['-856.62,1499.46',[-857.2,1499.6]],['-923.85,1682.16',[-922.8,1682.5]],['-963.86,1791.38',[-962.8,1791.8]],
+  // Bajada de Cochabamba al paso a desnivel, por la calzada y no por el bordillo (sureste/trazado.js).
+  ['-390.22,1032.78',[-389.6,1034.5]],
+  // Ayacucho al llegar a la 6 de Agosto, en el medio de la calle ya estrechada.
+  ['-336.32,1173.21',[-337,1175.2]],
+  // Calzada norte de la avenida del Ejército en Raika Bakovic, donde el eje iba por la acera.
+  ['-169.5,1079.3',[-170,1081.9]],
 ])
 function rotular([nombre,tipo,puntos]) {
   const p=puntos.map(q=>movidos.get(q.join())??q), via=[nombre,tipo,p]
