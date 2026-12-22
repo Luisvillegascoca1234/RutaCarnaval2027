@@ -129,15 +129,24 @@ function repartir(g, H) {
   return lista
 }
 
+const calaminas = [0xb9b2a8, 0xa86a58, 0xcac6be, 0x8f7b6c, 0xb0685a, 0xa59a8e, 0xd0d2d2]
 // Casa detrás de un muro o de un jardín: su volumen, una cubierta a un agua y
 // las ventanas que asoman.
 function cuerpo(g, detalle, c, s, k) {
   const x0 = s(c.a), x1 = s(c.b), f = -c.d, fondo = Math.min(8, Math.max(4, (x1 - x0) * .8))
-  const q = g.plano(x0, f, x1, f), cara = { ...q, H: c.alto, p: { ...g.p, color: c.color, tipo: c.tipo, s0: c.a, width: c.b - c.a, fondo } }
+  const baja = !c.o.techo && c.alto <= 3.7, q = g.plano(x0, f, x1, f), cara = { ...q, H: c.alto, p: { ...g.p, color: c.color, tipo: c.tipo, s0: c.a, width: c.b - c.a, fondo } }
   if (!detalle) {
     prisma(g, x0, x1, 0, c.alto, f - .02, f - fondo, c.color)
     lienzo(q, 0, q.W, 0, c.alto, c.tipo, c.color, .006)
-    if (!c.o.techo) g.quad([x0 - .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .5, f - fondo - .1], [x0 - .15, c.alto + .5, f - fondo - .1], 0x9a9189)
+    if (!c.o.techo && !baja) g.quad([x0 - .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .5, f - fondo - .1], [x0 - .15, c.alto + .5, f - fondo - .1], 0x9a9189)
+  }
+  // Las casas bajas llevan calamina a dos aguas y, las del Barrio Jardín, un
+  // lucernario con sus tres ventanitas sobre la cumbrera.
+  if (baja) tejado(cara, detalle, { tipo: 'onda', sube: .95, vuelo: .45, color: calaminas[Math.floor((c.a * 7 + x1 * 3 + c.color % 11) % calaminas.length)], fondo })
+  if ((baja || c.o.techo) && c.plantas === 1 && c.tipo === 'P' && x1 - x0 > 4.6 && c.alto < 3.3) {
+    const a = q.W * .55, y = c.alto + .75, d = -fondo / 2
+    if (!detalle) { q.box(a, y + .45, d + .1, 2.7, .95, 1.5, tinte(c.color, 1.04)); q.box(a, y + .97, d + .15, 3, .1, 1.9, 0x8d4a40) }
+    else for (const u of [-.85, 0, .85]) q.panel(a + u, y + .55, d + .87, .62, .4, 0x33312f)
   }
   const n = Math.max(1, Math.round((x1 - x0) / 3))
   for (let j = 0; j < c.plantas; j++) for (let i = 0; i < n; i++) hueco(cara, detalle, ['cristalera', (i + .5) * q.W / n, 1.3, 1.15, 0x4a4038, c.alto * j / c.plantas + 1.05])
@@ -152,6 +161,13 @@ function solar(g, detalle, H) {
   const { W, r, box } = g
   if (detalle) return
   for (let k = 0, n = Math.max(2, Math.round(W / 3)); k < n; k++) box((k + .5) * W / n + (r() - .5), H * .2 * (1 + r()) / 2, -1.2 - 2 * r(), 1.2 + r() * 1.6, H * .3 * (.5 + r()), 1 + r(), [0x9d8a70, 0x8b7a62, 0xab9676][k % 3], r())
+}
+
+function seto(g, detalle, H) {
+  // Seto vivo recortado: bloques de follaje de alto y tono desiguales.
+  const { W, r, box, p } = g
+  if (detalle) return
+  for (let a = 0; a < W; a += 1.1) { const b = Math.min(1.1, W - a), h = H * (.9 + .16 * r()); box(a + b / 2, h / 2, -.35, b + .06, h, .75 + .2 * r(), tinte(p.color, .8 + .45 * r())) }
 }
 
 // Piñón a la calle: el triángulo del muro y los dos faldones hacia el fondo.
@@ -218,6 +234,7 @@ export function casaNe(g, detalle) {
   const s = (a) => (a - p.s0) * k
   for (const c of cuerpos) cuerpo(g, detalle, c, s, k)
   if (tipo === 'S') return solar(g, detalle, H)
+  if (tipo === 'V') return seto(g, detalle, H)
   const muro = 'ZMTJ'.includes(tipo), alto = tipo === 'J' ? Math.min(.8, H * .4) : H
   if (!detalle) {
     if (tipo === 'Z') panel(W / 2, H / 2, 0, W, H, p.color, 'metal')

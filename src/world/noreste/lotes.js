@@ -8,15 +8,15 @@ import { acera, predio } from '../predios'
 //
 // Materiales: L ladrillo visto, A adobe, C revoque de cemento, P pintura,
 // Z cerco de calamina, M muro ciego de ladrillo, T tapia de adobe, S solar
-// abierto, J verja de jardín. Los cuatro últimos y Z no tienen casa detrás.
+// abierto, J verja de jardín, V seto. Los cinco últimos y Z no tienen casa detrás.
 // Atributos: R retiro del frente, F fondo del volumen, #color, y N desnivelado.
-const colores = { L: 0xbd8b72, A: 0xb29676, C: 0xb3aea3, P: 0xd8cfba, Z: 0x8b8580, M: 0xba967a, T: 0xb29676, S: 0x9d8a70, J: 0xb9b2a4 }
+const colores = { L: 0xbd8b72, A: 0xb29676, C: 0xb3aea3, P: 0xd8cfba, Z: 0x8b8580, M: 0xba967a, T: 0xb29676, S: 0x9d8a70, J: 0xb9b2a4, V: 0x4c5a38 }
 const hex = (t) => parseInt(t.length === 3 ? [...t].map((c) => c + c).join('') : t, 16)
 
 function lote(linea, desde) {
   const [cabeza, elementos = ''] = linea.split('|')
   const [fin, alto, material, ...resto] = cabeza.trim().split(/\s+/)
-  const tipo = material[0], ancho = +(fin - desde).toFixed(2), muro = 'ZMTSJ'.includes(tipo)
+  const tipo = material[0], ancho = +(fin - desde).toFixed(2), muro = 'ZMTSJV'.includes(tipo)
   const color = material[1] === '#' ? hex(material.slice(2)) : colores[tipo]
   if (!(ancho > 0) || !(+alto > 0) || color == null) throw new Error('Predio mal escrito: ' + linea)
   const extras = { nivelar: true, sinPlaca: true, sinBajante: true, plainRoof: true, s0: desde, tipo, lote: elementos.trim() }
