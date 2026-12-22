@@ -471,7 +471,7 @@ const esteCaroCochabamba = [
 // Sucre y los jardines de niños que comparten su manzana.
 // ---------------------------------------------------------------------
 // Todo el recinto se asienta en la misma cota, la del centro del pabellón.
-const patio = [-1083.5, 993.5]
+const patio = [-1082.47, 993.85]
 const esteAyacuchoJunin = [
   // Edificio de laja de la esquina redonda de Ayacucho, en la cota de su
   // frente principal (lajaPortilloAyaM).
