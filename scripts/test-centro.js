@@ -103,6 +103,11 @@ async function checkCenter({ streets, crossings }) {
 
   // Buscar la clave anterior al ajuste del ancho y comprobar los metros
   // realmente ocupados. En Bolívar hay lotes originales que se conservan.
+  // El cinturón rodea la ciudad: junto al recorrido taparía el Santuario, la Cívica y el
+  // Colegio Socavón, que se dibujan aparte de las manzanas.
+  const { default: cinturon } = await import('/src/world/cinturon.json')
+  for (const [, ring] of cinturon.blocks)
+    check(ring.every(([x, z]) => nearest(x, z).dist > 235), 'Manzana del cinturón sobre el recorrido ' + ring[0])
   check(aceras.length === new Set(aceras.map((a) => [a.x, a.z].join())).size, 'Acera duplicada')
   const pending = new Set(frentes.keys())
   const axes = new Set(tramos.map((t) => [t.x, t.z].join()))
@@ -110,6 +115,7 @@ async function checkCenter({ streets, crossings }) {
   // fachadas usa «RODRÍGUEZ» y «VILLARROEL».
   const streetKey = (name) =>
     name.toUpperCase().replace(/^AV\. /, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace('BACKOVIC', 'BAKOVIC')
   const sidewalks = new Map()
   for (const t of tramos) {
     const key = streetKey(t.calle)
@@ -199,6 +205,26 @@ async function checkCenter({ streets, crossings }) {
       )
   }
 
+  // El rótulo de la calle que se pisa. Sin su eje en el mapa se leía el nombre
+  // de la calle vecina.
+  for (const [x, z, calle] of [
+    [-731, -54, 'La Paz'], [-709, 198, 'La Paz'], [-758, -330, 'La Paz'], [-667, -126, 'Lira'], [-668, -204, 'Av. Sargento Flores'],
+    [-766, 18, 'Oblitas'], [-412, -405, '6 de Octubre'], [-1397, 1084, 'Pasaje Calvimontes'], [-1702, 1143, 'Sucre'],
+    [-290, 1560, 'Raika Bakovic'],
+  ])
+    check(streetName(x, z) === calle, 'Rótulo ' + streetName(x, z) + ' en ' + calle + ' ' + [x, z])
+
+  // Los semáforos van en la acera. Los dos primeros quedan en la avenida del
+  // norte, sin manzanas, y el de Soria Galvarro en la explanada de la fuente.
+  const { senalesRuta } = await import('/src/world/senalesRuta.js')
+  const enAnillo = (ring, x, z) => ring.reduce((dentro, [a, b], i) => {
+    const [c, d] = ring[(i + 1) % ring.length]
+    return b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a ? !dentro : dentro
+  }, false)
+  for (const { x, z } of senalesRuta)
+    if (z > 300 && Math.hypot(x + 893, z - 1283) > 6)
+      check(data.blocks.some(([, ring]) => enAnillo(ring, x, z)), 'Semáforo en la calzada ' + [x.toFixed(1), z.toFixed(1)])
+
   // Validar el recorrido en ambos sentidos. Los coches desplazan el paso
   // hacia un costado y la búsqueda parte de una rejilla distinta al volver.
   let walks = 0
@@ -221,7 +247,7 @@ async function checkCenter({ streets, crossings }) {
       // haber pasado por la cuadra elegida.
       if (street && left >= 0 && left < d) {
         const via = streetName(...point(start, end, left / d))
-        if (via !== street) {
+        if (streetKey(via) !== streetKey(street)) {
           issues.push('Desvío de ' + id + ' por ' + via + ' desde ' + a)
           return
         }
@@ -783,6 +809,71 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Pasaje norte entre Petot y Linares', [-1325.5, 1079.4], [-1386, 1060.2])
   bothWays('Pasaje sur entre Petot y Linares', [-1327, 1096], [-1392, 1077])
 
+  // Toda losa que da a una calzada por la que se anda lleva bordillo, también
+  // las medianas y las aceras de casas sin eje declarado.
+  const cordon = new Set()
+  const celda = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3)
+  scene.traverse((o) => {
+    if (o.name !== 'Bordillos') return
+    const p = o.geometry.attributes.position
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.1) cordon.add(celda(p.getX(i), p.getZ(i)))
+  })
+  const dentro = (x, z, r) => {
+    let v = false
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [a, b] = r[i], [c, d] = r[j]
+      if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) v = !v
+    }
+    return v
+  }
+  const losas = [...data.blocks.map(([, r]) => r), ...data.parks]
+  // Los postes y los árboles de cada cuadra van sobre la losa. Si un ajuste de
+  // ancho mueve el muro y olvida el bordillo, se quedan en la calzada.
+  const { equiparCentro } = await import('/src/world/mobiliarioCentro.js')
+  const equipo = []
+  equiparCentro(() => ({ equipo }), [])
+  const pisos = data.blocks.filter(([t]) => !t).map(([, r]) => r)
+  let plantados = 0
+  for (const { x, z, tipo, t } of equipo) {
+    if (tipo !== 'poste' && tipo !== 'alcorque') continue
+    plantados++
+    const enAcera = [0, 0.65].some((d) => [[d, 0], [-d, 0], [0, d], [0, -d]].some(([u, v]) => pisos.some((r) => dentro(x + u, z + v, r))))
+    check(enAcera, (tipo === 'poste' ? 'Poste' : 'Árbol') + ' en la calzada de ' + t.calle + ' ' + [x.toFixed(1), z.toFixed(1)])
+  }
+  check(plantados > 3000, 'Sólo ' + plantados + ' postes y árboles comprobados')
+  // La playa de la estación y el Faro se dibujan con su propia obra.
+  const { islaEstacion } = await import('/src/world/playaEstacion.js')
+  const { esFaro } = await import('/src/world/bordeOeste.js')
+  let bordes = 0
+  for (const [t, ...rings] of data.blocks)
+    if (!t && !islaEstacion(originalRing(rings[0])) && !esFaro(originalRing(rings[0])))
+      for (const ring of rings)
+        ring.forEach(([x, z], i) => {
+          const [a, b] = ring[(i + 1) % ring.length]
+          const L = distance([x, z], [a, b]), X = (x + a) / 2, Z = (z + b) / 2
+          const fuera = [X + (0.7 * (b - z)) / L, Z - (0.7 * (a - x)) / L]
+          if (L < 6 || outside(X, Z) || nearest(X, Z).dist < 54.1 || city.blocked(...fuera) || losas.some((r) => dentro(...fuera, r))) return
+          bordes++
+          const cerca = [-3, 0, 3].some((u) => [-3, 0, 3].some((v) => cordon.has(celda(X + u, Z + v))))
+          check(cerca, 'Acera sin bordillo en ' + [X.toFixed(1), Z.toFixed(1)])
+        })
+  check(bordes > 1000, 'Pocas aceras con bordillo: ' + bordes)
+
+  // El eje de una calle va por su calzada: de él salen los bordillos, los coches,
+  // el guía y el plano. Dentro de una manzana, la calle queda sin nada de eso.
+  const casas = data.blocks.filter(([t]) => t).map(([, r]) => ({ r, xs: r.map((p) => p[0]), zs: r.map((p) => p[1]) }))
+    .map(({ r, xs, zs }) => [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), r])
+  for (const [calle, , p] of data.roads)
+    p.slice(1).forEach((b, i) => {
+      const a = p[i], L = distance(a, b)
+      let metros = 0
+      for (let s = 0; s < L; s++) {
+        const x = a[0] + ((b[0] - a[0]) * s) / L, z = a[1] + ((b[1] - a[1]) * s) / L
+        if (casas.some(([x0, x1, z0, z1, r]) => x > x0 && x < x1 && z > z0 && z < z1 && dentro(x, z, r))) metros++
+      }
+      check(metros < 2, 'Calle por dentro de las casas: ' + (calle || 'sin nombre') + ' ' + a + ' → ' + b)
+    })
+
   // Las cuatro zonas de alrededor traen sus propios recorridos.
   for (const zona of ['noreste', 'este', 'sureste', 'oeste']) {
     const { pruebas } = await import(`/src/world/${zona}/pruebas.js`)
@@ -790,6 +881,13 @@ async function checkCenter({ streets, crossings }) {
     for (const paso of pruebas.pasos) bothWays(...paso)
     for (const [sitio, x, z] of pruebas.cerrado) check(city.blocked(x, z), 'Se atraviesa ' + sitio)
   }
+
+  // Los postes y árboles ya se han mirado arriba en toda la ciudad. Los semáforos,
+  // al sur de la Villarroel: al norte quedan algunos de la ronda por revisar.
+  const { enAcera } = await import('/src/world/enAcera.js')
+  for (const { tipo, x, z, t } of equipo)
+    if (z > 620 && tipo === 'semaforo')
+      check(enAcera(x, z), `Un semáforo está en la calzada de ${t?.calle ?? 'un cruce'}: ${x.toFixed(1)}, ${z.toFixed(1)}`)
 
   // El mercado de arriba: la manzana del Fermín López, sus puestos y las
   // calles que la rodean. Entre los toldos queda siempre un paso.

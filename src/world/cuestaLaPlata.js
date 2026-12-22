@@ -1,46 +1,24 @@
+import { secciones } from './calzadaCuesta'
 import { jardinPlata } from './agavesLaPlata'
 import { centroSaludPlata, limitesCentroSalud, rotuloSalud } from './centroSaludPlata'
-import { aceraCuesta, anchoBanda, bandaCasas, baseCuesta, lomo, nivelCuesta, seccionesCuesta, seccionCuesta, sueloCuesta } from './pisoCuesta'
+import { anchoBanda, baseCuesta, lomo, nivelCuesta, seccionesCuesta, seccionCuesta, sueloCuesta } from './pisoCuesta'
 import { barrera, cal, pretil, roca, sillares } from './piezasConchupata'
 
-const gris=0x90887b, calzada=0x918d84, acera=0xc5b9a6, arena=0xc0aa85
+const gris=0x90887b, acera=0xc5b9a6, arena=0xc0aa85
 const caucho=0x615c53, amarillo=0xe0b452
 const filas=seccionesCuesta
 
 function pavimento(g){
-  // La malla y la cámara interpolan los mismos quiebros. Al partir
-  // las losas se puede doblar la cuesta sin deformar los bordillos.
-  const cortes=[0,.711,2.282,4.147,6.212,8.723,10]
-  const seccion=d=>{
-    const [,o,e]=seccionCuesta(d)
-    const a=o+anchoBanda,b=e-bandaCasas(d)
-    const pt=(x,t)=>[x,nivelCuesta(x,d)+t,d]
-    const piso=x=>pt(x,lomo(d)),cordon=x=>pt(x,aceraCuesta(d))
-    const calle=cortes.map(k=>piso(a+(b-a)*k/10))
-    return {calle,bordes:[[cordon(o),cordon(a),piso(a)],[cordon(e),cordon(b),piso(b)]]}
-  }
-  function banda(a,b,j){
-    for(let i=0;i<cortes.length-1;i++)
-      g.paño(a.calle[i],b.calle[i],b.calle[i+1],a.calle[i+1],i===0||i===5?0x878275:calzada)
+  secciones().forEach((b,j,todas)=>{
+    const a=todas[j-1]
+    if(!a)return
     for(const k of [0,1]){
       const [p,q,r]=a.bordes[k],[u,v,w]=b.bordes[k]
       g.paño(p,k?q:u,v,k?u:q,j%4===0?0xb9aa99:acera)
       g.paño(q,r,w,v,gris)
       pretil(g,q,v,.075,.086,arena)
     }
-  }
-  const ds=filas.map(p=>p[0])
-  ds.push(-13.704,-13.186,-12.668,-21.2,-19.34)
-  ds.sort((a,b)=>a-b)
-  let fila=seccion(ds[0])
-  for(let i=1;i<ds.length;i++){
-    const a=ds[i-1],b=ds[i],n=Math.ceil((b-a)/1.179)
-    for(let j=1;j<=n;j++){
-      const actual=seccion(a+(b-a)*j/n)
-      banda(fila,actual,i+j)
-      fila=actual
-    }
-  }
+  })
   for(let i=0;i<18;i++){
     const p=(d,j)=>{
       const [,o,e]=seccionCuesta(d)

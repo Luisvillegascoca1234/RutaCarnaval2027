@@ -76,6 +76,27 @@ retiro de cada vereda se midió entre líneas de fachada, por correlación entre
 panorámicas vecinas o en el satélite, y está en
 [anchos.js](src/world/sureste/anchos.js). No se tocó el relieve.
 
+En el borde de La Rotonda, Soria Galvarro medía 17 m entre fachadas de Aldana a
+San Felipe y el satélite da 9; de San Felipe a Arce, 15 y da 12. El eje del mapa
+sigue ahí la fachada oeste. Se movieron el muro oeste, el eje y, desde
+Ballivián, el este. La cuesta que arranca en Aldana es de bloques hexagonales
+(panorámica `Hew71H`, 2015); más arriba no hay fotos y se deja el asfalto que
+parece ver el satélite. Las gradas de su acera oeste no están: dependen del relieve.
+
+6 de Octubre frente al hospital pasa de 13 a 10 m entre fachadas moviendo la
+acera oeste. La manzana del hospital queda como estaba, con sus muros hasta 4 m
+al oeste del satélite hacia el sur; el ancho de las dos calles que la bordean es el real.
+
+## Calzadas
+
+El pavimento se leyó cuadra por cuadra en las panorámicas de 2015 y 2016. Son de
+bloque hexagonal Ayacucho y Tarapacá en el mercado; Junín, Adolfo Mier y Bolívar
+entre 6 de Agosto y Tarapacá; Raika Bakovic desde Ayacucho y Brasil desde Bolívar
+hacia el sur; y los tramos de Sucre, Murguía y Aldana entre las dos. El resto es
+asfalto, también los cruces de Brasil con Ayacucho, Junín y Adolfo Mier. Los
+tramos sin panorámica, como Tejerina al sur de Bolívar, se dejan en asfalto. La lista está en
+[suelos.js](src/world/sureste/suelos.js).
+
 ## Qué se recorre
 
 - **Abiertas al paso:** Raika Bakovic de Herrera a Murguía; Brasil de Herrera a

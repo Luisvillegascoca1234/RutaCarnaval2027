@@ -39,7 +39,11 @@ try {
     await page.keyboard.up(code)
     await page.waitForTimeout(240)
   }
+  // Tras el primer cuadro la página se para casi un segundo al preparar las
+  // cuadras cercanas: mantener la tecla hasta que se note el paso.
   const first = await loc()
+  await page.keyboard.down('w')
+  await page.waitForFunction((a) => document.querySelector('.walk-index').innerText !== a, first)
   await key('w', 850)
   assert.notEqual(await loc(), first)
   await page.keyboard.down('Shift')

@@ -37,11 +37,11 @@ export const floresOeste=[
       casa(7.8,'parqueoBNBNorte',3.24,0xd1c5ae,[],{...abierto,ocupacion:[[.086,.903,1.023]]}),
     ],{postes:[8.09,47.44,113.09],aparcar:[10.32,24.36,37.097,43.774,59.195,76.862,83.189,108.157,115.495]}),
     acera(-585.68,-184.41,[
-      casa(21.665,'azulFlores',3.986,0x4493bd,[],{...liso,fondo:.656,customRoof:true,alturaPlaca:3.285,ocupacion:[[.299,.366,1.167],[.652,.716,1.167]]}),
+      casa(18.55,'azulFlores',3.986,0x4493bd,[],{...liso,fondo:.656,customRoof:true,alturaPlaca:3.285,ocupacion:[[.299,.366,1.167],[.652,.716,1.167]]}),
       casa(9.916,'viviendaPotosi',7.324,0xeae1cc,[],{...zinc,vanos:[[.234,1.497,'reja'],[.739,2.878,'porton']],altos:[[.238,1.641],[.539,1.196],[.795,1.576]],marco:0x725c48}),
       casa(11.426,'viviendaPotosi',6.982,0xe9e2d5,[],{...zinc,vanos:[[.104,.937,'reja'],[.537,3.118,'metal',2.859,0x967369],[.872,.899,'madera']],altos:[[.187,1.457,1.034,4.628],[.508,1.293,1.058,4.628],[.816,1.401,1.046,4.628]],altoBase:3.574,zocalo:0xad8659}),
       casa(17.333,'placasFlores',7.688,0xeeefe9,[],liso),
       casa(11.058,'arceTestero',11.782,0xe3c6a7,[],liso),
       casa(52.935,'arceNorte',11.782,0xe3c6a7,[],{...liso,fondo:12.45,cartelFlores:true}),
-    ],{postes:[42.523,99.706],arboles:[18.402,28.674],poda:true,aparcar:[33.464,46.867,85.11,92.37]})),
+    ],{postes:[39.408,96.591],arboles:[15.287,25.559],poda:true,aparcar:[30.349,43.752,81.995,89.255]})),
 ]

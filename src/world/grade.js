@@ -2,6 +2,8 @@ import * as T from 'three'
 import relieve from './relieve.js'
 import relieveSur from './relieveSur.js'
 import relieveOeste from './relieveOeste.js'
+import relieveLadera from './relieveLadera.js'
+import relieveCuestas from './relieveCuestas.js'
 
 // Subida desde Presidente Montes hasta Petot. El cambio de rasante sigue
 // los cruces de las manzanas. Pendiente inferida de las vistas de Mier y
@@ -24,7 +26,9 @@ export const uphill = (x, z) => -A * (x + 1040) - B * (z - 1131)
 // ALOS AW3D30 y NASADEM) y de los perfiles de cada calle. Se regenera
 // con scripts/relieve.py. JS y el shader interpolan los mismos triángulos.
 // relieveSur.js continúa la malla hasta el hospital y la calle Santa Bárbara.
-// relieveOeste.js la ensancha por los barrios del cerro.
+// relieveOeste.js la ensancha por los barrios del cerro y relieveLadera.js
+// por la ladera sin manzanas. relieveCuestas.js levanta la loma de Aldana, La
+// Plata y Soria Galvarro, que las dos primeras dejaban en el llano.
 const { paso, s0, t0 } = relieve
 const { columnas } = relieveOeste
 const filas = [...relieve.filas, ...relieveSur]
@@ -36,6 +40,18 @@ relieveOeste.filas.forEach((fila, j) => fila.forEach((cm, i) => {
   const k = (j + relieveOeste.fila) * columnas + i + relieveOeste.columna
   nudos[k] += alza[k] = cm / 100
   manzanas[k] = relieveOeste.manzanas[j][i] / 9
+}))
+const ladera = new Float32Array(nudos.length)
+relieveLadera.filas.forEach((fila, j) => fila.match(/../g).forEach((par, i) => {
+  const k = (j + relieveLadera.fila) * columnas + i + relieveLadera.columna
+  ladera[k] = (parseInt(par, 36) - 648) / 10
+  nudos[k] += ladera[k]
+  alza[k] += ladera[k]
+}))
+const cuestas = new Float32Array(nudos.length)
+relieveCuestas.filas.forEach((fila, j) => fila.match(/../g).forEach((par, i) => {
+  const k = (j + relieveCuestas.fila) * columnas + i + relieveCuestas.columna
+  nudos[k] += cuestas[k] = parseInt(par, 36) / 50
 }))
 // Coordenadas en pasos de la malla. a crece cuesta arriba y b hacia el sur.
 const mallaA = (x, z) => (uphill(x, z) - s0) / paso
@@ -50,7 +66,13 @@ function enMalla(valores, x, z) {
     : valores[k + columnas + 1] * (f + g - 1) + valores[k + 1] * (1 - g) + valores[k + columnas] * (1 - f)
 }
 const incremento = (x, z) => enMalla(nudos, x, z)
-// Lo que relieveOeste.js levanta la rasante en un punto, y la parte del cerro
+// Lo que relieveLadera.js cambia el suelo en un punto.
+export const alzaLadera = (x, z) => enMalla(ladera, x, z)
+// La manzana del hospital sube en bloque: alzaHospital en todos sus puntos.
+export const alzaHospital = relieveCuestas.hospital
+// Lo que relieveCuestas.js levanta la calle en un punto.
+export const alzaCuestas = (x, z) => enMalla(cuestas, x, z)
+// Lo que las dos capas del oeste levantan la rasante, y la parte del cerro
 // de hill.js que queda sobre ella: ninguna donde hay calles y manzanas.
 export const alzaOeste = (x, z) => enMalla(alza, x, z)
 export function descontarAlza(mesh) {

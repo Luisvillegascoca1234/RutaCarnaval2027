@@ -11,14 +11,14 @@ const crema = 0xdccfae
 
 export const estimadas = [
   // Al norte de la avenida Villarroel.
-  ...calle('TRANSVERSAL NORTE 1', 'RAIKA BACKOVIC', 'AV. BRASIL',
+  ...calle('TRANSVERSAL NORTE 1', 'RAIKA BAKOVIC', 'AV. BRASIL',
     S('26.68,-79.08', 'b15.6gp b21gn m28.6gw d41.4rr t52yy m56.4lo'),
     S('91.37,-61.75', 'm3gn d12.4lp t23sa t34bn m36.2gn')),
-  ...calle('PASAJE SIN SALIDA', 'RAIKA BACKOVIC', 'RAIKA BACKOVIC',
+  ...calle('PASAJE SIN SALIDA', 'RAIKA BAKOVIC', 'RAIKA BAKOVIC',
     E('76.6,-15.62', 'm2gn d10.4bn m14an b24.4gp m29gn d35.6bw m42an d48.4so'),
     O('81.12,-64.49', 'b6sk j18.8cp m25.6gn b41.4bp m47.9gn'),
     sur('66.82,-15.03', serie(0, 'w4.2a'), cerrada), sur('69.99,-12.35', serie(0, 'w4.1g'), cerrada)),
-  ...calle('TRANSVERSAL NORTE 2', 'RAIKA BACKOVIC', 'SARGENTO TEJERINA',
+  ...calle('TRANSVERSAL NORTE 2', 'RAIKA BAKOVIC', 'SARGENTO TEJERINA',
     // En la esquina de Raika, casa gris de dos plantas con antejardín enrejado.
     sur('126.5,-12.65', [...serie(0, 'w13.8a q28gw t36.6lk b41gn m45an d51.4bw p64.6ry d70yw m75cy d87gn'),
       tapia(101, 1.1, 0xc9c2b4, 'r3x1.5^1@89.6:n p.9x2@92:n r3x1.5^1@94.6:n r3x1.5^1@98.6:n', { casa: { d: 2, h: 6, color: 0xb0a896, hondo: 9, baja: 'v1.6*3:n', altas: 'v2.2x1.3@89.4:c v2x1.3@93:c e4x1.4@97.6:c', base: 3, vu: .6, bandas: [[3, .7, 0xbdb5a4, .06]] } })], anonima),
@@ -26,13 +26,13 @@ export const estimadas = [
     S('271.56,24.81', 'w20a d24.6za b32yw w42g b49.6gw m51.7gn'),
     S('336.21,44.68', 'j14.6yv m23.6rr b30lk m36gn j48.5gw'),
     S('393.34,59.79', 'm13.6sr m32.6ak m44.4gn t51bw j54.9gp')),
-  ...calle('TRANSVERSAL NORTE 3', 'RAIKA BACKOVIC', 'SARGENTO TEJERINA',
+  ...calle('TRANSVERSAL NORTE 3', 'RAIKA BAKOVIC', 'SARGENTO TEJERINA',
     N('210.68,62.44', 'm3.4ar t12.6ln t19.4lp d27bn b31an d40lp m43gk t52.6lp b57gp d62bn w69.6a m71gn d79gp b86cn d98.6lr m100.1an'),
     // Tapia de cemento y galpón amarillo con mural vistos desde Raika.
     S('111.43,46.31', 'd10.4bp m14.6gw d20sk t25.4lp m34ak b44gn m50gn d65.4gn t69lk h79.8yw b85gp b92.4cp w100a'),
     N('310.01,87.2', 'm4gk b10.4yk m23bn t36gw t48.6gp m54.6ay w59.6a b65.6gp b72gp t86.6bw m91.8gn'),
     S('218.15,75.35', 'm18.6gn w28.6a h40bn t46bw m51.6an b63gw b70gp m71.6gn d90so m92gn')),
-  ...calle('TRANSVERSAL NORTE 4', 'RAIKA BACKOVIC', 'SARGENTO TEJERINA',
+  ...calle('TRANSVERSAL NORTE 4', 'RAIKA BAKOVIC', 'SARGENTO TEJERINA',
     N('197.25,111.74', 'j9cp j20cp m34an b42sk b48gp q56.6cn m63.6an b71.4yv m75gn b79.4gp d87.4lk j99.7vv', { eje: '', arboles: [13.6, 19] }),
     // Edificio claro de seis plantas y casa de esquina con tejas, vistos desde Raika.
     sur('98.25,96.19', [...serie(0, 'w4.4a b12.4lk w28c h37ga m48.4cn d54.8gw'),
@@ -112,9 +112,9 @@ export const estimadas = [
     O('185.31,748.48', 'd13.6rn m21.6ak j29gp m39.6gk b47rr j58.6cn j70.6cn t84.6gw j93bn m99.6bn m106.2rn', cerrada)),
 
   // Mercado de puestos entre la terminal y Aroma.
-  ...calle('AROMA', 'RAIKA BACKOVIC', 'AV. BRASIL',
+  ...calle('AROMA', 'RAIKA BAKOVIC', 'AV. BRASIL',
     norte('104.84,391.77', [...puestos(0, 18, 3), ...puestos(18, 46, 3.1, 0x8a8f90), ...puestos(46, 63.7, 3)])),
-  ...calle('MERCADO DE LA TERMINAL', 'RAIKA BACKOVIC', 'AV. BRASIL',
+  ...calle('MERCADO DE LA TERMINAL', 'RAIKA BAKOVIC', 'AV. BRASIL',
     oeste('63.1,361.27', puestos(0, 9.6), cerrada), oeste('93.79,368.79', puestos(0, 16.5), cerrada), oeste('102.05,383.08', puestos(0, 9.1), cerrada),
     sur('69.66,368.31', puestos(0, 14.1), cerrada), sur('49.23,369.92', puestos(0, 16.4), cerrada), sur('83.32,371.64', puestos(0, 10.8), cerrada), sur('43.28,375.33', puestos(0, 8), cerrada)),
   ...calle('TEJERINA', 'AROMA B', 'RODRIGUEZ',

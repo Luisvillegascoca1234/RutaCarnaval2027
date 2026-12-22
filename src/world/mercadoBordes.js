@@ -11,6 +11,8 @@ import { caroNorteOeste } from './caroCochabambaOeste'
 // aceras sur, el oeste en la norte y el sur en la oeste. El trazado del
 // juego es algo más ancho o más corto que la calle y las reparte a escala.
 const propio = { customBlock: true, customRoof: true, muroHasta: 0, sinPlaca: true }
+// Alzados de oeste/mirador.js: se asientan solos sobre la cuesta.
+const enLadera = { ...propio, sinBajante: true, nivelar: { cota: 36 } }
 const roble = 0x5b4032, granate = 0x6b2f2c, tiza = 0xf4f1e8, tinta = 0x26282c, cola = 0xc4202b, marino = 0x23306b
 const sillar = 0xb7a07c, azulTienda = 0x1f7fc0
 const lisa = (h, c) => [h, c]
@@ -215,16 +217,17 @@ export const mercadoBordes = [
     ], { adoquin: true, aparcar: [12, 41, 82], postes: [64.8], arboles: [] }),
   ),
   // Camacho al norte de Caro, cuesta arriba. Sólo consta en vistas oblicuas
-  // desde el cruce: anchos y huecos del tramo alto son estimados.
+  // desde el cruce: anchos y huecos del tramo medio son estimados. La cabecera se
+  // ve desde la Washington: gradas entre el edificio crema y unas tapias bajas.
   ...cuadra('CAMACHO', null, 'CARO',
     acera(-1071.28, 640.26, [
-      casa(42, 66.7, 8.6, 0xb4765c, { zoc: lisa(.5, 0x9a8a78), bandas: [[2.95, .2, 0xa59a8c, .1], [5.75, .2, 0xa59a8c, .1]], ladrilloVisto: true, vanos: [45, 51, 57, 63].flatMap((s) => [ventana(s, 1.5, 3.8, 1.2, 0x5a4a40), ventana(s, 1.5, 6.6, 1.2, 0x5a4a40), puerta(s + 1.6, 1.0, 2.2, 0x6a4a3c)]) }),
+      casa(42, 66.7, 1.5, 0xb98270, enLadera, 'gradasWashOe'),
       casa(30, 42, 8.8, 0xe4dcc4, { zoc: lisa(.5, 0xb9ae98), remate: 'pretil', vanos: [32.4, 35.6, 39].flatMap((s) => [ventana(s, 1.9, 3.9, 1.2, 0x4a4a4c, { hojas: 3 }), ventana(s, 1.9, 6.7, 1.2, 0x4a4a4c, { hojas: 3 })]).concat([puerta(33, 1.1, 2.3, 0x5a4a40), cortina(37.6, 2.4, 2.4, 0x9a9a98)]) }),
       casa(12.5, 30, 4.3, 0xc4ab84, { tejado: { tipo: 'chapa', sube: .8, vuelo: .3, color: 0x93897e }, zoc: [.5, 0xa39177, 'mamposteria'], vanos: [enrejada(15, 1.0, 1.1, 1.3, 0x5a3f33), puerta(18, 1.1, 2.3, 0x5a3a30), enrejada(21.5, 1.0, 1.1, 1.3, 0x5a3f33), puerta(26, 1.2, 2.3, 0x6a4438)], desconchones: [[13, 29.5, .6, 4, 26, 0xb39a74]] }),
       casa(0, 12.5, 13.6, 0x9fdcb2, { ...propio, cara: 'camacho' }, 'consulBor'),
     ], { aparcar: [], postes: [14], arboles: [], sinEje: true }),
     acera(-1084.91, 706.11, [
-      casa(0, 14, 6.2, 0xb4765c, { ladrilloVisto: true, bandas: [[3, .2, 0xa59a8c, .1]], vanos: [3, 7, 11].flatMap((s) => [ventana(s, 1.3, 4, 1.1, 0x5a4a40), puerta(s + 1.7, 1, 2.2, 0x6a4a3c)]) }),
+      casa(0, 14, 1.5, 0xaaa296, enLadera, 'bajadaWashOe'),
       casa(14, 24, 4.1, 0xb5a081, { tejado: { tipo: 'chapa', sube: .7, vuelo: .3, color: 0x93897e }, vanos: [enrejada(17, 1.0, 1.1, 1.3, 0x5a3f33), puerta(20.5, 1.1, 2.3, 0x5a3a30)], desconchones: [[14.5, 23.5, .5, 3.8, 20, 0xa38e70]] }),
       casa(24, 35, 6.1, 0xb4765c, { ladrilloVisto: true, pinta: [[24, 35, 0, 3, 0xe4ddcf]], bandas: [[3, .2, 0xa59a8c, .1]], vanos: [enrejada(27, 1.2, 1.1, 1.2, 0x4a4038), puerta(30, 1, 2.2, 0x5a3a30), ventana(28, 1.4, 4, 1.1, 0x5a4a40), ventana(32, 1.4, 4, 1.1, 0x5a4a40)] }),
       casa(35, 46.5, 5.9, 0xf0eee8, { tejado: { tipo: 'chapa', sube: .9, vuelo: .35, color: 0x8f8a80 }, zoc: lisa(.5, 0xd9d4c8), vanos: [ventana(38, 1.0, 4.1, 1.05, 0x6a3f33), ventana(43.4, 1.5, 4.1, 1.1, 0x6a3f33, { hojas: 3 }), ventana(40.4, .6, 3.2, .7, 0x6a3f33), enrejada(44.5, 1.2, 1.1, 1.3, 0x4a3a34, { reja: 0xd9d6cc }), puerta(38.4, 1.0, 2.2, 0x5a4038)], bajantes: [[36.7, .3, 5.6, 0xb9b6ae]] }),

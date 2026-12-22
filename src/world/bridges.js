@@ -1,3 +1,4 @@
+import { senalesRuta } from './senalesRuta'
 import { pasajes } from './pasajesCentro'
 import { marketAisle } from './marketAisle'
 import { montesFixtures } from './montes'
@@ -522,17 +523,10 @@ export function createCrossings(scene, masonry, festival) {
     125,
     true,
   )
-  for (const m of [
-    204, 291, 415, 556, 673, 1105, 1223, 1318, 1385, 1603, 1690, 1818, 1908, 2011, 2113, 2192, 2401,
-    2490, 2585,
-  ]) {
-    const p = sample(m + 6.7),
-      sec = profileAt(m + 6.7)
-    const near = sec.left < 6
+  for (const { p, a, cerca: near } of senalesRuta) {
     place(
       p,
       ({ box, beam, round }, block) => {
-        const a = -sec.right + 0.28
         round(0x32534c, a, near ? 1.85 : 3.1, 0, 0.098, near ? 3.7 : 6.2, 0.069)
         block(a, 0, 0.123)
         const y = near ? 3.18 : 5.48

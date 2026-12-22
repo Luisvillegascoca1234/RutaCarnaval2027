@@ -1,7 +1,10 @@
+import { calzadaCuesta } from './calzadaCuesta'
+import { medianeras } from './medianeras'
 import { suelosZonas } from './zonas'
 import { muroVillarroel } from './distribuidorVillarroel'
 import { originalRing } from './lineaMunicipal'
 import { sueloOeste } from './oeste/trazado'
+import { sueloNoreste } from './noreste/suelos'
 import { plazaPoint } from './frentePlaza'
 import { splitFrontage } from './frontage'
 import { locateStores, storeAtlas, shopSigns } from './comercio'
@@ -120,6 +123,8 @@ const plazas = new Map([
   ['-968.39,1612.37', 0xb2a99b],
   ...suelosZonas,
 ])
+// Las plataformas elevadas sobre la calzada llevan además su bordillo.
+const conBordillo = new Set(suelosZonas.filter(([, , borde]) => borde).map(([id]) => id))
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
 function basicParcelar(ring, i) {
@@ -325,17 +330,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
       if (isZoneLoaded(key)) frontFace((fronts[key] ??= new Batch()), pt, w)
     }
     if (w.front.customBlock) return
-    let dz = w.front.fondo ?? (w.m < 170 && w.m > 76 && w.side < 0 && w.dist < 14 ? 0.32 : Math.min(7.5, s * 1.6))
-    const limites = w.limites
-    if (limites) {
-      if (limites.inicio) dz = Math.min(dz, (limites.izq + width * 0.84) / limites.inicio)
-      if (limites.fin) dz = Math.min(dz, (limites.der + width * 0.84) / limites.fin)
-    }
-    // Mitre the party walls at street corners. A full rectangular extrusion can
-    // protrude through the shopfront on the next street, hiding its windows.
-    const inset = Math.min(s * 0.83, dz * 0.44)
-    const corteA = Math.max(w.start ? inset : 0, limites ? limites.inicio * dz - limites.izq : 0)
-    const corteB = Math.max(w.end ? inset : 0, limites ? limites.fin * dz - limites.der : 0)
+    const { dz, inicio: corteA, fin: corteB } = medianeras(w), limites = w.limites
     const footprint = [
       [-s, -0.035],
       [s, -0.035],
@@ -612,6 +607,10 @@ export function createCityCore(scene, options = {}) {
   const ground = new T.Mesh(gradedPavement(), groundMat)
   ground.receiveShadow = true
   scene.add(ground)
+  // La Plata se separa del suelo para subir junto al paredón del Faro.
+  const cuesta = new T.Mesh(calzadaCuesta(), groundMat)
+  cuesta.receiveShadow = true
+  scene.add(cuesta)
 
   const cells = new Map()
   const pillars = []
@@ -645,6 +644,14 @@ export function createCityCore(scene, options = {}) {
   const ringside = plazaPoint(-32, 51.65)
   // Cast concrete kerb, bevel and sunken gutter. Follow the actual block polygon
   // so the stripes stop at corners and leave the side streets unobstructed.
+  // Las medianas, las plazuelas y las aceras sin eje declarado también llevan
+  // bordillo donde se camina, salvo contra otra losa: ahí no hay calzada.
+  const losas = [...data.blocks.map(([, r]) => r), ...data.parks].map((r) => {
+    const xs = r.map((p) => p[0]), zs = r.map((p) => p[1])
+    return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), r]
+  })
+  const enLosa = (x, z) =>
+    losas.some(([a, b, c, d, r]) => x > a && x < b && z > c && z < d && inside(x, z, r))
   const kerb = (ring, outBatch = kerbs, onlyCentro = false) => {
     const source = originalRing(ring)
     ring.forEach(([x, z], i) => {
@@ -659,15 +666,20 @@ export function createCityCore(scene, options = {}) {
       const isCentro =
         n.dist > 54 &&
         (curva || (centro ? centro.juntoAlFrente((x + a) / 2, (z + b) / 2, u, v) : false))
-      if ((!isCentro && n.dist > 54) || n.meter > 2839) return
+      const suelto =
+        n.dist > 54 && (!isCentro || n.meter > 2839) && !!centro &&
+        centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) &&
+        !enLosa((x + a) / 2 + v * 0.7, (z + b) / 2 - u * 0.7)
+      if (!suelto && ((!isCentro && n.dist > 54) || n.meter > 2839)) return
       const p = (t, h, o) => [x + u * t + v * o, h, z + v * t - u * o]
       const strip = (start, end, y, dy, z1, z2, col) =>
         outBatch.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
       // Donde la rasante quiebra a media cuadra, una sola pieza volaría
       // sobre la calzada: partir el caz en tramos cortos.
       const cota = (t) => altitude(x + u * t, z + v * t)
-      const quiebra = [0.2, 0.4, 0.6, 0.8].some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
-      const piezas = quiebra ? Math.ceil(d / 2) : 1
+      const muestras = suelto ? Math.max(5, Math.ceil(d / 2)) : 5
+      const quiebra = Array.from({ length: muestras - 1 }, (_, i) => (i + 1) / muestras).some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
+      const piezas = quiebra ? Math.ceil(d / (suelto ? 0.8 : 2)) : 1
       for (let k = 0; k < piezas; k++) {
         const t = (d * k) / piezas,
           end = (d * (k + 1)) / piezas
@@ -678,12 +690,14 @@ export function createCityCore(scene, options = {}) {
       const mier =
         (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
         (x === ringside[0] && z === ringside[1])
-      const count = Math.max(1, Math.round(d / (mier ? 1.5 : 1.35))),
+      const count = Math.max(1, Math.round(d / (suelto ? (quiebra ? 0.8 : 4) : mier ? 1.5 : 1.35))),
         step = d / count
       for (let k = 0; k < count; k++) {
         const t = k * step,
           end = t + step - 0.011
-        const yellow = isCentro
+        const yellow = suelto
+          ? false
+          : isCentro
           ? !curva && (k < 2 || k >= count - 2)
           : n.meter < 170
             ? false
@@ -789,7 +803,7 @@ export function createCityCore(scene, options = {}) {
       const huella = centro ? rings.map(centro.contorno) : rings
       const xs = huella[0].map((p) => p[0]),
         zs = huella[0].map((p) => p[1])
-      floor(rings, 0.13, stone.set(sueloOeste(originalRing(rings[0])) ?? 0xb3907a))
+      floor(rings, 0.13, stone.set(sueloOeste(originalRing(rings[0])) ?? sueloNoreste(originalRing(rings[0])) ?? 0xb3907a))
       subdivide(rings, inside, cell, seed)
       buildings.push({
         minX: Math.min(...xs),
@@ -899,6 +913,11 @@ export function createCityCore(scene, options = {}) {
   }
   for (const ring of data.parks) {
     const jardin = pavimentoJardin(ring)
+    if (conBordillo.has(ring[0].join())) {
+      const borde = [...ring].reverse()
+      kerb(borde)
+      if (!centro) pendingKerbRings.push(borde)
+    }
     if (jardin) floor([ring], 0.123, stone.set(jardin))
     else if (ring.every(([x, z]) => nearest(x, z).dist > 9))
       floor([ring], 0.06, stone.set(0xaede7e))
@@ -942,6 +961,7 @@ export function createCityCore(scene, options = {}) {
   groundWalk.castShadow = false
   scene.add(groundWalk)
   const edging = kerbs.mesh(material)
+  edging.name = 'Bordillos'
   edging.castShadow = false
   scene.add(edging)
   const paint = new Batch()
@@ -1020,6 +1040,7 @@ export function createCityCore(scene, options = {}) {
       pendingKerbRings.length = 0
       if (kb.p.length) {
         edgingCentro = kb.mesh(material)
+        edgingCentro.name = 'Bordillos'
         edgingCentro.castShadow = false
         scene.add(edgingCentro)
       }
