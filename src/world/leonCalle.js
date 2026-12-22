@@ -40,22 +40,23 @@ function pollard(place, m, x, h) {
 
 function kiosk({ box, beam }, block) {
   const r = random(881)
+  const dx = -2.0
   for (const s of [-1, 1]) {
     const z = s * 1.349
-    box(0x5f4a41, -12, 1.211, z, 0.091, 2.422, 2.692)
-    box(0x314f83, -11.536, 2.484, z, 1.724, 0.078, 2.733, 0, 0, -0.142)
-    box(s === 1 ? 0x2a5181 : 0x414369, -10.684, 2.267, z, 0.057, 0.221, 2.733)
+    box(0x5f4a41, -12 + dx, 1.211, z, 0.091, 2.422, 2.692)
+    box(0x314f83, -11.536 + dx, 2.484, z, 1.724, 0.078, 2.733, 0, 0, -0.142)
+    box(s === 1 ? 0x2a5181 : 0x414369, -10.684 + dx, 2.267, z, 0.057, 0.221, 2.733)
     for (const t of [-1, 1])
-      beam(0x67615e, [-10.882, 0.13, z + t * 1.295], [-10.882, 2.376, z + t * 1.295], 0.031)
-    box(0x234184, -11.446, 0.586, z, 0.844, 0.917, 2.57)
-    for (let a = -1; a <= 1; a++) block(-11.436, z + a * 0.815, 0.459)
+      beam(0x67615e, [-10.882 + dx, 0.13, z + t * 1.295], [-10.882 + dx, 2.376, z + t * 1.295], 0.031)
+    box(0x234184, -11.446 + dx, 0.586, z, 0.844, 0.917, 2.57)
+    for (let a = -1; a <= 1; a++) block(-11.436 + dx, z + a * 0.815, 0.459)
     for (let k = 0; k < 4; k++) {
-      box(0xae8d6c, -11.666, 1.048 + k * 0.287, z, k ? 0.462 : 1.486, 0.054, 2.589)
+      box(0xae8d6c, -11.666 + dx, 1.048 + k * 0.287, z, k ? 0.462 : 1.486, 0.054, 2.589)
       for (let j = 0; j < 16; j++) {
         const palette = [0xe39f42, 0x286597, 0xb64f2d, 0xdbc547, 0x549455, 0xa03f3d]
         const y = 1.195 + k * 0.287,
           d = z + (j - 7.5) * 0.154,
-          x = k ? -11.462 : -11.104
+          x = (k ? -11.462 : -11.104) + dx
         box(palette[Math.floor(r() * 6)], x, y, d, 0.165, 0.194 + r() * 0.059, 0.136)
         box(0xf4d9a4, x + 0.081, y + 0.01, d, 0.016, 0.058, 0.093)
       }
@@ -66,23 +67,24 @@ function kiosk({ box, beam }, block) {
 // Bare advertising frame on the west wall just south of the footbridge.
 function scaffold({ beam, orb }) {
   const steel = 0x9f9d94
+  const dx = -2.0
   for (let j = 0; j < 5; j++) {
-    const x = -12.97 - j * 1.445
+    const x = -12.97 + dx - j * 1.445
     beam(steel, [x, 2.98, 0], [x, 10.14, 0], 0.052)
     if (j % 2 === 0) beam(steel, [x, 3.05, -2.184], [x, 9.521, 0], 0.059)
   }
   for (let j = 0; j < 6; j++)
-    beam(steel, [-18.78, 3.18 + j * 1.378, 0], [-12.901, 3.18 + j * 1.378, 0], 0.044)
-  beam(steel, [-18.716, 3.18, 0], [-12.968, 10.091, 0], 0.029)
-  beam(steel, [-18.716, 10.091, 0], [-12.968, 3.18, 0], 0.029)
+    beam(steel, [-18.78 + dx, 3.18 + j * 1.378, 0], [-12.901 + dx, 3.18 + j * 1.378, 0], 0.044)
+  beam(steel, [-18.716 + dx, 3.18, 0], [-12.968 + dx, 10.091, 0], 0.029)
+  beam(steel, [-18.716 + dx, 10.091, 0], [-12.968 + dx, 3.18, 0], 0.029)
   const r = random(912)
-  beam(0x574139, [-17, 1, 6], [-17, 9.428, 6], 0.167)
+  beam(0x574139, [-17 + dx, 1, 6], [-17 + dx, 9.428, 6], 0.167)
   for (let i = 0; i < 86; i++) {
     const t = r(),
       radius = (1 - t) * 2.61
     orb(
       [0x374131, 0x475442, 0x555f48][i % 3],
-      -17 + Math.sin(i) * radius,
+      -17 + dx + Math.sin(i) * radius,
       5.2 + t * 4.51 + r(),
       6 + Math.cos(i) * radius,
       0.731,
@@ -167,7 +169,7 @@ export function leonStreet(place) {
       for (let i = 0; i < 116; i++)
         box(
           [0xb09475, 0xa49984, 0xa37056, 0xa46e59][i % 4],
-          -13.72 - 4 * r(),
+          -15.47 - 4 * r(),
           0.354 + r() * 0.286,
           6.93 * (r() - 0.5),
           0.213 + 0.617 * r(),
@@ -185,7 +187,7 @@ export function leonStreet(place) {
     ({ orb, beam }) => {
       const r = random(681)
       for (let i = 0; i < 13; i++) {
-        const x = 11.546,
+        const x = 13.796,
           z = i * 1.613 - 9.713
         if (i % 5 === 0) continue
         for (let j = 0; j < 6; j++) {

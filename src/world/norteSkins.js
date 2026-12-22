@@ -1404,12 +1404,6 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
       })
     }
   }
-  addSurface(200, -72.92, 196.371, [
-    30,
-    (t, q) => [-72.92 + (0.5 - t) * 8.32, 10.275 - q * 4.826, 196.371 + (0.5 - t) * 5.11],
-    0,
-  ])
-
   function buildBand(band) {
     if (band.built || !band.surfaces.length) return
     band.built = true

@@ -9,6 +9,7 @@ import { nodes, sample, profileAt } from './path'
 import { createRetryTracker } from './chunkLoader'
 import { distribuidorVillarroel } from './distribuidorVillarroel'
 import { leonBridge } from './leonPuente'
+import { semaforosSeisAgosto } from './mobiliarioSeisAgosto'
 
 let railwayFn = null
 let railwayPending = null
@@ -527,7 +528,10 @@ export function createCrossings(scene, masonry, festival) {
     125,
     true,
   )
-  for (const { p, a, cerca: near } of senalesRuta) {
+  semaforosSeisAgosto(place)
+  for (const { p, a, cerca: near, x, z } of senalesRuta) {
+    // Los cruces de la Av. 6 de Agosto llevan pórticos dobles en mobiliarioSeisAgosto.js.
+    if (z > 240 && z < 1360 && x > -420) continue
     place(
       p,
       ({ box, beam, round }, block) => {

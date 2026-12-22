@@ -15,7 +15,7 @@ import { arbolesSeis } from './arbolesSeis'
 import { puestoMier } from './montes'
 import { sample } from './path'
 import { flowerCarts } from './flowerCarts'
-import { estacionJacha, panelVillarroel, railLamps } from './nortePlazuela'
+import { estacionJacha, panelVillarroel, cartelCarnavalVillarroel, railLamps } from './nortePlazuela'
 
 const PI = Math.PI
 const { sin, cos } = Math
@@ -518,7 +518,15 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
     cruce.yaw - PI / 2,
     medianVillarroel,
   )
-  add({ x: -72.92, z: 196.371 }, -Math.atan2(5.11, 8.32), panelVillarroel)
+  const cartelCarnaval = add(
+    { x: -72.92, z: 196.371 },
+    -Math.atan2(5.11, 8.32),
+    panelVillarroel,
+    false,
+    (holder) => {
+      cleanups.push(cartelCarnavalVillarroel(holder))
+    },
+  )
   const hill = createHill(scene, masonry, { progressive })
   const crossings = createCrossings(scene, masonry, festival)
   obstacles.push(...crossings.obstacles)
@@ -547,7 +555,10 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
     for (const item of clusters) {
       const g = item.holder
       const near = Math.hypot(g.position.x - x, g.position.z - z) < 302
-      const visible = near && (!lampSet.has(g) || (!aerial && !festival.visible))
+      const visible =
+        near &&
+        (g !== cartelCarnaval || festival.visible) &&
+        (!lampSet.has(g) || (!aerial && !festival.visible))
       if (visible && !item.built) {
         item.built = true
         const b = masonry()

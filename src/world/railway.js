@@ -47,7 +47,7 @@ function paving(c, id) {
   const yard = id === 0,
     pavers = id === 1,
     slabs = id === 2
-  rect(-192, 0, width, height, ['#ab9d8d', '#857e76', '#948b80', '#898482'][id])
+  rect(-192, 0, width, height, ['#a69888', '#78726a', '#7c756c', '#6e6a65'][id])
   // Concrete block paving through the Villarroel intersection and along
   // long stretches of the old line. Stagger joints and bevel each block.
   if (pavers) {
@@ -55,21 +55,29 @@ function paving(c, id) {
       for (let i = -8; i <= 7; i++) {
         const x = (i + (j % 2) * 0.5) * 28,
           y = j * 18
-        const v = pick(['#928a82', '#98928c', '#9e958a', '#99918a', '#908782'])
+        const v = pick(['#817a72', '#87817a', '#8d857b', '#877f77', '#7d7670'])
         rect(x + 1, y + 1, 27, 17, v)
-        rect(x + 2, y + 2, 25, 1, '#ffe0be62')
-        rect(x + 1, y + 1, 1, 16, '#f5edcc56')
-        rect(x + 27, y, 1, 18, '#3c2f2767')
-        rect(x + 1, y + 17, 26, 1, '#412d255c')
+        rect(x + 2, y + 2, 25, 1, '#f3d8b852')
+        rect(x + 1, y + 1, 1, 16, '#ebe3c64a')
+        rect(x + 27, y, 1, 18, '#30251e75')
+        rect(x + 1, y + 17, 26, 1, '#34241e6b')
       }
   }
   if (slabs) {
     for (let i = 0; i < 16; i++) {
       const y = i * 96
-      rect(-48, y + 1, 96, 94, pick(['#968c82', '#978e84', '#a59d8f', '#998f81']))
-      line(-49, y, 48, y, 2, '#56483b')
-      line(-48, y + 2, 48, y + 2, 1.2, '#ded1bb')
-      for (let x = -45; x <= 44; x += 6) rect(x, y + 4, 2, 87, '#68554230')
+      rect(-52, y + 1, 104, 94, pick(['#867e74', '#898178', '#938b7f', '#887f73']))
+      line(-53, y, 52, y, 2.2, '#40352b')
+      line(-52, y + 2, 52, y + 2, 1.2, '#cfc3ae')
+      for (let x = -48; x <= 48; x += 6) rect(x, y + 4, 2, 87, '#58483834')
+    }
+  }
+  if (!yard) {
+    // Bordes longitudinales de la franja de hormigón embutida en el asfalto.
+    for (const side of sides) {
+      const edge = side * 116
+      line(edge, 0, edge, height, 3.2, '#2d262188')
+      line(edge - side * 2.5, 0, edge - side * 2.5, height, 1.4, '#b8ae9e48')
     }
   }
   if (yard) {
@@ -118,21 +126,23 @@ function paving(c, id) {
       rect(x, y, k, k * 0.87, '#34251e68')
       rect(x - 1, y - 1, k, k * 0.61, pick(['#847060', '#7c6b5c', '#ae9781', '#cfb79b', '#c5b29a']))
     }
-    const g = c.createLinearGradient(rail - 16, 0, rail + 16, 0)
+    const g = c.createLinearGradient(rail - 18, 0, rail + 18, 0)
     for (const [u, col] of [
-      [0, '#481f0c00'],
-      [0.26, '#65371f55'],
-      [0.39, '#2a1a1499'],
-      [0.64, '#38271e9a'],
-      [1, '#35190b00'],
+      [0, '#3a1b0c00'],
+      [0.24, '#5a301a6e'],
+      [0.39, '#1c1411c8'],
+      [0.64, '#2b1e18bd'],
+      [1, '#32180b00'],
     ])
       g.addColorStop(u, col)
-    rect(rail - 16, 0, 32, height, g)
-    rect(rail - 3, 0, 6, height, '#554335')
-    rect(rail - 2, 0, 4, height, '#837b71')
-    rect(rail - 0.5, 0, 1, height, '#ada797')
+    rect(rail - 18, 0, 36, height, g)
+    // Canaleta interior oscura de la vía embutida y cabeza pulida del riel.
+    rect(rail - side * 7.5, 0, 5.5, height, '#191513e6')
+    rect(rail - 4.2, 0, 8.4, height, '#4d372b')
+    rect(rail - 2.6, 0, 5.2, height, '#aba69c')
+    rect(rail - 1.1, 0, 2.2, height, '#dbd6cb')
     for (let i = 0; i < 760; i++)
-      rect(rail + r() * 7 - 3.5, r() * height, 0.9, r() * 18, r() < 0.5 ? '#5143355e' : '#e8d7bf3f')
+      rect(rail + r() * 7 - 3.5, r() * height, 0.9, r() * 18, r() < 0.5 ? '#48392c68' : '#f2e6cf54')
     // Plates and small bolt heads visible at exposed ties.
     if (yard || slabs)
       for (let i = 0; i < 16; i++) {
@@ -152,16 +162,20 @@ function paving(c, id) {
     c.fillStyle = pat
     c.fillRect(-width / 2, 0, width, height)
   }
-  const core = yard ? 95 : pavers ? 111 : slabs ? 77 : 68
-  const fade = yard || pavers ? 61 : 41
+  const core = yard ? 105 : pavers ? 118 : slabs ? 114 : 108
+  const fade = yard || pavers ? 48 : 34
   const halfW = width / 2
-  c.save()
-  c.globalCompositeOperation = 'destination-in'
+  // Máscara completa en un lienzo auxiliar para aplicar destination-in una sola
+  // vez (aplicarlo franja a franja borra el resto de filas).
+  const maskCanvas = document.createElement('canvas')
+  maskCanvas.width = width
+  maskCanvas.height = height
+  const mc = maskCanvas.getContext('2d')
   for (let y = 0; y < height; y += 4) {
-    const sv = 4 * Math.sin(y * 0.012) + 2 * Math.cos(y * 0.118) + r() * 13
+    const sv = 4 * Math.sin(y * 0.012) + 2 * Math.cos(y * 0.118) + r() * 11
     const inner = Math.min(halfW - 1, Math.max(8, core + sv))
     const outer = Math.min(halfW, inner + fade)
-    const g = c.createLinearGradient(-halfW, 0, halfW, 0)
+    const g = mc.createLinearGradient(0, 0, width, 0)
     const oL = Math.max(0, (halfW - outer) / width)
     const iL = Math.max(oL, (halfW - inner) / width)
     const iR = Math.min(1, (halfW + inner) / width)
@@ -170,16 +184,20 @@ function paving(c, id) {
     const mR = (iR + oR) * 0.5
     g.addColorStop(0, 'rgba(0,0,0,0)')
     g.addColorStop(oL, 'rgba(0,0,0,0)')
-    g.addColorStop(mL, 'rgba(0,0,0,0.44)')
+    g.addColorStop(mL, 'rgba(0,0,0,0.48)')
     g.addColorStop(iL, 'rgba(0,0,0,1)')
     g.addColorStop(iR, 'rgba(0,0,0,1)')
-    g.addColorStop(mR, 'rgba(0,0,0,0.44)')
+    g.addColorStop(mR, 'rgba(0,0,0,0.48)')
     g.addColorStop(oR, 'rgba(0,0,0,0)')
     g.addColorStop(1, 'rgba(0,0,0,0)')
-    c.fillStyle = g
-    c.fillRect(-halfW, y, width, 4)
+    mc.fillStyle = g
+    mc.fillRect(0, y, width, 4)
   }
+  c.save()
+  c.globalCompositeOperation = 'destination-in'
+  c.drawImage(maskCanvas, -halfW, 0)
   c.restore()
+  maskCanvas.width = maskCanvas.height = 0
 }
 
 const crossings = [177, 280, 401, 536, 646, 732, 870, 989, 1061, 1180, 1272, 1440]
@@ -222,6 +240,9 @@ export function railway(track) {
     vertexColors: true,
     transparent: true,
     alphaTest: 0.04,
+    polygonOffset: true,
+    polygonOffsetFactor: -1.1,
+    polygonOffsetUnits: -1,
   })
   const angles = track.map(([x, z], i) => (i ? Math.atan2(x - track[i - 1][0], z - track[i - 1][1]) : 0))
   // Rolled iron with a dark groove alongside the polished crown. The outside

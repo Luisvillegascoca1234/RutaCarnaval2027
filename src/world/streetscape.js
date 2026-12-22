@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { sample, nodes, random, meters, nearest, profileAt, underBridge } from './path'
 import { enAcera } from './enAcera'
+import { farolasSeisAgosto } from './mobiliarioSeisAgosto'
 
 // Poles run back from the crowd on the sidewalk. Cross cables and the
 // distribution lines sag between actual supports, rather than a sky texture.
@@ -37,7 +38,8 @@ export function streetscape(scene, batch, cylinder, blocked) {
       sin = Math.sin(p.yaw)
     if (m > 2833 || underBridge(m) || (m > 2083 && m < 2420)) return null
     const profile = profileAt(m)
-    let offset = side * ((side === 1 ? profile.left : profile.right) + 0.28)
+    const seis = m > 192 && m < 1475
+    let offset = side * ((side === 1 ? profile.left : profile.right) + (seis ? 1.7 : 0.28))
     let x = p.x + offset * cos,
       z = p.z - offset * sin
     if (blocked(x, z) || nearest(x, z).dist < Math.abs(offset) - 0.3) return null
@@ -90,7 +92,7 @@ export function streetscape(scene, batch, cylinder, blocked) {
       box(-0.19, 2.25, 0, 0.38, 0.62, 0.29, 0xa4a199)
       box(-0.2, 2.32, 0.169, 0.2, 0.13, 0.05, 0x242528)
     }
-    if (number % 2 === 0 || side < 0) {
+    if (!seis && (number % 2 === 0 || side < 0)) {
       const arm = -side
       box(arm * 0.7, 8.17, 0, 1.56, 0.079, 0.079, base)
       box(arm * 1.56, 8.16, 0, 0.83, 0.135, 0.33, iron)
@@ -147,6 +149,7 @@ export function streetscape(scene, batch, cylinder, blocked) {
     }),
   )
   scene.add(lines)
+  farolasSeisAgosto(batch, cylinder, blocked)
   // Storm drains and utility covers by the ends of the blocks.
   for (const { meter } of nodes.slice(1, 11)) {
     const { x, z, yaw } = sample(meter + 4.8)

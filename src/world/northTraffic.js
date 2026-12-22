@@ -80,7 +80,7 @@ const plan = [
   [879.41, -4.228, 'compact', ink],
   // Montesinos and the approach to Ejército.
   [913.75, 8.938, 'hatch', 0x698471],
-  [916.34, -4.817, 'jeep', 0x6c6355],
+  [908.2, -4.817, 'jeep', 0x6c6355],
   [921.178, -9.508, 'wagon', 0x97574a],
   [925.957, 4.059, 'taxi', white],
   [948.64, 9.146, 'wagon', 0x3c454b],

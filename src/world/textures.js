@@ -1,4 +1,5 @@
 import { pintarPlaza } from './frentePlaza'
+import { marcasSeisAgosto } from './calzadaSeisAgosto'
 import { divideGrade } from './grade'
 import * as T from 'three'
 import { isPhone } from './gpuMemory'
@@ -762,10 +763,6 @@ export function createStreetSurface(scene, marcasCentro) {
     stamp(7, m, s * ((s > 0 ? left : right) - 0.42), 0.369, 0.749)
     if (r() > 0.41) stamp(6, m + r() * 8, s * 1.14, 0.817, 0.817, 0xe7ded7, r() * 6)
   }
-  for (let m = 208; m < 520; m += 6) {
-    if (nodes.some((n) => Math.abs(n.meter - m) < 12)) continue
-    for (const s of [-1, 1]) stamp(Math.floor(r() * 4), m, s * 5.68, 0.09, 3.3, 0xdac393)
-  }
   for (const [start, count, step, angle] of plazaBays) {
     for (let i = 0; i <= count; i++) {
       const m = start + step * (i - 0.5)
@@ -782,7 +779,7 @@ export function createStreetSurface(scene, marcasCentro) {
   const crossings = nodes.slice(1, 11).map((n) => n.meter - 8.5)
   crossings.push(546.84, 669.71, 764.46, 1092.73, 2286.24, 2401.6)
   for (const m of crossings) {
-    if (Math.abs(m - 1681.8) < 0.5) continue
+    if (Math.abs(m - 1681.8) < 0.5 || (m > 195 && m < 1495)) continue
     const { left, right } = profileAt(m)
     for (let i = -Math.floor((right - 0.61) / 0.837); i <= Math.floor((left - 0.61) / 0.837); i++)
       stamp(
@@ -808,6 +805,7 @@ export function createStreetSurface(scene, marcasCentro) {
   }
   pintarPlaza(stampAt)
   if (marcasCentro) marcasCentro(stampAt)
+  const marcasSeis = marcasSeisAgosto(scene, stamp, r)
   divideGrade(positions, indices, uv, colors)
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
@@ -848,6 +846,7 @@ export function createStreetSurface(scene, marcasCentro) {
   scene.add(surface)
   return {
     dispose() {
+      marcasSeis.dispose()
       for (const obj of [markings, surface]) {
         obj.removeFromParent()
         obj.geometry.dispose()

@@ -1,5 +1,6 @@
 import data, { trazo } from './startBlocks'
 import { desplazar } from './anchosMedidos'
+import { desplazarSeisAgosto } from './anchosSeisAgosto'
 
 // Los puntos escritos a mano junto a una fachada acompañan a su muro cuando la
 // medida de la calle lo desplaza (anchosMedidos.js). A más de `alcance` metros de
@@ -7,7 +8,7 @@ import { desplazar } from './anchosMedidos'
 const muros = []
 for (const [tipo, ring, fuente] of trazo) {
   if (!tipo) continue
-  const nuevo = desplazar(ring, fuente, tipo)
+  const nuevo = desplazarSeisAgosto(desplazar(ring, fuente, tipo), fuente, tipo)
   ring.forEach((p, i) => {
     const j = (i + 1) % ring.length
     muros.push([p, ring[j], [nuevo[i][0] - p[0], nuevo[i][1] - p[1]], [nuevo[j][0] - ring[j][0], nuevo[j][1] - ring[j][1]]])
@@ -29,7 +30,7 @@ export function seguirMuro([x, z], alcance = 3) {
 // calzada el arrastre se pierde con la distancia.
 const PATIO = 14, CALZADA = 3, C = 8, aristas = [[], []], casillas = new Map()
 for (const [tipo, ring, fuente] of trazo) {
-  const nuevo = desplazar(ring, fuente, tipo)
+  const nuevo = desplazarSeisAgosto(desplazar(ring, fuente, tipo), fuente, tipo)
   const giro = Math.sign(ring.reduce((s, [x, z], i) => { const [a, b] = ring[(i + 1) % ring.length]; return s + x * b - a * z }, 0))
   ring.forEach(([x, z], i) => {
     const j = (i + 1) % ring.length, [a, b] = ring[j], L = Math.hypot(a - x, b - z)
