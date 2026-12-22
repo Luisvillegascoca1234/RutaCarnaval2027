@@ -5,6 +5,12 @@ import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './term
 export function conjuntosEste(conjunto, piezas) {
   conjunto(...centroTerminal, terminal, { inscripciones: rotulosTerminal })
   conjunto(...centroTerminal, ovaloTerminal)
+  // Césped del jardín de Brasil, partido por el acceso de coches.
+  conjunto(115.67, 408.3, 1.852, () => ({ paño }) => {
+    for (const [a, b] of [[.4, 17], [21.4, 43.6]]) paño([a, .5, -.5], [b, .5, -.5], [b, .5, -7.6], [a, .5, -7.6], 0x77894f)
+    paño([17, .17, -.4], [21.4, .17, -.4], [21.4, .17, -13], [17, .17, -13], 0xa39c91)
+    paño([.4, .17, -7.6], [43.6, .17, -7.6], [43.6, .17, -14], [.4, .17, -14], 0xa39c91)
+  })
 }
 
 // Coches parados: aparcado(x, z, giro, tipo, color, franja, extension). La

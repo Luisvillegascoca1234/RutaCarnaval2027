@@ -26,14 +26,14 @@ export function anchosEste(align) {
   align(-3.4,
     [31.51, 342.89, 54.63, 249.15], [29.05, 346.59, 53.18, 248.76],
     [10.6, 426.66, 22.65, 380.79], [8.76, 427.74, 21.58, 378.95])
-  align({ muro: [-3.2, -1.8], borde: [-3.2, -1.8] },
+  align(-4,
     [-25.3, 556.67, 7.84, 436.9], [-27.17, 557.81, 6.79, 435.08])
   align(-1.4,
     [-2.42, 434.22, -35.19, 552.68], [-0.57, 433.15, -34.26, 554.95])
   // De León a Herrera la calle real sigue recta y el mapa gira hacia el este.
   align({ muro: [0, -6.2], borde: [0, -6.2] },
     [-38.57, 566.96, -60.11, 674.68], [-36.68, 565.18, -58.95, 676.54])
-  align({ muro: [1.9, -3.2], borde: [1.9, -3.2] },
+  align({ muro: [1, -4.2], borde: [1, -4.2] },
     [-49.83, 677.31, -27.76, 566.98], [-51.58, 678.43, -28.94, 565.2])
   align({ muro: [-5.2, -4.4], borde: [-5.2, -4.4] },
     [-62.56, 685, -90.1, 784.63], [-60.71, 683.94, -89.06, 786.48])
@@ -104,4 +104,6 @@ const terminal = (x, z) => {
   const s = (x - 97) * .971 + (z - 298) * .2406, d = (z - 298) * .971 - (x - 97) * .2406
   return s > -56 && s < 50 && d > -48 && d < 69
 }
-export const enPatiosEste = (x, z) => terminal(x, z)
+// Jardín triangular y carril de servicio delante del hotel de Brasil y Aroma.
+const jardinBrasil = (x, z) => z > 405 && z < 455 && (x - 103.46) * .961 + (z - 450.62) * .277 < 21
+export const enPatiosEste = (x, z) => terminal(x, z) || jardinBrasil(x, z)
