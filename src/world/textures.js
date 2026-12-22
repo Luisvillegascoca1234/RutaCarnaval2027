@@ -765,11 +765,12 @@ export function createStreetSurface(scene, marcasCentro) {
       if (i < count) stamp(i % 4, m + step * 0.5 - 0.532, 1.341, 0.091, step * 0.746, 0xece5d7)
     }
   }
-  // Crossing of the north arm of Presidente Montes at the corner bank.
+  // Crossing of the north arm of Presidente Montes at the corner bank. The route
+  // turns at this junction, so the stripes follow the axis of the side street.
+  const montes = (d, s) => [-1036.1 + d * 0.962 - s * 0.273, 1138 + d * 0.273 + s * 0.962, -0.2765]
   for (let i = 0; i < 9; i++)
-    stamp(i % 4, 2290.96 + 0.822 * i, -8.94, 0.407, 2.459, 0xe3dfd2, Math.PI / 2)
-  stamp(0, 2294.288, -10.624, 6.95, 0.249, 0xebe7dc)
-  stamp(7, 2290.31, -9.97, 0.713, 0.324, 0xa89c89)
+    stampAt(i % 4, ...montes((i - 4) * 0.79, 0), 0.407, 2.459, 0xe3dfd2)
+  stampAt(0, ...montes(0, -1.92), 6.75, 0.249, 0xebe7dc)
   const crossings = nodes.slice(1, 11).map((n) => n.meter - 8.5)
   crossings.push(546.84, 669.71, 764.46, 1092.73, 2286.24, 2401.6)
   for (const m of crossings) {

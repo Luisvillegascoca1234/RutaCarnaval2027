@@ -1,6 +1,7 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
 import { centrarNoreste, parqueNoreste } from './noreste/ejes'
+import { callesNorte } from './callesNorte'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -19,6 +20,8 @@ function rotular([nombre,tipo,puntos]) {
   if(!nombre && p[0][0]===-216.31 && p[0][1]===-260.1)return ['Pje. Barrientos',tipo,p]
   if(!nombre && p[0][0]===-239.29 && p[0][1]===-162.21)return ['Pje. Arcilia Ortuño',tipo,p]
   if(!nombre && p[0][0]===-656.04 && p[0][1]===702.54)return ['Diagonal',tipo,p]
+  // El mapa escribe Backovic; las placas y las vistas, Bakovic.
+  if(/Backovic/.test(nombre))return [nombre.replace('Backovic','Bakovic'),tipo,p]
   return via
 }
 
@@ -49,5 +52,6 @@ export default {
     ['Av. Sargento Flores',6,[[-590.7,-193.2],[-448.66,-170.73]]],
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
     ...callesSur,
+    ...callesNorte,
   ].map(centrarNoreste)
 }
