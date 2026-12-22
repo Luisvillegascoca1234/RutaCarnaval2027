@@ -3,9 +3,8 @@ import { clamp, random } from './path'
 import { smooth, noise, rockMap, erosion } from './altiplano'
 import { neighbourhoods } from './terraces'
 import { atmospheric, cityHorizon } from './oruroHorizon'
-import { bench, onAscent, createAscents } from './ascents'
 import { vaguadaPetot } from './cuestaPetot'
-import { enEscalinataPetot } from './petotSurSubida'
+import { cerroLibre } from './grade'
 
 // Projected OpenStreetMap summit positions (metres). Heights, ravines and
 // individual hillside dwellings are artistic estimates from the street views.
@@ -16,9 +15,9 @@ function relief(x0, z0, stride, n, m, fn) {
   const values = new Float32Array(cols * (m + 1))
   for (let j = 0; j <= m; j++)
     for (let i = 0; i <= n; i++) {
-      const h = fn(x0 + stride * i, z0 + stride * j, i, j)
+      const x = x0 + stride * i, z = z0 + stride * j, h = fn(x, z, i, j)
       const fade = smooth((min(j, i, n - i, m - j) * stride) / 42)
-      values[j * cols + i] = max(0, h * fade)
+      values[j * cols + i] = max(0, h * fade) * cerroLibre(x, z)
     }
   function at(x, z) {
     const u = (x - x0) / stride,
@@ -61,7 +60,7 @@ function getGallo() {
     // From Adolfo Mier the bare shoulder rises towards the north. Use a
     // continuous shoulder instead of a second peak over the uppermost houses.
     const flank = smooth((-x - 1651) / 115) * smooth((z - 745) / 82)
-    return bench(x, z, h + smooth(h / 19) * (erosion(x, z) * (1 - 0.77 * flank) - cleft * (1 - flank)))
+    return h + smooth(h / 19) * (erosion(x, z) * (1 - 0.77 * flank) - cleft * (1 - flank))
   })
   return galloCache
 }
@@ -208,7 +207,7 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
         const x = x0 + r() * stride * n,
           z = z0 + r() * stride * m
         const h = field.at(x, z)
-        if (field === gallo && onAscent(x, z, 10)) continue
+        if (cerroLibre(x, z) < .8) continue
         if (h < 13 || h > 153 || noise(x / 18, z / 24) < -0.22) continue
         const size = 0.55 + r() * (h < 38 ? 1.12 : 2.18)
         rocks.orb(
@@ -225,69 +224,15 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
         )
       }
     }
-    const roads = createAscents(gallo, residential, rocks)
-    // Long sightline from the centre, beyond the walking network. Break up
-    // the bright paving with parked cars, clear of intersections and landings.
-    for (const [t, side, body, van] of [
-      [12, -1, 0xb2bbb7, 0],
-      [19, 1, 0x953b32, 0],
-      [25, -1, 0xe4e0d3, 1],
-      [39, 1, 0x585450, 1],
-      [48, -1, 0x863e32, 0],
-      [53, 1, 0xcbdacf, 0],
-      [82, -1, 0x765042, 0],
-      [92, 1, 0x375473, 1],
-      [103, 1, 0xe1c798, 0],
-      [117, -1, 0x903831, 0],
-    ]) {
-      const x = -1574 - t
-      const axis = (u) => 973 - u * 0.314 - 0.0054 * max(u - 104.52, 0) ** 2
-      const z = axis(t) + side * 2.51
-      const y = gallo.at(x, z) + 0.106
-      const slope = (axis(t - 2) - axis(t + 2)) * 0.25
-      const yaw = Math.atan2(1, slope)
-      const pitch = Math.atan2(
-        gallo.at(x - 2, z - 2 * slope) - gallo.at(x + 2, z + 2 * slope),
-        4 * hypot(1, slope),
-      )
-      const box = (color, u, h, d, w, k, l) => {
-        const f = d * cos(pitch) + h * sin(pitch)
-        rocks.box(
-          color,
-          x + u * cos(yaw) + f * sin(yaw),
-          y + h * cos(pitch) - d * sin(pitch),
-          z - u * sin(yaw) + f * cos(yaw),
-          w,
-          k,
-          l,
-          pitch,
-          yaw,
-        )
-      }
-      box(0x564536, 0, 0.025, 0, 2.16, 0.042, 4.69)
-      box(0x2c2723, 0, 0.217, 0, 1.792, 0.395, 3.88)
-      box(body, 0, 0.676, 0, 1.89, 0.689, 4.32)
-      box(0x303537, 0, 1.271 + van * 0.143, -0.14, 1.763, 0.561 + van * 0.298, 2.61 + van * 0.887)
-      box(body, 0, 1.578 + van * 0.291, -0.14, 1.767, 0.123, 2.604 + van * 0.866)
-      box(0x443e37, 0, 0.681, 2.16, 0.84, 0.33, 0.071)
-      for (const s of [-1, 1]) {
-        box(0xf2debb, s * 0.643, 0.779, 2.167, 0.428, 0.225, 0.069)
-        box(0xab2d20, s * 0.657, 0.756, -2.159, 0.461, 0.287, 0.085)
-        box(body, s * 0.849, 1.281 + van * 0.14, -0.12, 0.082, 0.62 + van * 0.28, 0.082)
-      }
-    }
-    atmospheric(roads.material)
-    root.add(roads, rocks.mesh(atmospheric(new T.MeshLambertMaterial({ vertexColors: true }))))
+    root.add(rocks.mesh(atmospheric(new T.MeshLambertMaterial({ vertexColors: true }))))
 
     // Build rows on the break of slope, with gaps for stairs and dirt paths.
     function terrace(field, x, z, angle, cap, walk = false) {
-      if (field === gallo && onAscent(x, z, 19)) return
       const y = field.at(x, z)
-      if (y < 5 || y > cap || r() < 0.177) return
+      if (cerroLibre(x, z) < .96 || y < 5 || y > cap || r() < 0.177) return
       const w = 7.42 + r() * 3.16,
         d = 6.9 + r() * 2.59
       const floors = r() < 0.49 ? 1 : r() < 0.84 ? 2 : 3
-      if (field === santa && enEscalinataPetot(x, z)) return
       residential.house(x, z, y + 0.72, d, w, 3.06 * floors, angle, floors)
       if (walk) homes.push({ x, z, w: w / 2 + 0.18, d: d / 2 + 0.18 })
     }
