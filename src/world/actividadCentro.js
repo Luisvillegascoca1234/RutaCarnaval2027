@@ -9,7 +9,7 @@ import { taxisEstacion, paseoEstacion } from './playaEstacion'
 import { puntoUnion, pisoUnion, anguloUnion } from './pisoUnion'
 import { puntoPadilla } from './plazuelaPadilla'
 import { random, nearest } from './path'
-import { tramos } from './ejesCentro'
+import { saliente, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { genteMercado } from './puestosMercado'
 import { tocaPuesto } from './puestosMercadoTrazado'
@@ -72,7 +72,8 @@ function plazas(t,r) {
   if(t.principal&&t.aparcar&&(t.z0<955||t.desde==='ALDANA'||t.desde==='BALLIVIÁN'))return t.aparcar
   if(t.principal)return distribucion[t.calle][t.desde]?.[t.lado]||[]
   if(t.aparcar)return t.aparcar
-  if(t.mercado || t.L<21)return []
+  // Los pasajes del Barrio Jardín apenas tienen dos metros entre bordillos.
+  if(t.mercado || t.L<21 || t.calle==='PASAJE DEL BARRIO JARDÍN')return []
   const lista=[]
   const principal=t.calle==='ADOLFO MIER'||t.calle==='SUCRE'||t.calle==='JUNÍN'
   const peso=t.lado==='N'?.52:.29
@@ -136,7 +137,8 @@ export function estacionarCentro(city,cars,place) {
       const micro=r()<(feria?.741:seis&&angosta?.592:t.pagador&&t.z0>900?.267:t.principal?.144:.083)
       const tipo=micro?'micro':pick(flota)
       const detenido=t.principal&&angosta&&!t.alBorde
-      const d=t.mercado?3.432:detenido?3.12+.24*r():angosta?2.41+.08*r():2.46+.16*r()
+      const banda=t.mercado?3.432:detenido?3.12+.24*r():angosta?2.41+.08*r():2.46+.16*r()
+      const fuera=t.mercado?0:saliente(t,s,2.3), d=fuera>.12?Math.max(banda,1.5+fuera+1.02):banda
       const [x,z]=t.punto(s,d)
       const {meter,dist}=nearest(x,z)
       if(dist<8.46)continue
