@@ -342,6 +342,51 @@ function plazaFlores(conjunto) {
   })
 }
 
+// Plazuela 5 Esquinas: rotonda del monumento al cuarto centenario. Situada por
+// cruce de seis panorámicas; las alturas salen de las mismas vistas.
+function cincoEsquinas(conjunto) {
+  const S = 3.15, grana = 0xb4463a, teja = 0xc0564a, cal = 0xe9e6dc, oro = 0xa38c52, verde = 0x63c46a, cesped = 0x64803c
+  conjunto(-417.5, -485.4, -.461, (bloqueo) => {
+    bloqueo(0, 0, 5.4)
+    return (g) => {
+      const { caja, tubo, globo, viga } = g, n = 32
+      const aro = (r) => arco(0, 0, r, 0, 2 * PI, n)
+      const borde = (r, h, y, ancho, color) => { const q = aro(r); for (let i = 0; i < n; i++) { const [a, b] = q[i], [c, d] = q[i + 1]; caja((a + c) / 2, y + h / 2, (b + d) / 2, hypot(c - a, d - b) + .06, h, ancho, color, atan2(-(d - b), c - a)) } }
+      const disco = (r, y, color) => abanico(g, aro(r).slice(0, n), y, color)
+      // Vereda con bordillo, arriate exterior, paso y arriate interior.
+      disco(7.5, .15, 0xc6beb0); borde(7.4, .16, 0, .22, 0xcdbd8c)
+      disco(5.3, .3, cesped); borde(5.3, .34, 0, .24, grana)
+      disco(3.95, .5, 0xc8c2b5); borde(3.95, .52, 0, .2, grana)
+      disco(3.4, .53, cesped); borde(3.4, .56, 0, .14, 0xd6d1c5)
+      // Cerquillo de arcos verdes.
+      const v = arco(0, 0, 5.02, 0, 2 * PI, 60)
+      for (let i = 0; i < 60; i++) {
+        const [a, b] = v[i], [c, d] = v[i + 1], m = [(a + c) / 2, .98, (b + d) / 2]
+        viga([a, .3, b], [a, .74, b], .03, verde); viga([a, .74, b], m, .03, verde); viga(m, [c, .74, d], .03, verde)
+        viga([a, .6, b], [c, .6, d], .022, verde)
+      }
+      // Muro con relieves, escalonado hacia el noreste, y sus cuatro columnas.
+      caja(-1.5, 1.32, 0, 3.4, 1.6, .62, grana); caja(1.6, 1.12, 0, 3.4, 1.2, .62, cal)
+      caja(-1.5, 2.18, 0, 3.6, .16, .82, cal); caja(1.7, 1.76, 0, 3.5, .14, .82, cal)
+      for (const k of lados) for (let i = 0; i < 9; i++) caja(-2.9 + i * .35, 1.05 + (i * .37 % .7), k * .33, .2 + i % 3 * .07, .16 + i % 2 * .16, .06, 0xa23c32, i * .7 % .5)
+      for (const [x, y] of [[-1.2, 2.26], [.2, 2.26], [1.65, 1.83], [3.15, 1.83]]) {
+        const alto = x < 1 ? 5.3 : 5.85
+        caja(x, y + .14, 0, .56, .28, .56, grana); tubo(x, (y + .28 + alto) / 2, 0, .17, alto - y - .28, cal); caja(x, alto - .05, 0, .5, .1, .5, 0xd8bb55)
+      }
+      caja(-.55, 5.68, 0, 2.7, .76, .5, teja); caja(2.4, 6.23, 0, 2.7, .76, .5, teja)
+      // Pedestal del extremo, con la placa, el escudo y el sol de piedra.
+      caja(-S - .1, 1.25, 0, 1.15, 1.9, 1.2, cal); caja(-S - .1, 2.28, 0, 1.5, .16, 1.5, cal); caja(-S - .1, 3.06, 0, 1.1, 1.4, 1, cal)
+      caja(-S - .1, 3.06, .52, .82, 1, .06, 0x3a322c); caja(-S - .1, 3.1, -.52, .74, .95, .08, oro); caja(-S - .68, 3.1, 0, .08, .95, .7, oro)
+      globo(-S - .1, 4.18, 0, .46, 0xb5604c, .46); globo(-S - .1, 4.18, .2, .3, 0x5a4a40, .3)
+      // Retamas.
+      for (const [x, z, r] of [[-1.9, 1.7, .55], [-.9, 1.9, .5], [2.1, 1.9, .5], [1.2, -2, .62]]) { tubo(x, .8, z, .05, .6, 0x6b5a45); globo(x, 1.2, z, r, 0x6f7a3c, r * .95); globo(x + .2, 1.5, z - .1, r * .7, 0x828a48, r * .7) }
+    }
+  }, { inscripciones(escribir) {
+    const lado = (texto, x, y, w, k) => escribir(texto, w, .46, 0x2b2422, (u, v) => [x + k * u, y + v, k * .27])
+    for (const [k, a, b] of [[1, 'IV CENTENARIO', '1606 2006'], [-1, '1606 2006', 'IV CENTENARIO']]) { lado(a, -.55, 5.68, 2.4, k); lado(b, 2.4, 6.23, 2.4, k) }
+  } })
+}
+
 function pasarela(conjunto) {
   // Paso elevado de hormigón con barandas y discos rojos sobre la vía. En cada
   // torre, un tramo corto baja del tablero al descanso norte y otro largo vuelve
@@ -393,5 +438,5 @@ function pasarela(conjunto) {
 }
 
 export function plazasNoreste(conjunto) {
-  for (const f of [canchaTechada, canchaBasquet, plazuela, parqueLongitudinal, trianguloDeJuegos, plazaFlores, pasarela]) f(conjunto)
+  for (const f of [canchaTechada, canchaBasquet, plazuela, parqueLongitudinal, trianguloDeJuegos, plazaFlores, cincoEsquinas, pasarela]) f(conjunto)
 }
