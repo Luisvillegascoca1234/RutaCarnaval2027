@@ -7,8 +7,14 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 
-// La panorámica de la curva de Washington mira al vacío por encima del pretil.
-const DESCARTES = new Set(['j3OoskAX-oa4rMcV5rNxHQ'])
+// La curva de Washington mira al vacío por encima del pretil; en Santa Bárbara sólo
+// se midió el carril bajo de los dos que hay a los lados del muro de contención; en
+// Pagador con San Felipe el eje de la foto cae en la calle de al lado.
+const DESCARTES = new Set(['j3OoskAX-oa4rMcV5rNxHQ', 'hujQUMu2ktSMsjOBnxPETQ', 'ayCjuh3CNkrod2ulzffwVA', 'vrEJTvnvKKc_HAmh90LYgw'])
+// Un solo muro de los de Potosí al sur: el resto de la cuadra lleva murete, no fachada.
+const SIN_MUROS = new Set(['dWNcIIekdcOC4BXb5uNQmw'])
+// Murguía se abre de callejón a calle en diagonal: ahí la recta sí tiene que girar.
+const ABRE = new Set(['BnkEZShwJm8In1bop-MNEQ'])
 const HOLGURA = 0.7, DESVIO = 2.2, ACERA = 0.8, MAXIMO = 9
 const filas = (await readFile(new URL('./anchos-medidas.txt', import.meta.url), 'utf8')).split('\n').filter((l) => l && l[0] !== '#').map((l) => {
   const [calle, pano, x, z, ux, uz, a, b, c, d, conf, nota] = l.split('|')
@@ -16,6 +22,7 @@ const filas = (await readFile(new URL('./anchos-medidas.txt', import.meta.url), 
   const m = [n(a), n(b), n(c), n(d)]
   // Un edificio retranqueado o una chapa de obra no son la línea de la cuadra.
   for (const [, lado] of (nota || '').matchAll(/(?:RETIRO|CERCO) (izq|der)/g)) m[lado === 'izq' ? 0 : 3] = null
+  if (SIN_MUROS.has(pano)) m[0] = m[3] = null
   return { calle, pano, x: +x, z: +z, ux: +ux, uz: +uz, m, conf: +conf, nota }
 })
 const servidor = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, ws: false }, logLevel: 'error', appType: 'custom' })
@@ -144,6 +151,12 @@ try {
     const v = secciones.filter((o) => o !== s && o.e !== null && o.pano !== s.pano && o.g[1].a.lado === s.g[1].a.lado && Math.sign(o.e - o.sesgo) === Math.sign(s.e - s.sesgo) && Math.abs(o.e - o.sesgo) > DESVIO * 0.7)
     if (!v.length || s.conf < 2) s.corre = s.e
   }
+  // Una lectura dudosa vale como las demás si otra foto de la misma calle da ese ancho.
+  for (const s of secciones) {
+    if (s.conf !== 1 || s.e === null) continue
+    const igual = (i, j, tol) => s.m[i] !== null && s.m[j] !== null && secciones.some((o) => o.pano !== s.pano && o.calle === s.calle && o.conf > 1 && o.m[i] !== null && o.m[j] !== null && Math.abs(o.ux * s.ux + o.uz * s.uz) > 0.9 && Math.hypot(o.x - s.x, o.z - s.z) < 90 && Math.abs(o.m[j] - o.m[i] - s.m[j] + s.m[i]) < tol)
+    if (igual(1, 2, 1) || igual(0, 3, 1.5)) s.conf = 2
+  }
   for (const s of secciones) {
     if (s.e === null) continue
     const t = s.m.map((v) => (v === null ? null : v - s.corre)), quieto = s.corre === s.e
@@ -167,13 +180,14 @@ try {
   // Las cuadras son casi paralelas: el error de lectura no debe torcerlas (los 1600).
   for (const l of lados) {
     let d = l.datos
-    if (d.length > 2) { const m = mediana(d.map((o) => o.d)), f = d.filter((o) => Math.abs(o.d - m) < 1.6); if (f.length > d.length / 2) d = f }
+    const abre = d.some((o) => ABRE.has(o.sec.pano))
+    if (d.length > 2 && !abre) { const m = mediana(d.map((o) => o.d)), f = d.filter((o) => Math.abs(o.d - m) < 1.6); if (f.length > d.length / 2) d = f }
     const W = d.reduce((t, o) => t + o.w, 0)
     // Una sola lectura dudosa no mueve una cuadra, y un chaflán sigue a sus lados.
     if (W < 2 || l.L < 8) { l.en = null; continue }
     const ms = d.reduce((t, o) => t + o.w * o.s, 0) / W, md = d.reduce((t, o) => t + o.w * o.d, 0) / W
     const a = Math.min(...d.map((o) => o.s)), b = Math.max(...d.map((o) => o.s)), v = d.reduce((t, o) => t + o.w * (o.s - ms) ** 2, 0)
-    const k = b - a > 25 ? d.reduce((t, o) => t + o.w * (o.s - ms) * (o.d - md), 0) / (v + 1600) : 0
+    const k = b - a > 25 ? d.reduce((t, o) => t + o.w * (o.s - ms) * (o.d - md), 0) / (v + (abre ? 0 : 1600)) : 0
     l.en = (s) => Math.max(-MAXIMO, Math.min(MAXIMO, md + k * (Math.max(a, Math.min(b, s)) - ms)))
   }
   let capas, ejes, vueltas = 0
