@@ -48,6 +48,7 @@ export function streetscape(scene, batch, cylinder, blocked) {
       for (let d = 0; d <= 2.6; d += 0.2)
         for (let s = -6; s <= 6; s += 0.5) cerca.push([Math.hypot(d, s), d, s])
       cerca.sort((a, b) => a[0] - b[0])
+      let sitio = false
       for (const [, d, s] of cerca) {
         const u = p.x + (offset + side * d) * cos + s * sin,
           v = p.z - (offset + side * d) * sin + s * cos
@@ -55,7 +56,13 @@ export function streetscape(scene, batch, cylinder, blocked) {
         x = u
         z = v
         offset += side * d
+        sitio = true
         break
+      }
+      // Junto al parque de Jach'a Flores no hay acera cerca: ahí no va poste.
+      if (!sitio) {
+        number++
+        return null
       }
     }
     // The Pagador intersection has a narrow service mast on the roof edge

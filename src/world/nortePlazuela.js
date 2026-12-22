@@ -11,14 +11,10 @@ const blue = 0x2c5282,
   trim = 0xe6d5af
 const sides = [-1, 1]
 
-// Red steel poles alongside the tracks. Longitudinal positions avoid bridges
-// and road crossings. These lamps exist only in the normal street view.
+// Red steel poles alongside the tracks of Héroes del Chaco, up to Villarroel.
+// The 6 de Agosto keeps its roadway clear: its light comes from the kerb poles.
 export function railLamps(track, add) {
-  const marks = [
-    0, 30, 62, 96, 124, 155, 204, 232, 262, 297, 329, 360, 384, 418, 450, 481, 513, 554, 586, 621,
-    671, 700, 713, 743, 779, 801, 835, 893, 925, 956, 983, 1010, 1033, 1083, 1115, 1147, 1172, 1205,
-    1234, 1257, 1293, 1329, 1364, 1399,
-  ]
+  const marks = [0, 30, 62, 96, 124, 155]
   const lamps = []
   for (const z of marks) {
     const j = track.findIndex((p) => p[1] > z)
@@ -34,26 +30,17 @@ export function railLamps(track, add) {
     // Keep at least 1.25 metres clear to either side of the path.
     const point = offsets.find((p) => p.d > 1.48)
     if (!point) continue
-    const single = z < 167
     lamps.push(
-      add(point, yaw, ({ box, round, beam, orb }) => {
-        const paint = z > 1202 ? 0x505056 : 0xad332c
-        const y = single ? 7.438 : 8.414
+      add(point, yaw, ({ box, round, beam }) => {
+        const paint = 0xad332c,
+          y = 7.438
         round(paint, 0, y * 0.5, 0, 0.087, y, 0.047, 7)
         round(0x867664, 0, 0.164, 0, 0.141, 0.326, 0.133)
         for (const h of [0.36, 1.26, 1.423, y - 0.727])
           round(h < 2 ? 0xe4dcca : 0x565656, 0, h, 0, 0.098, 0.081)
-        for (const s of single ? [1] : sides) {
-          beam(paint, [0, y - 0.437, 0], [s * 0.761, y - 0.197, 0], 0.039)
-          box(0x695f53, s * 0.849, y - 0.17, 0, 0.599, 0.131, 0.219, 0, 0, s * 0.191)
-          box(0xe3e0c8, s * 0.869, y - 0.236, 0, 0.508, 0.046, 0.192, 0, 0, s * 0.191)
-        }
-        if (!single) {
-          beam(paint, [0, y - 0.153, 0], [0, y + 0.463, -0.037], 0.041)
-          orb(0x6d6556, 0, y + 0.469, 0, 0.294, 0.286, 0.103)
-          orb(0xd1c8a3, 0, y + 0.468, -0.071, 0.253, 0.242, 0.072)
-          box(black, 0.057, y - 0.867, -0.024, 0.169, 0.247, 0.151)
-        }
+        beam(paint, [0, y - 0.437, 0], [0.761, y - 0.197, 0], 0.039)
+        box(0x695f53, 0.849, y - 0.17, 0, 0.599, 0.131, 0.219, 0, 0, 0.191)
+        box(0xe3e0c8, 0.869, y - 0.236, 0, 0.508, 0.046, 0.192, 0, 0, 0.191)
       }),
     )
   }
