@@ -1,14 +1,20 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
 import { callesNorte } from './callesNorte'
+import { medianaBrasil, plataformaTerminal, isleta } from './este/isletas'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
 // siguiente cruce real (OSM 1144933807, 1144046238, 336000644, 1139011813).
 // En la prolongación de Potosí el mapa separa las dos calzadas, sin
 // rótulo. Ambas conservan el nombre al pasar Sargento Flores.
-function rotular(via) {
-  const [nombre,tipo,p]=via
+const movidos=new Map([
+  // El eje de la calle entre las transversales al este de Tejerina quedaba doce
+  // metros al oeste, dentro de las casas.
+  ['272.78,19.65',[285.6,23.1]],['297.46,-79.37',[304.7,-77.5]],
+])
+function rotular([nombre,tipo,puntos]) {
+  const p=puntos.map(q=>movidos.get(q.join())??q), via=[nombre,tipo,p]
   if(!nombre && [p[0],p.at(-1)].some(([x,z])=>x===-354.47 && z===-173.28))
     return ['Potosí',tipo,p]
   if(!nombre && p[0][0]===-216.31 && p[0][1]===-260.1)return ['Pje. Barrientos',tipo,p]
@@ -19,8 +25,17 @@ function rotular(via) {
   return via
 }
 
+// El mapa une en una cuña sin ancho las tres isletas de la avenida Brasil y
+// tapa los dos pasos de coches entre ellas. Al sur de la terminal ponía un
+// triángulo de acera en la calzada de Raika Bakovic y dejaba sin losa la plataforma.
+const partidas = {
+  '142.29,376.5': medianaBrasil.map((m) => [0, isleta(...m)]),
+  '25.62,361.27': [[0, plataformaTerminal]],
+}
+
 export default {
   ...data,
+  blocks:data.blocks.flatMap(b=>partidas[b[1][0].join()]??[b]),
   roads:[...data.roads.map(rotular),
     // OSM 314860175/176/184 y los tres tramos de gradas 918075833,
     // 918075837 y 397153585. La Plata enlaza con el pie de la cuesta.

@@ -13,10 +13,10 @@ const cruces = {
 
 export const pruebas = {
   tramos: [
-    ...seguir('Raika Backovic', ['el borde norte', 122.7, -19.2], ['Transversal 3', 107.7, 39.8, [O]], ['Transversal 4', 94.6, 89.7, [O, E]],
+    ...seguir('Raika Bakovic', ['el borde norte', 122.7, -19.2], ['Transversal 3', 107.7, 39.8, [O]], ['Transversal 4', 94.6, 89.7, [O, E]],
       ['calle de los Talleres', 77.6, 153.6, [O, E]], ['Av. Villarroel', 64, 199.5, [O, E]]),
-    ...seguir('Raika Backovic', ['Av. Villarroel', 59.4, 214.6], ['la terminal', 23.4, 353.6, [O]]),
-    ...seguir('Raika Backovic', ['Aroma', 18.9, 374.3], ['Rodríguez', ...cruces.raikaRodriguez, [O]], ['León', ...cruces.raikaLeon, [O, E]],
+    ...seguir('Raika Bakovic', ['Av. Villarroel', 59.4, 214.6], ['la terminal', 23.4, 353.6, [O]]),
+    ...seguir('Raika Bakovic', ['Aroma', 18.9, 374.3], ['Rodríguez', ...cruces.raikaRodriguez, [O]], ['León', ...cruces.raikaLeon, [O, E]],
       ['1 de Noviembre', ...cruces.raikaNoviembre, [O]], ['Herrera', -86.4, 791.1, [O, E]]),
     ...seguir('Av. Brasil', ['Aroma A', 165.3, 313.9], ['Aroma B', 153.1, 362.1, [E]], ['21 de Enero', 142.6, 409.5, [E]]),
     ...seguir('Av. Brasil', ['Aroma', 110.2, 398.7], ['Rodríguez', ...cruces.brasilRodriguez, [O, E]], ['León', ...cruces.brasilLeon, [O, E]],
@@ -55,8 +55,19 @@ export const pruebas = {
     ['Paralela 6 a Brasil', [215.2, 622.2], [184, 742.8]],
     ['De la terminal a 21 de Enero cruzando Brasil', [118, 392], [142.6, 409.5]],
     ['Acera del jardín triangular', [103, 455], [146, 465]],
+    ['Pasaje 1 de 1 de Noviembre a Herrera', [72.3, 718.8], [43.4, 822.9]],
+    ['Pasaje 2 de 1 de Noviembre a Herrera', [110.9, 729.2], [84.9, 832]],
+    ['Pasaje 3 de 1 de Noviembre a Herrera', [151.9, 739.8], [123.6, 842.4]],
+    ['Pasaje 4 de 1 de Noviembre a Herrera', [191.1, 751.3], [163.4, 852.5]],
+    ['Rotonda Ex-Terminal por el norte', [158.5, 233], [180.5, 234]],
+    ['Rotonda Ex-Terminal por el sur', [160, 243], [179, 242]],
+    ['Paso norte de la mediana de Brasil', [159.3, 277.6], [173.3, 281.5]],
+    ['Paso sur de la mediana de Brasil', [135.2, 374.4], [148.5, 378.1]],
+    ['Plataforma del sur de la terminal, de Raika a Brasil', [31.5, 358.5], [121, 378]],
+    ['Plataforma de la terminal entre los puestos y el parterre', [150, 262], [112, 243]],
   ],
   cerrado: [
+    ['la isleta de la Rotonda Ex-Terminal', 170, 236],
     ['la terminal de buses', 97, 298],
     ['la torre del Hotel Oporto', 121, 416],
     ['el jardín triangular', 112, 438],
