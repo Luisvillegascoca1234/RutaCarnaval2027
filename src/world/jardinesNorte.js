@@ -10,7 +10,7 @@ import { islaPlayaEstacion } from './playaEstacion'
 import { plazaIngavi } from './octubreSurIngavi'
 import { alamedaVillarroel } from './potosiNorteAlameda'
 import { alamedasFlores } from './senalesFlores'
-import { altitude, divideGrade } from './grade'
+import { altitude, alzaOeste, divideGrade } from './grade'
 import { paseoConchupata } from './conchupata'
 import { escalinataMontesinos } from './escalinataMontesinos'
 import { plazaRancheria } from './rancheria'
@@ -58,7 +58,7 @@ const color=new T.Color()
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
 function registrarPaseo(cell,disco) {
-  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,inscripciones}={}) {
+  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,sinAlza=false,inscripciones}={}) {
     const c=cell(x,z)
     const punto=(s,d)=>[x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo)]
     const obstaculo=(s,d,r)=>disco(...punto(s,d),r)
@@ -100,6 +100,9 @@ function registrarPaseo(cell,disco) {
       if(cotaAbsoluta)for(let i=desde;i<batch.p.length;i+=3)
         batch.p[i+1]-=altitude(batch.p[i],batch.p[i+2])
       else divideGrade(batch.p,batch.i,batch.u,batch.c,caras)
+      // Alturas medidas sobre la rasante anterior a relieveOeste.js.
+      if(sinAlza)for(let i=desde;i<batch.p.length;i+=3)
+        batch.p[i+1]-=alzaOeste(batch.p[i],batch.p[i+2])
     })
   }
 }

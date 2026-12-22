@@ -6,7 +6,8 @@ const azar = (n) => { const q = Math.sin(n * 12.9898) * 43758.5453; return q - M
 
 // Perfil del cerro en el eje, en metros desde la última manzana.
 const perfil = [[0, 0], [12, 0], [16, .3], [20, 1.9], [24, 3.4], [28, 5], [32, 6.6], [36, 8.2], [40, 9.4], [44, 10.7], [48, 13], [52, 15.4], [56, 18], [60, 20.7], [64, 23.9], [68, 27.4], [73, 29.6]]
-const cota = (s) => { let i = 1; while (i < perfil.length - 1 && s > perfil[i][0]) i++; const [a, b] = perfil[i - 1], [c, d] = perfil[i]; return b + (d - b) * (s - a) / (c - a) }
+export const cotaEscalinata = (s) => { let i = 1; while (i < perfil.length - 1 && s > perfil[i][0]) i++; const [a, b] = perfil[i - 1], [c, d] = perfil[i]; return b + (d - b) * (s - a) / (c - a) }
+const cota = cotaEscalinata
 
 // s: metros desde Murguía; d: hacia el oeste desde la fachada oeste, así que
 // las aceras quedan en -1,1 y -8,4. Las especies y la poda, de las fotos; más
@@ -19,12 +20,6 @@ const arboles = [
 // y las matas del fondo.
 const jardin = [[4.9, 3, 4.7, 'copa'], [12.8, 1.7, 3.9, 'pruned'], [30.4, 3, 7.4, 'pine'], [32.6, 3.6, 7.8, 'pine'], [34.6, 2.8, 5.6, 'copa'], [37.2, 2.4, 5, 'pruned']]
 const postes = [[23.4, -8.3], [54.5, -8.3], [83, -8.3]]
-
-// Franja de la ladera que ocupan los bancales: ahí no van casas del cerro.
-export function enEscalinataPetot(x, z) {
-  const a = x + 1432.6, b = z - 1430.9, s = b * .944 - a * .3298, d = Math.abs(a * .944 + b * .3298)
-  return s > 0 && s < 84 && d < 9.5
-}
 
 export function arboladoPetotSur(conjunto) {
   conjunto(-1408.4, 1339.37, Math.atan2(.9533, -.3027), (disco, arbol) => {
@@ -78,7 +73,7 @@ export function escalinataPetot(conjunto) {
         for (let i = 0; i < 9; i++) globo(s + r * .8 * (azar(i + s) - .5) * 2, y + 2.4 + r * 1.3 * azar(i + s + 9), d + r * .8 * (azar(i + s + 20) - .5) * 2, r * (.38 + .2 * azar(i + 4)), [0x4a5a34, 0x596b3c, 0x3f4e2e][i % 3], r * .4)
       }
     }
-  })
+  }, { sinAlza: true })
 }
 
 // Coches junto a las dos aceras, como en agosto de 2015, y el que asoma
