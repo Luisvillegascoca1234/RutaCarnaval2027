@@ -281,7 +281,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           }
           // Natural Andean hillside earth/scree along the Tobogán and Calvario slope
           // so gradedPavement blends seamlessly into Cerro Pie de Gallo's rocky toe.
-          float hillToe=smoothstep(-1421.,-1429.,roadXY.x)*smoothstep(945.5,939.,roadXY.y)*smoothstep(715.,745.,roadXY.y);
+          float hillToe=smoothstep(-1421.,-1429.,roadXY.x)*smoothstep(945.5,939.,roadXY.y)*smoothstep(884.,898.,roadXY.y);
           vec3 scree=mix(vec3(.49,.41,.33),vec3(.74,.64,.52),clamp(.45+.55*(mineral-.5)+.38*(sand-.5)+.28*(grit-.5),0.,1.));
           diffuseColor.rgb=mix(diffuseColor.rgb,scree,hillToe*.72);
           float spec=pow(1.-max(.0,normalize(cameraPosition-floorPoint).y),5.);
