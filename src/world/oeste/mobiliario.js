@@ -25,7 +25,7 @@ const arboles = `
 -1740.0,1090.0,7c -1727.8,1091.3,6c -1646.0,1117.0,7c -1646.1,1177.3,6c -1665.0,1165.0,5c -1667.2,1199.1,7p -1657.6,1206.5,8p -1650.6,1198.5,7p -1445.5,1485.0,4c
 -1447.5,1490.0,4c -1436.5,1460.0,4c -1391.0,1490.0,6p -1390.0,1503.0,7p -1393.2,1512.0,6p -1386.0,1480.0,6p -1342.5,1515.0,6c -1275.0,1583.0,7p -1277.0,1592.0,7p
 -1329.0,1625.0,6c -1325.0,1632.0,5c -1292.0,1455.0,4c -1285.0,1460.0,3c -1557.0,1477.0,4c -1401.0,607.0,5c -1406.5,605.1,4c -1412.0,603.2,8p -1416.5,601.7,5c
--1424.0,599.1,4c -1410.8,596.5,3c -1416.8,594.4,2.6c -1423.8,592.0,3c -1431.8,589.3,3.5c -1347.3,626.0,4c
+-1424.0,599.1,4c -1410.8,596.5,3c -1416.8,594.4,2.6c -1423.8,592.0,3c -1431.8,589.3,3.5c -1347.3,626.0,4c -1073.4,647.6,7p
 `
 // x,z,giro,tipo y color. Coches de vecinos, arrimados a la acera sin postes.
 const coches = `
@@ -36,9 +36,21 @@ const coches = `
 const lista = (texto) => texto.trim().split(/\s+/)
 const tipos = { h: 'hatch', s: 'sedan', w: 'wagon', j: 'jeep', m: 'micro' }
 
+// Baranda y farolas rojas donde las gradas dejan la Washington.
+function bocaDeGradas(conjunto) {
+  conjunto(-1068, 641.7, 0, () => ({ viga, tubo }) => {
+    const P = Array.from({ length: 6 }, (_, k) => [3.4 - 6.8 * k / 5, 1.9 - 4.3 * k / 5]), hierro = 0xc9ccc8
+    P.forEach(([x, z], k) => {
+      tubo(x, .5, z, .035, 1, hierro)
+      if (k) for (const y of [.35, .66, 1]) viga([P[k - 1][0], y, P[k - 1][1]], [x, y, z], .045, hierro)
+    })
+    for (const [x, z] of [[3.7, 1.2], [-4.2, -3.4]]) { tubo(x, 2.6, z, .07, 5.2, 0xb02a2c); viga([x, 5.2, z], [x + .6, 5.5, z - 1.1], .05, 0xb02a2c) }
+  })
+}
 export function conjuntosOeste(conjunto, piezas) {
   caserioOeste(conjunto)
   caminosLadera(conjunto)
+  bocaDeGradas(conjunto)
   let previo
   for (const [i, poste] of lista(postes).entries()) {
     const unido = poste.endsWith('-'), [x, z, g] = (unido ? poste.slice(0, -1) : poste).split(',').map(Number)

@@ -15,5 +15,7 @@
   {"id":"caroBalconOe","street":"Caro","name":"Casa crema del balcón y casa de adobe","pano":"sJjD3F_sle_k7x49pbGjnQ","lat":-17.966101,"lng":-67.1125221,"heading":50,"pitch":12,"anchor":{"x":-780.8,"z":817.4}},
   {"id":"caroAzulOe","street":"Caro","name":"Tapia azul junto a la casa Puña","pano":"0rmcbJYRInxagK3olX2axQ","lat":-17.9661703,"lng":-67.112333,"heading":20,"pitch":14,"anchor":{"x":-760.8,"z":825.1}},
   {"id":"wasCaroOe","street":"Washington","name":"Subida de la Washington","pano":"frnlnlHGqzosnjByb5_L4A","lat":-17.9647539,"lng":-67.1146436,"heading":292,"pitch":10,"anchor":{"x":-1005.2,"z":667.6}},
-  {"id":"wasMiradorOe","street":"Washington","name":"Muros de adobe y casas altas","pano":"vFGsp7tiZN1IrL3T7sx3Uw","lat":-17.9645938,"lng":-67.1150625,"heading":300,"pitch":12,"anchor":{"x":-1049.5,"z":649.8}}
+  {"id":"wasMiradorOe","street":"Washington","name":"Muros de adobe y casas altas","pano":"vFGsp7tiZN1IrL3T7sx3Uw","lat":-17.9645938,"lng":-67.1150625,"heading":300,"pitch":12,"anchor":{"x":-1049.5,"z":649.8}},
+  {"id":"wasBalconOe","street":"Washington","name":"Tejados y cerro de la Virgen desde la calle","pano":"AYnNkyzS9iQ3nNwSnb3PDQ","lat":-17.9645407,"lng":-67.1151457,"heading":210,"pitch":-2,"anchor":{"x":-1058.3,"z":643.9}},
+  {"id":"wasCremaOe","street":"Washington","name":"Edificio crema sobre las gradas","pano":"n_15njCU1KBS9wnqQmDjfQ","lat":-17.9644814,"lng":-67.1152298,"heading":215,"pitch":8,"anchor":{"x":-1067.2,"z":637.3}}
 ]
