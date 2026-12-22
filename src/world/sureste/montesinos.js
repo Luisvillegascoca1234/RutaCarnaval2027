@@ -1,6 +1,7 @@
 // Montesinos y Herrera al este de Raika Bakovic, y la cuadra de Tejerina entre
 // las dos: talleres, tapias de adobe y el colegio de ladrillo y vigas verdes.
 import { acera } from '../predios'
+import { pisosEsquina, vidrio } from './cinturonTarapaca'
 import { c, calle, cerrada, tapia } from './notacion'
 
 // Se anota de izquierda a derecha mirando la fachada; el motor lee de oeste a
@@ -86,6 +87,8 @@ export const montesinos = [
       c(77.2, 90, 3.9, 0xe2dfd6, `=77.2,90,3.7,3.9,.12:a8a090 #77.2,82.3,.8,2.6:355e4e!c #85,89.6,.8,2.6:355e4e!c #77.2,90,.1,.8:a89c86!p T79,1.4,2.1!a =78.3,79.6,2,2.4,.05:5a3a34 =77.4,78.2,1.2,1.9,.03:b8343a =80.1,81.9,1.2,1.9,.03:9fb0c9 G83.6,2.6,2.6:602527 V87.3,1.3,1.1,1:e6e4dc!g`, { r: 'c' }),
       c(90, 98.6, 3.8, 0xe0dace, `=90,98.6,3.6,3.8,.12:a8a090 #90.2,98.4,2.8,3.5:cfc4b2!d G92.1,3.6,2.6:2b2a2a V95.5,1.2,1.1,.9:6a3a30!g D97.2,1,2:2f2d2c #94,98.6,.1,.6:a89c86`, { r: 'c' }),
       c(98.6, 101.4, 3.7, 0x857a6a, `=98.6,101.4,3.5,3.7,.3:7a5a4a P99.6,1.1,1.9:b98a48 V100.8,.5,.8,1.4`, { r: 't:7f5a48' }),
+      // Casa de adobe que dobla en Tarapacá: el frente a Montesinos, del satélite.
+      c(101.4, 112.4, 3.6, 0xb3a289, `#101.4,112.4,.1,.6:9c8f7a!p #101.4,112.4,.6,3.4:a8957a!d =101.4,112.4,3.4,3.6,.25:8a5a48 V104,.9,.7,1.3!g P107,.9,2:6b4a3a V110,.9,.7,1.3!g`, { r: 't:8a6250' }),
     ], cerrada),
     // El bandejón ajardinado del bulevar: sólo su bordillo.
     inversa(110.47, 946.76, [tapia(0, 101.4, .5, 0xb0604e, '=0,101.4,.4,.5,.1:d9d3c8')], cerrada),
@@ -133,7 +136,9 @@ export const montesinos = [
     ], cerrada)),
   ...calle('HERRERA', 'HERRERA', 'TEJERINA', 'TARAPACÁ',
     inversa(136.54, 856.63, [
-      c(0, 3.1, 14.6, 0xe0cdb4, `=0,3.1,14.35,14.6,.25:c9b89c F1.4,2.6,1.4,3.9:3a3a3e^4+2.65!v =0,3.1,3.2,3.35,.08:f0e6d6^4+2.65 R1.2,2.4,1.4,1.1:4a3a38 =0,3.1,.9,1,.05:c4a48c`, { lad: 1 }),
+      // Cinco pisos que doblan en Tarapacá, con una franja de vidrio pardo en el portal.
+      c(-11, 3.1, 17.2, pisosEsquina, `#-11,3.1,.1,3:dcb88c #-11,3.1,.1,.5:c9a67c ${vidrio(-10.95, -6)} U-5.9,-2.5,3.1,17,.35:e9e4da F-4.2,2.9,2.7,3.2:6b4a38^5+2.75!c U-2.4,3,3.1,16.8,.35:eadcc0
+        F.4,4.4,1.5,3.9:3a3a3e^5+2.75!v =-2.4,3,5.95,6.05,.4:f4ecdc^5+2.75 =-11,3.1,16.8,17.2,.8:efe6d2 R-8.4,2.6,1.4,1.1:4a3a38 D-4.2,1.8,2.3:e9ece9 R.6,3.2,1.4,1.1:4a3a38`, { lad: 1 }),
       c(3.1, 13, 6.1, 0xd9d4c6, `=3.1,13,5.9,6.1,.2:a89a84 #3.1,13,.1,2.9:b0a690 F5.2,2.6,1,3.2:7a2a34!v V7.7,1.1,1,3.2:7a2a34!v F10.2,2.6,1,3.2:7a2a34!v D4.5,1.1,1.9:6f2838 R6.1,.9,1,.8:6f2838 D7.8,1.2,1.9:6f2838 G10.5,2.3,1.9:6f2838 #3.1,13,.1,.7:a89d8a!p`),
       tapia(13, 16.3, 3.6, 0x958b7a, `G14.8,2.8,3.3:7f2230`),
       c(16.3, 23, 4.2, 0xeae0da, `=16.3,23,4,4.2,.1:7a3a40 =16.3,23,2.5,2.7,.05:7a2f38 =18.1,18.4,2.6,4.1,.04:b9ac8a D17.7,1,2:8a2a3a R19.6,1.1,.9,1:3a3434 D21.8,1.2,2.1:8a2a3a #16.3,23,.1,.8:a59c8c!p`, { r: 'c' }),

@@ -88,6 +88,7 @@ const calles = {
   sanFelipePotosi: linea(-702.3, 1845.1, -801.5, 1828.7), sanFelipePagador: linea(-618.3, 1861.4, -691.9, 1847),
   potosiEste: linea(-801.5, 1828.7, -814, 1928.2), pagadorOeste: linea(-726.8, 1941.3, -702.3, 1845.1), pagadorEste: linea(-691.9, 1847, -716.3, 1943.2),
   velascoOeste: linea(-642.5, 1958.2, -618.3, 1861.4), velascoEste: linea(-606, 1862.8, -629.9, 1958.4),
+  tarapacaOeste: linea(223.6, 959.7, 243.7, 886.5), santaBarbaraSur: linea(-907.4, 2046, -1010.1, 2027.2),
   velascoSurOeste: linea(-675.7, 2076.6, -648.5, 1967.8), velascoSurEste: linea(-633.7, 1973.7, -660.2, 2079.7),
 }
 // Calle, separación de la fachada y [abscisa, alto, porte] de cada árbol.
@@ -104,6 +105,11 @@ const podados = [
   ['velascoSurOeste', 1.4, [[14.6, 6], [21.5, 6.4], [27.4, 5.4], [45.3, 7], [52.3, 7.2], [63.8, 5.8], [89.8, 7], [100.8, 5.8]]],
   ['velascoSurEste', 1.4, [[4.8, 12], [20.8, 11.4], [35.5, 10.8], [81.6, 9.6], [88, 11], [103.5, 9]]],
 ]
+// Matas y arbolitos del callejón ajardinado que baja de Santa Bárbara: [x, z, alto].
+const jardin = [
+  [-1013.6, 2036.6, 4.2], [-1015.4, 2040, 3.8], [-1016.2, 2048.7, 4.6], [-1021.9, 2060.9, 3.6], [-1023.2, 2065.6, 3.4], [-1020.6, 2066.9, 4.6],
+  [-1021.4, 2071.7, 4.8], [-1024.9, 2076.9, 3.8], [-1030.1, 2094.7, 3.6], [-1031.8, 2098.1, 4], [-1024.9, 2100.3, 3.8], [-1027.1, 2104.2, 4.4],
+]
 // Farolas de brazo de Velasco Galvarro, con su poste naranja.
 const farolas = [['velascoSurOeste', 1.6, [19.3, 60, 99.4]], ['velascoOeste', 1.6, [32, 68]]]
 const palos = [
@@ -112,6 +118,8 @@ const palos = [
   ['plataSurOeste', 1.35, [[88.6, 9.2, 0xc3bfb4], [52, 8, 0x8a6448]]], ['ballivianSur', 1.4, [[10, 6.4, 0xb5b2a8], [35.8, 6.6, 0xb5b2a8], [52.8, 7.2, 0xc3bfb4]]],
   ['sanFelipePotosi', 1.5, [[28, 8.4, 0xc3bfb4], [62, 8.2, 0x8a6448], [91, 8, 0xb9b6ac], [98, 9, 0xc3bfb4]]], ['sanFelipePagador', 1.5, [[51, 8.6, 0xc3bfb4]]],
   ['potosiEste', 1.35, [[39, 8.2, 0x9a7a52], [80, 8, 0xb5b2a8]]], ['pagadorEste', 1.35, [[20, 8.4, 0xc3bfb4], [95.5, 8.8, 0xb9b6ac]]],
+  ['tarapacaOeste', 1.6, [[4.6, 7.4, 0xc3bfb4], [6.4, 6.8, 0xb9b6ac], [46.4, 8.6, 0xb5a08c]]],
+  ['santaBarbaraSur', 1.5, [[3, 8, 0x8a6448], [36, 8, 0x8a6448], [69, 8, 0x8a6448], [101, 8, 0x8a6448]]],
   ['velascoSurOeste', 1.6, [[49.6, 7.2, 0x7a5a44], [95, 7.8, 0x7a5a44]]], ['velascoSurEste', 1.6, [[108.4, 11.4, 0x6b4a3c]]],
 ]
 export function mobiliarioCinturon(conjunto) {
@@ -120,6 +128,7 @@ export function mobiliarioCinturon(conjunto) {
     const c = calles[k]
     conjunto(...c(s, d), 0, (_, arbol) => { arbol(0, 0, h, porte); return ({ caja }) => caja(0, .1, 0, .9, .08, .9, 0x7d6b52, -c.giro) })
   }
+  for (const [x, z, h] of jardin) conjunto(x, z, 0, (_, arbol) => { arbol(0, 0, h, 'copa'); return ({ caja }) => caja(0, .16, 0, 1.7, .2, 1.7, 0x7a7452, .3) })
   for (const [k, d, lista] of palos) for (const [s, h, color] of lista) {
     const c = calles[k]
     conjunto(...c(s, d), 0, (bloqueo) => {

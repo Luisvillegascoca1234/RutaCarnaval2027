@@ -36,6 +36,8 @@ export function anchosSureste(align, _, mover) {
   align(3.2, [-1063.78, 1779.57, -1084.91, 1879.09], [-1061.98, 1778.34, -1083.74, 1880.82])
   // Velasco Galvarro, de San Felipe a Arce: la vereda oeste, a su sitio en las panorámicas.
   align(3.5, [-621.77, 1860.74, -645.97, 1957.51], [-619.93, 1859.57, -644.86, 1959.26])
+  // Tarapacá, de Montesinos a Herrera: la vereda oeste está once metros más al este.
+  align(11, [233.59, 881.78, 213.7, 954.2], [235.42, 880.73, 214.75, 955.98])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.
