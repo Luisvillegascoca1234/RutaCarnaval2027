@@ -14,7 +14,7 @@ import { mata, remiendo } from '../fachadasMurguiaColegios'
 const { max, min, round, floor, ceil, abs } = Math
 // La muestra de ladrillo es muy roja; estos tintes la acercan al ladrillo pardo,
 // sin revocar, de la ladera.
-const gambote = [0xcdbba6, 0xbfae9a, 0xd8c7b2, 0xc6b69e]
+const gambote = [0xccdcd0, 0xbfd6cc, 0xd6dccb, 0xc4cfbe]
 const sombra = 0x2b2623, hormigon = 0xaaa59b, barro = 0xab8a6e, hierro = 0x3a3938
 const metales = [0x5d6a64, 0x6b6f72, 0x7a4a3a, 0x46566a, 0x8a8478, 0x4f5f4c, 0x6d5a48, 0x9aa0a0, 0x7d3a34, 0x39506b]
 const maderas = [0x5b4335, 0x6d4a38, 0x4b3a30, 0x7a5a42, 0x55605a, 0x70403a]
@@ -149,6 +149,12 @@ function muro(g, detalle, a0, a1, y0, F, H, n, o, color, r) {
   } else if (o.m === 'a' || o.m === 'z' || o.m === 'g') {
     const manchas = o.m === 'a' ? [0x9b7f61, 0xc4ab8b, 0x8b7056] : o.m === 'z' ? [0xa68767, 0xb89b79] : [0x9c968b, 0xc1bbb0]
     for (let k = 0, t = round(b * (o.m === 'g' ? .7 : 1.5)); k < t; k++) remiendo(g, a0 + .5 + (b - 1) * r(), F + .2 + (H - F - .5) * r(), .5 + r(), .3 + .6 * r(), elige(r, manchas), .015 + .001 * (k % 4), k * 5)
+  } else if (o.m === 'r') {
+    // Churretes bajo el alero y revoque caído junto al suelo.
+    for (let k = 0, t = round(b * .8 * r()); k < t; k++) {
+      const pie = r() < .6
+      remiendo(g, a0 + .5 + (b - 1) * r(), pie ? F + .1 + .5 * r() : H - .3 - .5 * r(), .4 + .8 * r(), .2 + .4 * r(), pie ? elige(r, [0xa68767, 0x9c8f7c, tinte(color, .8)]) : tinte(color, .86), .015 + .001 * (k % 4), k * 5)
+    }
   }
 }
 
