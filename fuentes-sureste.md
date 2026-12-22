@@ -163,7 +163,7 @@ fachada estimada común del cinturón. Están en
 | Soria Galvarro, vereda oeste, de Ballivián a San Felipe | Panorámicas de 2015: lotes, plantas, colores y vanos | Las dos últimas cuadras, de San Felipe al sur, por satélite |
 | Ballivián, de Soria Galvarro a La Plata | Vereda sur y peldaños de la calzada, en panorámicas de 2015 | Los peldaños se adaptaron a la calle ya estrechada; su número es aproximado |
 | La Plata, de Ballivián a Arce | Las dos veredas, en panorámicas de 2015 | Las cuadras al sur de Arce, por satélite |
-| San Felipe, al oeste de Soria Galvarro | Las dos veredas hasta La Plata y la vereda norte siguiente, en panorámicas de 2015 | Vereda sur al oeste de La Plata |
+| San Felipe, al oeste de Soria Galvarro | Las dos veredas hasta La Plata y la vereda sur siguiente, en panorámicas de 2015 | Vereda norte al oeste de La Plata |
 | Torres de La Plata y la de atrás | Planta y alto, en el satélite de 2026. Son posteriores a las fotos | Fachadas |
 | Arce y Presidente Montes, al oeste de Soria Galvarro | Lotes y cubiertas, por satélite | Alzados |
 | San Felipe, vereda sur, de Potosí a la vía | Panorámicas de agosto de 2015 | Fondos de lote |
