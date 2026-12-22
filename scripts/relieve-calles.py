@@ -50,6 +50,9 @@ CUESTAS = [
     [(-1055, 1777, 18.8), (-977, 1789.3, 10.9)],
 ]
 
+# Las cotas absolutas mandan sobre las calles vecinas donde se cruzan con ellas.
+PESO = 2
+
 filas, columnas, pesos, busca = [], [], [], []
 
 
@@ -91,10 +94,10 @@ if len(sys.argv) > 2:  # rasante de rasante-ladera.mjs, para las cotas absolutas
                 for w in (-4.5, 0, 4.5):
                     puntos.append((x + (a - x) * t - (b - z) / L * w, z + (b - z) * t + (a - x) / L * w, y + (h - y) * t))
     for x, z, y in puntos:
-        ecuacion(x, z, 0, 1)
+        ecuacion(x, z, 0, PESO)
     M = coo_matrix((pesos, (filas, columnas)), (len(busca), n)).tocsr()
     for q, (x, z, y) in enumerate(puntos):
-        busca[base + q] = y - (M[base + q] @ suelo)[0]
+        busca[base + q] = PESO * y - (M[base + q] @ suelo)[0]
 L = libre.ravel()
 D1 = (diags([1., -1.], [0, 1], (n, n))).tocsr()
 D2 = (diags([1., -1.], [0, C], (n, n))).tocsr()
