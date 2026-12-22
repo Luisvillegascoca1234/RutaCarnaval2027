@@ -199,6 +199,17 @@ async function checkCenter({ streets, crossings }) {
       )
   }
 
+  // Los semáforos van en la acera. Los dos primeros quedan en la avenida del
+  // norte, sin manzanas, y el de Soria Galvarro en la explanada de la fuente.
+  const { senalesRuta } = await import('/src/world/senalesRuta.js')
+  const enAnillo = (ring, x, z) => ring.reduce((dentro, [a, b], i) => {
+    const [c, d] = ring[(i + 1) % ring.length]
+    return b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a ? !dentro : dentro
+  }, false)
+  for (const { x, z } of senalesRuta)
+    if (z > 300 && Math.hypot(x + 893, z - 1283) > 6)
+      check(data.blocks.some(([, ring]) => enAnillo(ring, x, z)), 'Semáforo en la calzada ' + [x.toFixed(1), z.toFixed(1)])
+
   // Validar el recorrido en ambos sentidos. Los coches desplazan el paso
   // hacia un costado y la búsqueda parte de una rejilla distinta al volver.
   let walks = 0
