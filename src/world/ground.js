@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { sample, profileAt, meters, random } from './path'
+import { hexagonalSureste } from './sureste/suelos'
 
 // A map in world metres ties the asphalt wear and the long-range shadows to
 // this route. Red stores diffuse light, green and blue the two sun directions.
@@ -198,7 +199,12 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
         `
         varying vec3 floorPoint;
         uniform sampler2D granules;
-        uniform sampler2D streetMap;\n` +
+        uniform sampler2D streetMap;
+        // Tramo de calle: desde su inicio, dirección y largo, a menos de h metros del eje.
+        bool bloque(vec2 p,vec3 s,float h){
+          float t=dot(p,s.xy);
+          return abs(p.x*s.y-p.y*s.x)<h && t> -.4 && t<s.z+.4;
+        }\n` +
         shader.fragmentShader
           .replace(
             '#include <color_fragment>',
@@ -259,6 +265,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           float caroAlta=roadXY.y-640.-.3424*(roadXY.x+1295.);
           float cuestaWashington=roadXY.y-663.-(roadXY.x+1022.)*(roadXY.x< -1022.?.59:.256);
           float cuestaSoria=roadXY.x+982.3+.3526*(roadXY.y-1571.);
+          bool surBloque=${hexagonalSureste()};
           if((taxis>0. && taxis<24.03 && aldana>-.24 && aldana<59.+.097*taxis)
             || (abs(caroAlta)<4.23 && roadXY.x> -1458. && roadXY.x< -1299.)
             || (abs(cuestaWashington)<4.5 && roadXY.x> -1068. && roadXY.x< -987.)
@@ -273,7 +280,8 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             || (abs(lira)<4.421 && roadXY.x> -593. && roadXY.x< -251.29)
             || (abs(ortuno)<4.903 && roadXY.y> -312. && roadXY.y< -163.)
             || (abs(oblitas)<5.41 && roadXY.x> -598. && roadXY.x< -134.)
-            || (abs(prolongacion)<5.42 && roadXY.y> -196. && roadXY.y< -60.)) {
+            || (abs(prolongacion)<5.42 && roadXY.y> -196. && roadXY.y< -60.)
+            || surBloque) {
             vec2 size=vec2(1.,1.73205), grid=street*3.208;
             vec2 ha=mod(grid,size)-.5*size,hb=mod(grid+.5*size,size)-.5*size;
             vec2 h=dot(ha,ha)<dot(hb,hb)?ha:hb;
@@ -283,7 +291,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             float gap=smoothstep(.478-aa,.489+aa,face);
             float stone=fract(52.982*fract(dot(floor(2.*(grid-h)+.5),vec2(.0671,.00584))));
             float detail=1.-smoothstep(10.,39.,distance(cameraPosition.xz,roadXY));
-            diffuseColor.rgb*=vec3(1.52,1.461,1.356)*(1.+detail*(.292*(stone-.5)-.51*gap));
+            diffuseColor.rgb*=vec3(1.52,1.461,1.356)*(surBloque?vec3(.7,.725,.765):vec3(1.))*(1.+detail*(.292*(stone-.5)-.51*gap));
           }
           // Natural Andean hillside earth/scree along the Tobogán and Calvario slope
           // so gradedPavement blends seamlessly into Cerro Pie de Gallo's rocky toe.
