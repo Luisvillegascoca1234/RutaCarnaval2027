@@ -13,6 +13,7 @@ import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
+import { esVerticeContinuoLaPlata } from './muroLaPlata'
 import { streetSurface } from './ground'
 import * as T from 'three'
 import { isPhone } from './gpuMemory'
@@ -728,7 +729,10 @@ export function createCityCore(scene, options = {}) {
       const yellow = suelto
         ? false
         : isCentro
-        ? !curva && (k < 2 || k >= count - 2)
+        ? !curva && (
+          (k < 2 && !esVerticeContinuoLaPlata(source[i])) ||
+          (k >= count - 2 && !esVerticeContinuoLaPlata(source[(i + 1) % source.length]))
+        )
         : n.meter < 170
           ? false
           : mier

@@ -7,6 +7,7 @@ import {
   nayjama, balconPagadorAldana, puntoEntelAldana, escuelaAldana, cafeAldana, puntaAldana,
 } from './aldanaEsquinas'
 import { contencionLaPlata, naveSoria } from './sureste/remates'
+import { cotaMuroLaPlata } from './muroLaPlata'
 
 const calle='ALDANA', soria='SORIA GALVARRO', seis='6 DE OCTUBRE', pot='POTOSÍ', pag='PAGADOR'
 const vel='VELASCO GALVARRO'
@@ -105,7 +106,7 @@ export const aldana=[
   // transversal en La Plata y hasta el portón del recinto de Soria.
   ...cuadra('LA PLATA',calle,'BALLIVIÁN',
     acera(-1089.19,1606.12,[
-      casa(13.27,'escaleraAldana',4.23,0xa59881,[],patio),
+      casa(13.27,'escaleraAldana',4.23,0xa59881,[],{...patio,nivelar:{cota:cotaMuroLaPlata(0)}}),
       ...contencionLaPlata,
     ],{...libre,largoPaseo:13.871,sinFin:true})),
   ...cuadra(soria,calle,'BALLIVIÁN',
