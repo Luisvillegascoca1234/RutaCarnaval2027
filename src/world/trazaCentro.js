@@ -1,5 +1,6 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
+import { medianaBrasil, isleta } from './este/isletas'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -21,8 +22,15 @@ function rotular([nombre,tipo,puntos]) {
   return via
 }
 
+// El mapa une en una cuña sin ancho las tres isletas de la avenida Brasil y
+// tapa los dos pasos de coches entre ellas.
+const partidas = {
+  '142.29,376.5': medianaBrasil.map((m) => [0, isleta(...m)]),
+}
+
 export default {
   ...data,
+  blocks:data.blocks.flatMap(b=>partidas[b[1][0].join()]??[b]),
   roads:[...data.roads.map(rotular),
     // OSM 314860175/176/184 y los tres tramos de gradas 918075833,
     // 918075837 y 397153585. La Plata enlaza con el pie de la cuesta.

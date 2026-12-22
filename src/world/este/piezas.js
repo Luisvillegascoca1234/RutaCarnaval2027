@@ -130,6 +130,34 @@ export const rotonda = (radio) => (obstaculo) => {
     }
   }
 }
+// Isleta de Brasil: arriates en huso, arbustos y farolas de dos brazos. [a, b, ancho].
+export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) => {
+  const L = Math.hypot(a - x, b - z)
+  for (const f of farolas) obstaculo(f * L, 0, .3)
+  for (const [c, l] of camas) for (let s = -l / 2 + .8; s < l / 2 - .7; s += .8) obstaculo(c * L + s, 0, ancho * .26 * (1 - Math.abs(s) / l))
+  return ({ paño, globo, caja, tubo }) => {
+    for (const [c, l] of camas) {
+      const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
+      for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
+        const [u, v, q, r] = [s(i), s(i + 1), k * w(i), k * w(i + 1)]
+        const lado = [[u, .11, q], [v, .11, r], [v, .3, r], [u, .3, q]]
+        paño(...(k > 0 ? lado.reverse() : lado), 0xb3a99b)
+        const suelo = [[u, .3, 0], [v, .3, 0], [v, .3, r], [u, .3, q]]
+        paño(...(k < 0 ? suelo : suelo.reverse()), i % 3 ? 0x7b8450 : 0x8a7757)
+      }
+      for (let i = 0; i < l / 1.7; i++) {
+        const r = .36 + i * 5 % 4 * .07
+        globo(c * L - l / 2 + 1.2 + i * 1.6, .28 + r * .7, (i % 2 ? .22 : -.2), r, i % 3 ? 0x5f7f45 : 0x73854a, r * .9)
+      }
+    }
+    for (const f of farolas) {
+      const s = f * L, acero = 0x8f9490
+      tubo(s, .35, 0, .17, .5, 0xaca79c); tubo(s, 4.4, 0, .075, 8.6, acero)
+      caja(s, 8.62, 0, .07, .07, 3.4, acero)
+      for (const k of [-1, 1]) caja(s, 8.58, k * 1.75, .26, .13, .7, 0xd9dad4)
+    }
+  }
+}
 // Bancos y faroles del paseo arbolado que baja de los talleres a Villarroel.
 export const paseoEste = (banco, farol) => () => (g) => {
   for (const s of [7, 19, 31, 43]) { banco(g, s, -1.5, -1); banco(g, s + 5, 1.5, 1) }

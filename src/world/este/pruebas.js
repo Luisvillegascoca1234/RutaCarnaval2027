@@ -57,6 +57,8 @@ export const pruebas = {
     ['Acera del jardín triangular', [103, 455], [146, 465]],
     ['Rotonda Ex-Terminal por el norte', [158.5, 233], [180.5, 234]],
     ['Rotonda Ex-Terminal por el sur', [160, 243], [179, 242]],
+    ['Paso norte de la mediana de Brasil', [159.3, 277.6], [173.3, 281.5]],
+    ['Paso sur de la mediana de Brasil', [135.2, 374.4], [148.5, 378.1]],
   ],
   cerrado: [
     ['la isleta de la Rotonda Ex-Terminal', 170, 236],
