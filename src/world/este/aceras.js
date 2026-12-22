@@ -1,6 +1,7 @@
 import { aromaA, aromaB } from './aroma'
 import { brasil } from './brasil'
 import { brasilEste } from './brasilEste'
+import { cinturonEste } from './cinturon'
 import { enero } from './enero'
 import { estimadas } from './estimadas'
 import { leonBrasil } from './leonBrasil'
@@ -18,4 +19,5 @@ export const acerasEste = [
   ...raikaNorte, ...raikaTerminal, ...raikaLeon, ...raikaNoviembre, ...raikaHerrera,
   ...brasil, ...brasilEste, ...rodriguez, ...leon, ...noviembre, ...herrera, ...aroma, ...talleres,
   ...aromaA, ...aromaB, ...enero, ...leonBrasil, ...paralelas, ...villarroel, ...rotonda, ...estimadas, ...mediasCuadras,
+  ...cinturonEste,
 ]
