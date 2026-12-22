@@ -4,10 +4,10 @@ import { puestos } from './serie'
 
 // Avenida Villarroel al este de la terminal, con las panorámicas de julio de
 // 2015. Las casas del lado sur quedan tras un carril de servicio ajardinado,
-// unos trece metros más atrás de la línea del mapa; las del norte se leen a
+// unos trece metros más atrás de la línea del mapa (explanada, en piezas.js); las del norte se leen a
 // través de los jardines centrales.
-const cal = 0xe6e2d8, jardin = 0x74904f, rojo = 0xb0564a
-const fondoVial = (fin, casas, datos = {}) => tapia(fin, .5, rojo, '', { coro: jardin, casa: casas.map((c) => ({ d: 11.6, hondo: 10, ...c })), ...datos })
+const cal = 0xe6e2d8, acera = 0xb5aea2
+const fondoVial = (fin, casas, datos = {}) => tapia(fin, .14, acera, '', { coro: acera, casa: casas.map((c) => ({ d: 11.6, hondo: 10, ...c })), ...datos })
 
 export const villarroel = calle('AV. VILLARROEL', 'RAIKA BACKOVIC', 'TEJERINA',
   norte('162.9,218.47', [
@@ -39,7 +39,7 @@ export const villarroel = calle('AV. VILLARROEL', 'RAIKA BACKOVIC', 'TEJERINA',
     fondoVial(62.4, [{ h: 6, color: 0xb0a596, s: [52, 62.4], baja: 'a2.6@54.4:g a2.4@58:b c2@61:g', altas: 'h2.6x1.6*3', base: 3.2, lad: 1, zoc: [3, 0xa99f90], varillas: 1 }]),
     fondoVial(77, [{ h: 7.9, color: 0xe0d6bb, s: [63, 74], baja: 'g3.6x2.4@65.4:b c2@69.4:g c2@72.4:g', altas: 'v1.6x1.2@65.2:n v1.4x1.2@68.6:n v1.4x1.2@71.4:n', n: 2, base: 3, pilas: [63.2, 67, 70, 73.6].map((s) => [s, .4, 0xe9e5d8, .12]), lat: LAD }, { h: 3, color: 0xb9ab95, s: [74, 77], hondo: 4 }]),
     fondoVial(94.7, [{ h: 8, color: 0xe3e0d0, s: [77, 94.7], baja: 'r1.8x1.2@80.6:b p1.1@82.8:b r1.8x1.2@86.4:b g1.4x2.3@91.6:n', altas: 'v1.6x1.2@78.8:n v1.6x1.2@81.4:n k.6x.8@84.8:n k.6x.8@86:n v1.8x1.2@88:n v1.8x1.2@92:n', n: 2, base: 3.1, zoc: [3, 0x2f5a48], pilas: [77.3, 83.8, 90].map((s) => [s, .5, 0xe9e6dd, .1]), pinta: [[78, 83, 3.2, 4.2, 0x9fb394], [78, 83, 5.6, 6.5, 0x9fb394], [87, 89.2, 3.2, 4.2, 0x9fb394]], rot: [rotulo('FARMACIA', 92, 5.6, 2.8, .5, null, 0xc4574a), rotulo('FARMACIA', 92, 3.4, 2.8, .5, null, 0xc4574a)], lat: LAD }]),
-  ], { arboles: [6, 13, 24, 48, 69], postes: [] }),
+  ], { arboles: [], postes: [] }),
   sur('287.59,284.02', [
     fondoVial(9.6, [{ h: 13.4, color: LAD, s: [.6, 9.6], baja: 's3.4x2.6*2:n', altas: 'f3.4x1.6*2:n', n: 3, base: 3.4, lad: 1, vu: .8, zoc: [3.2, 0xa8463c], varillas: 1 }]),
     fondoVial(18, [{ h: 3, color: 0xb9ab95, s: [9.6, 18], baja: 'g2.6x2.4@14:r', hondo: 6 }]),
@@ -51,7 +51,7 @@ export const villarroel = calle('AV. VILLARROEL', 'RAIKA BACKOVIC', 'TEJERINA',
     fondoVial(79, [{ h: 3.2, color: 0xd6c9a8, s: [68.4, 79], baja: 'v1.4@70.6 p@73 g2.4@76.6:r', cub: ['chapa', .8, 0xa9a299] }]),
     fondoVial(89.6, [{ h: 6.4, color: 0xc48a72, s: [79, 89.6], baja: 'g2.6@81.4:r p@84.4:m v1.6@87:n', altas: 'v1.7x1.2*3:n', base: 3, lat: LAD }]),
     fondoVial(100.1, [{ h: 13, color: LAD, s: [89.6, 100], baja: 'c2.4x2.6@92:g c2.4x2.6@95:g c2.2x2.6@98:g', altas: 'e3.6x1.8*2:t', n: 3, base: 3.6, lad: 1, vu: .7, zoc: [3.4, 0xb0a596] }]),
-  ], { arboles: [4, 20, 33, 47, 78, 88], postes: [] }),
+  ], { arboles: [], postes: [] }),
   sur('384.17,310.34', [fondoVial(7.3, [{ h: 13.4, color: LAD, s: [0, 7.3], baja: 's2.6x2.6*2:n', altas: 'f2.6x1.6*2:n', n: 3, base: 3.4, lad: 1, vu: .8, zoc: [3.2, 0xa8463c], varillas: 1 }])]),
   norte('387.27,266.11', [
     // Se ven desde el carril sur, a unos treinta y cinco metros.

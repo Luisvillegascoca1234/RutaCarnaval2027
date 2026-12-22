@@ -236,6 +236,19 @@ export function casaEs(g, detalle) {
   // Casa retirada tras la tapia.
   for (const q of [p.casa ?? []].flat()) {
     const a = q.s ? X(q.s[0]) : 0, b = q.s ? X(q.s[1]) : W, e = g.plano(a, -q.d, b, -q.d), hondo = q.hondo ?? 7
+    if (q.marco) {
+      // Obra abierta: losa, pilares y vigas, con el cielo detrás.
+      const m = b - a, n = Math.max(1, Math.round(m / 3.8)), { h, base: y = 3 } = q
+      if (!detalle) {
+        if (y > .5) e.box(m / 2, y, -hondo / 2, m, .24, hondo, 0xb4aea3)
+        for (const z of [-.15, -hondo + .15]) {
+          for (let i = 0; i <= n; i++) e.box(Math.min(m - .12, Math.max(.12, i * m / n)), (i % 2 ? h : h - .3) / 2, z, .2, i % 2 ? h : h - .3, .2, q.marco)
+          e.box(m / 2, h - .35, z, m, .22, .16, q.marco)
+        }
+        for (let i = 0; i <= n; i++) e.box(Math.min(m - .12, Math.max(.12, i * m / n)), h - .18, -hondo / 2, .14, .16, hondo + .5, q.marco)
+      }
+      continue
+    }
     if (!detalle) volumenPropio(e, q.h, hondo, q.lat && q.lat !== LAD ? q.lat : 0xab8574)
     casaEs({ ...e, H: q.h, w: { ...e.w, width: b - a }, p: { color: 0xab8574, fondo: hondo, ...q, o: q.s ?? p.o, casa: null } }, detalle)
   }

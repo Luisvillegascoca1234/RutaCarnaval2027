@@ -19,12 +19,12 @@ export const brasil = [
       // La fachada real queda a unos quince metros, tras el jardín triangular.
       tapia(17.4, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 8, h: 30, color: 0xcf9468, lat: 0xe3dfd4, s: [0, 14.6], base: 5, baja: 's3x3@2.2:n s3x3@5.8:n s3x3@9.4:n s2.4x3@12.8:n', altas: Array(8).fill('e2.6x1.7@4.6:t e2.6x1.7@12.8:t'), vu: .5, zoc: [4.4, 0xe4e0d6], bandas: [[3.4, 1, 0xeceae3, .2], [5.1, 3, 0x46707a, .05]], hondo: 2.5 } }),
       tapia(24.8, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 14, h: 13.4, color: 0xe3dccb, baja: 's2.6@19.4:n g2.4@22.8:g', altas: 'v2x1.5@19.4:c b1.6@22.8:c', n: 3, base: 3.6, bal: [3.6, 6.8, 10].map((y) => [21, 24.6, y, 0xc9b79a, .9]), vu: .3, hondo: 12 } }),
-      tapia(44, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 14, h: 4.6, color: cal, baja: 'a2.8@27:n a2.4@31:g s2.6@35:a a2.4@39:n s2@42.4:g', zoc: [.7, 0x3f7a55], rot: [rotulo('Cruz del Sur', 27, 3.7, 3.4, .8, 0x2f8a63, 0xf3f1e6), rotulo('marca al 10', 33, 2.6, 1.5, 1, 0x2766b0, 0xffffff), rotulo('entel', 37.2, 2.4, 1.4, .9, 0x2f6fae, 0xffffff), rotulo('movil', 41, 2.4, 1.2, .9, 0xc8322f, 0xffffff)], hondo: 9 } }),
+      tapia(44, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 14, h: 4.2, s: [24.8, 42.8], color: cal, baja: 'a2.8@27:n a2.4@31:g s2.6@35:a a2.4@39:n s1.6@41.6:g', zoc: [.7, 0x3f7a55], rot: [rotulo('Cruz del Sur', 27, 3.7, 3.4, .8, 0x2f8a63, 0xf3f1e6), rotulo('marca al 10', 33, 2.6, 1.5, 1, 0x2766b0, 0xffffff), rotulo('entel', 37.2, 2.4, 1.4, .9, 0x2f6fae, 0xffffff), rotulo('movil', 41, 2.4, 1.2, .9, 0xc8322f, 0xffffff)], hondo: 9 } }),
     ], { postes: [2.8] }),
   ),
   ...calle('AV. BRASIL', 'RODRIGUEZ', 'LEÓN',
     oeste('85.49,456.92', [
-      tapia(18.2, 2.6, chapa, 'g2.9x2.6*6@.2-18:z', { coro: 0x7a7672, casa: { d: 1.4, h: 4.2, color: 0xa39a8d, s: [1, 17.4], baja: 'h3.4x1.2^2.4*4', altas: '', base: 3.9, hondo: 9, varillas: 1, pilas: [1.4, 5.2, 9.2, 13.2, 17].map((s) => [s, .3, 0x9a8c72, .1]) } }),
+      tapia(18.2, 2.6, chapa, 'g2.9x2.6*6@.2-18:z', { coro: 0x7a7672, casa: { d: 1, h: 6.4, base: 3.6, s: [.6, 17.6], hondo: 8, marco: 0xb59a6c } }),
       lote(22.6, 4.9, cal, 'g1.7x1.8@20.4:r', 'v1.4x1@20.6:g', { base: 2.8 }),
       tapia(28.2, 2.3, gris, 'g1.6x1.8@23.6:g m2x1.8@26.6:m', { casa: { d: 6, h: 5.4, color: cal, s: [22.6, 25], altas: 'v1' } }),
       antejardin(34.4, 1.5, piedra, 'g.8x1.4@31.8:r', { color: crema, baja: 'v1.6x1@29.8 v1.4x1@33' }),
@@ -41,9 +41,9 @@ export const brasil = [
       lote(106.6, 3.5, cal, 'a1.4x1.9@104.6:r', null, { zoc: [.9, 0xb8262b], rot: [rotulo('Coca-Cola', 104.4, 2.6, 3.4, 1, 0xc3262c, 0xf6f1ea, .3)], fondo: 6 }),
       tapia(110.8, 2.8, 0xb5a392, 'm2.8x2.2@108.8:m', { casa: { d: 6, h: 5.2, color: LAD, altas: 'v1' } }),
       lote(122.9, 2.9, 0xa8695a, 'r1.3x1.6@111.8:r m1.6x2.1@113.6:r r1.4x1@115.4:m r1.4x1.2@117.4:b s1.2x1.8@119.2:m p@121.2:n', null, { cub: ['chapa', 1.5, 0x9ba0a0, 1], rot: [rotulo('IMPRESIONES', 118.6, 2.5, 1.8, .3, null, 0x7a3a2c)], fondo: 9 }),
-    ], { arboles: [44, 53.6, 96.4, 102], postes: [2, 16.6, 31.6, 62.4, 75.6, 115.4] }),
+    ], { arboles: [44, 53.6, 96.4, 102], postes: [8.6, 31.6, 62.4, 75.6, 115.4] }),
     este('73.12,580.69', [
-      lote(15.8, 17, 0xc77c60, 'v1.6x2.2^.4@4:g s2.6x2.7@7.4:n c2.4@11:g p1.1@14:n', Array(4).fill('e4.4x1.9^1@3.2:n e4.4x1.9^1@8:n e4.4x1.9^1@13:n'), { base: 3.6, vu: 1, pret: .5, zoc: [3.4, 0xd2cec4], pilas: [[.4, .5, 0xd9d4c8, .1], [5.6, .5, 0xd9d4c8, .1], [9.4, .5, 0xd9d4c8, .1]], bandas: [[6.8, .3, 0xe0b9a4, .03], [10, .3, 0xe0b9a4, .03], [13.2, .3, 0xe0b9a4, .03]], fondo: 13, lat: 0xe3dfd4 }),
+      lote(15.8, 17, 0xd39a86, 'v1.6x2.2^.4@4:g s2.6x2.7@7.4:n c2.4@11:g p1.1@14:n', Array(4).fill(''), { base: 3.6, vu: 1, pret: .5, vid: [4.7, 7.9, 11.1, 14.3].map((y) => [.2, 15.6, y, y + 1.8, 0x3a5558, 9, 1, .06]), zoc: [3.4, 0xd2cec4], pilas: [[.4, .5, 0xd9d4c8, .1], [5.6, .5, 0xd9d4c8, .1], [9.4, .5, 0xd9d4c8, .1]], bandas: [[6.8, .3, 0xe0b9a4, .03], [10, .3, 0xe0b9a4, .03], [13.2, .3, 0xe0b9a4, .03]], fondo: 13, lat: 0xe3dfd4 }),
       antejardin(27, 1.5, 0x9b5349, 'r3.4x1^.5@18:r g1x1.7@22.8:r r3x1^.5@25.4:r', { color: 0xc9bda5, baja: 'v1.6x1@19 p@21.6 v1.4x1.1@24.6' }),
       antejardin(37.6, 1.3, 0x3a3b3c, 'g.9x1.6@31.6:n', { color: cal, h: 2.8, baja: 'p@32:r v1.4x1@33.6 p@35.4:m v1x1@36.6' }),
       lote(48, 4.3, 0xa29a8d, 'c3x2.8@39.6:b c2.2x2.4@43:b p1.1@45.2:b r1.6x2.6^.1@47:b', null, { zoc: [.7, 0x99907f], rot: [rotulo('SALÓN|facelook', 39.5, 3.6, 2, .95, 0xc0276a, 0xf6eef0)], fondo: 10 }),

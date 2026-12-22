@@ -1,6 +1,6 @@
 // Árboles, postes, escaleras, muros y puestos de la zona este.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
-import { centroEsqueleto, centroOporto, deposito, depositos, esqueleto, jardineras, oporto, paseoEste, rotulosOporto } from './piezas'
+import { centroEsqueleto, centroOporto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, rotulosOporto } from './piezas'
 import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './terminal'
 
 export function conjuntosEste(conjunto, piezas) {
@@ -10,6 +10,10 @@ export function conjuntosEste(conjunto, piezas) {
   conjunto(...centroEsqueleto, esqueleto)
   conjunto(189.6, 242.75, .2425, jardineras(73, 14.6))
   conjunto(282, 265.15, .2597, jardineras(100, 14.3))
+  conjunto(185.43, 258.55, .2419, explanada(94.69, 11.8, [[91.4, 5, 2.4, 0], [76.4, 5, 2, 5.4], [58, 5.4, 2.4, 4.8], [34.6, 5, 3, 6], [15.6, 5.4, 3.2, 0]]))
+  conjunto(287.59, 284.02, .266, explanada(100.1, 11.8, [[94, 5, 2.6, 5.2], [72, 5.4, 2.6, 6.2], [53.4, 5, 2.4, 5], [32, 5.4, 2.8, 6.4], [12, 5, 2.4, 5.6]]))
+  // Arbolado de la acera norte, que no tiene calzada propia en el mapa.
+  conjunto(285.77, 241.41, .2387, (_, arbol) => { for (const s of [14, 34, 54, 76]) arbol(s, 1.6, 5.4 + s % 3 * .4, 'bare'); return () => {} })
   conjunto(278.96, 195.54, 1.7996, paseoEste(piezas.banco, piezas.farol))
   for (const [x, z, r, h] of depositos) conjunto(x, z, 0, deposito(r, h))
   // Césped del jardín de Brasil, partido por el acceso de coches.
@@ -35,4 +39,11 @@ export function aparcadosEste(aparcado) {
     [42.6, -6, 1.2, 'wagon', 0xe9e8e2], [42.6, 2.8, 1.2, 'micro', 0xf1efe8], [42.6, 11.4, 1.2, 'sedan', 0x4a5a6c],
     [42.6, 24.8, 1.2, 'micro', 0xe6e2d6], [42.6, 33.6, 1.2, 'taxi', 0xe8e5dc],
   ]) aparcado(...patio(s, d), giro - G, tipo, color, 0x4c6f9e, n++)
+  // Explanada de Villarroel.
+  const villarroel = (x, z, g) => (s, d) => [x + s * Math.cos(g) - d * Math.sin(g), z + s * Math.sin(g) + d * Math.cos(g)]
+  const a = villarroel(185.43, 258.55, .2419), b = villarroel(287.59, 284.02, .266)
+  for (const [p, giro, tipo, color] of [
+    [a(82.6, 6.4), .3, 'wagon', 0x9c9486], [a(79.8, 8.6), .1, 'wagon', 0x3b4148], [a(26.4, 7.6), 1.35, 'micro', 0xd3d6d8], [a(21.4, 7.2), 1.35, 'wagon', 0xe9e8e2],
+    [b(43, 8.4), 1.3, 'sedan', 0x24282c],
+  ]) aparcado(...p, giro - .25, tipo, color, 0x4c6f9e, n++)
 }

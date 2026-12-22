@@ -8,10 +8,10 @@ const cal = 0xe6e2d8, chapa = 0x8c8f90
 
 export const brasilEste = calle('AV. BRASIL', 'AV. VILLARROEL', '21 DE ENERO',
   este('180.93,283.19', [
-    tapia(11, .5, 0xb0564a, '', { coro: 0x74904f }),
-    lote(18.4, 8, 0xe3e0d0, 'a2.6x2.4@14.4:n p@17:b', 'v1.8x1.2@13.6:n v1.8x1.2@16.6:n', { n: 2, base: 3.1, zoc: [3, 0x2f5a48], pilas: [[11.3, .5, 0xe9e6dd, .1], [15.2, .4, 0xe9e6dd, .1]], rot: [rotulo('FARMACIA', 14.4, 3.4, 3, .5, null, 0xc4574a), rotulo('FARMACIA', 14.4, 5.6, 3, .5, null, 0xc4574a)], lat: LAD, fondo: 10 }),
-    lote(25.1, 7.4, 0xe3dcc6, 'r1.6x1.2@20.6:b r1.8x1.2@23.4:b', ['v1.4x1.1@20.4:n v1.4x1.1@23.4:n', 'v1.4x1.1@20.4:n v1.4x1.1@23.4:n'], { base: 3, zoc: [2.9, 0x2f5a48], bal: [[19.4, 22, 5, 0xc9b45c, .4, 'muro']], lat: LAD }),
-  ], { arboles: [4, 8], postes: [13] }),
+    tapia(11, .14, 0xb5aea2, '', { coro: 0xb5aea2 }),
+    lote(18.4, 8, 0xe3e0d0, 'a2.6x2.4@14.4:n p@17:b', 'v1.8x1.2@13.6:n v1.8x1.2@16.6:n', { n: 2, base: 3.1, zoc: [3, 0x2f5a48], pilas: [[11.3, .5, 0xe9e6dd, .1], [15.2, .4, 0xe9e6dd, .1]], rot: [rotulo('FARMACIA', 14.4, 3.4, 3, .5, null, 0xc4574a), rotulo('FARMACIA', 14.4, 5.6, 3, .5, null, 0xc4574a)], lat: LAD, fondo: .4 }),
+    lote(25.1, 7.4, 0xe3dcc6, 'r1.6x1.2@20.6:b r1.8x1.2@23.4:b', ['v1.4x1.1@20.4:n v1.4x1.1@23.4:n', 'v1.4x1.1@20.4:n v1.4x1.1@23.4:n'], { base: 3, zoc: [2.9, 0x2f5a48], bal: [[19.4, 22, 5, 0xc9b45c, .4, 'muro']], lat: LAD, fondo: 4 }),
+  ], { arboles: [], postes: [13] }),
   este('174.07,310.63', [
     lote(1.6, 7.4, 0xe3dcc6, '', '', { n: 2, base: 3, zoc: [2.9, 0x2f5a48], fondo: 6 }),
     lote(9.4, 11.6, LAD, 'a1.8x2.4@3:g c1.8x2.4@5.6:b c2.6x2.4@8:b', ['e2.2x1.4@3:n k1.6x1.6@5.6:z v2.2x1.4@8:n', 'v2.2x1.4@3:n v1.8x1.4@5.6:n v2x1.4@8:n', 'v2.2x1.4@3:n v1.8x1.4@5.6:n v2x1.4@8:n'], { base: 3.6, lad: 1, rot: [rotulo('CONSUMA|POLLOS', 5.4, 3.15, 1.6, .7, 0xdfe3e6, 0x2f4f8c, .1), rotulo('imba', 8, 3.6, 2.6, .8, 0xe9e9e6, 0x2f4f8c, .2), rotulo('imba', 5.6, 1.5, 1.4, .7, null, 0x2f4f8c), rotulo('imba', 8, 1.5, 1.7, .7, null, 0x2f4f8c)], fondo: 11 }),

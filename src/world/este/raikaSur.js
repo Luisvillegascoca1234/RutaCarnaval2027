@@ -100,6 +100,6 @@ export const raikaNoviembre = calle('RAIKA BACKOVIC', 'LEÓN', '1 DE NOVIEMBRE',
     tapia(81.8, 3.1, 0xc6c0b0, '', { pinta: [[73, 80.6, .6, 2.6, 0x9aa093]] }),
     tapia(85.6, 2.7, 0x7e3230, 'g3.6x2.5@83.7:r'),
     tapia(104.8, 2.8, 0xb29a7b, '', { cub: ['onda', .3, 0xb08a76], zoc: [.5, 0xa89d8d], rota: [[88, 103, .4, 2.3, 12]], casa: { d: 9, h: 4.3, color: adobe, s: [96, 104.8], cub: ['agua', -.9, 0x9a7a66] } }),
-    lote(109.8, 3.6, 0x2b4d9d, 'r2.4x1.2@107:n', null, { zoc: [.7, 0xa8a294], fondo: 6 }),
+    lote(109.8, 3.6, 0x2b4d9d, 'r2.4x1.2@107:n', null, { zoc: [.7, 0xa8a294], fondo: 4 }),
   ], { arboles: [35, 43, 61.4], postes: [47.6, 48.8, 104] }),
 )

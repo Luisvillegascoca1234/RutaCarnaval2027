@@ -17,9 +17,16 @@ const ladrillo = 0xab8574, adobe = 0xa98f72
 // Tras un chaflán la acera empieza en `ini`: las abscisas siguen midiéndose desde la esquina.
 const calcular = (lista, ini = 0) => {
   let s0 = ini
+  const [desde, hasta] = [ini + .45, lista.at(-1).fin - .45]
   return lista.map(({ fin, h, color, baja, altas, datos }) => {
     const o = [s0, fin], w = +(fin - s0).toFixed(2), { tapia, estilo = 'casaEs', lat, cub, ...resto } = datos
     s0 = fin
+    // La casa retirada de una esquina no llega a la fachada de la otra calle.
+    const casas = [resto.casa ?? []].flat().map((c) => {
+      const [a, b] = c.s ?? o
+      return a < desde || b > hasta ? { ...c, s: [Math.max(a, desde), Math.min(b, hasta)] } : c
+    })
+    if (casas.length) resto.casa = casas
     const visible = cub && cub[0] !== 'plana'
     const p = predio(w, estilo, h, lat && lat !== 0xb5745d ? lat : h > 4.4 ? ladrillo : adobe, [], {
       o, f: color, muroHasta: 0, sinBajante: true, sinPlaca: true,
@@ -30,9 +37,11 @@ const calcular = (lista, ini = 0) => {
   })
 }
 // Izquierda → derecha es S→N en la acera oeste y E→O en la sur: el motor pide
-// los predios de norte a sur y de oeste a este.
-const lado = (invertir) => (clave, lista, { ini, ...opciones } = {}) => {
-  const [x, z] = clave.split(',').map(Number), p = calcular(lista, ini)
+// los predios, los árboles y los postes de norte a sur y de oeste a este.
+const lado = (invertir) => (clave, lista, { ini = 0, ...opciones } = {}) => {
+  const [x, z] = clave.split(',').map(Number), p = calcular(lista, ini), { fin } = lista.at(-1)
+  for (const k of ['arboles', 'postes', 'aparcar'])
+    if (opciones[k]) opciones[k] = opciones[k].map((s) => +(invertir ? fin - s : s - ini).toFixed(2)).sort((a, b) => a - b)
   return acera(x, z, invertir ? p.reverse() : p, { aparcar: [], ...opciones })
 }
 export const oeste = lado(true), sur = lado(true), este = lado(false), norte = lado(false)

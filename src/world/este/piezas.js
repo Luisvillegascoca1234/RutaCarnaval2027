@@ -82,6 +82,33 @@ export const jardineras = (largo, tramo, ancho = 1.1) => (obstaculo, arbol) => {
     for (const k of [-.3, .12, .34]) globo(s + k * l, .72, (i % 2 ? .3 : -.3), .42, 0x5f7f45, .34)
   })
 }
+// Explanada de servicio al sur de Villarroel: pavimento abierto a la calle, topes
+// rojos en media esfera y jardineras redondas. parterres: [abscisa, fondo, radio, árbol].
+export const explanada = (largo, fondo, parterres) => (obstaculo, arbol) => {
+  for (const [s, d, , h] of parterres) if (h) arbol(s, d, h, 'bare')
+  return ({ paño, globo, caja }) => {
+    const n = Math.ceil(largo / 9)
+    for (let i = 0; i < n; i++) {
+      const a = i * largo / n, b = (i + 1) * largo / n
+      paño([a, .15, fondo], [b, .15, fondo], [b, .15, 0], [a, .15, 0], i % 2 ? 0xaaa49a : 0xb0aaa0)
+      caja((a + b) / 2, .155, fondo * .36, b - a, .02, .5, 0xc9c4b8)
+      if (!parterres.some(([s, d, r]) => Math.abs(s - b) < r + 1 && d < r + 2)) globo(b, .14, .9, .62, 0x9c4a42, .36)
+    }
+    for (const [s, d, r] of parterres) {
+      const m = 18, p = (i, q, y) => [s + Math.cos(i * Math.PI * 2 / m) * q, y, d + Math.sin(i * Math.PI * 2 / m) * q]
+      // El murete sube en arco por el lado de las casas.
+      const alto = (i) => .46 + .42 * Math.max(0, Math.sin(i * Math.PI * 2 / m))
+      for (let i = 0; i < m; i++) {
+        const j = i + 1, a = alto(i), b = alto(j)
+        paño(p(j, r, .1), p(i, r, .1), p(i, r, a), p(j, r, b), 0xb0564a)
+        paño(p(i, r - .28, a), p(j, r - .28, b), p(j, r, b), p(i, r, a), 0xc26a5c)
+        paño(p(i, r - .28, .4), p(j, r - .28, .4), p(j, r - .28, b), p(i, r - .28, a), 0x9c4a42)
+        if (i % 2) paño([s, .44, d], p(i + 1, r - .28, .44), p(i, r - .28, .44), p(i - 1, r - .28, .44), 0x74904f)
+      }
+      for (const [u, v] of [[-.45, -.2], [.5, .1], [.1, -.55]]) globo(s + u * r, .68, d + v * r, .4, 0x5f7f45, .34)
+    }
+  }
+}
 // Bancos y faroles del paseo arbolado que baja de los talleres a Villarroel.
 export const paseoEste = (banco, farol) => () => (g) => {
   for (const s of [7, 19, 31, 43]) { banco(g, s, -1.5, -1); banco(g, s + 5, 1.5, 1) }
