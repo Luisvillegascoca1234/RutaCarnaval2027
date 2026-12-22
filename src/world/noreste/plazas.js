@@ -213,6 +213,24 @@ function parqueLongitudinal(conjunto) {
       lampara(g, -1.6, .4, 0x9aa09f)
     }
   })
+  // Isleta de la calle que sale al norte: cerquillo de alambre, higuerillas, un poste
+  // junto a la punta y el árbol pelado del lado de la rotonda.
+  conjunto(-15.05, -463.8, 0, (bloqueo, plantar) => {
+    const P = (s, d) => [-.254 * s + .967 * d, .967 * s + .254 * d], borde = (r, a = 5) => [...arco(0, a, r, 0, PI, 8), ...arco(0, -a, r, PI, 2 * PI, 8), [r, a]].map(([d, s]) => P(s, d))
+    for (let s = -5; s <= 5; s += .8) bloqueo(...P(s, 0), 1.1)
+    plantar(...P(3.6, 0), 6.4, 'bare')
+    return (g) => {
+      const r = borde(1.1), v = borde(.95, 4.95)
+      cordon(g, r, .36, 1.9, .2); abanico(g, r.slice(0, -1), .4, 0x8f7c5c)
+      for (let i = 0; i + 1 < v.length; i++) {
+        const [a, b] = v[i], [c, e] = v[i + 1], n = Math.max(1, Math.round(hypot(c - a, e - b) / .55))
+        for (let k = 0; k < n; k++) { const q = (t) => [a + (c - a) * t, b + (e - b) * t], [x, z] = q(k / n), [m, w] = q((k + .5) / n), [u, y] = q((k + 1) / n); g.viga([x, .42, z], [m, .95, w], .024, 0xe4e2da); g.viga([m, .95, w], [u, .42, y], .024, 0xe4e2da) }
+      }
+      for (const [s, d, t, h, c] of [[-4.4, .1, .75, 1.3, 0x6f8a4a], [-3.4, -.2, .85, 1.7, 0x5f7a3e], [-2.2, .2, .8, 1.35, 0x7a8f50], [-.9, 0, .6, 1, 0x6b7f45], [.6, .1, .45, .8, 0x8a7a48]]) { const [x, z] = P(s, d); g.globo(x, h, z, t, c, t * .95) }
+      const [x, z] = P(-3.9, .35), [m, w] = P(-3.2, -1.7)
+      g.tubo(x, 4.2, z, .13, 7.7, 0xb5b0a4); g.viga([x, 7.7, z], [m, 8.1, w], .05, 0x8b9296); g.caja(m, 8.08, w, .5, .12, .24, 0xd8d8d2)
+    }
+  })
   conjunto(7.6, -352.2, .285, (bloqueo, plantar) => {
     for (const s of [-16, -9.6, -3, 3.4, 9.8, 16]) plantar(s, 0, 5.6 + (s * s % 4) * .5, 'bare')
     return (g) => { for (const [a, b] of [[-18, -7.4], [-5.2, 6], [8.2, 18]]) { const o = [[a, 0], [a + 1.4, -2.4], [b - 1.4, -2.4], [b, 0], [b - 1.4, 2.4], [a + 1.4, 2.4], [a, 0]]; cordon(g, o, .3, 1.7, .22, .13); abanico(g, o.slice(0, 6), .36, 0x74893f) } }
