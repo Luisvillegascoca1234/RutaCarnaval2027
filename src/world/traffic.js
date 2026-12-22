@@ -2241,7 +2241,8 @@ export function createTraffic(scene, city, { streetSurface = true } = {}) {
   root.visible = false
   scene.add(root)
   const key = (ix, iz) => ix * 4096 + iz
-  for (const v of parking(city)) {
+  const coches = parking(city)
+  for (const v of coches) {
     const detail = v.m < 1490 || (v.m > 2106 && v.m < 2392)
     const size = detail ? 23 : 96,
       index = Math.floor(v.m / size)
@@ -2300,6 +2301,7 @@ export function createTraffic(scene, city, { streetSurface = true } = {}) {
     chunk.mesh = null
   }
   return {
+    coches,
     blocked(x, z) {
       if (marketBlocked(x, z) || pasajeOcupado(x, z)) return true
       const local = grid.get(key(Math.floor(x / 12), Math.floor(z / 12)))

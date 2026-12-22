@@ -306,6 +306,30 @@ try {
   const informe = secciones.map((s) => ({ calle: s.calle, pano: s.pano, x: r1(s.x), z: r1(s.z), conf: s.conf, pendiente: s.pendiente && +s.pendiente.toFixed(3), falla: s.falla, ruta: s.ruta, antes: [an(s.g.map((h) => h?.u), 0, 3), an(s.g.map((h) => h?.u), 1, 2)], real: [an(s.m, 0, 3), an(s.m, 1, 2)], meta: [an(s.obj, 0, 3), an(s.obj, 1, 2)], e: r1(s.e), sesgo: r1(s.sesgo), corre: s.e !== null && s.corre !== s.e }))
   const k = process.argv.indexOf('--informe')
   if (k > 0) await writeFile(process.argv[k + 1], JSON.stringify(informe))
+  // Tabla de fuentes-anchos.md: por calle, lo que había, lo medido y los metros sin medida.
+  const tabla = process.argv.indexOf('--tabla')
+  if (tabla > 0) {
+    const med = (v) => (v.length ? mediana(v).toFixed(1).replace('.', ',') : '–'), nombre = (n) => n || 'Calles sin nombre'
+    const calles = new Map()
+    for (const [n, , pts] of ciudad.roads) {
+      const c = calles.get(n) || calles.set(n, { L: 0, sin: 0, s: secciones.filter((s) => s.calle === n && (s.muros || s.bordes)) }).get(n)
+      pts.slice(1).forEach((q, i) => {
+        const p = pts[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(L / 10))
+        for (let j = 0; j < k; j++) {
+          const x = p[0] + ((q[0] - p[0]) * (j + 0.5)) / k, z = p[1] + ((q[1] - p[1]) * (j + 0.5)) / k
+          c.L += L / k
+          if (!c.s.some((s) => Math.hypot(s.x - x, s.z - z) < 60)) c.sin += L / k
+        }
+      })
+    }
+    const fila = ([n, { L, sin, s }]) => {
+      const m = s.filter((o) => o.muros), b = s.filter((o) => o.bordes), d = (l, i, j, f) => med(l.map((o) => f(o, j) - f(o, i)))
+      const juego = (o, i) => o.g[i].u, foto = (o, i) => o.m[i]
+      return `| ${nombre(n)} | ${Math.round(L)} | ${s.length} | ${d(m, 0, 3, juego)} → ${d(m, 0, 3, foto)} | ${d(b, 1, 2, juego)} → ${d(b, 1, 2, foto)} | ${Math.round((100 * (L - sin)) / L)} % |`
+    }
+    const orden = [...calles].sort((a, b) => nombre(a[0]).localeCompare(nombre(b[0]), 'es'))
+    await writeFile(process.argv[tabla + 1], ['| Calle | Largo (m) | Medidas | Entre muros, antes → medido (m) | Calzada, antes → medida (m) | Con medida cerca |', '|---|---|---|---|---|---|', ...orden.map(fila)].join('\n') + '\n')
+  }
   console.log(filas.length, 'secciones,', secciones.length, 'en calle,', filas.filter((f) => f.falla).length, 'fuera;', Object.keys(capas[1]).length, 'esquinas de muro,', Object.keys(capas[0]).length, 'de bordillo,', Object.keys(ejes).length, 'ejes;', fijos.length, 'lados sin mover por invadir otra calle u otra manzana')
 } finally {
   await servidor.close()

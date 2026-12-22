@@ -90,6 +90,8 @@ A los 48 diseños de base se suman más de 300 estudios de fachadas del norte, i
 
 La geometría de las manzanas se deriva de las vías de OpenStreetMap y se guarda en [city.json](src/world/city.json). Para regenerarla se puede ejecutar `python scripts/blocks.py` desde la raíz del proyecto con Shapely 2 instalado. Las fachadas se construyen en el navegador. El campanario, el atrio y los accesos se cotejaron con Street View. Otras referencias son la [descripción municipal del monumento de la Virgen](https://gamo.gob.bo/wp-content/uploads/2022/11/Decreto-Municipal-064-Reglamento-Para-la-Administracion-del-Monumento-Escultorico-Virgen-del-Socavon.pdf#page=5) y la [reseña de la plaza 10 de Febrero](https://blogsoruro.blogspot.com/2015/08/concluye-revitalizacion-de-la-plaza-10.html).
 
+El ancho de cada calle se midió con las panorámicas de Street View y se guarda en [anchosMedidos.json](src/world/anchosMedidos.json). El [registro de anchos](fuentes-anchos.md) explica el método, las medidas de cada calle y las que se quedan sin fotos suficientes.
+
 Más allá de las calles que se pueden recorrer hay un cinturón de manzanas que se ven pero no se pisan, para que ninguna calle termine en un descampado. Sus contornos salen de las vías de OpenStreetMap y sus fachadas son estimadas, salvo las que las [fuentes](fuentes-este.md) de cada zona describen con foto. Está en [cinturon.json](src/world/cinturon.json) y se regenera con [cinturon-datos.mjs](scripts/cinturon-datos.mjs) y [cinturon.py](scripts/cinturon.py), que explican sus argumentos y también necesitan Shapely 2.
 
 ### De la salida a Villarroel
