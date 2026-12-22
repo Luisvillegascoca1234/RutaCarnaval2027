@@ -441,6 +441,9 @@ const margin = [
   [0, 3],
   [0, -3],
 ]
+// Lo más cerca que llega la vista aérea, en metros.
+const CERCA = 4
+
 export function startWalk(
   canvas,
   mini,
@@ -558,7 +561,7 @@ export function startWalk(
     path = [],
     alongside = null,
     nextTarget = 0,
-    pinch = null,
+    zoomDedos = null,
     hand = null,
     run = false,
     correr = false,
@@ -566,6 +569,8 @@ export function startWalk(
     marcador = null,
     vuelo = 0,
     fps = 60
+  // Dedos sobre la escena. Uno solo, `hand`, gobierna la cámara.
+  const dedos = new Map()
   // Ayudas de desarrollo: multiplicador de velocidad, sin colisiones y vuelo.
   const ayudas = { velocidad: 1, paredes: false, volar: false }
   const hashCalle = () => (festival.visible ? '#3d' : '#ciudad')
@@ -599,7 +604,8 @@ export function startWalk(
   function reset() {
     keys.clear()
     hand = null
-    pinch = null
+    zoomDedos = null
+    dedos.clear()
     stick.x = stick.z = 0
     run = false
     vx = vz = 0
@@ -684,9 +690,11 @@ export function startWalk(
   function toggleView() {
     zoomTo(targetDistance ? 0 : lastDistance)
   }
-  function zoom(step) {
+  // La rueda y el teclado pueden entrar en primera persona al acercarse. Los
+  // botones y los dedos se detienen en la distancia mínima.
+  function zoom(step, entrar) {
     const next = (targetDistance + 7) * Math.exp(step) - 7
-    zoomTo(next < 4 && step < 0 ? 0 : Math.max(4, next))
+    zoomTo(entrar && next < CERCA && step < 0 ? 0 : Math.max(CERCA, next))
   }
   function look(dx, dy) {
     yaw -= dx
@@ -694,54 +702,82 @@ export function startWalk(
     else pitch = clamp(pitch - dy, -1.36, 1.36)
     if ((dx || dy) && (auto || visiting || turn != null)) stopWalking()
   }
+  const paso = (d, p) => hypot(d.x - p.x, d.y - p.y)
+  // `inicio` mide la pinza y `relevo`, qué dedo se está moviendo.
+  function marcarRelevo() {
+    for (const d of dedos.values()) d.relevo = { x: d.x, y: d.y }
+  }
+  function marcarInicio() {
+    for (const d of dedos.values()) d.inicio = { x: d.x, y: d.y }
+    marcarRelevo()
+  }
   function pointDown(e) {
-    if (paused || e.button !== 0 || pinch) return
+    if (paused || e.button !== 0) return
     if (e.target === canvas || hand) {
       canvas.focus({ preventScroll: true })
       canvas.setPointerCapture(e.pointerId)
     }
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (hand) {
       if (hand.tag) canvas.setPointerCapture(hand.id)
       hand.drag = true
-      pinch = {
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        span: hypot(e.clientX - hand.x, e.clientY - hand.y),
-        initial: targetDistance,
-      }
-    } else
-      hand = { id: e.pointerId, x: e.clientX, y: e.clientY, drag: false, tag: e.target !== canvas }
+    } else hand = { id: e.pointerId, drag: false, tag: e.target !== canvas }
+    marcarInicio()
+  }
+  function soltar(e) {
+    if (!dedos.delete(e.pointerId)) return
+    zoomDedos = null
+    // El dedo que queda sigue girando desde donde está, sin saltos.
+    if (hand?.id === e.pointerId) {
+      const [id] = dedos.keys()
+      hand = id == null ? null : { id, drag: true }
+    }
+    marcarInicio()
+  }
+  // Una pinza mueve los dos dedos en sentidos opuestos. Una palma apoyada o
+  // dos dedos que van juntos no cuentan.
+  function esPinza() {
+    if (!targetDistance || dedos.size !== 2) return false
+    const [a, b] = dedos.values()
+    const da = paso(a, a.inicio),
+      db = paso(b, b.inicio)
+    return (
+      Math.min(da, db) > Math.max(6, 0.25 * Math.max(da, db)) &&
+      (a.x - a.inicio.x) * (b.x - b.inicio.x) + (a.y - a.inicio.y) * (b.y - b.inicio.y) < 0 &&
+      Math.abs(paso(a, b) - paso(a.inicio, b.inicio)) > 25
+    )
   }
   on(canvas, 'pointerdown', pointDown)
-  // Either finger of a pinch may land on a moving label. Keep a single tap
-  // available to the label and move both pointers to the map on a pinch.
+  // Un dedo puede caer sobre una etiqueta en movimiento. Si sólo la toca, el
+  // toque es suyo. Con un segundo dedo, los dos pasan al mapa.
   on(overlay, 'pointerdown', (e) => {
     if (e.pointerType === 'touch') pointDown(e)
   })
-  const clearTag = (e) => {
-    if (hand?.tag && e.pointerId === hand.id && !pinch) hand = null
-  }
-  on(overlay, 'pointerup', clearTag)
-  on(overlay, 'pointercancel', clearTag)
   on(canvas, 'pointermove', (e) => {
-    if (paused || !hand) return
-    if (pinch) {
-      const p = pinch.id === e.pointerId ? pinch : hand
-      p.x = e.clientX
-      p.y = e.clientY
-      const span = hypot(hand.x - pinch.x, hand.y - pinch.y)
-      const next = ((pinch.initial + 9) * pinch.span) / Math.max(1, span) - 9
-      zoomTo(next < 3 ? 0 : Math.max(4, next))
+    const dedo = dedos.get(e.pointerId)
+    if (paused || !dedo) return
+    const { x, y } = dedo
+    if (e.pointerId === hand.id && !hand.drag && hypot(e.clientX - x, e.clientY - y) < 5) return
+    dedo.x = e.clientX
+    dedo.y = e.clientY
+    if (!zoomDedos && esPinza()) zoomDedos = { inicial: targetDistance }
+    if (zoomDedos) {
+      const [a, b] = dedos.values()
+      const span = Math.max(1, paso(a, b))
+      zoomDedos.span ??= span
+      zoomTo(Math.max(CERCA, ((zoomDedos.inicial + 9) * zoomDedos.span) / span - 9))
       return
     }
-    if (hand.id !== e.pointerId) return
-    if (!hand.drag && hypot(e.clientX - hand.x, e.clientY - hand.y) < 5) return
+    if (e.pointerId !== hand.id) {
+      // El dedo que gira toma el relevo de uno apoyado e inmóvil.
+      const otro = dedos.get(hand.id)
+      if (paso(dedo, dedo.relevo) < 12 || paso(otro, otro.relevo) > 6) return
+      hand = { id: e.pointerId, drag: true }
+      marcarRelevo()
+    }
     hand.drag = true
     const k = (e.pointerType === 'touch' ? 2.8 : 2.25) / canvas.clientHeight
-    look((e.clientX - hand.x) * k, (e.clientY - hand.y) * k)
-    hand.x = e.clientX
-    hand.y = e.clientY
+    look((e.clientX - x) * k, (e.clientY - y) * k)
   })
   const ray = new T.Raycaster()
   const ground = new T.Plane(new T.Vector3(0, 1, 0), 0)
@@ -951,16 +987,17 @@ export function startWalk(
       until = clock + 2
     }
   })
-  on(canvas, 'lostpointercapture', (e) => {
-    if (hand?.id === e.pointerId) hand = null
-    pinch = null
-  })
+  // En la ventana, después del toque: también cuando la etiqueta que se tocaba
+  // ya no está.
+  on(window, 'pointerup', soltar)
+  on(window, 'pointercancel', soltar)
+  on(canvas, 'lostpointercapture', soltar)
   on(
     canvas,
     'wheel',
     (e) => {
       e.preventDefault()
-      if (!paused) zoom(clamp(e.deltaY * (e.deltaMode ? 0.055 : 0.0023), -0.37, 0.37))
+      if (!paused) zoom(clamp(e.deltaY * (e.deltaMode ? 0.055 : 0.0023), -0.37, 0.37), true)
     },
     { passive: false },
   )
@@ -987,7 +1024,7 @@ export function startWalk(
     }
     if (e.code === 'Escape') return stopWalking()
     if (e.code === 'KeyV') return !e.repeat && toggleView()
-    if (e.code === 'Equal' || e.code === 'Minus') return zoom(e.code === 'Equal' ? -0.34 : 0.34)
+    if (e.code === 'Equal' || e.code === 'Minus') return zoom(e.code === 'Equal' ? -0.34 : 0.34, true)
     keys.add(e.code)
     if (!e.code.startsWith('Shift')) stopWalking()
   })
@@ -1321,6 +1358,7 @@ export function startWalk(
         left: Math.ceil(left),
         notice: clock < until ? notice : '',
         aerial: targetDistance > 0,
+        near: targetDistance <= CERCA,
         far: targetDistance >= 112,
       })
       if (inside) church.plan(mini.getContext('2d'), x, z, yaw)

@@ -7,6 +7,7 @@ import {
   Church,
   DoorOpen,
   Drama,
+  Drone,
   ExternalLink,
   Flag,
   Flower2,
@@ -438,8 +439,13 @@ export default function Walk({ index, remember, carnaval, simular, abrirCarnaval
         <Settings />
       </button>
       <div className="zoom-tools">
-        <button aria-label="Primera persona" title="Primera persona (V)" onClick={() => engine.current?.toggleView()}>
-          <PersonStanding />
+        <button
+          className="cambiar-vista"
+          aria-label={here.aerial ? 'Primera persona' : 'Vista aérea'}
+          title={(here.aerial ? 'Primera persona' : 'Vista aérea') + ' (V)'}
+          onClick={() => engine.current?.toggleView()}
+        >
+          {here.aerial ? <PersonStanding /> : <Drone />}
         </button>
         <button
           className="north"
@@ -452,7 +458,12 @@ export default function Walk({ index, remember, carnaval, simular, abrirCarnaval
             <path d="M16 31 23 16H9Z" fill="#fff" />
           </svg>
         </button>
-        <button aria-label="Acercar" title="Acercar" onClick={() => engine.current?.zoom(-0.42)}>
+        <button
+          aria-label="Acercar"
+          title="Acercar"
+          disabled={here.near}
+          onClick={() => engine.current?.zoom(-0.42)}
+        >
           <Plus />
         </button>
         <button

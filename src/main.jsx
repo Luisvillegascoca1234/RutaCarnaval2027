@@ -221,7 +221,8 @@ function Dialog({ kind, stop, close }) {
             <p>
               Muévete con W, A, S y D, corre con Mayús y arrastra para mirar. Con V cambias a la
               vista aérea, donde puedes pulsar las etiquetas de las comparsas para conocerlas y
-              acompañarlas. En el móvil, camina con el mando de la izquierda.
+              acompañarlas. En el móvil, camina con el mando de la izquierda y cambia de vista con el
+              botón que hay bajo los ajustes.
             </p>
             <p>
               El botón de las huellas te devuelve a la ciudad, al mismo sitio donde estabas. Allí se
