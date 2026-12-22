@@ -117,7 +117,7 @@ export const raikaNe = [
       71 2.5 M | p68 > 62.4-70.4:1.5:4.2:P#e3dcd0:2
       75 2.4 M | g73.3:2.4x2.1#a3483d
       79.6 2.9 C | p77.4:1x2#6d4a30 ru#a99f8e
-      95.4 2.1 M | > 80-84:5:4.3:P#e3dcd0:2`, { eje: 3.1, postes: [55] })),
+      95.4 2.1 M | > 80-84:5:4.3:P#e3dcd0:2`, { eje: 3.1, postes: [55], aparcar: [37.6, 44.8, 51.4, 57.4, 71.7, 84.6] })),
 
   // Transversales al este de Raika.
   ...cuadra(trans, raika, trans,
