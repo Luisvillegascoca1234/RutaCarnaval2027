@@ -33,7 +33,7 @@ El escenario permite explorar hasta 240 m a cada lado del trayecto y seguir las 
 
 ## Calles del centro
 
-En el mapa 3D, abre **Calles** y elige una calle o plaza. Hay 2.657 vistas repartidas en 56 calles y plazas. Las flechas recorren los puntos de la calle elegida. Puedes entrar por la [plaza](https://carnaval.gordex.dev/#plaza-sur), [6 de Octubre](https://carnaval.gordex.dev/#6-de-octubre), [Potosí](https://carnaval.gordex.dev/#potosi) o [Pagador](https://carnaval.gordex.dev/#pagador).
+En el mapa 3D, abre **Calles** y elige una calle o plaza. Hay 2.688 vistas repartidas en 56 calles y plazas. Las flechas recorren los puntos de la calle elegida. Puedes entrar por la [plaza](https://carnaval.gordex.dev/#plaza-sur), [6 de Octubre](https://carnaval.gordex.dev/#6-de-octubre), [Potosí](https://carnaval.gordex.dev/#potosi) o [Pagador](https://carnaval.gordex.dev/#pagador).
 
 El selector conserva las 156 referencias del recorrido. Las panorámicas de Street View requieren conexión. Las [fuentes del centro](fuentes-centro.md) explican las fechas y las aproximaciones. En calles con cobertura parcial se estimaron los frentes intermedios a partir de las esquinas.
 
