@@ -25,7 +25,10 @@ export const tapia = (s0, s1, alto, color, v = '', extras = {}) => c(s0, s1, alt
 // norte a sur y de oeste a este.
 export const frente = (x, z, lado, predios, opciones = {}) =>
   acera(x, z, lado === 'O' || lado === 'S' ? [...predios].reverse() : predios, opciones)
-export const calle = (nombre, eje, desde, hasta, ...frentes) => cuadra(nombre, desde, hasta, ...frentes.map((f) => ({ eje, ...f })))
+// «PASAJE» nombra pasajes y patios sin rótulo conocido: sus paredes no llevan placa.
+export const calle = (nombre, eje, desde, hasta, ...frentes) => cuadra(nombre, desde, hasta, ...frentes.map((f) => ({
+  eje, ...f, ...(nombre === 'PASAJE' && { predios: f.predios.map((p) => ({ ...p, sinPlaca: true })) }),
+})))
 // Calles de fondo: no se abren al paseo.
 export const cerrada = { sinEje: true, arboles: [], postes: [], aparcar: [] }
 

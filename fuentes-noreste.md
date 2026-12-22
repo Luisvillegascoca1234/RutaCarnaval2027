@@ -68,7 +68,7 @@ retirado y su cerco de pilastras blancas.
 
 Referencias: [La casa gris y la rosada](https://www.google.com/maps/@?api=1&map_action=pano&pano=rdLPujHrUOJUaRXpD_yz2A&heading=329&pitch=10) · [El edificio blanco y la tapia de adobe](https://www.google.com/maps/@?api=1&map_action=pano&pano=lCzTosGDwGn7F-jduK5UzQ&heading=237&pitch=10) · [La casa roja de la medianera](https://www.google.com/maps/@?api=1&map_action=pano&pano=AwkbNsdK9IOKYOImZquC0Q&heading=75&pitch=10).
 
-### Raika Backovic y sus transversales
+### Raika Bakovic y sus transversales
 
 **Observado.** Las dos aceras de Raika y las bocacalles, con la Casa del Plomero, el edificio
 de las cortinas rojas y las viviendas ferroviarias de calamina.
