@@ -19,7 +19,7 @@ const largo = 17.4
 const fila = (a, b, n, tipo) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * (i + .5) / n, a[1] + (b[1] - a[1]) * (i + .5) / n, atan2(b[1] - a[1], b[0] - a[0]), tipo])
 const coches = [
   ...fila([36.2, -220], [24.4, -207.2], 1, 2), ...fila([24.4, -207.2], [-30, -148], 4, 0),
-  ...fila([29, -183.6], [14.4, -108], 4, 0), ...fila([5.4, -91], [-9, -50], 2, 0),
+  ...fila([29, -183.6], [14.4, -108], 4, 0), ...fila([-19, -96], [-29.5, -62], 2, 0),
   ...fila([-51, -118], [-62, -62], 3, 2), ...fila([-88, -92], [-120, -60], 2, 0), ...fila([-48, 52], [-57, 92], 2, 0), ...fila([-37, 54], [-54, 116], 3, 0),
   [57.6, -262.4, atan2(-14, 4.6), 1],
 ]
@@ -68,7 +68,33 @@ function galpon({ caja, paño }, L, W, h, sube, muro, techo, n = 1) {
   }
 }
 
+// Tanque de agua de paneles estampados sobre su torre de rieles, tras el muro blanco.
+function tanque({ caja, paño, viga }) {
+  const oxido = 0x6e4335, gris = 0xb4b5b0, sombra = 0x8e908c, w = 1.95, y0 = 5.1, y1 = 8.1, m = (y0 + y1) / 2
+  for (const a of [-1.7, 0, 1.7]) for (const k of lados) { caja(a, 2.5, k * 1.7, .2, 5, .2, oxido); if (!a) caja(k * 1.7, 2.5, 0, .2, 5, .2, oxido) }
+  for (const k of lados) {
+    caja(0, 4.97, k * 1.7, 4.1, .24, .22, oxido); caja(k * 1.7, 4.97, 0, .22, .24, 4.1, oxido); caja(0, 2.5, k * 1.7, 3.5, .12, .12, oxido); caja(k * 1.7, 2.5, 0, .12, .12, 3.5, oxido)
+    for (const j of lados) { viga([-1.7 * j, .4, k * 1.7], [1.7 * j, 4.8, k * 1.7], .07, oxido); viga([k * 1.7, .4, -1.7 * j], [k * 1.7, 4.8, 1.7 * j], .07, oxido) }
+  }
+  caja(0, m, 0, 2 * w, y1 - y0, 2 * w, gris)
+  for (const cara of [0, 1]) for (const k of lados) {
+    const p = (s, y) => cara ? [k * (w + .02), y, s] : [s, y, k * (w + .02)], barra = (a, b, g, c) => viga(p(...a), p(...b), g, c)
+    for (const s of [-w, -.65, .65, w]) barra([s, y0], [s, y1], .1, sombra)
+    for (const y of [y0, m, y1]) barra([-w, y], [w, y], .1, sombra)
+    for (const s of [-1.3, 0, 1.3]) for (const y of [m - .75, m + .75]) {
+      barra([s - .5, y - .58], [s + .5, y + .58], .05, sombra); barra([s - .5, y + .58], [s + .5, y - .58], .05, sombra)
+      const [a, b, c] = p(s, y); caja(a, b, c, cara ? .1 : .34, .34, cara ? .34 : .1, 0xc6c7c2)
+    }
+  }
+  const t = w + .1, e = [[-t, t], [t, t], [t, -t], [-t, -t]]
+  e.forEach(([a, b], i) => { const [c, d] = e[(i + 1) % 4]; paño([a, y1 + .04, b], [c, y1 + .04, d], [0, y1 + .36, 0], [0, y1 + .36, 0], 0xc9cbc7) })
+  // Escalera del costado norte.
+  for (const k of lados) viga([-w - .25, .2, .9 + k * .2], [-w - .25, y1 + .3, .9 + k * .2], .06, oxido)
+  for (let y = .6; y < y1; y += .45) caja(-w - .25, y, .9, .04, .04, .4, oxido)
+}
+
 export function ferrocarrilNoreste(conjunto) {
+  conjunto(-1, -79.4, 1.82, () => tanque)
   for (const linea of vias) for (let i = 0; i + 1 < linea.length; i++) {
     const [a, b] = linea[i], [c, e] = linea[i + 1], L = hypot(c - a, e - b)
     conjunto((a + c) / 2, (b + e) / 2, atan2(e - b, c - a), () => ({ caja }) => {

@@ -9,6 +9,7 @@ import { tabla } from './tabla'
 //   t tapia, j jardín tras tapia: medios metros de alto y muro («4ta» → «4t5a»)
 //   m muro de contención y r talud de roca: metros de alto;  s solar, k cancha,
 //   b baranda, y escalera de paso: nada más
+//   u alzado propio: ancho, alto en metros y «!estilo» de este directorio («31u2!miradorWashOe»)
 // y, detrás, campos opcionales:
 //   :PDV/VV  vanos por planta, de izquierda a derecha y de abajo arriba
 //            (P portón, G portón ancho, D puerta, T cortina, A tienda abierta,
@@ -48,6 +49,7 @@ function lote(codigo, semilla, cota) {
     else if (k === '!') o.rotulo = v.replaceAll('_', ' ')
     else o.esq = v.split(',').map((q) => q / 10)
   }
+  if (t === 'u') return { width: +ancho, estilo: o.rotulo, h: o.n, color: pinturas.x, locales: [], roof: 'flat', plainRoof: true, customBlock: true, customRoof: true, muroHasta: 0, sinPlaca: true, sinBajante: true, nivelar: { cota }, oe: o }
   const f = .95 + .1 * ((semilla * 7919 % 97) / 97)
   const color = o.color ?? tono(!casa && m === 'q' ? 0x8f9496 : !casa && m === 'p' ? 0xa79a86 : pinturas[m] ?? pinturas.a, f)
   if (casa) {

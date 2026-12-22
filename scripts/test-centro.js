@@ -103,7 +103,12 @@ async function checkCenter({ streets, crossings }) {
 
   // Buscar la clave anterior al ajuste del ancho y comprobar los metros
   // realmente ocupados. En Bolívar hay lotes originales que se conservan.
-  check(aceras.length === frentes.size, 'Acera duplicada')
+  // El cinturón rodea la ciudad: junto al recorrido taparía el Santuario, la Cívica y el
+  // Colegio Socavón, que se dibujan aparte de las manzanas.
+  const { default: cinturon } = await import('/src/world/cinturon.json')
+  for (const [, ring] of cinturon.blocks)
+    check(ring.every(([x, z]) => nearest(x, z).dist > 235), 'Manzana del cinturón sobre el recorrido ' + ring[0])
+  check(aceras.length === new Set(aceras.map((a) => [a.x, a.z].join())).size, 'Acera duplicada')
   const pending = new Set(frentes.keys())
   const axes = new Set(tramos.map((t) => [t.x, t.z].join()))
   // El mapa conserva «Rodriguez» y «Av. Villarroel». El registro de

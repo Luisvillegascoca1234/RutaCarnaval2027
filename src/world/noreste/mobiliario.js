@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { aldeasNoreste } from './aldeas'
+import { baldioNoreste } from './baldio'
 import { cuartelesNoreste } from './cuarteles'
 import { esquinaCurvaNoreste } from './esquinaCurva'
 import { ferrocarrilNoreste } from './ferrocarril'
@@ -21,7 +22,7 @@ function terreno(conjunto, borde, color, matas) {
     }
     if (filas.length) conjunto(X, Z, 0, () => ({ paño, globo }) => {
       for (const [a, b, j] of filas) {
-        paño([a * lado, .15, (j + 1) * lado], [b * lado, .15, (j + 1) * lado], [b * lado, .15, j * lado], [a * lado, .15, j * lado], color)
+        if (color != null) paño([a * lado, .15, (j + 1) * lado], [b * lado, .15, (j + 1) * lado], [b * lado, .15, j * lado], [a * lado, .15, j * lado], color)
         for (let k = 0; k < matas * (b - a); k++) {
           const t = Math.abs(Math.sin(X * 3.1 + Z * 1.7 + a * 5.3 + j * 9.7 + k * 12.9)), r = .5 + t * .9
           globo((a + (b - a) * (t * 7.3 % 1)) * lado, .12, (j + t * 13.7 % 1) * lado, r, [0x8d8350, 0xa3955f, 0x77753f][k % 3], r * .3)
@@ -33,11 +34,17 @@ function terreno(conjunto, borde, color, matas) {
 
 // Tierra y grava de la vía, entre los dos sentidos de la avenida: el contorno
 // se corta en franjas para que cada una se dibuje con su celda.
-function explanada(conjunto, contorno, z0, z1, color) {
-  const cortar = (pts, z, k) => pts.flatMap((a, i) => {
-    const b = pts[(i + 1) % pts.length], da = (a[1] - z) * k, db = (b[1] - z) * k, corte = [a[0] + (b[0] - a[0]) * da / (da - db), z]
+function explanada(conjunto, contorno, z0, z1, color, piedras = true) {
+  const cortar = (pts, z, k, eje = 1) => pts.flatMap((a, i) => {
+    const b = pts[(i + 1) % pts.length], da = (a[eje] - z) * k, db = (b[eje] - z) * k, t = da / (da - db), corte = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
     return da >= 0 ? (db < 0 ? [a, corte] : [a]) : db >= 0 ? [corte] : []
   })
+  // Los recintos anchos se parten también a lo ancho.
+  const xs = contorno.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs)
+  if (x1 - x0 > 90) {
+    for (let x = x0; x < x1; x += 60) { const parte = cortar(cortar(contorno, x, 1, 0), x + 60, -1, 0); if (parte.length > 2) explanada(conjunto, parte, z0, z1, color, piedras) }
+    return
+  }
   const franja = 22
   for (let z = z0; z < z1; z += franja) {
     const fin = Math.min(z1, z + franja), pts = cortar(cortar(contorno, z, 1), fin, -1)
@@ -49,7 +56,7 @@ function explanada(conjunto, contorno, z0, z1, color) {
         const [a, b, c] = t.map((i) => v[i]), giro = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x), q = (p) => [p.x, .15, p.y]
         paño(...(giro < 0 ? [q(a), q(b), q(c), q(c)] : [q(a), q(c), q(b), q(b)]), color)
         // Manchas de grava y piedras sueltas.
-        const area = Math.abs(giro) / 2
+        const area = piedras ? Math.abs(giro) / 2 : 0
         for (let k = 0; k < area / 6; k++) {
           const h = (n) => Math.abs(Math.sin(a.x * 7.1 + b.y * 3.3 + k * 12.9 + n * 41.7) * 9731) % 1, r = Math.sqrt(h(1)), w = h(2)
           const x = a.x * (1 - r) + b.x * r * (1 - w) + c.x * r * w, y = a.y * (1 - r) + b.y * r * (1 - w) + c.y * r * w, m = h(3)
@@ -60,13 +67,15 @@ function explanada(conjunto, contorno, z0, z1, color) {
   }
 }
 const mediana = [[80.84, -452.43], [90.97, -450.35], [92.74, -434.28], [93.03, -413.52], [96.59, -386.1], [94.6, -380.83], [90.94, -371.13], [86.41, -359.12], [80.16, -332.93], [76.98, -333.67], [81.72, -363.1], [83.73, -395.03], [83.16, -428.63]]
+const aldeas = [[234.5, -290.5], [229.8, -283.4], [215.4, -226.6], [177.2, -237.7], [172.2, -252.8], [147.9, -307.6], [111.2, -385.1], [107.6, -414.4], [107.3, -435.3], [106.5, -442.5], [113.2, -441.1], [155.9, -427.9], [197.1, -410.5], [236.4, -389.2], [273.4, -364.2], [307.8, -335.6], [333.5, -309.6], [326.7, -283.3], [327.9, -278.8], [368.1, -268.1], [370.4, -264.5], [247.6, -294.8]]
 const playa = [[33.4, -227.91], [46.2, -247.65], [53.2, -267.08], [58.8, -287.44], [72.4, -321.31], [76.7, -320.59], [51.6, -229]]
 
 // Árboles, postes, escaleras, muros y puestos de la zona noreste.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
 export function conjuntosNoreste(conjunto) {
   terreno(conjunto, patios[0], 0xb7a283, .5)
-  terreno(conjunto, patios[1], 0xb39c76, 1.4)
+  explanada(conjunto, aldeas, -443, -226, 0xb39c76, false)
+  terreno(conjunto, patios[1], null, 1.4)
   explanada(conjunto, mediana, -452, -333, 0xb09c88)
   explanada(conjunto, playa, -321, -230, 0xb09c88)
   // Terreno de la futura plaza, sin pavimentar.
@@ -74,6 +83,7 @@ export function conjuntosNoreste(conjunto) {
   plazasNoreste(conjunto)
   ferrocarrilNoreste(conjunto)
   aldeasNoreste(conjunto)
+  baldioNoreste(conjunto)
   cuartelesNoreste(conjunto)
   esquinaCurvaNoreste(conjunto)
 }

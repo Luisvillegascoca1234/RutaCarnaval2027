@@ -6,7 +6,7 @@ import { der, izq } from './lotes'
 const chaco = 'HÉROES DEL CHACO', raika = 'RAIKA BACKOVIC', trans = 'TRANSVERSAL DE RAIKA BACKOVIC', jardin = 'CALLE DEL BARRIO JARDÍN'
 
 // Muro blanco de bloque con sus machones cada tres metros y medio.
-const blanco = (a, b) => `${b} 2.5 M#e6e5e0 | k${Array.from({ length: Math.round((b - a) / 3.5) + 1 }, (_, i, n = Math.round((b - a) / 3.5)) => +(a + .1 + i * (b - a - .2) / n).toFixed(1)).join()}#d9d8d2 z.35#b9b6ac`
+const blanco = (a, b) => `${b} 2.5 M#e6e5e0 | k${Array.from({ length: Math.round((b - a) / 3.5) + 1 }, (_, i, n = Math.round((b - a) / 3.5)) => +(a + .1 + i * (b - a - .2) / n).toFixed(1)).join()}#f6f5f0 z.35#b9b6ac`
 // Muro de ladrillo del ferrocarril.
 const rojizo = (a, b, h = 2.3) => `${b} ${h} M#b5684f | k${Array.from({ length: Math.round((b - a) / 5) + 1 }, (_, i, n = Math.round((b - a) / 5)) => +(a + .1 + i * (b - a - .2) / n).toFixed(1)).join()}#b5aa98`
 // Cerca de las Aldeas: paño de celosía de ladrillo entre machones y portezuela
@@ -46,6 +46,8 @@ export const bordesNe = [
     izq(2.5, -186.82, rojizo(0, 52.4), { eje: 5.5, arboles: [], postes: [14, 40] }),
     izq(36.04, -227.02, `8.4 .2 S |\n${rojizo(8.4, 23.7, 2.2)}`, { eje: 5.5, arboles: [], postes: [2] })),
   ...cuadra(chaco, trans, 'SARGENTO FLORES',
+    // Muro blanco delante del tanque de agua; el edificio que sigue es de la ruta.
+    der(12.17, -88.46000000000001, blanco(0, 24.94), { sinEje: true, retorno: 'fin', conservar: 5 }),
     der(74.85, -319.49, `
       ${blanco(0, 47.4)}
       51 2.6 P#e3e1da | q50:1x2.1#6a5a50
