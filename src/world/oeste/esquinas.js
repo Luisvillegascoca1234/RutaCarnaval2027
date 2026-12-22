@@ -14,7 +14,10 @@ const estrechadas = [
   [-1075.49, 918.73, -1070.09, 923.1], [-1146.06, 894.71, -1146.84, 896.98],
   // La Plata, de Caro a Cochabamba: de 11,2 a 7,3 m; tres salen del oeste.
   [-822.34, 806.33, -819.47, 807.21], [-852.78, 891.56, -849.93, 892.5],
-  [-811.72, 809.88, -812.57, 809.58], [-842.16, 895.13, -843.01, 894.84],
+  [-811.72, 809.88, -812.06, 808.15], [-842.16, 895.13, -843.01, 894.84],
+  // Caro, de Soria Galvarro a La Plata: de 10,6 a 7,4 m en Soria y 6,6 arriba,
+  // donde también se acerca la acera sur.
+  [-729.25, 828.54, -729.99, 831.68], [-808.05, 799.93, -808.94, 802.27],
 ]
 
 export const esquinasOeste = [...deslizar([
@@ -39,7 +42,7 @@ const ejes = new Map(deslizar([
 ]).concat([
   // En medio de las cuadras estrechadas.
   [-1071.94, 925.54, -1066.21, 928.75], [-1152.8, 898.02, -1153.19, 899.15],
-  [-815.2, 802.98, -814.2, 803.29], [-849.24, 898.3, -848.24, 898.63],
+  [-815.2, 802.98, -814.37, 803.76], [-723, 836.45, -723.38, 838.01], [-849.24, 898.3, -848.24, 898.63],
 ]).map(([x, z, ...a]) => [x + ',' + z, a]))
 export const centrarOeste = ([nombre, ancho, p]) => [nombre, ancho, p.map((v) => ejes.get(v.join()) || v)]
 

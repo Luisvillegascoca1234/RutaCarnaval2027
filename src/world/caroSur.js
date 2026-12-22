@@ -99,4 +99,4 @@ export const caroSur = cuadra('CARO', 'LA PLATA', 'SORIA GALVARRO',
       vanos: [reja(2.2, .55, 1.7, .5, 0x4a3a34, { reja: 0x3a3230, hojas: 1 })], medidores: [[.6, 1.45]], placas: [[1, 2.7, .62, .42, 0xe9b93c, .05]], textos: [['BCP', 1, 2.76, .4, .15, 0x27407c, { d: .062 }]],
       trazos: [[[[.8, 2.58], [1.2, 2.58], [1.1, 2.63]], 0x27407c]],
     }),
-  ], { aparcar: [9, 24, 57], postes: [30.4, 60.9], arboles: [] }))
+  ], { aparcar: [], postes: [30.4, 60.9], arboles: [] }))
