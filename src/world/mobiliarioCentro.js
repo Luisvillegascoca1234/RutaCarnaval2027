@@ -68,7 +68,7 @@ export function equiparCentro(cell,lots) {
     // Donde la acera real es más estrecha que la nominal, el soporte se
     // arrima al muro en lugar de quedar en la calzada.
     const alPie=(s,d)=>{
-      for(let k=d;k>.4;k-=.08)if(enAcera(...punto(s,k+.1)))return k
+      for(let k=d;k>.4-(t.ensanche||0);k-=.08)if(enAcera(...punto(s,k+.1)))return k
       return d
     }
     const fuerte=lado==='O'||lado==='N'

@@ -1,3 +1,4 @@
+import { seguirMuro } from './seguirMuro'
 import { senalesRuta } from './senalesRuta'
 import { pasajes } from './pasajesCentro'
 import { marketAisle } from './marketAisle'
@@ -436,9 +437,10 @@ export function createCrossings(scene, masonry, festival) {
     },
     156,
   )
+  const mierMontes = seguirMuro([-1044.025, 1139.07])
   // Pole-mounted and suspended traffic signals, on the corners visible in the panoramas.
   place(
-    { x: -1044.025, z: 1139.07, yaw: 0.581 },
+    { x: mierMontes[0], z: mierMontes[1], yaw: 0.581 },
     ({ box, beam, round }, block) => {
       montesFixtures({ box, beam, round }, block)
       const green = 0x364f40,

@@ -1,3 +1,5 @@
+import { seguirMuro } from './seguirMuro'
+
 // Primeras parcelas de las dos calles que se ven detrás de la ochava.
 const lots = [
   [-1036.29, 1117.15, 'locales', 6.73, 0xe0b57a],
@@ -6,9 +8,9 @@ const lots = [
   [-1022.55, 1111.25, 'aleros', 7.03, 0xe2d5b9],
   [-1061.33, 1131.85, 'casaBaja', 5.7, 0xe9d195],
   [-1072.38, 1128.49, 'taller', 8.422, 0xb87156],
-]
+].map(([x, z, ...l]) => [...seguirMuro([x, z]), ...l])
 export function monteLot(x, z) {
-  const l = lots.find(([u, v]) => Math.hypot(u - x, v - z) < 0.24)
+  const [l] = lots.map((o) => [o, Math.hypot(o[0] - x, o[1] - z)]).filter(([, d]) => d < 1).sort((a, b) => a[1] - b[1])[0] || []
   if (!l) return
   const [, , kind, h, color] = l
   return { feature: 'callejon', kind, h, color, plainRoof: true, roof: 'flat', trim: 0xf3e5c7 }

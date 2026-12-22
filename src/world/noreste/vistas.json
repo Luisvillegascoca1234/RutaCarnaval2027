@@ -30,7 +30,7 @@
   {"id":"paz4Ne","street":"La Paz","name":"El tejado frente al hospital","pano":"hL41ckXyMtVixQyFDGBRaQ","lat":-17.9571906,"lng":-67.1121382,"heading":40,"pitch":10,"anchor":{"x":-740.2,"z":-173.4}},
   {"id":"paz5Ne","street":"La Paz","name":"La casa blanca de los cuatro portones","pano":"R_nzj79C4A0UrkxquAATuQ","lat":-17.9579514,"lng":-67.1120635,"heading":132,"pitch":10,"anchor":{"x":-732.3,"z":-88.8}},
   {"id":"paz6Ne","street":"La Paz","name":"La funeraria de la casa rosada","pano":"aYL1O9VdnVyulii7qkK92w","lat":-17.9583741,"lng":-67.1120238,"heading":40,"pitch":10,"anchor":{"x":-728.1,"z":-41.8}},
-  {"id":"paz7Ne","street":"La Paz","name":"La casa blanca de la esquina de Oblitas","pano":"oopdFX1GfkFLfyZrYqpdfA","lat":-17.958759,"lng":-67.1119765,"heading":132,"pitch":10,"anchor":{"x":-723.1,"z":1.6}},
+  {"id":"paz7Ne","street":"La Paz","name":"La casa blanca de la esquina de Oblitas","pano":"oopdFX1GfkFLfyZrYqpdfA","lat":-17.958759,"lng":-67.1119765,"heading":132,"pitch":10,"anchor":{"x":-723.32,"z":1.4},"headingCorrection":0},
   {"id":"paz8Ne","street":"La Paz","name":"El árbol podado y el edificio salmón","pano":"Q0G1Os2MYy77ZtRSmbNR7g","lat":-17.9591808,"lng":-67.1119406,"heading":309,"pitch":10,"anchor":{"x":-719.3,"z":47.9}},
   {"id":"paz9Ne","street":"La Paz","name":"La casona guinda de la cornisa","pano":"gKyQkmUvTnb0RZR7PyDCHQ","lat":-17.9596628,"lng":-67.111899,"heading":217,"pitch":10,"anchor":{"x":-714.9,"z":101.5}},
   {"id":"paz10Ne","street":"La Paz","name":"La casa verde de los bordados","pano":"NvRLNi35h7NfnZ1JXpXb6w","lat":-17.9601754,"lng":-67.1118697,"heading":313,"pitch":10,"anchor":{"x":-711.8,"z":158.5}},

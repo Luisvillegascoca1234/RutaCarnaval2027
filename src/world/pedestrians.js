@@ -1,3 +1,4 @@
+import { seguirMuro } from './seguirMuro'
 import { paseantesCentro } from './actividadCentro'
 // Everyday foot traffic for the architecture view. Each body part is instanced
 // across all outfits. The walkway tests use the same sidewalk polygons as city.js.
@@ -872,7 +873,7 @@ function locations(city, landmarks) {
   ])
     shopper(m, d, 0, angle, true)
   // Groups on the kerbs of Mier and Montes, clear of the diagonal entry.
-  for (const [x, z, yaw, jacket] of [
+  for (const [X, Z, yaw, jacket] of [
     [-1049.3, 1140.09, 0.84, 0x364550],
     [-1049.88, 1139.83, 1.72, 0x333238],
     [-1055.03, 1138.4, 1.01, 0x684e4b],
@@ -884,6 +885,7 @@ function locations(city, landmarks) {
     [-1038.61, 1128.59, 0.83, 0x2f3644],
     [-1037.83, 1125.84, 2.34, 0x383738],
   ]) {
+    const [x, z] = seguirMuro([X, Z])
     if (open(x, z, false)) add(x, 0.116, z, yaw, { jacket, bag: false, skirt: false })
   }
   // The original stream is resolved before adding any market detail. Its

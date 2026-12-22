@@ -1,3 +1,5 @@
+import { seguirMuro } from './seguirMuro'
+
 // Both corners of Bolívar beyond the turn onto Petot. The last camera on
 // Bolívar looks along the adjacent block, outside the main route chainage.
 // Use the plan coordinates so that lots on Petot at the same chainage keep
@@ -14,10 +16,10 @@ const returns = [
 
   [-1353.71, 1174.05, 'vecina', 6.65, 0xe1e0d6],
   [-1357.86, 1185.96, 'patio', 7.23, 0xd5c29f],
-]
+].map(([x, z, ...l]) => [...seguirMuro([x, z]), ...l])
 export function retorno(w) {
   if (w.dist > 60 || w.m < 2679 || w.m > 2686) return
-  const lot = returns.find(([x, z]) => Math.abs(w.x - x) < 0.12 && Math.abs(w.z - z) < 0.12)
+  const [lot] = returns.map((l) => [l, Math.hypot(w.x - l[0], w.z - l[1])]).filter(([, d]) => d < 1).sort((a, b) => a[1] - b[1])[0] || []
   if (!lot) return
   return {
     study: lot[2],

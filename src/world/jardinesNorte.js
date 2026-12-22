@@ -1,3 +1,4 @@
+import { seguirMuro } from './seguirMuro'
 import { parqueAvaroa } from './parqueAvaroa'
 import { patioDeSanMiguel } from './naveSanMiguel'
 import { cuestaLaPlata } from './cuestaLaPlata'
@@ -129,8 +130,8 @@ export function juegosVillarroel() {
 export function jardinesNorte(cell,disco) {
   const conjunto=registrarPaseo(cell,disco)
   // Dos árboles del pabellón, un ciprés junto a la galería y el patio del liceo.
-  for (const [x,z,h,tipo] of [[-590.74,137.08,13.758,'pine'],[-584.18,137.37,13.329,'copa'],[-530.36,138.74,6.549,'pine'],[-520.05,149.769,13.87,'copa'],[-570.49,109.67,10.751,'pine']]){
-    const patio=cell(x,z)
+  for (const [X,Z,h,tipo] of [[-590.74,137.08,13.758,'pine'],[-584.18,137.37,13.329,'copa'],[-530.36,138.74,6.549,'pine'],[-520.05,149.769,13.87,'copa'],[-570.49,109.67,10.751,'pine']]){
+    const [x,z]=seguirMuro([X,Z]),patio=cell(x,z)
     ;(patio.arboles??=[]).push([x,z,h,tipo])
   }
   // Copa del jardín de San Gerardo sobre la reja del hospital.

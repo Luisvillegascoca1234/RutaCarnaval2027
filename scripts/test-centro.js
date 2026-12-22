@@ -250,7 +250,21 @@ async function checkCenter({ streets, crossings }) {
   let meters = 0
   const lengths = new Map()
   const floor = (x,z) => pisoUnion(x,z) || pisoMontesinos(x,z) || pisoConchupata(x,z) || pisoPresidente(x,z)
-  function walk(id, street, a, b) {
+  // Los puntos de paso escritos junto a una fachada acompañan a su muro cuando se
+  // mide de nuevo el ancho de la calle.
+  const { seguirMuro } = await import('/src/world/seguirMuro.js')
+  // Si al moverse cae en un poste de la acera, vale el hueco libre a menos de un metro.
+  const junto = (p) => {
+    const q = seguirMuro(p)
+    if (distance(p, q) < 0.05 || !blocked(...q)) return q
+    for (let r = 0.2; r <= 1; r += 0.2) for (let k = 0; k < 12; k++) {
+      const o = [q[0] + r * Math.cos((k * Math.PI) / 6), q[1] + r * Math.sin((k * Math.PI) / 6)]
+      if (!blocked(...o)) return o
+    }
+    return q
+  }
+  function walk(id, street, desde, hasta) {
+    const a = junto(desde), b = junto(hasta)
     const path = findPath(...a, ...b, blocked).map((p) => [p.x, p.z])
     if (!path.length || distance(path.at(-1), b) > 0.01) {
       issues.push('Sin paso ' + id + ' desde ' + a + ' hasta ' + b)
@@ -286,7 +300,7 @@ async function checkCenter({ streets, crossings }) {
     }
     walks++
     meters += length
-    lengths.set(a + '→' + b, length)
+    lengths.set(desde + '→' + hasta, length)
     return length
   }
   function bothWays(label, a, b, street = null) {
@@ -526,7 +540,7 @@ async function checkCenter({ streets, crossings }) {
   bothWays('A ambos lados de la fuente', oestePila, estePila)
   for (const [x, z, sitio] of [[-704.73, 548.13, 'pila'], [-711.43, 528.41, 'puesto'],
     [-717.82, 547.95, 'reja del jardín']])
-    check(city.blocked(x, z), 'Se atraviesa ' + sitio + ' de la Ranchería')
+    check(city.blocked(...seguirMuro([x, z])), 'Se atraviesa ' + sitio + ' de la Ranchería')
 
   // Probar las vueltas cortas junto al chaflán, los cerramientos y las
   // mezcladoras. Los trayectos largos pueden pasarse a la acera opuesta.
@@ -535,18 +549,18 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Montesinos junto a las mezcladoras', [-429.5, 831.38], [-442, 841.4])
 
   bothWays('La acera por el puesto de La Esmeralda', [-589.28, 719.98], [-591.92, 731.21])
-  check(city.blocked(-591.05, 724.57), 'Se atraviesa el puesto de La Esmeralda')
+  check(city.blocked(...seguirMuro([-591.05, 724.57])), 'Se atraviesa el puesto de La Esmeralda')
   bothWays('Por la mesa del taller de la 6', [-584.92, 739.35], [-586.77, 747.86])
-  check(city.blocked(-584.39, 741.15), 'Se atraviesa la mesa del taller')
+  check(city.blocked(...seguirMuro([-584.39, 741.15])), 'Se atraviesa la mesa del taller')
   bothWays('Por la 6 de Octubre junto a Kalos y Peñas', [-611.66, 807.49], [-628.22, 857.21])
   bothWays('De Montesinos a Caro por la óptica', [-602.03, 807.11], [-618.97, 857.85])
   bothWays('De la 6 a Calzados Emanuel por Ardentía', [-636.23, 881.77], [-641.34, 869.67])
   bothWays('De la 6 al centro médico por Caro', [-628.84, 882.99], [-617.08, 877.92])
   bothWays('Delante de Madison y la fotocopiadora', [-650.01, 961.14], [-654.93, 949.8])
-  check(city.blocked(-656.45, 958.26), 'Se atraviesa el poste indicador de Cochabamba')
+  check(city.blocked(...seguirMuro([-656.45, 958.26])), 'Se atraviesa el poste indicador de Cochabamba')
   bothWays('Del pasaje a Latina por la 6 de Octubre', [-675.38, 985.24], [-692.06, 1034.49])
   bothWays('Bajo el medallón del Rectorado', [-673.44, 1002.58], [-679.46, 1020.28])
-  check(city.blocked(-677.03, 1015.39), 'Se atraviesa el cajero del Rectorado')
+  check(city.blocked(...seguirMuro([-677.03, 1015.39])), 'Se atraviesa el cajero del Rectorado')
   bothWays('Por el zócalo de Herrera y 6 de Octubre', [-595.48, 705.19], [-588.17, 715.41])
   bothWays('Potosí frente al garaje de Lira', [-375.1, -109.31], [-376.7, -96.07])
   bothWays('La acera de las recargas de Lira', [-363.4, -80.13], [-365.19, -67.82])
@@ -556,12 +570,12 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Por la reja de 1.º de Noviembre', [-461.5, 644.91], [-450.02, 637.86])
   bothWays('La casa de calamina sobre Pagador', [-404.24, 642.39], [-398.51, 652.11])
   bothWays('La caseta junto a los dos dinteles de Herrera', [-568.89, 698.4], [-559.08, 698.93])
-  check(city.blocked(-565.01, 698.03), 'Se atraviesa la caseta de Herrera')
+  check(city.blocked(...seguirMuro([-565.01, 698.03])), 'Se atraviesa la caseta de Herrera')
   bothWays('Los dos bolardos del balcón de Herrera', [-539.93, 699.95], [-522.35, 700.91])
   bothWays('Piroska por el borde de la ochava', [-471.38, 703], [-477.5, 693.26])
   bothWays('Por los postigos granates hasta Herrera', [-486.12, 694.32], [-498.13, 702.11])
   bothWays('De la tienda a la ampliación del Saracho', [-494.88, 740.09], [-497.94, 747.79])
-  check(city.blocked(-495.78, 744.56), 'Se atraviesa el banco de la tienda de Potosí')
+  check(city.blocked(...seguirMuro([-495.78, 744.56])), 'Se atraviesa el banco de la tienda de Potosí')
   bothWays('El andamio de Montesinos y Potosí', [-525.71, 794.87], [-539.45, 802.18])
   bothWays('El chaflán de las aulas del Saracho', [-511.81, 806.73], [-517.06, 796.11])
   bothWays('La casa blanca de Montesinos y Potosí', [-527.05, 821.14], [-514.37, 814.87])
@@ -569,10 +583,10 @@ async function checkCenter({ streets, crossings }) {
   bothWays('La tapia de teja de Potosí a Caro', [-560.74, 906.01], [-550.12, 900.29])
   bothWays('Escalera y semáforo de Martínez', [-466.57, 908.68], [-477.94, 914.58])
   bothWays('Por dentro de la baranda de primaria', [-511.87, 912.88], [-499.5, 916.86])
-  check(city.blocked(-505.77, 913.51), 'Se atraviesa la baranda metálica de Caro')
+  check(city.blocked(...seguirMuro([-505.77, 913.51])), 'Se atraviesa la baranda metálica de Caro')
   for (const [x, z, sitio] of [[-564.91, 929.55, 'mesa de Gamarra'], [-553.8, 887.56, 'jardinera de Caro'],
     [-546.81, 869.81, 'tienda del toldo amarillo']])
-    check(city.blocked(x, z), 'Falta la colisión de la ' + sitio)
+    check(city.blocked(...seguirMuro([x, z])), 'Falta la colisión de la ' + sitio)
 
   bothWays('Zócalo de Caro junto a HU-AL', [-464.47, 937], [-453.82, 931.5])
   bothWays('Cochabamba por Ferromín', [-487.44, 999.01], [-498.1, 1004.96])
@@ -898,7 +912,7 @@ async function checkCenter({ streets, crossings }) {
     const { pruebas } = await import(`/src/world/${zona}/pruebas.js`)
     for (const tramo of pruebas.tramos) connect(...tramo)
     for (const paso of pruebas.pasos) bothWays(...paso)
-    for (const [sitio, x, z] of pruebas.cerrado) check(city.blocked(x, z), 'Se atraviesa ' + sitio)
+    for (const [sitio, x, z] of pruebas.cerrado) check(city.blocked(...seguirMuro([x, z])), 'Se atraviesa ' + sitio)
   }
 
   // Los postes y árboles ya se han mirado arriba en toda la ciudad. Los semáforos,

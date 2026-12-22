@@ -7,6 +7,7 @@ import { enUnion } from './pisoUnion'
 import data from './startBlocks'
 import { frentes } from './cuadras'
 import { originalRing } from './lineaMunicipal'
+import { avanceDelMuro } from './anchosMedidos'
 
 // Una misma referencia geométrica para la pintura, el arbolado, los
 // postes, los peatones y los coches. s crece de norte a sur o de oeste
@@ -84,7 +85,7 @@ function anchoReal(mx, mz, nx, nz) {
     if (e.knx * nx + e.knz * nz < 0.94) continue
     const t = (mx - e.x1) * e.ux + (mz - e.z1) * e.uz
     if (t < -2 || t > e.L + 2) continue
-    const d = (e.x1 - mx) * nx + (e.z1 - mz) * nz
+    const d = (e.x1 + e.ux * t - mx) * nx + (e.z1 + e.uz * t - mz) * nz
     if (d > 1.1 && d < 4.5 && d < mejor) mejor = d
   }
   return mejor < Infinity ? mejor : 1.5
@@ -109,7 +110,7 @@ export function saliente(t, s, l) {
   return mayor
 }
 
-function borde(a,p,q){
+function borde(a,p,q,fp,fq){
   const [x,z]=p,[X,Z]=q
   const largo=Math.hypot(X-x,Z-z), nx=(Z-z)/largo, nz=(x-X)/largo
   // Algunos retornos cubren sólo el comienzo de una manzana más larga.
@@ -126,7 +127,7 @@ function borde(a,p,q){
   const punto=(s,d=0)=>[x0+dx*s+nx*d,z0+dz*s+nz*d]
   // Donde la línea municipal se ha corregido y la calle del mapa ya no pasa por
   // el medio, el predio declara en metros la distancia de la fachada al eje.
-  const mitad=typeof a.eje==='number' ? a.eje-ensanche : eje(a.eje??a.calle,...punto(L/2),nx,nz)
+  const mitad=typeof a.eje==='number' ? a.eje-ensanche-(fp ? avanceDelMuro(fp,fq,nx,nz) : 0) : eje(a.eje??a.calle,...punto(L/2),nx,nz)
   const anchoAcera=1.5
   const semicalzada=mitad-anchoAcera
   const pagador=a.calle==='PAGADOR'
@@ -145,11 +146,11 @@ for(const [t,...rings] of data.blocks){
       const j=(i+1)%ring.length
       const a=frentes.get(source[i].join())
       if(!a || a.sinEje || source[i]===source[j])continue
-      const tramo=borde(a,p,a.hastaEsquina??ring[j])
+      const tramo=borde(a,p,a.hastaEsquina??ring[j],source[i],source[j])
       // El callejón sin salida conserva dos aceras anchas junto a una
       // única vía estrecha. No hay postes ni estacionamiento en su interior.
-      const minimo=a.calle==='CALLEJÓN TUPIZA'?.91:1.35
-      if(tramo.L>=5 && tramo.semicalzada>=minimo && tramo.semicalzada<13.1)tramos.push(tramo)
+      const minimo=.6
+      if(tramo.L>=3.5 && tramo.semicalzada>=minimo && tramo.semicalzada<13.1)tramos.push(tramo)
     }
   }
 }

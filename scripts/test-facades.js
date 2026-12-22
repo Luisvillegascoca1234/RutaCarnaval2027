@@ -73,8 +73,8 @@ try {
       const poses = views.map((v) => registerView(v, blocked))
       // Confirm the diagonal wall, pavement and lights at 794 Mier are
       // registered in the same space as their rendered meshes.
-      const cx = -1044.025,
-        cz = 1139.07
+      const { seguirMuro } = await import('/src/world/seguirMuro.js')
+      const [cx, cz] = seguirMuro([-1044.025, 1139.07])
       for (let j = -8; j <= 8; j++) {
         const x = cx + 0.836 * j * 0.182,
           z = cz - 0.549 * j * 0.182
@@ -86,7 +86,7 @@ try {
         [-1039.24, 1130.22],
         [-1054.93, 1138.49],
       ]) {
-        if (blocked(x, z)) throw Error('Acera ocupada en ' + x + ', ' + z)
+        if (blocked(...seguirMuro([x, z]))) throw Error('Acera ocupada en ' + x + ', ' + z)
       }
       window.snap = (m, angle, i) => {
         const { x, z, yaw, pitch } = each ? poses[i] : sample(m)

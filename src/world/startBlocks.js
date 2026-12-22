@@ -7,6 +7,7 @@ import { ensancharAceras } from './acerasAncho'
 import { manzanasMier } from './oeste/trazado'
 import cinturon from './cinturon.json'
 import { manzanasNoreste } from './noreste/trazado'
+import { desplazar } from './anchosMedidos'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
 // Keep the raw polygons intact and adjust the pavement and building together.
@@ -72,23 +73,34 @@ const baseBlocks = [...data.blocks, ...manzanasOeste, ...manzanasSur].map(([type
 
 const ensanchados = ensancharAceras(baseBlocks, fuenteDe)
 
+// Cada anillo antes de la corrección medida, para volver a calcularla.
+export const trazo = []
 const blocks = ensanchados.map(([type, ...rings], i) => [
   type,
   ...rings.map((r, j) => {
     const prev = baseBlocks[i][j + 1]
     const fuente = fuenteDe(prev)
     const recorte = anteriores.get(prev)
-    const final = aplicarOchavas(r, fuente)
+    trazo.push([type, r, fuente])
+    const final = aplicarOchavas(desplazar(r, fuente, type), fuente)
     registrarOriginal(final, originalRing(final) === final ? fuente : originalRing(final))
     if (recorte) anteriores.set(final, recorte)
     return final
   }),
 ])
 
+const medir = (ring, type) => {
+  const base = ajustarBase(ring, type)
+  trazo.push([type, base, ring])
+  const final = desplazar(base, ring, type)
+  if (final !== base) registrarOriginal(final, ring)
+  return final
+}
+
 // Las manzanas que rodean la ciudad (scripts/cinturon.py) van al final: ni
 // las semillas ni las aceras de lo que ya existe cambian. Sólo se corrigen las
 // aristas que declara el trazado de su zona.
 export default {
   ...data,
-  blocks: [...blocks, ...[...manzanasMier, ...cinturon.blocks, ...manzanasNoreste].map(([type, ...rings]) => [type, ...rings.map((ring) => ajustarBase(ring, type))])],
+  blocks: [...blocks, ...[...manzanasMier, ...cinturon.blocks, ...manzanasNoreste].map(([type, ...rings]) => [type, ...rings.map((ring) => medir(ring, type))])],
 }
