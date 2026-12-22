@@ -175,5 +175,6 @@ export function pasarelaBelzu(conjunto){
       plataforma(g)
       for(const e of escalerasBelzu)escalera(g,e)
     }
-  })
+  // Su piso transitable (pisoPasarela.js) está escrito en estas mismas coordenadas.
+  },{entero:true})
 }
