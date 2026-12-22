@@ -3,11 +3,13 @@
 import { bandejasAvenidas, centroBrasil, filasBrasil } from './avenidaBrasil'
 import { patiosSureste } from './patios'
 import { playaVias } from './playaVias'
+import { gradasSoria } from './gradasSoria'
 
 export function conjuntosSureste(conjunto) {
   playaVias(conjunto)
   centroBrasil(conjunto)
   bandejasAvenidas(conjunto)
+  gradasSoria(conjunto)
   patiosSureste(conjunto)
 }
 

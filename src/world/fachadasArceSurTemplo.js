@@ -221,7 +221,7 @@ function paseoArcS(g, detalle) {
   }
   if (!detalle) {
     // Plataforma baja, con su solado, y la escalerilla junto al hospital.
-    piso(-2, 10, 0, 10.35, T1, solado); piso(2.6, 10, 10.35, 12.3, T1, solado)
+    quad([-.5, T1, 10.35], [10, T1, 10.35], [10, T1, 0], [-1.85, T1, 0], solado); piso(2.6, 10, 10.35, 12.3, T1, solado)
     gradas(-2.4, 2.6, 10.5, 12.25, 10.15, T1, 0x8e8a83); caja(g, -1.4, 2.6, 9, T1, 10.2, 10.42, 0x77736c); caja(g, -1.4, 2.6, T1, T1 + .45, 10.2, 10.42, blanco)
     // Primer tramo: gradas blancas, césped en talud y gradas grises.
     gradas(10, 19.4, 2.5, 5.3, T1, T2, 0xe9e6de); gradas(10, 19.4, 8.8, 12.2, T1, T2, gris)
@@ -253,7 +253,10 @@ function paseoArcS(g, detalle) {
     if (!detalle) {
       quad([a, T3 - .5, d], [e, T3 - .5, h], [e, VIA, h], [a, VIA, d], 0xb8b2a5)
       quad([a, VIA, d], [e, VIA, h], [e, VIA + .42, h], [a, VIA + .42, d], blanco); quad([a, VIA + .42, d], [e, VIA + .42, h], [e + .22, VIA + .42, h], [a + .22, VIA + .42, d], crema); quad([a + .22, VIA - .4, d], [e + .22, VIA - .4, h], [e + .22, VIA + .42, h], [a + .22, VIA + .42, d], blanco)
-      quad([e, VIA - .02, h], [41.4, 16.98, h], [41.4, 16.98, d], [a, VIA - .02, d], solado)
+      // El rellano muere en la plazoleta, más arriba junto al muro del hospital.
+      const fin = (x) => 44.6 + .4 * (x - 1.8)
+      quad([e, VIA - .02, h], [fin(h), 16.9, h], [fin(d), 16.9, d], [a, VIA - .02, d], solado)
+      if (i === arco.length - 1) quad([e, T3 - 1.2, h], [fin(h), 16.4, h], [fin(h), 16.9, h], [e, VIA - .02, h], 0xb8b2a5)
     } else {
       const q = plano(a, d, e, h), L = q.W
       for (const s of [.01, -.01]) { q.line(0, VIA + 1.3, L, VIA + 1.3, s, .06, amarillo); q.line(0, VIA + .88, L, VIA + .88, s, .035, amarillo) }

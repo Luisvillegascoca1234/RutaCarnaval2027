@@ -90,7 +90,7 @@ export const tabla = `
 -1352.94,1576||9gn3g=1.5~16 10gn3l=1.5 6jz
 -1330.65,1563.95||5ty 24gn3l=3~,2
 -1322.25,1591.3|AV. PANAMERICANA|10cg1a=2~2 7co1a 5cw1g 7jl 9jl
--1323.75,1629.37|PRESIDENTE MONTES|6jp 10tg 8cn1g=4.2 5cg1x=4 8jz 6co1g=3.5 10cr1a=3.2 4tp 8jq 12cg1l=2.4 8cw1l=2.1 5jq 12co2l=1.5 8ta
+-1323.75,1629.37|PRESIDENTE MONTES|6jp 10tg 8cn1g=4.2 5cg1x=4 8jz 6co1g=3.5 10cr1a=3.2 4tp 8jq 12cg1l=2.4 8cw1l=2.1 5jq 20u5!costadoVerdeCn
 -1338.84,1634.99|AV. PANAMERICANA|7b 3.5t3g 6.5cl1y&cbb797:.R~4
 -1346.7,1619.7|AV. PANAMERICANA|10.5t3a 3t3a 5cl1r&d5d3d0:DRR*7a2a2c 3t4l 3.5b
 -1356.11,1596.17|AV. PANAMERICANA|1b 3cl1r&3f57b0!tigo:R=5.1 4t3a 3cl1r&4a62b4!tigo:D.=4.2
@@ -536,7 +536,7 @@ export const tabla = `
 -1344.03,1603.46||1.9cl2l:D/V=1.5
 -1326.74,1596.69||2.8t4l
 -1337,1570.05||2.1t4a
--1221.27,1670.17||2.2t4g
+-1221.27,1670.17||2.2u2!vacioCn
 -980.79,677.45||3.3t4a
 -984.09,677.98||3.3t4l
 -1031.86,641.73||2.7cl2p:./V=1.5

@@ -120,13 +120,17 @@ export const leonBrasil = [
       lote(34.8, 11.4, cal, 'k.6x1.2^1@31.6:n v1.6x1.2@33.4:n', Array(2).fill('v1.9x1.4^1.2@33:n'), { base: 3.8, vu: .6, zoc: [3.6, 0xdcd9d0], pret: .8, fondo: 11 }),
     ], { postes: [-1] }),
     sur('303.28,513.26', [
+      // Hasta el callejón: la casa verde de la esquina y la de tres plantas.
+      lote(-6.8, 5.3, 0xb9c9a4, 'p.9x2@-9.4:n v1x1@-7.8:n', 'v1.6x.9@-9.8:n', { base: 2.8, pinta: [[-9, -7, 2.4, 4.4, 0x7fa0b8]], cub: ['teja', .5, 0xb8806a, .3], fondo: 7 }),
+      lote(-1.4, 9.6, LAD, 'p.9x2@-6:n v1.4x1@-4.4:n', ['v1.8x1.1@-5:n', 'v1.6x1.1@-5.4:n v1.6x1.1@-3:n'], { base: 3.4, lad: 1, zoc: [3.2, 0xa9a196], pret: .8, fondo: 9 }),
+      tapia(0, 3.1, 0xa9a196, ''),
       tapia(3.2, 2.2, LAD, 'g.9x1.8@2.2:r'),
       lote(7.2, 2.8, 0xa3988a, 'v1.8x1@5.4:n', null, { cub: ['teja', .7, 0xc9bfb0], fondo: 7 }),
       antejardin(14.6, 1.2, 0xe3e0d8, 'r6.4x.9^.9@11:b', { color: 0xc9bda5, h: 2.8, baja: 'v1.6x1@9 p@11 v1.6x1@13', cub: ['teja', .8, 0xc9bfb0] }),
       tapia(16.4, 1.2, 0xb0755f, ''),
       lote(25.6, 7.4, 0xd9b468, 'v1.6x1.2@19:b v1.6x1.2@22.8:b', ['v2x1.3@18.6:b v1.7x1.3@23:b', 'v1.7x1@18.4:b v1.7x1@23:b'], { base: 2.6, vu: .7, zoc: [.6, 0xb0604f], bandas: [[2.5, .3, 0xe6e2d8, .08], [5, .2, 0xe6e2d8, .06]], pinta: [[16.4, 25.4, 5.2, 7.2, 0xf3e3d8, 'ladrillo']], gab: [[17, 20, 1.2, 0xe6dfd2, 3], [21.6, 24.6, 1.2, 0xe6dfd2, 3]] }),
       tapia(29.3, .6, 0xb0604f, '', { coro: 0x5f8048 }),
-    ], { arboles: [2.6, 17.4] }),
+    ], { ini: -11, arboles: [-3.4, 2.6, 17.4] }),
   ),
   ...calle('1 DE NOVIEMBRE', 'BRASIL', 'TEJERINA',
     norte('180.22,736.22', [
@@ -218,6 +222,10 @@ export const leonBrasil = [
       tapia(16, 2.6, 0xa8907a, 'p.9x2@16:r', { pinta: [[7, 15.4, .7, 1.9, 0x7f9c80]], casa: { d: 3, h: 3.4, color: 0xb0a28c, cub: ['hastial', .9, 0xa89880] } }),
       tapia(20.4, 2.2, 0xa8907a, '', { pinta: [[16.4, 20.2, .6, 1.9, 0x7f9c80]] }),
       lote(24.6, 3.2, 0xd0712f, 'r1x1@22.2:n p.8x1.8@24:m', null, { fondo: 6 }),
+      // Taller de la esquina del callejón, con sus vanos pintados de verde.
+      tapia(33, 2.6, 0xd0702f, 'g1.8x1.4^.7@27:v g1.8x1.4^.7@29.4:v g1.6x1.4^.7@31.6:v', { coro: 0xb8603a }),
+      lote(35.4, 2.9, 0xd0702f, 'g1.8x2.1@34.2:y', null, { cub: ['teja', .5, 0xa8503a, .3], fondo: 2.4 }),
+      tapia(38.4, 2.4, 0xd0702f, ''),
     ]),
   ),
 ]

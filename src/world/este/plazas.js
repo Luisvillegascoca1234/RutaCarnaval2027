@@ -10,7 +10,7 @@ import { arco, lienzo, murete } from './piezas'
 const granate = 0xb5665a, claro = 0xe2dccf, blanco = 0xeceae2, cemento = 0xb7b1a5, tierra = 0x7d6a53
 const mezcla = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t)
 // Polígono convexo mirando arriba, sea cual sea el sentido en que se den los puntos.
-const suelo = (paño, p, y, color) => {
+export const suelo = (paño, p, y, color) => {
   const giro = p.reduce((q, [s, d], i) => { const [u, v] = p[(i + 1) % p.length]; return q + s * v - u * d }, 0)
   const o = (giro < 0 ? p : [...p].reverse()).map(([s, d, h = y]) => [s, h, d])
   for (let i = 1; i < o.length - 1; i += 2) paño(o[0], o[i], o[i + 1], o[i + 2] ?? o[i + 1], color)
@@ -18,12 +18,12 @@ const suelo = (paño, p, y, color) => {
 // Franja entre dos líneas con el mismo número de puntos.
 const cinta = (paño, a, b, y, color) => a.slice(1).forEach((p, i) => suelo(paño, [a[i], p, b[i + 1], b[i]], y, color))
 const cercar = (paño, p, y0, y1, color) => p.forEach((a, i) => { const b = p[(i + 1) % p.length]; lienzo(paño, a, b, y0, y1, color); lienzo(paño, b, a, y0, y1, color) })
-const losas = (paño, [a, b, c, e], n, m, y, tonos) => {
+export const losas = (paño, [a, b, c, e], n, m, y, tonos) => {
   const p = (i, j) => mezcla(mezcla(a, b, i / n), mezcla(e, c, i / n), j / m)
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) suelo(paño, [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], y, tonos[(i + j) % tonos.length])
 }
 // Reja baja: barra corrida y varillas, o aspas si `aspa`.
-const reja = (g, puntos, y0, y1, color, paso = .5, aspa = 0) => puntos.slice(1).forEach((q, i) => {
+export const reja = (g, puntos, y0, y1, color, paso = .5, aspa = 0) => puntos.slice(1).forEach((q, i) => {
   const p = puntos[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / paso)), k = .035 / l
   g.viga([p[0], y1, p[1]], [q[0], y1, q[1]], .045, color)
   for (let j = 0; j < n; j++) for (const [t, u] of aspa ? [[j, j + 1], [j + 1, j]] : [[j + .5, j + .5]]) {
@@ -33,7 +33,7 @@ const reja = (g, puntos, y0, y1, color, paso = .5, aspa = 0) => puntos.slice(1).
   }
 })
 // Arriate: murete alrededor, relleno y, si se pide, reja encima.
-const arriate = (g, fuera, dentro, { h = .5, muro = granate, junta = muro, relleno = 0x74904f, barra, y1 = h + .45, paso, aspa, llagas } = {}) => {
+export const arriate = (g, fuera, dentro, { h = .5, muro = granate, junta = muro, relleno = 0x74904f, barra, y1 = h + .45, paso, aspa, llagas } = {}) => {
   const c = [...fuera, ...[...dentro].reverse()].filter((p, i, q) => p.join() !== q.at(i - 1).join()), v = [...c, c[0]]
   murete(g.paño, v, h, .2, muro, junta)
   cinta(g.paño, fuera, dentro, h - .06, relleno)
@@ -48,7 +48,7 @@ const arriate = (g, fuera, dentro, { h = .5, muro = granate, junta = muro, relle
   })
 }
 const matas = (globo, lista, y, tonos = [0x5f7f45, 0x6f8440, 0x55743f]) => lista.forEach(([s, d, r], i) => globo(s, y + r * .7, d, r, tonos[i % 3], r * .85))
-const farolGlobo = ({ tubo, globo }, s, d, h = 5, color = blanco) => { tubo(s, h / 2, d, .055, h, color); globo(s, h + .2, d, .25, 0xf3f1ea) }
+export const farolGlobo = ({ tubo, globo }, s, d, h = 5, color = blanco) => { tubo(s, h / 2, d, .055, h, color); globo(s, h + .2, d, .25, 0xf3f1ea) }
 // Farol rojo de copa de la avenida.
 const farolCopa = ({ tubo, globo }, s, d) => { tubo(s, 2.1, d, .07, 4.2, 0xa93a35); tubo(s, 4.35, d, .2, .36, 0xe9e6dc); globo(s, 4.6, d, .3, 0xdedbd0, .1) }
 const cono = (paño, s, d, r0, r1, y0, y1, color, n = 4, giro = Math.PI / 4) => {

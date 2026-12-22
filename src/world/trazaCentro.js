@@ -1,6 +1,7 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
 import { centrarNoreste, parqueNoreste } from './noreste/ejes'
+import { centrarOeste } from './oeste/esquinas'
 import { callesNorte } from './callesNorte'
 import { medianaBrasil, plataformaTerminal, isleta } from './este/isletas'
 
@@ -13,6 +14,11 @@ const movidos=new Map([
   // El eje de la calle entre las transversales al este de Tejerina quedaba doce
   // metros al oeste, dentro de las casas.
   ['272.78,19.65',[285.6,23.1]],['297.46,-79.37',[304.7,-77.5]],
+  // De La Rotonda al hospital, en el medio de las calles ya estrechadas (sureste/rotonda.js).
+  ['-794.49,1624',[-793.4,1624.4]],['-817.75,1698.9',[-816.7,1699.2]],['-821.16,1738.33',[-820.3,1737.1]],
+  ['-821.16,1782.59',[-820.1,1782.6]],['-822.01,1816.63',[-821,1816.8]],['-918.18,1733.51',[-917.8,1732.3]],
+  ['-1214.64,1668.83',[-1213.3,1667.8]],['-1128.68,1702.3',[-1127,1701.4]],['-1184.86,1577.19',[-1183.7,1576]],
+  ['-1096.63,1610.67',[-1094.9,1609.7]],['-1237.91,1734.36',[-1236.7,1734.8]],['-1236.2,1741.74',[-1235,1742.1]],
 ])
 function rotular([nombre,tipo,puntos]) {
   const p=puntos.map(q=>movidos.get(q.join())??q), via=[nombre,tipo,p]
@@ -67,5 +73,5 @@ export default {
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
     ...callesSur,
     ...callesNorte,
-  ].map(centrarNoreste)
+  ].map(centrarNoreste).map(centrarOeste)
 }

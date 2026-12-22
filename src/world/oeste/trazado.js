@@ -1,6 +1,8 @@
 // Ajustes de trazado de la zona oeste. Sin dependencias pesadas: lo leen la
 // geometría de las manzanas, las cubiertas y las pruebas.
 
+import { esquinasOeste } from './esquinas'
+
 // Chaflanes: bisel(x, z, a, b, corte, calle, frente), con (x, z) el vértice de
 // la línea municipal y (a, b) el del bordillo, los dos en el contorno original.
 export function chaflanesOeste(bisel) {}
@@ -115,7 +117,8 @@ const anchos = `
 5.19 4.59 . -1484.5,679.94,-1484.5,663.11 -1486,680.79,-1486,660.15
 6.03 5.43 . -1442.22,879.99,-1460.94,879.37 -1440.87,881.54,-1462.63,880.81
 `
-export function anchosOeste(align) {
+export function anchosOeste(align, aceraAncha, mover) {
+  mover(...esquinasOeste)
   for (const fila of anchos.trim().split('\n')) {
     const [muro, borde, fijos, ...pares] = fila.split(' ')
     align({ muro: +muro, borde: +borde, fijos }, ...pares.map((p) => p.split(',').map(Number)))
@@ -124,6 +127,13 @@ export function anchosOeste(align) {
 
 // Aristas que no son fachada (cortes del mapa, medianeras): 'x,z' del vértice
 // inicial en el contorno original.
+// Manzana de casas entre Adolfo Mier y la ladera, al oeste del templo del
+// Socavón: el mapa la deja en blanco. Bordillo y línea municipal, como las demás.
+export const manzanasMier = [
+  [0, [[-1471.9, 1002.2], [-1514.6, 989.8], [-1514.6, 948.4], [-1483.7, 948.4]]],
+  [1, [[-1473.2, 1000.4], [-1513, 988.6], [-1513, 950], [-1485.3, 950]]],
+]
+
 export const medianerasOeste = [
   // Plazuela de Montesinos y Presidente Montes: jardineras sin casas.
   // Hueco de la cancha del Anglo y patio interior de Sucre.
@@ -164,7 +174,7 @@ const patios = new Set((`
 0960ws09g0wv09r0wz0900wd09a0wg09k0wk09v0wn0cc14e0cb1430c014g0bz1450by13u0bp14h0bn1460bm13v0bd14i0bc1480ba13x0b114k0b0149
 0az13y0aq14l0ao14a0an1400ae14n0ad14c0ab1410a214o0a114d0a014209q14q09p14f09o14409f14r09d14g09c1450901470a615g0ai15e0aj15r
 0au15d0aw15p0b615b0b815o0bi15a0bk15m0bv1580cn16r0ch1710cx16x0d71740dh17a0dr17g0he18t0h318q0h618f0gs18m0gw18c0ie18u0sx0ju
-0t10jj0sl0jq0rd0j00qy0j60r10iv0qm0j20qq0ir0qe0in0rz0i70rn0i40rq0hv0rc0i10mi0g60ml0fv0mp0fl0ms0fb0mv0f00n20eg0m60g20ma0fs
+0t10jj0sl0jq0sm0jq0sy0ju0t20jj0qs0ri0rd0j00qy0j60r10iv0qm0j20qq0ir0qe0in0rz0i70rn0i40rq0hv0rc0i10mi0g60ml0fv0mp0fl0ms0fb0mv0f00n20eg0m60g20ma0fs
 0md0fh0mh0f70mk0ex0mo0em0mr0ec0lv0fy0lz0fo0m20fe0m50f30m90et0lg0g50lk0fu0ln0fk0lr0fa0l50g10l80fr0lc0fg0kq0g70ku0fx0kx0fn
 0kf0g40ki0ft0km0fj0k30g00k70fq0jp0g60js0fw0jd0g30jh0fs0j20fz0j50fp0gb0er0g00en0fo0ej0fd0ef0f20ec0eq0e80dy0fk0ef0e40dm0fg
 0dq0f60e00eb0e30e00db0fc0de0f20dp0e70ds0dx0d00f80dd0e30dh0dt0co0f50cz0ea0d20dz0cd0f10cn0e60cr0dw0cc0e20bx0e90b50fk0at0fh
@@ -195,6 +205,8 @@ const patios = new Set((`
 0ks16f0km1600kw1630ie14v0io14z0iz1520j91560jk1590ju15d0k515h0kf15k0kq15o0ii14j0j314q0jd14u0jo14y0jy1510k91550kj1590jh14i
 0js14m0uw0h70ul0h40ub0h10ut0hi0ui0hg0u80hd0tx0ha0uq0hu0uf0hs0u50hp0tu0hm0un0i60uc0i30u20i10tr0hy0tg0hv0uk0ii0u90if0tz0ic
 0to0ia0td0i70ta0ij0t00ig0uk0g20uu0g70up0fr0uz0fw0uv0ff0v50fk0v10f30vb0f8
+0l91ao0l61ay0l31b70l01bh0kw1br0ku1au0kr1b40ko1bd0m51b70mg1b90mr1bb
+0e30qw0e60r80so0hi0m21bh0no1bj0nd1bg0n21be0kj1ar0kg1b00kl1bn
 `).match(/\w{6}/g))
 const cifra = (n) => Math.floor(n).toString(36).padStart(3, '0')
 export const enPatiosOeste = (x, z) => x < -600 && patios.has(cifra(x + 2000) + cifra(z))

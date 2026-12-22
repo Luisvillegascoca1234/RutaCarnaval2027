@@ -164,19 +164,30 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
   const blueCurb = new T.Color(0x1f6fd6),
     curbTop = new T.Color(0x3a84e3)
   const nSeg = 52
+  // La escalinata pierde peldaños enteros según sube la plaza; la acera sigue la
+  // media para que su bordillo no haga un diente en cada uno.
+  const media = (x) => {
+    let s = 0, n = 0
+    for (let k = -4; k <= 4; k++) {
+      const q = min(13.8, max(-24.5, x + k * 1.1)), w = 5 - Math.abs(k)
+      s += stepRunAt(q) * w
+      n += w
+    }
+    return s / n
+  }
   const smoothRun = (x) => {
-    if (x <= 13.8) return stepRunAt(x)
+    if (x <= 13.8) return media(x)
     if (x >= 18.0) return stepRunAt(x)
     const f = (x - 13.8) / 4.2
     const s = f * f * (3 - 2 * f)
-    return stepRunAt(13.8) * (1 - s) + stepRunAt(18.0) * s
+    return media(13.8) * (1 - s) + stepRunAt(18.0) * s
   }
   const spine = []
   for (let i = 0; i <= nSeg; i++) {
     const t = i / nSeg
     if (t < 0.18) {
       const a = (1 - t / 0.18) * (PI * 0.233)
-      const rad = 7.37 + stepRunAt(-24.5)
+      const rad = 7.37 + media(-24.5)
       spine.push([-24.5 - sin(a) * rad, cos(a) * rad])
     } else {
       const u = (t - 0.18) / 0.82
