@@ -21,7 +21,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.sparse import coo_matrix, diags, vstack
 from scipy.sparse.linalg import lsqr
 from shapely import intersects, points
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -34,12 +34,21 @@ X, Z = -1040 + (-A * S - B * T) / K, 1131 + (-B * S + A * T) / K
 # Presidente Montes, la manzana del hospital y la Virgen.
 fijo = unary_union([
     Polygon([(-1512, 1012), (-1512, 945), (-1494, 872), (-1456, 868), (-1426, 798), (-1300, 798), (-1300, 1012)]).buffer(14),
-    box(-1440, 940, -700, 1290), box(-915, 622, -700, 850), box(-1010, 1780, -800, 2060), box(-1760, 1690, -1500, 1950),
+    box(-1440, 940, -700, 1290), box(-915, 622, -700, 850), 
+    Polygon([(-968, 1795), (-858, 1812), (-835, 1935), (-845, 1992), (-900, 1992), (-1002, 1962)]).buffer(20), box(-1760, 1690, -1500, 1950),
 ])
 libre = ~intersects(fijo, points(X, Z)) & (X < -835)
 
 # El final de la Panamericana baja 10 m donde la calle sube: cotas de cámara.
 FINAL = [(-1752, 1375, 76), (-1755, 1386, 76.4), (-1760, 1397, 76.7), (-1766, 1407, 76.8), (-1773, 1415, 76.8), (-1781, 1422, 76.6), (-1789, 1427, 76.3)]
+
+# Calles cuya cuesta no era la real: cota en unos puntos del eje, a nivel de lado a lado.
+CUESTAS = [
+    # Presidente Montes al sur de Ballivián: subía al 35 % y hacía joroba hacia el oeste.
+    [(-1210.5, 1662, 25.2), (-1214, 1675, 26.7), (-1219, 1689, 28.9), (-1222, 1697, 30.1), (-1236, 1733, 36.9), (-1239, 1742, 38.3)],
+    # San Felipe, de Soria a 6 de Octubre: toda la subida estaba en la mitad de arriba.
+    [(-1058, 1775.5, 18.8), (-980, 1788.5, 10.9)],
+]
 
 filas, columnas, pesos, busca = [], [], [], []
 
@@ -57,7 +66,8 @@ def ecuacion(x, z, y, w):
     busca.append(y * w)
 
 
-secciones = json.load(open(sys.argv[1]))
+lineas = unary_union([LineString([p[:2] for p in c]) for c in CUESTAS]).buffer(9)
+secciones = [s for s in json.load(open(sys.argv[1])) if not lineas.contains(Point(s['p'][2][:2]))]
 for s in secciones:
     p, ancho = s['p'], 2 * s['mitad']
     ladeo = (p[3][2] - p[1][2]) / s['mitad']
@@ -70,13 +80,20 @@ n = C * F
 M = coo_matrix((pesos, (filas, columnas)), (len(busca), n)).tocsr()
 usa = np.zeros(n, bool)
 usa[np.unique(M.indices)] = True
-if len(sys.argv) > 2:  # rasante de rasante-ladera.mjs, para el final de la Panamericana
+if len(sys.argv) > 2:  # rasante de rasante-ladera.mjs, para las cotas absolutas
     suelo = np.array(json.load(open(sys.argv[2]))['total'])
     base = len(busca)
-    for x, z, y in FINAL:
+    puntos = list(FINAL)
+    for c in CUESTAS:
+        for (x, z, y), (a, b, h) in zip(c, c[1:]):
+            L = np.hypot(a - x, b - z)
+            for t in np.arange(0, 1, 4 / L):
+                for w in (-4.5, 0, 4.5):
+                    puntos.append((x + (a - x) * t - (b - z) / L * w, z + (b - z) * t + (a - x) / L * w, y + (h - y) * t))
+    for x, z, y in puntos:
         ecuacion(x, z, 0, 1)
     M = coo_matrix((pesos, (filas, columnas)), (len(busca), n)).tocsr()
-    for q, (x, z, y) in enumerate(FINAL):
+    for q, (x, z, y) in enumerate(puntos):
         busca[base + q] = y - (M[base + q] @ suelo)[0]
 L = libre.ravel()
 D1 = (diags([1., -1.], [0, 1], (n, n))).tocsr()
