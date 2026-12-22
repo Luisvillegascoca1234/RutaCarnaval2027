@@ -5,7 +5,7 @@ import { calle, este, lote, oeste, tapia } from './lote'
 // panorámicas de agosto de 2015. Casi todo son patios cerrados con tapia.
 const amarillo = 0xc9983f, crema = 0xdccfb0, gris = 0xa39c90, tapial = 0xa8977f, cal = 0xe4e0d6, chapa = 0x8c8f90, rosa = 0xb87a6d
 
-export const raikaNorte = calle('RAIKA BACKOVIC', '', 'VILLARROEL',
+export const raikaNorte = calle('RAIKA BAKOVIC', '', 'VILLARROEL',
   oeste('126.38,-52.37', [
     lote(15.2, 5.4, amarillo, 'p@6.8:c v.9x.6^1.9@11.6', 'v1.6x1.2*3@1.4-14.4:m', { base: 2.8, bandas: [[2.45, .7, 0x7d4a37, .04]], cub: ['chapa', .8, 0x8f7f73] }),
     tapia(18.5, 2.9, amarillo, 'g3.1@16.8:r', { casa: { d: 3, h: 5.2, color: crema, s: [15.2, 19.8], altas: 'v1.6*2', cub: ['chapa', .7, 0x9a8f84] } }),

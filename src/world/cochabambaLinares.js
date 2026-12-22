@@ -87,14 +87,14 @@ export const cochabambaLinares = [
       estimada(52, 70, 5.2, 0xd4c3a4, [reja(55, 1.3, 1.1, 1.2), puerta(58.6, 1, 2.2), reja(62.2, 1.3, 1.1, 1.2), puerta(66.6, 1.8, 2.4, granate)]),
       estimada(36, 52, 4.8, 0xc9b594, [reja(39, 1.2, 1.1, 1.2), puerta(43, 1, 2.2), reja(47, 1.2, 1.1, 1.2), puerta(50, 1.5, 2.3, granate)]),
       estimada(22, 36, 7.6, 0xb0674f, [ventana(24.8, 1.5, 4.5, 1.3), ventana(29, 1.5, 4.5, 1.3), ventana(33.2, 1.5, 4.5, 1.3), puerta(25, 1, 2.2), cortina(29, 2.2, 2.5), reja(33.4, 1.4, 1.1, 1.2)], { ladrilloVisto: true }),
-      casa(0, 22, 4.6, 0xc4ae88, techada, 'adobeEsquinaCoL'),
+      casa(0, 22, 4.6, 0xc4ae88, { ...techada, nivelar: false }, 'adobeEsquinaCoL'),
     ], { aparcar: [], postes: [], arboles: [] })),
   // Cochabamba hacia el oeste de Linares: el fondo de la calle.
   ...cuadra(cocha, baptista, linares,
     acera(-1319.83, 732.34, [
       estimada(0, 17, 5, 0xb9a88c, [reja(3, 1.2, 1.1, 1.2), puerta(7, 1, 2.2), reja(11, 1.2, 1.1, 1.2), puerta(14.8, 1.6, 2.4, granate)]),
       estimada(17, 34.5, 7.2, 0xc58a6a, [ventana(20, 1.5, 4.3, 1.3), ventana(25.6, 1.5, 4.3, 1.3), ventana(31, 1.5, 4.3, 1.3), puerta(20, 1, 2.2), cortina(25.6, 2.2, 2.5), reja(31, 1.4, 1.1, 1.2)]),
-      casa(34.5, 56.54, 4.6, 0xc4ae88, techada, 'adobeEsquinaCoL'),
+      casa(34.5, 56.54, 4.6, 0xc4ae88, { ...techada, nivelar: false }, 'adobeEsquinaCoL'),
     ], { aparcar: [], postes: [], arboles: [] }),
     acera(-1373.53, 723.86, [
       estimada(34, 55.08, 4.8, 0xc9b594, [reja(37, 1.2, 1.1, 1.2), puerta(41, 1, 2.2), reja(45, 1.2, 1.1, 1.2), puerta(50, 1.6, 2.4, granate)]),

@@ -5,7 +5,7 @@ import { puntoPresidente, pisoPresidente, primero, ultimo } from '../src/world/p
 import { baseCuesta, seccionCuesta, seccionesCuesta } from '../src/world/pisoCuesta.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { gradedPavement, divideGrade, altitude, uphill, nivelarPredio, asentarPredio } from '../src/world/grade.js'
+import { gradedPavement, divideGrade, altitude, alzaCuestas, alzaHospital, uphill, nivelarPredio, asentarPredio } from '../src/world/grade.js'
 import { gradasCerro, pisoGradas } from '../src/world/pisoGradas.js'
 
 // Continuidad y orientación del pavimento al cruzar Montes y Petot.
@@ -42,6 +42,15 @@ const control = readFileSync(new URL('./relieve-control.csv', import.meta.url), 
 const errores = control.map(([, , x, z, cota]) => Math.abs(altitude(+x, +z) - cota)).sort((a, b) => a - b)
 assert.ok(control.length > 70)
 assert.ok(errores[errores.length >> 1] < 0.2 && errores[Math.floor(errores.length * 0.9)] < 0.5 && errores.at(-1) < 1.3)
+// La loma de Aldana, La Plata y Soria Galvarro sigue las cotas de cámara de
+// Street View sin mover la ruta, y la manzana del hospital sube en bloque.
+const loma = readFileSync(new URL('./relieve-cuestas.csv', import.meta.url), 'utf8').trim().split('\n').slice(1)
+  .map((fila) => fila.split(',').map(Number)).filter(([x, z]) => x > -1240 && x < -800 && z > 1400 && z < 1760)
+const desvios = loma.map(([x, z, cota]) => Math.abs(altitude(x, z) - cota)).sort((a, b) => a - b)
+assert.ok(loma.length > 100 && desvios[Math.floor(desvios.length * .9)] < 1 && desvios.at(-1) < 2.5)
+for (const p of [[-915, 1170], [-1341, 1050], [-1430, 930], [-1050, 1130], [-787, 710], [-560, 900], [-1000, 1300]]) assert.equal(alzaCuestas(...p), 0)
+for (const p of [[-963, 1799], [-865, 1816], [-890, 1929], [-897, 1963], [-996, 1957], [-834, 1941], [-888, 1981], [-920, 1880]])
+  assert.ok(Math.abs(alzaCuestas(...p) - alzaHospital) < 1e-5)
 // La Ranchería ya no es llana. Se sube desde la 6 de Octubre hasta La
 // Plata y el cerro, y de La Paz a Soria la plaza gana unos dos metros.
 const cruces = [[-446, 520], [-680.44, 511.32], [-737.32, 523.92], [-801.96, 527.85], [-849.41, 527.93], [-890.93, 527.96]]

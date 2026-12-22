@@ -83,9 +83,10 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
   }),
 ])
 
-// Las manzanas que rodean la ciudad (scripts/cinturon.py) van al final y sin
-// retoques: ni las semillas ni las aceras de lo que ya existe cambian.
+// Las manzanas que rodean la ciudad (scripts/cinturon.py) van al final: ni
+// las semillas ni las aceras de lo que ya existe cambian. Sólo se corrigen las
+// aristas que declara el trazado de su zona.
 export default {
   ...data,
-  blocks: [...blocks, ...cinturon.blocks],
+  blocks: [...blocks, ...cinturon.blocks.map(([type, ...rings]) => [type, ...rings.map((ring) => ajustarBase(ring, type))])],
 }
