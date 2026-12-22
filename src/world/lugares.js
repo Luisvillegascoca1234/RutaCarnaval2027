@@ -17,7 +17,7 @@ export const CATEGORIAS = [
     id: 'colegios',
     nombre: 'Colegios',
     lugares: [
-      { nombre: 'Colegio Anglo Americano', x: -1525, z: 1172, llegada: [-1549, 1200, 60, 8] },
+      { nombre: 'Colegio Anglo Americano', x: -1545, z: 1175, llegada: [-1542.5, 1179.5, 286, 5] },
       { nombre: 'Colegio Alemán', x: -878, z: 1416, llegada: [-873.5, 1396.4, 197, 18] },
       { nombre: 'Colegio Simón Bolívar', x: -1096, z: 1462, llegada: [-1087.2, 1432.6, 197, 18] },
       { nombre: 'Colegio Saracho', x: -456, z: 794, llegada: [-433.4, 797.5, 280, 14] },

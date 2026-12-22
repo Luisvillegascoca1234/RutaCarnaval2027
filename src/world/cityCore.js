@@ -2,6 +2,7 @@ import { calzadaCuesta } from './calzadaCuesta'
 import { medianeras } from './medianeras'
 import { suelosZonas } from './zonas'
 import { muroVillarroel } from './distribuidorVillarroel'
+import { enJardinAnglo } from './predioAnglo'
 import { originalRing } from './lineaMunicipal'
 import { sueloOeste } from './oeste/trazado'
 import { sueloNoreste } from './noreste/suelos'
@@ -1586,7 +1587,7 @@ export function createCityCore(scene, options = {}) {
     }
     for (const b of buildings) {
       if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) continue
-      if (inside(x, z, b.rings[0]) && !b.rings.slice(1).some((r) => inside(x, z, r))) return true
+      if (inside(x, z, b.rings[0]) && !b.rings.slice(1).some((r) => inside(x, z, r)) && !enJardinAnglo(x, z)) return true
     }
     return false
   }

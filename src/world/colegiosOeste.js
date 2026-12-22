@@ -29,8 +29,8 @@ export const colegiosOeste=[
     ],{colegio:true,aparcar:[8.6,15.4,31.5],postes:[3.2,37.6,63.8],arboles:[22.4,46.6,60.1,69.6],poda:true})),
   ...cuadra(bap,bol,sucre,
     acera(-1524.04,1148.44,[
-      casa(6.2,'adobe',4.3,'cal',[puerta()],{...zinc,marco:0xe9e6dc,zocalo:0xcfc8ba}),
-      casa(33.57,'angloPrimaria',7.42,0xeee2c4,[],propio),
+      casa(15.5,'angloBolivarBap',5,0xede3cb,[],propio),
+      casa(24.27,'angloPrimaria',7.42,0xeee2c4,[],propio),
     ],{colegio:true,escolar:12.6,aparcar:[9.5,16.2,23,29.8],postes:[2.4,33.1],arboles:[19.6,36.2],poda:true}),
     acera(-1539.66,1191.29,[
       casa(26.43,'angloAmericano',11.4,0xf0e8d2,[],propio),
@@ -72,8 +72,8 @@ export const colegiosOeste=[
       casa(37,'coliseoAleman',13.6,0xf1ece0,[],propio),
     ],{aparcar:[48.6,55.6],postes:[8.2,44.9,73.4],arboles:[14.6,21.2,27.6,34.2,40.6,59.4,65.9,72.2],poda:true}),
     acera(-1549.81,1188.19,[
-      casa(32,'galpon',6.82,0xc9c2b4,[porton(0x6f6a63),puerta()],{...zinc,zocalo:0x9a948c}),
-      casa(44.15,'muroTejaSucre',4.62,0xefe4cc,[],propio),
+      casa(32,'angloColiseoSucre',6.82,0xeadbc0,[],propio),
+      casa(44.15,'angloSucreOeste',4.62,0xeadbc0,[],propio),
     ],{postes:[12.3,52.1],aparcar:[20.6,28.1]})),
 
   // Murguía frente al parque Postel y su vereda sur.

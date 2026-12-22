@@ -3,10 +3,13 @@
 // terraza y la nave del coliseo del Colegio Alemán, las canchas del club
 // de tenis, el jardín del pabellón de teja y el auditorio del Postel.
 // Las cubiertas interiores genéricas no deben tapar esos volúmenes.
-// Contorno del club de tenis en OSM (586634068): las casas genéricas
-// del este de la manzana quedan fuera.
+// Contorno del club de tenis en OSM (586634068) y recinto este del Colegio
+// Anglo Americano en OSM (586634070): las casas genéricas quedan fuera.
 const clubTenis=[[-1540.5,1201.7],[-1506.3,1211.8],[-1522.4,1262.4],[-1508.3,1266.7],
   [-1523.4,1305.9],[-1557.2,1295.2],[-1541.5,1262.4],[-1541.5,1205.1]]
+const angloEste=[[-1511.6,1110.7],[-1507.6,1108.0],[-1477.7,1117.4],[-1486.4,1144.5],
+  [-1489.8,1142.9],[-1496.0,1164.0],[-1486.0,1170.0],[-1480.1,1193.8],
+  [-1486.1,1208.2],[-1538.0,1192.8]]
 function dentro(x,z,anillo){
   let v=false
   for(let i=0,j=anillo.length-1;i<anillo.length;j=i++){
@@ -42,8 +45,9 @@ export function enPatiosColegios(x,z){
   // Casa interior que asomaba sobre el jardín blanco de Linares.
   if(Math.hypot(x+1436.4,z-1174.1)<1)return true
   if(x>-1543 && x< -1503 && z>1158 && z<1207)return true
+  if(dentro(x,z,angloEste))return true
   if(x>-1632 && x< -1545 && z>1168 && z<1262)return true
   if(dentro(x,z,clubTenis))return true
-  if(x>-1600 && x< -1547 && z>1135 && z<1188.19+(x+1549.81)*.3162)return true
+  if(x>-1626 && x< -1547 && z>1132 && z<1188.19+(x+1549.81)*.3162)return true
   return x>-1393 && x< -1305 && z>1288 && z<1345
 }

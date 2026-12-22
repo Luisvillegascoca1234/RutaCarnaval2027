@@ -28,6 +28,8 @@ export function caserioOeste(conjunto, enCerro = false) {
   const celdas = new Map()
   for (const h of huellas.match(/\w{15}/g)) {
     const x = num(h.slice(0, 3)) / 2 - 2000, z = num(h.slice(3, 6)) / 2 + 400
+    // Evitar solapes con el pabellón histórico y el coliseo cubierto del Anglo Americano.
+    if (x > -1606 && x < -1556 && z > 1142 && z < 1180) continue
     // En el cerro abierto ya las reparte hill.js sobre su propio relieve.
     if (cerroLibre(x, z) > (z < 615 || x > -1460 ? .3 : .9)) continue
     if (hillFloor(x, z) > .5 !== enCerro) continue
