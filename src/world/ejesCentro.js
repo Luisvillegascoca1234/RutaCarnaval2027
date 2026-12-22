@@ -165,6 +165,7 @@ for(const t of tramos)abrir(...t.punto(0,t.mitad),...t.punto(t.L,t.mitad),t.mita
 // Cuadras de fachadas sin eje, que no abren paso por sí solas. La calle se ve
 // entera y sin esto se cortaba a media cuadra, sin nada delante.
 for(const eje of [
+  [[-819,530.5],[-838,530.7]], // León, gradas de La Plata a Presidente Montes
   [[-1089,706],[-1067,639]], // Camacho, de Caro a Tupiza
   [[-1414.65,721.55],[-1410.39,715.59],[-1404.72,695.74],[-1406.14,682.68],[-1411.25,669.92],[-1417.49,658.85],[-1440.18,630.48],[-1444.44,623.11],[-1444.44,615.45],[-1437.06,590.76]], // Pasaje Baptista 2
   [[-1640,1165],[-1671,1154]], // Sucre, al pie de las gradas
