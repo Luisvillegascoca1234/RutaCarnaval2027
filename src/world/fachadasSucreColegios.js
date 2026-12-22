@@ -748,18 +748,18 @@ function pergolaMur(g, detalle) {
   vano(g, detalle, .6, 1.6, 6.4, 7.2, 0x4a3a34, { d: -.57, tile: 'cristal' })
 }
 
-// Cierre de chapa de un solar: tableros pardos y grises con restos de
-// carteles, portón amarillo y un paso abierto al aparcamiento.
+// Cierre de chapa de un solar: tableros pardos y planchas grises con restos
+// de carteles. El portón amarillo queda en el chaflán (fachadasPetotSur.js).
 function chapasMur(g, detalle) {
   const { W, panel, box } = g, r = [.3, .8, .1, .6, .45, .9, .2, .7]
-  const pasoAuto = [15.2, 18]
   if (!detalle) {
     suelo(g, 0, W, -.2, -9, .04, 0xa0967f)
-    for (const [a0, a1, h, c] of [[0, 9.9, 2.35, 0x6f5a50], [9.9, 10.7, 1.9, 0x4d3a36], [10.7, 13.6, 2.5, 0x8d9294], [13.6, 15.1, 2.2, 0xd9b52c], [18, W, 2.4, 0x83898c]]) volumen(g, a0, a1, .03, -.03, 0, h, c)
-    for (const x of [0, 3.3, 6.6, 9.9, 13.6, 15.1, 18]) box(x, 1.35, -.1, .12, 2.7, .12, 0x5d5148)
-    for (let k = 0; k < 26; k++) { const x = k < 17 ? 4 + k * .34 : 10.9 + (k - 17) * .29; panel(x, 1.1 + .35 * r[k % 8], .04 + .001 * (k % 3), .42, .55, [0xcfd8e2, 0x6f9cc6, 0xe9e5dc, 0xb9c9d8][k % 4]) }
-    volumen(g, 1, 9, -5, -9, 0, 3.2, 0xb59f8a); dosAguas(g, 1, 9, -5, -9, 3.2, .8, 0x8fa9a0, { vuelo: .4 })
-  } else for (let x = .2; x < W; x += .2) if (x < pasoAuto[0] || x > pasoAuto[1]) panel(x, 1.12, .034, .03, 2.1, x < 9.9 ? 0x574740 : x > 13.6 && x < 15.1 ? 0xb8961f : 0x6d7376)
+    for (const [a0, a1, h, c] of [[0, 7.4, 2.35, 0x6f5a50], [7.4, 9.9, 2.2, 0x8a7060], [9.9, 10.7, 1.9, 0x4d3a36], [10.7, 13.3, 2.8, 0x8d9aa5], [13.3, W, 2.9, 0x83909b]]) volumen(g, a0, a1, .03, -.03, 0, h, c)
+    for (const x of [0, 3.3, 6.6, 9.9, 13.3]) box(x, 1.35, -.1, .12, 2.7, .12, 0x5d5148)
+    for (let k = 0; k < 17; k++) panel(4 + k * .34, 1.1 + .35 * r[k % 8], .04 + .001 * (k % 3), .42, .55, [0xcfd8e2, 0x6f9cc6, 0xe9e5dc, 0xb9c9d8][k % 4])
+    // Afiches pegados en dos hileras sobre las planchas de la esquina.
+    for (let k = 0; k < 16; k++) { const x = 11 + (k % 8) * .6, y = .55 + Math.floor(k / 8) * .68; panel(x, y, .045, .54, .6 - .1 * r[k % 7], k % 5 ? 0xe6ebee : 0x8fbbd8); panel(x, y - .16, .05, .46, .13, 0x3f8abf); panel(x + .1, y + .09, .05, .22, .2, [0x9fb6c6, 0x5a93b8, 0xc9d3d8][k % 3]); panel(x - .13, y + .12, .05, .12, .05, 0x2f6f9c) }
+  } else for (let x = .2; x < W; x += .2) panel(x, 1.12, .034, .03, x < 10.7 ? 1.7 : 2.1, x < 7.4 ? 0x574740 : x < 10.7 ? 0x6d5648 : 0x6d7985)
 }
 
 // Petot y Camacho al sur de Sucre ─────────────────────────────────────

@@ -11,7 +11,7 @@ const modulos = [
   'colegiosOeste', 'sucreColegios', 'linaresColegios', 'bolivarEste', 'bolivarOeste', 'sucreMontes', 'enlaceSocavon', 'mierPetot',
   'transversalesSucre', 'washington', 'mercadoLopez', 'washingtonNorte', 'ayacuchoMercado', 'cochabambaMercado', 'juninMercado',
   'montesMercado', 'camachoMercado', 'plataMercado', 'mercadoBordes', 'caroCochabambaOeste', 'ayacuchoJuninOeste', 'petotMercado',
-  'linaresMercado', 'ballivianSur', 'murguiaSur', 'caroSur', 'hospitalSur', 'sanFelipe', 'arceSur', 'caroOeste', 'cochabambaLinares', 'ayacuchoRampa',
+  'linaresMercado', 'ballivianSur', 'murguiaSur', 'caroSur', 'hospitalSur', 'sanFelipe', 'arceSur', 'caroOeste', 'cochabambaLinares', 'ayacuchoRampa', 'petotSur',
 ]
 const alto = 6.9
 const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false }, logLevel: 'error', appType: 'custom' })

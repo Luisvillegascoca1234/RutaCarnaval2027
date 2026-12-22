@@ -5,6 +5,7 @@ import { neighbourhoods } from './terraces'
 import { atmospheric, cityHorizon } from './oruroHorizon'
 import { bench, onAscent, createAscents } from './ascents'
 import { vaguadaPetot } from './cuestaPetot'
+import { enEscalinataPetot } from './petotSurSubida'
 
 // Projected OpenStreetMap summit positions (metres). Heights, ravines and
 // individual hillside dwellings are artistic estimates from the street views.
@@ -286,6 +287,7 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
       const w = 7.42 + r() * 3.16,
         d = 6.9 + r() * 2.59
       const floors = r() < 0.49 ? 1 : r() < 0.84 ? 2 : 3
+      if (field === santa && enEscalinataPetot(x, z)) return
       residential.house(x, z, y + 0.72, d, w, 3.06 * floors, angle, floors)
       if (walk) homes.push({ x, z, w: w / 2 + 0.18, d: d / 2 + 0.18 })
     }

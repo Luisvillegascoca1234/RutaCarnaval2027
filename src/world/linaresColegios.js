@@ -92,7 +92,7 @@ export const linaresColegios = [
       hito(7.6, 'salmonMgu', 2.2, 0xf0ede4),
       hito(16.2, 'pizarraMgu', 2.7, 0x30363a),
       hito(18, 'rosaMgu', 3.4, 0xbe5f5c),
-      hito(16.6, 'saucesMgu', 3.2, 0xa1735c),
+      hito(14.1, 'saucesMgu', 3.2, 0xa1735c),
     ], { aparcar: [80.2], postes: [26, 59.4], arboles: [51.4, 69.4, 73.3, 78, 82.2] })),
 
   // Petot, acera oeste entre Sucre y Murguía. La esquina de Sucre, la casa
@@ -116,22 +116,6 @@ export const linaresColegios = [
       hito(11.6, 'almenasPetotMgu', 8.9, 0xefebe2),
       hito(9.84, 'postesMgu', 2.9, 0x9b968c, { lateral: true }),
     ], { sinEje: true, arboles: [6, 11, 21, 34, 46, 57, 66, 74], poda: true })),
-  ...cuadra(pet, mur, alta,
-    acera(-1408.4, 1339.37, [
-      hito(22, 'saucesMgu', 3.2, 0xa1735c),
-      casa(0, 13, 6.2, 0xdccfb4, { tejado: { tipo: 'chapa', sube: .8, vuelo: .4, color: 0x9a8a78 }, zoc: piedra(.8), vanos: [ventana(3, 1.6, 1.2, 3.9), ventana(9.6, 1.6, 1.2, 3.9), reja(3, 1.6, 1.2, 1.2), ['puerta', 6.3, 1, 2.3, caoba, .1, {}], ['porton', 10, 2.5, 2.4, 0x5b3b2e, .1, {}]] }),
-      casa(0, 9.7, 3.1, 0xb9a488, { remate: 'pretil', remateColor: 0xa08c72, vanos: [['porton', 5, 2.8, 2.4, 0x5d6a5a, .1, {}]] }),
-      casa(0, 20, 12.2, 0xe9e6de, { remate: 'losa', remateColor: 0xc9c5ba, bandas: [[3, .18, 0xcfcabe, .2], [6, .18, 0xcfcabe, .2], [9, .18, 0xcfcabe, .2]], vanos: [...[2.6, 7.6, 12.4, 17.4].flatMap((s) => [3.9, 6.9, 9.9].map((y) => ventana(s, 2.2, 1.4, y, 0x5b5f60, { hojas: 3 }))), ['porton', 4, 3, 2.5, 0x5b5f60, .1, {}], ['puerta', 10, 1.2, 2.4, 0x3f3a36, .1, {}], ['cortina', 15.6, 2.8, 2.4, 0x9aa0a2, .1, {}]] }),
-      casa(0, 20, 5.8, 0xcaa58c, { zoc: piedra(.7), remate: 'pretil', remateColor: 0xb18f78, vanos: [ventana(4, 1.6, 1.2, 3.7), ventana(10, 1.6, 1.2, 3.7), ventana(16, 1.6, 1.2, 3.7), reja(4, 1.6, 1.2, 1.1), ['puerta', 9.6, 1, 2.3, caoba, .1, {}], ['porton', 15.6, 2.6, 2.4, 0x6b4634, .1, {}]] }),
-    ], { sinEje: true, aparcar: [8, 20, 33, 47, 61], postes: [28, 70], arboles: [3.4, 13, 24.5, 38, 52] }),
-    acera(-1426.08, 1426.43, [
-      hito(23, 'calaminaPetotMgu', 2.8, 0x8f979b),
-      casa(0, 16, 3, 0xb08d72, { remate: 'pretil', remateColor: 0x9a7a62, roturas: [[1, 15, .4, 2.6, 14, 0xa07e65]], vanos: [['porton', 8, 2.8, 2.4, 0x5f6b70, .1, {}]] }),
-      casa(0, 17.8, 9.2, 0xe6e2d8, { remate: 'losa', remateColor: 0xc4bfb2, bandas: [[3, .18, 0xcfc9bb, .2], [6, .18, 0xcfc9bb, .2]], vanos: [...[2.8, 8.9, 15].flatMap((s) => [ventana(s, 2.2, 1.4, 3.9, 0x4f4a46, { hojas: 3 }), ventana(s, 2.2, 1.4, 6.9, 0x4f4a46, { hojas: 3 })]), ['cortina', 3, 2.8, 2.4, 0x9aa0a2, .1, {}], ['puerta', 8.9, 1.1, 2.4, 0x54342a, .1, {}], ['porton', 14.6, 2.9, 2.45, 0x5d4a3e, .1, {}]] }),
-      casa(0, 15, 6, 0xd3b48e, { tejado: { tipo: 'chapa', sube: .7, vuelo: .4, color: 0x8f8f8a }, vanos: [ventana(4, 1.6, 1.2, 3.8), ventana(11, 1.6, 1.2, 3.8), reja(4, 1.6, 1.2, 1.1), ['puerta', 7.6, 1, 2.3, caoba, .1, {}], ['porton', 11.4, 2.6, 2.4, 0x6b4634, .1, {}]] }),
-      casa(0, 17, 4.4, 0xc9b79b, { tejado: { tipo: 'teja', sube: .9, vuelo: .4 }, zoc: piedra(.7), vanos: [reja(3, 1, 1.7, 1.1), ['puerta', 6.4, 1, 2.3, caoba, .1, {}], reja(10, 1, 1.7, 1.1), ['porton', 14, 2.5, 2.4, 0x5b3b2e, .1, {}]] }),
-    ], { sinEje: true, aparcar: [6, 13, 27, 40, 54], postes: [17, 60], arboles: [2.4, 10.4, 30, 46] })),
-
   // Linares al sur de Murguía: el muro y la casa blanca que doblan la
   // esquina, y enfrente la ladera baldía con los bloques de departamentos.
   ...cuadra(lin, mur, alta,

@@ -18,6 +18,7 @@ import { parqueUnion } from './parqueUnion'
 import { parqueBolivar } from './parqueBolivar'
 import { patiosColegios } from './patiosColegios'
 import { jardineraGradas } from './jardineraGradas'
+import { arboladoPetotSur, escalinataPetot } from './petotSurSubida'
 import { patiosHospital } from './patiosHospital'
 import { paseoTarija } from './patiosArceSur'
 import { cuestaPetot } from './cuestaPetot'
@@ -151,6 +152,8 @@ export function jardinesNorte(cell,disco) {
   cuestaPetot(conjunto)
   canchaSoria(conjunto)
   jardineraGradas(conjunto)
+  arboladoPetotSur(conjunto)
+  escalinataPetot(conjunto)
   conjunto(-279.18,147.44,.106,alamedaVillarroel(banco,farol,jardin,monumento))
   conjunto(-256.82,149.37, .0875,alameda(75.01,1))
   conjunto(-213.24,-111.56,-2.494,parterre(24.38,true))

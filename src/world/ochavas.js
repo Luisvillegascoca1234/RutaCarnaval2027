@@ -218,6 +218,9 @@ bisel(-1255.37,856.34,-1254.44,858.26,2,'PETOT',ochavaCocW('ochavaVerdePetM',6.1
 bisel(-1227.88,776.15,-1225.98,775.23,3,'PETOT',ochavaCocW('ochavaVerdegrisPetM',5.7,0xb7bfb2,[-1227.88,776.15],{fondo:2.1}))
 bisel(-1224.58,766.08,-1223.61,768.01,4.4,'PETOT',ochavaCocW('rotondaColiseumPetM',13,0xb09a7a,[-1224.58,766.08],{curva:4.4,fondo:3}))
 bisel(-1196.87,677.85,-1194.99,676.89,2.7,'PETOT',ochavaCocW('ochavaDentalPetM',5.35,0xdcc79a,[-1196.87,677.85],{fondo:1.9}))
+// Petot y Murguía, lado sur: el muro de ladrillo y el portón amarillo.
+bisel(-1408.4,1339.37,-1406.48,1338.29,2.5,'PETOT',ochavaCocW('muroOchavaPetS',3.2,0xa1735c,[-1408.4,1339.37],{customBlock:true,muroHasta:0,customRoof:true,fondo:.3}))
+bisel(-1399.2,1341.8,-1400.19,1339.94,3.2,'PETOT',ochavaCocW('portonAmarilloPetS',2.75,0x8795a3,[-1399.2,1341.8],{customBlock:true,muroHasta:0,customRoof:true,fondo:.3}))
 // Presidente Montes al sur de Aldana: chaflanes vistos en 2015.
 bisel(-1181.07,1584.3,-1182.01,1582.34,1.8,'PRESIDENTE MONTES',ochavaCocW('azulTigoOchavaBalS',5.05,0x2b48a6,[-1181.07,1584.3],{customRoof:true,fondo:1.3}))
 bisel(-1191.87,1580.02,-1190.02,1579.17,1.8,'PRESIDENTE MONTES',ochavaCocW('litigioOchavaBalS',6.35,0xb09a80,[-1191.87,1580.02],{customRoof:true,fondo:1.3}))

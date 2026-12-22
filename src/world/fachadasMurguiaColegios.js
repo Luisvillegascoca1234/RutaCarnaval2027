@@ -1,6 +1,6 @@
 import { garabato } from './potosiNorteCasas'
 import { volumen, cuatroAguas, suelo } from './colegiosPiezas'
-import { lados, hierro, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
+import { lados, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { vidriera, cierro, ventanas } from './fachadasSucreColegios'
 
 // Murguía entre Linares y Petot, frente al parque Postel: tapias de adobe y
@@ -319,17 +319,6 @@ function rosaMgu(g, detalle) {
   }
 }
 
-// Tapia de ladrillo visto sobre sillares, con la casa clara del fondo.
-function saucesMgu(g, detalle) {
-  const { W, mosaico } = g
-  if (!detalle) {
-    suelo(g, 0, W, -.2, -9, .06, 0x8b8a5c); volumen(g, 0, W, 0, -.3, 0, 3.1, 0xa1735c); mosaico(W / 2, .72, .012, W, 1.3, 0xd3c3aa, 'piedra', 1.8, 1.3); mosaico(W / 2, 2.22, .012, W, 1.7, 0xc9d0ca, 'ladrillo', 1.9, .9); volumen(g, 0, W, .06, -.36, 3.1, 3.2, 0x8d6a56)
-    volumen(g, 0, 7.4, -4.5, -12, 0, 4.4, blanco); g.quad([-.4, 4.3, -3.9], [7.8, 4.3, -3.9], [7.8, 5.7, -8.3], [-.4, 5.7, -8.3], 0xa06a58); g.quad([7.8, 5.7, -8.3], [-.4, 5.7, -8.3], [-.4, 4.3, -12.4], [7.8, 4.3, -12.4], 0xa06a58)
-    volumen(g, 11.5, W, -5, -12, 0, 4.2, 0xb99b78)
-  } else { for (const [a, y, c] of [[7.2, .9, 0xb0383c], [8.6, .8, 0x2c2c2f], [9.7, .95, 0xb0383c], [1.2, 1, 0xd9d6cc]]) garabato(g, a, a + 1.1, y, c, .03) }
-  ventanas(g, detalle, [[1, 3, 3, 3.9], [4.6, 6.4, 3, 3.9]], 0x4a4643, { d: -4.46, tile: 'cristal', hojas: 3 })
-}
-
 // Transversales: Petot, Camacho y Linares ─────────────────────────────
 
 // Costado de la casa blanca de la esquina de Sucre y tapia de adobe.
@@ -358,20 +347,6 @@ function almenasPetotMgu(g, detalle) {
     for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .13), Math.min(W, k * b + .13), 0, 6.6, 0, .22, 0xefebe2)
   } else for (let k = 0; k < n; k++) { const m = (k + .5) * b; panel(m, 7.5, .04, .05, 1, 0xefebe2); for (let y = 3.2; y < 6.3; y += .22) for (const s of lados) panel(m + s * b * .32, y, .02, b * .22, .02, tinte(naranja, .8)) }
   for (let k = 0; k < n; k++) { const m = (k + .5) * b; for (const y of [3.25, 5]) vano(g, detalle, m - .55, m + .55, y, y + 1.3, 0x54382f, { tile: 'cortina' }); if (k < 2) hoja(g, detalle, m - 1.4, m + 1.4, 2.45, 0x8f4a34, { marco: 0x5f3024, hojas: 4 }); else hoja(g, detalle, m - .5, m + .5, 2.4, 0x5f3024) }
-}
-
-// Cerco de calaminas remendadas con afiches y la puerta de chapa amarilla.
-function calaminaPetotMgu(g, detalle) {
-  const { W, panel, box } = g, amarilla = 0xd9b53a
-  if (!detalle) {
-    suelo(g, 0, W, -.1, -10, .05, 0x9d8f78); volumen(g, 0, 3.4, .02, -.05, .05, 2.75, amarilla)
-    for (let k = 0, a = 3.4; a < W - .1; k++) { const b = Math.min(W - a, 1.7 + .9 * azar(k)); volumen(g, a, a + b, .015 * (k % 2), -.05, .05, 2.6 + .45 * azar(k + 4), [0x8f979b, 0xa5abad, 0x7d6a60, 0x969ea2][k % 4]); a += b }
-    volumen(g, 10, 17, -7, -9, 0, 3.8, 0xc9bda8); volumen(g, 17, W, -6, -10, 0, 4.4, 0xa1735c)
-  } else {
-    for (let x = .12; x < W; x += .14) panel(x, 1.4, .036, .03, 2.6, x < 3.4 ? tinte(amarilla, .85) : 0x737b7f)
-    for (let k = 0; k < 34; k++) { const x = 4.2 + (k % 17) * (W - 5.4) / 17, y = .85 + Math.floor(k / 17) * .85 + .2 * azar(k); if (azar(k + 9) < .25) continue; panel(x + .3 * azar(k + 2), y, .045 + .001 * (k % 3), .55, .75, [0x3f79a5, 0xe3dfe0, 0xc98aa0, 0xdfe3e6][Math.floor(azar(k + 30) * 4)]); panel(x + .3 * azar(k + 2), y + .1, .05, .32, .3, 0xf0ece4) }
-    for (const x of [6.5, 12, 18]) box(x, 2.4, -.12, .09, 4.8, .09, 0x8a7a66)
-  }
 }
 
 // Medianera del muro de cemento y la casa blanca, calle arriba.
@@ -483,6 +458,6 @@ const jardinPostelPet = () => {}
 
 export const fachadasMurguiaColegios = {
   adobeMgu, ocreMgu, rampaMgu, terracotaMgu, espigaMgu, hastialMgu, postesMgu,
-  curvaMgu, oxidoMgu, salmonMgu, pizarraMgu, rosaMgu, saucesMgu,
-  adobePetotMgu, almenasPetotMgu, calaminaPetotMgu, flancoMgu, laderaMgu, condominioMgu, naranjaPos, flancoPostelPet, jardinPostelPet, blancaCam, rosadaCam, verdeCam,
+  curvaMgu, oxidoMgu, salmonMgu, pizarraMgu, rosaMgu,
+  adobePetotMgu, almenasPetotMgu, flancoMgu, laderaMgu, condominioMgu, naranjaPos, flancoPostelPet, jardinPostelPet, blancaCam, rosadaCam, verdeCam,
 }

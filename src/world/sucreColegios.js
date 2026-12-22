@@ -188,7 +188,7 @@ export const sucreColegios = [
   // Murguía, acera sur, frente al parque Postel.
   ...cuadra(mur, pet, cam,
     acera(-1399.2, 1341.8, [
-      hito(19, 'chapasMur', 2.5, 0x83898c),
+      hito(15.8, 'chapasMur', 2.9, 0x83898c),
       hito(9.9, 'pergolaMur', 6.4, 0xf2efe7),
       hito(10.3, 'balconMur', 6.35, 0xe9c98a),
       hito(8.6, 'dienteMur', 5.4, 0xeee7d3),

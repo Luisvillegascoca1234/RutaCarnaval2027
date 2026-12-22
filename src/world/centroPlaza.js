@@ -44,6 +44,7 @@ import { fachadasMierPetot } from './fachadasMierPetot'
 import { fachadasSucreColegios } from './fachadasSucreColegios'
 import { fachadasLinaresColegios } from './fachadasLinaresColegios'
 import { fachadasMurguiaColegios } from './fachadasMurguiaColegios'
+import { fachadasPetotSur } from './fachadasPetotSur'
 import { fachadasMurguiaEste } from './fachadasMurguiaEste'
 import { fachadasTransversalesSucre } from './fachadasTransversalesSucre'
 
@@ -94,6 +95,7 @@ export const groups = [
   fachadasSucreColegios,
   fachadasLinaresColegios,
   fachadasMurguiaColegios,
+  fachadasPetotSur,
   fachadasMurguiaEste,
   fachadasTransversalesSucre,
 ]
