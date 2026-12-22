@@ -117,7 +117,7 @@ relieve, algo menor que la de la foto, y por eso las huellas son más largas.
 
 De La Rotonda al hospital el mapa daba calles de 10 a 11,6 m entre fachadas.
 Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
-7 a 9 m, y casi siempre sobraba en el lado oeste o en el sur:
+7 a 9 m en casi todas, y lo que sobraba estaba casi siempre al oeste o al sur:
 
 | Calle | Antes | Ahora |
 | --- | --- | --- |
