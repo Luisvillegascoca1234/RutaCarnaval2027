@@ -1,0 +1,307 @@
+// Plazas del Barrio Jardín y de la Av. Héroes del Chaco, tal como se ven en las
+// panorámicas de 2015: la cancha techada, la de básquet, la plazuela de la fuente,
+// el parque longitudinal, el triángulo de juegos y la pasarela sobre la vía.
+const { sin, cos, PI, hypot, atan2 } = Math
+const lados = [-1, 1]
+const rojo = 0xb5403a, azul = 0x2b5f9f, naranja = 0xd2603a, ladrillo = 0xb8625a, claro = 0xe6dccb, hierro = 0x3f4447, pasto = 0x7f8c4e
+
+// Punto del mundo a coordenadas de un conjunto sin giro nacido en (X, Z).
+const local = (X, Z) => (x, z) => [x - X, z - Z]
+
+function lampara({ tubo, globo }, s, d, color = 0x33393b) {
+  tubo(s, .3, d, .11, .5, color); tubo(s, 2, d, .05, 3.6, color); globo(s, 3.98, d, .24, 0xeeece2, .2)
+}
+function banca({ caja }, s, d, giro) {
+  const c = cos(giro), n = sin(giro)
+  for (const [q, y, h] of [[0, .46, .06], [-.22, .72, .3]]) caja(s - q * n, y, d + q * c, 1.7, h, y > .6 ? .06 : .42, 0x8a5a3a, -giro)
+  for (const k of lados) caja(s + k * .7 * c, .24, d + k * .7 * n, .08, .42, .4, hierro, -giro)
+}
+// Bordillo rojo y blanco a tramos alternos sobre una poligonal.
+function cordon({ caja }, pts, h, paso = 1.6, grosor = .22, base = .13) {
+  let k = 0
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [a, b] = pts[i], [c, e] = pts[i + 1], L = hypot(c - a, e - b), n = Math.max(1, Math.round(L / paso)), giro = atan2(-(e - b), c - a)
+    for (let j = 0; j < n; j++) caja(a + (c - a) * (j + .5) / n, base + h / 2, b + (e - b) * (j + .5) / n, L / n, h, grosor, k++ % 2 ? claro : ladrillo, giro)
+  }
+}
+const arco = (x, z, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => [x + r * cos(a + (b - a) * i / n), z + r * sin(a + (b - a) * i / n)])
+const abanico = (g, pts, y, color) => { for (let i = 1; i + 1 < pts.length; i++) g.paño([pts[0][0], y, pts[0][1]], [pts[i + 1][0], y, pts[i + 1][1]], [pts[i][0], y, pts[i][1]], [pts[0][0], y, pts[0][1]], color) }
+const cerco = (bloqueo, pts, r = .6) => {
+  for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [c, e] = pts[i + 1], n = Math.max(1, Math.ceil(hypot(c - a, e - b) / (r * 1.7))); for (let j = 0; j <= n; j++) bloqueo(a + (c - a) * j / n, b + (e - b) * j / n, r) }
+}
+
+function canchaTechada(conjunto) {
+  const L = 17, W = 11.2, w = 9.7
+  conjunto(-13.15, -304.8, -1.334, (bloqueo) => {
+    cerco(bloqueo, [[-L, -W], [L, -W], [L, W], [-L, W], [-L, -W]])
+    return (g) => {
+      const { caja, tubo, viga, paño } = g
+      // Losa pintada, zócalo naranja y malla sobre postes azules.
+      caja(0, .16, 0, 2 * L, .08, 2 * W, 0x6d6a78)
+      for (const [r, c] of [[5.2, 0xd8c46a], [3.4, 0xb8574c]]) for (const k of lados) abanico(g, arco(k * (L - 1), 0, r, k > 0 ? PI / 2 : -PI / 2, k > 0 ? PI * 1.5 : PI / 2, 9), r > 4 ? .21 : .22, c)
+      abanico(g, arco(0, 0, 2.6, 0, 2 * PI, 14), .21, 0xd8c46a)
+      for (const k of lados) {
+        caja(0, .5, k * W, 2 * L, .75, .25, naranja); caja(0, .9, k * W, 2 * L, .07, .3, 0xd8b860)
+        caja(k * L, .5, 0, .25, .75, 2 * W, naranja)
+        for (const y of [1.5, 2.1]) { viga([-L, y, k * W], [L, y, k * W], .025, 0x8b9296); viga([k * L, y, -W], [k * L, y, W], .025, 0x8b9296) }
+        for (const s of [-L, L]) tubo(s, 2.9, k * W, .09, 5.4, azul)
+        for (let j = 1; j < 6; j++) tubo(-L + j * 2 * L / 6, 1.55, k * W, .05, 2.6, azul)
+        // Cubierta: faldón oeste gris y este blanco, con lucernas.
+        paño([-L - .5, 5.55, k * (W + .4)], [L + .5, 5.55, k * (W + .4)], [L + .5, 8.1, 0], [-L - .5, 8.1, 0], k < 0 ? 0xb9bcc6 : 0xdcdcda)
+        caja(0, 5.5, k * (W + .4), 2 * L + 1, .22, .1, azul)
+        for (let j = 0; j < 6; j++) { const s = -L + (j + .5) * 2 * L / 6 + .9; paño([s, 6.02, k * 9.6], [s + .9, 6.02, k * 9.6], [s + .9, 7.96, k * .9], [s, 7.96, k * .9], 0xf4f4ee) }
+      }
+      // Siete pórticos de celosía roja.
+      const alto = (d) => 8 - .228 * Math.abs(d), bajo = (d) => 7.25 - .26 * Math.abs(d) - .0065 * d * d
+      for (let j = 0; j <= 6; j++) {
+        const s = -L + .4 + j * (2 * L - .8) / 6, D = [0, 2.4, 4.9, 7.3, w]
+        for (const k of lados) {
+          viga([s, .9, k * w], [s, 5.7, k * w], .16, rojo); caja(s, .55, k * w, .5, .8, .5, naranja)
+          viga([s, 3.2, k * w], [s, bajo(7.3), k * 7.3], .1, rojo)
+          viga([s, alto(0), 0], [s, alto(W), k * W], .1, rojo)
+          for (let i = 0; i < 4; i++) { viga([s, bajo(D[i]), k * D[i]], [s, bajo(D[i + 1]), k * D[i + 1]], .09, rojo); viga([s, alto(D[i]), k * D[i]], [s, bajo(D[i + 1]), k * D[i + 1]], .06, rojo) }
+        }
+      }
+      for (const k of lados) for (const d of [3.5, 7]) viga([-L, alto(d) - .04, k * d], [L, alto(d) - .04, k * d], .07, 0x8d3a34)
+    }
+  })
+  // Arenero con columpios y la jardinera redonda, al este de la cancha.
+  conjunto(8, -312, 0, (bloqueo, plantar) => {
+    const p = local(8, -312), hilera = [[21.5, -334], [19.8, -327.6], [18.2, -321.4], [16.6, -315.2], [15, -309], [13.4, -303], [11.8, -297]]
+    for (const [i, [x, z]] of hilera.entries()) plantar(...p(x, z), 5.6 + i % 3 * .7, 'bare')
+    for (const [x, z, h] of [[-12, -334, 6.8], [-27.4, -300.4, 9.4], [-30.6, -289.5, 8]]) plantar(...p(x, z), h, x < -20 ? 'pine' : 'bare')
+    bloqueo(...p(7, -322), 3.2)
+    for (const a of [-2, 0, 2]) bloqueo(...p(8 + a * .24, -304 - a * .97), .4)
+    return (g) => {
+      const { caja, tubo, viga } = g, [a, b] = p(7, -322), [s, d] = p(8, -304)
+      const aro = arco(a, b, 3, 0, 2 * PI, 16)
+      cordon(g, aro, .6, 3, .24); abanico(g, aro, .66, pasto)
+      for (let i = 0; i < 16; i++) viga([aro[i][0], .75, aro[i][1]], [aro[i + 1][0], 1.25, aro[i + 1][1]], .025, 0xe6e4dc)
+      for (const k of [-3, 0, 3]) for (const j of lados) viga([s + k * .24 + j * .9, .13, d - k * .97 + j * .22], [s + k * .24, 2.4, d - k * .97], .07, 0x5d6a72)
+      viga([s - .72, 2.4, d + 2.9], [s + .72, 2.4, d - 2.9], .08, 0x5d6a72)
+      for (const k of [-2, -1, 1, 2]) { caja(s + k * .24, .55, d - k * .97, .5, .05, .22, 0x2f3234, 1.3); tubo(s + k * .24, 1.48, d - k * .97, .015, 1.8, 0x8b9296) }
+      banca(g, ...p(13, -315), 1.8); banca(g, ...p(9.4, -298), 1.8)
+    }
+  })
+}
+
+function canchaBasquet(conjunto) {
+  // Losa cercada de Velasco Galvarro: murete, malla y tableros.
+  const X = -80, Z = -307.5, p = local(X, Z), E = [[-97.4, -302.6], [-93.6, -316.6], [-66.4, -310.4], [-69.6, -297.2], [-90, -300], [-97.4, -302.6]].map((q) => p(...q))
+  conjunto(X, Z, 0, (bloqueo) => {
+    cerco(bloqueo, E)
+    return (g) => {
+      const { caja, tubo, viga } = g
+      abanico(g, E.slice(0, 5), .17, 0xd3cfc4)
+      abanico(g, arco(0, .5, 2, 0, 2 * PI, 12), .19, 0xc9897c)
+      for (let i = 0; i + 1 < E.length; i++) {
+        const [a, b] = E[i], [c, e] = E[i + 1], L = hypot(c - a, e - b), n = Math.max(1, Math.round(L / 3)), giro = atan2(-(e - b), c - a)
+        caja((a + c) / 2, .38, (b + e) / 2, L, .5, .2, i === 1 ? 0xdfe2d8 : 0xb3aa9b, giro)
+        if (i === 1) for (let j = 0; j < 5; j++) caja(a + (c - a) * (j * 2 + 1) / 10, .39, b + (e - b) * (j * 2 + 1) / 10, L / 10, .53, .23, 0x3f7a52, giro)
+        for (let j = 0; j < n; j++) tubo(a + (c - a) * j / n, 1.5, b + (e - b) * j / n, .045, 2.6, 0x9d9a90)
+        for (const y of [1.1, 1.9, 2.7]) viga([a, y, b], [c, y, e], .018, 0x9ba09c)
+      }
+      for (const [x, z, k] of [[-93, -306.6, 1], [-69, -303.4, -1]]) { const [s, d] = p(x, z); tubo(s, 1.6, d, .08, 3, 0x3f7a52); viga([s, 2.9, d], [s + k * 1.1, 3.2, d], .07, 0x3f7a52); caja(s + k * 1.1, 3.4, d, .06, 1, 1.7, 0xe9e7e0) }
+    }
+  })
+}
+
+// Curva suave cerrada por sus puntos de control.
+function suave(pts, n = 4) {
+  const r = [], N = pts.length
+  for (let i = 0; i < N; i++) {
+    const [p, a, b, q] = [-1, 0, 1, 2].map((k) => pts[(i + k + N) % N])
+    for (let j = 0; j < n; j++) {
+      const t = j / n, m = (k) => .5 * (2 * a[k] + (b[k] - p[k]) * t + (2 * p[k] - 5 * a[k] + 4 * b[k] - q[k]) * t * t + (3 * a[k] - p[k] - 3 * b[k] + q[k]) * t * t * t)
+      r.push([m(0), m(1)])
+    }
+  }
+  return r
+}
+// Parterre de la fuente: bordillo rosado con remate claro, césped y reja baja de
+// hierro forjado. El césped se teje entre los dos costados del contorno.
+function parterre(g, pts) {
+  const { caja, viga, paño } = g, N = pts.length, forja = 0x5b4a38
+  for (let i = 0; i < N; i++) {
+    const [a, b] = pts[i], [c, e] = pts[(i + 1) % N], L = hypot(c - a, e - b), giro = atan2(-(e - b), c - a), m = [(a + c) / 2, (b + e) / 2]
+    caja(m[0], .32, m[1], L + .06, .4, .24, 0xc4847c, giro); caja(m[0], .54, m[1], L + .06, .07, .3, 0xe3cdc4, giro)
+    for (const y of [.72, 1.12]) viga([a, y, b], [c, y, e], .028, forja)
+    viga([a, .56, b], [a, 1.22, b], .035, forja); viga([a, .72, b], [c, 1.12, e], .02, forja); viga([a, 1.12, b], [c, .72, e], .02, forja)
+  }
+  const area = pts.reduce((t, [a, b], i) => t + a * pts[(i + 1) % N][1] - b * pts[(i + 1) % N][0], 0), p = (k) => [pts[k][0], .46, pts[k][1]]
+  for (let i = 0; i < N / 2 - 1; i++) { const q = [p(N - 1 - i), p(N - 2 - i), p(i + 1), p(i)]; paño(...(area > 0 ? q : q.reverse()), pasto) }
+}
+
+// Losas de hormigón con sus juntas, sobre el suelo del parque.
+function losas(g, pts, y, color, junta) {
+  abanico(g, pts, y, color)
+  for (const [a, b] of junta) g.viga([a[0], y, a[1]], [b[0], y, b[1]], .05, 0xa39d92)
+}
+
+function plazuela(conjunto) {
+  // Fuente bajo un pabellón cuadrado con dos aves blancas, entre parterres curvos.
+  // Contornos del satélite; alzados de las panorámicas.
+  const X = 53, Z = -351, p = local(X, Z)
+  const media = [[46, -354.6], [45.2, -351], [45.7, -347], [47.6, -343.4], [50.4, -341.2], [53.2, -340.6], [53.4, -344.2], [50.6, -345], [48.3, -347.2], [47.2, -350], [47.4, -352.6], [47.6, -354.4]]
+  const ese = [[52.4, -359], [54.6, -359.6], [57.6, -357.6], [60.4, -354.8], [61.8, -351], [61.4, -347.2], [59.2, -344], [57.2, -344.4], [58.4, -347.4], [58.9, -350.8], [57.8, -353.6], [55.4, -355.6], [53, -356.6]]
+  const estrella = [[63.4, -356.6], [66.6, -355.4], [69.9, -356.6], [69, -352.2], [69.9, -347.6], [66.4, -349], [63.6, -349.2], [64.6, -352.6]]
+  const bosque = [[64.4, -346.4], [67.4, -345.6], [70, -344.6], [70, -340.6], [69.4, -336.8], [65.8, -338], [61.8, -339.2], [63.4, -342.6]]
+  const prado = [[42.6, -345.8], [40.6, -345.2], [36.4, -346.8], [35.8, -349.6], [37, -354], [38.2, -357.6], [41.6, -357.4], [42.8, -353.8], [42.4, -349.6]]
+  const norte = [[39.4, -367.6], [43.6, -366.8], [49.6, -365], [50, -362.4], [47, -359.4], [42.6, -360], [39.2, -361.8], [38.6, -364.8]]
+  const camas = [media, ese, estrella, bosque, prado, norte]
+  conjunto(X, Z, 0, (bloqueo, plantar) => {
+    for (let i = 0; i < 12; i++) bloqueo(3.6 * cos(i * PI / 6), 3.6 * sin(i * PI / 6), 1.5)
+    for (const c of camas) { const f = c.map((q) => p(...q)); cerco(bloqueo, [...f, f[0]], .55) }
+    for (const [x, z, h, f] of [[44.6, -363, 6.8, 'bare'], [38.8, -351, 7, 'bare'], [66.6, -341.4, 6.4, 'bare'], [66.4, -352.4, 2.6, 'pruned'], [60.4, -338, 3.8, 'pruned'], [55, -339.4, 3.6, 'pruned'], [71, -350, 3.8, 'pruned'], [71, -343, 4, 'pruned'], [70.8, -357.6, 4, 'pruned'], [48, -338.6, 5.2, 'thin'], [41.4, -341.6, 5.4, 'bare']]) plantar(...p(x, z), h, f)
+    return (g) => {
+      const { caja, tubo, globo, viga } = g
+      const suelo = [[35, -372.6], [69.4, -363.2], [70.6, -357], [71.2, -334.6], [66.6, -334.2], [26.2, -345], [28.6, -352]].map((q) => p(...q))
+      losas(g, suelo, .15, 0xcfcbc1, [[[62.6, -363], [62.4, -346]], [[62.4, -346], [55, -338.4]], [[62.4, -346], [71, -344.8]], [[56.4, -340.4], [54.6, -345]], [[44, -369.6], [51, -360]], [[43.8, -357], [45, -340.6]], [[30.4, -349], [36, -349]], [[62.5, -354], [59, -357]], [[34.4, -359], [38, -360]]].map((j) => j.map((q) => p(...q))))
+      const pila = arco(0, 0, 4.9, 0, 2 * PI, 20)
+      for (let i = 0; i < 20; i++) { const [a, b] = pila[i], [c, e] = pila[i + 1], giro = atan2(-(e - b), c - a); caja((a + c) / 2, .34, (b + e) / 2, 1.6, .42, .26, 0xc4847c, giro); viga([a, .96, b], [c, .96, e], .03, 0x5b4a38); viga([a, .5, b], [a, 1, b], .035, 0x5b4a38) }
+      abanico(g, pila, .42, 0x4f9f93)
+      for (const s of lados) for (const d of lados) caja(s * 2.5, 1.75, d * 2.5, .8, 3.2, .8, 0x57554d, .4)
+      caja(0, 3.55, 0, 6.6, .5, 6.6, 0xd6cfbf, .4); caja(0, 3.3, 0, 6.9, .14, 6.9, 0x9d978a, .4); caja(0, 3.84, 0, 5.6, .1, 5.6, 0xb9b2a4, .4)
+      caja(0, .6, 0, 1.3, .7, 1.3, 0x8b8579); globo(0, 1.2, 0, .5, 0xe6e4dc, .7)
+      for (const k of lados) {
+        globo(k * .9, 4.35, 0, .46, 0xf0eee8, .32)
+        viga([k * 1.2, 4.45, 0], [k * 1.75, 5.1, .1], .13, 0xf0eee8); viga([k * 1.75, 5.1, .1], [k * 1.45, 5.45, .1], .11, 0xf0eee8); viga([k * .6, 4.5, 0], [k * .1, 5.2, -.2], .14, 0xf0eee8)
+      }
+      for (const c of camas) parterre(g, suave(c.map((q) => p(...q)), 3))
+      // Placita trebolada dentro del parterre del ángulo.
+      const [u, v] = p(66.4, -341.6)
+      for (const [s, d] of [[-1, -.6], [1, -.5], [.1, .9]]) abanico(g, arco(u + s, v + d, 1.35, 0, 2 * PI, 10), .49, 0xd9d5cb)
+      for (const [x, z] of [[44, -344.6], [62.4, -341.6], [62.6, -357.8], [44.4, -358], [51.6, -337.6], [36.6, -360]]) lampara(g, ...p(x, z))
+      for (const [x, z, a] of [[43.9, -349, PI / 2], [44.4, -353, PI / 2], [62.6, -349.8, -PI / 2], [56, -361.6, PI], [58, -340.4, 0]]) banca(g, ...p(x, z), a)
+      const [s, d] = p(60.2, -341); caja(s, .9, d, .6, 1.5, .6, 0x33322f); globo(s, 1.95, d, .26, 0x2b2a28, .34)
+    }
+  })
+}
+
+function parqueLongitudinal(conjunto) {
+  // Eje norte-sur entre las manzanas 557 y 561; s crece hacia el norte.
+  conjunto(-19.5, -416, -1.262, (bloqueo, plantar) => {
+    for (const s of [-19, -12.5, -6, .5, 7, 13.5, 20]) for (const k of lados) if (k > 0 || s !== .5) plantar(s, k * 7.4, 5.4 + (s * s % 3) * .7, 'bare')
+    for (const k of lados) cerco(bloqueo, [[-15, k * 4.7], [15, k * 4.7]], .8)
+    cerco(bloqueo, [[-20, -3.6], [-20, -2.4]], .7)
+    return (g) => {
+      const { caja } = g
+      for (const k of lados) {
+        const o = [[-16, k * 5.7], [16, k * 5.7], [16, k * 3.9], [10, k * 3.4], [2, k * 4], [-6, k * 3.4], [-16, k * 3.9], [-16, k * 5.7]]
+        cordon(g, o, .55, 2, .26)
+        abanico(g, o.slice(0, 7), .6, 0x7d7a4c)
+        for (let s = -14.5; s < 15; s += 3.2) g.globo(s, .85, k * 4.7, .42, [0x5d7a45, 0x748a4c, 0x55703f][Math.round(s + 20) % 3], .4)
+        for (let s = -16; s < 15.5; s += 2) g.viga([s, .95, k * 5.7], [s + 2, .95, k * 5.7], .03, 0xd6cfc0)
+      }
+      // Gradas del extremo sur.
+      for (let j = 0; j < 4; j++) caja(-17 - j * .42, .52 - j * .11, 0, .42, .16, 6.6 - j * .2, j % 2 ? 0xcfc4b8 : ladrillo)
+      caja(0, .16, 0, 33, .07, 7.4, 0xd0cabd)
+      for (const s of [-15, -5, 5, 15]) lampara(g, s, s % 10 ? 3 : -3, 0xb5605a)
+      for (const [s, d] of [[-10, 2.6], [0, -2.6], [10, 2.6], [20, 5]]) banca(g, s, d, d > 0 ? PI : 0)
+    }
+  })
+  // Rotonda con árboles al norte del parque y parterres de la mediana sur.
+  conjunto(-16.2, -447, 0, (bloqueo, plantar) => {
+    for (let i = 0; i < 8; i++) bloqueo(3.9 * cos(i * PI / 4), 3.9 * sin(i * PI / 4), 1.7)
+    plantar(-1.6, .8, 7.4, 'bare'); plantar(1.8, -1.6, 6.6, 'bare'); plantar(.8, 2.4, 6, 'pruned')
+    return (g) => { const r = arco(0, 0, 5.2, 0, 2 * PI, 18); cordon(g, r, .35, 1.8, .24); abanico(g, r, .42, 0x8d8a5a) }
+  })
+  conjunto(-3.4, -357.2, .279, (bloqueo, plantar) => {
+    for (const s of [-19, -12, -3, 4, 12, 19]) plantar(s, 0, 5.6 + (s * s % 4) * .5, 'bare')
+    return (g) => { for (const [a, b] of [[-23.5, -9], [-6, 7.5], [10, 23.5]]) { const o = [[a, 0], [a + 1.4, -2.4], [b - 1.4, -2.4], [b, 0], [b - 1.4, 2.4], [a + 1.4, 2.4], [a, 0]]; cordon(g, o, .3, 1.7, .22, .13); abanico(g, o.slice(0, 6), .36, 0x74893f) } }
+  })
+}
+
+function trianguloDeJuegos(conjunto) {
+  const X = 143, Z = -270, p = local(X, Z), borde = [[137.4, -289.6], [152.6, -254.6], [134.6, -254.6], [137.4, -289.6]].map((q) => p(...q))
+  conjunto(X, Z, 0, (bloqueo, plantar) => {
+    cerco(bloqueo, borde.slice(0, 3), .45); cerco(bloqueo, borde.slice(2), .45)
+    for (const [x, z] of [[136.4, -262], [136.8, -271]]) plantar(...p(x, z), 5.4, 'bare')
+    return (g) => {
+      const { caja, tubo, viga } = g
+      cordon(g, borde, .5, 1.5, .3)
+      // Pila seca de piedra en el vértice, columpios, torres techadas y tobogán.
+      const [a, b] = p(139, -283.4)
+      cordon(g, arco(a, b, 1.8, 0, 2 * PI, 12), .75, 1, .3); caja(a, .8, b, 1.6, .9, 1.4, 0x8d867a, .5); caja(a, 1.4, b, .8, .6, .8, 0xa39c8e, .9)
+      const colores = [0xb8453c, 0x4a8f9f, 0xd2a43a, 0x4f8f5a]
+      for (const [k, [x, z]] of [[139.4, -262.6], [141.2, -266.4]].entries()) {
+        const [s, d] = p(x, z)
+        for (const i of lados) for (const j of lados) viga([s + i * .75, .13, d + j * .75], [s + i * .75, 2.9, d + j * .75], .08, colores[k])
+        caja(s, 1.35, d, 1.6, .08, 1.6, 0xb5a58c)
+        for (const i of lados) { g.paño([s + i * 1, 2.85, d - 1], [s + i * 1, 2.85, d + 1], [s, 3.6, d], [s, 3.6, d], colores[(k + 1) % 4]); g.paño([s - 1, 2.85, d + i], [s + 1, 2.85, d + i], [s, 3.6, d], [s, 3.6, d], 0xd2a43a) }
+      }
+      const [s, d] = p(145, -263)
+      viga([s - 1.4, 2.3, d - .3], [s + 2.4, .35, d + .4], .5, 0xd2a43a); viga([s - 1.4, 2.42, d - .6], [s + 2.4, .47, d + .1], .1, 0xb8453c); viga([s - 1.4, 2.42, d], [s + 2.4, .47, d + .7], .1, 0xb8453c)
+      for (const j of [-.55, 0]) viga([s - 2.2, .13, d + j - .1], [s - 1.4, 2.4, d + j - .05], .07, 0x4a8f9f)
+      for (let j = 0; j < 5; j++) viga([s - 2.1 + j * .16, .45 + j * .42, d - .65], [s - 2.1 + j * .16, .45 + j * .42, d - .1], .05, 0x4a8f9f)
+      const [u, v] = p(142, -275)
+      for (const k of lados) for (const j of lados) viga([u + k * 1.8, .13, v + j * .8], [u + k * 1.8, 2.3, v], .07, colores[1])
+      viga([u - 1.8, 2.3, v], [u + 1.8, 2.3, v], .08, colores[1])
+      for (const k of [-.9, .9]) { tubo(u + k, 1.45, v, .015, 1.7, hierro); caja(u + k, .58, v, .46, .05, .22, 0x2f3234) }
+      lampara(g, ...p(139.6, -274), 0xd2a43a)
+    }
+  })
+  // Terreno de la futura plaza: tierra y arbolitos con tutores de madera.
+  conjunto(106, -330, 0, (bloqueo, plantar) => {
+    const p = local(106, -330), A = [[98, -352], [101, -345], [95, -340], [104, -337], [111, -343], [92, -331], [99, -329], [108, -329], [116, -334], [96, -320], [105, -319], [114, -321], [122, -325], [121, -315]]
+    for (const [i, [x, z]] of A.entries()) plantar(...p(x, z), 2.6 + i % 3 * .5, 'thin')
+    return (g) => {
+      for (const [x, z] of A) { const [s, d] = p(x, z); for (const [i, j] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) g.tubo(s + i, .8, d + j, .035, 1.35, 0x9d8a68); for (const y of [.7, 1.3]) for (const k of lados) { g.caja(s, y, d + k * .4, .86, .05, .03, 0x9d8a68); g.caja(s + k * .4, y, d, .03, .05, .86, 0x9d8a68) } }
+      for (const [x, z, r] of [[118, -311, 1.3], [112, -313, 1], [120, -313.6, .9], [90, -323, .8]]) { const [s, d] = p(x, z); g.globo(s, .1, d, r, 0x9d8d76, r * .45); g.caja(s + r, .3, d + .3, .7, .4, .5, 0xb58a72, r) }
+    }
+  })
+}
+
+function pasarela(conjunto) {
+  // Paso elevado de hormigón con barandas y discos rojos sobre la vía. En cada
+  // torre, un tramo corto baja del tablero al descanso norte y otro largo vuelve
+  // hacia el sur por fuera del pilar, con una meseta a su altura. Cotas deducidas
+  // de seis panorámicas de alrededor.
+  const [X, Z] = [82.6, -368], [u, v] = [18.2, 1.4], L = hypot(u, v), H = 7.4, alto = 5.6, medio = 3.3
+  const crema = 0xd9d0bd, grana = 0xb3262c, barra = 0xa8323a
+  conjunto(X, Z, atan2(v, u), (bloqueo) => {
+    for (const [s, o] of [[0, -1], [L, 1]]) { bloqueo(s, 0, 1); cerco(bloqueo, [[s + o * 1.7, 1.2], [s + o * 1.7, 6.2]], .8); cerco(bloqueo, [[s - o * .3, 2], [s - o * .3, 7.6]], .4) }
+    return ({ caja, viga, paño }) => {
+      const dos = (a, b, c, d, col) => { paño(a, b, c, d, col); paño(d, c, b, a, col) }
+      // Disco de chapa de canto al paso: s, y de los pies, d, giro.
+      const disco = (s, y, d, giro) => {
+        for (const k of lados) {
+          const a = Array.from({ length: 11 }, (_, i) => [s + .3 * cos(i * PI / 5) * cos(giro) + k * .025 * sin(giro), y + .72 + .66 * sin(i * PI / 5), d - .3 * cos(i * PI / 5) * sin(giro) + k * .025 * cos(giro)])
+          for (let i = 1; i < 9; i++) paño(a[0], a[k > 0 ? i : i + 1], a[k > 0 ? i + 1 : i], a[0], grana)
+        }
+      }
+      const baranda = (a, b) => {
+        for (const h of [.28, .52, .76, 1, 1.2]) viga([a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], h > 1.1 ? .055 : .032, barra)
+        const n = Math.max(1, Math.round(hypot(b[0] - a[0], b[2] - a[2]) / 1.5))
+        for (let j = 0; j <= n; j++) { const q = (k) => a[k] + (b[k] - a[k]) * j / n; viga([q(0), q(1), q(2)], [q(0), q(1) + 1.2, q(2)], .045, barra) }
+      }
+      const tramo = (x, y0, d0, y1, d1) => {
+        const n = Math.round((y0 - y1) / .19), w = .68, g = .34
+        for (let j = 0; j < n; j++) caja(x, y0 - (j + .5) * (y0 - y1) / n - .07, d0 + (j + .5) * (d1 - d0) / n, 2 * w, .16, Math.abs(d1 - d0) / n + .04, 0xc4bcae)
+        dos([x - w, y0 - .1 - g, d0], [x + w, y0 - .1 - g, d0], [x + w, y1 - .1 - g, d1], [x - w, y1 - .1 - g, d1], 0xc9c0ae)
+        for (const k of lados) { dos([x + k * w, y0, d0], [x + k * w, y1, d1], [x + k * w, y1 - .1 - g, d1], [x + k * w, y0 - .1 - g, d0], crema); baranda([x + k * w, y0, d0], [x + k * w, y1, d1]) }
+      }
+      caja(L / 2, H - .5, 0, L + 1.6, 1, .3, crema); caja(L / 2, H - .08, 0, L + 1.6, .16, 1.75, crema)
+      for (const k of lados) { caja(L / 2, H - .55, k * .72, L + 1.6, 1.1, .2, crema); baranda([-.8 + (k < 0 ? 1.5 : 0), H, k * .82], [L + .8 - (k < 0 ? 1.5 : 0), H, k * .82]) }
+      for (let j = 0; j <= 9; j++) disco(j * L / 9, H, .82, PI / 2)
+      for (const [s, o] of [[0, -1], [L, 1]]) {
+        const x = s + o * 1.7, dN = -4
+        caja(s, (H - 1) / 2, 0, 1.15, H - 1, 1.7, 0x9d9a92); caja(s, H - 1.5, 0, 1.17, 1, 1.72, 0xc9c1b0)
+        baranda([s + o * .8, H, -.82], [s + o * .8, H, .82]); disco(s + o * .8, H, .82, 0); disco(s + o * .8, H, -.82, 0)
+        tramo(s, H, -.82, alto, dN); tramo(x, alto, dN, medio, -.8); tramo(x, medio, .8, .15, 6.2)
+        // Descanso norte y meseta del pilar.
+        caja((s + x) / 2, alto - .14, dN - .7, 1.7 + 1.4, .28, 1.4, crema); caja(x, medio - .14, 0, 1.4, .28, 1.62, crema)
+        baranda([s - o * .68, alto, dN - 1.4], [x + o * .68, alto, dN - 1.4]); for (const q of [s - o * .68, x + o * .68]) baranda([q, alto, dN], [q, alto, dN - 1.4])
+        baranda([x + o * .68, medio, -.8], [x + o * .68, medio, .8])
+        for (const [q, y, d] of [[s - o * .68, alto, dN - 1.4], [x + o * .68, alto, dN - 1.4], [x + o * .68, alto, dN], [x + o * .68, medio, -.8], [x + o * .68, medio, .8], [x - o * .68, medio, .9], [x + o * .68, .15, 6.2], [x - o * .68, .15, 6.2]]) disco(q, y, d, 0)
+        caja(x, .85, 3.4, .3, 1.5, .3, 0xcac1ae)
+        // Zapata y murete que separa la escalera de la vía.
+        caja(s + o * .9, .18, 3, 3.6, .1, 8.4, 0xcbc6ba); caja(s - o * .3, .62, 4.8, .2, .95, 6, 0xe2dfd6)
+      }
+    }
+  })
+}
+
+export function plazasNoreste(conjunto) {
+  for (const f of [canchaTechada, canchaBasquet, plazuela, parqueLongitudinal, trianguloDeJuegos, pasarela]) f(conjunto)
+}

@@ -1,17 +1,61 @@
 // Ajustes de trazado de la zona noreste. Sin dependencias pesadas: lo leen la
 // geometría de las manzanas, las cubiertas y las pruebas.
 
+import { esquinasNoreste } from './esquinas'
+import { lote } from './lotes'
+
 // Chaflanes: bisel(x, z, a, b, corte, calle, frente), con (x, z) el vértice de
 // la línea municipal y (a, b) el del bordillo, los dos en el contorno original.
-export function chaflanesNoreste(bisel) {}
+export function chaflanesNoreste(bisel) {
+  // Esquina del Liceo Antofagasta en Oblitas y Vásquez.
+  bisel(-606.44, 24.88, -604.83, 23.36, 2.6, 'OBLITAS',
+    lote('3.68 3.1 U#9fc4dc | i.6-3.08:1.1-2.8#eceeee i.05-.4:0-3.1#eceeee i3.28-3.63:0-3.1#eceeee o1.84:2.2x1.5@1.2#4a3c32 z.6#eceeee')[0])
+}
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
-// arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro.
-export function anchosNoreste(align, aceraAncha) {}
+// arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro;
+// mover([x, z, X, Z], ...) lleva una esquina a su posición real.
+export function anchosNoreste(align, aceraAncha, mover) {
+  mover(...esquinasNoreste)
+}
 
 // Aristas que no son fachada (cortes del mapa, medianeras): 'x,z' del vértice
 // inicial en el contorno original.
-export const medianerasNoreste = []
+export const medianerasNoreste = [
+  // Mediana de la vía férrea en Héroes del Chaco y playa abierta al norte del patio.
+  '89.6,-449.1', '91.24,-434.18', '91.53,-413.41', '91.67,-381.64', '89.5,-371.56', '84.97,-359.55', '79.11,-334.72', '83.21,-362.93', '85.24,-395', '84.66,-428.72',
+  '95.06,-386.28', '93.88,-383.16', '48.85,-246.98', '55.99,-266.63', '61.64,-286.97',
+  // Parterres, plazuela, rotonda y triángulo de juegos.
+  '-26.47,-368.26', '21.1,-354.63', '19.38,-347.73', '-28.42,-360.46',
+  '135.13,-295.34', '137.75,-296.73', '155.13,-257.47', '151.55,-258.39',
+  '131.7,-305.52', '102.19,-368.37', '102.98,-370.45', '133.33,-306.39',
+  '27.03,-347.42', '61.65,-338.22', '66.45,-340.64', '65.61,-335.41', '26.63,-345.8',
+  '-18.16,-452.54', '-14.64,-453.03', '-11.27,-451.11', '-10.05,-445.84', '-12.12,-442.72', '-15.74,-441.52', '-17.52,-441.84', '-20.54,-444.35', '-21.35,-445.97', '-20.79,-449.75',
+  // Campo de las Aldeas SOS, cortado por el borde del mapa.
+  '336.97,-310.51', '329.93,-283.31', '330.43,-281.33',
+  // El borde del mapa parte estas manzanas hacia La Plata; al parque Unión sólo
+  // le da la espalda el coliseo.
+  '-818.21,14.33', '-820.9,116.53', '-579.88,370.79', '-565.83,272.14',
+]
 
 // Puntos donde no debe levantarse una casa interior genérica.
-export const enPatiosNoreste = (x, z) => false
+export const dentro = (p, x, z) => {
+  let c = false
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c
+  return c
+}
+export const patios = [
+  // Patio ferroviario, con sus galpones en ferrocarril.js.
+  [[-112, -166], [-64, -156], [-20, -172], [44, -236], [80, -322], [40, -186], [28, -124], [14, -88], [-8, -4], [-52, 160], [-76, 158], [-88, 82], [-104, 30], [-100, 0], [-118, -40], [-124, -80]],
+  // Aldeas SOS, con sus casas en aldeas.js.
+  [[100, -450], [160, -432], [240, -392], [312, -338], [340, -311], [332, -278], [248, -294], [238, -290], [218, -220], [168, -236], [143, -306], [106, -384]],
+  // Centros de manzana de Barrio Jardín con casas bajas a los cuatro lados.
+  [[66, -154], [126, -140], [130, -124], [68, -134]], [[102, -188], [142, -204], [146, -184], [106, -168]], [[-46, -326], [-30, -326], [-30, -312], [-46, -312]],
+  // Medianas y plazas.
+  // Regimiento y Hospital Obrero, con sus pabellones en cuarteles.js.
+  // Patio del Liceo Antofagasta y callejón que entra desde Oblitas.
+  [[-641, 27], [-606, 27], [-606, 62], [-641, 62]], [[-764, -24], [-755, -24], [-755, 13], [-764, 13]],
+  [[-872, -396], [-766, -383], [-757, -241], [-862, -250]], [[-848, -215], [-755, -200], [-749, -134], [-847, -131]],
+  [[80, -452], [96, -452], [98, -384], [78, -330]], [[-32, -372], [24, -356], [22, -344], [-32, -358]], [[24, -350], [70, -346], [68, -332], [24, -342]], [[130, -300], [140, -300], [160, -254], [130, -254]], [[98, -374], [138, -304], [128, -302], [96, -366]],
+]
+export const enPatiosNoreste = (x, z) => (x > -130 && x < 345 && z > -455 && z < 165 || x < -748 && z < -130 || x < -604 && z > -26 && z < 64) && patios.some((p) => dentro(p, x, z))

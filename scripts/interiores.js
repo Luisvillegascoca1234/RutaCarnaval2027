@@ -20,12 +20,15 @@ const server = await createServer({ configFile: false, server: { middlewareMode:
 try {
   const cargar = (n) => server.ssrLoadModule(`/src/world/${n}.js`)
   const { originalRing } = await cargar('lineaMunicipal')
-  const ciudad = (await server.ssrLoadModule('/src/world/city.json')).default
+  // Con las manzanas del borde oeste, que no están en city.json.
+  const ciudad = (await cargar('startBlocks')).default
   const aristas = new Map()
-  for (const [tipo, anillo] of ciudad.blocks) {
+  for (const [tipo, ...anillos] of ciudad.blocks) {
     if (tipo !== 1) continue
-    const r = originalRing(anillo)
-    r.forEach((a, k) => aristas.set(a.join(), [a, r[(k + 1) % r.length]]))
+    for (const anillo of anillos) {
+      const r = originalRing(anillo)
+      r.forEach((a, k) => aristas.set(a.join(), [a, r[(k + 1) % r.length]]))
+    }
   }
   const filas = []
   for (const [fichero, lista] of modulos.map((m) => (Array.isArray(m) ? m : [m, m])))

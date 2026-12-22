@@ -1,0 +1,88 @@
+// Patio ferroviario de la Av. Héroes del Chaco: vías, coches estacionados,
+// galpones y la locomotora azul y amarilla. Trazado del satélite; colores y
+// alturas, de las panorámicas de agosto de 2015.
+const { cos, sin, PI, hypot, atan2 } = Math
+const lados = [-1, 1]
+const riel = 0x5f4d42, azul = 0x24365c, amarillo = 0xd8b13a, crema = 0xe2ddcf, chapa = 0x5a4238
+
+// Cada vía es una poligonal; los rieles se reparten en conjuntos cortos para
+// que se dibujen con su celda.
+const vias = [
+  [[84.6, -447], [86.6, -420], [88.2, -392], [85.4, -372], [79.4, -345], [72, -315], [63, -284], [55.6, -262], [47.6, -243]],
+  [[88, -447], [89.8, -420], [91, -393], [88, -372], [81, -343], [75, -315], [66.6, -284], [59, -258], [50, -232]],
+  [[47.6, -243], [30, -224], [9, -200], [-16, -171], [-36, -148]],
+  [[50, -232], [36, -204], [24, -178], [15, -140], [7, -104]],
+  [[-36, -148], [-55, -120], [-72, -92]],
+]
+const largo = 17.4
+// Coches: [x, z, rumbo del eje, tipo]. 0 coche azul de techo blanco, 1 locomotora, 2 bodega.
+const fila = (a, b, n, tipo) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * (i + .5) / n, a[1] + (b[1] - a[1]) * (i + .5) / n, atan2(b[1] - a[1], b[0] - a[0]), tipo])
+const coches = [
+  ...fila([29.5, -238], [8.6, -212.4], 2, 2), ...fila([8.6, -212.4], [-36, -147], 4, 0),
+  ...fila([22.4, -180.6], [8.6, -104.6], 4, 0), ...fila([5.4, -91], [-9, -50], 2, 0),
+  ...fila([-51, -118], [-62, -62], 3, 2), ...fila([-88, -92], [-120, -60], 2, 0), ...fila([-48, 52], [-57, 92], 2, 0), ...fila([-37, 54], [-54, 116], 3, 0),
+  [57.6, -262.4, atan2(-14, 4.6), 1],
+]
+
+function coche({ caja, tubo }, tipo) {
+  const L = tipo === 1 ? 13.6 : largo - .7, y0 = 1.05
+  for (const s of [-L * .32, L * .32]) { caja(s, .62, 0, 2.7, .55, 1.7, 0x2b2927); for (const k of lados) for (const r of [-.85, .85]) caja(s + r, .5, k * .62, .72, .72, .14, 0x3a3735) }
+  if (tipo === 2) {
+    caja(0, y0 + 1.1, 0, L, 2.3, 2.6, 0x7a4a3c); caja(0, y0 + 2.42, 0, L + .2, .3, 2.3, 0x9a8a80); caja(0, y0 + 2.62, 0, L, .14, 1.2, 0x8d7d74)
+    for (const k of lados) { caja(0, y0 + 1.1, k * 1.33, 2.4, 2, .06, 0x643a30); for (let j = -3; j <= 3; j++) if (j) caja(j * L / 7.4, y0 + 1.1, k * 1.32, .1, 2.2, .05, 0x5a332a) }
+    return
+  }
+  if (tipo === 0) {
+    caja(0, y0 + 1.05, 0, L, 2.1, 2.7, azul); caja(0, y0 + 2.26, 0, L, .36, 2.6, crema); caja(0, y0 + 2.52, 0, L - .3, .26, 1.7, 0xefece2)
+    for (const k of lados) {
+      caja(0, y0 + 1.42, k * 1.36, L - 1.6, .74, .04, 0x1b2230); caja(0, y0 + .72, k * 1.36, L, .13, .05, amarillo)
+      for (let j = 0; j < 9; j++) caja(-L / 2 + 1.6 + j * (L - 3.2) / 8, y0 + 1.42, k * 1.38, .22, .8, .04, azul)
+    }
+    return
+  }
+  // Locomotora: capó largo, cabina en un extremo y franjas en damero.
+  caja(0, y0 + .1, 0, L, .4, 2.7, 0x2b2927); caja(-1.2, y0 + 1.25, 0, L - 3.4, 1.9, 2.1, azul); caja(L / 2 - 1.5, y0 + 1.5, 0, 2.6, 2.4, 2.6, azul)
+  caja(L / 2 - 1.5, y0 + 2.76, 0, 2.9, .16, 2.8, 0x3a4a6a); caja(-1.2, y0 + 2.26, 0, L - 3.6, .14, 1.7, 0x38404e)
+  for (const k of lados) {
+    for (const [h, t] of [[.7, .28], [1.5, .3], [2, .16]]) { caja(-1.2, y0 + h, k * 1.07, L - 3.4, t, .04, amarillo); caja(L / 2 - 1.5, y0 + h, k * 1.32, 2.6, t, .04, amarillo) }
+    for (let j = 0; j < 5; j++) caja(-L / 2 + 2 + j * 1.7, y0 + 1.72, k * 1.09, 1.1, .5, .04, 0x20252e)
+    caja(L / 2 - 1.5, y0 + 2.2, k * 1.33, 1.5, .6, .04, 0x1b2230)
+    caja(-1.2, y0 + .95, k * 1.34, L - 3.4, .05, .05, 0x8b8f92)
+  }
+  caja(L / 2 - .18, y0 + 2.2, 0, .06, .6, 1.9, 0x1b2230); tubo(-3, y0 + 2.6, 0, .22, .5, 0x2b2927)
+}
+
+// Galpón a dos aguas; n naves iguales pegadas a lo ancho.
+function galpon({ caja, paño }, L, W, h, sube, muro, techo, n = 1) {
+  const w = W / n
+  for (let k = 0; k < n; k++) {
+    const d = -W / 2 + (k + .5) * w
+    caja(0, h / 2, d, L, h, w - .05, muro)
+    for (const j of lados) {
+      paño([-L / 2 - .4, h, d + j * w / 2], [L / 2 + .4, h, d + j * w / 2], [L / 2 + .4, h + sube, d], [-L / 2 - .4, h + sube, d], j > 0 ? techo : techo + 0x0b0a0a)
+      paño([j * L / 2, h, d - w / 2], [j * L / 2, h, d + w / 2], [j * L / 2, h + sube, d], [j * L / 2, h + sube, d], muro)
+      caja(j * (L / 2 + .04), h * .42, d, .08, h * .8, w * .42, 0x4a3a34)
+    }
+    if (n > 1) for (let j = 0; j < 9; j++) caja(-L / 2 + (j + .7) * L / 9.4, h + sube + .22, d, L / 16, .4, 1.8, 0xd9cfa0)
+    else for (let j = 0; j < 5; j++) caja(-L / 2 + (j + .6) * L / 5.2, h + sube * .55, d + w * .23, 1.6, .12, .9, 0xc9c4b4)
+  }
+}
+
+export function ferrocarrilNoreste(conjunto) {
+  for (const linea of vias) for (let i = 0; i + 1 < linea.length; i++) {
+    const [a, b] = linea[i], [c, e] = linea[i + 1], L = hypot(c - a, e - b)
+    conjunto((a + c) / 2, (b + e) / 2, atan2(e - b, c - a), () => ({ caja }) => {
+      for (const k of lados) caja(0, .215, k * .5, L + .1, .1, .07, riel)
+      for (let s = -L / 2 + .6; s < L / 2; s += 2.4) caja(s, .15, 0, .24, .05, 2, 0x7d6c5a)
+    })
+  }
+  for (const [x, z, giro, tipo] of coches) conjunto(x, z, giro, (bloqueo) => {
+    if (tipo === 1) for (let s = -6; s <= 6; s += 1.6) bloqueo(s, 0, 1.35)
+    return (g) => coche(g, tipo)
+  })
+  const eje = 1.806
+  for (const [x, z, L, W, h, sube, muro, techo, n] of [
+    [-91, -41, 64, 11.4, 4.6, 2.6, 0x8d7a68, chapa], [-71, -41, 74, 12, 4.8, 2.7, 0x8d7a68, chapa], [-43.5, -91, 34, 10, 4.6, 2.4, 0x9a6a55, 0x6a5048],
+    [-54, -36, 28, 9, 4.6, 2.2, 0x94806c, 0x5f473d], [-82, 58, 44, 9.6, 4.2, 2.2, 0x8d7a68, 0x5f473d], [-38, 0, 74, 47, 7.4, 3.2, 0x8f8a84, 0x8f9296, 3],
+  ]) conjunto(x, z, eje, () => (g) => galpon(g, L, W, h, sube, muro, techo, n))
+}

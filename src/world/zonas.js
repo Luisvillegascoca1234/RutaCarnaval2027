@@ -7,8 +7,8 @@ import { anchosEste, chaflanesEste, medianerasEste, enPatiosEste } from './este/
 import { anchosSureste, chaflanesSureste, medianerasSureste, enPatiosSureste } from './sureste/trazado'
 import { anchosOeste, chaflanesOeste, medianerasOeste, enPatiosOeste } from './oeste/trazado'
 
-export const anchosZonas = (align, aceraAncha) => {
-  for (const f of [anchosNoreste, anchosEste, anchosSureste, anchosOeste]) f(align, aceraAncha)
+export const anchosZonas = (align, aceraAncha, mover) => {
+  for (const f of [anchosNoreste, anchosEste, anchosSureste, anchosOeste]) f(align, aceraAncha, mover)
 }
 export const chaflanesZonas = (bisel) => {
   for (const f of [chaflanesNoreste, chaflanesEste, chaflanesSureste, chaflanesOeste]) f(bisel)
