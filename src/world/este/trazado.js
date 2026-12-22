@@ -10,6 +10,9 @@ export function chaflanesEste(bisel) {
   bisel(-25.3, 556.67, -27.17, 557.81, 4.5, 'LEÓN', curva('curvaLadrilloEs', 11.2, 0xb9b09c, 4.5, { fondo: 3.2 }))
   bisel(-35.19, 552.68, -34.26, 554.95, 3, 'LEÓN', curva('curvaEs', 9.5, 0xcdc2ac, 3, { fondo: 2, f: 0xe3dfd3, ca: 0xcdc2ac, base: 3.4,
     vanos: [['puerta', 1.3, 1.3, 2.5, 0x2e2a28], ['ventana', 4.75, 1.7, 1, 0x6b4632], ['ventana', 7.3, 1.7, 1, 0x6b4632]] }))
+  // Ochava de adobe con el anuncio pintado del taller.
+  bisel(-38.57, 566.96, -36.68, 565.18, 2.1, 'LEÓN', predio(1, 'casaEs', 4.9, 0xb8a487, [], { o: [0, 3], f: 0xb8a487, baja: '', muroHasta: 0, sinBajante: true, sinPlaca: true, fondo: 3, zoc: [.8, 0x9d8d76], pinta: [[.2, 2.8, 1.05, 3.9, 0x3f78ab]],
+    rot: [['DIESELMAR', 1.5, 3.35, 2.25, .6, null, 0xd8b045, .02], ['LABORATORIO|ESPECIALIZADO EN|BOMBAS INYECTORAS|E INYECTORES', 1.5, 2.1, 2.1, 1.5, null, 0xe6ebee, .02]] }))
   bisel(22.65, 380.79, 21.58, 378.95, 4.8, 'AROMA', curva('curvaBlancaEs', 11.2, 0xe3e1d9, 4.8, { fondo: 3.4 }))
   bisel(151.2, 406.31, 149.47, 407.39, 3, 'BRASIL', curva('curvaSalmonEs', 7.4, 0xcf8a74, 3, { fondo: 2.1 }))
 }
@@ -26,6 +29,9 @@ export function anchosEste(align) {
     [114.09, 36.05, 126.5, -12.65], [112.27, 37.11, 125.43, -14.51],
     [100.95, 85.94, 111.43, 46.31], [99.12, 87, 110.36, 44.47],
     [71.34, 193.35, 98.25, 96.19, 2], [69.46, 194.39, 97.18, 94.35, 2])
+  // La manzana del borde este es en el mapa una tira de dos metros: el fondo de
+  // sus casas, medido en el satélite, llega unos trece.
+  align(11, [425.93, 183.98, 400.14, 280.34], [427.76, 182.92, 401.2, 282.17])
   // Raika Bakovic frente a la antigua terminal y hasta León: la acera este
   // está dibujada sobre la calzada.
   align(-0.8,
@@ -126,6 +132,8 @@ export const medianerasEste = [
   '90.09,338.26', '81.19,336.28', '91.43,295.55', '103.58,253.44', '112.56,255.96',
   '114.36,368.55', '104.22,350.71', '108.14,348.1', '107,342.01', '97.42,339.88', '119.85,257.74', '124.87,258.75', '128.31,266.56', '132.37,270.7', '146.72,276.5', '135.33,281.33', '128.07,290.9', '114.93,339.65', '115.94,349.69', '123.96,362.96',
   '123.23,347.26', '122.53,340.27', '134.93,294.27', '140.15,287.38', '149.67,283.53', '130.7,359.62',
+  // Plazuela abierta entre la terminal y Aroma: suelo y quiosco en plazas.js.
+  '104.84,391.77', '43.28,375.33', '49.23,369.92', '63.1,361.27', '69.66,368.31', '83.32,371.64', '93.79,368.79', '102.05,383.08',
   // Jardines centrales de Villarroel y paseo arbolado del este: sin edificios.
   '264.43,261.55', '187.7,242.15', '383.45,293.77', '279.95,264.76', '268.59,245.57', '264.34,244.53', '280.12,195.85',
   '264.63,260.87', '279.74,265.5', '383.83,292.35', '277.8,195.24',
@@ -146,7 +154,7 @@ const terminal = (x, z) => {
 const jardinBrasil = (x, z) => z > 405 && z < 455 && (x - 103.46) * .961 + (z - 450.62) * .277 < 21
 // Placita del pabellón, esqueleto de hormigón de Villarroel, que se ve por dentro, y
 // depósitos de la empresa de agua.
-const abiertos = (x, z) => (x > 268 && x < 302 && z > 626 && z < 656) || (x > 178 && x < 240 && z > 168 && z < 238) ||
+const abiertos = (x, z) => (x > 43 && x < 105 && z > 361 && z < 392) || (x > 268 && x < 302 && z > 626 && z < 656) || (x > 178 && x < 240 && z > 168 && z < 238) ||
   Math.hypot(x - 174, z - 151) < 14 || Math.hypot(x - 134, z - 190) < 14
 // Explanadas y jardines del recinto cultural entre León y 1 de Noviembre.
 const recintoCultural = (x, z) => {
