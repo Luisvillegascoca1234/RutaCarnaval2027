@@ -15,10 +15,13 @@ El mapa de partida ponía a casi todas las calles un ancho supuesto: 10,6, 13,1 
 
 - Las diferencias de menos de 0,7 m no se tocan.
 - La foto da bien el ancho, pero su posición se desvía de 1 a 3 m. El centro de la calle se conserva, salvo que lo contradigan la foto y las calles vecinas.
-- No cuentan los edificios retirados de la línea, las chapas de obra ni una lectura dudosa sin otra que la apoye.
+- Una lectura dudosa sólo cuenta si otra foto de la misma calle da el mismo ancho.
+- Una cuadra se dibuja recta: donde se estrecha o se abre por el camino, el juego lleva el ancho medio y puede separarse uno o dos metros de la foto.
+- En la Panamericana, donde el mapa lleva dos vías juntas, el hueco no se estrecha porque una acabaría dentro de una manzana.
+- No cuentan los edificios retirados de la línea ni las chapas de obra.
 - La ruta del Carnaval no se mueve: sus bordillos llevan las graderías y el desfile. En la 6 de Agosto las fotos dan unos 29 m entre muros y el juego tiene 24,5; la calzada coincide.
 - En las avenidas con jardín central que el juego dibuja como una sola calzada (Brasil, Sargento Flores, Villarroel, Ejército y el norte de Potosí), medir un lado no estrecha la avenida.
-- Los puntos escritos a mano junto a una fachada la acompañan con `src/world/seguirMuro.js`.
+- Los puntos escritos a mano junto a una fachada la acompañan con `src/world/seguirMuro.js`, y lo que hay en la acera acompaña al muro y al bordillo.
 
 ## Medidas por calle
 
@@ -68,7 +71,7 @@ Medianas de cada calle; una misma calle puede tener cuadras más anchas y más e
 | Montesinos | 1598 | 9 | 10,6 → 15,7 | 8,0 → 8,9 | 46 % |
 | Murguía | 2569 | 22 | 10,4 → 11,3 | 6,2 → 6,2 | 36 % |
 | Oblitas | 692 | 30 | 10,6 → 11,1 | 6,2 → 6,5 | 90 % |
-| Pagador | 2645 | 82 | 10,6 → 12,9 | 6,2 → 7,4 | 88 % |
+| Pagador | 2645 | 81 | 10,6 → 12,9 | 6,2 → 7,5 | 88 % |
 | Pasaje A | 74 | 0 | – → – | – → – | 0 % |
 | Pasaje B | 74 | 0 | – → – | – → – | 0 % |
 | Pasaje Baptista 2 | 146 | 1 | – → – | 3,2 → 6,5 | 54 % |
@@ -85,7 +88,7 @@ Medianas de cada calle; una misma calle puede tener cuadras más anchas y más e
 | Rodriguez | 1368 | 26 | 10,6 → 16,0 | 6,2 → 8,7 | 60 % |
 | Rotonda Ex-Terminal | 71 | 0 | – → – | – → – | 0 % |
 | San Felipe | 368 | 15 | 13,7 → 15,1 | 9,2 → 9,1 | 100 % |
-| Santa Bárbara | 477 | 2 | – → – | 11,0 → 4,0 | 25 % |
+| Santa Bárbara | 477 | 0 | – → – | – → – | 0 % |
 | Santa Cruz | 157 | 1 | 10,6 → 11,2 | 6,8 → 6,6 | 44 % |
 | Sargento Tejerina | 711 | 0 | – → – | – → – | 0 % |
 | Soria Galvarro | 1786 | 51 | 9,0 → 8,9 | 4,7 → 5,0 | 77 % |
