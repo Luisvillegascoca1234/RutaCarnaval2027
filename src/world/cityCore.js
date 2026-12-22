@@ -971,7 +971,7 @@ export function createCityCore(scene, options = {}) {
     }
   }
   for (const c of cells.values()) {
-    c.hasFront = !!c.inscripciones || c.items.some((w) => w.front)
+    c.hasFront = !!c.inscripciones || !!c.cercanos || c.items.some((w) => w.front)
   }
   const lots = [...cells.values()].flatMap((c) => c.items)
   let ocupado = () => false
@@ -1099,7 +1099,7 @@ export function createCityCore(scene, options = {}) {
         touchedCells.add(c)
     }
     for (const c of touchedCells) {
-      c.hasFront = !!c.inscripciones || c.items.some((w) => w.front)
+      c.hasFront = !!c.inscripciones || !!c.cercanos || c.items.some((w) => w.front)
       if (c.group) {
         c.dirty = true
         needsRebuild = true

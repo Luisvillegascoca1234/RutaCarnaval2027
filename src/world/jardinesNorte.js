@@ -60,7 +60,7 @@ const color=new T.Color()
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
 function registrarPaseo(cell,disco) {
-  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,inscripciones}={}) {
+  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,inscripciones,cercano}={}) {
     const c=cell(x,z)
     // Lo que tiene cotas propias (gradas, pasarelas) no se mueve: su piso tampoco.
     // Lo que va entero ya viene trasladado de una pieza (moverEntero.js).
@@ -88,8 +88,7 @@ function registrarPaseo(cell,disco) {
       ;(c.inscripciones??=[]).push((signos,texto)=>inscripciones((titulo,w,h,color,plano)=>
         texto(signos,titulo,w,h,plano,color,transformar)))
     }
-    const trazo=trazar(obstaculo,arbol)
-    ;(c.paseos??=[]).push((batch,cylinder,esfera)=>{
+    const envolver=(dibujar)=>(batch,cylinder,esfera)=>{
       const pt=(s,y,d)=>{
         const [a,b]=punto(s,d)
         return [a,y,b]
@@ -112,7 +111,7 @@ function registrarPaseo(cell,disco) {
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
       }
       const desde=batch.p.length,caras=batch.i.length
-      trazo({caja,tubo,globo,paño,viga})
+      dibujar({caja,tubo,globo,paño,viga})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.
       if(cotaAbsoluta)for(let i=desde;i<batch.p.length;i+=3)
@@ -121,7 +120,13 @@ function registrarPaseo(cell,disco) {
       // Alturas medidas sobre la rasante anterior a relieveOeste.js.
       if(sinAlza)for(let i=desde;i<batch.p.length;i+=3)
         batch.p[i+1]-=alzaOeste(batch.p[i],batch.p[i+2])
-    })
+    }
+    const trazo=trazar(obstaculo,arbol)
+    ;(c.paseos??=[]).push(envolver(trazo))
+    if(cercano){
+      c.hasFront=true
+      ;(c.cercanos??=[]).push(envolver(cercano))
+    }
   }
 }
 

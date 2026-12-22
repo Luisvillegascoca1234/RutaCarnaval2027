@@ -173,21 +173,21 @@ function parqueFlores(conjunto) {
   })
 }
 
-// Pabellones, patios y arboleda del regimiento al norte de Sargento Flores.
+// Coliseo cerrado del regimiento al norte de Sargento Flores (el edificio azul,
+// los pabellones, patios y arboleda están en ./cuartelCamacho.js).
 function regimiento(conjunto) {
-  const pab = (x, z, giro, ...a) => conjunto(x, z, giro, () => (g) => pabellon(g, ...a))
-  pab(-928, -296, .14, 38, 13, 3.6, 0xd8cfb8, 0x49536e); pab(-935, -293, PI / 2 + .14, 20, 10, 3.6, 0xd8cfb8, 0x4f5a76); pab(-915, -290, PI / 2 + .14, 20, 10, 3.6, 0xd8cfb8, 0x4f5a76)
-  arbolar(conjunto, [[-957, -284, 9, 'pine'], [-951, -282, 8], [-945, -281.6, 9, 'pine'], [-939, -280, 8.4], [-930, -279, 7.6], [-921, -277, 9, 'pine'], [-912, -276, 8], [-905, -275, 7.4], [-901, -283, 9, 'pine'], [-900, -292, 8.6], [-961, -293, 8.6], [-967, -286, 7.4], [-881, -271, 7.4, 'pine'], [-887, -274, 6.6]])
   // Coliseo cerrado: base de ladrillo con marcos ocres, alero y testero de calamina.
   conjunto(-1008.2, -287.9, .214, () => (g) => {
     const { caja, paño, viga, tubo, globo } = g, f = -8, b = -48, perfil = [[-17, 6.3], [-10.6, 10.2], [0, 12.2], [10.6, 10.2], [17, 6.3]]
     caja(0, 3.15, (f + b) / 2, 34, 6.3, f - b, 0xa8623e)
     for (let i = 0; i < 4; i++) {
       const [s0, y0] = perfil[i], [s1, y1] = perfil[i + 1]
-      paño([s0, y0, f + .5], [s1, y1, f + .5], [s1, y1, b], [s0, y0, b], i < 2 ? 0xa9b2b6 : 0x7d8f9c)
+      paño([s0, y0, f + .5], [s1, y1, f + .5], [s1, y1, b], [s0, y0, b], i < 2 ? 0xb4bcc0 : 0x899aa6)
       paño([s0, 6.2, f + .1], [s1, 6.2, f + .1], [s1, y1, f + .1], [s0, y0, f + .1], 0xb7bcc0)
       paño([s0, 6.2, b], [s1, 6.2, b], [s1, y1, b], [s0, y0, b], 0xb7bcc0)
     }
+    // Tragaluces metálicos en la cumbrera vistos en Mapillary 20-07-2025.
+    for (let d = f - 4; d > b + 3; d -= 5.2) caja(0, 12.28, d, 5.4, .18, 2.2, 0xd9e0e2)
     for (let s = -16; s < 17; s += 1.6) { const k = abs(s) < 10.6 ? 12.2 - abs(s) * .189 : 10.2 - (abs(s) - 10.6) * .61; caja(s, (6.3 + k) / 2, f + .13, .05, k - 6.3, .04, 0x99a0a4) }
     for (const s of [-16.8, -8.4, 0, 8.4, 16.8]) caja(s, 3.15, f + .06, .5, 6.3, .2, 0xc48a34)
     for (const y of [4.9, 6.2]) caja(0, y, f + .07, 34, .26, .2, 0xc48a34)
@@ -204,60 +204,16 @@ function regimiento(conjunto) {
   }, { inscripciones: (escribir) => escribir('COLISEO CERRADO', 4.2, .5, 0xe8e6e0, (u, v) => [-2.4 + u, 7.5 + v, -7.72]) })
 }
 
-// Av. La Paz: pórtico, edificio de comando y jardín arbolado tras la verja.
+// Av. La Paz: arbolado de vereda y pabellón lejano al norte del pórtico
+// (el pórtico, el comando, el jardín y el patio de honor están en ./cuartelCamacho.js).
 const enVerja = (s, d) => [-777.1 - .1044 * s - .9945 * d, -395.13 - .9945 * s + .1044 * d]
 const alNorte = (s, d) => [-788.17 - .1058 * s - .9944 * d, -500.41 - .9944 * s + .1058 * d]
 function cuartelLaPaz(conjunto) {
-  // Vista desde la avenida: s crece hacia el sur y d hacia el fondo.
-  // El pórtico avanza de una pieza con el muro norte, que toca su primera torre.
-  conjunto(...moverEntero(-786.6, -495.9, PI / 2, -4.5), () => (g) => {
-    const { caja, tubo, viga } = g
-    for (const k of lados) {
-      garita(g, k * 4.5, 0, 2, 2.2, 6.4, k)
-      for (const a of [-.75, 0, .75]) for (const b of [-.85, .85]) caja(k * 4.5 + a, 6.65, b, .45, .5, .45, a ? ocre : pardo)
-      // Garita con su cañón.
-      garita(g, k * 4.6, -2.4, 2.1, 1.8, 2.5, k + 7)
-      caja(k * 4.6, 1.6, -3.33, .9, 1, .04, 0xc9c4b4); caja(k * 4.6, 2.55, -2.4, 2.3, .12, 2, 0x4a3a2c)
-      for (const j of lados) { disco(g, k * 4.6 + j * .75, 3.3, -2.4, .62, PI / 2, 0x26231f); disco(g, k * 4.6 + j * .76, 3.3, -2.4, .3, PI / 2, crema) }
-      viga([k * 4.6, 3.3, -1.7], [k * 4.6, 4.1, -4.4], .2, ocre); caja(k * 4.6, 3.4, -2.2, 1.3, .5, .8, pardo)
-      caja(k * 3.2, 1.3, .2, .12, 2.6, 2, 0x26231f)
-    }
-    caja(0, 5.55, 0, 7.2, 1.5, .5, 0xc0502e); caja(0, 5.55, -.28, 7, 1.3, .03, 0xcc5a34)
-    for (const k of lados) disco(g, k * 2.9, 5.55, -.32, .46, 0, 0x2a2422, 14)
-    caja(0, .1, 16, 6.6, .06, 31, 0xa7a39a); for (const k of lados) { caja(k * 3.5, .4, 16, .3, .8, 30, 0xc9c0a8); for (let d = 3; d < 30; d += 4) { caja(k * 3.5, .75, d, .55, 1.5, .55, ocre); caja(k * 3.5, 1.55, d, .7, .1, .7, 0xd9cdb4) } }
-    tubo(-1.4, .8, 4, .04, 1.4, 0xc0502e)
-  }, { entero: true, inscripciones: (escribir) => { escribir('RA-1', 1.4, .5, 0x1f1a18, (u, v) => [-u, 5.85 + v, -.34]); escribir('ELIODORO CAMACHO', 4.6, .44, 0x1f1a18, (u, v) => [-u, 5.25 + v, -.34]) } })
-  // Comando: dos plantas camufladas, almenas y torre sobre el acceso.
-  conjunto(...moverEntero(-815.4, -497, 1.4), () => (g) => {
-    const { caja, paño } = g, L = 58, W = 8.6, h = 6.4, e = -W / 2
-    caja(0, h / 2, 0, L, h, W, ocre); camuflaje(g, [L / 2, e], [-L / 2, e], 0, h, 2)
-    for (const k of lados) paño([-L / 2 - .3, h, k * (W / 2 + .4)], [L / 2 + .3, h, k * (W / 2 + .4)], [L / 2 - 4, h + 1.9, 0], [-L / 2 + 4, h + 1.9, 0], 0xb8443a)
-    for (const k of lados) paño([k * (L / 2 + .3), h, -W / 2 - .4], [k * (L / 2 + .3), h, W / 2 + .4], [k * (L / 2 - 4), h + 1.9, 0], [k * (L / 2 - 4), h + 1.9, 0], 0xb8443a)
-    for (const y of [1.7, 4.7]) for (let s = -26; s <= 26; s += 3.6) if (abs(s) > 5) { caja(s, y, e - .04, 1.3, 1.5, .08, 0xb9bcb4); caja(s, y, e - .07, 1.1, 1.3, .08, 0x3f4448) }
-    for (const s of [-24, 0, 24]) {
-      const a = s ? 5 : 8.4, b = s ? 7.6 : 8.4
-      caja(s, b / 2, e - .6, a, b, 1.6, ocre); camuflaje(g, [s + a / 2, e - 1.4], [s - a / 2, e - 1.4], 0, b - 1.3, s + 5)
-      caja(s, b - .5, e - .6, a + .3, 1, 1.9, 0xb9bcb2)
-      for (let q = -a / 2 + .3; q < a / 2; q += .9) caja(s + q, b + .25, e - 1.35, .5, .5, .4, 0xb9bcb2)
-    }
-    caja(0, 1.5, e - 1.42, 2.4, 3, .1, 0x2a2624); caja(0, 3.3, e - 1.44, 2.8, .5, .1, 0xa03a30); caja(0, 5, e - 1.44, 2.2, 1.6, .1, 0x4a5058)
-  }, { entero: true })
   const pab = (x, z, giro, ...a) => conjunto(x, z, giro, () => (g) => pabellon(g, ...a))
-  pab(-807, -444, 1.47, 44, 5.4, 3.2, 0xcbb894, 0x6f3a36); pab(-838, -420, -.12, 56, 6, 3.2, 0xcbb894, 0x6f3a36); pab(...alNorte(31, 34), 1.465, 44, 8, 3.8, ocre, 0xb7a48c); pab(...alNorte(80, 26), 1.465, 30, 9, 3.6, 0xc9bfa6, 0xb4b2ac)
-  // Suelo del jardín, senderos, fuente y busto.
-  conjunto(...enVerja(58, 0), 0, () => (g) => {
-    const X = enVerja(58, 0), q = (s, d) => { const [x, z] = enVerja(s, d); return [x - X[0], z - X[1]] }
-    suelo(g, [q(27, .6), q(93, .6), q(93, 21), q(27, 22)], .12, 0xb3a68a)
-    for (const [a, b, c, d] of [[34, 6, 58, 3], [58, 3, 86, 7], [36, 15, 60, 11], [60, 11, 88, 15], [46, 3, 48, 18], [70, 3, 72, 18]]) { const [x0, z0] = q(a, b), [x1, z1] = q(c, d); tramos([[x0, z0], [x1, z1]], (x, z, L, giro) => { g.caja(x, .15, z, L, .04, 1.7, 0xd2cabc, giro); g.caja(x, .2, z, L, .12, 1.95, 0xb0563c, giro); g.caja(x, .21, z, L, .13, 1.7, 0xd2cabc, giro) }) }
-    const [a, b] = q(44, 15); muro(g, arco(a, b, 1.8), .1, .7, .25, 0xc9c0a8); g.caja(a, .9, b, .7, 1.6, .7, 0xd8d2c0)
-    const [c, d] = q(77, 11); g.caja(c, 1, d, 1, 2, 1, 0x7d7c74); g.globo(c, 2.3, d, .3, 0x4a453c, .4)
-  })
-  const pinos = [[34, 3.2, 10], [39, -1.2, 9], [44, 6, 11], [50, 2.8, 12], [53, 8, 10], [59.6, -1, 10], [63, 5.6, 11], [68, 2.6, 12], [72, 9, 10], [79, 4, 9], [83.6, 3, 12.5], [88, 8, 9.6], [40, 11, 9], [58, 15, 10], [66, 16, 11], [30, 9, 10], [27, 16, 11], [81, 16, 10]]
-  arbolar(conjunto, pinos.map(([s, d, h], i) => [...enVerja(s, d), h, i % 5 === 4 ? 'copa' : 'pine']))
+  pab(...alNorte(80, 26), 1.465, 30, 9, 3.6, 0xc9bfa6, 0xb4b2ac)
   arbolar(conjunto, [[8.2, 10, 'pine'], [15, 6, 'bare'], [22.4, 7.4, 'pruned'], [29.6, 11, 'pine'], [38, 10, 'pine'], [46.4, 7, 'pruned'], [54, 11, 'pine'], [62, 6.4, 'bare'], [69, 10.5, 'pine'], [75, 8, 'pruned'], [83, 11.5, 'pine']].map(([s, h, f]) => [...enVerja(s, -1.8), h, f]))
   arbolar(conjunto, [[8, 9, 'pine'], [15, 6, 'bare'], [22, 7, 'pruned'], [30, 6, 'bare'], [38, 9.5, 'pine'], [48, 6, 'bare']].map(([s, h, f]) => [...alNorte(s, -1.8), h, f]))
-  arbolar(conjunto, [[4, 3, 11], [10, 5, 9], [14, 2.6, 8], [22, 3, 8], [40, 4, 10], [46, 3, 9], [52, 5, 11], [58, 3, 10], [65, 6, 9], [74, 4, 11], [86, 5, 10], [98, 4, 11], [112, 6, 9], [126, 4, 10], [30, 24, 11], [18, 25, 10], [44, 25, 9]].map(([s, d, h], i) => [...alNorte(s, d), h, i % 3 ? 'copa' : 'pine']))
-  conjunto(...alNorte(24, 9), 1.465, () => ({ caja, tubo, viga }) => { caja(0, .12, 0, 28, .1, 15, 0xa9705e); for (const k of lados) { tubo(k * 13, 1.6, 0, .09, 3.2, 0x8d9296); caja(k * 12.2, 3.2, 0, .08, 1.1, 1.8, 0xe6e4dc); viga([k * 13, 3.1, 0], [k * 12.2, 3.2, 0], .07, 0x8d9296) } })
+  arbolar(conjunto, [[4, 3, 11], [10, 5, 9], [14, 2.6, 8], [22, 3, 8], [40, 4, 10], [46, 3, 9], [52, 5, 11], [58, 3, 10], [65, 6, 9], [74, 4, 11], [86, 5, 10], [98, 4, 11], [112, 6, 9], [126, 4, 10]].map(([s, d, h], i) => [...alNorte(s, d), h, i % 3 ? 'copa' : 'pine']))
 }
 
 // Mediana de la Av. La Paz, cortada frente a la Sotomayor y frente al pórtico.

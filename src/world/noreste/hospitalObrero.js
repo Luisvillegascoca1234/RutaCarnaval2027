@@ -1,0 +1,541 @@
+import { ShapeUtils, Vector2 } from 'three'
+import { altitude } from '../grade'
+
+// Hospital Obrero Nº 4 (Caja Nacional de Salud), entre Av. Sargento Flores,
+// Av. La Paz, calle Lira y la callejuela oeste. Planta, cubiertas y patios de
+// la imagen satelital (Bing, Esri junio 2025) y las aéreas de Mapillary del
+// 19-07-2025; fachadas, portada y carpintería de Street View (2015-2024).
+const { cos, sin, hypot, atan2, max, min, round, PI } = Math
+const lados = [-1, 1]
+
+const blanco = 0xe9ebe6, crema = 0xe3e0d3, zocGris = 0x979388
+const verdeCns = 0x26624d, verdeClaro = 0x3b8a64, techoVerde = 0x2e8c56
+const techoAzul = 0x2347b4, techoGris = 0xbac2c6, techoClaro = 0xcfd4d4, techoOxido = 0x7c4f40
+const vidrio = 0x43535c, vidrioClaro = 0x5c727c, marcoOsc = 0x344842
+const cortinas = [0xc9a882, 0xb87a82, 0xd9d2be, 0x8ea49e, 0xd0c29a]
+const hormigon = 0xc6c1b5, acera = 0xd2cdc2, cesped = 0x56753f, piedra = 0x9c927d
+
+// Polígono horizontal que sigue el relieve natural del suelo.
+function suelo({ paño }, pts, y, color) {
+  const v = pts.map(([a, b]) => new Vector2(a, b))
+  for (const t of ShapeUtils.triangulateShape(v, [])) {
+    const [a, b, c] = t.map((i) => v[i]), q = (p) => [p.x, y, p.y]
+    const giro = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+    paño(...(giro < 0 ? [q(a), q(b), q(c), q(c)] : [q(a), q(c), q(b), q(b)]), color)
+  }
+}
+
+const tramos = (pts, hacer) => {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [a, b] = pts[i], [c, e] = pts[i + 1], L = hypot(c - a, e - b)
+    if (L > .05) hacer((a + c) / 2, (b + e) / 2, L, atan2(-(e - b), c - a), [a, b], [c, e])
+  }
+}
+
+// Cotas extremas de un bloque nivelado sobre la ladera (cotaAbsoluta: true).
+function cotasBloque(x, z, giro, L, W) {
+  const pt = (s, d) => altitude(x + s * cos(giro) - d * sin(giro), z + s * sin(giro) + d * cos(giro))
+  const e = [pt(-L / 2, -W / 2), pt(L / 2, -W / 2), pt(-L / 2, W / 2), pt(L / 2, W / 2), pt(0, 0)]
+  return { y0: max(...e) - .35, base: min(...e) - .6 }
+}
+
+// Fila de ventanas individuales sobre una cara de un bloque del hospital.
+function filaVentanas(g, s0, s1, y, d, k, n, { ancho = 1.6, alto = 1.35, marco = marcoOsc, tono = 0 } = {}) {
+  const { caja } = g, paso = (s1 - s0) / n
+  for (let i = 0; i < n; i++) {
+    const s = s0 + (i + .5) * paso
+    caja(s, y, d + k * .025, ancho + .16, alto + .16, .06, marco)
+    caja(s, y, d + k * .045, ancho, alto, .04, (i + tono) % 5 === 0 ? cortinas[(i + tono) % cortinas.length] : vidrio)
+    caja(s, y - alto / 2 - .07, d + k * .07, ancho + .24, .09, .14, 0xd4d2c8)
+  }
+}
+
+// Carpintería fina de una fila de ventanas (nivel de detalle cercano).
+function partelucesFila(g, s0, s1, y, d, k, n, { ancho = 1.6, alto = 1.35, marco = verdeCns } = {}) {
+  const { caja } = g, paso = (s1 - s0) / n
+  for (let i = 0; i < n; i++) {
+    const s = s0 + (i + .5) * paso
+    caja(s, y, d + k * .072, .06, alto, .04, marco)
+    caja(s, y + alto * .18, d + k * .072, ancho, .05, .04, marco)
+  }
+}
+
+// Cubierta a dos aguas con alero pintado de verde CNS y hastiales.
+function cubiertaDosAguas(g, L, W, y, sube, color, { muro = blanco, vuelo = .45, alero = verdeCns, clara } = {}) {
+  const { paño, caja } = g, a = L / 2 + vuelo, b = W / 2 + vuelo, t = y + sube, c2 = clara ?? (color - 0x070706)
+  paño([-a, y, b], [a, y, b], [a, t, 0], [-a, t, 0], color)
+  paño([a, y, -b], [-a, y, -b], [-a, t, 0], [a, t, 0], c2)
+  for (const k of lados) {
+    paño([k * L / 2, y, -W / 2], [k * L / 2, y, W / 2], [k * L / 2, t - .08, 0], [k * L / 2, t - .08, 0], muro)
+    caja(0, y - .04, k * (W / 2 + vuelo * .6), L + vuelo * 2, .22, .16, alero)
+    caja(k * (L / 2 + .06), y - .06, 0, .18, .22, W + vuelo * 2, alero)
+  }
+  caja(0, t + .04, 0, L + vuelo * 2, .12, .26, alero)
+}
+
+// Extractor eólico / ventilador de techo y equipo de aire acondicionado (LOD cercano).
+function extractor(g, s, y, d) {
+  g.caja(s, y + .22, d, .58, .44, .58, 0x9aa0a4)
+  g.tubo(s, y + .62, d, .34, .38, 0xc9ced0)
+  g.globo(s, y + .84, d, .34, 0xd8dcde, .16)
+}
+function equipoAC(g, s, y, d, k) {
+  g.caja(s, y, d + k * .26, .82, .56, .34, 0xd9d8d0)
+  g.caja(s - .16, y, d + k * .44, .38, .38, .03, 0x3b4042)
+}
+
+// Ambulancia blanca de la CNS con franja verde y cruz verde.
+function ambulancia(conjunto, x, z, giro) {
+  conjunto(x, z, giro, () => ({ caja }) => {
+    caja(0, .92, 0, 5.1, .92, 1.92, 0xf2f4f0)
+    caja(-.5, 1.82, 0, 3.8, .92, 1.86, 0xf2f4f0)
+    caja(1.75, 1.62, 0, .9, .62, 1.72, 0x2d3a42)
+    caja(-.5, 1.18, 0, 3.84, .18, 1.95, verdeCns)
+    caja(0, 2.34, 0, .28, .14, .95, 0x2456c4)
+    for (const s of [-1.5, 1.55]) for (const d of lados) caja(s, .38, d * .88, .66, .66, .22, 0x1e2022)
+  }, {
+    entero: true,
+    cercano: ({ caja }) => {
+      // Cruces verdes en ambos costados y en el techo, faros y parabrisas.
+      for (const k of lados) {
+        caja(-.5, 1.72, k * .95, .72, .22, .03, verdeCns)
+        caja(-.5, 1.72, k * .95, .22, .72, .03, verdeCns)
+        caja(-1.6, 1.76, k * .94, .9, .54, .03, 0x2c3c44)
+      }
+      caja(-.5, 2.3, 0, .82, .03, .26, verdeCns)
+      caja(-.5, 2.3, 0, .26, .03, .82, verdeCns)
+      caja(2.56, .88, 0, .06, .26, 1.5, 0xd8dce0)
+      caja(-2.56, 1.3, 0, .06, .16, 1.7, 0xb82e2c)
+    },
+  })
+}
+
+// Coche estacionado en el patio o estacionamiento del hospital.
+function cochePatio(conjunto, x, z, giro, color) {
+  conjunto(x, z, giro, () => ({ caja }) => {
+    caja(0, .68, 0, 4.1, .58, 1.68, color)
+    caja(-.18, 1.22, 0, 2.25, .52, 1.48, 0x2a3136)
+    caja(-.18, 1.5, 0, 2.05, .07, 1.44, color)
+    for (const s of [-1.25, 1.25]) for (const d of lados) caja(s, .34, d * .78, .58, .58, .18, 0x1e2022)
+  }, { entero: true })
+}
+
+export function hospitalObrero(conjunto) {
+  // 1) Suelos diferenciados: estacionamiento oeste, jardinera trapezoidal blanca,
+  //    patio jardín norte y atrio de acceso sobre Av. La Paz.
+  conjunto(-800, -172, 0, (bloqueo, plantar) => {
+    // Arbolado real del hospital (Bing + Mapillary 19-07-2025):
+    // isleta oeste, jardín norte entre alas y frente arbolado sobre La Paz.
+    for (const [x, z, h, f] of [
+      [-825.5, -187, 8.5, 'copa'], [-824.5, -178, 7.6, 'copa'], [-823, -167, 8.2, 'copa'], [-819.5, -162, 6.8, 'copa'],
+      [-813, -177, 7.4, 'copa'], [-815, -203, 9.2, 'copa'],
+      [-780, -201, 10.5, 'copa'], [-776, -193, 11.2, 'copa'], [-782, -190, 9.5, 'pine'], [-775, -185, 8.8, 'copa'],
+      [-756, -188, 10.4, 'pine'], [-755, -197, 8.4, 'copa'], [-758, -163, 7.6, 'copa'], [-756, -155, 6.8, 'copa'],
+    ]) plantar(x + 800, z + 172, h, f)
+    return (g) => {
+      const p = (x, z) => [x + 800, z + 172], P = (pts) => pts.map((q) => p(...q))
+      // Explanada oeste de estacionamiento y patio de servicio suroeste (losa gris-crema clara).
+      suelo(g, P([[-843, -208], [-805, -205], [-798, -132], [-843, -132]]), .145, 0xcac5b9)
+      // Juntas de dilatación y pasos en el estacionamiento oeste.
+      for (const z of [-195, -180, -165, -150, -138]) g.caja(-24, .152, z + 172, 32, .01, .14, 0xaba599)
+      // Jardinera trapezoidal blanca del estacionamiento (muy visible desde el aire).
+      const isla = P([[-829.5, -195.5], [-824, -195.5], [-819.5, -163], [-823, -160], [-828.5, -168]])
+      suelo(g, isla, .34, 0x708552)
+      tramos([...isla, isla[0]], (s, d, L, giro) => {
+        g.caja(s, .28, d, L + .18, .28, .48, 0xe8e5dc, giro)
+        g.caja(s, .43, d, L + .22, .06, .54, 0xf2f0e8, giro)
+      })
+      // Patio jardín interior entre las alas norte.
+      suelo(g, P([[-788, -204], [-771, -201.5], [-771, -182], [-788, -182]]), .15, cesped)
+      // Atrio de acceso frontal sobre Av. La Paz (adoquín/cemento claro + rampa ambulancias).
+      suelo(g, P([[-761, -200], [-752.5, -199], [-748, -145], [-761, -145]]), .15, acera)
+      // Jardineras verdes flanqueando la escalinata principal.
+      suelo(g, P([[-758.5, -196.5], [-753.2, -195.8], [-752.2, -182], [-758.5, -182]]), .22, cesped)
+      suelo(g, P([[-758.5, -169], [-751.5, -169], [-750.5, -152], [-758.5, -152]]), .22, cesped)
+      // Calzada curva de acceso y salida de ambulancias (pavimento gris medio).
+      suelo(g, P([[-759.5, -190], [-752.5, -197.5], [-752.2, -193], [-758.5, -185], [-758.5, -167], [-751, -161], [-751.5, -156], [-759.5, -164]]), .16, 0x9b9890)
+    }
+  }, { entero: true })
+
+  // 2) Tinglado largo de estacionamiento sobre el borde oeste (x -846..-839.5, z -212..-135)
+  //    y cobertizo + subestación eléctrica en el frente norte (Av. Sargento Flores).
+  const Lting = 76, Wting = 6.2
+  conjunto(-843.2, -173.5, 1.545, () => (g) => {
+    const { y0, base } = cotasBloque(-843.2, -173.5, 1.545, Lting, Wting), h = 3.5
+    // Pared trasera oeste y cubierta inclinada oxidada hacia el patio.
+    g.caja(0, (base + y0 + h) / 2, Wting / 2 - .18, Lting, y0 + h - base, .32, 0xa89b88)
+    g.paño([-Lting / 2, y0 + h + .3, Wting / 2], [Lting / 2, y0 + h + .3, Wting / 2], [Lting / 2, y0 + h - .5, -Wting / 2], [-Lting / 2, y0 + h - .5, -Wting / 2], techoOxido)
+    for (let s = -Lting / 2 + 2; s <= Lting / 2 - 2; s += 6.2) g.caja(s, (base + y0 + h - .5) / 2, -Wting / 2 + .2, .16, y0 + h - .5 - base, .16, 0x5c5854)
+  }, { cotaAbsoluta: true })
+
+  // Cobertizo noroeste de calamina gris (visto sobre el muro de piedra en sv_hosp_flores_oeste)
+  // y caseta de subestación eléctrica (sv_hosp_flores_porton).
+  conjunto(-831.5, -208.5, .145, () => (g) => {
+    const { y0, base } = cotasBloque(-831.5, -208.5, .145, 17, 7), h = 3.9
+    g.caja(0, (base + y0 + h) / 2, 0, 17, y0 + h - base, 6.4, 0x8f8a82)
+    g.paño([-8.8, y0 + h + .35, 3.6], [8.8, y0 + h + .35, 3.6], [8.8, y0 + h - .15, -3.6], [-8.8, y0 + h - .15, -3.6], 0x9aa0a2)
+  }, { cotaAbsoluta: true })
+
+  conjunto(-817.5, -206.8, .145, () => (g) => {
+    const { y0, base } = cotasBloque(-817.5, -206.8, .145, 7.6, 5.2), h = 4.4
+    g.caja(0, (base + y0 + h) / 2, 0, 7.6, y0 + h - base, 5.2, 0xa8a395)
+    g.caja(0, y0 + h + .1, 0, 8, .22, 5.6, 0x8d887d)
+  }, {
+    cotaAbsoluta: true,
+    cercano: (g) => {
+      const { y0 } = cotasBloque(-817.5, -206.8, .145, 7.6, 5.2)
+      // Subestación / racks de aisladores vistos sobre la tapia en Street View.
+      for (const s of [-5.2, -4.4, -3.6]) {
+        g.tubo(s, y0 + 2.4, -.5, .07, 4.8, 0x7a7872)
+        g.caja(s, y0 + 3.4, -.5, .36, .16, .9, 0x5c5f62)
+      }
+      g.caja(-4.4, y0 + 3.1, -.5, 2.2, .12, .12, 0x5c5f62)
+      for (const s of [-2.4, -.8, .8, 2.4]) g.caja(s, y0 + 4.35, -2.65, .14, .18, .35, 0x7c786e)
+    },
+  })
+
+  // 3) ALA OESTE N-S (3 plantas + hastial con 3 galerías triples enmarcadas en verde CNS
+  //    hacia Av. Sargento Flores + cubierta gris a dos aguas con extractores eólicos).
+  {
+    const cx = -804, cz = -185.5, giro = 1.545, L = 35, W = 13.6, h = 10.4
+    const { y0, base } = cotasBloque(cx, cz, giro, L, W)
+    conjunto(cx, cz, giro, () => (g) => {
+      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
+      g.caja(0, (base + y0 + 1.1) / 2, 0, L + .1, y0 + 1.1 - base, W + .1, zocGris)
+      cubiertaDosAguas(g, L, W, y0 + h, 2.4, techoGris, { clara: 0xaeb6ba })
+      // Caras largas (oeste d>0 y este d<0): ventanas por planta, no bandas lisas.
+      for (let p = 0; p < 3; p++) {
+        const y = y0 + 1.9 + p * 3.1
+        filaVentanas(g, -L / 2 + 2, L / 2 - 2, y, W / 2, 1, 9, { ancho: 1.75, alto: 1.45, tono: p * 2 })
+        filaVentanas(g, -L / 2 + 2, L / 2 - 2, y, -W / 2, -1, 8, { ancho: 1.75, alto: 1.45, tono: p + 1 })
+      }
+      // Hastial norte (s = -L/2, el que mira de frente a Av. Sargento Flores en sv_hosp_flores_porton):
+      // tres pisos de galerías triples acristaladas recercadas por marcos verdes finos + ventanita en el tímpano.
+      const fn = -L / 2
+      for (let p = 0; p < 3; p++) {
+        const y = y0 + 2.0 + p * 3.05, b = p === 0 ? 5.6 : 8.6, al = 2.15
+        // Fondo claro rehundido + 4 perfiles del marco verde perimetral (sin tapar los vidrios).
+        g.caja(fn - .04, y, 0, .08, al, b, 0xddd9cc)
+        for (const k of lados) {
+          g.caja(fn - .14, y + k * (al / 2 + .09), 0, .28, .18, b + .36, verdeCns)
+          g.caja(fn - .14, y, k * (b / 2 + .09), .28, al + .36, .18, verdeCns)
+        }
+        // Tres vanos acristalados separados por machones claros; en planta baja, puerta rojiza a la izquierda.
+        const vanos = p === 0 ? [-1.35, 1.35] : [-2.8, 0, 2.8]
+        for (const d of vanos) {
+          g.caja(fn - .10, y + .12, d, .06, 1.68, 2.1, p === 0 && d > 0 ? 0x9c463b : vidrioClaro)
+          g.caja(fn - .13, y + .38, d, .04, 1.05, 1.85, p === 0 && d > 0 ? 0xa85245 : cortinas[(p + Math.round(Math.abs(d))) % cortinas.length])
+        }
+        if (p > 0) for (const d of [-1.4, 1.4]) g.caja(fn - .12, y, d, .14, al, .34, 0xebe8df)
+      }
+      // Ventanita cuadrada del tímpano norte y marquesina del acceso norte.
+      g.caja(fn - .06, y0 + h + 1.25, 0, .12, 1.15, 1.35, 0x343a3c)
+      g.caja(fn - 1.4, y0 + 3.15, -1.6, 2.8, .22, 6.2, verdeCns)
+      for (const d of [-4.2, -1.6, 1.1]) g.caja(fn - 2.4, (base + y0 + 3.1) / 2, d, .24, y0 + 3.1 - base, .24, verdeCns)
+    }, {
+      cotaAbsoluta: true,
+      cercano: (g) => {
+        for (let p = 0; p < 3; p++) {
+          const y = y0 + 1.9 + p * 3.1
+          partelucesFila(g, -L / 2 + 2, L / 2 - 2, y, W / 2, 1, 9, { ancho: 1.75, alto: 1.45 })
+        }
+        // Barandillas metálicas en las galerías del hastial norte + extractores en la cumbrera.
+        const fn = -L / 2
+        for (let p = 1; p < 3; p++) {
+          const y = y0 + 1.4 + p * 3.05
+          g.caja(fn - .34, y, 0, .05, .85, 8.2, 0x4a5250)
+          for (let d = -3.8; d <= 3.8; d += .95) g.caja(fn - .34, y, d, .04, .9, .04, 0x353b3a)
+        }
+        for (const s of [-11, -3.5, 4, 11.5]) extractor(g, s, y0 + h + 2.35, 0)
+      },
+    })
+  }
+
+  // 4) PABELLÓN CENTRAL-NORTE DE TECHO VERDE (2 plantas, cubierta verde CNS 2025).
+  {
+    const cx = -791, cz = -193.5, giro = 1.545, L = 21, W = 11.8, h = 6.7
+    const { y0, base } = cotasBloque(cx, cz, giro, L, W)
+    conjunto(cx, cz, giro, () => (g) => {
+      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
+      cubiertaDosAguas(g, L, W, y0 + h, 1.15, techoVerde, { clara: 0x287c4b })
+      for (let p = 0; p < 2; p++) filaVentanas(g, -L / 2 + 1.8, L / 2 - 1.8, y0 + 1.8 + p * 3.0, -W / 2, -1, 5, { ancho: 1.7, alto: 1.35 })
+    }, { cotaAbsoluta: true })
+  }
+
+  // 5) ALA NORESTE (junto a Av. La Paz y Sargento Flores): 2 plantas, cubierta
+  //    verde CNS brillante (junio/julio 2025) y acceso de Emergencias / Ambulancias.
+  {
+    const cx = -766.5, cz = -191, giro = 1.466, L = 20, W = 12.8, h = 6.8
+    const { y0, base } = cotasBloque(cx, cz, giro, L, W)
+    conjunto(cx, cz, giro, () => (g) => {
+      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
+      g.caja(0, y0 + 3.45, 0, L + .18, .22, W + .18, verdeCns)
+      cubiertaDosAguas(g, L, W, y0 + h, 1.5, 0x33935c, { clara: 0x2b804e })
+      // Cara este hacia Av. La Paz (d = -W/2): ventanas altas y acceso vidriado de emergencias.
+      filaVentanas(g, -L / 2 + 1.6, L / 2 - 1.6, y0 + 5.0, -W / 2, -1, 5, { ancho: 1.75, alto: 1.3, tono: 2 })
+      filaVentanas(g, -L / 2 + 1.6, 2.5, y0 + 1.8, -W / 2, -1, 3, { ancho: 2.1, alto: 1.5, tono: 1 })
+      // Entrada vidriada de emergencias + alero verde en la mitad norte.
+      g.caja(5.8, y0 + 1.5, -W / 2 - .06, 3.6, 2.7, .12, 0xd8dfd8)
+      g.caja(5.8, y0 + 1.5, -W / 2 - .12, 3.1, 2.4, .06, vidrioClaro)
+      g.caja(5.8, y0 + 3.05, -W / 2 - 1.1, 5.2, .22, 2.2, verdeCns)
+      // Cara norte hacia Sargento Flores (s = -L/2).
+      g.caja(-L / 2 - .08, y0 + 5.0, 0, .14, 1.4, 5.2, vidrio)
+      g.caja(-L / 2 - .08, y0 + 1.8, 0, .14, 1.4, 5.2, vidrio)
+    }, {
+      cotaAbsoluta: true,
+      cercano: (g) => {
+        partelucesFila(g, -L / 2 + 1.6, L / 2 - 1.6, y0 + 5.0, -W / 2, -1, 5, { ancho: 1.75, alto: 1.3 })
+        // Rampa con baranda metálica verde frente a la puerta de emergencias.
+        g.caja(5.8, y0 + .25, -W / 2 - 1.2, 6.2, .5, 2.4, 0xd2cec4)
+        g.caja(5.8, y0 + 1.15, -W / 2 - 2.35, 6.2, .06, .06, verdeCns)
+        for (const s of [2.8, 4.3, 5.8, 7.3, 8.8]) g.caja(s, y0 + .7, -W / 2 - 2.35, .05, .9, .05, verdeCns)
+      },
+    })
+  }
+
+  // 6) CUERPO CENTRAL TRANSVERSAL + TORRE PRINCIPAL DE ACCESO SOBRE AV. LA PAZ
+  //    (fiel a sv_hosp_lapaz_frente.jpg: frontón con ventanita, emblema CNS,
+  //     «HOSPITAL OBRERO Nº 4», 5 ventanas cuadradas, marquesina verde sobre
+  //     4 columnas, escalinata central y terraza de instalaciones atrás).
+  {
+    const cx = -779, cz = -175, giro = -.06, L = 44, W = 13.8
+    const { y0, base } = cotasBloque(cx, cz, giro, L, W)
+    const yPortada = altitude(-757, -175)
+    const hCuerpo = 10.6, hTorre = 12.2
+    // Nivel de la portada principal: anclada a la cota real de La Paz (+1.2 m de escalinata).
+    const basePortada = yPortada + 1.2
+    const topTorre = basePortada + hTorre
+    conjunto(cx, cz, giro, () => (g) => {
+      // Cuerpo central E-O (de x=-801 a x=-767 -> s=-22..12).
+      g.caja(-5, (base + y0 + hCuerpo) / 2, 0, 34, y0 + hCuerpo - base, W, blanco)
+      // Cubierta metálica clara a dos aguas sobre tramo este-central (s=-10..12).
+      {
+        const s0 = -10, s1 = 12, ym = y0 + hCuerpo, sub = 2.0
+        g.paño([s0, ym, W / 2 + .4], [s1, ym, W / 2 + .4], [s1, ym + sub, 0], [s0, ym + sub, 0], techoClaro)
+        g.paño([s1, ym, -W / 2 - .4], [s0, ym, -W / 2 - .4], [s0, ym + sub, 0], [s1, ym + sub, 0], techoGris)
+        for (const k of lados) g.caja(1, ym - .05, k * (W / 2 + .25), s1 - s0 + .4, .22, .16, verdeCns)
+      }
+      // Torre técnica / caja de ascensores y terraza de tanques (s=-20..-9).
+      g.caja(-14.5, (base + y0 + hCuerpo + 1.8) / 2, 1.2, 11, y0 + hCuerpo + 1.8 - base, W + 2.4, crema)
+      g.caja(-14.5, y0 + hCuerpo + 1.9, 1.2, 11.4, .24, W + 2.8, 0xb8bcb8)
+      g.caja(-13.5, y0 + hCuerpo + 3.0, 2.5, 5.2, 2.2, 4.6, blanco)
+      g.caja(-13.5, y0 + hCuerpo + 4.15, 2.5, 5.6, .16, 5.0, verdeCns)
+
+      // TORRE PRINCIPAL DE ACCESO SOBRE AV. LA PAZ (s = 12..22, cara este en s = 22).
+      const sT = 17, fE = 22
+      g.caja(sT, (base + topTorre) / 2, 0, 10, topTorre - base, W + .6, crema)
+      // Hastial triangular mirando a Av. La Paz + faldones laterales y alero verde oscuro.
+      const subT = 2.25
+      g.paño([12, topTorre, W / 2 + .7], [fE + .5, topTorre, W / 2 + .7], [fE + .5, topTorre + subT, 0], [12, topTorre + subT, 0], techoClaro)
+      g.paño([fE + .5, topTorre, -W / 2 - .7], [12, topTorre, -W / 2 - .7], [12, topTorre + subT, 0], [fE + .5, topTorre + subT, 0], techoGris)
+      g.paño([fE, topTorre, -W / 2 - .3], [fE, topTorre, W / 2 + .3], [fE, topTorre + subT - .06, 0], [fE, topTorre + subT - .06, 0], crema)
+      g.caja(fE + .22, topTorre - .06, 0, .48, .3, W + 1.4, verdeCns)
+      // Ventanita cuadrada en el tímpano.
+      g.caja(fE + .05, topTorre + 1.15, 0, .14, 1.1, 1.35, 0x3b4244)
+      // Emblema circular CNS en relieve azul-verdoso encima del rótulo.
+      for (const [r, c, off] of [[.74, 0x4e7a84, .05], [.58, crema, .08], [.42, 0x4e7a84, .10]]) {
+        g.caja(fE + off, basePortada + 8.35, 0, .04, r * 2, r * 2, c)
+      }
+      // 5 ventanas cuadradas sobre la marquesina (sv_hosp_lapaz_frente.jpg).
+      for (const d of [-4.6, -2.3, 0, 2.3, 4.6]) {
+        g.caja(fE + .05, basePortada + 4.95, d, .1, 1.45, 1.38, verdeCns)
+        g.caja(fE + .09, basePortada + 4.95, d, .06, 1.25, 1.18, vidrio)
+      }
+      // Marquesina amplia en voladizo + 4 columnas verdes + vestíbulo vidriado.
+      g.caja(fE + 2.1, basePortada + 3.62, 0, 4.4, .28, 9.6, 0xdfe2dc)
+      g.caja(fE + 4.25, basePortada + 3.62, 0, .18, .32, 9.8, verdeCns)
+      for (const k of lados) g.caja(fE + 2.1, basePortada + 3.62, k * 4.82, 4.4, .32, .16, verdeCns)
+      for (const d of [-4.1, -1.5, 1.5, 4.1]) g.caja(fE + 3.4, basePortada + 1.8, d, .26, 3.55, .26, verdeCns)
+      // Vestíbulo principal (puerta doble + ventanales a los lados).
+      g.caja(fE + .06, basePortada + 1.6, 0, .12, 3.1, 8.2, 0x2c3436)
+      g.caja(fE + .10, basePortada + 1.5, 0, .08, 2.8, 2.6, 0x1e2224)
+      for (const d of [-2.8, 2.8]) g.caja(fE + .10, basePortada + 1.65, d, .08, 2.5, 2.1, 0x6f848c)
+      // Plataforma de acceso y escalinata central bajando hacia Av. La Paz (s = 22..29.5).
+      g.caja(fE + 2.1, (yPortada + basePortada) / 2, 0, 4.5, basePortada - yPortada, 9.8, 0xd4d0c6)
+      for (let e = 0; e < 7; e++) {
+        const yEsc = yPortada + .12 + e * .16, sEsc = fE + 7.2 - e * .45
+        g.caja(sEsc, (yPortada + yEsc) / 2, 0, .48, yEsc - yPortada, 5.6, e % 2 ? 0xc8c4ba : 0xd0ccc2)
+      }
+      // Ventanas de las caras norte y sur del cuerpo central.
+      for (let p = 0; p < 3; p++) {
+        const y = y0 + 1.9 + p * 3.1
+        filaVentanas(g, -9, 11, y, W / 2, 1, 5, { ancho: 1.8, alto: 1.35, tono: p })
+        filaVentanas(g, -9, 11, y, -W / 2, -1, 5, { ancho: 1.8, alto: 1.35, tono: p + 2 })
+      }
+    }, {
+      cotaAbsoluta: true,
+      inscripciones: (escribir) => {
+        escribir('HOSPITAL OBRERO N° 4', 7.4, .56, 0x456e78, (u, v) => [22.14, basePortada + 7.25 + v, -u])
+        escribir('CNS', .72, .34, 0xf2f2ec, (u, v) => [22.14, basePortada + 8.35 + v, -u])
+      },
+      cercano: (g) => {
+        // Pasamanos metálicos verdes en la escalinata, extractores eólicos y tanques en la terraza.
+        for (const d of [-2.85, 0, 2.85]) g.viga([24.2, basePortada + .95, d], [29.4, yPortada + 1.05, d], .055, verdeCns)
+        for (const s of [-7, -2.5, 2, 6.5, 10.5]) extractor(g, s, y0 + hCuerpo + 1.95, 0)
+        // Tanques de agua negros y equipos HVAC sobre la terraza central (Mapillary 19-07-2025).
+        for (const [s, d] of [[-17.2, -1.6], [-17.2, 0.2], [-17.2, 2.0]]) {
+          g.tubo(s, y0 + hCuerpo + 2.65, d, .62, 1.3, 0x222428)
+          g.globo(s, y0 + hCuerpo + 3.32, d, .62, 0x2c3034, .18)
+        }
+        for (const [s, d] of [[-12, -3.2], [-15.5, -3.5], [-10.5, 4.5]]) g.caja(s, y0 + hCuerpo + 2.4, d, 1.5, .9, 1.1, 0xd8d8d0)
+        // Carpintería fina de las 5 ventanas sobre la marquesina.
+        for (const d of [-4.6, -2.3, 0, 2.3, 4.6]) {
+          g.caja(22.14, basePortada + 4.95, d, .04, 1.25, .05, verdeCns)
+          g.caja(22.14, basePortada + 4.95, d, .04, .05, 1.18, verdeCns)
+        }
+      },
+    })
+  }
+
+  // 7) GRAN BLOQUE SUR DE TECHO AZUL INTENSO (4 plantas + ático con lucernario
+  //    y equipos AC sobre Calle Lira — protagonista de sv_hosp_lira_este y oeste).
+  {
+    const cx = -790, cz = -150, giro = 1.555, L = 30, W = 17.6, h = 12.6
+    const { y0, base } = cotasBloque(cx, cz, giro, L, W)
+    conjunto(cx, cz, giro, () => (g) => {
+      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
+      g.caja(0, (base + y0 + 1.0) / 2, 0, L + .1, y0 + 1.0 - base, W + .1, zocGris)
+      // Ático corrido de media planta bajo el faldón azul (sv_hosp_lira_oeste.jpg).
+      g.caja(0, y0 + h + .7, 0, L - .6, 1.4, W - .8, crema)
+      cubiertaDosAguas(g, L, W, y0 + h + 1.4, 2.2, techoAzul, { clara: 0x1b3a98, muro: crema })
+      // Cuerpo escalonado anexo al este (d < 0, 3 plantas).
+      g.caja(1.5, (base + y0 + 9.4) / 2, -W / 2 - 2.6, 22, y0 + 9.4 - base, 5.2, blanco)
+      g.paño([-9.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 10.3, -W / 2], [-9.8, y0 + 10.3, -W / 2], 0x2950c2)
+      // Cornisa verde perimetral bajo el ático.
+      for (const k of lados) g.caja(0, y0 + h - .08, k * (W / 2 + .08), L + .3, .22, .18, verdeCns)
+      g.caja(L / 2 + .08, y0 + h - .08, 0, .18, .22, W + .3, verdeCns)
+
+      // Cara oeste (d = +W/2, vista desde Lira oeste en sv_hosp_lira_oeste.jpg):
+      // ventanas rectangulares anchas por piso con cortinas cálidas (rosadas/amarillas).
+      for (let p = 0; p < 3; p++) {
+        const y = y0 + 2.1 + p * 3.25
+        filaVentanas(g, -L / 2 + 2.2, L / 2 - 2.2, y, W / 2, 1, 6, { ancho: 2.6, alto: 1.5, tono: p + 1 })
+      }
+      // Ventanas del ático en la cara oeste.
+      filaVentanas(g, -L / 2 + 2, L / 2 - 2, y0 + h + .72, W / 2 - .4, 1, 8, { ancho: 1.9, alto: .85, marco: verdeCns })
+      // Cara este (d = -W/2, pisos altos vistos desde Lira este en sv_hosp_lira_este.jpg).
+      for (let p = 0; p < 3; p++) {
+        const y = y0 + 2.1 + p * 3.25
+        filaVentanas(g, -L / 2 + 2, L / 2 - 2, y, -W / 2 - (p < 2 ? 5.2 : 0), -1, 7, { ancho: 1.55, alto: 1.55, tono: p * 3 })
+      }
+      // Testero sur (s = +L/2, mirando a Calle Lira — fiel a sv_hosp_lira_este.jpg):
+      // ventanas asimétricas en los 3 pisos + 4 ventanas en el ático (NO ciego!).
+      const fs = L / 2
+      for (const [d, y, b, al, c] of [
+        [3.6, y0 + 2.3, 1.9, 1.9, vidrio],
+        [3.6, y0 + 5.9, 1.9, 1.9, 0xb87680],
+        [-1.8, y0 + 5.9, 3.2, 1.9, vidrio],
+        [3.6, y0 + 9.6, 1.9, 1.9, vidrio],
+      ]) {
+        g.caja(fs + .04, y, d, .1, al + .16, b + .16, verdeCns)
+        g.caja(fs + .08, y, d, .05, al, b, c)
+      }
+      for (const d of [-4.5, -1.6, 1.4, 4.4]) {
+        g.caja(fs - .26, y0 + h + .78, d, .12, .95, 1.9, verdeCns)
+        g.caja(fs - .22, y0 + h + .78, d, .06, .8, 1.72, vidrio)
+      }
+    }, {
+      cotaAbsoluta: true,
+      cercano: (g) => {
+        const fs = L / 2
+        // Unidades exteriores de aire acondicionado en el hastial sur (sv_hosp_lira_este.jpg).
+        for (const d of [-5.8, -.1, 5.2]) {
+          g.caja(fs + .26, y0 + h + .35, d, .36, .58, .85, 0xd8d6ce)
+          g.caja(fs + .45, y0 + h + .35, d, .03, .38, .38, 0x3b4042)
+        }
+        // Parteluces finos de las caras oeste y sur.
+        for (let p = 0; p < 3; p++) partelucesFila(g, -L / 2 + 2.2, L / 2 - 2.2, y0 + 2.1 + p * 3.25, W / 2, 1, 6, { ancho: 2.6, alto: 1.5 })
+        g.caja(fs + .1, y0 + 5.9, -1.8, .03, 1.9, .08, verdeCns)
+      },
+    })
+  }
+
+  // 8) BLOQUE SURESTE (Av. La Paz y Calle Lira): ala larga de techo gris con
+  //    planchas translúcidas amarillas (Mapillary julio 2025) + bloque esquina.
+  {
+    const cx = -765.5, cz = -151.5, giro = 1.47, L = 32, W = 12.6, h = 9.4
+    const { y0, base } = cotasBloque(cx, cz, giro, L, W)
+    conjunto(cx, cz, giro, () => (g) => {
+      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
+      g.caja(0, y0 + 3.3, 0, L + .16, .2, W + .16, verdeCns)
+      g.caja(0, y0 + 6.4, 0, L + .16, .2, W + .16, verdeCns)
+      cubiertaDosAguas(g, L, W, y0 + h, 1.85, techoGris, { clara: 0xc2c8cc })
+      // Franjas translúcidas amarillentas sobre la falda este (muy distintivas en Mapillary 2025).
+      for (const s of [-9, -2.5, 4, 10]) {
+        g.paño([s + 1.2, y0 + h + .25, -W / 2 - .1], [s - 1.2, y0 + h + .25, -W / 2 - .1], [s - 1.2, y0 + h + 1.65, -.6], [s + 1.2, y0 + h + 1.65, -.6], 0xd9cf76)
+      }
+      for (let p = 0; p < 3; p++) {
+        const y = y0 + 1.8 + p * 3.05
+        filaVentanas(g, -L / 2 + 2, L / 2 - 2, y, -W / 2, -1, 7, { ancho: 1.7, alto: 1.35, tono: p })
+        filaVentanas(g, -L / 2 + 2, L / 2 - 2, y, W / 2, 1, 6, { ancho: 1.65, alto: 1.3, tono: p + 1 })
+      }
+      // Cuerpo bajo adelantado hacia Av. La Paz (sv_hosp_lapaz_sur.jpg).
+      g.caja(4.5, (base + y0 + 6.0) / 2, -W / 2 - 2.6, 11, y0 + 6.0 - base, 5.2, blanco)
+      g.caja(4.5, y0 + 6.08, -W / 2 - 2.6, 11.4, .2, 5.5, verdeCns)
+      filaVentanas(g, -.4, 9.4, y0 + 4.4, -W / 2 - 5.2, -1, 3, { ancho: 2.0, alto: 1.4, tono: 2 })
+    }, {
+      cotaAbsoluta: true,
+      cercano: (g) => {
+        for (let p = 0; p < 3; p++) partelucesFila(g, -L / 2 + 2, L / 2 - 2, y0 + 1.8 + p * 3.05, -W / 2, -1, 7, { ancho: 1.7, alto: 1.35 })
+      },
+    })
+  }
+
+  // Cuerpo esquina Sureste (Av. La Paz y Calle Lira, sv_hosp_lapaz_sur.jpg).
+  {
+    const cx = -753.8, cz = -138.2, giro = -.06, L = 11.4, W = 9.8, h = 7.9
+    const { y0, base } = cotasBloque(cx, cz, giro, L, W)
+    conjunto(cx, cz, giro, () => (g) => {
+      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
+      g.caja(0, y0 + 4.15, 0, L + .18, .22, W + .18, verdeCns)
+      g.caja(0, (base + y0 + 1.0) / 2, 0, L + .12, y0 + 1.0 - base, W + .12, piedra)
+      cubiertaDosAguas(g, L, W, y0 + h, 1.3, 0xd8dce0, { clara: 0xc8cdd0 })
+      // Fachada este (hacia La Paz, s = +L/2): 3 grandes ventanas por planta (sv_hosp_lapaz_sur.jpg).
+      for (const y of [y0 + 2.4, y0 + 5.8]) for (const d of [-3.0, 0, 3.0]) {
+        g.caja(L / 2 + .04, y, d, .1, 1.75, 1.95, marcoOsc)
+        g.caja(L / 2 + .08, y, d, .05, 1.55, 1.75, vidrio)
+      }
+      // Fachada sur (hacia Lira, d = +W/2).
+      for (const y of [y0 + 2.4, y0 + 5.8]) filaVentanas(g, -L / 2 + 1.4, L / 2 - 1.4, y, W / 2, 1, 3, { ancho: 1.8, alto: 1.5 })
+    }, {
+      cotaAbsoluta: true,
+      cercano: (g) => {
+        for (const y of [y0 + 2.4, y0 + 5.8]) {
+          partelucesFila(g, -L / 2 + 1.4, L / 2 - 1.4, y, W / 2, 1, 3, { ancho: 1.8, alto: 1.5 })
+          for (const d of [-3.0, 0, 3.0]) {
+            g.caja(L / 2 + .12, y, d, .04, 1.55, .06, verdeCns)
+            g.caja(L / 2 + .12, y + .28, d, .04, .05, 1.75, verdeCns)
+          }
+        }
+      },
+    })
+  }
+
+  // 9) Pabellones bajos de servicio (suroeste) + depósito de oxígeno/calderos.
+  for (const [cx, cz, L, W, h, col] of [
+    [-806.2, -152.5, 12.6, 11.5, 6.2, 0xd0d4d6],
+    [-806, -140.2, 8.8, 7.6, 4.5, 0xdadcd8],
+  ]) {
+    const { y0, base } = cotasBloque(cx, cz, 1.55, L, W)
+    conjunto(cx, cz, 1.55, () => (g) => {
+      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, crema)
+      cubiertaDosAguas(g, L, W, y0 + h, 1.1, col, { alero: 0x5c6864, muro: crema })
+      filaVentanas(g, -L / 2 + 1.5, L / 2 - 1.5, y0 + 2.1, W / 2, 1, 3, { ancho: 1.5, alto: 1.15 })
+    }, { cotaAbsoluta: true })
+  }
+  // Tanque/estructura roja de servicios vista en Bing y Mapillary al oeste del bloque azul.
+  conjunto(-816.2, -146.5, 0, () => (g) => {
+    g.caja(0, 1.2, 0, 3.2, 2.4, 2.8, 0xb8382c)
+    g.tubo(0, 3.4, 0, .55, 2.6, 0xd8dce0)
+  }, { entero: true })
+
+  // 10) Ambulancias CNS y vehículos en el estacionamiento y atrio.
+  ambulancia(conjunto, -755.4, -187.5, -1.68) // rampa de salida de ambulancias (sv_hosp_lapaz_frente.jpg!)
+  ambulancia(conjunto, -831.5, -145.5, .12)   // ambulancia en el estacionamiento oeste
+  cochePatio(conjunto, -834, -184, .05, 0xe8e8e2)
+  cochePatio(conjunto, -834.5, -172, .05, 0x3b4d60)
+  cochePatio(conjunto, -834, -159, .05, 0xc8ccd0)
+  cochePatio(conjunto, -818, -198, .12, 0x8d2f34)
+  cochePatio(conjunto, -816, -203, .12, 0xdfe2e0)
+  cochePatio(conjunto, -752.5, -158, 1.48, 0xe8eae6)
+}
