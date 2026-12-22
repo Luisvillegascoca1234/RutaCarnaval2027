@@ -104,7 +104,7 @@ function muroPanamericana(conjunto, altitude) {
   // s metros desde la punta norte; e, hacia la calzada.
   const en = (s, e = 0) => { const t = s > tramos[0].L ? tramos[1] : tramos[0], q = t === tramos[0] ? s : s - tramos[0].L; return [t.a + t.u * q + t.v * e, t.b + t.v * q - t.u * e] }
   const L = tramos[0].L + tramos[1].L
-  conjunto(X, Z, 0, () => ({ paño, tubo }) => {
+  conjunto(X, Z, 0, () => ({ paño, tubo, globo }) => {
     const S = (s) => altitude(...en(s)), p = (s, y, e) => { const [x, z] = en(s, e); return [x - X, S(s) + y, z - Z] }
     const cara = (s, y, S1, Y, c, e = .16) => { for (let k = 0, n = max(1, round((S1 - s) / 2.4)); k < n; k++) { const a = s + (S1 - s) * k / n, b = s + (S1 - s) * (k + 1) / n; paño(p(a, y, e), p(b, y, e), p(b, Y, e), p(a, Y, e), c) } }
     cara(0, -.6, 1.2, 2.2, crudo, .15); cara(1.2, .55, 7.4, 2.2, 0xdcdad3, .15); cara(1.2, -.6, 7.4, .55, azul, .15); cara(7.4, -.6, 11.4, 2.2, crudo, .15); cara(11.4, -.6, L, 2.2, azul, .15)
@@ -118,6 +118,17 @@ function muroPanamericana(conjunto, altitude) {
     forma([[.3, 1.35], [-.3, 1.35], [-.12, 2.15], [.12, 2.15]], 0xc23b35, .18); forma([[.65, .55], [-.65, .55], [-.22, 1.35], [.22, 1.35]], 0xc9b13d, .19)
     for (const s of [-.78, .78]) { ojo(s, 1.1, .46, 0xe4e2da, .2); ojo(s * .92, 1.1, .16, 0x2f3b52, .21) }
     par([[.85, .28], [.1, .28], [.1, .55], [1, .55]], 0x7d2c2f); for (const s of [-.6, -.2, .2, .6]) forma([[s + .1, .5], [s - .1, .5], [s, .2], [s, .2]].reverse(), 0xe9e6db, .2)
+    // Relleno de tierra entre el muro y el pie de la roca, con su frente de peña.
+    const pie = [[-1758.2, 1347], [-1763.4, 1374.9], [-1767.9, 1385.6], [-1768.1, 1394]], alza = (s) => 1.9 * Math.min(1, (L - s) / 14)
+    const fondo = (s) => { const z = 1347 + 47 * s / L, k = z < pie[1][1] ? 0 : z < pie[2][1] ? 1 : 2, f = (z - pie[k][1]) / (pie[k + 1][1] - pie[k][1]); return [pie[k][0] + (pie[k + 1][0] - pie[k][0]) * f, z] }
+    const entre = (s, f) => { const [a, b] = en(s, -.15), [x, z] = fondo(s), X1 = a + (x - a) * f, Z1 = b + (z - b) * f; return [X1 - X, (S(s) + alza(s)) * (1 - f) + (altitude(x, z) + .22) * f + .25 * sin(PI * f), Z1 - Z] }
+    for (let k = 0; k < 14; k++) for (let j = 0; j < 3; j++) { const a = L * k / 14, b = L * (k + 1) / 14; paño(entre(a, j / 3), entre(b, j / 3), entre(b, (j + 1) / 3), entre(a, (j + 1) / 3), 0x9f8865) }
+    // El frente comparte vértices entre planos: tres hiladas de peña en pendiente.
+    const n = 8, pena = Array.from({ length: n + 1 }, (_, j) => { const [x, y, z] = entre(0, j / n), b = altitude(x + X, z + Z - 1.4) - .5; return [0, .35, .7, 1].map((h, i) => [x + (i && i < 3 ? .35 * sin(j * 2.3 + i * 4) : 0), b + (y - b) * h, z - 1.5 * (1 - h) - (i && i < 3 ? .35 + .3 * sin(j * 3.7 + i * 2) : 0)]) })
+    for (let j = 0; j < n; j++) for (let i = 0; i < 3; i++) paño(pena[j + 1][i], pena[j][i], pena[j][i + 1], pena[j + 1][i + 1], [0x96785c, 0x7d624b, 0xad8e6d, 0x8c7360][(j * 2 + i * 3) % 4])
+    const [ba, , , ta] = pena[0], pt = [ta[0], ba[1], ta[2]]
+    for (const i of [0, 1, 2]) { paño(pena[0][i], pena[0][i + 1], pt, pt, 0x7d624b); paño(pena[0][i + 1], pena[0][i], pt, pt, 0x7d624b) }
+    for (const [s, f, r] of [[3, .35, .5], [6, .7, .7], [11, .3, .45], [16, .6, .6], [21, .25, .5], [.8, .6, .55]]) { const [x, y, z] = entre(s, f); globo(x, y + .2, z, r, [0x5f6238, 0x6d6840, 0x505d33][round(s) % 3], r * .7) }
     // Pilares de una obra parada, con sus esperas, al borde del barranco.
     for (const [x, z] of [[-1747.6, 1383], [-1748.9, 1389.5], [-1750.8, 1396]]) { const y = altitude(x, z); tubo(x - X, y + 1.2, z - Z, .17, 2.6, 0xaaa59a); for (const [e, f] of [[-.09, -.09], [.09, -.09], [.09, .09], [-.09, .09]]) tubo(x - X + e, y + 3.1, z - Z + f, .014, 1.3, 0x7a4736) }
   }, { cotaAbsoluta: true })
