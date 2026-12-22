@@ -5,6 +5,7 @@ import { cuartelesNoreste } from './cuarteles'
 import { esquinaCurvaNoreste } from './esquinaCurva'
 import { ferrocarrilNoreste } from './ferrocarril'
 import { plazasNoreste } from './plazas'
+import { aparcadosRecintos, recintosNoreste } from './recintos'
 import { dentro, patios } from './trazado'
 
 // Tierra apisonada de los dos recintos abiertos, en losetas que siguen su contorno,
@@ -87,8 +88,11 @@ export function conjuntosNoreste(conjunto) {
   baldioNoreste(conjunto)
   cuartelesNoreste(conjunto)
   esquinaCurvaNoreste(conjunto)
+  recintosNoreste(conjunto)
 }
 
 // Coches parados: aparcado(x, z, giro, tipo, color, franja, extension). La
 // extensión es un identificador de grupo y no puede repetirse entre zonas.
-export function aparcadosNoreste(aparcado) {}
+export function aparcadosNoreste(aparcado) {
+  aparcadosRecintos(aparcado)
+}
