@@ -1,5 +1,6 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
+import { centrarNoreste } from './noreste/ejes'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -42,5 +43,5 @@ export default {
     ['Av. Sargento Flores',6,[[-590.7,-193.2],[-448.66,-170.73]]],
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
     ...callesSur,
-  ]
+  ].map(centrarNoreste)
 }
