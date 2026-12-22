@@ -135,27 +135,35 @@ ellas, el paño gira y aún sobra ancho hacia la avenida.
 
 De La Rotonda al hospital el mapa daba calles de 10 a 11,6 m entre fachadas.
 Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
-7 a 9 m en casi todas, y lo que sobraba estaba casi siempre al oeste o al sur:
+8 a 10 m en casi todas, y lo que sobraba estaba casi siempre al oeste o al sur.
+La cámara de las panorámicas va a 3 m sobre la calzada, 2,8 sobre la acera desde la
+que se mide el pie del muro; una primera medida la suponía a 2,5 y daba las
+calles un 12 % estrechas. Las que diferían menos de 0,7 m se dejaron como estaban:
 
 | Calle | Antes | Ahora |
 | --- | --- | --- |
-| Potosí, de Sucre a Aldana | 10,6 m | 7,9–8,3 m |
-| Potosí, de Aldana a Arce | 10–11,5 m | 7,5–8,4 m |
+| Potosí, de Sucre a Murguía | 10,6 m | 7,9 m |
+| Potosí, de Murguía a Aldana | 10,6 m | 8,8–9,5 m |
+| Potosí, de Aldana a Ballivián | 10–11,5 m | 8,2–8,5 m |
+| Potosí, de Ballivián a San Felipe | 10,6 m | 10,2 m |
+| Potosí, de San Felipe a Arce | 11,5 m | 8–8,8 m |
 | 6 de Octubre, de Aldana a San Felipe | 11 m | 8,7 m |
-| 6 de Octubre, de Sucre a Murguía | 11,1 m | 8,3 m |
-| 6 de Octubre, de Murguía a Aldana | 11 m | 7,1–8 m |
+| 6 de Octubre, de Sucre a Murguía | 11,1 m | 9 m |
+| 6 de Octubre, de Murguía a Aldana | 11 m | 8–8,9 m |
 | La Plata, de Sucre a Murguía | 10,9 m | 8,2 m |
 | La Plata, de Murguía a Aldana | 11,5 m | 10,9 m, y 9,4 m junto al muro de piedra |
-| Ballivián, de Presidente Montes a La Plata | 10,6 m | 8,8 m |
+| Ballivián, de Presidente Montes a La Plata | 10,6 m | 9,5 m |
 | Ballivián, de Tarija a Potosí | 10,6 m | 7,6–8,2 m |
 | Presidente Montes, al norte y al sur de Ballivián | 11,6 y 10 m | 7,6 y 7,8 m |
-| La Plata, de Aldana a Ballivián | 11,2 m | 9,6 m |
-| Aldana, de Presidente Montes a Potosí | 10,2–10,6 m | 7,3–8,1 m |
-| Tarija, junto al hospital | 10,6 m | 9,7–10,9 m |
-| Arce | 11–11,5 m | 8,7 m al oeste del hospital; 9 m hasta el muro de la iglesia, 11 m hasta su fachada |
-| San Felipe, de Soria Galvarro a 6 de Octubre | 14,5 m | 11,8 m |
-| Montesinos, de La Paz a 6 de Octubre | 14,7 m | 9,2 m |
-| Soria Galvarro, de Montesinos a Caro | 15,8 m | 10,5 m al norte y 8,7 m en Caro |
+| La Plata, de Aldana a Ballivián | 11,2 m | 11 m al norte y 10,2 m al sur |
+| Aldana, de Presidente Montes a La Plata | 10,2 m | 8,6 m |
+| Aldana, de Soria Galvarro a 6 de Octubre | 10,6 m | 7,8 m |
+| Aldana, de 6 de Octubre a Potosí | 10,6 m | 9,1 m |
+| Tarija, junto al hospital | 10,6 m | 10,9–11,5 m |
+| Arce | 11–11,5 m | 8,7 m al oeste del hospital; 10 m hasta el muro de la iglesia, 12 m hasta su fachada |
+| San Felipe, de Soria Galvarro a 6 de Octubre | 14,5 m | 13 m |
+| Montesinos, de La Paz a 6 de Octubre | 14,7 m | 9,9 m |
+| Soria Galvarro, de Montesinos a Caro | 15,8 m | 12 m al norte y 9,8 m en Caro |
 
 6 de Octubre, de Aldana a San Felipe, sólo tiene panorámicas en las bocacalles; el
 resto de la cuadra es del satélite, que enseña una sola fila estacionada, al este.

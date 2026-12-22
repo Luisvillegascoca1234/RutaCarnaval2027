@@ -19,7 +19,7 @@ export function anchosSureste(align, _, mover) {
   align({ muro: .223, borde: .35 },
     [-897.15, 1583.98, -973.42, 1559.27], [-896.26, 1585.85, -975.31, 1560.23],
     [-976.86, 1569.3, -900.81, 1593.94], [-977.78, 1567.42, -898.88, 1592.99])
-  align({ muro: .49, borde: .6 },
+  align({ muro: 0, borde: .1 },
     [-801.09, 1627.38, -826, 1732.78, 2], [-799.22, 1626.42, -824.63, 1734.35, 2],
     [-815.41, 1733.41, -791.02, 1630.7, 2], [-817.04, 1734.8, -792, 1628.81, 2])
   // Potosí, de Sucre a Aldana, con las mismas aceras.
@@ -27,20 +27,24 @@ export function anchosSureste(align, _, mover) {
     [-711.01, 1350.75, -738.28, 1431.05], [-709.09, 1349.76, -737.33, 1432.91], [-728.09, 1434, -700.73, 1353.44], [-730.02, 1435.02, -701.69, 1351.61],
     [-741.58, 1441.12, -767.03, 1521.5], [-739.69, 1440.13, -766.05, 1523.37], [-756.88, 1524.57, -731.4, 1444.08], [-758.77, 1525.57, -732.39, 1442.25],
     [-770.26, 1531.6, -797.89, 1617.27], [-768.36, 1530.61, -796.92, 1619.17], [-787.82, 1620.6, -760.11, 1534.67], [-789.71, 1621.56, -761.09, 1532.81])
-  // 6 de Octubre, de Sucre a Aldana: 8,2 m entre fachadas hasta Murguía y de 7,1 a 8 después.
-  align({ muro: 3.28, borde: 3.4 }, [-833.7, 1413.18, -862.4, 1492.23], [-831.74, 1412.19, -861.47, 1494.07])
-  align({ muro: 4.28, borde: 4.4 }, [-847.25, 1496.8, -818.52, 1417.68], [-849.2, 1497.77, -819.44, 1415.83])
-  align({ muro: [3.7, 3.8], borde: [3.7, 3.8] }, [-866.1, 1502.19, -897.15, 1583.98], [-864.13, 1501.21, -896.26, 1585.85])
-  align({ muro: [4, 4.9], borde: [4, 4.9] }, [-882.14, 1588.94, -850.94, 1506.76], [-884.09, 1589.86, -851.84, 1504.91])
+  // La acera este se retira donde el pie del muro queda más lejos que en el mapa.
+  align({ muro: [-.4, -1.3], borde: [-.3, -1.2] }, [-787.82, 1620.6, -760.11, 1534.67], [-789.71, 1621.56, -761.09, 1532.81])
+  align({ muro: -1.6, borde: -1.5 }, [-816.09, 1792.13, -815.86, 1744], [-817.62, 1793.26, -817.36, 1742.4])
+  align(-.4, [-813.96, 1928.18, -801.45, 1828.65], [-815.65, 1929.59, -802.74, 1826.92])
+  // 6 de Octubre, de Sucre a Aldana: 9 m entre fachadas hasta Murguía y de 8 a 8,8 después.
+  align({ muro: 2.88, borde: 3 }, [-833.7, 1413.18, -862.4, 1492.23], [-831.74, 1412.19, -861.47, 1494.07])
+  align({ muro: 3.93, borde: 4.05 }, [-847.25, 1496.8, -818.52, 1417.68], [-849.2, 1497.77, -819.44, 1415.83])
+  align({ muro: [3.25, 3.35], borde: [3.25, 3.35] }, [-866.1, 1502.19, -897.15, 1583.98], [-864.13, 1501.21, -896.26, 1585.85])
+  align({ muro: [3.55, 4.45], borde: [3.55, 4.45] }, [-882.14, 1588.94, -850.94, 1506.76], [-884.09, 1589.86, -851.84, 1504.91])
   // 6 de Octubre, de Aldana a Ballivián: la acera oeste mide metro y medio largo.
   align({ muro: 2.39, borde: 2.6 }, [-900.81, 1593.94, -956.92, 1749.48], [-898.88, 1592.99, -956.01, 1751.34])
-  // Montesinos, de Soria Galvarro a 6 de Octubre: nueve metros entre fachadas, no quince.
+  // Montesinos, de Soria Galvarro a 6 de Octubre: diez metros escasos entre fachadas, no quince.
   align({ muro: 0, borde: 0 }, [-653.73, 792.2, -613, 800.91], [-653.13, 790.79, -611.04, 799.79])
-  align({ muro: [3.1, 3.75], borde: [3.3, 3.95] }, [-608.58, 785.7, -644.21, 778.08], [-607.47, 787.47, -645.65, 779.3])
+  align({ muro: [2.4, 3.05], borde: [2.6, 3.25] }, [-608.58, 785.7, -644.21, 778.08], [-607.47, 787.47, -645.65, 779.3])
   mover([-658.54, 788.8, -658.54, 788.77], [-657.16, 790.5, -656.82, 788.76], [-653.73, 792.2, -653.2, 789.46], [-613, 800.91, -612.32, 797.4])
-  // Soria Galvarro, de Montesinos a Caro: diez metros al norte y ocho y medio en Caro, no dieciséis.
+  // Soria Galvarro, de Montesinos a Caro: de doce metros al norte a diez en Caro, no dieciséis.
   align({ muro: [3.4, 3.3], borde: [2.7, 2.6] }, [-717.68, 779.22, -729.25, 828.54], [-715.85, 777.83, -728.18, 830.53])
-  align({ muro: [4.2, 2.3], borde: [4.2, 2.3] }, [-714.28, 833.9, -703.27, 786.98], [-716.05, 834.87, -704.26, 784.65])
+  align({ muro: [3.1, 1.2], borde: [3.1, 1.2] }, [-714.28, 833.9, -703.27, 786.98], [-716.05, 834.87, -704.26, 784.65])
   // Soria Galvarro, de Aldana a Arce: el mapa ponía el muro oeste siete metros
   // dentro de las casas. Nueve metros entre fachadas hasta San Felipe y doce
   // hasta Arce, medidos en el satélite. Al este, sólo desde Ballivián.
