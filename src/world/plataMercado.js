@@ -70,7 +70,7 @@ export const plataMercado = [
       casa(15.4, 'notariaFrontonPlaM', 9, 0xe3ddcd, { ...propia, fondo: 7 }),
       casa(22, 'abogadosLargaPlaM', 4.75, 0xe3b98c, { fondo: 7 }),
       casa(11, 'esquinaTerracotaPlaM', 7.6, 0xc0603f, { ...esquina, ...propia, fondo: 7 }),
-    ], { postes: [2.2, 40, 78.4], aparcar: [18, 34, 62], semaforo: 'fin', sombrillas: [1.6, 4.4, 72], sinSenal: true }),
+    ], { postes: [2.2, 40, 78.4], aparcar: [18, 45, 62], semaforo: 'fin', sombrillas: [1.6, 4.4, 72], sinSenal: true }),
   ),
   ...cuadra(plata, aya, junin,
     // Acera oeste: edificio municipal, bandas azules, casa déco acanalada,
@@ -82,7 +82,7 @@ export const plataMercado = [
       casa(16, 'casonaTopoPlaM', 9.4, 0xa18d77, { fondo: 7 }),
       casa(14.4, 'balaustresBlancosPlaM', 13.8, 0xeae5de, libre),
       casa(11, 'vueltaPilPlaM', 7, 0xcfc3b5, { ...esquina, ...propia, fondo: 7 }),
-    ], { postes: [15.5, 36.6], aparcar: [44, 60], semaforo: 'inicio', sinSenal: true }),
+    ], { postes: [15.5, 36.6], aparcar: [], semaforo: 'inicio', sinSenal: true }),
     // Acera este: Palacio de Justicia, pasaje del puesto rojo, casa ocre del
     // balcón curvo, Instituto Superior de Música, casa oliva y esquina Entel.
     acera(-907.66, 1079.96, [
@@ -92,7 +92,7 @@ export const plataMercado = [
       casa(10.5, 'institutoMusicaPlaM', 11.3, 0xad4f4a, libre),
       casa(9.4, 'olivaComercioPlaM', 5.9, 0xa9925f, { fondo: 8 }),
       casa(9.2, 'esquinaEntelPlaM', 5.45, 0xe9e8e4, { ...esquina, fondo: 7 }),
-    ], { arboles: [10.6, 20.6, 30.4], poda: true, postes: [39.4, 71], aparcar: [46, 58, 76], sombrillas: [6.6, 15, 26.4], baranda: [66.8, 70], sinSenal: true }),
+    ], { arboles: [10.6, 20.6, 30.4], poda: true, postes: [39.4, 71], aparcar: [31, 58, 76], sombrillas: [6.6, 15, 26.4], baranda: [66.8, 70], sinSenal: true }),
   ),
   ...cuadra(plata, junin, mier,
     // Acera este: esquina de persianas, casa de los arcos, Casa Social del
