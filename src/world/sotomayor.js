@@ -85,7 +85,7 @@ export const sotomayor=[
       antiguo(16.873,0x7cbcbf,6.975,[[.098,1.447,'reja'],[.312,1.498,'reja'],[.486,1.142,'madera'],[.732,1.479,'madera'],[.896,1.051,'madera']],[[.14,2.122],[.32,1.721],[.61,1.667],[.85,1.693]],{faja:3.308,moldura:0xd4e8df}),
       casa(8.356,'mirador',7.275,0x96c8bd,[porton(),puerta()],{ejes:2,marco:0x385e54}),
       casa(22.414,'salmonSoto',7.125,0xd99581,[],{...liso,roof:'zinc'}),
-    ],{adoquin:true,aparcar:[18.443,66.431,92.88,101.92,137.332],postes:[4.984,42.578,71.91,102,129.94]}),
+    ],{adoquin:true,aparcar:[18.443,66.431,92.88,101.92,137.332],postes:[4.984,42.578,71.91,102,129.94],eje:4.1}),
     acera(-575.61,-356.31,[
       antiguo(11.79,'cemento',5.075,[[.282,2.41,'porton'],[.67,1.513,'reja']],[],{bandera:true}),
       casa(12.388,'adobe',4.989,0xcbb798,[puerta(),puerta()],{marco:0xe6d5c1}),
@@ -100,7 +100,7 @@ export const sotomayor=[
       antiguo(10.698,0x898d86,5.638,[[.189,1.417,'reja'],[.568,1.131,'madera'],[.818,1.073,'madera']],[],{restos:true,faja:3.752}),
       antiguo(4.412,'humo',6.509,[[.414,1.225,'cortinaMetal',2.618,0xa2604f]],[[.456,1.736]]),
       casa(18.435,'odontologiaSotoNorte',7.056,0xd2cabc,[],liso),
-    ].map(p=>({...p,fondo:6.4})),{adoquin:true,postes:[7.36,33.41,71.538,102.11,131.51],aparcar:[]})),
+    ].map(p=>({...p,fondo:6.4})),{adoquin:true,postes:[7.36,33.41,71.538,102.11,131.51],aparcar:[],eje:4.1})),
   // La esquina de la clínica, al norte del último cruce transitable.
   // Sólo se detalla la primera parte de la cuadra de Santa Cruz.
   ...cuadra(pot,'SANTA CRUZ',sur,
