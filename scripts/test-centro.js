@@ -827,6 +827,20 @@ async function checkCenter({ streets, crossings }) {
     return v
   }
   const losas = [...data.blocks.map(([, r]) => r), ...data.parks]
+  // Los postes y los árboles de cada cuadra van sobre la losa. Si un ajuste de
+  // ancho mueve el muro y olvida el bordillo, se quedan en la calzada.
+  const { equiparCentro } = await import('/src/world/mobiliarioCentro.js')
+  const equipo = []
+  equiparCentro(() => ({ equipo }), [])
+  const pisos = data.blocks.filter(([t]) => !t).map(([, r]) => r)
+  let plantados = 0
+  for (const { x, z, tipo, t } of equipo) {
+    if (tipo !== 'poste' && tipo !== 'alcorque') continue
+    plantados++
+    const enAcera = [0, 0.65].some((d) => [[d, 0], [-d, 0], [0, d], [0, -d]].some(([u, v]) => pisos.some((r) => dentro(x + u, z + v, r))))
+    check(enAcera, (tipo === 'poste' ? 'Poste' : 'Árbol') + ' en la calzada de ' + t.calle + ' ' + [x.toFixed(1), z.toFixed(1)])
+  }
+  check(plantados > 3000, 'Sólo ' + plantados + ' postes y árboles comprobados')
   // La playa de la estación y el Faro se dibujan con su propia obra.
   const { islaEstacion } = await import('/src/world/playaEstacion.js')
   const { esFaro } = await import('/src/world/bordeOeste.js')
@@ -867,6 +881,13 @@ async function checkCenter({ streets, crossings }) {
     for (const paso of pruebas.pasos) bothWays(...paso)
     for (const [sitio, x, z] of pruebas.cerrado) check(city.blocked(x, z), 'Se atraviesa ' + sitio)
   }
+
+  // Los postes y árboles ya se han mirado arriba en toda la ciudad. Los semáforos,
+  // al sur de la Villarroel: al norte quedan algunos de la ronda por revisar.
+  const { enAcera } = await import('/src/world/enAcera.js')
+  for (const { tipo, x, z, t } of equipo)
+    if (z > 620 && tipo === 'semaforo')
+      check(enAcera(x, z), `Un semáforo está en la calzada de ${t?.calle ?? 'un cruce'}: ${x.toFixed(1)}, ${z.toFixed(1)}`)
 
   // El mercado de arriba: la manzana del Fermín López, sus puestos y las
   // calles que la rodean. Entre los toldos queda siempre un paso.

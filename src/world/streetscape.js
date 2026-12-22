@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { sample, nodes, random, meters, nearest, profileAt, underBridge } from './path'
+import { enAcera } from './enAcera'
 
 // Poles run back from the crowd on the sidewalk. Cross cables and the
 // distribution lines sag between actual supports, rather than a sky texture.
@@ -36,10 +37,27 @@ export function streetscape(scene, batch, cylinder, blocked) {
       sin = Math.sin(p.yaw)
     if (m > 2833 || underBridge(m) || (m > 2083 && m < 2420)) return null
     const profile = profileAt(m)
-    const offset = side * ((side === 1 ? profile.left : profile.right) + 0.28)
-    const x = p.x + offset * cos,
+    let offset = side * ((side === 1 ? profile.left : profile.right) + 0.28)
+    let x = p.x + offset * cos,
       z = p.z - offset * sin
     if (blocked(x, z) || nearest(x, z).dist < Math.abs(offset) - 0.3) return null
+    // El perfil del recorrido no sigue cada quiebro del bordillo ni las
+    // bocacalles: el poste busca la acera más próxima, hacia el muro o a lo largo.
+    if (!enAcera(x, z)) {
+      const cerca = []
+      for (let d = 0; d <= 2.6; d += 0.2)
+        for (let s = -6; s <= 6; s += 0.5) cerca.push([Math.hypot(d, s), d, s])
+      cerca.sort((a, b) => a[0] - b[0])
+      for (const [, d, s] of cerca) {
+        const u = p.x + (offset + side * d) * cos + s * sin,
+          v = p.z - (offset + side * d) * sin + s * cos
+        if (!enAcera(u, v) || !enAcera(u - side * 0.24 * cos, v + side * 0.24 * sin) || blocked(u, v)) continue
+        x = u
+        z = v
+        offset += side * d
+        break
+      }
+    }
     // The Pagador intersection has a narrow service mast on the roof edge
     // and a cantilever traffic light, both modelled with the actual shops.
     if (m < 170 || (m > 1678 && m < 1696) || (m > 1464 && m < 1508 && side === -1)) {
