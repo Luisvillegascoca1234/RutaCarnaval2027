@@ -25,6 +25,10 @@ export const medianerasSureste = [
   // Entrada de la estación, con sus verjas y su hastial, y borde del andén
   // hacia la playa de vías.
   '-525.11,1708.73', '-562.66,1705.24', '-548.67,1824.14',
+  // Esquinas de pocos metros entre esas medianeras.
+  '-555.57,1824.8', '-553.23,1826.61', '-550.28,1826.23', '-492.91,1618.74', '-493.24,1616.12', '-495.59,1614.31', '-560.49,1698.06', '-563.12,1698.32', '-565,1700.62', '-564.7,1703.57', '-1095.98,1445.33', '-1095.48,1446.97', '-1095.37,1453.01', '-1074.19,1462.73', '-1072.18,1462.23', '-1063.7,1463.01', '-1062.05,1462.79', '-594.7,1750.2', '-596.42,1750.73',
+  // Quiebre de Brasil y Montesinos, que ya ocupa la ochava.
+  '-32.12,917.97',
   // Bordes interiores de los patios dibujados en patios.js: el colegio al norte
   // de Ayacucho y la manzana de la nave, la cancha y el graderío.
   '-393.16,1242.84', '-373.76,1248.81', '-371.76,1248.36', '-363.41,1219.72', '-363.87,1217.73', '-383.1,1211.94', '-385.12,1212.38', '-393.48,1241.03',
