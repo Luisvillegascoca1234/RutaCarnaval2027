@@ -3,7 +3,7 @@ import { der, izq } from './lotes'
 
 // Cierres de los dos grandes recintos de la zona: el patio ferroviario y las
 // Aldeas Infantiles SOS. Medidos en las panorámicas de julio y agosto de 2015.
-const chaco = 'HÉROES DEL CHACO', raika = 'RAIKA BACKOVIC', trans = 'TRANSVERSAL DE RAIKA BACKOVIC', jardin = 'CALLE DEL BARRIO JARDÍN'
+const chaco = 'HÉROES DEL CHACO', raika = 'RAIKA BAKOVIC', trans = 'TRANSVERSAL DE RAIKA BAKOVIC', jardin = 'CALLE DEL BARRIO JARDÍN'
 
 // Muro blanco de bloque con sus machones cada tres metros y medio.
 const blanco = (a, b) => `${b} 2.5 M#e6e5e0 | k${Array.from({ length: Math.round((b - a) / 3.5) + 1 }, (_, i, n = Math.round((b - a) / 3.5)) => +(a + .1 + i * (b - a - .2) / n).toFixed(1)).join()}#f6f5f0 z.35#b9b6ac`
@@ -64,7 +64,7 @@ export const bordesNe = [
   ...cuadra('SARGENTO FLORES', chaco, 'PROLONGACIÓN VELASCO GALVARRO',
     izq(-88.98, 80.49, rojizo(0, 54.2, 2.6), { eje: 12, arboles: [], postes: [10, 36] })),
 
-  // Aldeas Infantiles SOS sobre Raika Backovic y la avenida.
+  // Aldeas Infantiles SOS sobre Raika Bakovic y la avenida.
   ...cuadra(raika, trans, chaco,
     izq(174.8, -235.19, celosia(0, 17.2), { eje: 6.3, arboles: [], postes: [8] }),
     izq(169.36, -251.51, celosia(0, 59.9), { eje: 6.45, arboles: [], postes: [18.2, 48] }),

@@ -1,11 +1,11 @@
 import { cuadra } from '../predios'
 import { der, izq } from './lotes'
 
-// Raika Backovic entre el Barrio Jardín y la calle que baja del mercado, y las
+// Raika Bakovic entre el Barrio Jardín y la calle que baja del mercado, y las
 // transversales sin rótulo que la unen con la Av. Héroes del Chaco y con las
 // manzanas del este. Frentes de Raika medidos sobre las panorámicas de agosto de
 // 2015; las transversales, sobre el satélite (ver fuentes-noreste.md).
-const raika = 'RAIKA BACKOVIC', chaco = 'HÉROES DEL CHACO', trans = 'TRANSVERSAL DE RAIKA BACKOVIC'
+const raika = 'RAIKA BAKOVIC', chaco = 'HÉROES DEL CHACO', trans = 'TRANSVERSAL DE RAIKA BAKOVIC'
 const obra = 'f2.9,5.7 o2,5,8.2,11.2:2x1.6@.9 o2,5,8.2,11.2:2x1.6@3.8 k.1,3.4,6.6,9.9,13 h.1,3.4,6.6,9.9,13'
 
 export const raikaNe = [
