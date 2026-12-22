@@ -25,6 +25,12 @@ export const medianerasSureste = [
   // Entrada de la estación, con sus verjas y su hastial, y borde del andén
   // hacia la playa de vías.
   '-525.11,1708.73', '-562.66,1705.24', '-548.67,1824.14',
+  // Bordes interiores de los patios dibujados en patios.js: el colegio al norte
+  // de Ayacucho y la manzana de la nave, la cancha y el graderío.
+  '-393.16,1242.84', '-373.76,1248.81', '-371.76,1248.36', '-363.41,1219.72', '-363.87,1217.73', '-383.1,1211.94', '-385.12,1212.38', '-393.48,1241.03',
+  '-318.37,934.06', '-317.18,932.66', '-309.35,901.07',
+  '-305.61,895.52', '-306.65,896.82', '-317.47,936.22', '-315.96,937.86', '-294.71,943.58', '-293.08,942.07', '-281.96,902.95', '-283.47,901.31', '-303.96,895.33',
+  '-282.71,914.3', '-283.69,915.62', '-291.4,948.01', '-289.94,949.75', '-276.96,952.68', '-275.18,951.06', '-267.47,918.67', '-269.1,916.88', '-281.09,914.03',
 ]
 
 // Playa de vías entre el andén y los fondos de Raika Bakovic.
@@ -38,5 +44,9 @@ const patios = [
   [[-30.76, 1443.61], [67.74, 1473.19], [41.72, 1563.37], [-56.26, 1532.25]],
   // Patio y cancha del colegio de Montesinos.
   [[12, 884], [82, 897], [76, 927], [8, 908]],
+  // Colegio al norte de Ayacucho, manzana de la cancha y nave deportiva.
+  [[-387, 1206], [-352, 1216], [-368, 1254], [-396, 1247]],
+  [[-337, 892], [-268, 904], [-279, 958], [-347, 938]],
+  [[-180, 1774], [-147, 1784], [-160, 1840], [-197, 1829]],
 ]
 export const enPatiosSureste = (x, z) => patios.some((r) => dentro(r, x, z))
