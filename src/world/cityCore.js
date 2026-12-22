@@ -729,11 +729,11 @@ export function createCityCore(scene, options = {}) {
         ? false
         : isCentro
         ? !curva && (k < 2 || k >= count - 2)
-        : n.meter < 170
+        : n.meter < 1480
           ? false
           : mier
             ? k % 2 === 0
-            : (n.meter < 1480 && k % 5 < 2) || (k === 0 && d > 10)
+            : k === 0 && d > 10
       strip(t, end, 0.02, 0.094, 0.026, 0.026, yellow ? 0xc4984d : mier ? 0x33302e : 0x948779)
       strip(t, end, 0.094, 0.13, 0.026, -0.016, yellow ? 0xe0b559 : mier ? 0x393834 : 0xbbb1a2)
       strip(

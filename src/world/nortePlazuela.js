@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { jardin } from './jardinJacha'
 import { nearest } from './path'
 // Plazuela Jacha Flores between the tracks and the western carriageway.
@@ -215,4 +216,45 @@ export function panelVillarroel({ box, round, beam }, block) {
     beam(black, [x - 0.536, 5.471, 0.511], [x + 0.55, 10.241, 0.511], 0.037)
   }
   block(0, 0.22, 0.815)
+}
+
+export function cartelCarnavalVillarroel(holder) {
+  const cv = document.createElement('canvas')
+  cv.width = 512
+  cv.height = 256
+  const c = cv.getContext('2d')
+  const g = c.createLinearGradient(0, 0, 0, 256)
+  g.addColorStop(0, '#7c1624')
+  g.addColorStop(1, '#221327')
+  c.fillStyle = g
+  c.fillRect(0, 0, 512, 256)
+  c.textAlign = 'center'
+  c.fillStyle = '#f6cea2'
+  c.font = 'bold 62px Georgia'
+  c.fillText('ORURO', 256, 76, 440)
+  c.fillStyle = '#f2ede1'
+  c.font = 'bold 46px Arial'
+  c.fillText('CARNAVAL', 256, 132, 410)
+  c.fillStyle = '#e8ab5c'
+  c.font = 'bold 68px Georgia'
+  c.fillText('2026', 256, 198, 380)
+  c.fillStyle = '#f2ede1'
+  c.font = 'bold 26px Arial'
+  c.fillText('BOLIVIA', 256, 236, 320)
+  const map = new T.CanvasTexture(cv)
+  map.colorSpace = T.SRGBColorSpace
+  const W = Math.hypot(8.32, 5.11)
+  const face = new T.Mesh(
+    new T.PlaneGeometry(W, 4.826),
+    new T.MeshLambertMaterial({ map }),
+  )
+  face.position.set(0, 7.872, 0.04)
+  face.rotation.y = PI
+  holder.add(face)
+  return () => {
+    face.removeFromParent()
+    face.geometry.dispose()
+    map.dispose()
+    face.material.dispose()
+  }
 }

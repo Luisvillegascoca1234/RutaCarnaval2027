@@ -10,6 +10,7 @@ import { streetEnamel } from './vehiclePaint'
 import { rearPanel, rearLens, windowDetails } from './trafficFinish'
 import { plazaParking, plazaPoint } from './frentePlaza'
 import { northTraffic } from './northTraffic'
+import { traficoSeisAgosto } from './traficoSeisAgosto'
 import { marcasCentro } from './pavimentoCentro'
 import { createStreetSurface, plazaBays } from './textures'
 import { createPedestrians } from './pedestrians'
@@ -1898,6 +1899,7 @@ function parking(city) {
   minibus(3073, -1426.2, 981.2, 3.04, 0x2b5796)
   minibus(3082, -1434.8, 954.8, 1.85, 0x316841)
   northTraffic(cars, place, city)
+  traficoSeisAgosto(cars, place, city)
   place(2843.3, -2.15, 'compact', 0x1c5558, -PI / 2, -4.74)
   Object.assign(cars.at(-1), { x: -1370.73, z: 1040.55 })
   // Vehículos frente a la baranda de la Cívica en la captura de 2015.

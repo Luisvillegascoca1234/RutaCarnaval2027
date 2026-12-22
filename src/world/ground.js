@@ -245,6 +245,14 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           float av=(1.-start)*smoothstep(-526.,-457.,roadXY.x)*(1.-smoothstep(1395.,1430.,roadXY.y));
           float binder=clamp(.79+.52*(crust-.5)+.18*(sand-.5),.36,1.);
           diffuseColor.rgb*=mix(vec3(1.),vec3(.555,.638,.702),av*binder);
+          // Calzada de la Av. 6 de Agosto (Villarroel a Bolívar): asfalto oscuro y gastado.
+          float seisX=mix(-52.7-(roadXY.y-197.1)*.291,-81.3-(roadXY.y-280.6)*.2569,smoothstep(265.,310.,roadXY.y));
+          float seisD=abs(roadXY.x-seisX)*.966;
+          float seis=smoothstep(182.,205.,roadXY.y)*(1.-smoothstep(1436.,1458.,roadXY.y))*(1.-smoothstep(10.5,14.5,seisD));
+          float carril=exp(-pow((seisD-3.6)/1.6,2.))+exp(-pow((seisD-6.7)/1.5,2.));
+          float cuneta=smoothstep(7.8,10.2,seisD);
+          float parche=smoothstep(.45,.75,crust)*.14-.06*smoothstep(.58,.84,mottled.x);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.47,.43)*(1.04-.13*carril-.11*cuneta+parche-.10*tar),seis);
           // Las calles del centro tienen una mezcla más oscura que la
           // tierra apisonada de la vía férrea. Transición antes de la plaza.
           float centro=smoothstep(-658.,-592.,roadXY.x+.197*roadXY.y)
