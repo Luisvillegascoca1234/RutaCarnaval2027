@@ -22,6 +22,10 @@ function rotular([nombre,tipo,puntos]) {
   if(!nombre && p[0][0]===-656.04 && p[0][1]===702.54)return ['Diagonal',tipo,p]
   // El mapa escribe Backovic; las placas y las vistas, Bakovic.
   if(/Backovic/.test(nombre))return [nombre.replace('Backovic','Bakovic'),tipo,p]
+  // Al sur de Aldana el eje del mapa sigue la fachada oeste y no la calzada: en
+  // el satélite la calle es una cuesta de nueve metros que queda al este.
+  if(nombre==='Soria Galvarro' && p.at(-1)[0]===-1057.48)
+    return [nombre,tipo,[...p.slice(0,3),[-982.3,1571],[-1036.7,1725.4],[-1053.1,1776.7]]]
   return via
 }
 

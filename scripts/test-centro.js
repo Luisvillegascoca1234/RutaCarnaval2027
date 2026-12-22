@@ -867,6 +867,16 @@ async function checkCenter({ streets, crossings }) {
     for (const [sitio, x, z] of pruebas.cerrado) check(city.blocked(x, z), 'Se atraviesa ' + sitio)
   }
 
+  // Ningún poste, semáforo ni alcorque pisa la calzada al sur de la Villarroel. Más al
+  // norte quedan los de Paralela 5 a Brasil y algún semáforo de la ronda, por revisar.
+  const { equiparCentro } = await import('/src/world/mobiliarioCentro.js')
+  const { enAcera } = await import('/src/world/enAcera.js')
+  const puestos = {}
+  equiparCentro(() => puestos, [])
+  for (const { tipo, x, z, t } of puestos.equipo)
+    if (z > 620 && ['poste', 'semaforo', 'alcorque'].includes(tipo))
+      check(enAcera(x, z), `Un ${tipo} está en la calzada de ${t?.calle ?? 'un cruce'}: ${x.toFixed(1)}, ${z.toFixed(1)}`)
+
   // El mercado de arriba: la manzana del Fermín López, sus puestos y las
   // calles que la rodean. Entre los toldos queda siempre un paso.
   const caro = { cam: [-1091.5, 709.9], was: [-1008.97, 738.06], mon: [-917.8, 771.5], pla: plataCaro }
