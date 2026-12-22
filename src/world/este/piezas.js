@@ -70,12 +70,39 @@ export function esqueleto() {
   }
 }
 
+// Farol municipal de fuste rojo con pantalla de cono invertido.
+const farolRojo = (tubo, s, d) => {
+  tubo(s, .3, d, .16, .4, 0x8d8a83)
+  tubo(s, 2.9, d, .055, 5.6, 0xb23a35)
+  tubo(s, 5.72, d, .13, .12, 0xb23a35); tubo(s, 5.88, d, .22, .2, 0xe6e2d4); tubo(s, 6.02, d, .36, .1, 0xc9c8c0)
+}
+// Esquina de Raika Bakovic y Aroma: faroles, reloj publicitario, papelera y bancos.
+export const centroAroma = [38, 360, 0]
+export const esquinaAroma = (obstaculo) => {
+  const faroles = [[-6.6, -4.8], [-3.4, 3.6], [9.5, -.4], [25.5, -9.8]], bancos = [[6.6, -1.4], [13, -5.2], [19.4, -9]]
+  for (const [s, d] of [...faroles, [-1.2, 3.4], [-6.1, 1.6]]) obstaculo(s, d, .3)
+  for (const [s, d] of bancos) for (const u of [-.8, 0, .8]) obstaculo(s + u * .86, d - u * .5, .4)
+  return ({ caja, tubo }) => {
+    for (const [s, d] of faroles) farolRojo(tubo, s, d)
+    tubo(-1.2, 1.1, 3.4, .07, 2.2, 0x4f8a4a)
+    caja(-1.2, 3.3, 3.4, 1, 2.3, .16, 0x9aba3c, .5); caja(-1.2, 2.9, 3.4, .84, 1.1, .2, 0x2f3f6a, .5)
+    caja(-1.2, 4.05, 3.4, .62, .62, .2, 0xf0efe8, .5); caja(-1.2, 4.12, 3.4, .05, .26, .24, 0x24272a, .5)
+    tubo(-6.1, .6, 1.6, .26, .8, 0x54584a)
+    for (const [s, d] of bancos) {
+      caja(s, .52, d, 2.2, .1, .55, 0xb9b0a2, .53)
+      for (const u of [-.8, .8]) caja(s + u * .86, .3, d - u * .5, .2, .4, .45, 0x9b9488, .53)
+    }
+  }
+}
 // Jardineras de los medianos de Villarroel: bordillo rojo, césped y copas bajas.
 export const jardineras = (largo, tramo, ancho = 1.1) => (obstaculo, arbol) => {
   const n = Math.floor(largo / tramo), centros = Array.from({ length: n }, (_, i) => (i + .5) * largo / n)
   centros.forEach((s, i) => arbol(s + (i % 2 ? 2.6 : -2.2), 0, 2.6 + (i * 7 % 5) * .32, 'copa'))
-  return ({ caja, globo }) => centros.forEach((s, i) => {
+  const faroles = centros.slice(1).map((s) => s - largo / n / 2)
+  for (const s of faroles) obstaculo(s, 0, .28)
+  return ({ caja, globo, tubo }) => centros.forEach((s, i) => {
     const l = largo / n - 3.4
+    if (i) farolRojo(tubo, faroles[i - 1], 0)
     caja(s, .3, 0, l, .34, ancho * 2, 0xb0564a)
     caja(s, .31, 0, l - .3, .37, ancho * 2 - .3, 0x74904f)
     caja(s, .5, 0, l, .06, .12, 0x9c4a40)
@@ -107,6 +134,77 @@ export const explanada = (largo, fondo, parterres) => (obstaculo, arbol) => {
       }
       for (const [u, v] of [[-.45, -.2], [.5, .1], [.1, -.55]]) globo(s + u * r, .68, d + v * r, .4, 0x5f7f45, .34)
     }
+  }
+}
+// Rotonda Ex-Terminal: bordillo inclinado de pintura rojiza gastada y un montículo
+// de tierra con hierba rala. s y d desde el centro.
+export const rotonda = (radio) => (obstaculo) => {
+  obstaculo(0, 0, radio + .1)
+  return ({ paño, globo }) => {
+    const n = 24, p = (i, r, y) => [Math.cos(i * Math.PI * 2 / n) * r, y, Math.sin(i * Math.PI * 2 / n) * r]
+    const banda = (i, r, y, q, h, color) => paño(p(i + 1, r, y), p(i, r, y), p(i, q, h), p(i + 1, q, h), color)
+    const tierra = [0x8c7657, 0x84704f, 0x927d5e], hierba = [0x7f8552, 0x8a8a58, 0x757d4a, 0x908a60]
+    for (let i = 0; i < n; i++) {
+      banda(i, radio, 0, radio - .1, .34, i % 4 ? 0xa9645a : 0xb58a7e)
+      banda(i, radio - .1, .34, radio - .42, .36, i % 5 ? 0xb8786c : 0xc3a99c)
+      banda(i, radio - .42, .3, 2.5, .72 + .05 * Math.sin(i * 2.1), tierra[i % 3])
+      banda(i, 2.5, .72 + .05 * Math.sin(i * 2.1), 1.3, 1.02, hierba[i % 4])
+      if (i % 2) paño(p(i + 1, 1.3, 1.02), p(i - 1, 1.3, 1.02), [0, 1.12, 0], [0, 1.12, 0], hierba[(i >> 1) % 4])
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4, r = .5 + (i * 7 % 16) / 16 * 2.1
+      globo(Math.cos(a) * r, 1.08 - r * r * .055, Math.sin(a) * r, .24, i % 3 ? 0x7a8048 : 0x949064, .13)
+    }
+  }
+}
+// Isleta de Brasil: arriates en huso, arbustos y farolas de dos brazos. [a, b, ancho].
+export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) => {
+  const L = Math.hypot(a - x, b - z)
+  for (const f of farolas) obstaculo(f * L, 0, .3)
+  for (const [c, l] of camas) for (let s = -l / 2 + .8; s < l / 2 - .7; s += .8) obstaculo(c * L + s, 0, ancho * .26 * (1 - Math.abs(s) / l))
+  return ({ paño, globo, caja, tubo }) => {
+    for (const [c, l] of camas) {
+      const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
+      for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
+        const [u, v, q, r] = [s(i), s(i + 1), k * w(i), k * w(i + 1)]
+        const lado = [[u, .11, q], [v, .11, r], [v, .3, r], [u, .3, q]]
+        paño(...(k > 0 ? lado.reverse() : lado), 0xb3a99b)
+        const suelo = [[u, .3, 0], [v, .3, 0], [v, .3, r], [u, .3, q]]
+        paño(...(k < 0 ? suelo : suelo.reverse()), i % 3 ? 0x7b8450 : 0x8a7757)
+      }
+      for (let i = 0; i < l / 1.7; i++) {
+        const r = .36 + i * 5 % 4 * .07
+        globo(c * L - l / 2 + 1.2 + i * 1.6, .28 + r * .7, (i % 2 ? .22 : -.2), r, i % 3 ? 0x5f7f45 : 0x73854a, r * .9)
+      }
+    }
+    for (const f of farolas) {
+      const s = f * L, acero = 0x8f9490
+      tubo(s, .35, 0, .17, .5, 0xaca79c); tubo(s, 4.4, 0, .075, 8.6, acero)
+      caja(s, 8.62, 0, .07, .07, 3.4, acero)
+      for (const k of [-1, 1]) caja(s, 8.58, k * 1.75, .26, .13, .7, 0xd9dad4)
+    }
+  }
+}
+// Plataforma de la terminal: dos parterres de tierra y los puestos de comida.
+export const puestosTerminal = (parterres, puestos) => (obstaculo) => {
+  for (const [s, d] of puestos) obstaculo(s, d, 1.15)
+  return ({ paño, caja }) => {
+    for (const [s, d, a, b] of parterres) {
+      const n = 20, p = (i, k, y) => [s + Math.cos(i * Math.PI * 2 / n) * a * k, y, d + Math.sin(i * Math.PI * 2 / n) * b * k]
+      for (let i = 0; i < n; i++) {
+        paño(p(i + 1, 1, .1), p(i, 1, .1), p(i, 1, .32), p(i + 1, 1, .32), 0xb0a698)
+        paño(p(i + 1, 1, .32), p(i, 1, .32), p(i, .93, .32), p(i + 1, .93, .32), 0xc2b8a9)
+        if (i % 2) paño(p(i + 1, .93, .28), p(i - 1, .93, .28), [s, .34, d], [s, .34, d], i % 4 > 1 ? 0x8c7657 : 0x857052)
+      }
+    }
+    puestos.forEach(([s, d], i) => {
+      const lona = [0x3563a0, 0x2f5f9a, 0xc05a4e, 0x3b6fae, 0x7a5aa0][i % 5]
+      caja(s, .6, d, 1.7, .95, .8, i % 2 ? 0xd7d2c4 : 0x4a6fa0)
+      caja(s, 1.1, d, 1.8, .06, .95, 0xcfc8b6)
+      for (const [u, v] of [[-.95, -.8], [.95, -.8], [-.95, .8], [.95, .8]]) caja(s + u, 1.12, d + v, .05, 2, .05, 0x8d8f8c)
+      paño([s - 1.15, 2.1, d + 1.05], [s + 1.15, 2.1, d + 1.05], [s + 1.15, 2.42, d], [s - 1.15, 2.42, d], lona)
+      paño([s - 1.15, 2.42, d], [s + 1.15, 2.42, d], [s + 1.15, 2.1, d - 1.05], [s - 1.15, 2.1, d - 1.05], lona)
+    })
   }
 }
 // Bancos y faroles del paseo arbolado que baja de los talleres a Villarroel.

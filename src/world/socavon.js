@@ -657,12 +657,14 @@ function buildCurvedAtrio(b, tileLayer, o) {
   for (let i = 0; i < samples.length - 1; i++) {
     const p0 = samples[i],
       p1 = samples[i + 1]
+    // The arc fans out from a single point. The quad takes its normal from the
+    // first triangle, so it has to start at the rim or the floor turns black.
     tileLayer.uvQuad(
-      [p0.bx, level, p0.bz],
-      [p1.bx, level, p1.bz],
       [p1.x, level, p1.z],
       [p0.x, level, p0.z],
-      [p0.bx / 3.2, p0.bz / 3.2, p1.bx / 3.2, p1.bz / 3.2, p1.x / 3.2, p1.z / 3.2, p0.x / 3.2, p0.z / 3.2],
+      [p0.bx, level, p0.bz],
+      [p1.bx, level, p1.bz],
+      [p1.x / 3.2, p1.z / 3.2, p0.x / 3.2, p0.z / 3.2, p0.bx / 3.2, p0.bz / 3.2, p1.bx / 3.2, p1.bz / 3.2],
     )
   }
   // North terrace landing feeding the accessibility ramp (x in [RAMP_X0, RAMP_X1], z in [0, zTop(RAMP_X0)])

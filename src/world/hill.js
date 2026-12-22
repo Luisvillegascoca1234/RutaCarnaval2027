@@ -4,8 +4,9 @@ import { smooth, noise, rockMap, erosion } from './altiplano'
 import { neighbourhoods } from './terraces'
 import { atmospheric, cityHorizon } from './oruroHorizon'
 import { vaguadaPetot } from './cuestaPetot'
-import { cerroLibre } from './grade'
+import { altitude, cerroLibre } from './grade'
 import { cajaSierra, cotaSierra } from './oeste/sierra'
+import { pisaCamino } from './oeste/caminos'
 
 // Projected OpenStreetMap summit positions (metres). Heights, ravines and
 // individual hillside dwellings are artistic estimates from the street views.
@@ -33,7 +34,19 @@ function relief(x0, z0, stride, n, m, fn) {
       ? values[k] * (1 - a - b) + values[k + 1] * a + values[k + cols] * b
       : values[k + cols + 1] * (a + b - 1) + values[k + cols] * (1 - a) + values[k + 1] * (1 - b)
   }
-  return { x0, z0, stride, n, m, cols, values, at }
+  // Cota de la malla dibujada: cada vértice sube con la rasante que tiene debajo.
+  function cota(x, z) {
+    const i = floor((x - x0) / stride), j = floor((z - z0) / stride)
+    if (i < 0 || i >= n || j < 0 || j >= m) return -Infinity
+    const a = (x - x0) / stride - i, b = (z - z0) / stride - j, k = i + j * cols
+    const h = [k, k + 1, k + cols, k + cols + 1]
+    if (!h.some((q) => values[q])) return -Infinity
+    const y = (q, u, v) => (values[q] || -.45) + altitude(x0 + (i + u) * stride, z0 + (j + v) * stride)
+    return a + b < 1
+      ? y(k, 0, 0) * (1 - a - b) + y(k + 1, 1, 0) * a + y(k + cols, 0, 1) * b
+      : y(k + cols + 1, 1, 1) * (a + b - 1) + y(k + cols, 0, 1) * (1 - a) + y(k + 1, 1, 0) * (1 - b)
+  }
+  return { x0, z0, stride, n, m, cols, values, at, cota }
 }
 
 let galloCache = null
@@ -84,7 +97,11 @@ const pieKaluyo = [
   [0, -850], [200, -862], [385, -866], [402, -899], [520, -899],
   [560, -926], [596, -950], [625, -985], [690, -1010],
 ]
-function westernRange() {
+let cordillera = null
+const westernRange = () => (cordillera ??= levantarCordillera())
+// Lo más alto del cerro sobre un punto, sin contar la rasante descubierta.
+export const cotaCerro = (x, z) => max(...[getGallo(), getSierra(), ...westernRange()].map((f) => f.cota(x, z)))
+function levantarCordillera() {
   const santa = relief(-2040, 1320, 9, 99, 99, (x, z) => {
     const dx = x + 1628.34,
       dz = z - 1773.2
@@ -224,7 +241,7 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
         if (cerroLibre(x, z) < .8) continue
         if (h < 13 || h > 153 || noise(x / 18, z / 24) < -0.22) continue
         const size = 0.55 + r() * (h < 38 ? 1.12 : 2.18)
-        rocks.orb(
+        const roca = [
           tones[floor(r() * tones.length)],
           x,
           h - size * 0.27,
@@ -235,7 +252,8 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
           0.1,
           r() * 6,
           r() * 0.76,
-        )
+        ]
+        if (!pisaCamino(x, z, size)) rocks.orb(...roca)
       }
     }
     root.add(rocks.mesh(atmospheric(new T.MeshLambertMaterial({ vertexColors: true }))))
@@ -249,7 +267,7 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
       const floors = r() < 0.49 ? 1 : r() < 0.84 ? 2 : 3
       // Las que quedarían dentro de la sierra se asientan sobre ella.
       const suelo = x < -1540 ? max(y, getSierra().at(x, z)) : y
-      if (suelo > cap + 6) return
+      if (suelo > cap + 6 || pisaCamino(x, z, w / 2 + 1)) return
       residential.house(x, z, suelo + 0.72, d, w, 3.06 * floors, angle, floors)
       if (walk) homes.push({ x, z, w: w / 2 + 0.18, d: d / 2 + 0.18 })
     }

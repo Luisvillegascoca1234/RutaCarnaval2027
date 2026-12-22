@@ -6,7 +6,7 @@ import { calle, este, lote, oeste, rotulo, tapia } from './lote'
 // las oficinas de transporte; desde León es una calle de tapias y talleres.
 const crema = 0xdacdb0, gris = 0xa79f93, cal = 0xe6e2d8, adobe = 0xa8927a, ocre = 0xc79a4e, naranja = 0xc9672f, chapa = 0x8c8f90, vino = 0x7d2f35
 
-export const raikaTerminal = calle('RAIKA BACKOVIC', 'VILLARROEL', 'RODRIGUEZ',
+export const raikaTerminal = calle('RAIKA BAKOVIC', 'VILLARROEL', 'RODRIGUEZ',
   oeste('51.99,220.99', [
     lote(5.4, 5.7, crema, 'a3.2x2.3@2:g p.9x1.6@4.9:g', 'v2.2x1.1@1:m v2.2x1.1@3.9:m', { base: 3, rot: [rotulo('BAÑO', 2, 2.75, 1.5, .5, 0xe9e6da, 0x2c5f94)] }),
     lote(20.4, 8.1, crema, 's2.3x1.5^.5@9:g a2x2.2@12.9:g r1x1.6^.6@16.2:n', 'v2.1x1.4^.7@9.4:m v1.7x1.4^.7@13:m v.9x1.4^.7@15.5:m v.8x1.4^.7@19:m', { base: 3.3, pret: 1.6, pinta: [[5.4, 14.4, 0, 3.8, 0xe9ebe9], [5.4, 9.8, 2.9, 3.8, 0x3f8cc4], [5.4, 14.4, 0, .7, 0x3a68ab]], bandas: [[6.2, .12, 0xb9ab8c]], rot: [rotulo('punto entel', 12.2, 3.1, 3.4, 1.1, 0x2f7fae, 0xf4f3ec), rotulo('entel', 7.2, 1.5, 1.6, 1, 0x2767a5, 0xffffff, .03), rotulo('RECARGAS', 11.3, 1.35, 1.1, .3, null, 0x2b5ea2, .02)], tq: [[19.6, 8.1]] }),
@@ -50,7 +50,7 @@ export const raikaTerminal = calle('RAIKA BACKOVIC', 'VILLARROEL', 'RODRIGUEZ',
   ], { ini: 4.8, postes: [7.5, 24] }),
 )
 
-export const raikaLeon = calle('RAIKA BACKOVIC', 'RODRIGUEZ', 'LEÓN',
+export const raikaLeon = calle('RAIKA BAKOVIC', 'RODRIGUEZ', 'LEÓN',
   oeste('-2.42,434.22', [
     lote(12.3, 9.5, 0xcdc2ac, 'p1.1@2.9:n g2.2x2.2@9.7:y', ['v1.9@4.2:m v2@6.9:m v2@10.8:m', 'v1.8@4.2:m v2@10.8:m'], { base: 3.4, pret: 1.4, pinta: [[3, 8.6, 0, 3.4, 0xe3dfd3], [8.6, 12.3, 0, 3.4, 0x86b06d]] }),
     lote(16, 6.6, 0xc9bba3, 'p1.1x2.4@12.9:m r.7@14.4:m', 'v1.6@13.2:m', { base: 3.6 }),
@@ -89,7 +89,7 @@ export const raikaLeon = calle('RAIKA BACKOVIC', 'RODRIGUEZ', 'LEÓN',
   ], { arboles: [64.4, 76.6], postes: [.4, 41.8, 49, 77, 116.6] }),
 )
 
-export const raikaNoviembre = calle('RAIKA BACKOVIC', 'LEÓN', '1 DE NOVIEMBRE',
+export const raikaNoviembre = calle('RAIKA BAKOVIC', 'LEÓN', '1 DE NOVIEMBRE',
   oeste('-38.57,566.96', [
     lote(22, 9.6, LAD, 'v1.7@4.6:g d1.6@9.6:m v1.5@13.6:g g2.6@18.6:y', ['h2.6x1.5*4', 'h6x1.8^.4@5.5 h2x1.4@14 h3x1.4@18.5'], { base: 3, lad: 1, vu: .5, pret: .9, pinta: [[0, 22, 0, 2.9, gris]], varillas: 1, fondo: 11 }),
     lote(32.6, 4.9, 0xad4c38, 'v1.5@23.6:m v1.6@26.2:m p@28.2:r m1@30.6:r', 'v.9x.8@23.6 v.3x.3@27 v1.7x1@30.9:g', { base: 2.6, bandas: [[1, .08, 0xe7ddd0, .02], [1.8, .08, 0xe7ddd0, .02]], fondo: 8 }),

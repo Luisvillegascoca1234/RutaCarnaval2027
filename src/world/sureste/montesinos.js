@@ -36,7 +36,9 @@ export const montesinos = [
       c(44.8, 51.4, 4.1, 0xbab5a8, `=44.8,48.4,3.9,4.1,.15:e2ded4 G46.4,2.3,3:8a4a44 #48.4,51.4,.1,4:f0f0ec =48.4,51.4,3.95,4.15,.12:f0f0ec T49.9,1.5,2.6!x %48.5,49,2.2!x W45.6,60,7.6,-3,-11:94806a`, { r: 'c', t: [['COMERCIAL|MONTECINOS', 48.6, 51.2, 2.85, 3.85, null, 0xb8283a, { t: [0x3a4a8a, 0xb8283a] }]] }),
       c(51.4, 62, 4, 0xc58f88, `=51.4,62,3.8,4,.12:a5746c T53,2.5,2.6!x ~51.6,54.6,3.1,.5:d9d6cc P57,1,2.2:6a3a34 C60,2,2.3:b9b6ae %51.6,52.4,1.6!x`, { r: 'c' }),
       c(62, 77.9, 5.9, 0xddd8cc, `=62,77.9,5.7,5.9,.15:b0a898 #62.2,77.7,.4,5.5:cfc7b8!d V65.6,1,1.5,3.7:4a3a34 V73.8,1,1.5,3.7:4a3a34 D64.4,1.1,2.4:4a3a30 T68,2.2,2.4!a T71.4,2.2,2.4!p P75.6,1.1,2.3:4a3a30 =67,69,2.7,3.6,.1:8a8a96 #62,77.9,.1,.5:a59c8c!p`, { r: 'c' }),
-    ], { postes: [18, 36, 61, 67], sinInicio: true })),
+    ], { postes: [18, 36, 61, 67], sinInicio: true }),
+    // Quiebro del mapa junto a la ochava de Brasil.
+    directa(-32.12, 917.97, [c(0, 1.65, 4.6, 0xb5b1a5, '=0,1.65,4.4,4.6,.12:8f8a7c', { r: 'c' })], cerrada)),
   ...calle('MONTESINOS', 'MONTESINOS', 'BRASIL', 'TEJERINA',
     directa(104.47, 929.35, [
       // Colegio Sebastián Pagador: tres plantas de ladrillo entre vigas verdes.

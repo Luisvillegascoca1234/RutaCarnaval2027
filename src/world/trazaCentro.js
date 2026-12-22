@@ -1,23 +1,45 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
+import { callesNorte } from './callesNorte'
+import { medianaBrasil, plataformaTerminal, isleta } from './este/isletas'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
 // siguiente cruce real (OSM 1144933807, 1144046238, 336000644, 1139011813).
 // En la prolongación de Potosí el mapa separa las dos calzadas, sin
 // rótulo. Ambas conservan el nombre al pasar Sargento Flores.
-function rotular(via) {
-  const [nombre,tipo,p]=via
+const movidos=new Map([
+  // El eje de la calle entre las transversales al este de Tejerina quedaba doce
+  // metros al oeste, dentro de las casas.
+  ['272.78,19.65',[285.6,23.1]],['297.46,-79.37',[304.7,-77.5]],
+])
+function rotular([nombre,tipo,puntos]) {
+  const p=puntos.map(q=>movidos.get(q.join())??q), via=[nombre,tipo,p]
   if(!nombre && [p[0],p.at(-1)].some(([x,z])=>x===-354.47 && z===-173.28))
     return ['Potosí',tipo,p]
   if(!nombre && p[0][0]===-216.31 && p[0][1]===-260.1)return ['Pje. Barrientos',tipo,p]
   if(!nombre && p[0][0]===-239.29 && p[0][1]===-162.21)return ['Pje. Arcilia Ortuño',tipo,p]
   if(!nombre && p[0][0]===-656.04 && p[0][1]===702.54)return ['Diagonal',tipo,p]
+  // El mapa escribe Backovic; las placas y las vistas, Bakovic.
+  if(/Backovic/.test(nombre))return [nombre.replace('Backovic','Bakovic'),tipo,p]
+  // Al sur de Aldana el eje del mapa sigue la fachada oeste y no la calzada: en
+  // el satélite la calle es una cuesta de nueve metros que queda al este.
+  if(nombre==='Soria Galvarro' && p.at(-1)[0]===-1057.48)
+    return [nombre,tipo,[...p.slice(0,3),[-982.3,1571],[-1036.7,1725.4],[-1053.1,1776.7]]]
   return via
+}
+
+// El mapa une en una cuña sin ancho las tres isletas de la avenida Brasil y
+// tapa los dos pasos de coches entre ellas. Al sur de la terminal ponía un
+// triángulo de acera en la calzada de Raika Bakovic y dejaba sin losa la plataforma.
+const partidas = {
+  '142.29,376.5': medianaBrasil.map((m) => [0, isleta(...m)]),
+  '25.62,361.27': [[0, plataformaTerminal]],
 }
 
 export default {
   ...data,
+  blocks:data.blocks.flatMap(b=>partidas[b[1][0].join()]??[b]),
   roads:[...data.roads.map(rotular),
     // OSM 314860175/176/184 y los tres tramos de gradas 918075833,
     // 918075837 y 397153585. La Plata enlaza con el pie de la cuesta.
@@ -42,5 +64,6 @@ export default {
     ['Av. Sargento Flores',6,[[-590.7,-193.2],[-448.66,-170.73]]],
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
     ...callesSur,
+    ...callesNorte,
   ]
 }
