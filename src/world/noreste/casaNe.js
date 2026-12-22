@@ -12,6 +12,7 @@ import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
 //   n y:vuelo[:a-b]             planta volada; lo que tenga base por encima va delante
 //   r c|t|o|u|v|a[:sube][:vuelo][#color]  cubierta: chapa, teja, onda, un agua,
 //                               plana, y a dos aguas con el hastial a la calle
+//   y a-b:y0-y1                 celosía de ladrillos al tresbolillo
 //   h s[,s..]  esperas          T s[,s..]  tanques      j a-b:y  balcón corrido
 //   P|K|Q[#color]  remate en pretil, cornisa o losa
 //   "TEXTO":s,y:anchoxalto#tinta[/#fondo]    rótulo
@@ -30,7 +31,7 @@ const propios = { L: 0xbd8b72, M: 0xba967a, A: 0xb29676, T: 0xb29676, C: 0xb3aea
 const texturas = { L: ['ladrillo', 1.6, 1.5], M: ['ladrillo', 1.6, 1.5], A: ['ladrillo', 2.6, 1.9], T: ['ladrillo', 2.6, 1.9], C: ['cemento', 6, 5] }
 
 function leer(texto) {
-  const o = { vanos: [], losas: [], pilares: [], panos: [], textos: [], esperas: [], tanques: [], balcones: [] }
+  const o = { vanos: [], losas: [], pilares: [], panos: [], textos: [], esperas: [], tanques: [], balcones: [], celosias: [] }
   for (const t of texto.match(/"[^"]*"\S*|\S+/g) || []) {
     const c = t[0], r = t.slice(1)
     if (c === '"') {
@@ -46,6 +47,7 @@ function leer(texto) {
     } else if (c === 'h' || c === 'T') o[c === 'h' ? 'esperas' : 'tanques'].push(...nums(r))
     else if (c === 'z') { const [, a, , color, tipo] = r.match(/^([\d.]+)(#(\w{6}|\w{3}))?([pmsb])?$/); o.zocalo = [+a, color ? hex(color) : 0x8f8877, tipo] }
     else if (c === 'i') { const [, a, b, y0, y1, color, tipo] = r.match(/^([\d.]+)-([\d.]+):([\d.]+)-([\d.]+)(?:#(\w{6}|\w{3}))?([LAC])?$/); o.panos.push([+a, +b, +y0, +y1, color && hex(color), tipo]) }
+    else if (c === 'y') { const [ab, y] = r.split(':'); o.celosias.push([...ab.split('-'), ...y.split('-')].map(Number)) }
     else if (c === 'n') { const [y, v, ab] = r.split(':'); o.vuelo = [+y, +v, ...(ab ? ab.split('-').map(Number) : [])] }
     else if (c === 'r') { const [q, color] = r.split('#'), [tipo, sube, vuelo] = q.split(':'); o.techo = { tipo, sube: sube && +sube, vuelo: vuelo && +vuelo, color: color && hex(color) } }
     else if (c === 'j') { const [ab, y] = r.split(':'); o.balcones.push([...ab.split('-').map(Number), +y]) }
@@ -160,7 +162,11 @@ function solar(g, detalle, H) {
   // Lote sin muro: montones de tierra y adobes sueltos.
   const { W, r, box } = g
   if (detalle) return
-  for (let k = 0, n = Math.max(2, Math.round(W / 3)); k < n; k++) box((k + .5) * W / n + (r() - .5), H * .2 * (1 + r()) / 2, -1.2 - 2 * r(), 1.2 + r() * 1.6, H * .3 * (.5 + r()), 1 + r(), [0x9d8a70, 0x8b7a62, 0xab9676][k % 3], r())
+  if (H < .3) return
+  for (let k = 0, n = Math.max(2, Math.round(W / 3)); k < n; k++) {
+    const a = (k + .5) * W / n + (r() - .5), h = H * .3 * (.5 + r()), l = 1.2 + r() * 1.4, col = [0x9d8a70, 0x8b7a62, 0xab9676][k % 3], d = -1.2 - 2 * r()
+    box(a, h * .3, d, l, h * .6, 1.1 + r(), col); box(a + (r() - .5) * .4, h * .6, d, l * .62, h * .8, .7 + r() * .4, col)
+  }
 }
 
 function seto(g, detalle, H) {
@@ -185,7 +191,7 @@ function hastial(g, detalle, sube, vuelo, fondo, c) {
 
 // Todo lo que va sobre el lienzo de una fachada, propia o de un cuerpo retirado.
 function vestir(g, detalle, o, s, k) {
-  const { W, H, p, box, line, round } = g, tipo = p.tipo, propio = p.color
+  const { W, H, p, box, line, round, panel } = g, tipo = p.tipo, propio = p.color
   // La planta volada es otro lienzo por delante, con su cara inferior.
   let arriba = g, yv = Infinity
   if (o.vuelo) {
@@ -212,6 +218,7 @@ function vestir(g, detalle, o, s, k) {
     for (const [a, b, y] of o.balcones) box(s((a + b) / 2), y - .08, .42, (b - a) * k, .16, .84, hormigon)
   } else {
     for (const a of o.esperas) for (const [u, v] of [[-.08, -.05], [.08, -.05], [0, -.2]]) line(s(a) + u, H, s(a) + u * 1.6, H + .75 + v, -.1 + v, .025, 0x6b4634)
+    for (const [a, b, y0, y1] of o.celosias) for (let y = y0 + .1, j = 0; y < y1; y += .21, j++) for (let q = a + (j % 2 ? .3 : .12); q < b; q += .36) panel(s(q), y, .012, .15, .11, j % 5 ? 0xd9cdb8 : 0x6d5a4a)
     for (const [a, b, y] of o.balcones) g.railing(s((a + b) / 2), y, .8, (b - a) * k, .9, 0x4b4038)
   }
   if (o.zocalo) zocalo(g, detalle, 0, W, o.zocalo[0], o.zocalo[1], { p: 'piedra', m: 'mamposteria', s: 'sillar', b: 'baldosa' }[o.zocalo[2]])
