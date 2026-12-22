@@ -10,7 +10,7 @@ const solares = [
   [-1086.72, 716.7, -1114.66, 803.06, 0, 35.5, 14], // casas bajas de Camacho llegando a Caro
   [-1086.72, 716.7, -1114.66, 803.06, 71.6, 82.9, 14], // tapia celeste de Camacho
   [-1096.73, 713.2, -1124.7, 799.65, 9.4, 31.4, 14], // obra tras calaminas de Camacho
-  [-1118.02, 813.11, -1146.06, 894.71, 28.5, 57.5, 14], // losa volada y reja de garaje de Camacho
+  [-1118.02, 813.11, -1146.06, 894.71, 29.3, 59.1, 14], // losa volada y reja de garaje de Camacho
   [-1128.05, 809.71, -1156.08, 891.25, 20, 54, 14], // tapias de teja y edificio granate de Camacho
   [-1170.88, 897.25, -1200.21, 979.94, 40, 87.7, 13], // muro largo de Camacho hasta Junín, medido 12 m adentro
   [-878.31, 997.11, -907.66, 1079.96, 8, 39, 15], // atrio del Palacio de Justicia y pasaje del puesto rojo de La Plata
