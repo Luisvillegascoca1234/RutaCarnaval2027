@@ -48,7 +48,7 @@ export const potosiNorte=[
         [[.159,2.951,1.884],[.497,2.973,1.884],[.812,3.142,1.884]],
         {vuelo:.285,base:3.623,faja:3.623,marco:0x665441,moldura:0xf2eada,zocalo:0xb99c79}),
       vivienda(4.47,6.82,0xc98c81,[[.541,1.89,'reja']],[[.541,1.823,1.063]],{zocalo:0x874a44,roof:'zinc',alturaPlaca:3.446}),
-    ],{...adoquin,ensanche:2.1,aparcar:[5.1,17.13,24.3,53.61,79.61,86.66,108.73,124.85],
+    ],{...adoquin,ensanche:3,aparcar:[5.1,17.13,24.3,53.61,79.61,86.66,108.73,124.85],
        postes:[3.54,43.34,64.808,84.68,98.89,115.1],pintados:[3],arboles:[1.72,8.53,18.73,28.38,46.34,62.92,76.33,89.36,97.23,106.57,119.25,124.28,130.5],
        setos:[[66.57,71.45,2,1.832,'corte'],[73.36,78.6,2,1.644,'corte']],poda:true}),
     acera(-388.81,16.88,[
@@ -209,7 +209,7 @@ export const potosiNorte=[
       casa(9.534,'retiroFlores',3.713,0xcfb493,[],{tapia:true,roof:'zinc'}),
       casa(10.606,'retiroFlores',4.863,0xcfb493,[],{retiro:1.284,roof:'zinc'}),
       casa(27.62,'obraAros',17.066,0xc7bfb1,[],{customBlock:true,muroHasta:4.442,sinPlaca:true}),
-    ],{...adoquin,eje:'POTOSÍ',ensanche:1.7,sinInicio:true,aparcar:[34.164,62.1],arboles:[6.73,41.28],poda:true,postes:[20.71,43.01,81.17]})),
+    ],{...adoquin,eje:'POTOSÍ',ensanche:.5,sinInicio:true,aparcar:[34.164,62.1],arboles:[6.73,41.28],poda:true,postes:[20.71,43.01,81.17]})),
 
   ...cuadra('LIRA','6 DE OCTUBRE',calle,
     acera(-368.07,-127.61,[
