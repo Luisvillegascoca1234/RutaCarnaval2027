@@ -1,10 +1,14 @@
-import { cuadra } from '../predios'
-import { der, izq } from './lotes'
+import { acera, cuadra } from '../predios'
+import { der, fila, izq } from './lotes'
 
 // Sotomayor al oeste de Vásquez, la 6 de Octubre hasta la rotonda y la avenida
 // que sale de ella hacia el oeste.
 const paz = 'LA PAZ', vasquez = 'VÁSQUEZ', seis = '6 DE OCTUBRE', sotomayor = 'SOTOMAYOR', cruz = 'SANTA CRUZ'
 const cerrada = { sinEje: true }
+// Casa del banco, en la esquina de la rotonda, y la vidriería que le sigue.
+const esquina = `
+      11 6 P#e6e2d8 | rc i.1-2.4:0-3.3#7fb2d8 i.1-2.4:0-1#3f5fa8 v3,7.9,10:1.7x1.3@3.8#5a3226 p4.2:1.3x2.3#5a2c28 y5.4-6.2:1.1-5.5 w7.6:1.7x1.2@1.1#3a2a24 e9.2:1x2.3#33302e z.9#9a8f80 "BancoSol":3.1,3:2.8x.8#f4f2ea/#1f4f9a
+      13.8 6 P#cdb99a | rc v12.4:1.4x1@3.9#5a3226 p12:1x2.2#8a5a34 z.9#9a8f80`
 
 export const sotomayorNe = [
   ...cuadra(sotomayor, paz, vasquez,
@@ -90,12 +94,13 @@ export const sotomayorNe = [
       84 5.9 P#dfd8c2 | Q f3.4 m80.5:6.4x1.5@3.9#5a5048 v79,82.4:2x1.3@1.1 p80.9 z.8#7a3034
       90.5 .2 S | > 84-90.4:13:5.2:P#e6e2d6 f2.6 v85.4,87.2,89:1.2x1.2@3.3 v85.4,87.2,89:1.2x1.2@.9
       97 6.1 P#ddd3b2 | ru f3 v92.2,95:2.2x1.3@3.8 e92.4:1.8x2.2#3a2f2c w94.8:2x1.4@.9 z.8#7a3034 "SALTEÑAS":95,2.9:2.6x.5#e8e2d0/#2a2a2a
-      107 3.8 P#d69a86 | rt#a56a52 p99.6,102:1.1x2.1#6a3430 w104.4:1.3x1.2 i100.6-103.4:2.3-2.7#3f7a58 z.7#a08a76`,
-    { eje: 8.2, arboles: [97.6, 86.4, 69, 62.4, 51.8, 45.2, 37.8, 32.2, 27], postes: [92, 58.2, 14.6] })),
+      107 3.8 P#d69a86 | rt#a56a52 p99.6,102:1.1x2.1#6a3430 w104.4:1.3x1.2 i100.6-103.4:2.3-2.7#3f7a58 z.7#a08a76
+      120.5 6 P#c9b596 | rc v109.2,111.2,115.8:1.5x1.3@3.8#5a3226 w109.2:1.3x1.2@1.1#3a2a24 e111.6:1.1x2.2#33302e w115.4:1.9x1.2@1.1#3a2a24 i118.4-120.4:0-3.3#7fb2d8 i118.4-120.4:0-1#3f5fa8 z.9#9a8f80 "FARMACIA":110.8,3:3.6x.7#2a4a8a/#e4e2da "BancoSol":116,3:2.3x.7#f4f2ea/#1f4f9a`,
+    { eje: 8.2, arboles: [111.1, 99.9, 82.5, 75.9, 65.3, 58.7, 51.3, 45.7, 40.5, 14.6], postes: [105.5, 71.7, 28.1] })),
   // Manzanas de la 6 de Octubre a Vásquez, por la calle de la rotonda. Hay
   // fotografía hasta el metro 80; el resto sale del satélite.
   ...cuadra('AVENIDA DE LAS CINCO ESQUINAS', vasquez, seis,
-    der(-557.29, -487.46, `
+    acera(-557.29, -487.46, [...fila(esquina), ...fila(`
       8.4 7.4 P#c9bca4 | Q f3.6 v1:1.6x1.4@5 g4.8:4.4x3.2#8d9294 i.2-8.2:3.7-7.4#b6a894L
       22 7.3 P#e6e0d0 | ru:.4:.4#9a4034 f3.4#7a3a34 v10.8,14.4,18.2:2.2x1.5@4.5#5a3a30 e11.2:2.6x2.1#5a2f2c p14.2:2.2x2.3#4a2a26 e18:2.4x2.1#5a2f2c i12.8-15.8:2.6-3.2#c9b03a z.6s
       33 8.2 P#cdb68c | P v22.8,25.8,29.7,32:1.5x1.5@4.4#4a3a32 w25.7:1.7x1.4@.7 p29:1.6x2.2#4a2a26 v32.2:1.6x1.4@.7
@@ -108,9 +113,8 @@ export const sotomayorNe = [
       101 3.2 P#d6cdb8 | rc#cfd3d6 *
       114 5.8 C | rv *
       125 3.1 P#cdbda0 | rt *
-      142.4 8.3 L#b5674f | rc#b5553f *`,
-    { ...cerrada }),
-    der(-425.09, -471.56, '16.5 5.8 L#c08064 | Q f2.9 v3,7,11,14.4:1.5x1.4@3.7 e4,12:2.6x2.2 p8.4 w14.8:1.4x1.2', cerrada)),
+      136.6 8.3 L#b5674f | rc#b5553f *`)].reverse(), cerrada),
+    der(-425.09, -471.56, '5 6 P#c9b596 | rc v2.5:2.2x1.3@3.8#5a3226 e2.6:1.8x2.3#33302e i.1-4.9:0-3.3#7fb2d8 i.1-4.9:0-1#3f5fa8 "punto entel":2.5,2.95:3.8x.7#2f7fc0/#e6d9a8', cerrada)),
   // La 6 sigue al norte de Santa Cruz: 809.0 y 113.0 miran a manzanas que
   // el mapa no tiene.
   ...cuadra(cruz, seis, 'POTOSÍ',
