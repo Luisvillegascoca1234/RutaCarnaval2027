@@ -1,4 +1,5 @@
 import {cuadra,acera,predio as casa} from './predios'
+import {altitude} from './grade'
 
 const soria='SORIA GALVARRO', monte='MONTESINOS'
 const liso={plainRoof:true,sinBajante:true}
@@ -7,6 +8,9 @@ const zinc={...liso,roof:'zinc'}
 const propia={...esquina,customRoof:true}
 const puna=casa(23.61,'casaPuna',10.596,0xc4a587,[],{...esquina,roof:'zinc'})
 const farmacia=casa(10.964,'padreSharbel',7.601,0xbe8878,[],esquina)
+// Las casas entre La Plata y la de Puña se dibujan enteras en oeste/caroMedia.js.
+const enCuesta={...liso,sinPlaca:true,customBlock:true,customRoof:true,muroHasta:0,roof:'flat',oe:{},
+  nivelar:{cota:Math.round(altitude(-808.05,799.93))}}
 export const soriaCaro=[
   ...cuadra(soria,monte,'CARO',
     acera(-717.68,779.22,[
@@ -33,5 +37,13 @@ export const soriaCaro=[
       casa(8.761,'cercoConAfiches',3.23,0x9e8f7a,[],{...propia,customBlock:true,muroHasta:0}),
     ],{postes:[],aparcar:[],sinSenal:true})),
   ...cuadra('CARO','LA PLATA',soria,
-    acera(-729.25,828.54,[puna],{retorno:'inicio',conservar:5,postes:[],aparcar:[],sinInicio:true})),
+    acera(-729.25,828.54,[
+      casa(12.6,'rosaLaPlata',6.933,0xc88a7f,[],esquina),
+      casa(7.9,'ruinaCaroOe',6.9,0xa09488,[],enCuesta),
+      casa(10.75,'grisCaroOe',7.1,0xa89c8f,[],enCuesta),
+      casa(6.85,'cremaCaroOe',6.8,0xdac69c,[],enCuesta),
+      casa(8.8,'adobeVentaOe',6.4,0xa2866c,[],enCuesta),
+      casa(13.03,'tigoCaroOe',4.2,0x2b4aa8,[],enCuesta),
+      {...puna,width:21.28},
+    ],{postes:[],aparcar:[],sinInicio:true})),
 ]
