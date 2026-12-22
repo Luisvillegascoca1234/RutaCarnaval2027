@@ -23,6 +23,7 @@ partes = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polyg
 bordillos = [Polygon(r[0], r[1:]).buffer(0) for t, *r in d['blocks'] if t == 0]
 muros = [Polygon(r[0], r[1:]).buffer(0) for t, *r in d['blocks'] if t == 1]
 hecho = unary_union(bordillos + muros)
+verdes = [Polygon(p).buffer(0) for p in d['parks']]
 g = d['grid']; P = g['P']
 celda = lambda k: (g['X0'] + k % g['NX'] * P, g['Z0'] + k // g['NX'] * P)
 cerro = unary_union([box(x - P / 2 - 2, z - P / 2 - 2, x + P / 2 + 2, z + P / 2 + 2) for k, h in enumerate(g['hill']) if h > .4 for x, z in [celda(k)]])
@@ -82,6 +83,14 @@ for pieza in partes(abrir(libre, 6)):
     vm = [muros[i] for i in arbolM.query(pieza.buffer(4)) if muros[i].distance(pieza) < 4]
     casa = casa.difference(unary_union([*vm, *[v.difference(unary_union(vm).buffer(1.6)) for v in ve]])) if vm else casa.intersection(pieza)
     casa = casa.intersection(pieza.buffer(2.2))
+    # Las plazas, los patios y los baldíos ya dibujados no llevan casas encima.
+    verde = unary_union([p for p in verdes if p.intersection(pieza).area > 5])
+    if verde.intersection(casa).area > .4 * casa.area: continue
+    if not verde.is_empty:
+        casa = casa.difference(verde.buffer(.4, join_style=2))
+        resto = partes(abrir(pieza.difference(verde), 1.6))
+        if not resto: continue
+        pieza = max(resto, key=lambda p: p.area).simplify(.55); casa = casa.intersection(pieza.buffer(2.2))
     casas = [q for q in partes(abrir(casa, 1.6)) if q.area > 160]
     if not casas: continue
     nuevos.append((orient(pieza, 1), [orient(q.simplify(.55), 1) for q in casas]))
@@ -90,6 +99,7 @@ opaco = unary_union(muros + [nuevas]).buffer(-.6); shapely.prepare(opaco)
 borde = nuevas.buffer(230)
 ojos = np.array([q for q in anda if (q[0] // P + q[1] // P) % 2 == 0 and borde.contains(Point(q)) and not opaco.contains(Point(q))])
 muroHecho = unary_union([m.boundary for m in muros])
+linderos = unary_union([p.boundary for p in verdes if nuevas.buffer(1).intersects(p)])
 n = 0
 for pieza, casas in nuevos:
     bloques.append([0, pack(pieza.exterior), *[pack(h) for h in pieza.interiors]])
@@ -108,6 +118,7 @@ for pieza, casas in nuevos:
                 b = r[(i + 1) % len(r)]; L = math.dist(a, b)
                 if L < .3: continue
                 m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                if L > 1 and linderos.distance(Point(m)) < 1.2: medianeras.append(clave(a)); continue
                 if L > 1 and muroHecho.distance(Point(m)) < 1.9 and all(muroHecho.distance(Point(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)) < 2.4 for f in (.15, .85)):
                     medianeras.append(clave(a)); continue
                 u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); nx, nz = u[1], -u[0]  # hacia la calle
