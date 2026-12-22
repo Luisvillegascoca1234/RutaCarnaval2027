@@ -11,6 +11,7 @@ import { windowGlass } from './glass'
 import city from './startBlocks'
 import { nearest, sample, random } from './path'
 import { splitFrontage } from './frontage'
+import { originalRing } from './lineaMunicipal'
 import { additionalLots, streetIdentities, illustrate, ornaments } from './norteAvenida'
 
 // Albedo, height and roof type. Numbered slots are local to this second atlas.
@@ -1324,25 +1325,41 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
   }
   for (const [kind, ...rings] of city.blocks) {
     if (!kind) continue
-    for (const r of rings)
+    for (const r of rings) {
+      const source = originalRing(r)
       r.forEach(([x, z], i) => {
-        const [X, Z] = r[(i + 1) % r.length]
+        const j1 = (i + 1) % r.length
+        const [X, Z] = r[j1]
         if (Math.min(z, Z) > 1450 || Math.max(z, Z) < -16 || Math.min(x, X) > 100) return
         const length = Math.hypot(X - x, Z - z)
         if (length < 1.5) return
         const u = (X - x) / length,
           v = (Z - z) / length
-        const edges = splitFrontage(x, z, u, v, length)
+        // Las casas se reparten sobre la línea municipal original, igual que en
+        // cityCore.js: si no, la pintura de un predio cae sobre el relieve de otro.
+        let edges, centro
+        if (source !== r && source[i] !== source[j1]) {
+          const [X0, Z0] = source[i],
+            [X1, Z1] = source[j1],
+            D = Math.hypot(X1 - X0, Z1 - Z0),
+            U = (X1 - X0) / D,
+            V = (Z1 - Z0) / D
+          const old = splitFrontage(X0, Z0, U, V, D)
+          const corte = u * (X0 - x) + v * (Z0 - z)
+          edges = old.map((q, k) => (k === 0 ? 0 : k === old.length - 1 ? length : q + corte))
+          centro = (k) => [X0 + (U * (old[k] + old[k + 1])) / 2, Z0 + (V * (old[k] + old[k + 1])) / 2]
+        } else edges = splitFrontage(x, z, u, v, length)
         for (let j = 0; j < edges.length - 1; j++) {
           const offset = (edges[j + 1] + edges[j]) / 2,
             width = edges[j + 1] - edges[j]
           const a = x + offset * u,
             b = z + offset * v
-          const { meter: m, dist } = nearest(a, b)
+          const [refX, refZ] = centro ? centro(j) : [a, b]
+          const { meter: m, dist } = nearest(refX, refZ)
           if (width < 1.5 || dist > (m === 0 ? 65 : 41) || m > 1481) continue
           const s = sample(m)
-          const dx = a - s.x,
-            dz = b - s.z,
+          const dx = refX - s.x,
+            dz = refZ - s.z,
             cs = Math.cos(s.yaw),
             sn = Math.sin(s.yaw)
           if (m === 0 && dx * sn + dz * cs < -63) continue
@@ -1369,6 +1386,7 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
           addSurface(m, a, b, [id, pt, 0.024])
         }
       })
+    }
   }
   addSurface(200, -72.92, 196.371, [
     30,
