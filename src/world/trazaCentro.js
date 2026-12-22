@@ -7,8 +7,13 @@ import { centrarNoreste, parqueNoreste } from './noreste/ejes'
 // siguiente cruce real (OSM 1144933807, 1144046238, 336000644, 1139011813).
 // En la prolongación de Potosí el mapa separa las dos calzadas, sin
 // rótulo. Ambas conservan el nombre al pasar Sargento Flores.
-function rotular(via) {
-  const [nombre,tipo,p]=via
+const movidos=new Map([
+  // El eje de la calle entre las transversales al este de Tejerina quedaba doce
+  // metros al oeste, dentro de las casas.
+  ['272.78,19.65',[285.6,23.1]],['297.46,-79.37',[304.7,-77.5]],
+])
+function rotular([nombre,tipo,puntos]) {
+  const p=puntos.map(q=>movidos.get(q.join())??q), via=[nombre,tipo,p]
   if(!nombre && [p[0],p.at(-1)].some(([x,z])=>x===-354.47 && z===-173.28))
     return ['Potosí',tipo,p]
   if(!nombre && p[0][0]===-216.31 && p[0][1]===-260.1)return ['Pje. Barrientos',tipo,p]
