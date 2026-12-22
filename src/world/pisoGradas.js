@@ -6,6 +6,7 @@ import { altitude } from './grade.js'
 // los vuelos es estimado: se ajusta a la ladera con contrahuellas de 17 cm.
 // Las del sur de Murguía (OSM 93271212) son dos escaleras a los lados de una
 // jardinera, sin pasamanos, como en las panorámicas de julio de 2015.
+// Van centradas entre las fachadas: el eje del plano queda hasta 3 m al norte.
 const MODULO = 3.9, HUELLA = 0.325, CONTRAHUELLA = 0.17
 const RESALTE = 0.05
 
@@ -14,14 +15,14 @@ const RESALTE = 0.05
 // de Tupiza no hay remate: el tramo de arriba prolonga ese mismo descanso.
 let anterior
 export const gradasCerro = [
-  { a: [-801.96, 527.85], b: [-849.41, 527.93], desde: 7.4, hasta: 41.2, ancho: 2.6 },
+  { a: [-801.96, 530.2], b: [-849.41, 530.87], desde: 7.4, hasta: 41.2, ancho: 1.65 },
   { a: [-849.41, 527.93], b: [-890.93, 527.96], desde: 6.1, hasta: 36.4, ancho: 2.51 },
-  { a: [-796.47, 385.64], b: [-841.46, 387.13], desde: 7.3, hasta: 38.8, ancho: 3.38 },
-  { a: [-841.46, 387.13], b: [-894.23, 390.31], desde: 6.2, hasta: 46.6, ancho: 2.98 },
+  { a: [-796.47, 388.85], b: [-841.46, 390], desde: 7.3, hasta: 38.8, ancho: 2.3 },
+  { a: [-841.46, 388.8], b: [-894.23, 391.95], desde: 6.2, hasta: 46.6, ancho: 2.98 },
   { a: [-867.4, 596.72], b: [-895.58, 595.64], desde: 6.3, hasta: 28.2, ancho: 2.62, remate: 0 },
   { a: [-895.58, 595.64], b: [-926.59, 600.25], desde: -0.55, llano: 1.1, hasta: 25.6, ancho: 2.61 },
   { a: [-1215.91, 1562.25], b: [-1278.71, 1543.95], desde: 6, hasta: 54, ancho: 1.25, libre: true },
-  { a: [-1217.38, 1567.28], b: [-1280.18, 1548.98], desde: 9, hasta: 54, ancho: 1.15, libre: true },
+  { a: [-1217.36, 1567.2], b: [-1280.16, 1548.9], desde: 9, hasta: 54, ancho: 1.06, libre: true },
 ].map(({ a, b, desde, hasta, ancho, llano = 0, remate = 1.6, libre }) => {
   const largo = Math.hypot(b[0] - a[0], b[1] - a[1])
   const u = (b[0] - a[0]) / largo, v = (b[1] - a[1]) / largo

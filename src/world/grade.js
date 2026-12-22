@@ -4,6 +4,7 @@ import relieveSur from './relieveSur.js'
 import relieveOeste from './relieveOeste.js'
 import relieveLadera from './relieveLadera.js'
 import relieveCuestas from './relieveCuestas.js'
+import relieveCalles from './relieveCalles.js'
 
 // Subida desde Presidente Montes hasta Petot. El cambio de rasante sigue
 // los cruces de las manzanas. Pendiente inferida de las vistas de Mier y
@@ -28,7 +29,8 @@ export const uphill = (x, z) => -A * (x + 1040) - B * (z - 1131)
 // relieveSur.js continúa la malla hasta el hospital y la calle Santa Bárbara.
 // relieveOeste.js la ensancha por los barrios del cerro y relieveLadera.js
 // por la ladera sin manzanas. relieveCuestas.js levanta la loma de Aldana, La
-// Plata y Soria Galvarro, que las dos primeras dejaban en el llano.
+// Plata y Soria Galvarro, que las dos primeras dejaban en el llano,
+// y relieveCalles.js nivela de acera a acera las calles que cruzan la ladera.
 const { paso, s0, t0 } = relieve
 const { columnas } = relieveOeste
 const filas = [...relieve.filas, ...relieveSur]
@@ -53,6 +55,11 @@ relieveCuestas.filas.forEach((fila, j) => fila.match(/../g).forEach((par, i) => 
   const k = (j + relieveCuestas.fila) * columnas + i + relieveCuestas.columna
   nudos[k] += cuestas[k] = parseInt(par, 36) / 50
 }))
+const calles = new Float32Array(nudos.length)
+relieveCalles.filas.forEach((fila, j) => fila.match(/../g).forEach((par, i) => {
+  const k = (j + relieveCalles.fila) * columnas + i + relieveCalles.columna
+  nudos[k] += calles[k] = (parseInt(par, 36) - 648) / 50
+}))
 // Coordenadas en pasos de la malla. a crece cuesta arriba y b hacia el sur.
 const mallaA = (x, z) => (uphill(x, z) - s0) / paso
 const mallaB = (x, z) => (-B * (x + 1040) + A * (z - 1131) - t0) / paso
@@ -68,6 +75,8 @@ function enMalla(valores, x, z) {
 const incremento = (x, z) => enMalla(nudos, x, z)
 // Lo que relieveLadera.js cambia el suelo en un punto.
 export const alzaLadera = (x, z) => enMalla(ladera, x, z)
+// Lo que relieveCalles.js mueve el suelo en un punto.
+export const alzaCalles = (x, z) => enMalla(calles, x, z)
 // La manzana del hospital sube en bloque: alzaHospital en todos sus puntos.
 export const alzaHospital = relieveCuestas.hospital
 // Lo que relieveCuestas.js levanta la calle en un punto.
