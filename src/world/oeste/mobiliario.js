@@ -1,5 +1,6 @@
 import { altitude } from '../grade'
 import { caserioOeste } from './caserio'
+import { plazuelasOeste } from './plazuelas'
 
 // Árboles, postes, canchas y coches de la zona oeste. Los postes siguen la
 // línea que se ve en las panorámicas de cada calle; su paso exacto es estimado.
@@ -47,6 +48,7 @@ export function conjuntosOeste(conjunto, piezas) {
     conjunto(+x, +z, 0, (_, plantar) => { plantar(0, 0, parseFloat(h), h.endsWith('p') ? 'pine' : 'copa'); return () => {} })
   }
   cancha(conjunto)
+  plazuelasOeste(conjunto, altitude)
 }
 
 function tendido(conjunto, x, z, g, previo, i) {
