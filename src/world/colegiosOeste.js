@@ -36,11 +36,11 @@ export const colegiosOeste=[
       casa(26.43,'angloAmericano',11.4,0xf0e8d2,[],propio),
     ],{colegio:true,escolar:4.8,postes:[1.2],sombrillas:[9.6]}),
     acera(-1551.74,1198.69,[
-      casa(55.51,'flancoColiseo',13.6,0xf1ece0,[],propio),
-    ],{aparcar:[9.8,16.4,23.2],postes:[3.6,41.7],arboles:[29.1,35.6,48.2],poda:true}),
+      casa(55.14,'flancoColiseo',13.6,0xf1ece0,[],propio),
+    ],{aparcar:[9.8,16.4,23.2],postes:[3.6,41.7],arboles:[29.1,35.6,48.2],poda:true,paso:3.6,flecha:{s:8.8,sentido:-1,raya:5.5,desv:.55}}),
     acera(-1539.27,1254.52,[
-      casa(52.61,'tapiaTenis',3.06,0xf1efe6,[],propio),
-    ],{postes:[4.1,46.3],aparcar:[]})),
+      casa(49.78,'tapiaTenis',4.45,0xf1efe6,[],propio),
+    ],{postes:[.95,43.5],aparcar:[]})),
   ...cuadra(bap,bol,sucre,acera(-1510.42,1111.07,[casa(2.13,'angloEsquina',4.64,0xf3f0e6,[],propio)],sinEje)),
   ...cuadra(bol,bap,lin,
     acera(-1508.83,1109.66,[

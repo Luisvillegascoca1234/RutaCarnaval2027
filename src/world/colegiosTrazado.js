@@ -5,8 +5,19 @@
 // Las cubiertas interiores genéricas no deben tapar esos volúmenes.
 // Contorno del club de tenis en OSM (586634068): las casas genéricas
 // del este de la manzana quedan fuera.
-const clubTenis=[[-1540.5,1201.7],[-1506.3,1211.8],[-1522.4,1262.4],[-1508.3,1266.7],
-  [-1523.4,1305.9],[-1557.2,1295.2],[-1541.5,1262.4],[-1541.5,1205.1]]
+const clubTenis=[[-1543,1200],[-1506.3,1211.8],[-1522.4,1262.4],[-1508.3,1266.7],
+  [-1523.4,1305.9],[-1557.2,1295.2],[-1542.5,1262.4],[-1543,1205.1]]
+
+// Baptista al sur de Sucre, entre el coliseo del Colegio Alemán y el Oruro
+// Tenis Club, es más angosta que el tramo norte del Anglo Americano (~5,7 m
+// de calzada frente a ~7,6 m). Cada pareja lleva el muro y el bordillo a su
+// alineación real sin quebrar las esquinas de Sucre ni el giro sur.
+export const esquinasBaptistaSur=[
+  [-1551.74,1198.69,-1550.64,1199.03],[-1549.89,1254.17,-1548.74,1254.13],
+  [-1550.28,1197.58,-1549.37,1197.86],[-1548.39,1254.22,-1547.44,1254.19],
+  [-1541.03,1201.94,-1542.32,1201.56],[-1539.27,1254.52,-1540.62,1254.57],
+  [-1542.6,1199.91,-1543.51,1199.64],[-1540.78,1254.47,-1541.73,1254.50],
+]
 function dentro(x,z,anillo){
   let v=false
   for(let i=0,j=anillo.length-1;i<anillo.length;j=i++){
