@@ -33,7 +33,7 @@ export const pruebas = {
     ['Calle del Barrio Jardín en -35, -252', [-27.48, -280.47], [-42.41, -223.54]],
     ['Pasaje del Barrio Jardín en 4, -243', [10.56, -249.83], [-2.53, -235.9]],
     ['Pasaje del Barrio Jardín en -8, -222', [-4.79, -231.99], [-11, -211.39]],
-    ['Calle del Barrio Jardín en -35, -175', [-53.29, -181.04], [-16.41, -171.54]],
+    ['Calle del Barrio Jardín en -35, -175', [-53.3, -176], [-16.41, -171.54]],
     ['Pasaje del Barrio Jardín en -88, -212', [-83.52, -230.22], [-91.81, -193.91]],
     ['Calle del Barrio Jardín en -54, -208', [-53.41, -216.36], [-54.93, -200.54]],
     ['Transversal de Raika Bakovic en 88, -104', [46.87, -115.27], [130.11, -92.79]],
