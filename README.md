@@ -17,10 +17,10 @@ En **Ajustes** están la vista aérea, la luz, la música, la pantalla completa,
 | Flechas | Avanzar, retroceder y girar |
 | M | Abrir o cerrar el mapa |
 | Esc | Cancelar el camino, cerrar un panel o abrir los ajustes |
-| V | Alternar entre la primera persona y la [vista aérea](http://localhost:4260/#mapa-3d) |
+| V, o el botón bajo los ajustes en el móvil | Alternar entre la primera persona y la [vista aérea](http://localhost:4260/#mapa-3d) |
 | R | Volver a la calle más próxima |
 | Clic o toque en la vista aérea | Caminar al punto elegido, evitando los edificios |
-| Rueda, dos dedos o + y − | Acercar o alejar la vista aérea |
+| Rueda, dos dedos o + y − | Acercar o alejar la vista aérea. Con los dedos no se cambia de vista |
 | Entrar al Santuario | Aparece en el atrio. Sube los peldaños y llega al pasillo central |
 
 El **modo debug** sirve para revisar el modelo. Multiplica la velocidad hasta 20×, permite atravesar paredes y volar (Espacio sube, C baja), muestra las coordenadas y los fotogramas por segundo y abre la comparación con Street View. Con las teclas + y − se cambia la velocidad sin abrir los ajustes. Se recuerda entre visitas.

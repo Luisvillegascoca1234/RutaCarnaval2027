@@ -165,31 +165,54 @@ try {
   await toque('Abrir mapa')
   await toque('Colegio Anglo Americano')
   await lugar(phone, 'Colegio Anglo Americano')
-  await toque('Ajustes')
-  await toque('Aérea')
-  await toque('Cerrar ajustes')
-  await phone.waitForSelector('.aerial')
-  await phone.waitForTimeout(1200)
   const session = await phone.context().newCDPSession(phone)
-  const touch = (type, delta) =>
+  const touch = (type, ...puntos) =>
     session.send('Input.dispatchTouchEvent', {
       type,
-      touchPoints: delta
-        ? [
-            { x: 160 - delta, y: 415 },
-            { x: 160 + delta, y: 415 },
-          ]
-        : [],
+      touchPoints: puntos.map(([x, y], id) => ({ x, y, id })),
     })
-  await touch('touchStart', 120)
-  for (let gap = 110; gap > 20; gap -= 10) await touch('touchMove', gap)
-  await touch('touchEnd', 0)
-  await phone.waitForSelector('.zoom-tools button[disabled]')
+  // Cada gesto lleva los dedos de un sitio a otro en doce pasos.
+  const gesto = async (desde, hasta) => {
+    await touch('touchStart', desde[0])
+    if (desde[1]) await touch('touchStart', ...desde)
+    for (let i = 1; i <= 12; i++)
+      await touch(
+        'touchMove',
+        ...desde.map(([x, y], n) => [
+          x + ((hasta[n][0] - x) * i) / 12,
+          y + ((hasta[n][1] - y) * i) / 12,
+        ]),
+      )
+    await touch('touchEnd')
+    await phone.waitForTimeout(350)
+  }
+  const aPie = () => phone.locator('.street-level').isVisible()
+  // En primera persona ningún gesto de dos dedos cambia la vista.
+  await gesto([[80, 415], [310, 415]], [[180, 415], [210, 415]])
+  assert.ok(await aPie(), 'juntar los dedos no sale de primera persona')
+  await gesto([[60, 330], [300, 480]], [[60, 330], [120, 480]])
+  assert.ok(await aPie(), 'girar con una palma apoyada no cambia la vista')
+  await toque('Vista aérea')
+  await phone.waitForSelector('.aerial')
+  await phone.waitForTimeout(1200)
+  const lejano = '.zoom-tools [aria-label=Alejar][disabled]'
+  const cercano = '.zoom-tools [aria-label=Acercar][disabled]'
+  // Separar los dedos se detiene en la distancia mínima, sin bajar a pie.
+  for (let i = 0; i < 2; i++)
+    await gesto([[180, 415], [210, 415]], [[30, 415], [360, 415]])
+  await phone.waitForSelector(cercano)
+  assert.ok(!(await aPie()), 'acercar con los dedos no baja a primera persona')
+  // Un dedo quieto y otro que gira: no hay zoom.
+  await gesto([[60, 330], [300, 480]], [[60, 330], [120, 480]])
+  assert.equal(await phone.locator(cercano).count(), 1, 'girar no cambia la distancia')
+  for (let i = 0; i < 2; i++)
+    await gesto([[40, 415], [350, 415]], [[180, 415], [205, 415]])
+  await phone.waitForSelector(lejano)
   await toque('Primera persona')
   await phone.waitForSelector('.street-level')
   await phone.close()
   assert.deepEqual(errors, [])
-  console.log('OK · viajar, ajustes, zoom con dos dedos y cambio de cámara en móvil')
+  console.log('OK · viajar, girar con varios dedos, zoom aéreo y botón de vista en móvil')
 } finally {
   await browser.close()
 }

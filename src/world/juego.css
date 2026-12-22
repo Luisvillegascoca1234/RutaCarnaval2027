@@ -133,6 +133,9 @@
 .street-level .zoom-tools {
   display: none;
 }
+.street-level .zoom-tools button:not(.cambiar-vista) {
+  display: none;
+}
 @media (hover: hover) {
   .walk :is(.hud-boton, .grupo button, .zoom-tools button, .mapa-zoom button):enabled:hover {
     background: var(--gris);
@@ -793,6 +796,10 @@ label.fila {
   .zoom-tools {
     top: calc(var(--arriba) + 162px);
   }
+  /* Con los dedos no hay tecla V: el botón de la vista está siempre. */
+  .street-level:not(.comparando) .zoom-tools {
+    display: block;
+  }
   .hud-lugar {
     max-width: calc(100% - 140px);
   }
@@ -876,10 +883,14 @@ label.fila {
     height: 42px;
     padding: 0 10px;
   }
-  .aerial .zoom-tools {
+  .walk:not(.comparando) .zoom-tools {
     top: var(--arriba);
     right: calc(var(--der) + 106px);
     display: flex;
+    flex-direction: row-reverse;
+  }
+  .hud-lugar {
+    max-width: calc(100% - 200px);
   }
   .stick {
     bottom: calc(18px + env(safe-area-inset-bottom));
