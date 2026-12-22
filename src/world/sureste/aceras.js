@@ -1,5 +1,7 @@
 // Aceras de la zona sureste, calle por calle.
 import { agostoAyacucho } from './agostoAyacucho'
+import { agostoBolivar } from './agostoBolivar'
+import { agostoEjercito } from './agostoEjercito'
 import { agostoJunin } from './agostoJunin'
 import { ayacucho } from './ayacucho'
 import { bolivar } from './bolivar'
@@ -16,5 +18,5 @@ import { transversales } from './transversales'
 export const acerasSureste = [
   ...raika, ...brasil, ...ejercito, ...montesinos, ...ayacucho, ...junin,
   ...mier, ...bolivar, ...tejerina, ...transversales, ...poniente,
-  ...agostoJunin, ...agostoAyacucho,
+  ...agostoJunin, ...agostoAyacucho, ...agostoEjercito, ...agostoBolivar,
 ]
