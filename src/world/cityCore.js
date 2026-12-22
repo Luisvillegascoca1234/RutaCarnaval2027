@@ -680,8 +680,9 @@ export function createCityCore(scene, options = {}) {
       // Donde la rasante quiebra a media cuadra, una sola pieza volaría
       // sobre la calzada: partir el caz en tramos cortos.
       const cota = (t) => altitude(x + u * t, z + v * t)
-      const quiebra = [0.2, 0.4, 0.6, 0.8].some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
-      const piezas = quiebra ? Math.ceil(d / 2) : 1
+      const muestras = suelto ? Math.max(5, Math.ceil(d / 2)) : 5
+      const quiebra = Array.from({ length: muestras - 1 }, (_, i) => (i + 1) / muestras).some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
+      const piezas = quiebra ? Math.ceil(d / (suelto ? 0.8 : 2)) : 1
       for (let k = 0; k < piezas; k++) {
         const t = (d * k) / piezas,
           end = (d * (k + 1)) / piezas
@@ -692,7 +693,7 @@ export function createCityCore(scene, options = {}) {
       const mier =
         (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
         (x === ringside[0] && z === ringside[1])
-      const count = Math.max(1, Math.round(d / (suelto ? 4 : mier ? 1.5 : 1.35))),
+      const count = Math.max(1, Math.round(d / (suelto ? (quiebra ? 0.8 : 4) : mier ? 1.5 : 1.35))),
         step = d / count
       for (let k = 0; k < count; k++) {
         const t = k * step,
