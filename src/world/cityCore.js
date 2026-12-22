@@ -646,6 +646,14 @@ export function createCityCore(scene, options = {}) {
   const ringside = plazaPoint(-32, 51.65)
   // Cast concrete kerb, bevel and sunken gutter. Follow the actual block polygon
   // so the stripes stop at corners and leave the side streets unobstructed.
+  // Las medianas, las plazuelas y las aceras sin eje declarado también llevan
+  // bordillo donde se camina, salvo contra otra losa: ahí no hay calzada.
+  const losas = [...data.blocks.map(([, r]) => r), ...data.parks].map((r) => {
+    const xs = r.map((p) => p[0]), zs = r.map((p) => p[1])
+    return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), r]
+  })
+  const enLosa = (x, z) =>
+    losas.some(([a, b, c, d, r]) => x > a && x < b && z > c && z < d && inside(x, z, r))
   const kerb = (ring, outBatch = kerbs, onlyCentro = false) => {
     const source = originalRing(ring)
     ring.forEach(([x, z], i) => {
@@ -660,7 +668,11 @@ export function createCityCore(scene, options = {}) {
       const isCentro =
         n.dist > 54 &&
         (curva || (centro ? centro.juntoAlFrente((x + a) / 2, (z + b) / 2, u, v) : false))
-      if ((!isCentro && n.dist > 54) || n.meter > 2839) return
+      const suelto =
+        n.dist > 54 && (!isCentro || n.meter > 2839) && !!centro &&
+        centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) &&
+        !enLosa((x + a) / 2 + v * 0.7, (z + b) / 2 - u * 0.7)
+      if (!suelto && ((!isCentro && n.dist > 54) || n.meter > 2839)) return
       const p = (t, h, o) => [x + u * t + v * o, h, z + v * t - u * o]
       const strip = (start, end, y, dy, z1, z2, col) =>
         outBatch.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
@@ -679,12 +691,14 @@ export function createCityCore(scene, options = {}) {
       const mier =
         (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
         (x === ringside[0] && z === ringside[1])
-      const count = Math.max(1, Math.round(d / (mier ? 1.5 : 1.35))),
+      const count = Math.max(1, Math.round(d / (suelto ? 4 : mier ? 1.5 : 1.35))),
         step = d / count
       for (let k = 0; k < count; k++) {
         const t = k * step,
           end = t + step - 0.011
-        const yellow = isCentro
+        const yellow = suelto
+          ? false
+          : isCentro
           ? !curva && (k < 2 || k >= count - 2)
           : n.meter < 170
             ? false
@@ -943,6 +957,7 @@ export function createCityCore(scene, options = {}) {
   groundWalk.castShadow = false
   scene.add(groundWalk)
   const edging = kerbs.mesh(material)
+  edging.name = 'Bordillos'
   edging.castShadow = false
   scene.add(edging)
   const paint = new Batch()
@@ -1021,6 +1036,7 @@ export function createCityCore(scene, options = {}) {
       pendingKerbRings.length = 0
       if (kb.p.length) {
         edgingCentro = kb.mesh(material)
+        edgingCentro.name = 'Bordillos'
         edgingCentro.castShadow = false
         scene.add(edgingCentro)
       }
