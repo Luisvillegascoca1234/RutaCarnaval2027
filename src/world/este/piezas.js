@@ -120,3 +120,128 @@ export const deposito = (r, h) => () => ({ tubo }) => {
   tubo(0, h / 2, 0, r, h, 0x3f7560)
   tubo(0, h + .1, 0, r + .15, .25, 0x356552)
 }
+
+// Suelos y volúmenes que las aceras no alcanzan a describir. Los puntos se dan
+// en planta, [s, d]; `lienzo` levanta un muro visto desde su derecha.
+const lienzo = (paño, p, q, y0, y1, color, sale = 0) => {
+  const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * sale, (q[0] - p[0]) / l * sale]
+  const [a, b] = [p, q].map(([s, d]) => [s + n[0], d + n[1]])
+  paño([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], color)
+}
+const entre = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]
+const losa = (paño, a, b, c, d, y, color) => paño([a, y, d], [b, y, d], [b, y, c], [a, y, c], color)
+// Pabellón de una planta: esquinas en sentido antihorario vistas desde arriba,
+// con el pretil volado y los vanos que se piden en cada cara.
+const pabellon = ({ paño }, esquinas, h, color, pretil, caras) => {
+  esquinas.forEach((p, i) => {
+    const q = esquinas[(i + 1) % 4], largo = Math.hypot(q[0] - p[0], q[1] - p[1])
+    lienzo(paño, p, q, 0, h, color)
+    lienzo(paño, entre(p, q, -.25 / largo), entre(p, q, 1 + .25 / largo), h - .75, h + .15, pretil, .25)
+    for (const [s, ancho, y, alto, c] of caras[i] ?? []) {
+      const u = (e) => entre(p, q, (s + e * ancho / 2) / largo)
+      lienzo(paño, u(-1.16), u(1.16), y - .08, y + alto + .08, 0xe6e2d8, .04)
+      lienzo(paño, u(-1), u(1), y, y + alto, c ?? vidrioOscuro, .07)
+    }
+  })
+  paño(...esquinas.map(([s, d]) => [s, h + .1, d]), 0xb9b4aa)
+}
+// Murete bajo de jardín que sigue una lista de puntos, con el remate a tramos blancos.
+const murete = (paño, puntos, h, ancho, color, claro = color) => puntos.slice(1).forEach((q, i) => {
+  const p = puntos[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * ancho, (q[0] - p[0]) / l * ancho]
+  const [a, b] = [p, q].map(([s, d]) => [s + n[0], d + n[1]])
+  lienzo(paño, a, b, 0, h, color); lienzo(paño, q, p, 0, h, color)
+  paño([a[0], h, a[1]], [b[0], h, b[1]], [q[0], h, q[1]], [p[0], h, p[1]], i % 2 ? claro : color)
+})
+const arco = (s, d, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [s + r * Math.cos(t), d + r * Math.sin(t)] })
+
+// Manzana del recinto cultural: s de Brasil a la Paralela 6, d de León a 1 de Noviembre.
+export const centroRecinto = [67.5, 590.2, .2478]
+export function recinto(obstaculo, arbol) {
+  arbol(65, 2.2, 5, 'pine')
+  return (g) => {
+    const { paño, globo, caja, tubo } = g, S = 147.2, D = 113.6
+    // Hormigón en paños; la plaza abierta al este lleva fajas rojizas.
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 9; j++)
+      losa(paño, i * S / 12, (i + 1) * S / 12, j * D / 9, (j + 1) * D / 9, .16, (i + j) % 2 ? 0xb3ada2 : 0xaaa499)
+    for (let i = 0; i < 8; i++) losa(paño, 138.4, S, 39.4 + i * 4.2, 39.9 + i * 4.2, .175, 0xa87f76)
+    for (const s of [138.4, 142.6, 146.6]) losa(paño, s, s + .5, 39.4, 69.3, .175, 0xa87f76)
+    // Arriates de León: bordillo claro con reja baja o rojo y blanco.
+    for (const [a, b, rojo] of [[1, 27.6], [32, 44], [49, 68], [77.4, 97.4], [99.6, 118.4], [121.4, 146]].map(([a, b], i) => [a, b, i < 3])) {
+      const c = rojo ? 0xb0564a : 0xc2bdb1
+      caja((a + b) / 2, .24, 2, b - a, .2, 2.9, 0x74904f)
+      caja((a + b) / 2, .25, .5, b - a, .3, .16, c); caja((a + b) / 2, .25, 3.5, b - a, .3, .16, c)
+      for (const s of [a, b]) caja(s, .25, 2, .16, .3, 3.1, c)
+      if (!rojo) {
+        caja((a + b) / 2, .82, .5, b - a, .03, .03, 0xd9d6cd); caja((a + b) / 2, .6, .5, b - a, .03, .03, 0xd9d6cd)
+        for (let s = a; s <= b; s += 1.6) caja(s, .6, .5, .04, .5, .04, 0xd9d6cd)
+      }
+      for (let s = a + 2.4, i = 0; s < b - 1; s += 5.4 + i++ % 3 * 1.7) {
+        const c = i % 2 ? 0x6f8440 : 0x55743f, r = .46 + i % 3 * .1, d = 1.9 + i % 2 * .5
+        globo(s, .4 + r, d, r, c, r * .9); globo(s + r * .55, .36 + r * .8, d + .2, r * .75, c, r * .7); globo(s - r * .6, .36 + r * .75, d - .15, r * .7, c, r * .66)
+      }
+    }
+    // Tótem oval del Banco de Sangre.
+    caja(66.8, 1.9, 1, .16, 3.5, .16, 0xd9d6cd); caja(65.9, 2.5, 1, 1.5, 2.9, .22, 0xb0262c)
+    tubo(65.9, 2.5, 1, .1, 3.6, 0xe6e2d8)
+    for (const y of [1.2, 3.8]) caja(65.9, y, 1, 1.7, .18, .26, 0xe6e2d8)
+    // Verjas blancas con pies derechos granates.
+    for (let d = 38; d < 113; d += 3.1) if (d < 39 || d > 69) caja(146.9, 1.05, d, .1, 2, .1, 0x7a2f30)
+    for (const d of [7, 10, 13, 16, 19, 22, 25]) caja(146.9, 1.05, d, .1, 2, .1, 0x7a2f30)
+    for (let s = 66; s < 142; s += 3.1) caja(s, 1.05, 113.3, .1, 2, .1, 0x7a2f30)
+    // Cierre de la plaza abierta: verja de barrotes con sus discos rojos.
+    for (let d = 39.2; d < 69.4; d += .24) caja(138.2, 1.08, d, .045, 1.75, .045, 0xe9e7e0)
+    for (const y of [.35, 1.6]) caja(138.2, y, 54.3, .05, .06, 30.2, 0xe9e7e0)
+    for (let i = 0; i <= 9; i++) caja(138.2, 1.05, 39.2 + i * 3.35, .11, 2, .11, 0x7a2f30)
+    for (const d of [57.6, 61, 64.4]) for (let i = 0; i < 8; i++) {
+      const u = (k) => [138.27, 1.15 + .42 * Math.sin(k * Math.PI / 4), d - .42 * Math.cos(k * Math.PI / 4)]
+      paño([138.27, 1.15, d], u(i), u(i + 1), u(i + 1), 0xa8343a); paño([138.27, 1.15, d], u(i + 1), u(i), u(i), 0xa8343a)
+    }
+    // Pabellón girado de la facultad, con su pórtico a dos aguas.
+    const [A, B, C, E] = [[94, 108], [129, 73], [112, 56], [77, 91]], ocre = 0xcda86e
+    const vanos = (n, paso, desde) => Array.from({ length: n }, (_, i) => [desde + i * paso, 1.9, 1.1, 1.4])
+    pabellon(g, [A, B, C, E], 4.1, ocre, 0xb58f58, [[...vanos(4, 4.8, 3), ...vanos(4, 4.8, 32), [25.4, 2.6, .1, 2.7, 0x4a3a30]], vanos(5, 4.6, 2.6), vanos(10, 4.7, 3.4), vanos(5, 4.6, 2.6)])
+    const p = entre(A, B, 22 / 49.5), q = entre(A, B, 28.8 / 49.5), f = ([s, d], t = 2.4) => [s + t * .707, d + t * .707], m = entre(p, q, .5)
+    const alero = (a, y, b, z) => { paño([...a.slice(0, 1), y, a[1]], [b[0], z, b[1]], [f(b)[0], z, f(b)[1]], [f(a)[0], y, f(a)[1]], 0xb58a5c); paño([f(a)[0], y, f(a)[1]], [f(b)[0], z, f(b)[1]], [b[0], z, b[1]], [a[0], y, a[1]], 0xb58a5c) }
+    alero(p, 3.5, m, 5.7); alero(m, 5.7, q, 3.5)
+    const [u, v, w] = [f(p), f(m), f(q)]
+    paño([u[0], 3.5, u[1]], [w[0], 3.5, w[1]], [v[0], 5.7, v[1]], [v[0], 5.7, v[1]], ocre)
+    paño([w[0], 3.5, w[1]], [u[0], 3.5, u[1]], [v[0], 5.7, v[1]], [v[0], 5.7, v[1]], ocre)
+    for (const t of [.06, .36, .64, .94]) { const [s, d] = f(entre(p, q, t), 2.2); tubo(s, 1.8, d, .2, 3.5, 0xe6e2d8) }
+    // Patio techado del colegio: cerchas rojas a dos aguas sobre pilares.
+    const rojo = 0x8a5148
+    for (let i = 0; i < 6; i++) {
+      const d = 83 + i * 5.4
+      for (const s of [47.6, 69]) caja(s, 3, d, .22, 6, .22, rojo)
+      caja(58.3, 6, d, 21.6, .14, .12, rojo)
+      for (const s of [51, 54.6, 58.3, 62, 65.6]) caja(s, 6 + (1 - Math.abs(s - 58.3) / 10.7) * 1.4, d, .1, (1 - Math.abs(s - 58.3) / 10.7) * 2.8, .1, rojo)
+    }
+    for (const [a, b] of [[46.8, 58.3], [69.8, 58.3]]) for (const t of [0, 1]) {
+      const [c, e] = t ? [82, 111] : [111, 82]
+      paño([a, 6.1, c], [b, 9, c], [b, 9, e], [a, 6.1, e], t ? 0xb9aca0 : 0xb0a89e)
+    }
+  }
+}
+// Placita del pabellón verde: s de oeste a este, d hacia el sur.
+export const centroPlacita = [273.4, 629.9, .29]
+export function placita() {
+  return (g) => {
+    const { paño, globo, caja } = g, verde = 0x7fae96, oscuro = 0x5f8f78, blanco = 0xe6e2d8, rojo = 0xb0564a
+    for (let i = 0; i < 6; i++) losa(paño, .2 + i * 4.4, 4.6 + i * 4.4, .1, 13.4, .16, i % 2 ? 0xb3ada2 : 0xaaa499)
+    // Las caras largas llevan un paño rehundido con ventanas estrechas.
+    pabellon(g, [[5.4, 10.6], [17, 10.6], [17, 3.6], [5.4, 3.6]], 3.6, verde, 0x8fbca4, [
+      [[1.6, .5, 1, 1.5], [3.4, .5, 1, 1.5], [6.4, 2.2, .1, 2.3, oscuro], [9.4, .9, 1.1, 1.4]],
+      [[2, 1, 1, 1.3], [5, 1, 1, 1.3]],
+      [[2.4, .8, 1, 1.4], [3.8, .8, 1, 1.4], [6.2, 1.6, .1, 2.4, oscuro], [8.2, .4, 1, 1.5], [9.9, .4, 1, 1.5]],
+      [[2, .5, 1, 1.5], [4.6, .5, 1, 1.5]],
+    ])
+    murete(paño, arco(9.6, 3.4, 2.9, Math.PI * 1.06, Math.PI * 1.9, 12), .5, .34, rojo, blanco)
+    murete(paño, arco(8.8, 10.9, 2.3, Math.PI * .92, Math.PI * .12, 12), .5, .34, rojo, blanco)
+    // Dos arriates redondeados con reja blanca.
+    for (const [s, d, r] of [[20.6, 3.8, 2.6], [22, 9.8, 2.8], [2.8, 5.4, 1.5], [4.2, 11.8, 1.1]]) {
+      const c = arco(s, d, r, 0, Math.PI * 2, 16)
+      murete(paño, c, .42, .22, rojo, blanco)
+      c.slice(1).forEach((p, i) => { paño([c[i][0], .4, c[i][1]], [s, .42, d], [s, .42, d], [p[0], .4, p[1]], 0x74904f); caja(p[0], .72, p[1], .05, .62, .05, blanco); lienzo(paño, c[i], p, .92, .98, blanco); lienzo(paño, p, c[i], .92, .98, blanco) })
+      globo(s + .2, .8, d - .2, r * .3, 0x5f7f45); globo(s - r * .4, .7, d + r * .3, r * .22, 0x6f8440)
+    }
+  }
+}

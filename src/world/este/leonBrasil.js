@@ -5,7 +5,7 @@ import { antejardin, calle, lote, norte, rotulo, sur, tapia } from './lote'
 // panorámicas de agosto de 2015. Al sur de León está el recinto cultural con
 // su auditorio de gradas inclinadas, el Banco de Sangre y, por detrás, el
 // colegio y el patio techado de 1 de Noviembre.
-const crema = 0xddd0b1, cal = 0xe6e2d8, gris = 0xa69e92, chapa = 0x8c8f90, piedra = 0xa99f91, ocre = 0xd0ae7c
+const crema = 0xddd0b1, cal = 0xe6e2d8, gris = 0xa69e92, chapa = 0x8c8f90, piedra = 0xa99f91, ocre = 0xcfb58c
 const lienzo = [[0x7a4a4a, 0xb0745c], [0x3f6f9c, 0xd9c9ae], [0xb9853a, 0x4a5a3a], [0xc04a3c, 0xe0d6c0], [0x4a7a8c, 0xd0a04a], [0x6d4a7a, 0xd9b0a0]]
 const murales = (a, n, paso, y = .6) => Array.from({ length: n }, (_, i) => { const [p, q] = lienzo[(i * 5 + 2) % 6], s = a + i * paso; return [[s, s + paso * .78, y, y + 1.9, p], [s + .5, s + paso * .5, y + .4, y + 1.4, q]] }).flat()
 
@@ -13,23 +13,27 @@ export const leonBrasil = [
   ...calle('LEÓN', 'BRASIL', 'TEJERINA',
     sur('70.6,590.99', [
       // Recinto cultural: la fachada real queda unos cinco metros tras el jardín.
-      tapia(12, .5, 0xb9786a, 'r7x1.7^.4@4:b', { coro: 0x74904f }),
-      tapia(24, .5, 0xb9786a, '', { coro: 0x74904f, casa: { d: 4.6, h: 9.4, color: ocre, s: [11, 23.4], hondo: 16, lat: ocre, base: 4, altas: '', vid: [[14.8, 18, .6, 9, 0x4b4a48, 3, 3, .04], [20.2, 22.6, .6, 9, 0x4b4a48, 2, 3, .04]], pilas: [[15.6, .8, 0xe6e2d8, .7], [17.4, .8, 0xe6e2d8, .7], [20.8, .5, 0xdcc296, .7], [22.4, .5, 0xdcc296, .7]] } }),
-      tapia(46, .5, 0xb9786a, '', { coro: 0x74904f, casa: { d: 4.6, h: 9.3, color: ocre, s: [23.4, 45.6], hondo: 18, lat: ocre, base: 5, altas: '', baja: 'k.9x.6^2.7@26.4:n k.6x.6^2.7@30 k.6x.6^2.7@33 k.6x.6^2.7@39.4 k.6x.6^2.7@43 d1.2x2@41.4:p d1.2x2@45:p', pinta: murales(26.6, 6, 2.45) } }),
+      tapia(12, .14, 0xb3ada2, 'r7x1.9^.1@4:b'),
+      tapia(24, .14, 0xb3ada2, '', { casa: { d: 4.6, h: 9.4, color: ocre, s: [11, 24], hondo: 16, lat: ocre, base: 4, altas: '', vid: [18.1, 20, 21.9].map((s) => [s, s + 1.3, .6, 9, 0x4b4a48, 2, 5, .04]), pilas: [17.8, 19.7, 21.6, 23.5].map((s) => [s, .5, 0xe0cfa8, 1.1]) } }),
+      tapia(46, .14, 0xb3ada2, '', { casa: { d: 4.6, h: 9.3, color: ocre, s: [24, 45.6], hondo: 18, lat: ocre, base: 5, altas: '', baja: 'k.9x.6^2.7@26.4:n k.6x.6^2.7@30 k.6x.6^2.7@33 k.6x.6^2.7@39.4 k.6x.6^2.7@43 d1.2x2@41.4:p d1.2x2@45:p', pinta: murales(26.6, 6, 2.45) } }),
       // Torre escénica con la escalera calada y las gradas en triángulo.
-      tapia(59, .5, 0xb9786a, '', { coro: 0x74904f, casa: { d: 4.6, h: 12, color: 0xd6b684, s: [45.6, 58.8], hondo: 18, lat: ocre, base: 5, altas: '', baja: 'd1.6x2.6@52.8:p d2x2.6@56.6:p', pinta: [...[2.4, 3.8, 5.2, 6.6, 8].map((y) => [46.2, 47.8, y, y + .9, 0x3a3430]), ...murales(48.4, 3, 2.2)], gab: [[50.6, 58.6, 4.4, 0xc7a572, .6]] } }),
-      tapia(70, .5, 0xb9786a, '', { coro: 0x74904f, casa: { d: 4.6, h: 4.2, color: 0xd2ab70, s: [58.8, 69.4], hondo: 12, baja: 'k1.2x.6^2.6@60.6:n k1.2x.6^2.6@67.6:n', pinta: [[59.6, 61.4, .5, 2.4, 0xe0dccf], [61.6, 63.8, .6, 2.4, 0x8fa24a], [62.2, 63.4, .7, 2, 0x2f3430], [64.4, 66.6, .6, 2.4, 0x8fa24a], [65, 66.2, .7, 2, 0x2f3430], [66.8, 68.6, .5, 1.6, 0xe0dccf]] } }),
-      tapia(77.6, .5, 0xb9786a, 'r5.4x1.8^.4@73.6:b', { coro: 0x74904f, casa: { d: 5, h: 3, color: 0xdfe0dc, s: [72.4, 76.4], cub: ['hastial', 1.1, 0xb9bcbd], hondo: 9 } }),
+      tapia(59, .14, 0xb3ada2, '', { casa: [
+        { d: 4.6, h: 9.3, color: ocre, s: [45.6, 50], hondo: 18, lat: ocre, altas: '', base: 5, pinta: murales(46, 1, 3) },
+        { d: 4.6, h: 10.6, color: 0xd2b88c, s: [50, 52.3], hondo: 4, lat: ocre, altas: '', base: 5, pinta: [.3, 2.4, 3.9, 5.4, 6.9, 8.4].map((y) => [50.3, 52, y, y + (y < 1 ? 1.6 : 1), 0x3a3430]) },
+        { d: 4.6, h: 13.4, color: 0xd2b88c, s: [52.3, 58.8], hondo: 18, lat: ocre, base: 5, altas: '', baja: 'd1.6x3.2@56.6:p', pinta: murales(52.6, 1, 2.6) },
+      ] }),
+      tapia(70, .14, 0xb3ada2, '', { casa: { d: 4.6, h: 4.2, color: 0xd2ab70, s: [58.8, 69.4], hondo: 12, baja: 'k1.2x.6^2.6@60.6:n k1.2x.6^2.6@67.6:n', pinta: [[59.6, 61.4, .5, 2.4, 0xe0dccf], [61.6, 63.8, .6, 2.4, 0x8fa24a], [62.2, 63.4, .7, 2, 0x2f3430], [64.4, 66.6, .6, 2.4, 0x8fa24a], [65, 66.2, .7, 2, 0x2f3430], [66.8, 68.6, .5, 1.6, 0xe0dccf]] } }),
+      tapia(77.6, .14, 0xb3ada2, 'r5.4x1.8^.1@73.6:b', { casa: { d: 5, h: 3, color: 0xdfe0dc, s: [72.4, 76.4], cub: ['hastial', 1.1, 0xb9bcbd], hondo: 9 } }),
       // Banco de Sangre.
-      tapia(90.2, .5, 0xb9786a, '', { coro: 0x74904f, casa: [
+      tapia(90.2, .14, 0xb3ada2, '', { casa: [
         { d: 4.6, h: 3, color: blancoB(), s: [76.8, 79], baja: 'v1.2x1@78', hondo: 8 },
         { d: 4, h: 8.2, color: blancoB(), s: [79, 82.6], hondo: 9, base: 3, altas: '', baja: 't1.6x2.2@81.4:n', vid: [[79.3, 82.3, 3.1, 7.4, 0x8a7f6c, 3, 5, .06]], bandas: [[7.6, .5, 0xd9d9d4, .3]] },
         { d: 4.6, h: 7, color: blancoB(), s: [82.6, 90], hondo: 9, base: 3.2, baja: 'd2x2.2@84.4:n v1.6x1.2@88.6:n', altas: 'v1.8x1.6@84.6:n v2x1.6@88.4:n', rot: [rotulo('BANCO DE|SANGRE', 85, 3.7, 3, .9, 0xb0262c, 0xffffff, .5)], bandas: [[6.7, .4, 0xd9d9d4, .3]] },
       ] }),
-      tapia(96, .5, 0xb9786a, '', { coro: 0x74904f, casa: { d: 4.6, h: 3.4, color: 0xd9cc9c, s: [90, 96], hondo: 6, zoc: [2, 0x2f5a9c], lat: 0xd9cc9c } }),
-      ...[106, 116.4].map((a, i) => tapia(a, .5, 0xb9786a, '', { coro: 0x74904f, casa: { d: 4.6, h: 2.5, color: 0xe0d6a6, s: [i ? 106 : 96, a], hondo: .3, zoc: [1.9, 0x2f5a9c], pilas: [0, 1, 2, 3].map((k) => [a - 10 + k * 2.6, .24, 0x3f6cae, .06]) } })),
-      tapia(121, .3, 0xa89d8f, 'g3.6x2.3@118.6:n', { casa: { d: 5.4, h: 3.2, color: 0xb9b0a3, s: [115.6, 118], hondo: 3 } }),
-      ...[131.6, 142.5].map((a, i) => tapia(a, .5, 0xb9786a, '', { coro: 0x74904f, casa: [{ d: 4.6, h: 2.5, color: 0xe0d6a6, s: [i ? 131.6 : 121, a], hondo: .3, zoc: [1.9, 0x2f5a9c], pilas: [0, 1, 2, 3].map((k) => [a - 10.4 + k * 2.6, .24, 0x3f6cae, .06]) }, ...(i ? [] : [{ d: 9, h: 3.8, color: 0xe3dfd2, s: [124, 136.6], hondo: 6 }])] })),
+      tapia(96, .14, 0xb3ada2, '', { casa: { d: 4.6, h: 3.4, color: 0xd9cc9c, s: [90, 96], hondo: 6, zoc: [2, 0x2f5a9c], lat: 0xd9cc9c } }),
+      ...[106, 116.4].map((a, i) => tapia(a, .14, 0xb3ada2, '', { casa: { d: 4.6, h: 2.5, color: 0xe0d6a6, s: [i ? 106 : 96, a], hondo: .3, zoc: [1.9, 0x2f5a9c], pilas: [0, 1, 2, 3].map((k) => [a - 10 + k * 2.6, .24, 0x3f6cae, .06]) } })),
+      tapia(121, .14, 0xb3ada2, 'g3.6x2.3@118.6:n', { casa: { d: 5.4, h: 3.2, color: 0xb9b0a3, s: [115.6, 118], hondo: 3 } }),
+      ...[131.6, 142.5].map((a, i) => tapia(a, .14, 0xb3ada2, '', { casa: [{ d: 4.6, h: 2.5, color: 0xe0d6a6, s: [i ? 131.6 : 121, a], hondo: .3, zoc: [1.9, 0x2f5a9c], pilas: [0, 1, 2, 3].map((k) => [a - 10.4 + k * 2.6, .24, 0x3f6cae, .06]) }, ...(i ? [] : [{ d: 9, h: 3.8, color: 0xe3dfd2, s: [124, 136.6], hondo: 6 }])] })),
     ], { arboles: [4.6, 88, 99.4], postes: [5.4, 44, 109.8, 134] }),
     sur('219.07,628.43', [
       lote(7.6, 5.4, LAD, 'g2.4x2.3@2.4:r v1.3x1.1@5.8:m', 'v1.5x1.2@2.4:m v1.5x1.2@5.6:m', { base: 2.8, lad: 1, zoc: [2.6, 0xa69c8e] }),
@@ -132,10 +136,8 @@ export const leonBrasil = [
       tapia(32.6, 2.4, 0x9c8a8c, 'g3x2.2@29:r', { pinta: [[31, 32.4, .3, 2, 0x7d4a6c]] }),
       ...[43, 53.4, 63.8].map((a, i) => tapia(a, 2.3, [0x8f7f86, 0xb99a3f, 0x4f7a94][i], '', { pinta: murales([32.8, 43.2, 53.6][i], 3, 3.3, .2) })),
       tapia(66, 2.6, 0xc9a24a, 'g1.6x2.3@64.8:r'),
-      ...[79, 92].map((a, i) => tapia(a, .4, 0xa89d90, `r12.6x1.6^.3@${a - 6.5}:b`, { casa: { d: 9, h: 3.4, color: ocre, s: i ? [82, 92] : [69, 77], hondo: 10, baja: 'v2x1.4*3:b', cub: ['chapa', .9, 0xb58a5c] } })),
-      lote(100.6, 3.8, ocre, 'v1.4x2@93.4:b', null, { cub: ['hastial', 1.1, 0xb58a5c, .5], bandas: [[3.2, .16, 0xe0c290, .1]], fondo: 12 }),
-      lote(103.6, 3.5, ocre, 'g2.4x2.4@102:b', null, { fondo: 10 }),
-      ...[116.6, 129.6, 142.7].map((a, i) => tapia(a, .4, 0xa89d90, `r12.6x1.6^.3@${a - 6.5}:b`, { casa: { d: 14, h: 3.5, color: ocre, s: [a - 12, a - 2 + i], hondo: 9, baja: 'v2x1.4*3:b', cub: ['chapa', .9, 0xb58a5c] } })),
+      // Patio de la facultad tras la verja; el pabellón girado y el techado son de piezas.js.
+      ...[79, 92, 104, 116.6, 129.6, 142.7].map((a, i, l) => { const w = a - (l[i - 1] ?? 66); return tapia(a, .14, 0xb3ada2, `r${(w - .2).toFixed(1)}x1.9^.1@${(a - w / 2).toFixed(2)}:b`) }),
     ], { arboles: [77, 81.6, 88.6, 108, 112, 117, 122, 126, 132, 137, 141], postes: [14.6, 92.6, 134] }),
     norte('232.72,749.79', [
       lote(7, .5, 0xa89d90, '', null, { tapia: 1, fondo: .3, customRoof: true }),

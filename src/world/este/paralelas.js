@@ -14,7 +14,7 @@ export const paralelas = [
       lote(26, 13, LAD, 'a2.6x2.6@15.4:n c2@19.4:g g3.4x2.7@23.4:g', ['e3.4x1.8@15.6:t e2.6x1.8@19.8:t e3.6x1.8@23.6:t'], { n: 3, base: 3.6, lad: 1, vu: .9, zoc: [3.4, 0xb0a596], pinta: [[13.4, 14.6, 0, 2.2, 0x9fc48f]], fondo: 12 }),
       tapia(29, 3, 0xb0604f, 'g2.2x2.8@27.5:z'),
       tapia(36.6, 2.7, 0xd6c49a, '', { casa: { d: 6, h: 4.6, color: cal, s: [31.6, 36], altas: 'v1.4', base: 2.6 } }),
-      lote(45, 4.8, 0xb5aa98, 'd1.4@38.4:m p@42:b r1.4x1@43.8:n', 'f3x1.1@39:m f3x1.1@43:m', { base: 2.9, vu: .3, rot: [rotulo('RESTAURANTE', 42.4, 2.95, 4, .7, 0x2f5a9c, 0xf0c94c, .34)] }),
+      lote(45, 4.8, 0xb5aa98, 'd1.4@38.4:m p@42:b r1.4x1@43.8:n', 'f3x1.1@39:m f3x1.1@43:m', { base: 2.9, vu: .3, rot: [rotulo('RESTAURANTE', 42.4, 2.95, 4, .7, 0x2f5a9c, 0xf0c94c, .34), rotulo('INTERNET', 38.9, 4.2, 3.6, .8, 0x3f7fc0, 0xf4f4f0)] }),
       lote(53.8, 13, LAD, 'x1x1@47:g r1.8x1.2@51:n', Array(3).fill('v1.6x1.5@47:n v1.9x1.5@51:n'), { base: 3, lad: 1, vu: .3, zoc: [2.8, 0xa39a8d], fondo: 10 }),
     ], { postes: [20.6] }),
     este('259.68,383.87', [
@@ -130,24 +130,20 @@ export const paralelas = [
       antejardin(86.6, 1.2, 0xb09a74, 'r4.6x.9^.8@83.6:v', { color: 0xd0a85c, h: 2.9, baja: 'v1.4x1*2:v', cub: teja }),
       lote(90.2, 5.2, 0xd0a04a, 'v1x1@87.8:v', 'v1.2x1@88.6:v', { base: 2.7, cub: ['agua', .6, 0xb06a4a] }),
     ], anonima([6.4, 18.6, 28.4, 48, 62], [42.4, 88])),
-    este('271.19,636.41', [tapia(6.8, .5, 0xe3e0d6, '', { coro: 0x74904f })], anonima()),
-    este('270.53,643.3', [tapia(6.9, .5, 0xe3e0d6, '', { coro: 0x74904f })], anonima()),
+    este('271.19,636.41', [tapia(6.8, .14, 0xb3ada2, '')], anonima()),
+    este('270.53,643.3', [tapia(6.9, .14, 0xb3ada2, '')], anonima()),
   ),
   // Placita con un pabellón verde, entre las dos últimas calles.
   ...calle('PLACITA DEL PABELLÓN', 'PARALELA 5 A BRASIL', 'BORDE',
     sur('273.35,629.94', [
-      tapia(6, .5, rojo, '', { coro: 0xe3e0d6 }),
-      tapia(20, .5, rojo, 'r12x.6^.4@13:b', { coro: 0xe3e0d6, casa: { d: 4, h: 4.2, color: 0x7fa690, s: [6, 20], hondo: 9, baja: 'v1.2x1.2*4:g p@13:g', bandas: [[3.3, .8, 0x8fb8a0, .2]] } }),
-      tapia(27, .5, rojo, '', { coro: 0x74904f }),
+      tapia(27, .14, 0xb3ada2, ''),
     ], anonima([3, 24], [22])),
     norte('295.68,650.29', [
-      tapia(6, .5, rojo, '', { coro: 0x74904f }),
-      tapia(20, .5, rojo, 'r12x.6^.4@13:b', { coro: 0xe3e0d6, casa: { d: 4, h: 4.2, color: 0x7fa690, s: [6, 20], hondo: 6, baja: 'v.6x1.4*7:g p@9:g', bandas: [[3.3, .8, 0x8fb8a0, .2]] } }),
-      tapia(26.1, .5, rojo, '', { coro: 0xe3e0d6 }),
+      tapia(26.1, .14, 0xb3ada2, ''),
     ], anonima([2], [])),
     norte('302.02,627.43', [
       lote(2.4, 10, 0xd0a35c, 'v1.2x1.2@1.2:n', 'v1.4x1.6@1.2:n', { n: 2, base: 3.2, zoc: [3, 0x9c4a3c], fondo: 8 }),
-      lote(14, 13, 0xd6b768, '', ['k.9x1.9@8.2:n', '', 'k.8x1.4@8.2:n k.8x1.4@12.6:n'], { base: 3.6, zoc: [3.4, 0xe3dfd3], fondo: 11 }),
+      lote(14, 13, 0xd6b768, '', ['k.9x1.9@8.2:n', '', 'k.8x1.4@8.2:n k.8x1.4@12.6:n'], { base: 3.6, zoc: [3.4, 0xd9c594], fondo: 11 }),
       lote(20, 12.4, LAD, 'p@15.4:m v1.4x1.4@18:n', ['v1.5x1.4@17.4:n', 'v1.5x1.4@17.4:n', 'v1.5x1.4@17.4:n'], { base: 3.2, lad: 2, pinta: [[14, 20, 3.2, 6.4, 0xe3dfd3]], zoc: [.4, 0xb0a596], fondo: 10 }),
       tapia(26.8, 3.2, 0xb39d7c, '', { rota: [[20.6, 26.4, .3, 2.8, 5]] }),
     ], anonima([], [6.4])),
@@ -185,15 +181,11 @@ export const paralelas = [
       lote(114.1, 5.6, 0xc4785a, 'r1.8x1.2@106.4:n p@108.6:m c2.4x2.2@111.6:y', 'v1.6x1.1@106.2:n v1.6x1.1@109:n v1.6x1.1@112:n', { base: 2.7, vu: .4, zoc: [2.6, 0xd6bd5c], cub: ['chapa', .5, 0xa9a299] }),
     ], anonima([21, 40, 45, 50.6, 55.4, 77, 104], [15, 37, 67, 82, 107])),
     oeste('208.76,625.96', [
-      // Plaza enrejada del recinto cultural y frente del auditorio al fondo.
-      ...[15, 30, 45].map((a, i) => tapia(a, .4, 0xc9c1b2, `r14.6x1.7^.3@${a - 7.5}:b`, { casa: { d: 12, h: 3.5, color: ocre, s: [a - 13, a - 3], hondo: 9, baja: 'v2x1.4*3:n', cub: ['chapa', .9, 0xb58a5c] } })),
-      // Explanada abierta: la verja y los pabellones quedan más adentro.
-      tapia(76, .2, 0xc4a08c, '', { casa: [
-        { d: 9, h: .4, color: 0xc9c1b2, s: [45, 75.6], hondo: .3, altas: '', baja: 'r14.6x1.6^.3@52.6:b r14.6x1.6^.3@67.8:b' },
-        { d: 24, h: 3.6, color: ocre, s: [47, 62], hondo: 9, baja: 'v2x1.4*4:n', cub: ['chapa', .9, 0xb58a5c] },
-        { d: 30, h: 3.4, color: ocre, s: [65, 76], hondo: 9, baja: 'v2x1.4*3:n', cub: ['chapa', .9, 0xb58a5c] },
-      ] }),
-      tapia(113.9, .4, 0xb0604f, 'r26x1.6^.3@94:b', { casa: [
+      // Verja del recinto cultural y, entre los postes, la plaza abierta: el suelo,
+      // los pies derechos y el pabellón girado son de piezas.js.
+      ...[15, 30, 45].map((a) => tapia(a, .14, 0xb3ada2, `r14.8x1.9^.1@${a - 7.5}:b`)),
+      tapia(76, .14, 0xb3ada2, '', { casa: { d: 9, h: .16, color: 0xb3ada2, s: [45, 75.6], hondo: .3, altas: '', baja: 'r14.6x1.9^.1@52.6:b r14.6x1.9^.1@67.8:b' } }),
+      tapia(113.9, .14, 0xb3ada2, 'r32x1.9^.1@92:b', { casa: [
         { d: 10, h: 11.4, color: 0xd6b684, s: [88, 94.6], hondo: 4, altas: '', base: 5, lat: 0xd6b684, vid: [[88.8, 93.8, .6, 10.6, 0x4b4a48, 4, 6, .06]] },
         { d: 11.8, h: 11.7, color: 0xc9a46c, s: [94.6, 102.4], hondo: 2.2, altas: '', base: 5, baja: 'd3x2.6@98.5:n', pinta: [[95.4, 101.6, 0, 7.6, 0x8a7350]], pilas: [[95.8, .5, 0xe6e2d8, 2.4], [101.2, .5, 0xe6e2d8, 2.4]] },
         { d: 8.6, h: 5.2, color: 0x9c8a6c, s: [95.2, 101.8], hondo: 3, altas: '', base: 5, pinta: [[95.8, 101.2, 0, 4.6, 0x3f3a34]], pilas: [[95.7, .6, 0xe6e2d8, .3], [97.2, .5, 0xe6e2d8, .3], [99.8, .5, 0xe6e2d8, .3], [101.3, .6, 0xe6e2d8, .3]], cub: ['hastial', 1.6, 0x9c8a6c, .5] },

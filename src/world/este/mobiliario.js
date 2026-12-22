@@ -1,6 +1,6 @@
 // Árboles, postes, escaleras, muros y puestos de la zona este.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
-import { centroEsqueleto, centroOporto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, rotulosOporto } from './piezas'
+import { centroEsqueleto, centroOporto, centroPlacita, centroRecinto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, placita, recinto, rotulosOporto } from './piezas'
 import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './terminal'
 
 export function conjuntosEste(conjunto, piezas) {
@@ -8,6 +8,8 @@ export function conjuntosEste(conjunto, piezas) {
   conjunto(...centroTerminal, ovaloTerminal)
   conjunto(...centroOporto, oporto, { inscripciones: rotulosOporto })
   conjunto(...centroEsqueleto, esqueleto)
+  conjunto(...centroRecinto, recinto)
+  conjunto(...centroPlacita, placita)
   conjunto(189.6, 242.75, .2425, jardineras(73, 14.6))
   conjunto(282, 265.15, .2597, jardineras(100, 14.3))
   conjunto(185.43, 258.55, .2419, explanada(94.69, 11.8, [[91.4, 5, 2.4, 0], [76.4, 5, 2, 5.4], [58, 5.4, 2.4, 4.8], [34.6, 5, 3, 6], [15.6, 5.4, 3.2, 0]]))
@@ -46,4 +48,8 @@ export function aparcadosEste(aparcado) {
     [a(82.6, 6.4), .3, 'wagon', 0x9c9486], [a(79.8, 8.6), .1, 'wagon', 0x3b4148], [a(26.4, 7.6), 1.35, 'micro', 0xd3d6d8], [a(21.4, 7.2), 1.35, 'wagon', 0xe9e8e2],
     [b(43, 8.4), 1.3, 'sedan', 0x24282c],
   ]) aparcado(...p, giro - .25, tipo, color, 0x4c6f9e, n++)
+  // Patio de la facultad.
+  const facultad = villarroel(...centroRecinto)
+  for (const [s, d, giro, tipo, color] of [[134, 88, .4, 'wagon', 0xe6e5df], [130.5, 93, .4, 'sedan', 0x2f3438], [127, 49, 1.5, 'micro', 0xeceae2]])
+    aparcado(...facultad(s, d), giro - .25, tipo, color, 0x4c6f9e, n++)
 }
