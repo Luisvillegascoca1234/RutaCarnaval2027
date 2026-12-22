@@ -351,18 +351,19 @@ function plazaFlores(conjunto) {
 
 // Mediana de la entrada sur del Barrio Jardín: césped, tres pinos y cerquillo blanco.
 function medianaJardin(conjunto) {
-  conjunto(-53.4, -181.4, .229, (bloqueo, plantar) => {
-    for (let s = -9.6; s < 8.6; s += .7) bloqueo(s, 0, .9)
-    for (const [s, h] of [[-4.2, 4.6], [.6, 5], [5, 4.2]]) plantar(s, 0, h, 'pine')
+  // De un cuerpo estrecho en la bocacalle a otro de cuatro metros al este.
+  conjunto(-47.2, -179.6, 0, (bloqueo, plantar) => {
+    for (let k = 0; k <= 22; k++) bloqueo(-10.2 + k * .87, -2.9 + k * .235, .95 + k * .045)
+    for (const [s, d, h] of [[-8.7, -1.9, 3.6], [-3.2, -.7, 4.6], [1.1, .3, 5], [5.9, 1.9, 4.2]]) plantar(s, d, h, 'pine')
     return (g) => {
-      const q = [[-10, -1.25], [-10, 1.25], [8.8, 1.1], [9.9, 0], [8.8, -1.1]], v = [...q, q[0]]
+      const q = [[-10.8, -4], [-11.1, -2.2], [8.9, 4.3], [10.9, 2.4], [11.1, .7]], v = [...q, q[0]]
       abanico(g, q, .2, 0x6b8a3c)
       for (let i = 0; i < 5; i++) {
         const [a, b] = v[i], [c, d] = v[i + 1], L = hypot(c - a, d - b), giro = atan2(-(d - b), c - a), n = Math.ceil(L / .45)
         g.caja((a + c) / 2, .14, (b + d) / 2, L + .1, .2, .14, 0xcfc8ba, giro); g.caja((a + c) / 2, .52, (b + d) / 2, L, .035, .03, 0xe9e7df, giro)
         for (let k = 0; k < n; k++) g.caja(a + (c - a) * k / n, .42, b + (d - b) * k / n, .035, .4, .03, k % 6 ? 0xe9e7df : 0xd9803a, giro)
       }
-      for (const [s, c] of [[7.4, 0xb5a23c], [-7.6, 0x7c8a3e]]) g.globo(s, .55, 0, .45, c, .42)
+      for (const [s, d, c] of [[8.7, 2.6, 0xb5a23c], [-6.2, -1.5, 0x7c8a3e]]) g.globo(s, .55, d, .45, c, .42)
     }
   })
 }
