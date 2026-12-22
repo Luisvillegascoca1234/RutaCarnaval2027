@@ -159,7 +159,6 @@ asfalto, también los cruces de Brasil con Ayacucho, Junín y Adolfo Mier. Los
 tramos sin panorámica, como Tejerina al sur de Bolívar, se dejan en asfalto. La lista está en
 [suelos.js](src/world/sureste/suelos.js).
 
-
 ## Qué se recorre
 
 - **Abiertas al paso:** Raika Bakovic de Herrera a Murguía; Brasil de Herrera a

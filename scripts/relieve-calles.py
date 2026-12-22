@@ -45,9 +45,9 @@ FINAL = [(-1752, 1375, 76), (-1755, 1386, 76.4), (-1760, 1397, 76.7), (-1766, 14
 # Calles cuya cuesta no era la real: cota en unos puntos del eje, a nivel de lado a lado.
 CUESTAS = [
     # Presidente Montes al sur de Ballivián: subía al 35 % y hacía joroba hacia el oeste.
-    [(-1210.5, 1662, 25.2), (-1214, 1675, 26.7), (-1219, 1689, 28.9), (-1222, 1697, 30.1), (-1236, 1733, 36.9), (-1239, 1742, 38.3)],
+    [(-1212, 1662, 25.2), (-1215.8, 1675, 26.7), (-1220.7, 1689, 28.9), (-1223.5, 1697, 30.1), (-1236, 1733, 36.9), (-1236, 1742, 38.3)],
     # San Felipe, de Soria a 6 de Octubre: toda la subida estaba en la mitad de arriba.
-    [(-1058, 1775.5, 18.8), (-980, 1788.5, 10.9)],
+    [(-1055, 1777, 18.8), (-977, 1789.3, 10.9)],
 ]
 
 filas, columnas, pesos, busca = [], [], [], []
