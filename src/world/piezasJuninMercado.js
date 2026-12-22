@@ -1,5 +1,6 @@
 import { casaMierO, lados, tinte } from './mierPetotPiezas'
 import { caja, colgante, letrero } from './piezasBolivarEste'
+import { aNivel } from './puertasEnCuesta'
 
 // Piezas de las fachadas de Junín entre Camacho y La Plata. La casa
 // corriente reúne la descripción de casaMierO y lo que esta calle tiene de
@@ -90,7 +91,9 @@ function zaguan({ panel, box }, x, b, h, c) {
   box(x, 0.08 + h, 0.05, b + 0.08, 0.09, 0.1, tinte(c, 0.85))
 }
 
+// Con `enCuesta` cada puerta guarda su alto sobre la acera que tiene delante.
 export function casaJunM(g, detalle) {
+  if (g.p.enCuesta) g = aNivel(g)
   const { W, H, p, box, panel, line, ring } = g
   casaMierO(g, detalle)
   for (const [f0, f1, ...resto] of p.afiches || []) afiche(g, detalle, f0 * W, f1 * W, ...resto)
