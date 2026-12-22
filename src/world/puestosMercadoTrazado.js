@@ -47,9 +47,10 @@ const hileras = [
   { calle: 'washCaro', d: 4.33, frente: -1, desde: 44, hasta: 85, llena: .85, tonos: claros, venta: mezcla, pasillo: true },
   { calle: 'washCaro', d: 6.27, frente: 1, desde: 44, hasta: 85, llena: .8, tonos: claros, venta: vestir, pasillo: true },
   { calle: 'washCaro', d: 5.3, frente: 1, desde: 12, hasta: 42, llena: .45, tonos: claros, venta: mezcla, pasillo: true },
-  // Ayacucho: una hilera junto a la acera sur, más densa hacia Washington.
-  { calle: 'ayaCamacho', d: 7.42, frente: -1, desde: 9, hasta: 36, llena: .42, tonos: claros, venta: mezcla },
-  { calle: 'ayaCamacho', d: 7.42, frente: -1, desde: 36, hasta: 70.5, llena: .95, tonos: claros, venta: vestir },
+  // Ayacucho: una hilera junto a la acera sur, más densa hacia Washington. La
+  // cuadra de Camacho mide 8,2 m; al norte de los toldos se pasa por 4 m.
+  { calle: 'ayaCamacho', d: 5.02, frente: -1, desde: 9, hasta: 36, llena: .42, tonos: claros, venta: mezcla },
+  { calle: 'ayaCamacho', d: 5.02, frente: -1, desde: 36, hasta: 70.5, llena: .95, tonos: claros, venta: vestir },
   { calle: 'ayaMontes', d: 7.42, frente: -1, desde: 4.5, hasta: 46, llena: .92, tonos: claros, venta: mezcla },
   { calle: 'ayaMontes', d: 7.42, frente: -1, desde: 46, hasta: 71, llena: .5, tonos: blancos, venta: comer },
   // Cochabamba: doble hilera sur junto al cruce, escasa hacia Camacho.

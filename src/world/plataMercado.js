@@ -44,7 +44,7 @@ export const plataMercado = [
       casa(14.2, 'departamentosPlaM', 12, 0xe2dac4, { ...llano, ...libre }),
       casa(10.6, 'revoqueAsperoPlaM', 4.1, 0xb8ad98, { ...llano, fondo: 7 }),
       casa(9.6, 'esquinaRojaPlaM', 4.75, 0xb5574c, { ...llano, fondo: 7 }),
-    ], { arboles: [33.4, 36, 64.3], poda: true, postes: [39.4, 84.2], aparcar: [22, 48, 74], sinSenal: true }),
+    ], { arboles: [33.4, 36, 64.3], poda: true, postes: [39.4, 84.2], aparcar: [], sinSenal: true }),
   ),
   ...cuadra(plata, cocha, aya,
     // Acera oeste: esquina salmón, urgencias pediátricas, casa ocre, cochera de
