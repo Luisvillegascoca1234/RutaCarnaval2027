@@ -114,12 +114,13 @@ function rotondaMedical(g,detalle){
   }
 }
 
-function rejaLateral(g,detalle,a,b){
+// Hasta el bordillo de Herrera hay unos ochenta centímetros.
+function rejaLateral(g,detalle,a,b,fondo=.343){
   if(!detalle){
-    g.box((a+b)/2,.233,.328,b-a,.208,.731,0x938778)
+    g.box((a+b)/2,.233,fondo/2+.022,b-a,.208,fondo+.118,0x938778)
     return
   }
-  for(const [x,d,u,v] of [[a,.043,a,.613],[b,.61,b,.043],[a,.616,b,.616]]){
+  for(const [x,d,u,v] of [[a,.043,a,fondo],[b,fondo,b,.043],[a,fondo+.003,b,fondo+.003]]){
     const c=g.plano(x,d,u,v)
     const n=Math.floor(c.W/.112)
     for(const y of [.451,1.33,1.712])c.band(y,.038,.038,hierro)

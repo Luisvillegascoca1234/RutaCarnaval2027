@@ -32,7 +32,7 @@ export const frentesDiagonal=[
       casa(2.148,'grisDeHerrera',5.463,0x8d9290,[],{...sinPlaca,roof:'zinc',pañoCiego:true}),
       casa(15.694,'alfeizaresHerrera',5.427,0x939894,[],{...sinPlaca,roof:'zinc'}),
       casa(9.449,'tallerFlex',4.063,0xac9f8c,[],{...sinPlaca,customRoof:true}),
-      casa(10.103,'medicalDiagonal',13.917,0xb0665f,[],{...sinPlaca,customRoof:true,ocupacion:[[.796,1,.679]]}),
+      casa(10.103,'medicalDiagonal',13.917,0xb0665f,[],{...sinPlaca,customRoof:true,ocupacion:[[.796,1,.409]]}),
     ],{postes:[26.196],aparcar:[]})),
   ...cuadra(monte,'SORIA GALVARRO',paz,
     acera(-660.05,777.81,[

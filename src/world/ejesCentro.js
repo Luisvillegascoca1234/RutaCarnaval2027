@@ -105,6 +105,40 @@ export function pieDeAcera(t, s) {
   return cerca < Infinity ? cerca : t.anchoAcera
 }
 
+// Calzada real de bordillo a bordillo frente a la abscisa s: centro medido desde la
+// línea de la banda y mitad del ancho. El eje del mapa no siempre va por el medio.
+// Sin bordillo enfrente, o con dos calzadas y mediana, valen los del mapa.
+function corteCalzada(t, s) {
+  const pie = pieDeAcera(t, s), [x, z] = t.punto(s)
+  let lejos = Infinity
+  for (const q of [0, 8, 16]) {
+    const [a, b] = t.punto(s, q)
+    for (const e of bordillos.get(celdaBordillo(a, b)) || []) {
+      if (e.knx * t.nx + e.knz * t.nz > -0.94) continue
+      const den = e.uz * t.nx - e.ux * t.nz
+      const d = ((e.x1 - x) * e.uz - (e.z1 - z) * e.ux) / den
+      const u = (x + t.nx * d - e.x1) * e.ux + (z + t.nz * d - e.z1) * e.uz
+      if (u > -0.3 && u < e.L + 0.3 && d > pie + 2 && d < lejos) lejos = d
+    }
+  }
+  const ancho = lejos - pie, mapa = 2 * t.semicalzada
+  return ancho < 18 && (ancho < 11 || ancho < mapa * 1.35 + 2 || t.calle === 'BRASIL') ? { s, centro: (lejos + pie) / 2, semi: ancho / 2 } : null
+}
+const cortes = new WeakMap()
+export function calzada(t, s) {
+  let l = cortes.get(t)
+  if (!l) {
+    l = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map((k) => corteCalzada(t, k * t.L)).filter(Boolean)
+    if (l.length < 5) l = []
+    cortes.set(t, l)
+  }
+  if (!l.length) return { centro: t.mitad, semi: t.semicalzada }
+  const i = l.findIndex((c) => c.s >= s)
+  if (i <= 0) return l.at(i)
+  const a = l[i - 1], b = l[i], k = (s - a.s) / (b.s - a.s)
+  return { centro: a.centro + (b.centro - a.centro) * k, semi: a.semi + (b.semi - a.semi) * k }
+}
+
 // Metros que el bordillo se adentra en la calzada más allá de la banda de la
 // acera, entre s-l y s+l. En las aceras que se ensanchan a lo largo de la cuadra
 // un solo ancho no basta para arrimar los coches.

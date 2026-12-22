@@ -5,7 +5,7 @@ import * as T from 'three'
 import { random } from './path'
 import { jardinesNorte } from './jardinesNorte'
 import { puestosMercado } from './puestosMercado'
-import { pieDeAcera, tramos } from './ejesCentro'
+import { calzada, pieDeAcera, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { vueloAleman } from './sucreTrazado'
 import { enAcera } from './enAcera'
@@ -67,10 +67,11 @@ export function equiparCentro(cell,lots) {
     }
     // Donde la acera real es más estrecha que la nominal, el soporte se
     // arrima al muro en lugar de quedar en la calzada.
-    const alPie=(s,d,vuelo=.1)=>{
+    const hueco=(s,d,vuelo)=>{
       for(let k=d;k>.4-(t.ensanche||0);k-=.08)if(enAcera(...punto(s,k+vuelo)))return k
-      return d
+      return null
     }
+    const alPie=(s,d,vuelo=.1)=>hueco(s,d,vuelo)??d
     // El borde de la banda, menos lo que le falte a la acera en ese punto.
     const alBorde=(s,d)=>d+Math.min(0,pieDeAcera(t,s)-t.anchoAcera)
     const fuerte=lado==='O'||lado==='N'
@@ -84,7 +85,9 @@ export function equiparCentro(cell,lots) {
       if(s>L-.723)continue
       const h=5.632+r()*2.92
       const estilo=t.copas?.[j]??t.copa??(t.poda||j%5===2?'bare':j%4===0?'thin':'pruned')
-      const d=alPie(s,1.15,.38)
+      // En una acera donde no cabe el alcorque no hay árbol.
+      const d=hueco(s,1.15,.38)??hueco(s,1.15,.3)
+      if(d===null)continue
       const [x,z]=punto(s,d)
       const c=cell(x,z)
       ;(c.arboles??=[]).push([x,z,h,estilo])
@@ -103,7 +106,11 @@ export function equiparCentro(cell,lots) {
     }
     for(const s of t.macetas||[])ocupar(s,alBorde(s,1.245),.316,{tipo:'maceta',semilla:s})
     if(t.escolar)ocupar(t.escolar,alBorde(t.escolar,1.262),.235,{tipo:'escolar'})
-    for(const s of t.bolardos||[])ocupar(s,alBorde(s,1.331),.205,{tipo:'bolardo'})
+    for(let s of t.bolardos||[]){
+      // Junto a la esquina el bordillo se retira: el bolardo se queda en el tramo recto.
+      for(let k=0;k<12&&!enAcera(...punto(s,alBorde(s,1.331)+.05));k++)s+=s>L/2?-.2:.2
+      ocupar(s,alBorde(s,1.331),.205,{tipo:'bolardo'})
+    }
     for(const s of t.balizas||[])ocupar(s,alBorde(s,1.3),.19,{tipo:'baliza'})
     if(t.baranda){
       const [a,b]=t.baranda
@@ -148,7 +155,7 @@ export function equiparCentro(cell,lots) {
     }
     if(pagador && fuerte && (t.desde==='JUNÍN'||t.desde==='ADOLFO MIER'||t.desde==='SUCRE')){
       for(let s=10.4;s<L-6.7;s+=14.68+r()*3.742){
-        const dCono=t.mitad+(r()-.5)*.418
+        const dCono=calzada(t,s).centro+(r()-.5)*.418
         const [cx,cz]=punto(s,dCono)
         if(streetViews.some(v=>Math.hypot(v.anchor.x-cx,v.anchor.z-cz)<1.05))continue
         ocupar(s,dCono,.257,{tipo:'cono'})

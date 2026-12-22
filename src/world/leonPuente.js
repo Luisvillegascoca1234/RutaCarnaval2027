@@ -131,9 +131,11 @@ function bridge(g, block) {
     }
   }
   for (const side of signs) {
+    // Al oeste las dos escaleras bajan por las aceras de Montesinos, a cada lado
+    // de su calzada de nueve metros.
     const x = 10.677 * side,
-      center = -0.955 * side
-    const radius = side > 0 ? 4.153 : 3.795
+      center = side > 0 ? -0.955 : 0.5
+    const radius = side > 0 ? 4.153 : 5.7
     const width = radius * 2
     box(stone, side * 11.775, height - 0.181, center, 3.498, 0.369, width + 1.715)
     box(stone, side * 10.796, 5.134, center, 0.942, 1.242, width)
