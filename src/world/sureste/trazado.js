@@ -32,4 +32,11 @@ export const vias = [[-444, 1446], [-428, 1452], [-430, 1482], [-411, 1496], [-4
 const dentro = (r, x, z) => r.reduce((q, [a, b], i) => { const [c, d] = r[(i + 1) % r.length]; return b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a ? !q : q }, false)
 
 // Puntos donde no debe levantarse una casa interior genérica.
-export const enPatiosSureste = (x, z) => dentro(vias, x, z)
+const patios = [
+  vias,
+  // Mercado Bolívar, con sus naves propias.
+  [[-30.76, 1443.61], [67.74, 1473.19], [41.72, 1563.37], [-56.26, 1532.25]],
+  // Patio y cancha del colegio de Montesinos.
+  [[12, 884], [82, 897], [76, 927], [8, 908]],
+]
+export const enPatiosSureste = (x, z) => patios.some((r) => dentro(r, x, z))
