@@ -38,7 +38,7 @@ function disco(g, s, y, d, r, giro, color, n = 10) {
 }
 // Camuflaje de cuatro tintas sobre la cara vertical que va de a a b.
 function camuflaje({ paño }, a, b, y0, y1, semilla = 0) {
-  const L = hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [u[1], -u[0]]
+  const L = hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]]
   const punto = (s, y, k) => [a[0] + u[0] * s + n[0] * k, y, a[1] + u[1] * s + n[1] * k]
   for (let y = y0 + .25, j = 0; y < y1; y += .55, j++) for (let q = .2 + j * .43 % .8, i = 0; q < L; q += .85, i++) {
     const e = (m) => abs(sin(i * 12.9 + j * 78.2 + m * 37.7 + semilla) * 437.5) % 1, t = e(0)
@@ -47,6 +47,16 @@ function camuflaje({ paño }, a, b, y0, y1, semilla = 0) {
     const izq = P(-.4 - .4 * e(1), .1), der = P(.4 + .4 * e(2), -.08), m0 = P(-.2, -.2 - .25 * e(3)), m1 = P(.25, -.18 - .3 * e(4)), n0 = P(-.24, .2 + .28 * e(5)), n1 = P(.2, .18 + .3 * e(6))
     paño(izq, m0, m1, der, c); paño(izq, der, n1, n0, c)
   }
+}
+// Las cuatro caras de una garita o de una torre, vistas desde fuera.
+function garita(g, s, d, l, f, y1, semilla) {
+  g.caja(s, y1 / 2, d, l, y1, f, ocre)
+  const a = s - l / 2, b = s + l / 2, c = d - f / 2, e = d + f / 2
+  ;[[[b, c], [a, c]], [[a, e], [b, e]], [[b, e], [b, c]], [[a, c], [a, e]]].forEach(([p, q], i) => camuflaje(g, p, q, 0, y1, semilla + i * 3))
+}
+function esfera({ paño }, s, y, d, r, color, n = 10, m = 6) {
+  const p = (i, j) => { const a = i * 2 * PI / n, b = j * PI / m - PI / 2; return [s + r * cos(b) * cos(a), y + r * sin(b), d + r * cos(b) * sin(a)] }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) paño(p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), color)
 }
 function pabellon({ caja, paño }, L, W, h, color, techo, sube = W * .19) {
   const y = h + sube
@@ -201,11 +211,10 @@ function cuartelLaPaz(conjunto) {
   conjunto(-786.6, -495.9, PI / 2, () => (g) => {
     const { caja, tubo, viga } = g
     for (const k of lados) {
-      caja(k * 4.5, 3.2, 0, 2, 6.4, 2.2, ocre)
-      camuflaje(g, [k * 4.5 + 1, -1.1], [k * 4.5 - 1, -1.1], 0, 6.4, k); camuflaje(g, [k * 4.5 - k, k * 1.1], [k * 4.5 - k, -k * 1.1], 0, 5, k + 3)
+      garita(g, k * 4.5, 0, 2, 2.2, 6.4, k)
       for (const a of [-.75, 0, .75]) for (const b of [-.85, .85]) caja(k * 4.5 + a, 6.65, b, .45, .5, .45, a ? ocre : pardo)
       // Garita con su cañón.
-      caja(k * 4.6, 1.25, -2.4, 2.1, 2.5, 1.8, ocre); camuflaje(g, [k * 4.6 + 1.05, -3.3], [k * 4.6 - 1.05, -3.3], 0, 2.5, k + 7)
+      garita(g, k * 4.6, -2.4, 2.1, 1.8, 2.5, k + 7)
       caja(k * 4.6, 1.6, -3.33, .9, 1, .04, 0xc9c4b4); caja(k * 4.6, 2.55, -2.4, 2.3, .12, 2, 0x4a3a2c)
       for (const j of lados) { disco(g, k * 4.6 + j * .75, 3.3, -2.4, .62, PI / 2, 0x26231f); disco(g, k * 4.6 + j * .76, 3.3, -2.4, .3, PI / 2, crema) }
       viga([k * 4.6, 3.3, -1.7], [k * 4.6, 4.1, -4.4], .2, ocre); caja(k * 4.6, 3.4, -2.2, 1.3, .5, .8, pardo)
@@ -243,9 +252,73 @@ function cuartelLaPaz(conjunto) {
   })
   const pinos = [[34, 3.2, 10], [39, -1.2, 9], [44, 6, 11], [50, 2.8, 12], [53, 8, 10], [59.6, -1, 10], [63, 5.6, 11], [68, 2.6, 12], [72, 9, 10], [79, 4, 9], [83.6, 3, 12.5], [88, 8, 9.6], [40, 11, 9], [58, 15, 10], [66, 16, 11], [30, 9, 10], [27, 16, 11], [81, 16, 10]]
   arbolar(conjunto, pinos.map(([s, d, h], i) => [...enVerja(s, d), h, i % 5 === 4 ? 'copa' : 'pine']))
-  arbolar(conjunto, [[8.2, -1.6, 9], [22.4, -1.6, 7.4], [46.4, -1.4, 7], [75, -1.4, 8]].map(([s, d, h]) => [...enVerja(s, d), h, 'pruned']))
+  arbolar(conjunto, [[8.2, 10, 'pine'], [15, 6, 'bare'], [22.4, 7.4, 'pruned'], [29.6, 11, 'pine'], [38, 10, 'pine'], [46.4, 7, 'pruned'], [54, 11, 'pine'], [62, 6.4, 'bare'], [69, 10.5, 'pine'], [75, 8, 'pruned'], [83, 11.5, 'pine']].map(([s, h, f]) => [...enVerja(s, -1.8), h, f]))
+  arbolar(conjunto, [[8, 9, 'pine'], [15, 6, 'bare'], [22, 7, 'pruned'], [30, 6, 'bare'], [38, 9.5, 'pine'], [48, 6, 'bare']].map(([s, h, f]) => [...alNorte(s, -1.8), h, f]))
   arbolar(conjunto, [[4, 3, 11], [10, 5, 9], [14, 2.6, 8], [22, 3, 8], [40, 4, 10], [46, 3, 9], [52, 5, 11], [58, 3, 10], [65, 6, 9], [74, 4, 11], [86, 5, 10], [98, 4, 11], [112, 6, 9], [126, 4, 10], [30, 24, 11], [18, 25, 10], [44, 25, 9]].map(([s, d, h], i) => [...alNorte(s, d), h, i % 3 ? 'copa' : 'pine']))
   conjunto(...alNorte(24, 9), 1.465, () => ({ caja, tubo, viga }) => { caja(0, .12, 0, 28, .1, 15, 0xa9705e); for (const k of lados) { tubo(k * 13, 1.6, 0, .09, 3.2, 0x8d9296); caja(k * 12.2, 3.2, 0, .08, 1.1, 1.8, 0xe6e4dc); viga([k * 13, 3.1, 0], [k * 12.2, 3.2, 0], .07, 0x8d9296) } })
+}
+
+// Mediana de la Av. La Paz, cortada frente a la Sotomayor y frente al pórtico.
+function medianaLaPaz(conjunto) {
+  for (const [a, b, plantas, luces] of [
+    [[-758.5, -397], [-761, -425.5], [[5, 9, 'pine'], [21, 8.4, 'pine'], [26, 4, 'bare']], [13]],
+    [[-761.3, -436], [-765, -487], [[5, 7, 'bare'], [11, 9.6, 'pine'], [16, 5, 'bare'], [25.6, 6, 'bare'], [31, 5.4, 'bare'], [39, 3, 'bare'], [44, 9, 'bare']], [19, 48]],
+    [[-767, -505], [-769, -528], [[6, 5, 'bare'], [15.6, 12, 'pine']], [21]],
+  ]) {
+    const L = hypot(b[0] - a[0], b[1] - a[1])
+    conjunto(...a, atan2(b[1] - a[1], b[0] - a[0]), (bloqueo, plantar) => {
+      for (const [s, h, f] of plantas) plantar(s, 0, h, f)
+      return (g) => {
+        const p = [[0, -.55], [.5, -.95], [L - .5, -.95], [L, -.55], [L, .55], [L - .5, .95], [.5, .95], [0, .55]]
+        muro(g, cerrar(p), 0, .6, .2, 0xb0685f); muro(g, cerrar(p), .6, .65, .26, 0xc99184); suelo(g, p, .54, pasto)
+        for (const s of luces) mastil(g, s, 0, PI / 2, 9.4)
+      }
+    })
+  }
+  conjunto(-768.7, -531.6, PI / 2, () => (g) => { garita(g, 0, 0, 1.7, 1.7, 2.3, 4); g.caja(0, 2.36, 0, 1.9, .14, 1.9, 0x4a3a2c); g.caja(.2, 2.8, 0, 1.3, .7, .1, 0xc8b030); for (const s of [-.3, .7]) g.tubo(s, 1.4, 0, .04, 2.8, acero) })
+}
+
+// Frontón de adobe y ladrillo en la esquina poniente del regimiento, con su
+// torreón almenado, y la pared lateral que baja hacia el norte.
+function fronton(conjunto) {
+  conjunto(-1044.2, -295.4, .137, () => (g) => {
+    const { paño, caja, viga, tubo } = g, adobe = 0x9f8769, ladrillo = 0xa8643f
+    const w = (y) => 6.7 - y * .07, f = (y) => -y * .05, b = -2.8
+    const cara = (y0, y1, c) => { paño([-w(y0), y0, f(y0)], [w(y0), y0, f(y0)], [w(y1), y1, f(y1)], [-w(y1), y1, f(y1)], c); for (const k of lados) paño([k * w(y0), y0, k > 0 ? f(y0) : b], [k * w(y0), y0, k > 0 ? b : f(y0)], [k * w(y1), y1, k > 0 ? b : f(y1)], [k * w(y1), y1, k > 0 ? f(y1) : b], c); paño([w(y0), y0, b], [-w(y0), y0, b], [-w(y1), y1, b], [w(y1), y1, b], c) }
+    cara(0, 6.2, 0x94805f); cara(6.2, 9.2, adobe); cara(9.2, 13, ladrillo); caja(0, 13.02, -1.7, 12, .16, 2.6, 0x8a7a68)
+    for (let y = 1.2; y < 9; y += 1.05) for (let s = -5.6 + y % .8; s < 6; s += 1.9) caja(s, y, f(y) + .02, .9, .3, .1, y > 6 ? 0x8d7658 : 0x7d6a50)
+    for (const s of [-5.2, 0, 4.6]) { tubo(s, 14, -1.6, .04, 2, 0x5a5550); if (s < 4) viga([s, 14.7, -1.6], [s + 5, 14.7, -1.6], .02, 0x6a655f) }
+    caja(-5, 2.6, .5, 1, 5.2, 1, 0x9a8563)
+    for (const [d0, d1, h] of [[-2.8, -9, 8.6], [-9, -18, 7], [-18, -30, 5.4]]) caja(-6.2, h / 2, (d0 + d1) / 2, .9, h, d0 - d1, adobe)
+    // Torreón de la esquina.
+    const T = [-8.4, 1.6], n = 10
+    tubo(...[T[0], 1.3, T[1]], 1.25, 2.6, 0x9c8c7a); tubo(T[0], 3.05, T[1], 1.5, 1.1, 0x9c8c7a)
+    for (let i = 0; i < n; i++) { const a = i * 2 * PI / n; caja(T[0] + 1.35 * cos(a), 3.85, T[1] + 1.35 * sin(a), .5, .5, .4, i % 2 ? 0x2f8a7c : 0x9c8c7a, -a) }
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, y = .3 + i % 7 * .5, r = y > 2.4 ? 1.53 : 1.28, c = cos(a), e = sin(a), k = .3; paño([T[0] + r * c + e * k, y, T[1] + r * e - c * k], [T[0] + r * c + e * k * .3, y - .22, T[1] + r * e - c * k * .3], [T[0] + r * c - e * k, y + .04, T[1] + r * e + c * k], [T[0] + r * c, y + .3, T[1] + r * e], [0x2f8a7c, 0x35271f, 0x6d6a5c][i % 3]) }
+  })
+}
+
+// Hastial naranja y calamina de la casa celeste de la Soria Galvarro.
+function hastialSoria(conjunto) {
+  conjunto(-788.5, 219.4, 1.9, () => ({ paño, caja }) => {
+    // s crece hacia el sur y d hacia el fondo.
+    const naranja = 0xcf8a45, chapa = 0xaab2b6, y = [[.2, 4.3], [6.4, 7.6], [9.6, 6]]
+    for (let i = 0; i < 2; i++) { const [a, h] = y[i], [b, k] = y[i + 1]; paño([.12, 0, b], [.12, 0, a], [.12, h, a], [.12, k, b], naranja); paño([.4, h + .06, a - .3 * !i], [-9.4, h + .06, a - .3 * !i], [-9.4, k + .06, b], [.4, k + .06, b], chapa) }
+    caja(-2.4, 2.8, 12.4, 5, 5.6, 5.4, naranja)
+  })
+}
+
+// Mural de la esquina de Santa Cruz y Germán Busch.
+function mural(conjunto) {
+  conjunto(-559.82, -506.27, .1145, () => ({ paño }) => {
+    const d = .035, P = (s, y, k = 0) => [s, y, d + k * .006], morado = 0x73478a, verde = 0x2f7d69, agua = 0x56a08c
+    paño(P(107.4, .62), P(121.7, .62), P(121.7, 3.75), P(107.4, 3.75), morado)
+    const mancha = (s, y, a, b, c, k = 1) => { const n = 8, q = (i) => { const t = i * 2 * PI / n, r = .82 + .3 * abs(sin(i * 5.3 + s)); return P(max(107.45, min(121.65, s + a * r * cos(t))), max(.66, min(3.7, y + b * r * sin(t))), k) }; for (let i = 1; i < n - 1; i += 2) paño(q(0), q(i), q(i + 1), q((i + 2) % n), c) }
+    for (const [s, y, a, b] of [[108.6, .9, 1.4, .6], [110.8, 1, 1.5, .7], [113.4, .8, 1.8, .45], [116.2, .95, 1.7, .55], [119, .9, 1.9, .5], [121, 1.2, .9, .8], [109.4, 3.3, 1, .4], [111.8, 3.4, 1.2, .35], [116.4, 3.4, 1.6, .4], [119.6, 3.5, 1.4, .3]]) mancha(s, y, a, b, verde)
+    for (const [s, y, a, b] of [[108.4, 1.7, .5, .7], [110.6, 2.2, .7, .5], [112.2, 1.7, .35, .8], [115.4, 1.9, .5, .7], [116.6, 2.7, .7, .35]]) mancha(s, y, a, b, agua, 2)
+    mancha(119, 1.9, 2, .42, 0xd39a4c, 3); mancha(120.4, 2.7, .9, .3, 0x5a7fa0, 3); mancha(117.6, 2.5, .5, .3, 0xd9b27a, 3)
+    for (const [s, y] of [[108.9, 3.1], [109.9, 2.7], [111.4, 3], [112.6, 3.3], [115.6, 3.2], [116.9, 3.3], [118.2, 3.4], [110.4, 1.5], [115.2, 1.4]]) { mancha(s, y, .17, .17, 0xe6e4dc, 4); mancha(s + .03, y, .07, .07, 0x2a2a2e, 5) }
+  })
 }
 
 function plazuelaEsquinas(conjunto) {
@@ -275,7 +348,7 @@ function plazuelaEsquinas(conjunto) {
       const isla = P([[-408, -502], [-401.6, -501], [-402.4, -494.4]]); suelo(g, isla, .17, 0xcdc6b8); muro(g, cerrar(isla), 0, .2, .2, 0xbdb6aa)
       suelo(g, arco(0, 0, 1.7).slice(0, -1), .5, blanco); muro(g, arco(0, 0, 1.7), .1, .5, .2, blanco)
       for (const a of [.5, 2.6, 4.7]) { g.viga([1.6 * cos(a), .4, 1.6 * sin(a)], [.34 * cos(a), 5, .34 * sin(a)], .34, 0xdfe6ea) }
-      g.caja(0, 5.1, 0, .8, .4, .8, 0xdfe6ea); g.globo(0, 6.1, 0, .82, 0x4a5a5c); g.globo(0, 2, 0, .8, 0xb9c4c6); g.caja(0, 4.2, .5, .7, .6, .06, 0x3a3230)
+      g.caja(0, 5.1, 0, .8, .4, .8, 0xdfe6ea); esfera(g, 0, 6.1, 0, .82, 0x3f4a4c); esfera(g, 0, 1.9, 0, .74, 0x5f6c74); g.caja(0, 4.2, .5, .7, .6, .06, 0x3a3230)
     }
   })
   // Gasolinera de la punta: dos marquesinas, caseta y surtidores.
@@ -406,7 +479,7 @@ function vereda(conjunto) {
 }
 
 export function recintosNoreste(conjunto) {
-  for (const f of [parqueFlores, regimiento, cuartelLaPaz, plazuelaEsquinas, plazuelaAvion, facultad, vereda]) f(conjunto)
+  for (const f of [parqueFlores, regimiento, fronton, cuartelLaPaz, medianaLaPaz, hastialSoria, mural, plazuelaEsquinas, plazuelaAvion, facultad, vereda]) f(conjunto)
 }
 
 // Coches parados del límite: extensión 30000 en adelante.
