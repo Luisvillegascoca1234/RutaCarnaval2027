@@ -3,7 +3,7 @@ import { ShapeUtils, Vector2 } from 'three'
 // Lo que asoma detrás de los límites del noreste: el parque de Sargento Flores,
 // el regimiento con su coliseo y su pórtico, la gasolinera y la rotonda de la
 // plazuela 5 Esquinas y la plazuela del avión. Plantas del satélite y alzados de
-// las panorámicas de 2012 a 2015. Se ven desde el paseo, pero no se pisan.
+// las panorámicas de julio y agosto de 2015. Se ven desde el paseo, pero no se pisan.
 const { sin, cos, PI, hypot, atan2, max, min, round, abs } = Math
 const lados = [-1, 1]
 const rojo = 0xa3473a, tapa = 0xc99184, claro = 0xe8e2d6, pasto = 0x6f8a48, losa = 0xcdc3b8, acero = 0x9a9d9c
