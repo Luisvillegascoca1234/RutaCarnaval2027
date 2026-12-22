@@ -1,60 +1,15 @@
-// Espacios abiertos de los colegios del oeste: la cancha techada del
-// Anglo Americano en el hueco de la manzana sobre Baptista, el parque
-// Postel con su fuente frente a la portada de Murguía y las canchas de
-// arcilla del club de tenis entre Sucre, Baptista y Linares.
+import { prediosAnglo } from './predioAnglo'
+
+// Espacios abiertos de los colegios del oeste: los patios y canchas del
+// Anglo Americano (en predioAnglo.js), el parque Postel con su fuente
+// frente a la portada de Murguía y las canchas de arcilla del club de
+// tenis entre Sucre, Baptista y Linares.
 const lados=[-1,1], {cos,sin,PI,hypot,ceil}=Math
-const verde=0x3f6e55, acero=0x8b8f91, linea=0xf1f0ea
+const verde=0x3f6e55, linea=0xf1f0ea
 
 function borde(bloqueo,x,d,X,D,r=.19){
   const n=ceil(hypot(X-x,D-d)/.31)
   for(let i=0;i<=n;i++)bloqueo(x+(X-x)*i/n,d+(D-d)*i/n,r)
-}
-
-// Origen en el centro de la boca del hueco, s hacia el fondo de la
-// manzana y d hacia Sucre. Un muro con portón de chapa cierra Baptista.
-function canchaAnglo(conjunto){
-  conjunto(-1527.3,1157.45,.318,(bloqueo)=>{
-    for(let d=-9.8;d<=9.8;d+=.3)bloqueo(.12,d,.2)
-    return ({caja,tubo,paño,viga})=>{
-      caja(.12,1.46,0,.26,2.92,19.6,0xe5d9bc)
-      caja(.12,2.98,0,.34,.12,19.7,0xd6ccb2)
-      caja(-.03,1.22,3.6,.05,2.36,4.2,0xf2f1ec)
-      for(let k=0;k<8;k++)caja(-.06,.18+k*.3,3.6,.02,.03,4.12,0xcfcec8)
-      caja(-.03,.12,0,.05,.24,19.6,0xb8ab90)
-      // Piso de la cancha con las líneas de fútbol de salón.
-      paño([1.4,.15,-8.7],[28.2,.15,-8.7],[28.2,.15,8.7],[1.4,.15,8.7],0x4f7f84)
-      paño([3.2,.16,-7.2],[26.4,.16,-7.2],[26.4,.16,7.2],[3.2,.16,7.2],0x3f6c74)
-      for(const [a,b,c,e] of [[3.2,-7.2,26.4,-7.2],[3.2,7.2,26.4,7.2],[3.2,-7.2,3.2,7.2],[26.4,-7.2,26.4,7.2],[14.8,-7.2,14.8,7.2]]){
-        const w=.06
-        paño([a-w,.17,b-w],[c+w,.17,b-w],[c+w,.17,e+w],[a-w,.17,e+w],linea)
-      }
-      for(let i=0;i<20;i++){
-        const p=k=>[14.8+1.8*cos(PI*k/10),.17,1.8*sin(PI*k/10)]
-        const q=k=>[14.8+1.68*cos(PI*k/10),.17,1.68*sin(PI*k/10)]
-        paño(p(i),p(i+1),q(i+1),q(i),linea)
-      }
-      // Columnas, cerchas en arco y la bóveda de calamina.
-      const n=14, arco=i=>[-9.3*cos(PI*i/n),6.4+3.4*sin(PI*i/n)]
-      for(let s=1.6;s<=28.3;s+=4.45){
-        for(const k of lados)tubo(s,3.2,k*9.3,.13,6.4,acero)
-        for(let i=0;i<n;i++){
-          const [d0,y0]=arco(i),[d1,y1]=arco(i+1)
-          viga([s,y0-.25,d0],[s,y1-.25,d1],.12,acero)
-        }
-      }
-      for(let i=0;i<n;i++){
-        const [d0,y0]=arco(i),[d1,y1]=arco(i+1)
-        paño([1.1,y0,d0],[28.6,y0,d0],[28.6,y1,d1],[1.1,y1,d1],i%2?0xc4c8c4:0xcfd2ce)
-        paño([28.6,6.4,0],[28.6,y0,d0],[28.6,y1,d1],[28.6,6.4,0],0xe2dccb)
-      }
-      for(const k of lados)paño([1.1,6.4,k*9.3],[28.6,6.4,k*9.3],[28.6,3.6,k*9.3],[1.1,3.6,k*9.3],0xe9e3d3)
-      for(const [s,k] of [[2.3,1],[27.3,-1]]){
-        tubo(s,1.65,0,.08,3.3,0x2d3133)
-        caja(s+k*.55,3.2,0,.05,1.05,1.8,linea)
-        tubo(s+k*.85,3.02,0,.23,.03,0xd2552c)
-      }
-    }
-  })
 }
 
 // Verja baja de arquillos verdes en un tramo del parque Postel.
@@ -186,7 +141,7 @@ function canchasTenis(conjunto){
 }
 
 export function patiosColegios(conjunto,banco,farol){
-  canchaAnglo(conjunto)
+  prediosAnglo(conjunto)
   parquePostel(conjunto,banco,farol)
   canchasTenis(conjunto)
 }

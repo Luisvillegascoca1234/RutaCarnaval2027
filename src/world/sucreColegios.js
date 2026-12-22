@@ -65,8 +65,8 @@ export const sucreColegios = [
           ['puerta', 50.15, .95, 3, 0xe9e6da, .1, { hojas: 2, marco: hueso, ancho: .22, num: '7450', yn: -.3 }]],
       }),
       hito(11.9, 'onduladaBap', 6.4, 0xe3d6b4),
-      hito(27.6, 'jardinPabellon', 4.42, 0xf5f3ec),
-    ], { colegio: true, aparcar: [6.4, 13.3, 32.6, 39.4, 46.4], postes: [1.6, 27, 62.1], arboles: [20.1, 32.2, 42.6, 54.2], poda: true, sombrillas: [9.4, 80.1] })),
+      hito(27.6, 'angloPabellon', 4.65, 0xf5f3ec),
+    ], { colegio: true, aparcar: [6.4, 13.3, 32.6, 39.4, 46.4], postes: [1.6, 27, 62.1], arboles: [20.1, 32.2, 42.6, 54.2], poda: true, sombrillas: [9.4, 62.5] })),
 
   ...cuadra(sucre, lin, pet,
     // Acera sur, de Linares a Petot.

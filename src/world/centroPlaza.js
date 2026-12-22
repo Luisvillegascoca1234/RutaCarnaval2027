@@ -34,6 +34,7 @@ import { copiasDeLaSeis } from './patioDeLasCopias'
 import { libreriasEnLaSeis } from './libreriasDeLaSeis'
 import { ingresoRectorado } from './rectoradoSeis'
 import { colegioAnglo } from './angloAmericano'
+import { pabellonAngloEstilos } from './pabellonAnglo'
 import { coliseoColegioAleman } from './coliseoAleman'
 import { colegioPostel } from './colegioPostel'
 import { fachadasBolivarEste } from './fachadasBolivarEste'
@@ -85,6 +86,7 @@ export const groups = [
   libreriasEnLaSeis,
   ingresoRectorado,
   colegioAnglo,
+  pabellonAngloEstilos,
   coliseoColegioAleman,
   colegioPostel,
   fachadasBolivarEste,
