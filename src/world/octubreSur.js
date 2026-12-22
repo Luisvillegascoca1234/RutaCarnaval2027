@@ -49,7 +49,8 @@ export const octubreSur = [
         largoPaseo: 149.3,
         postes: [2.32, 32.98, 63.34, 100.16, 132.88],
         arboles: [61.07, 73.713, 79.421, 97.688],
-        aparcar: [37.6, 45.72, 55.1, 60.38, 68.56, 80.812, 87.136, 103.64, 116.27, 132.56],
+        // La calle mide menos de nueve metros: sólo se estaciona al este.
+        aparcar: [],
       },
     ),
     acera(

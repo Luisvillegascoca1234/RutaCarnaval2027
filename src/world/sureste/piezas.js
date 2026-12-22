@@ -346,13 +346,18 @@ export function casaSe(g, detalle) {
       const z = q[4] ?? .01, k = o.includes('i') ? a : o.includes('d') ? b : m
       quad([a, q[2], z], [b, q[2], z], [k, q[3], z], [k, q[3], z], c ?? p.color)
     } else if (t === 'W') {
-      // Cuerpo que asoma detrás: s0, s1, alto, profundidad inicial y final.
+      // Cuerpo que asoma detrás: s0, s1, alto, profundidad inicial y final; con !v, ventanas en sus cuatro caras.
       if (detalle) continue
       const [, , h, d0, d1] = q, k = c ?? 0xb5714f
       for (const [x0, e0, x1, e1] of [[a, d0, b, d0], [b, d0, b, d1], [b, d1, a, d1], [a, d1, a, d0]]) {
         const w = Math.hypot(x1 - x0, e1 - e0), l = g.plano(x0, e0, x1, e1)
         if (o.includes('l')) l.mosaico(w / 2, h / 2, 0, w, h, obra, 'ladrillo', 2.4, 2.4)
         else l.panel(w / 2, h / 2, 0, w, h, k)
+        // Torres del fondo: ventanas en sus caras y una línea por planta.
+        if (o.includes('v')) for (let n = Math.max(1, Math.round(w / 3.4)), y = 4.3; y < h - 1.6; y += 2.75) {
+          l.panel(w / 2, y - .5, .04, w, .14, tinte(k, .86))
+          for (let i = 0; i < n; i++) l.panel((i + .5) * w / n, y + .65, .05, Math.min(1.6, w / n * .5), 1.3, 0xb9c6cc, 'visillo')
+        }
       }
       quad([a, h, d0], [b, h, d0], [b, h, d1], [a, h, d1], tinte(0xb5aca0, .95))
     } else if (t === 'Q') {
