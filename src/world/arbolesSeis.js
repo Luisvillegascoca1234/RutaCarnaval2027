@@ -59,7 +59,7 @@ export function arbolesSeis(add) {
     [1, 346.74, 5.28],
     [2, 350.24, 8.3],
   ]) {
-    site(m, 13.8, ({ beam, orb, round }) => {
+    site(m, 16.05, ({ beam, orb, round }) => {
       const r = random(823 + j * 13)
       round(bark[2], 0, h * 0.471, 0, 0.143, h * 0.943, 0.047)
       for (let i = 0; i < 40; i++) {
@@ -94,7 +94,7 @@ export function arbolesSeis(add) {
   // Carrito de venta azul y asador sobre ruedas frente al toldo naranja.
   for (const [m, d, c] of [
     [282.62, 10.33, 0x2b66ab],
-    [453.69, -11.14, 0x302b28],
+    [453.69, -13.3, 0x302b28],
   ]) {
     site(m, d, ({ box, round, beam }, block) => {
       const shop = m < 300

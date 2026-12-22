@@ -8,6 +8,7 @@ import { manzanasMier } from './oeste/trazado'
 import cinturon from './cinturon.json'
 import { manzanasNoreste } from './noreste/trazado'
 import { desplazar } from './anchosMedidos'
+import { desplazarSeisAgosto } from './anchosSeisAgosto'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
 // Keep the raw polygons intact and adjust the pavement and building together.
@@ -86,9 +87,10 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
     const fuente = fuenteDe(prev)
     const recorte = anteriores.get(prev)
     trazo.push([type, r, fuente])
-    const final = aplicarOchavas(desplazar(r, fuente, type), fuente)
+    const movido = desplazarSeisAgosto(desplazar(r, fuente, type), fuente, type)
+    const final = aplicarOchavas(movido, fuente)
     registrarOriginal(final, originalRing(final) === final ? fuente : originalRing(final))
-    if (desplazar(r, fuente, type) !== r) sinAnchos.set(final, () => aplicarOchavas(r, fuente))
+    if (movido !== r) sinAnchos.set(final, () => aplicarOchavas(r, fuente))
     if (recorte) anteriores.set(final, recorte)
     return final
   }),
