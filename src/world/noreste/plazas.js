@@ -106,35 +106,74 @@ function canchaBasquet(conjunto) {
   })
 }
 
+// Curva suave cerrada por sus puntos de control.
+function suave(pts, n = 4) {
+  const r = [], N = pts.length
+  for (let i = 0; i < N; i++) {
+    const [p, a, b, q] = [-1, 0, 1, 2].map((k) => pts[(i + k + N) % N])
+    for (let j = 0; j < n; j++) {
+      const t = j / n, m = (k) => .5 * (2 * a[k] + (b[k] - p[k]) * t + (2 * p[k] - 5 * a[k] + 4 * b[k] - q[k]) * t * t + (3 * a[k] - p[k] - 3 * b[k] + q[k]) * t * t * t)
+      r.push([m(0), m(1)])
+    }
+  }
+  return r
+}
+// Parterre de la fuente: bordillo rosado con remate claro, césped y reja baja de
+// hierro forjado. El césped se teje entre los dos costados del contorno.
+function parterre(g, pts) {
+  const { caja, viga, paño } = g, N = pts.length, forja = 0x5b4a38
+  for (let i = 0; i < N; i++) {
+    const [a, b] = pts[i], [c, e] = pts[(i + 1) % N], L = hypot(c - a, e - b), giro = atan2(-(e - b), c - a), m = [(a + c) / 2, (b + e) / 2]
+    caja(m[0], .32, m[1], L + .06, .4, .24, 0xc4847c, giro); caja(m[0], .54, m[1], L + .06, .07, .3, 0xe3cdc4, giro)
+    for (const y of [.72, 1.12]) viga([a, y, b], [c, y, e], .028, forja)
+    viga([a, .56, b], [a, 1.22, b], .035, forja); viga([a, .72, b], [c, 1.12, e], .02, forja); viga([a, 1.12, b], [c, .72, e], .02, forja)
+  }
+  const area = pts.reduce((t, [a, b], i) => t + a * pts[(i + 1) % N][1] - b * pts[(i + 1) % N][0], 0), p = (k) => [pts[k][0], .46, pts[k][1]]
+  for (let i = 0; i < N / 2 - 1; i++) { const q = [p(N - 1 - i), p(N - 2 - i), p(i + 1), p(i)]; paño(...(area > 0 ? q : q.reverse()), pasto) }
+}
+
+// Losas de hormigón con sus juntas, sobre el suelo del parque.
+function losas(g, pts, y, color, junta) {
+  abanico(g, pts, y, color)
+  for (const [a, b] of junta) g.viga([a[0], y, a[1]], [b[0], y, b[1]], .05, 0xa39d92)
+}
+
 function plazuela(conjunto) {
-  // Fuente bajo un pabellón cuadrado, con dos aves blancas en la cubierta.
-  const X = 51.5, Z = -351
-  conjunto(X, Z, -.26, (bloqueo, plantar) => {
-    for (const r of [2.5, 4.4]) for (let i = 0; i < 12; i++) bloqueo(r * cos(i * PI / 6), r * sin(i * PI / 6), 1.2)
-    for (const [a, b] of [[.35, 1.25], [1.9, 2.8], [3.5, 4.4], [5.05, 5.95]]) for (const [s, d] of arco(0, 0, 7.7, a, b, 5)) bloqueo(s, d, 1.05)
-    for (const [s, d, h, f] of [[-15.5, 7.6, 6.8, 'bare'], [-9, 8.6, 4, 'pruned'], [10, 9.2, 4.1, 'pruned'], [15, 5, 3.8, 'pruned'], [-17, -8, 6.4, 'bare'], [3, 10, 5.6, 'thin'], [16.6, -11, 6.6, 'bare'], [-13, -14, 6.2, 'bare']]) plantar(s, d, h, f)
+  // Fuente bajo un pabellón cuadrado con dos aves blancas, entre parterres curvos.
+  // Contornos del satélite; alzados de las panorámicas.
+  const X = 53, Z = -351, p = local(X, Z)
+  const media = [[46, -354.6], [45.2, -351], [45.7, -347], [47.6, -343.4], [50.4, -341.2], [53.2, -340.6], [53.4, -344.2], [50.6, -345], [48.3, -347.2], [47.2, -350], [47.4, -352.6], [47.6, -354.4]]
+  const ese = [[52.4, -359], [54.6, -359.6], [57.6, -357.6], [60.4, -354.8], [61.8, -351], [61.4, -347.2], [59.2, -344], [57.2, -344.4], [58.4, -347.4], [58.9, -350.8], [57.8, -353.6], [55.4, -355.6], [53, -356.6]]
+  const estrella = [[63.4, -356.6], [66.6, -355.4], [69.9, -356.6], [69, -352.2], [69.9, -347.6], [66.4, -349], [63.6, -349.2], [64.6, -352.6]]
+  const bosque = [[64.4, -346.4], [67.4, -345.6], [70, -344.6], [70, -340.6], [69.4, -336.8], [65.8, -338], [61.8, -339.2], [63.4, -342.6]]
+  const prado = [[42.6, -345.8], [40.6, -345.2], [36.4, -346.8], [35.8, -349.6], [37, -354], [38.2, -357.6], [41.6, -357.4], [42.8, -353.8], [42.4, -349.6]]
+  const norte = [[39.4, -367.6], [43.6, -366.8], [49.6, -365], [50, -362.4], [47, -359.4], [42.6, -360], [39.2, -361.8], [38.6, -364.8]]
+  const camas = [media, ese, estrella, bosque, prado, norte]
+  conjunto(X, Z, 0, (bloqueo, plantar) => {
+    for (let i = 0; i < 12; i++) bloqueo(3.6 * cos(i * PI / 6), 3.6 * sin(i * PI / 6), 1.5)
+    for (const c of camas) { const f = c.map((q) => p(...q)); cerco(bloqueo, [...f, f[0]], .55) }
+    for (const [x, z, h, f] of [[44.6, -363, 6.8, 'bare'], [38.8, -351, 7, 'bare'], [66.6, -341.4, 6.4, 'bare'], [66.4, -352.4, 2.6, 'pruned'], [60.4, -338, 3.8, 'pruned'], [55, -339.4, 3.6, 'pruned'], [71, -350, 3.8, 'pruned'], [71, -343, 4, 'pruned'], [70.8, -357.6, 4, 'pruned'], [48, -338.6, 5.2, 'thin'], [41.4, -341.6, 5.4, 'bare']]) plantar(...p(x, z), h, f)
     return (g) => {
       const { caja, tubo, globo, viga } = g
+      const suelo = [[35, -372.6], [69.4, -363.2], [70.6, -357], [71.2, -334.6], [66.6, -334.2], [26.2, -345], [28.6, -352]].map((q) => p(...q))
+      losas(g, suelo, .15, 0xcfcbc1, [[[62.6, -363], [62.4, -346]], [[62.4, -346], [55, -338.4]], [[62.4, -346], [71, -344.8]], [[56.4, -340.4], [54.6, -345]], [[44, -369.6], [51, -360]], [[43.8, -357], [45, -340.6]], [[30.4, -349], [36, -349]], [[62.5, -354], [59, -357]], [[34.4, -359], [38, -360]]].map((j) => j.map((q) => p(...q))))
       const pila = arco(0, 0, 4.9, 0, 2 * PI, 20)
-      cordon(g, pila, .42, 3, .26); abanico(g, pila, .42, 0x4f9f93)
-      for (const s of lados) for (const d of lados) caja(s * 2.5, 1.75, d * 2.5, .8, 3.2, .8, 0x57554d)
-      caja(0, 3.55, 0, 6.6, .5, 6.6, 0xd6cfbf); caja(0, 3.3, 0, 6.9, .14, 6.9, 0x9d978a); caja(0, 3.84, 0, 5.6, .1, 5.6, 0xb9b2a4)
+      for (let i = 0; i < 20; i++) { const [a, b] = pila[i], [c, e] = pila[i + 1], giro = atan2(-(e - b), c - a); caja((a + c) / 2, .34, (b + e) / 2, 1.6, .42, .26, 0xc4847c, giro); viga([a, .96, b], [c, .96, e], .03, 0x5b4a38); viga([a, .5, b], [a, 1, b], .035, 0x5b4a38) }
+      abanico(g, pila, .42, 0x4f9f93)
+      for (const s of lados) for (const d of lados) caja(s * 2.5, 1.75, d * 2.5, .8, 3.2, .8, 0x57554d, .4)
+      caja(0, 3.55, 0, 6.6, .5, 6.6, 0xd6cfbf, .4); caja(0, 3.3, 0, 6.9, .14, 6.9, 0x9d978a, .4); caja(0, 3.84, 0, 5.6, .1, 5.6, 0xb9b2a4, .4)
       caja(0, .6, 0, 1.3, .7, 1.3, 0x8b8579); globo(0, 1.2, 0, .5, 0xe6e4dc, .7)
       for (const k of lados) {
         globo(k * .9, 4.35, 0, .46, 0xf0eee8, .32)
         viga([k * 1.2, 4.45, 0], [k * 1.75, 5.1, .1], .13, 0xf0eee8); viga([k * 1.75, 5.1, .1], [k * 1.45, 5.45, .1], .11, 0xf0eee8); viga([k * .6, 4.5, 0], [k * .1, 5.2, -.2], .14, 0xf0eee8)
       }
-      // Parterres curvos con su verja baja.
-      for (const [a, b] of [[.3, 1.3], [1.85, 2.85], [3.45, 4.45], [5, 6]]) {
-        const f = arco(0, 0, 8.9, a, b, 6), c = arco(0, 0, 6.6, b, a, 6), borde = [...f, ...c, f[0]]
-        cordon(g, borde, .4, 1.5, .24)
-        for (let i = 0; i < 6; i++) g.paño([f[i][0], .5, f[i][1]], [f[i + 1][0], .5, f[i + 1][1]], [c[5 - i][0], .5, c[5 - i][1]], [c[6 - i][0], .5, c[6 - i][1]], pasto)
-        for (let i = 0; i < 6; i++) viga([f[i][0], .92, f[i][1]], [f[i + 1][0], .92, f[i + 1][1]], .03, 0x6d5a3a)
-      }
-      for (const t of [[[-18, 4], [-11.6, 9.6], [-18, 10.4]], [[12, -10], [17.6, -7.4], [15.4, -14.6]], [[-14, -9.6], [-6.8, -15.6], [-15.6, -16]]]) { cordon(g, [...t, t[0]], .4, 1.6, .24); abanico(g, t, .5, pasto) }
-      for (const [s, d] of [[-11, 3.4], [11, 3.4], [0, -11.4], [4.2, 11.6], [-7.6, 11.4]]) lampara(g, s, d)
-      for (const a of [.2, 1.57, 3.2, 4.72]) banca(g, 10.4 * cos(a), 10.4 * sin(a), a - PI / 2)
-      caja(9.6, .9, 9, .6, 1.5, .6, 0x33322f); globo(9.6, 1.95, 9, .26, 0x2b2a28, .34)
+      for (const c of camas) parterre(g, suave(c.map((q) => p(...q)), 3))
+      // Placita trebolada dentro del parterre del ángulo.
+      const [u, v] = p(66.4, -341.6)
+      for (const [s, d] of [[-1, -.6], [1, -.5], [.1, .9]]) abanico(g, arco(u + s, v + d, 1.35, 0, 2 * PI, 10), .49, 0xd9d5cb)
+      for (const [x, z] of [[44, -344.6], [62.4, -341.6], [62.6, -357.8], [44.4, -358], [51.6, -337.6], [36.6, -360]]) lampara(g, ...p(x, z))
+      for (const [x, z, a] of [[43.9, -349, PI / 2], [44.4, -353, PI / 2], [62.6, -349.8, -PI / 2], [56, -361.6, PI], [58, -340.4, 0]]) banca(g, ...p(x, z), a)
+      const [s, d] = p(60.2, -341); caja(s, .9, d, .6, 1.5, .6, 0x33322f); globo(s, 1.95, d, .26, 0x2b2a28, .34)
     }
   })
 }
@@ -214,33 +253,50 @@ function trianguloDeJuegos(conjunto) {
 }
 
 function pasarela(conjunto) {
-  // Paso elevado de hormigón con barandas y discos rojos, de la acera de la
-  // plazuela a la de las Aldeas SOS, por encima de la vía del tren.
-  const [X, Z] = [82.2, -368.2], [u, v] = [18.4, 1.5], L = hypot(u, v), H = 5.7
+  // Paso elevado de hormigón con barandas y discos rojos sobre la vía. En cada
+  // torre, un tramo corto baja del tablero al descanso norte y otro largo vuelve
+  // hacia el sur por fuera del pilar, con una meseta a su altura. Cotas deducidas
+  // de seis panorámicas de alrededor.
+  const [X, Z] = [82.6, -368], [u, v] = [18.2, 1.4], L = hypot(u, v), H = 7.4, alto = 5.6, medio = 3.3
+  const crema = 0xd9d0bd, grana = 0xb3262c, barra = 0xa8323a
   conjunto(X, Z, atan2(v, u), (bloqueo) => {
-    for (const s of [0, L]) { bloqueo(s, 0, .85); cerco(bloqueo, [[s - 1.6, 2], [s - 1.6, 9]], .75) }
-    return ({ caja, viga, tubo, paño }) => {
-      const disco = (s, y, d, eje) => { for (let i = 0; i < 6; i++) caja(s, y, d, eje ? .07 : .22 + .5 * sin((i + .5) * PI / 6), .15, eje ? .22 + .5 * sin((i + .5) * PI / 6) : .07, 0xb8262c), y += .15 }
-      const baranda = (a, b) => { for (const h of [.3, .6, .9, 1.15]) viga([a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], h > 1 ? .06 : .035, 0xa8323a) }
-      caja(L / 2, H - .25, 0, L + 1.8, .5, 1.7, 0xd9d0bd); caja(L / 2, H - .62, 0, L, .3, .8, 0xcac1ae)
-      for (const k of lados) {
-        baranda([-.9, H, k * .8], [L + .9, H, k * .8])
-        for (let j = 0; j <= 8; j++) disco(j * L / 8, H + .15, k * .84, false)
-      }
-      for (const s of [0, L]) {
-        caja(s, (H - .5) / 2, 0, 1.5, H - .5, .7, 0x9d9a92); caja(s, H * .8, 0, 1.52, 1.4, .72, 0xc9c1b0)
-        // Tramo alto hacia el norte, descanso y tramo bajo hacia el sur.
-        const y1 = 3, n0 = -.8, n1 = -5.6, x1 = s - 1.6, fin = 4.6
-        for (const [xa, ya, da, xb, yb, db] of [[s, H, n0, s, y1, n1], [x1, y1, n1, x1, .15, fin]]) {
-          viga([xa, ya - .3, da], [xb, yb - .3, db], .34, 0xd9d0bd)
-          const m = Math.round((ya - yb) / .19)
-          for (let j = 0; j < m; j++) caja(xa, ya - (j + .5) * (ya - yb) / m, da + (j + .5) * (db - da) / m, 1.35, .19, Math.abs(db - da) / m + .05, 0xc9c1b0)
-          for (const k of lados) baranda([xa + k * .66, ya, da], [xb + k * .66, yb, db])
+    for (const [s, o] of [[0, -1], [L, 1]]) { bloqueo(s, 0, 1); cerco(bloqueo, [[s + o * 1.7, 1.2], [s + o * 1.7, 6.2]], .8); cerco(bloqueo, [[s - o * .3, 2], [s - o * .3, 7.6]], .4) }
+    return ({ caja, viga, paño }) => {
+      const dos = (a, b, c, d, col) => { paño(a, b, c, d, col); paño(d, c, b, a, col) }
+      // Disco de chapa de canto al paso: s, y de los pies, d, giro.
+      const disco = (s, y, d, giro) => {
+        for (const k of lados) {
+          const a = Array.from({ length: 11 }, (_, i) => [s + .3 * cos(i * PI / 5) * cos(giro) + k * .025 * sin(giro), y + .72 + .66 * sin(i * PI / 5), d - .3 * cos(i * PI / 5) * sin(giro) + k * .025 * cos(giro)])
+          for (let i = 1; i < 9; i++) paño(a[0], a[k > 0 ? i : i + 1], a[k > 0 ? i + 1 : i], a[0], grana)
         }
-        caja(s - .8, y1 - .1, n1 - .7, 3, .22, 1.4, 0xd9d0bd)
-        for (const x of [s + .68, x1 - .68]) disco(x, y1 + .1, n1 - .9, true)
-        baranda([s + .68, y1, n1 - 1.36], [x1 - .68, y1, n1 - 1.36])
-        caja(x1, 1.3, -2.6, .35, 2.4, .35, 0xcac1ae)
+      }
+      const baranda = (a, b) => {
+        for (const h of [.28, .52, .76, 1, 1.2]) viga([a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], h > 1.1 ? .055 : .032, barra)
+        const n = Math.max(1, Math.round(hypot(b[0] - a[0], b[2] - a[2]) / 1.5))
+        for (let j = 0; j <= n; j++) { const q = (k) => a[k] + (b[k] - a[k]) * j / n; viga([q(0), q(1), q(2)], [q(0), q(1) + 1.2, q(2)], .045, barra) }
+      }
+      const tramo = (x, y0, d0, y1, d1) => {
+        const n = Math.round((y0 - y1) / .19), w = .68, g = .34
+        for (let j = 0; j < n; j++) caja(x, y0 - (j + .5) * (y0 - y1) / n - .07, d0 + (j + .5) * (d1 - d0) / n, 2 * w, .16, Math.abs(d1 - d0) / n + .04, 0xc4bcae)
+        dos([x - w, y0 - .1 - g, d0], [x + w, y0 - .1 - g, d0], [x + w, y1 - .1 - g, d1], [x - w, y1 - .1 - g, d1], 0xc9c0ae)
+        for (const k of lados) { dos([x + k * w, y0, d0], [x + k * w, y1, d1], [x + k * w, y1 - .1 - g, d1], [x + k * w, y0 - .1 - g, d0], crema); baranda([x + k * w, y0, d0], [x + k * w, y1, d1]) }
+      }
+      caja(L / 2, H - .5, 0, L + 1.6, 1, .3, crema); caja(L / 2, H - .08, 0, L + 1.6, .16, 1.75, crema)
+      for (const k of lados) { caja(L / 2, H - .55, k * .72, L + 1.6, 1.1, .2, crema); baranda([-.8 + (k < 0 ? 1.5 : 0), H, k * .82], [L + .8 - (k < 0 ? 1.5 : 0), H, k * .82]) }
+      for (let j = 0; j <= 9; j++) disco(j * L / 9, H, .82, PI / 2)
+      for (const [s, o] of [[0, -1], [L, 1]]) {
+        const x = s + o * 1.7, dN = -4
+        caja(s, (H - 1) / 2, 0, 1.15, H - 1, 1.7, 0x9d9a92); caja(s, H - 1.5, 0, 1.17, 1, 1.72, 0xc9c1b0)
+        baranda([s + o * .8, H, -.82], [s + o * .8, H, .82]); disco(s + o * .8, H, .82, 0); disco(s + o * .8, H, -.82, 0)
+        tramo(s, H, -.82, alto, dN); tramo(x, alto, dN, medio, -.8); tramo(x, medio, .8, .15, 6.2)
+        // Descanso norte y meseta del pilar.
+        caja((s + x) / 2, alto - .14, dN - .7, 1.7 + 1.4, .28, 1.4, crema); caja(x, medio - .14, 0, 1.4, .28, 1.62, crema)
+        baranda([s - o * .68, alto, dN - 1.4], [x + o * .68, alto, dN - 1.4]); for (const q of [s - o * .68, x + o * .68]) baranda([q, alto, dN], [q, alto, dN - 1.4])
+        baranda([x + o * .68, medio, -.8], [x + o * .68, medio, .8])
+        for (const [q, y, d] of [[s - o * .68, alto, dN - 1.4], [x + o * .68, alto, dN - 1.4], [x + o * .68, alto, dN], [x + o * .68, medio, -.8], [x + o * .68, medio, .8], [x - o * .68, medio, .9], [x + o * .68, .15, 6.2], [x - o * .68, .15, 6.2]]) disco(q, y, d, 0)
+        caja(x, .85, 3.4, .3, 1.5, .3, 0xcac1ae)
+        // Zapata y murete que separa la escalera de la vía.
+        caja(s + o * .9, .18, 3, 3.6, .1, 8.4, 0xcbc6ba); caja(s - o * .3, .62, 4.8, .2, .95, 6, 0xe2dfd6)
       }
     }
   })

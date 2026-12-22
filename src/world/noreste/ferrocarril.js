@@ -72,8 +72,8 @@ export function ferrocarrilNoreste(conjunto) {
   for (const linea of vias) for (let i = 0; i + 1 < linea.length; i++) {
     const [a, b] = linea[i], [c, e] = linea[i + 1], L = hypot(c - a, e - b)
     conjunto((a + c) / 2, (b + e) / 2, atan2(e - b, c - a), () => ({ caja }) => {
-      for (const k of lados) caja(0, .17, k * .5, L + .1, .1, .07, riel)
-      for (let s = -L / 2 + .6; s < L / 2; s += 2.4) caja(s, .125, 0, .24, .06, 2, 0x6d5c4b)
+      for (const k of lados) caja(0, .215, k * .5, L + .1, .1, .07, riel)
+      for (let s = -L / 2 + .6; s < L / 2; s += 2.4) caja(s, .15, 0, .24, .05, 2, 0x7d6c5a)
     })
   }
   for (const [x, z, giro, tipo] of coches) conjunto(x, z, giro, (bloqueo) => {

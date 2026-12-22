@@ -63,7 +63,7 @@ export const barrioJardinNe = [
       20 1.9 C#d9d5ca | w16.2:.5x1@.4 > 14.6-20:4:2.9:P#cdbb9b:1
       26 1.8 J#d9d5ca | k20.6,22.8,25.8#e6e3da > 20.2-25.8:4:2.9:P#e2dac8:1
       30 1.8 J#d9d5ca | k26.2,28.2,29.8#e6e3da g27.4:1.6x1.7#d5d8da > 26.2-29.8:4:2.9:P#e2dac8:1
-      34.4 3 P#8e4046 | g32.6:3.1x2.4#dfe3e6 k30.2#5e2a30
+      34.4 2.2 J#8e4046 | k30.2,30.8,34.2#8e4046 g32.6:3x2.1#dfe3e6 > 30-34.4:4:2.9:P#9a3f48:1
       36.6 1.9 J#b5674a | z.9#b5674a > 34.6-36.6:3:2.9:L:1
       40.2 2.9 P#9a444c | w38.3:2.1x1.1@1.4#efeae0 rc:.7#d5d3cc
       47 1.6 J#cfc6b4 | k40.6,42.8,45,46.8#d9d2c2 > 40.6-46.8:3.5:2.9:P#d8cdb9:1
@@ -87,14 +87,14 @@ export const barrioJardinNe = [
       19 2.3 M | q18:.9x1.9
       29 3.2 P#dccbb0 | rc:1.2#e0cdb2 *
       37.4 3 L | rc#a4633c *
-      45.3 3 P#cfa98e | rc#9a4a3a *`, { eje: 2.9, arboles: [] }),
+      45.3 3 P#cfa98e | rc#9a4a3a *`, { eje: 2.9, ensanche: 0, arboles: [] }),
     izq(-94.6, -191.2, `
       6.5 2.2 M | p3
       16 3 P#cdb79a | rc#7a4a3a *
       25 3 C | rc#7a4a3a *
       31.5 3.2 P#c9a27a | rc#b07a55 *
       35.5 2.3 M | p33.8:.9x1.9
-      43.2 3.1 P#e0cfa8 | rc#d2bf9c *`, { eje: 2.9, arboles: [] }),
+      43.2 3.1 P#e0cfa8 | rc#d2bf9c *`, { eje: 2.9, ensanche: 0, arboles: [] }),
     izq(-85.7, -242.64, '7.5 2.2 V |', { sinEje: true }),
     der(-84.98, -233.37, '7.7 2.2 M | g4:2.4x2', { sinEje: true }),
     der(-72.24, -288.98, `
@@ -146,11 +146,11 @@ export const barrioJardinNe = [
       9 3 C | rc#cfcabc *
       12.8 2.3 M | g11:2.4x2
       20 3 L | rc#a5653f *
-      27.5 3 P#d2b592 | rc#c9c4b8 *`, { eje: 2.9, arboles: [] }),
+      27.5 3 P#d2b592 | rc#c9c4b8 *`, { eje: 2.9, ensanche: 0, arboles: [] }),
     der(3.2, -256.77, `
       10.4 3.1 P#d2b08a | rc#a5653f *
       14.6 2.4 M | q13 > 10.6-14:5:3:C
-      25.1 2.3 M | g18:2.6x2.1#4a5a4a > 21-25:5:4.8:L`, { eje: 2.9, arboles: [] }),
+      25.1 2.3 M | g18:2.6x2.1#4a5a4a > 21-25:5:4.8:L`, { eje: 2.9, ensanche: 0, arboles: [] }),
     der(9.89, -279.92, `
       8.2 4.9 L | rc#d9743c *
       16.8 3 P#d2b08a | rc#a5653f *
@@ -164,7 +164,7 @@ export const barrioJardinNe = [
       2.6 3 C | rc#c9c6bf *
       10 2.4 M | q4.6 > 3-10:3:3:L:1
       19.4 3.1 P#cfa57a | rc#b06a3a *
-      25.5 3 P#d9d2b8 | rc#cbc6a8 *`, { eje: 2.9, arboles: [] }),
+      25.5 3 P#d9d2b8 | rc#cbc6a8 *`, { eje: 2.9, ensanche: 0, arboles: [] }),
     izq(10.14, -253.77, `
       5 2.3 M | p3
       17.6 2.9 P#dcd6c8 | rc#dcd6c8 *
