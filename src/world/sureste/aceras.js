@@ -1,3 +1,17 @@
-// Aceras de la zona sureste, predio a predio. Cada calle va en su propio fichero
-// de esta carpeta y aquí sólo se reúnen.
-export const acerasSureste = []
+// Aceras de la zona sureste, calle por calle.
+import { ayacucho } from './ayacucho'
+import { bolivar } from './bolivar'
+import { brasil } from './brasil'
+import { ejercito } from './ejercito'
+import { junin } from './junin'
+import { mier } from './mier'
+import { montesinos } from './montesinos'
+import { poniente } from './poniente'
+import { raika } from './raika'
+import { tejerina } from './tejerina'
+import { transversales } from './transversales'
+
+export const acerasSureste = [
+  ...raika, ...brasil, ...ejercito, ...montesinos, ...ayacucho, ...junin,
+  ...mier, ...bolivar, ...tejerina, ...transversales, ...poniente,
+]
