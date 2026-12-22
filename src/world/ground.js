@@ -258,9 +258,11 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           float aldana=(roadXY.y-1692.06)*.966956-(roadXY.x+603.66)*.254943;
           float caroAlta=roadXY.y-640.-.3424*(roadXY.x+1295.);
           float cuestaWashington=roadXY.y-663.-(roadXY.x+1022.)*(roadXY.x< -1022.?.59:.256);
+          float cuestaSoria=roadXY.x+982.3+.3526*(roadXY.y-1571.);
           if((taxis>0. && taxis<24.03 && aldana>-.24 && aldana<59.+.097*taxis)
             || (abs(caroAlta)<4.23 && roadXY.x> -1458. && roadXY.x< -1299.)
             || (abs(cuestaWashington)<4.5 && roadXY.x> -1068. && roadXY.x< -987.)
+            || (abs(cuestaSoria)<3.6 && roadXY.y>1571. && roadXY.y<1596.)
             || (abs(soria)<3.334 && roadXY.y>1477. && roadXY.y<1561.)
             || (abs(parque)<15.1 && roadXY.x> -158. && roadXY.x< -94.)
             || (abs(street.x)<5.74 && street.y> -49. && street.y<196.)

@@ -13,6 +13,15 @@ export function chaflanesSureste(bisel) {
 // arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro.
 export function anchosSureste(align) {
   for (const [d, ...aristas] of anchos) align(d, ...aristas)
+  // Soria Galvarro, de Aldana a Arce: el mapa ponía el muro oeste siete metros
+  // dentro de las casas. Nueve metros entre fachadas hasta San Felipe y doce
+  // hasta Arce, medidos en el satélite. Al este, sólo desde Ballivián.
+  align({ muro: [7.2, 7.4], borde: [7.2, 7.4] }, [-992.08, 1564.92, -1047.7, 1719.1])
+  align({ muro: [6.3, 6.6], borde: [6.3, 6.6] }, [-990.1, 1563.87, -1046.71, 1720.76])
+  align({ muro: [-2.7, 0], borde: [-2.7, 0] }, [-1049.6, 1769.43, -1033.27, 1725.65], [-1051.64, 1770.6, -1036.23, 1727.14])
+  align(-3.3, [-1072.71, 1877.5, -1052.79, 1783.65], [-1074.5, 1878.7, -1053.95, 1781.92])
+  align({ muro: [8.4, 7.1], borde: [8.4, 7.1] }, [-1050.32, 1726.66, -1063.74, 1768.84], [-1048.33, 1725.36, -1062.7, 1770.52])
+  align(3.2, [-1063.78, 1779.57, -1084.91, 1879.09], [-1061.98, 1778.34, -1083.74, 1880.82])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.

@@ -13,6 +13,10 @@ function rotular(via) {
   if(!nombre && p[0][0]===-216.31 && p[0][1]===-260.1)return ['Pje. Barrientos',tipo,p]
   if(!nombre && p[0][0]===-239.29 && p[0][1]===-162.21)return ['Pje. Arcilia Ortuño',tipo,p]
   if(!nombre && p[0][0]===-656.04 && p[0][1]===702.54)return ['Diagonal',tipo,p]
+  // Al sur de Aldana el eje del mapa sigue la fachada oeste y no la calzada: en
+  // el satélite la calle es una cuesta de nueve metros que queda al este.
+  if(nombre==='Soria Galvarro' && p.at(-1)[0]===-1057.48)
+    return [nombre,tipo,[...p.slice(0,3),[-982.3,1571],[-1036.7,1725.4],[-1053.1,1776.7]]]
   return via
 }
 

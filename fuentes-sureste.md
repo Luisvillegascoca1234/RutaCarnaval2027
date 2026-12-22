@@ -76,6 +76,13 @@ retiro de cada vereda se midió entre líneas de fachada, por correlación entre
 panorámicas vecinas o en el satélite, y está en
 [anchos.js](src/world/sureste/anchos.js). No se tocó el relieve.
 
+En el borde de La Rotonda, Soria Galvarro medía 17 m entre fachadas de Aldana a
+San Felipe y el satélite da 9; de San Felipe a Arce, 15 y da 12. El eje del mapa
+sigue ahí la fachada oeste. Se movieron el muro oeste, el eje y, desde
+Ballivián, el este. La cuesta que arranca en Aldana es de bloques hexagonales
+(panorámica `Hew71H`, 2015); más arriba no hay fotos y se deja el asfalto que
+parece ver el satélite. Las gradas de su acera oeste no están: dependen del relieve.
+
 ## Qué se recorre
 
 - **Abiertas al paso:** Raika Bakovic de Herrera a Murguía; Brasil de Herrera a
