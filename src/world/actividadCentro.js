@@ -8,7 +8,7 @@ import { taxisEstacion, paseoEstacion } from './playaEstacion'
 import { puntoUnion, pisoUnion, anguloUnion } from './pisoUnion'
 import { puntoPadilla } from './plazuelaPadilla'
 import { random, nearest } from './path'
-import { tramos } from './ejesCentro'
+import { saliente, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { genteMercado } from './puestosMercado'
 import { tocaPuesto } from './puestosMercadoTrazado'
@@ -41,8 +41,9 @@ const octubre={
   'JUNÍN':{E:[6.4,13,19.8,37.5,52.3,68.3]},
   'ADOLFO MIER':{E:[6.3,12.7,19,25.3,38.7,51,61.4,73.1]},
   // La fila desde Sucre hacia Bolívar se conserva en traffic.
-  'SUCRE':{O:[11.8,22.7,32.2,39,49.1,60.3,66.7],E:[17.3,26.2,52.3]},
-  'MURGUÍA':{O:[59.54],E:[7.42,14.187,20.55,27.218,33.445,43.671,49.956,63.304,71.458,77.64]},
+  // De Sucre a Aldana la calle mide ocho metros: una sola fila, como en las fotos.
+  'SUCRE':{O:[11.8,22.7,32.2,39,49.1,60.3,66.7]},
+  'MURGUÍA':{E:[7.42,14.187,20.55,27.218,33.445,43.671,49.956,63.304,71.458,77.64]},
 }
 const potosi={
   'COCHABAMBA':{O:[8.7,16.5,23.2,30.7,38.4,44.7,51.1,57.6,65.3,72.8,79.2]},
@@ -71,7 +72,8 @@ function plazas(t,r) {
   if(t.principal&&t.aparcar&&(t.z0<955||t.desde==='ALDANA'||t.desde==='BALLIVIÁN'))return t.aparcar
   if(t.principal)return distribucion[t.calle][t.desde]?.[t.lado]||[]
   if(t.aparcar)return t.aparcar
-  if(t.mercado || t.L<21)return []
+  // Los pasajes del Barrio Jardín apenas tienen dos metros entre bordillos.
+  if(t.mercado || t.L<21 || t.calle==='PASAJE DEL BARRIO JARDÍN')return []
   const lista=[]
   const principal=t.calle==='ADOLFO MIER'||t.calle==='SUCRE'||t.calle==='JUNÍN'
   const peso=t.lado==='N'?.52:.29
@@ -122,7 +124,7 @@ export function estacionarCentro(city,cars,place) {
   taxisEstacion(aparcado)
   estacionarPetotSur(aparcado)
   for(const f of [aparcadosNoreste,aparcadosEste,aparcadosSureste,aparcadosOeste])f(aparcado)
-  const giro=Math.PI
+  const giro=Math.PI, arrimados=new Set()
   for(const [index,t] of tramos.entries()){
     const r=random(t.semilla+681), pick=items=>items[Math.floor(r()*items.length)]
     const seis=t.calle==='6 DE OCTUBRE', angosta=t.semicalzada<2.7
@@ -134,7 +136,8 @@ export function estacionarCentro(city,cars,place) {
       const micro=r()<(feria?.741:seis&&angosta?.592:t.pagador&&t.z0>900?.267:t.principal?.144:.083)
       const tipo=micro?'micro':pick(flota)
       const detenido=t.principal&&angosta&&!t.alBorde
-      const d=t.mercado?3.432:detenido?3.12+.24*r():angosta?2.41+.08*r():2.46+.16*r()
+      const banda=t.mercado?3.432:detenido?3.12+.24*r():angosta?2.41+.08*r():2.46+.16*r()
+      const fuera=t.mercado?0:saliente(t,s,2.3), d=fuera>.12?Math.max(banda,1.5+fuera+1.02):banda
       const [x,z]=t.punto(s,d)
       const {meter,dist}=nearest(x,z)
       if(dist<8.46)continue
@@ -150,7 +153,14 @@ export function estacionarCentro(city,cars,place) {
         if(Math.abs(ux)>6||Math.abs(uz)>6)return false
         return Math.abs(ux*car.c-uz*car.s)<car.w+.86 && Math.abs(ux*car.s+uz*car.c)<car.l+.86
       })
-      if(bloqueaVista || tocaPuesto(car) || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
+      // Un coche separado del muro por una acera ancha deja libre un carril.
+      if(fuera>.12)arrimados.add(car)
+      const cierra=cars.some((v,i)=>{
+        if(i>=original||fuera<=.12&&!arrimados.has(v)||Math.abs((v.x-x)*t.dx+(v.z-z)*t.dz)>6)return false
+        const ancho=Math.abs((v.x-x)*t.nx+(v.z-z)*t.nz)
+        return ancho>1.5&&ancho<v.w+car.w+2.3
+      })
+      if(cierra || bloqueaVista || tocaPuesto(car) || cars.some((v,i)=>i<original&&ocupa(car,v)) || [-car.l,0,car.l].some(f=>
         [-car.w,0,car.w].some(q=>city.blocked(x+car.s*f+car.c*q,z+car.c*f-car.s*q))))cars.pop()
     }
   }

@@ -19,7 +19,7 @@ export function chaflanesEste(bisel) {
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
 // arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro.
-export function anchosEste(align) {
+export function anchosEste(align, aceraAncha, mover) {
   // Raika Bakovic al norte de Villarroel mide unos 13 m entre fachadas: las
   // panorámicas caben sólo si las dos líneas retroceden.
   align(-1.3,
@@ -117,7 +117,51 @@ export function anchosEste(align) {
     [212.59, 865.07, 236.69, 774.8], [210.76, 866.12, 235.63, 772.97])
   align({ muro: [0, 2.4], borde: [0, 2.4] },
     [229.69, 759.96, 202.34, 862.37], [231.52, 758.88, 203.41, 864.19])
+  callesMedidas(align, mover)
   limiteEste(align)
+}
+
+// Calles sin panorámicas a las que el mapa daba el ancho de todas: diez metros y
+// medio, o quince y medio en Sargento Tejerina. El satélite, a plomo en las que van de norte a sur,
+// da la fachada de cada lado. Las de menos de seis metros se quedan en 6,2, lo justo
+// para dos aceras y un carril; su eje se corre en trazaCentro.js.
+function callesMedidas(align, mover) {
+  const los = (muro, borde, ...aristas) => align({ muro, borde }, ...aristas)
+  // La que sube de Villarroel junto a la obra redonda.
+  los(2.6, 1.6, [398.11, 279.8, 424.52, 183.6], [396.28, 280.86, 423.49, 181.77])
+  // La acera rodea la obra por Villarroel.
+  los(0, 1.9, [400.14, 280.34, 398.11, 279.8], [401.2, 282.17, 396.28, 280.86])
+  los(0, [0, 1.9], [448.99, 293.67, 403.43, 281.57], [449.8, 295.08, 402.02, 282.39])
+  // Callejón entre Raika Bakovic y Brasil, en diagonal entre León y 1 de Noviembre.
+  los(3.7, 2.85, [41.07, 445.47, 11.28, 564.38], [42.89, 444.39, 12.39, 566.15])
+  los(.7, -.15, [21.59, 566.87, 51.34, 448.12], [19.78, 567.93, 50.25, 446.29])
+  los([3.1, 0], [2.25, -.85], [8.86, 574.7, -15.55, 685.58], [10.65, 573.55, -14.41, 687.4])
+  los([4.4, 1.3], [3.55, .45], [-5.24, 688.07, 19.16, 577.19], [-7.02, 689.18, 18.04, 575.33])
+  los(0, -.85, [-18.04, 695.88, -44.47, 797.28], [-16.2, 694.78, -43.41, 799.13])
+  los(4.4, 3.55, [-34.24, 800.06, -7.73, 698.37], [-36.07, 801.13, -8.81, 696.57])
+  // Paralelas 1 a 4 a Brasil: sobra casi todo por el oeste.
+  los(3.7, 2.85,
+    [130.68, 468.61, 99.34, 587.2], [132.52, 467.54, 100.41, 589.01],
+    [170.14, 478.82, 139.32, 597.12], [171.97, 477.74, 140.4, 598.94],
+    [249.05, 499.23, 219.27, 617.58], [250.87, 498.15, 220.37, 619.39])
+  los(.7, -.15,
+    [109.63, 589.75, 140.95, 471.26], [107.79, 590.84, 139.88, 469.44],
+    [149.58, 599.79, 180.4, 481.47], [147.76, 600.85, 179.33, 479.65],
+    [229.55, 620.17, 259.32, 501.89], [227.74, 621.24, 258.23, 500.06])
+  // La 3 es casi un pasillo: se estrecha por los dos lados.
+  los(3, 2.15, [209.85, 489.09, 179.06, 607.79], [211.68, 488.01, 180.14, 609.64])
+  los(1.4, .55, [189.33, 610.41, 220.11, 491.75], [187.5, 611.52, 219.03, 489.92])
+  // Pasaje sin salida al este de Raika Bakovic: el fondo hace chaflán y se lleva por esquinas.
+  mover([91.37, -61.75, 87.18, -63.09], [76.6, -15.62, 72.41, -16.96], [74.12, -12.7, 70.6, -13.2])
+  los(0, [1.6, -.85], [76.6, -15.62, 91.37, -61.75], [75.26, -16.36, 90.37, -63.57])
+  los(0, -.85, [81.12, -64.49, 66.5, -18.85], [83.02, -65.53, 68.02, -18.68])
+  // Sargento Tejerina, entre las transversales norte 2 y 5.
+  los([4.5, 2.7], [4.5, 2.7], [324.13, 96.21, 336.21, 44.68], [322.68, 95.84, 335.1, 42.84])
+  los(1.6, 1.6, [321.52, 38.1, 310.01, 87.2], [323.32, 37.03, 311.13, 89.03])
+  los(4.9, 4.9, [311.57, 142.37, 324.13, 96.21], [309.72, 143.43, 322.68, 95.84])
+  los(1.2, 1.2, [307.41, 97.48, 296.3, 138.28], [309.26, 96.39, 297.36, 140.11])
+  los(1.9, 1.9, [298.03, 189.74, 308.71, 152.57], [296.17, 190.78, 307.67, 150.74])
+  los(2, 2, [293.44, 148.48, 282.78, 185.59], [295.31, 147.43, 283.81, 187.42])
 }
 
 // Límite de la ciudad. El mapa del paseo cortaba las últimas manzanas a unos

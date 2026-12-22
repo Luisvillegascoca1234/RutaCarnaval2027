@@ -40,7 +40,11 @@ const calcular = (lista, ini = 0) => {
 // los predios, los árboles y los postes de norte a sur y de oeste a este.
 // En una media cuadra (`conservar`) `largo` es la acera completa: los lotes van
 // sólo en su tramo, pero árboles y postes se reparten por toda ella.
-const lado = (invertir) => (clave, lista, { ini = 0, largo, ...opciones } = {}) => {
+// `cantos` son los metros de tapia que cierran cada extremo donde la bocacalle se
+// estrechó después de medir las casas: ellas conservan sus abscisas.
+const lado = (invertir) => (clave, lista, { ini = 0, largo, cantos: [izq, der] = [0, 0], ...opciones } = {}) => {
+  if (izq) { lista = [tapia(ini, 2.4, 0xb3a489, '', { coro: 0x9c8d76 }), ...lista]; ini = +(ini - izq).toFixed(2) }
+  if (der) lista = [...lista, tapia(+(lista.at(-1).fin + der).toFixed(2), 2.4, 0xb3a489, '', { coro: 0x9c8d76 })]
   const [x, z] = clave.split(',').map(Number), p = calcular(lista, ini), { fin } = lista.at(-1)
   const cota = (s) => invertir ? (largo ?? fin) - s : s - (largo ? 0 : ini)
   for (const k of ['arboles', 'postes', 'aparcar'])
