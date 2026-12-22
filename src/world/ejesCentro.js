@@ -13,7 +13,7 @@ import { originalRing } from './lineaMunicipal'
 // a este. d se mide desde la línea municipal hacia la calzada.
 const calles=new Map()
 function nombre(s) {
-  return s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(?:AVENIDA |AV\. |CALLE )/,'')
+  return s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(?:AVENIDA |AV\. |CALLE )/,'').replace('BACKOVIC','BAKOVIC')
 }
 for(const [name,tipo,p] of data.roads) {
   const id=nombre(name)

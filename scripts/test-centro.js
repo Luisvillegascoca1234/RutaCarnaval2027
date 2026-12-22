@@ -110,6 +110,7 @@ async function checkCenter({ streets, crossings }) {
   // fachadas usa «RODRÍGUEZ» y «VILLARROEL».
   const streetKey = (name) =>
     name.toUpperCase().replace(/^AV\. /, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace('BACKOVIC', 'BAKOVIC')
   const sidewalks = new Map()
   for (const t of tramos) {
     const key = streetKey(t.calle)
@@ -199,6 +200,15 @@ async function checkCenter({ streets, crossings }) {
       )
   }
 
+  // El rótulo de la calle que se pisa. Sin su eje en el mapa se leía el nombre
+  // de la calle vecina.
+  for (const [x, z, calle] of [
+    [-731, -54, 'La Paz'], [-709, 198, 'La Paz'], [-758, -330, 'La Paz'], [-667, -126, 'Lira'], [-668, -204, 'Av. Sargento Flores'],
+    [-766, 18, 'Oblitas'], [-412, -405, '6 de Octubre'], [-1397, 1084, 'Pasaje Calvimontes'], [-1702, 1143, 'Sucre'],
+    [-290, 1560, 'Raika Bakovic'],
+  ])
+    check(streetName(x, z) === calle, 'Rótulo ' + streetName(x, z) + ' en ' + calle + ' ' + [x, z])
+
   // Los semáforos van en la acera. Los dos primeros quedan en la avenida del
   // norte, sin manzanas, y el de Soria Galvarro en la explanada de la fuente.
   const { senalesRuta } = await import('/src/world/senalesRuta.js')
@@ -232,7 +242,7 @@ async function checkCenter({ streets, crossings }) {
       // haber pasado por la cuadra elegida.
       if (street && left >= 0 && left < d) {
         const via = streetName(...point(start, end, left / d))
-        if (via !== street) {
+        if (streetKey(via) !== streetKey(street)) {
           issues.push('Desvío de ' + id + ' por ' + via + ' desde ' + a)
           return
         }
