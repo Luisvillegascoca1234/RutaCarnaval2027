@@ -30,7 +30,8 @@ nombres de personas, campañas políticas ni pintadas.
 ### Av. Héroes del Chaco
 
 **Observado.** La acera este, los muros de ladrillo y blanco del ferrocarril, la vía en la
-mediana, la hilera de viviendas ferroviarias y la casa verde de madera. La
+mediana, la hilera de viviendas ferroviarias, la casa verde de madera y el tanque de agua que
+asoma tras el muro blanco sobre su torre de hierro. La
 [pasarela](https://www.google.com/maps/@?api=1&map_action=pano&pano=twUQqHpSmqiac3C4V_wf2A&heading=45&pitch=14)
 se dedujo de seis panorámicas de alrededor.
 El edificio en obra de balcones curvos se muestra como estaba en 2015: cuatro plantas de
@@ -39,12 +40,13 @@ ladrillo sin terminar.
 **Estimado.** La calle entre las manzanas 673 y 677 y las cotas de las escaleras de la
 pasarela que quedan ocultas.
 
-Referencias: [Coches azules tras el muro de ladrillo](https://www.google.com/maps/@?api=1&map_action=pano&pano=iDt5EsOe103HcSIzEw3-bw&heading=94&pitch=10) · [Locomotoras del patio ferroviario](https://www.google.com/maps/@?api=1&map_action=pano&pano=YUNmyQeHiHfuOmoNGEtuXg&heading=84&pitch=10) · [La vía en medio de la avenida](https://www.google.com/maps/@?api=1&map_action=pano&pano=kemAz_NmsJjYtmsfte0JDw&heading=239&pitch=10) · [La locomotora azul y amarilla](https://www.google.com/maps/@?api=1&map_action=pano&pano=2ZOpshUf4K_gXdjgWO-hqA&heading=331&pitch=10) · [El muro blanco del ferrocarril](https://www.google.com/maps/@?api=1&map_action=pano&pano=1Vtw6x8S8gQ4ArLsNnnzmA&heading=239&pitch=10) · [El extremo sur del muro blanco](https://www.google.com/maps/@?api=1&map_action=pano&pano=ewaUUI1JRLhvixRye-MLNQ&heading=337&pitch=10) · [La casa verde de madera](https://www.google.com/maps/@?api=1&map_action=pano&pano=s3bvi378j_5exI89eXJdDA&heading=151&pitch=10) · [La pasarela sobre la vía](https://www.google.com/maps/@?api=1&map_action=pano&pano=twUQqHpSmqiac3C4V_wf2A&heading=45&pitch=14).
+Referencias: [Coches azules tras el muro de ladrillo](https://www.google.com/maps/@?api=1&map_action=pano&pano=iDt5EsOe103HcSIzEw3-bw&heading=94&pitch=10) · [Locomotoras del patio ferroviario](https://www.google.com/maps/@?api=1&map_action=pano&pano=YUNmyQeHiHfuOmoNGEtuXg&heading=84&pitch=10) · [La vía en medio de la avenida](https://www.google.com/maps/@?api=1&map_action=pano&pano=kemAz_NmsJjYtmsfte0JDw&heading=239&pitch=10) · [La locomotora azul y amarilla](https://www.google.com/maps/@?api=1&map_action=pano&pano=2ZOpshUf4K_gXdjgWO-hqA&heading=331&pitch=10) · [El muro blanco del ferrocarril](https://www.google.com/maps/@?api=1&map_action=pano&pano=1Vtw6x8S8gQ4ArLsNnnzmA&heading=239&pitch=10) · [El extremo sur del muro blanco](https://www.google.com/maps/@?api=1&map_action=pano&pano=ewaUUI1JRLhvixRye-MLNQ&heading=337&pitch=10) · [La casa verde de madera](https://www.google.com/maps/@?api=1&map_action=pano&pano=s3bvi378j_5exI89eXJdDA&heading=151&pitch=10) · [La pasarela sobre la vía](https://www.google.com/maps/@?api=1&map_action=pano&pano=twUQqHpSmqiac3C4V_wf2A&heading=45&pitch=14) · [El tanque de agua tras el muro blanco](https://www.google.com/maps/@?api=1&map_action=pano&pano=Kcooftk5SaFXRUxRN4TQ-Q&heading=262&pitch=8).
 
 ### Patio ferroviario
 
 **Observado.** El suelo de tierra y grava, los coches azules de techo blanco, la
-locomotora azul y amarilla y los galpones que asoman sobre el muro.
+locomotora azul y amarilla y los galpones que asoman sobre el muro. Detrás del tanque se
+dibujan los coches lejanos de 2015; el satélite, posterior, enseña otros dos pegados al muro.
 
 **Estimado.** El trazado de las vías interiores, la planta de los galpones y la posición de
 los coches que no se ven desde la calle salen del satélite.
@@ -84,7 +86,15 @@ Referencias: [La calle de tierra hacia el oeste](https://www.google.com/maps/@?a
 las casitas ocres de cubierta parda que se ven por encima.
 
 **Estimado.** La distribución de las casas en el parque, los senderos, los talleres del ángulo
-noroeste y el arbolado salen del satélite.
+noroeste y el arbolado salen del satélite. El borde del mapa corta el campo por el norte: ahí
+no se levanta ninguna fachada.
+
+### Terreno baldío detrás de las Aldeas
+
+**Estimado por completo.** No hay panorámicas a menos de 200 m. El mapa lo da por área verde,
+pero el satélite enseña tierra clara con tolares: cada mata está en su posición medida. También
+salen del satélite el galpón largo de cubierta blanca y el borde de la losa de hormigón. Las
+alturas son supuestas.
 
 ### Manzanas al este de Raika
 
@@ -120,11 +130,23 @@ eucaliptos. Se conocen por el satélite y por lo que asoma sobre los muros.
 
 Referencias: [Muros azules y crema de la esquina de La Paz](https://www.google.com/maps/@?api=1&map_action=pano&pano=Bv-BHe6mO8C45IrrlsLAwQ&heading=321&pitch=10) · [El muro rojo y las casas del parterre](https://www.google.com/maps/@?api=1&map_action=pano&pano=ln9hNB2223uGRNgsn80tww&heading=53&pitch=10) · [La tienda verde antes de Vásquez](https://www.google.com/maps/@?api=1&map_action=pano&pano=OWANaKPb1LeTstYQYqXfqg&heading=321&pitch=10) · [El portón verde del Hospital Obrero](https://www.google.com/maps/@?api=1&map_action=pano&pano=Hu_srWfhCxIbhvQ1ihBUjw&heading=143&pitch=10) · [El muro de piedra del hospital](https://www.google.com/maps/@?api=1&map_action=pano&pano=1I1bbyovGKoTwwsM2TFQkw&heading=235&pitch=10).
 
+### Pagador y Potosí, de Sotomayor a Santa Cruz
+
+**Observado.** Las dos aceras completas. Son las cuadras que siguen al norte del recorrido y
+continúan cerradas al paso: se ven desde el cruce.
+
+**Límites.** El mapa da a Potosí unos 18 m entre fachadas y en las panorámicas mide unos 23; se
+dejó como estaba. Las esquinas curvas de Santa Cruz se dibujan rectas. El muro naranja de la
+esquina de Potosí llevaba propaganda electoral y queda liso, y no se escribieron los rótulos
+que no se leen.
+
+Referencias: [La cuadra que sube hacia Santa Cruz](https://www.google.com/maps/@?api=1&map_action=pano&pano=PMmTM_FJF-0StAEDWzxvIg&heading=30&pitch=8) · [La cuadra que sube hacia Santa Cruz](https://www.google.com/maps/@?api=1&map_action=pano&pano=Pfg4OYQE9mLnLkrs0kMO8w&heading=28&pitch=8).
+
 ### La Paz, de Sotomayor a Aroma
 
 **Observado.** Las dos aceras.
 
-Referencias: [Adobes y casa azul frente al regimiento](https://www.google.com/maps/@?api=1&map_action=pano&pano=jwmJgrzWG6Elt2hqjiTGag&heading=132&pitch=10) · [La esquina de la puerta roja](https://www.google.com/maps/@?api=1&map_action=pano&pano=6HWNcvj8qZLS3AUp0w-roQ&heading=40&pitch=10) · [Las casas verdes al llegar a Sargento Flores](https://www.google.com/maps/@?api=1&map_action=pano&pano=d0H2zl_b2KzJFuns5qpE-Q&heading=132&pitch=10) · [El tejado frente al hospital](https://www.google.com/maps/@?api=1&map_action=pano&pano=hL41ckXyMtVixQyFDGBRaQ&heading=40&pitch=10) · [La casa blanca de los cuatro portones](https://www.google.com/maps/@?api=1&map_action=pano&pano=R_nzj79C4A0UrkxquAATuQ&heading=132&pitch=10) · [La funeraria de la casa rosada](https://www.google.com/maps/@?api=1&map_action=pano&pano=aYL1O9VdnVyulii7qkK92w&heading=40&pitch=10) · [La casa blanca de la esquina de Oblitas](https://www.google.com/maps/@?api=1&map_action=pano&pano=oopdFX1GfkFLfyZrYqpdfA&heading=132&pitch=10) · [El árbol podado y el edificio salmón](https://www.google.com/maps/@?api=1&map_action=pano&pano=Q0G1Os2MYy77ZtRSmbNR7g&heading=309&pitch=10) · [La casona guinda de la cornisa](https://www.google.com/maps/@?api=1&map_action=pano&pano=gKyQkmUvTnb0RZR7PyDCHQ&heading=217&pitch=10) · [La casa verde de los bordados](https://www.google.com/maps/@?api=1&map_action=pano&pano=NvRLNi35h7NfnZ1JXpXb6w&heading=313&pitch=10) · [La casa naranja y los balcones verdes](https://www.google.com/maps/@?api=1&map_action=pano&pano=E1vVIFgnOWMtcyyc2pbfFQ&heading=221&pitch=10) · [Escaparates y reja blanca antes de Aroma](https://www.google.com/maps/@?api=1&map_action=pano&pano=hXphJ_Y3UVMe4RvgiBjfTA&heading=313&pitch=10).
+Referencias: [Adobes y casa azul frente al regimiento](https://www.google.com/maps/@?api=1&map_action=pano&pano=jwmJgrzWG6Elt2hqjiTGag&heading=132&pitch=10) · [La esquina de la puerta roja](https://www.google.com/maps/@?api=1&map_action=pano&pano=6HWNcvj8qZLS3AUp0w-roQ&heading=40&pitch=10) · [Las casas verdes al llegar a Sargento Flores](https://www.google.com/maps/@?api=1&map_action=pano&pano=d0H2zl_b2KzJFuns5qpE-Q&heading=132&pitch=10) · [El tejado frente al hospital](https://www.google.com/maps/@?api=1&map_action=pano&pano=hL41ckXyMtVixQyFDGBRaQ&heading=40&pitch=10) · [La casa blanca de los cuatro portones](https://www.google.com/maps/@?api=1&map_action=pano&pano=R_nzj79C4A0UrkxquAATuQ&heading=132&pitch=10) · [La funeraria de la casa rosada](https://www.google.com/maps/@?api=1&map_action=pano&pano=aYL1O9VdnVyulii7qkK92w&heading=40&pitch=10) · [La casa blanca de la esquina de Oblitas](https://www.google.com/maps/@?api=1&map_action=pano&pano=oopdFX1GfkFLfyZrYqpdfA&heading=132&pitch=10) · [El árbol podado y el edificio salmón](https://www.google.com/maps/@?api=1&map_action=pano&pano=Q0G1Os2MYy77ZtRSmbNR7g&heading=309&pitch=10) · [La casona guinda de la cornisa](https://www.google.com/maps/@?api=1&map_action=pano&pano=gKyQkmUvTnb0RZR7PyDCHQ&heading=217&pitch=10) · [La casa verde de los bordados](https://www.google.com/maps/@?api=1&map_action=pano&pano=NvRLNi35h7NfnZ1JXpXb6w&heading=313&pitch=10) · [La casa naranja y los balcones verdes](https://www.google.com/maps/@?api=1&map_action=pano&pano=E1vVIFgnOWMtcyyc2pbfFQ&heading=221&pitch=10) · [Escaparates y reja blanca antes de Aroma](https://www.google.com/maps/@?api=1&map_action=pano&pano=hXphJ_Y3UVMe4RvgiBjfTA&heading=313&pitch=10) · [Los bordados de la cuadra de Belzu](https://www.google.com/maps/@?api=1&map_action=pano&pano=U_ywNzxnst8Xfo4DYc2kvQ&heading=86&pitch=12) · [Los miradores de ladrillo y la casa de los balcones](https://www.google.com/maps/@?api=1&map_action=pano&pano=ITGtshV42m5ce7AO021iBQ&heading=112&pitch=12) · [La casa verde de los marcos blancos](https://www.google.com/maps/@?api=1&map_action=pano&pano=E1vVIFgnOWMtcyyc2pbfFQ&heading=75&pitch=10).
 
 ### Lira y Oblitas
 

@@ -66,7 +66,7 @@ const datos = (texto) => {
     leidos.set(texto, {
       frente: leer(frente),
       cuerpos: cuerpos.map((c) => {
-        const [, a, b, d, alto, m, color, plantas] = c.match(/^\s*([\d.]+)-([\d.]+):([\d.]+):([\d.]+):([LACP])(?:#(\w+))?(?::(\d+))?(?:\s|$)/)
+        const [, a, b, d, alto, m, color, plantas] = c.match(/^\s*([\d.]+)-([\d.]+):(-?[\d.]+):([\d.]+):([LACP])(?:#(\w+))?(?::(\d+))?(?:\s|$)/)
         return { a: +a, b: +b, d: +d, alto: +alto, tipo: m, color: color ? hex(color) : propios[m], plantas: +(plantas || 0), o: leer(c.trim().replace(/^\S+/, '')) }
       }),
     })
@@ -81,10 +81,13 @@ function tenir(c) {
   if (!tenidos.has(c)) { const k = new Color(c); tenidos.set(c, k.setRGB(Math.min(1.1, k.r / medio.r), Math.min(1.22, k.g / medio.g), Math.min(1.24, k.b / medio.b))) }
   return tenidos.get(c)
 }
+// Un muro blanco, gris o verde no se obtiene tiñendo la muestra roja: el bloque
+// pintado se hace con revoque y las juntas de sus hiladas.
+const pintado = (c) => { const v = [c >> 16, c >> 8 & 255, c & 255], m = Math.max(...v); return m - Math.min(...v) < m * .2 || v[1] > v[0] || v[2] > v[1] }
 function lienzo(g, a0, a1, y0, y1, tipo, color, d) {
   if (a1 - a0 < .02 || y1 - y0 < .02) return
-  const t = texturas[tipo], c = color ?? propios[tipo]
-  if (t) g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, t[0] === 'ladrillo' ? tenir(c) : c, t[0], t[1], t[2])
+  const c = color ?? propios[tipo], cal = (tipo === 'M' || tipo === 'L') && pintado(c), t = texturas[cal ? 'U' : tipo]
+  if (t) g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, t[0] === 'ladrillo' ? tenir(c) : cal ? new Color(c).multiplyScalar(1.3) : c, t[0], t[1], t[2])
   else g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c)
 }
 // El barro del revoque se cae por paños y deja las hiladas de adobe a la vista.
@@ -155,6 +158,8 @@ function cuerpo(g, detalle, c, s, k) {
   if (!detalle) {
     prisma(g, x0, x1, 0, c.alto, f - .02, f - fondo, c.color)
     lienzo(q, 0, q.W, 0, c.alto, c.tipo, c.color, .006)
+    // Las medianeras de ladrillo asoman sobre las casas vecinas.
+    if (c.tipo === 'L') for (const m of [g.plano(x0, f - fondo, x0, f), g.plano(x1, f, x1, f - fondo)]) lienzo(m, 0, m.W, Math.min(2.4, c.alto * .4), c.alto, 'L', c.color, .008)
     if (!c.o.techo && !baja) g.quad([x0 - .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .02, f + .25], [x1 + .15, c.alto + .5, f - fondo - .1], [x0 - .15, c.alto + .5, f - fondo - .1], 0x9a9189)
   }
   // Las casas bajas llevan calamina a dos aguas y, las del Barrio Jardín, un
@@ -284,6 +289,8 @@ export function casaNe(g, detalle) {
   } else if (tipo === 'Z') {
     for (let a = .12; a < W; a += .24) panel(a, H / 2, .012, .05, H, tinte(p.color, a % .48 < .24 ? .72 : 1.15))
     for (let a = 0; a <= W; a += 2.4) box(Math.min(W - .05, a + .05), H / 2, -.08, .09, H + .1, .09, 0x5d4c3c)
+  } else if (tipo === 'M' && pintado(p.color)) {
+    for (let y = .2; y < H - .05; y += .2) panel(W / 2, y, .009, W, .014, tinte(p.color, .84))
   } else if (tipo === 'J') g.railing(W / 2, alto, -.12, W, H - alto, 0x4b4f52)
   vestir(g, detalle, o, s, k)
 }

@@ -6,7 +6,7 @@ import { antejardin, calle, este, lote, oeste, rotulo, tapia } from './lote'
 const crema = 0xdccfb0, adobe = 0xb39d7c, vino = 0x7a2f33, cal = 0xe5e1d6, piedra = 0xa79e90, menta = 0x8fc4b0
 
 export const raikaHerrera = [
-  ...calle('RAIKA BACKOVIC', 'LEÓN', '1 DE NOVIEMBRE',
+  ...calle('RAIKA BAKOVIC', 'LEÓN', '1 DE NOVIEMBRE',
     este('-49.83,677.31', [
       tapia(9.8, 2.8, 0xb9ab95, 'g2.2x2.2@8.4:v', { cub: ['onda', .3, 0xb0705c] }),
       tapia(13, 2.9, 0xc4b79f, '', { pinta: [[9.8, 13, 1.9, 3.1, 0x5f7a45]] }),
@@ -29,7 +29,7 @@ export const raikaHerrera = [
       tapia(112.5, 2.9, 0xa79f93, '', { casa: { d: 3, h: 3.6, color: 0xb1a89a, s: [105.2, 110], cub: ['hastial', 1, 0x9b948a] } }),
     ], { arboles: [28.6, 45.6, 96.4, 107.6], postes: [24, 65.6, 77.2, 106.6] }),
   ),
-  ...calle('RAIKA BACKOVIC', '1 DE NOVIEMBRE', 'HERRERA',
+  ...calle('RAIKA BAKOVIC', '1 DE NOVIEMBRE', 'HERRERA',
     este('-79.89,787.47', [
       lote(8.2, 7.6, 0xb3685a, 't2.2x2.5@3.4:g', 'v1.6x1.2@3.8:g v1x1@6.8:m', { base: 3.4, lad: 2, pinta: [[0, 8.2, 0, 3.3, 0xb0705a]], pilas: [[.4, .6, 0xa1887a, .16], [5.6, .6, 0xa1887a, .16]], toldos: [[3.4, 2.4, 2.8, 0xb9b3a4, .6]], cub: ['hastial', .9, 0xa06a58] }),
       antejardin(16.6, 1.1, 0xc7bba8, 'r3x1^1@10:n g1x2@13.1:n r2.4x1^1@15.4:n', { color: 0xc48d7f, h: 3, s: [8.2, 16.6], baja: 'v1.8@10.4 p@13 v1.6@15' }, { pilas: [[8.6, .4, 0xc48d7f], [12.3, .4, 0xc48d7f], [14, .4, 0xc48d7f], [16.3, .4, 0xc48d7f]] }),

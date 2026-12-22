@@ -49,3 +49,6 @@ const lotes = (texto, inicio = 0) => {
 // lleva la esquina izquierda, `corte` es la abscisa donde empieza la fachada.
 export const izq = (x, z, texto, opciones) => acera(x, z, lotes(texto), opciones)
 export const der = (x, z, texto, { corte, ...opciones } = {}) => acera(x, z, lotes(texto, corte).reverse(), opciones)
+// Predios sueltos para completar una acera que declara otra calle, en el orden
+// en que los espera: `inversa` equivale a der.
+export const fila = (texto, inicio, inversa) => inversa ? lotes(texto, inicio).reverse() : lotes(texto, inicio)

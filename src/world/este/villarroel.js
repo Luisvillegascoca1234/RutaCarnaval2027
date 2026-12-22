@@ -9,7 +9,7 @@ import { puestos } from './serie'
 const cal = 0xe6e2d8, acera = 0xb5aea2
 const fondoVial = (fin, casas, datos = {}) => tapia(fin, .14, acera, '', { coro: acera, casa: casas.map((c) => ({ d: 11.6, hondo: 10, ...c })), ...datos })
 
-export const villarroel = calle('AV. VILLARROEL', 'RAIKA BACKOVIC', 'TEJERINA',
+export const villarroel = calle('AV. VILLARROEL', 'RAIKA BAKOVIC', 'TEJERINA',
   norte('162.9,218.47', [
     // Edificio blanco y azul de la empresa de agua, retirado tras la verja.
     tapia(20.6, .9, 0xd9d5ca, 'r18x1.9^.7@11:n', { casa: [

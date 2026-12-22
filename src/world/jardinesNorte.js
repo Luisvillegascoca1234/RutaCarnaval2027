@@ -89,7 +89,16 @@ function registrarPaseo(cell,disco) {
       const caja=(s,y,d,l,h,f,col,giro=0,rx=0)=>batch.box(...pt(s,y,d),l,h,f,col,giro-angulo,rx)
       const tubo=(s,y,d,r,h,col)=>batch.model(cylinder,...pt(s,y,d),r,h,r,col)
       const globo=(s,y,d,r,col,ry=r)=>batch.model(esfera,...pt(s,y,d),r,ry,r,col)
-      const paño=(a,b,c,d,col)=>batch.quad(pt(...a),pt(...b),pt(...c),pt(...d),color.set(col))
+      // Un suelo dibujado del revés recibe su propia sombra a rayas.
+      const bocaAbajo=(...p)=>{
+        const y=p.map(q=>q[1]),alto=Math.max(...y)
+        return alto<1.3 && alto-Math.min(...y)<.12 &&
+          p.reduce((s,[x,,z],i)=>s+x*p[(i+1)%4][2]-p[(i+1)%4][0]*z,0)>.02
+      }
+      const paño=(a,b,c,d,col)=>{
+        if(!cotaAbsoluta&&bocaAbajo(a,b,c,d))[a,b,c,d]=[b,a,d,c]
+        batch.quad(pt(...a),pt(...b),pt(...c),pt(...d),color.set(col))
+      }
       const viga=(a,b,grosor,col)=>{
         const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2]
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
