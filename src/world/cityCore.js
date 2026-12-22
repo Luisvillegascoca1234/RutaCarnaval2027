@@ -1,3 +1,4 @@
+import { calzadaCuesta } from './calzadaCuesta'
 import { medianeras } from './medianeras'
 import { suelosZonas } from './zonas'
 import { muroVillarroel } from './distribuidorVillarroel'
@@ -603,6 +604,10 @@ export function createCityCore(scene, options = {}) {
   const ground = new T.Mesh(gradedPavement(), groundMat)
   ground.receiveShadow = true
   scene.add(ground)
+  // La Plata se separa del suelo para subir junto al paredón del Faro.
+  const cuesta = new T.Mesh(calzadaCuesta(), groundMat)
+  cuesta.receiveShadow = true
+  scene.add(cuesta)
 
   const cells = new Map()
   const pillars = []
