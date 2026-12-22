@@ -1,4 +1,5 @@
 import { calzadaCuesta } from './calzadaCuesta'
+import { enBordePagador } from './pagadorSurDetalle'
 import { medianeras } from './medianeras'
 import { suelosZonas } from './zonas'
 import { muroVillarroel } from './distribuidorVillarroel'
@@ -692,7 +693,7 @@ export function createCityCore(scene, options = {}) {
       (curva || (centro ? centro.juntoAlFrente([x, z], [a, b], source[i], source[(i + 1) % source.length]) : false))
     const suelto =
       n.dist > 54 && (!isCentro || n.meter > 2839) && !!centro &&
-      centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) &&
+      (centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) || enBordePagador((x + a) / 2, (z + b) / 2)) &&
       !enLosa((x + a) / 2 + v * 0.7, (z + b) / 2 - u * 0.7)
     if (!suelto && ((!isCentro && n.dist > 54) || n.meter > 2839)) return
     // En cada esquina las piezas se cortan a inglete con las de la arista vecina.
