@@ -1,6 +1,7 @@
 import { eje } from './piezasJuninMercado'
 import { tinte } from './mierPetotPiezas'
 import { caja } from './piezasBolivarEste'
+import { terreno } from './piezasHospital'
 import { baranda, cantoPintado, casaArcS, copa, mata } from './fachadasArceSur'
 
 // Manzana de la iglesia de la Virgen del Carmen: la terraza de Arce sobre su
@@ -195,7 +196,9 @@ function temploArcS(g, detalle) {
 // Paseo de Tarija entre la iglesia y el muro del hospital. Las alturas son
 // cotas: a crece cuesta arriba y d desde la iglesia hacia el hospital.
 // ---------------------------------------------------------------------
-const T1 = 12.2, T2 = 15, T3 = 16.1, VIA = 17.2
+// En la foto la vía queda un metro largo sobre el rellano; la rasante del juego
+// pasa más baja, y el pretil la sigue para que la acera de arriba llegue a ras.
+const T1 = 12.2, T2 = 14.6, T3 = 15.72
 function paseoArcS(g, detalle) {
   const { box, quad, round, ring, line, panel, plano } = g, gris = 0xb2ada2, piso = (a0, a1, d0, d1, y, c) => quad([a0, y, d1], [a1, y, d1], [a1, y, d0], [a0, y, d0], c)
   // Peldaños que suben con a entre d0 y d1.
@@ -248,20 +251,17 @@ function paseoArcS(g, detalle) {
   baluarte(28.4, 8.6, 1.9, T2 - .6, T3); baluarte(28.4, 11.4, 1.5, T2 - .6, T3 - .1)
   // Muro curvo de la vía con su antepecho y la barandilla.
   const arco = Array.from({ length: 15 }, (_, i) => { const t = i / 14; return [34.2 + 4.6 * (1 - cos(PI * .5 * t)) + .3 * t, 1.8 + 10.5 * sin(PI * .5 * t)] })
+  arco.push([35, 12.9]) // remata contra el muro del hospital
+  const via = ([a, d]) => Math.max(T3, terreno(g, a, d))
   for (let i = 1; i < arco.length; i++) {
-    const [a, d] = arco[i - 1], [e, h] = arco[i]
+    const [a, d] = arco[i - 1], [e, h] = arco[i], y = via(arco[i - 1]), z = via(arco[i])
     if (!detalle) {
-      quad([a, T3 - .5, d], [e, T3 - .5, h], [e, VIA, h], [a, VIA, d], 0xb8b2a5)
-      quad([a, VIA, d], [e, VIA, h], [e, VIA + .42, h], [a, VIA + .42, d], blanco); quad([a, VIA + .42, d], [e, VIA + .42, h], [e + .22, VIA + .42, h], [a + .22, VIA + .42, d], crema); quad([a + .22, VIA - .4, d], [e + .22, VIA - .4, h], [e + .22, VIA + .42, h], [a + .22, VIA + .42, d], blanco)
-      // El rellano muere en la plazoleta, más arriba junto al muro del hospital.
-      const fin = (x) => 44.6 + .4 * (x - 1.8)
-      quad([e, VIA - .02, h], [fin(h), 16.9, h], [fin(d), 16.9, d], [a, VIA - .02, d], solado)
-      if (i === arco.length - 1) quad([e, T3 - 1.2, h], [fin(h), 16.4, h], [fin(h), 16.9, h], [e, VIA - .02, h], 0xb8b2a5)
+      quad([a, T3 - .5, d], [e, T3 - .5, h], [e, z, h], [a, y, d], 0xb8b2a5)
+      quad([a, y, d], [e, z, h], [e, z + .42, h], [a, y + .42, d], blanco); quad([a, y + .42, d], [e, z + .42, h], [e + .22, z + .42, h], [a + .22, y + .42, d], crema); quad([a + .22, y - .4, d], [e + .22, z - .4, h], [e + .22, z + .42, h], [a + .22, y + .42, d], blanco)
     } else {
       const q = plano(a, d, e, h), L = q.W
-      for (const s of [.01, -.01]) { q.line(0, VIA + 1.3, L, VIA + 1.3, s, .06, amarillo); q.line(0, VIA + .88, L, VIA + .88, s, .035, amarillo) }
-      q.panel(0, VIA + .86, .012, .05, .9, amarillo)
-      for (let y = T3 - .3; y < VIA - .1; y += .4) for (let x = .02; x < L - .1; x += .46) { const w = .38 + g.r() * .05, j = () => (g.r() - .5) * .07; for (const s of [.012]) q.quad([x + j(), y + j(), s], [x + w, y + j(), s], [x + w + j(), y + .33, s], [x, y + .33 + j(), s], [0x8b8274, 0x9a9080, 0x7d766b, 0xa3968a][Math.floor(g.r() * 4)]) }
+      for (const s of [.01, -.01]) { q.line(0, y + 1.3, L, z + 1.3, s, .06, amarillo); q.line(0, y + .88, L, z + .88, s, .035, amarillo) }
+      q.panel(0, y + .86, .012, .05, .9, amarillo)
     }
   }
   figura(g, detalle, 28, 8.7, T3 + 1.52)
@@ -271,7 +271,7 @@ function paseoArcS(g, detalle) {
   }
   for (const [a, d, r, h, y, f] of [[1.8, 9.2, .5, .7, T1 + .9], [5.6, 6.9, .5, .6, T1 + .9, 0xd98a96], [8.4, 9.8, .5, .7, T1 + .9], [21.2, 4.2, .9, .9, T2, 0xe2c04a], [24.5, 4.2, 1.1, 1.2, T3 - .1], [30.5, 4.4, 1, 1.1, T3], [32.4, 10.4, 1, 1, T3]]) mata(g, detalle, a, y, d, r, h, 0x55703a, f)
   // Arbolado joven que sólo aparece en el satélite reciente.
-  for (const [a, d, h, r] of [[16.8, 7.4, 3, .85], [32, 5.6, 3.8, 1.1], [26, 3.6, 3.4, 1]]) copa(g, detalle, a, a < 20 ? 14 : T3, d, h, r)
+  for (const [a, d, h, r] of [[16.8, 7.4, 3, .85], [32, 5.6, 3.8, 1.1], [26, 3.6, 3.4, 1]]) copa(g, detalle, a, a < 20 ? lerp(T1, T2, .72) : T3, d, h, r)
 }
 
 // Figura alada de cemento pintado en verde claro sobre el pedestal.
