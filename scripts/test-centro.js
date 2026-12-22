@@ -341,7 +341,7 @@ async function checkCenter({ streets, crossings }) {
   connect(floresS[0], 'Lira', 'Pagador', liraEnd, floresS[3], ['S'])
   connect('Lira', 'Potosí', floresS[0], row('Lira')[2], liraEnd, ['N', 'S'])
   for (const [street, end, sides] of [
-    [soto, [-583.13, -365.36], ['N', 'S']],
+    [soto, [-583.13, -363.3], ['N', 'S']],
     [floresN, [-590, -206.4], ['N']],
     [floresS, [-590.7, -193.2], ['S']],
     [row('Lira'), [-592.9, -124.9], ['N', 'S']],
