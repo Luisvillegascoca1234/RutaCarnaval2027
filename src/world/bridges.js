@@ -1,4 +1,4 @@
-import { seguirTrazado } from './seguirMuro'
+import { seguirTrazado, subirALaAcera } from './seguirMuro'
 import { senalesRuta } from './senalesRuta'
 import { pasajes } from './pasajesCentro'
 import { marketAisle } from './marketAisle'
@@ -437,7 +437,9 @@ export function createCrossings(scene, masonry, festival) {
     },
     156,
   )
-  const mierMontes = seguirTrazado(-1044.025, 1139.07)
+  // Los dos semáforos se apoyan a 1,51 m del punto de replanteo, en el chaflán.
+  const pieMontes = seguirTrazado(-1043.196, 1140.332), enChaflan = subirALaAcera(pieMontes)
+  const mierMontes = [-1044.025 + enChaflan[0] + 1043.196, 1139.07 + enChaflan[1] - 1140.332]
   // Pole-mounted and suspended traffic signals, on the corners visible in the panoramas.
   place(
     { x: mierMontes[0], z: mierMontes[1], yaw: 0.581 },

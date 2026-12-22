@@ -1,4 +1,4 @@
-import { seguirMuro, seguirTrazado } from './seguirMuro'
+import { seguirMuro, seguirTrazado, subirALaAcera } from './seguirMuro'
 import { parqueAvaroa } from './parqueAvaroa'
 import { patioDeSanMiguel } from './naveSanMiguel'
 import { cuestaLaPlata } from './cuestaLaPlata'
@@ -60,10 +60,14 @@ const color=new T.Color()
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
 function registrarPaseo(cell,disco) {
-  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,sinAlza=false,inscripciones}={}) {
+  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,sinAlza=false,enAcera=false,inscripciones}={}) {
     const c=cell(x,z)
     // Lo que tiene cotas propias (gradas, pasarelas) no se mueve: su piso tampoco.
-    const seguir=cotaAbsoluta?(...p)=>p:seguirTrazado
+    let seguir=cotaAbsoluta?(...p)=>p:seguirTrazado
+    if(enAcera){
+      const [X,Z]=subirALaAcera(seguirTrazado(x,z))
+      seguir=(a,b)=>[a+X-x,b+Z-z]
+    }
     const punto=(s,d)=>seguir(x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo))
     const obstaculo=(s,d,r)=>disco(...punto(s,d),r)
     const arbol=(s,d,h,forma)=>{

@@ -17,6 +17,12 @@ export const desplazar = (ring, fuente, tipo) => {
   })
 }
 
+// Dónde estaba un vértice ya corregido antes de la medida.
+export const sinMedir = (p, fuente, tipo) => {
+  const d = capas[tipo].get(clave(fuente))
+  return d ? [p[0] - d[0], p[1] - d[1]] : p
+}
+
 // Los predios con la distancia al eje escrita a mano la conservan si su muro no se mueve.
 export const avanceDelMuro = (a, b, nx, nz) => {
   const p = capas[1].get(clave(a)), q = capas[1].get(clave(b))

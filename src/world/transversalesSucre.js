@@ -279,7 +279,7 @@ export const transversalesSucre=[
     acera(-1347.48,1156.19,petotOeste,{aparcar:[12,27,47,61,75],postes:[1.8,55.5],
       arboles:[4.6,16.6,24.4,28.6,37.9,41.3,59.3,69.7,74.2,81.7],poda:true}),
     acera(-1367.42,1242.25,petotEste,{aparcar:[33],postes:[3,53.3],
-      arboles:[24,29,40.6,49,67.2,72.2,83.2],poda:true,sombrillas:[13,18.5]}),
+      arboles:[24,29,40.6,49,67.2,72.2,80.6],poda:true,sombrillas:[13,18.5]}),
   ),
   ...cuadra('LINARES','BOLÍVAR','SUCRE',
     acera(-1432.91,1133.26,[casa(0,2.03,'ochavaLinaresTsu',3,0xecdcbb,{...propio,nivelar:ochavaLinares})],{sinEje:true,aparcar:[]}),

@@ -9,6 +9,8 @@ import { enSolaresMercado } from './solaresMercado'
 import { enHospital } from './patiosHospital'
 import { enPatiosArceSur } from './patiosArceSur'
 import { topeInterior } from './interioresBajos'
+import { contornoPrevio } from './startBlocks'
+import { seguirTrazado } from './seguirMuro'
 import * as T from 'three'
 import { random, nearest, sample } from './path'
 
@@ -261,7 +263,10 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west, cortes) {
 // Infill is restricted to the non-walkable polygon, including its courtyard holes.
 // Use its longest edge as the local axis, with a circular clearance test that keeps
 // the full footprint away from streets regardless of their angle to the block.
-export function subdivide(rings, inside, cell, seed) {
+// La malla se reparte sobre el trazado previo a la medida de los anchos, donde se
+// anotaron los patios sin casas. Luego cada casa acompaña a su muro.
+export function subdivide(actuales, inside, cell, seed) {
+  const rings = actuales.map(contornoPrevio)
   let longest = 0,
     ox = 0,
     oz = 0,
@@ -321,20 +326,25 @@ export function subdivide(rings, inside, cell, seed) {
       }
       if (!clear) continue
       const rotate = r() < 0.34
-      cell(x, z).yards.push({
-        x,
-        z,
+      const [X, Z] = seguirTrazado(x, z)
+      const semilla = 1 + Math.floor(r() * 1e8)
+      // La que quedaría montada sobre un muro que ha avanzado, sobra.
+      if (actuales !== rings && [-1, 1].some((p) => [-1, 1].some((q) => !inside(X + 0.45 * (p * sw * u - q * sd * v), Z + 0.45 * (p * sw * v + q * sd * u), actuales[0])))) continue
+      cell(X, Z).yards.push({
+        x: X,
+        z: Z,
+        previo: [x, z],
         u: rotate ? -v : u,
         v: rotate ? u : v,
         sw: rotate ? sd : sw,
         sd: rotate ? sw : sd,
-        seed: 1 + Math.floor(r() * 1e8),
+        seed: semilla,
       })
     }
 }
 
 export function interior(models, faces, lot, leaves, cylinder) {
-  const { x, z, u, v, sw, sd, seed } = lot
+  const { u, v, sw, sd, seed, previo: [x, z] } = lot
   if (enAndenAldana(x,z) || enPatiosNorte(x,z) || enPatiosColegios(x,z) || enPatiosBolivarOeste(x,z) || enMercadoLopez(x,z) || enPatiosWashingtonNorte(x,z) || enSolaresMercado(x,z) || enHospital(x,z) || enPatiosArceSur(x,z) || enPatiosZonas(x,z)) return
   // Jardín rosado de Sucre, abierto detrás de su verja.
   if (Math.hypot(x+1149.27,z-1325.91)<1) return
@@ -421,19 +431,19 @@ export function interior(models, faces, lot, leaves, cylinder) {
   if(este>0 && este<82.5 && sur>0 && sur<27.3) return
   if (z > 40 && z < 162 && x + 0.26 * z < 0 && x + 0.26 * z > -45) return
   if (z > 0 && z < 47 && x + 0.26 * z > 8 && x + 0.26 * z < 45) {
-    models.box(x, 1.67, z, sw, 3.24, sd, 0xa38f7b, Math.atan2(-v, u))
+    models.box(lot.x, 1.67, lot.z, sw, 3.24, sd, 0xa38f7b, Math.atan2(-v, u))
     return
   }
   if (x > -590 && x < -462 && z > 1290 && z < 1410) {
     const { meter } = nearest(x, z)
     if (meter > 1610 && meter < 1687 && z < sample(meter).z) {
-      models.box(x, 1.76, z, sw + 0.03, 3.5, sd + 0.03, 0xa29b90, Math.atan2(-v, u))
+      models.box(lot.x, 1.76, lot.z, sw + 0.03, 3.5, sd + 0.03, 0xa29b90, Math.atan2(-v, u))
       return
     }
   }
   const r = random(seed),
     yaw = Math.atan2(-v, u)
-  const pt = (a, y, b) => [x + a * u + b * v, y, z + a * v - b * u]
+  const pt = (a, y, b) => [lot.x + a * u + b * v, y, lot.z + a * v - b * u]
   const box = (a, y, b, w, h, d, col) => models.box(...pt(a, y, b), w, h, d, col, yaw)
   const courtyard = r() < 0.235
   const w = sw * (courtyard ? 0.44 : 0.77 + 0.22 * r()),

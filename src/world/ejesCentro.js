@@ -7,7 +7,7 @@ import { enUnion } from './pisoUnion'
 import data from './startBlocks'
 import { frentes } from './cuadras'
 import { originalRing } from './lineaMunicipal'
-import { avanceDelMuro } from './anchosMedidos'
+import { avanceDelMuro, sinMedir } from './anchosMedidos'
 
 // Una misma referencia geométrica para la pintura, el arbolado, los
 // postes, los peatones y los coches. s crece de norte a sur o de oeste
@@ -42,46 +42,53 @@ function eje(calle,X,Z,nx,nz){
 
 // Índice de aristas de bordillo (type === 0) para medir el ancho real
 // de la acera frente a cada línea municipal (type === 1).
-const bordillos = new Map()
 const celdaBordillo = (x, z) => Math.floor(x / 64) * 2048 + Math.floor(z / 64)
-for (const [tipo, ...rings] of data.blocks) {
-  if (tipo !== 0) continue
-  for (const ring of rings) {
-    let area = 0
-    for (let i = 0; i < ring.length; i++) {
-      const [x1, z1] = ring[i], [x2, z2] = ring[(i + 1) % ring.length]
-      area += x1 * z2 - x2 * z1
-    }
-    const signo = area >= 0 ? 1 : -1
-    for (let i = 0; i < ring.length; i++) {
-      const [x1, z1] = ring[i], [x2, z2] = ring[(i + 1) % ring.length]
-      const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz)
-      if (L < 3) continue
-      const ux = dx / L, uz = dz / L
-      const knx = signo >= 0 ? uz : -uz, knz = signo >= 0 ? -ux : ux
-      const arista = { x1, z1, ux, uz, knx, knz, L }
-      const minX = Math.floor((Math.min(x1, x2) - 8) / 64)
-      const maxX = Math.floor((Math.max(x1, x2) + 8) / 64)
-      const minZ = Math.floor((Math.min(z1, z2) - 8) / 64)
-      const maxZ = Math.floor((Math.max(z1, z2) + 8) / 64)
-      for (let cx = minX; cx <= maxX; cx++) {
-        for (let cz = minZ; cz <= maxZ; cz++) {
-          const id = cx * 2048 + cz
-          let lista = bordillos.get(id)
-          if (!lista) {
-            lista = []
-            bordillos.set(id, lista)
+function indexarBordillos(lugar = p => p) {
+  const bordillos = new Map()
+  for (const [tipo, ...rings] of data.blocks) {
+    if (tipo !== 0) continue
+    for (const trazado of rings) {
+      const fuente = originalRing(trazado), ring = trazado.map((p, i) => lugar(p, fuente[i]))
+      let area = 0
+      for (let i = 0; i < ring.length; i++) {
+        const [x1, z1] = ring[i], [x2, z2] = ring[(i + 1) % ring.length]
+        area += x1 * z2 - x2 * z1
+      }
+      const signo = area >= 0 ? 1 : -1
+      for (let i = 0; i < ring.length; i++) {
+        const [x1, z1] = ring[i], [x2, z2] = ring[(i + 1) % ring.length]
+        const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz)
+        if (L < 3) continue
+        const ux = dx / L, uz = dz / L
+        const knx = signo >= 0 ? uz : -uz, knz = signo >= 0 ? -ux : ux
+        const arista = { x1, z1, ux, uz, knx, knz, L }
+        const minX = Math.floor((Math.min(x1, x2) - 8) / 64)
+        const maxX = Math.floor((Math.max(x1, x2) + 8) / 64)
+        const minZ = Math.floor((Math.min(z1, z2) - 8) / 64)
+        const maxZ = Math.floor((Math.max(z1, z2) + 8) / 64)
+        for (let cx = minX; cx <= maxX; cx++) {
+          for (let cz = minZ; cz <= maxZ; cz++) {
+            const id = cx * 2048 + cz
+            let lista = bordillos.get(id)
+            if (!lista) {
+              lista = []
+              bordillos.set(id, lista)
+            }
+            lista.push(arista)
           }
-          lista.push(arista)
         }
       }
     }
   }
+  return bordillos
 }
+const bordillos = indexarBordillos()
+// Los mismos bordillos en el trazado previo a la medida de los anchos.
+const bordillosPrevios = indexarBordillos((p, f) => sinMedir(p, f, 0))
 
-function anchoReal(mx, mz, nx, nz) {
+function anchoReal(mx, mz, nx, nz, indice = bordillos) {
   let mejor = Infinity
-  for (const e of bordillos.get(celdaBordillo(mx, mz)) || []) {
+  for (const e of indice.get(celdaBordillo(mx, mz)) || []) {
     if (e.knx * nx + e.knz * nz < 0.94) continue
     const t = (mx - e.x1) * e.ux + (mz - e.z1) * e.uz
     if (t < -2 || t > e.L + 2) continue
@@ -124,7 +131,7 @@ export function saliente(t, s, l) {
   return mayor
 }
 
-function borde(a,p,q,fp,fq){
+function borde(a,p,q,fp,fq,indice){
   const [x,z]=p,[X,Z]=q
   const largo=Math.hypot(X-x,Z-z), nx=(Z-z)/largo, nz=(x-X)/largo
   // Algunos retornos cubren sólo el comienzo de una manzana más larga.
@@ -136,7 +143,7 @@ function borde(a,p,q,fp,fq){
   // se desplaza con el cordón. Se respeta la alineación de la fachada.
   const [muroX,muroZ]=invertir?q:p
   const dx=invertir?nz:-nz,dz=invertir?-nx:nx
-  const ensanche=a.ensanche??Math.max(0,+(anchoReal(muroX+dx*L/2,muroZ+dz*L/2,nx,nz)-1.5).toFixed(3))
+  const ensanche=a.ensanche??Math.max(0,+(anchoReal(muroX+dx*L/2,muroZ+dz*L/2,nx,nz,indice)-1.5).toFixed(3))
   const x0=muroX+nx*ensanche,z0=muroZ+nz*ensanche
   const punto=(s,d=0)=>[x0+dx*s+nx*d,z0+dz*s+nz*d]
   // Donde la línea municipal se ha corregido y la calle del mapa ya no pasa por
@@ -152,6 +159,9 @@ function borde(a,p,q,fp,fq){
 }
 
 export const tramos=[]
+// Los mismos frentes en el trazado previo a la medida de los anchos: ahí la acera
+// es la nominal y el bordillo corre paralelo, por angosta o abierta que sea hoy.
+const lineas=[]
 for(const [t,...rings] of data.blocks){
   if(!t)continue
   for(const ring of rings) {
@@ -164,18 +174,22 @@ for(const [t,...rings] of data.blocks){
       // El callejón sin salida conserva dos aceras anchas junto a una
       // única vía estrecha. No hay postes ni estacionamiento en su interior.
       const minimo=.6
-      if(tramo.L>=3.5 && tramo.semicalzada>=minimo && tramo.semicalzada<13.1)tramos.push(tramo)
+      if(tramo.L>=3.5 && tramo.semicalzada>=minimo && tramo.semicalzada<13.1){
+        tramos.push(tramo)
+        lineas.push(borde(a,sinMedir(p,source[i],1),a.hastaEsquina??sinMedir(ring[j],source[j],1),null,null,bordillosPrevios))
+      }
     }
   }
 }
 
 // Las manzanas de suelo están separadas de las de fachadas en city.json.
 // Identificar el bordillo paralelo por la distancia a la línea del muro.
-export function juntoAlFrente(x,z,u,v) {
-  return tramos.some(t=>{
-    const a=x-t.x0,b=z-t.z0
-    if(Math.abs(a*t.nx+b*t.nz-t.anchoAcera)>.46 || Math.abs(u*t.nx+v*t.nz)>.04)return false
-    const s=a*t.dx+b*t.dz
+export function juntoAlFrente(p,q,fp,fq) {
+  const [x,z]=sinMedir(p,fp,0),[a,b]=sinMedir(q,fq,0),l=Math.hypot(a-x,b-z),X=(x+a)/2,Z=(z+b)/2
+  return lineas.some(t=>{
+    const u=X-t.x0,v=Z-t.z0
+    if(Math.abs(u*t.nx+v*t.nz-t.anchoAcera)>.46 || Math.abs((a-x)*t.nx+(b-z)*t.nz)>.04*l)return false
+    const s=u*t.dx+v*t.dz
     return s>-.73 && s<t.L+.73
   })
 }

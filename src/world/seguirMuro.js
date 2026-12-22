@@ -1,4 +1,4 @@
-import { trazo } from './startBlocks'
+import data, { trazo } from './startBlocks'
 import { desplazar } from './anchosMedidos'
 
 // Los puntos escritos a mano junto a una fachada acompañan a su muro cuando la
@@ -71,4 +71,36 @@ export function seguirTrazado(x, z) {
   if (!b) return lleva(m, Math.max(0, 1 - m.d / PATIO))
   const k = b.d + m.d > 1e-6 ? m.d / (b.d + m.d) : 0
   return [x + m.m[0] * (1 - k) + b.m[0] * k, z + m.m[1] * (1 - k) + b.m[1] * k]
+}
+
+// Postes y árboles sueltos que se colocaron a ojo, a tantos metros de una fachada:
+// los que caen en la cuneta o en la calzada vuelven a la acera, a `margen` del canto.
+const cantos = new Map()
+for (const [tipo, ...rings] of data.blocks) {
+  if (tipo) continue
+  for (const ring of rings) {
+    const giro = Math.sign(ring.reduce((s, [x, z], i) => { const [a, b] = ring[(i + 1) % ring.length]; return s + x * b - a * z }, 0))
+    ring.forEach(([x, z], i) => {
+      const [a, b] = ring[(i + 1) % ring.length], L = Math.hypot(a - x, b - z)
+      if (L < 0.05) return
+      const e = { x, z, L, ux: (a - x) / L, uz: (b - z) / L, giro }
+      for (let c = Math.floor((Math.min(x, a) - 4) / C); c <= Math.floor((Math.max(x, a) + 4) / C); c++)
+        for (let f = Math.floor((Math.min(z, b) - 4) / C); f <= Math.floor((Math.max(z, b) + 4) / C); f++) {
+          const id = c * 8192 + f
+          if (!cantos.has(id)) cantos.set(id, [])
+          cantos.get(id).push(e)
+        }
+    })
+  }
+}
+export function subirALaAcera([x, z], margen = 0.35) {
+  let d = 4, sitio = null
+  for (const e of cantos.get(Math.floor(x / C) * 8192 + Math.floor(z / C)) || []) {
+    const s = Math.max(0, Math.min(e.L, (x - e.x) * e.ux + (z - e.z) * e.uz)), a = e.x + e.ux * s, b = e.z + e.uz * s, h = Math.hypot(a - x, b - z)
+    if (h >= d) continue
+    d = h
+    const nx = -e.uz * e.giro, nz = e.ux * e.giro
+    sitio = (x - a) * nx + (z - b) * nz >= margen ? null : [a + nx * margen, b + nz * margen]
+  }
+  return sitio || [x, z]
 }

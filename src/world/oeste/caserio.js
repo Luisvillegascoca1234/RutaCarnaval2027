@@ -1,6 +1,7 @@
 import { altitude, cerroLibre } from '../grade'
 import { hillFloor } from '../hill'
 import { huellas } from './huellas'
+import { seguirTrazado } from '../seguirMuro'
 
 // Las casas que se ven por encima de las fachadas, desde las calles altas y
 // desde el cerro: volumen, cubierta y ventanas menudas sobre la huella real.
@@ -10,6 +11,16 @@ const lado = 48, terraplen = [0x85705a, 0x7b6751, 0x8f7a62]
 const suelo = (x, z) => altitude(x, z) + hillFloor(x, z)
 const num = (s) => parseInt(s, 36)
 const oscuro = (c, f) => [16, 8, 0].reduce((q, s) => q | Math.min(255, Math.round(((c >> s) & 255) * f)) << s, 0)
+
+// Cada casa se desplaza entera lo que la esquina suya que más arrastra el muro.
+function conSuMuro(casa) {
+  const { x, z, w, d, a } = casa, u = Math.cos(a), v = Math.sin(a)
+  let mayor = 0
+  for (const [s, t] of [[0, 0], [-w, -d], [w, -d], [w, d], [-w, d]]) {
+    const X = x + s * u - t * v, Z = z + s * v + t * u, [A, B] = seguirTrazado(X, Z), m = Math.hypot(A - X, B - Z)
+    if (m > mayor) { mayor = m; casa.x = x + A - X; casa.z = z + B - Z }
+  }
+}
 
 // enCerro separa las que se levantan sobre el cerro (ladera.js) de las que están
 // entre las manzanas.
@@ -22,6 +33,7 @@ export function caserioOeste(conjunto, enCerro = false) {
     if (hillFloor(x, z) > .5 !== enCerro) continue
     const c = h.slice(12).replace(/./g, '$&$&')
     const casa = { x, z, w: num(h.slice(6, 8)) / 4, d: num(h.slice(8, 10)) / 4, a: num(h[10]) * Math.PI / 36, n: +h[11], c: parseInt(c, 16), k: (Math.imul(Math.round(x * 2), 7919) ^ Math.imul(Math.round(z * 2), 104729)) >>> 0 }
+    conSuMuro(casa)
     const id = Math.floor(x / lado) + ',' + Math.floor(z / lado)
     if (!celdas.has(id)) celdas.set(id, [])
     celdas.get(id).push(casa)

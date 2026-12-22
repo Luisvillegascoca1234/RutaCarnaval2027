@@ -19,7 +19,7 @@ function pinkyCocha(g, detalle) {
     box(W * 0.5, 4.18, 0.34, W * 0.88, 0.16, 0.68, cal)
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * b
-      panel(x, 1.75, 0.08, b * 0.55, 3.05, i === 0 ? 0x363433 : nogal, i === 0 ? 'cortina' : 'madera')
+      panel(x, 1.75, 0.1, b * 0.55, 3.05, i === 0 ? 0x363433 : nogal, i === 0 ? 'cortina' : 'madera')
     }
   } else {
     railing(W * 0.5, 4.72, 0.62, W * 0.84, 0.86, 0xd8a89a, true)
