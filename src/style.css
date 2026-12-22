@@ -792,53 +792,38 @@ iframe {
   border-color: #151213;
 }
 
-/* El selector comparte el estilo de los controles del paseo. El menú
-   nativo conserva el teclado y el selector táctil del teléfono. */
-.walk .walk-tools {
-  pointer-events: none;
-}
-.walk .walk-tools > * {
-  pointer-events: auto;
-}
-.walk .walk-tools label.street-jump {
+/* Botones de la portada y barra de la guía del carnaval. */
+.launch-options {
   display: flex;
   align-items: center;
-  gap: 7px;
-  width: auto;
-  padding: 0 13px;
-  position: relative;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+  gap: 14px;
+  margin-top: clamp(24px, 4.25vh, 54px);
 }
-.walk .street-jump svg:last-of-type {
-  width: 15px;
+.launch-options .launch {
+  margin: 0;
 }
-.walk .street-jump select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
+.guided {
+  min-height: clamp(54px, 6.6vh, 74px);
+  font-size: clamp(15px, 1.15vw, 20px);
+  border-color: #ffffff73;
 }
-.walk .street-jump:hover {
-  background: #191614ed;
+.guided svg.lucide {
+  width: 16px;
+  height: 16px;
 }
-.walk .street-jump:focus-within,
-.walk .reference-steps label:focus-within {
-  outline: 2px solid var(--yellow);
-  outline-offset: 2px;
+.a-la-ciudad span {
+  display: none;
 }
-.walk select :is(optgroup, option) {
-  background: #161313;
-  color: white;
-}
-.walk .pick .street-title {
-  max-width: min(65vw, 790px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.clean .street-jump {
-  visibility: hidden;
+@media (min-width: 1280px) {
+  .a-la-ciudad {
+    display: flex;
+    width: auto;
+    padding: 0 17px;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .a-la-ciudad span {
+    display: inline;
+  }
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
-const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', args: process.env.CHROME_ARGS?.split(' ') })
 const server = await createServer({
   configFile: false,
   server: { host: '127.0.0.1', port: 0, hmr: false, open: false },
@@ -282,16 +282,16 @@ try {
     await hit('Entrar al Santuario').click()
     await hit('Detener visita').waitFor()
     await hit('Salir al atrio').waitFor()
-    assert.match(await view.locator('.walk-index').innerText(), /interior/i)
+    assert.equal(await view.locator('.hud-lugar h2').innerText(), 'Santuario del Socavón')
     await hit('Ir al altar').click()
     await hit('Detener visita').waitFor()
     await hit('Salir al atrio').waitFor()
-    await hit('Vista aérea').click()
-    await hit('A pie').click()
+    await view.keyboard.press('v')
+    await view.locator('.aerial').waitFor()
+    await hit('Primera persona').click()
     await hit('Salir al atrio').click()
     await hit('Detener visita').waitFor()
     await hit('Entrar al Santuario').waitFor()
-    assert.doesNotMatch(await view.locator('.walk-index').innerText(), /interior/i)
     await view.close()
   }
   assert.deepEqual(errors, [])

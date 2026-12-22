@@ -6,9 +6,12 @@ const server = await preview({
   logLevel: 'error',
 })
 const b = await chromium.launch({
-  channel: process.env.CHROME_CHANNEL || 'chrome',
-})
+  channel: process.env.CHROME_CHANNEL || 'chrome', args: process.env.CHROME_ARGS?.split(' ') })
 const errors = []
+const comparar = async (page) => {
+  await page.getByRole('button', { name: 'Ajustes', exact: true }).click()
+  await page.getByLabel('Comparar con Street View').click()
+}
 try {
   for (const [url, ids] of [
     [new URL('../vistas/Oruro-a-pie.html', import.meta.url).href, [81, 100, 49, 41]],
@@ -24,6 +27,10 @@ try {
       if (e.type() === 'error') errors.push(e.location().url + ' ' + e.text().slice(0, 300))
     })
     page.setDefaultTimeout(30000)
+    await page.addInitScript(() => {
+      if (location.protocol !== 'about:')
+        localStorage.setItem('oruro-debug', '{"activo":true,"velocidad":1}')
+    })
     if (local) await page.context().setOffline(true)
     await page.goto(new URL('Fachadas.html', url).href)
     assert.equal(await page.locator('img').count(), 24)
@@ -52,7 +59,7 @@ try {
       assert.equal(entry, (local ? '../Carnaval%20de%20Oruro.html#' : '../index.html#') + target)
     }
     await page.locator('a[href$="#vista-93-catedral"]').click()
-    await page.getByRole('button', { name: 'Comparar con Street View' }).click()
+    await comparar(page)
     const tower = page.getByRole('button', { name: 'Catedral', exact: true })
     assert.equal(await tower.getAttribute('aria-pressed'), 'true')
     assert.equal(await page.locator('.reference select').inputValue(), '92')
@@ -101,19 +108,17 @@ try {
         }, src)
       }
       await cards.nth(id - 1).click()
-      await page.locator('.street-level .facades[aria-pressed=true]').waitFor()
+      await page.locator('.street-level:not(.con-carnaval)').waitFor()
       await page.waitForFunction(
-        () => /\d\s*(?:K?M)\b/.test(document.querySelector('.walk-index').innerText),
+        () => /alto \d/.test(document.querySelector('.hud-datos')?.innerText),
         null,
         { timeout: 10000 },
       )
-      await page.getByRole('button', { name: 'Comparar con Street View' }).waitFor()
       await page.waitForTimeout(450)
-      const current = await page.locator('.walk-index').innerText()
+      const current = await page.locator('.hud-datos').innerText()
       console.log(local ? 'offline' : 'web', id, page.url(), current)
-      assert.ok(current.includes('FACHADAS'))
       if (local) {
-        await page.getByRole('button', { name: 'Comparar con Street View' }).click()
+        await comparar(page)
         assert.equal(await page.locator('.reference select').inputValue(), String(id - 1))
         if (side) assert.ok(await page.locator('.look-around [aria-pressed=true]').isVisible())
       }

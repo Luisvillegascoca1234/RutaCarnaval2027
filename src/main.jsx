@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { VIEW_COUNT, STREET_VIEW_COUNT } from './world/counts.js'
 import {
   Route,
   Map,
@@ -24,30 +23,19 @@ import {
   LocateFixed,
   BookOpen,
   Box,
+  Footprints,
 } from 'lucide-react'
 import { stops, count, pad, km, photo, media, total } from './route.js'
 import './style.css'
 import './responsive.css'
-import './world/walk.css'
-import './world/animated-map.css'
-
-let referencesPromise = null
-let referencesModule = null
-function loadReferences() {
-  if (referencesModule) return Promise.resolve(referencesModule)
-  referencesPromise ??= import('./world/references').then((mod) => {
-    referencesModule = mod
-    return mod
-  })
-  return referencesPromise
-}
+import './world/juego.css'
 
 const loadWalk = () => import('./world/Walk.jsx')
 const initialWalk = location.hash !== '#guia' ? loadWalk() : null
 const RouteMap = lazy(() => import('./Map.jsx'))
 const Walk = lazy(() => initialWalk ?? loadWalk())
 const modes = [
-  ['paseo', 'Mapa 3D', Box],
+  ['paseo', 'En 3D', Box],
   ['mapa', 'Plano', Map],
   ['recorrido', 'Guía', Route],
   ['calle', 'Street View', PersonStanding],
@@ -141,24 +129,16 @@ function Deck({ active, select }) {
   )
 }
 
-function Header({ change, mode, openInfo, home }) {
-  const [music, setMusic] = useState(false)
-  const [full, setFull] = useState(false)
-  const audio = useRef(null)
+function Header({ change, mode, openInfo, home, ciudad, music, setMusic }) {
+  const [full, setFull] = useState(!!document.fullscreenElement)
   useEffect(() => {
     const refresh = () => setFull(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange', refresh)
     return () => document.removeEventListener('fullscreenchange', refresh)
   }, [])
-  function toggleSound() {
-    const track = audio.current
-    track.volume = 0.48
-    if (track.paused) track.play().catch(() => setMusic(false))
-    else track.pause()
-  }
   return (
     <header>
-      <button className="brand" onClick={home} aria-label="Oruro, volver a la portada">
+      <button className="brand" onClick={home} aria-label="Carnaval de Oruro, volver a la portada">
         <img src={media('/mascara.svg')} alt="" />
         <span>
           ORURO<small>BOLIVIA</small>
@@ -173,18 +153,14 @@ function Header({ change, mode, openInfo, home }) {
         ))}
       </nav>
       <div className="utilities">
-        <audio
-          loop
-          preload="none"
-          src={media('/banda.mp3')}
-          ref={audio}
-          onPlay={() => setMusic(true)}
-          onPause={() => setMusic(false)}
-        />
+        <Icon className="a-la-ciudad" label="Volver a la ciudad" onClick={ciudad}>
+          <Footprints />
+          <span>Volver a la ciudad</span>
+        </Icon>
         <Icon
           label={music ? 'Silenciar música' : 'Activar música'}
           aria-pressed={music}
-          onClick={toggleSound}
+          onClick={() => setMusic(!music)}
         >
           {music ? <Volume2 /> : <VolumeX />}
         </Icon>
@@ -211,22 +187,9 @@ function Header({ change, mode, openInfo, home }) {
 function Dialog({ kind, stop, close }) {
   const el = useRef(null)
   const about = kind === 'about'
-  const [counts, setCounts] = useState({ views: VIEW_COUNT, streetViews: STREET_VIEW_COUNT })
   useEffect(() => {
     el.current.showModal()
   }, [])
-  useEffect(() => {
-    if (!about) return
-    let mounted = true
-    Promise.all([loadReferences(), import('./world/vistasCentro')]).then(
-      ([{ views }, { streetViews }]) => {
-        if (mounted) setCounts({ views: views.length, streetViews: streetViews.length })
-      },
-    )
-    return () => {
-      mounted = false
-    }
-  }, [about])
   return (
     <dialog
       ref={el}
@@ -251,33 +214,22 @@ function Dialog({ kind, stop, close }) {
             </p>
             <h3>Cómo recorrerlo</h3>
             <p>
-              En el mapa 3D, pulsa una calle para caminar hasta allí o usa W, A, S y D. Mantén Mayús
-              para correr. Arrastra para girar la cámara y usa la rueda o dos dedos para acercarte.
-              En el móvil, mueve el mando de la izquierda para caminar.
+              «Ver la entrada en 3D» te lleva al inicio de la ruta con comparsas y graderías. El
+              desfile avanza solo hasta que pulses «Pausar» o empieces a caminar. Usa las flechas
+              para cambiar de parada y «Salir» para dejar las calles despejadas.
             </p>
             <p>
-              Empiezas en la plaza 10 de Febrero sin comparsas para recorrer la ciudad con calma.
-              Pulsa «Simular entrada del carnaval» para ir al inicio y vivir el desfile, o «Seguir
-              ruta» para avanzar con la entrada. Con «A pie» bajas a la altura de los ojos, con V
-              cambias de perspectiva y con R vuelves a la parada más cercana. Pulsa las etiquetas de
-              las comparsas para conocerlas.
+              Muévete con W, A, S y D, corre con Mayús y arrastra para mirar. Con V cambias a la
+              vista aérea, donde puedes pulsar las etiquetas de las comparsas para conocerlas y
+              acompañarlas. En el móvil, camina con el mando de la izquierda.
             </p>
             <p>
-              Elige «Calles» para visitar la plaza por Bolívar, la 6 de Octubre, Potosí, Pagador y
-              las calles vecinas. Pulsa el nombre del lugar para saltar a otro punto de la misma
-              calle o volver a las paradas del carnaval.
+              El botón de las huellas te devuelve a la ciudad, al mismo sitio donde estabas. Allí se
+              explora con el mapa y no hay desfile.
             </p>
             <p>
-              El botón de la casa despeja la calle para ver las fachadas. «Comparar con Street View»
-              busca una referencia cercana entre {counts.views} vistas del recorrido y{' '}
-              {counts.streetViews} encuadres de las calles del centro. Las flechas pasan de un punto
-              a otro. «Alinear» acerca la cámara 3D al punto de captura. Mientras comparas, se
-              ocultan los dos viaductos ausentes en las panorámicas antiguas. Al caminar reaparecen.
-            </p>
-            <p>
-              Para entrar al Socavón, pulsa el icono de la iglesia y elige «Entrar al Santuario».
-              También puedes subir las escalinatas y cruzar la puerta derecha a pie. Dentro, cambia
-              a vista aérea para ver la nave sin cubierta.
+              Para entrar al Socavón, acércate al atrio y pulsa «Entrar al Santuario». También
+              puedes subir las escalinatas y cruzar la puerta derecha a pie.
             </p>
             <p>
               Las manzanas siguen las calles de OpenStreetMap. Recreamos las fachadas a partir de
@@ -418,13 +370,7 @@ function Street({ stop, step, go, change, timer, playing }) {
         </Icon>
         <div className="street-text" aria-live="polite">
           <small>
-            {stop.view?.id ? (
-              <>Fachadas · {stop.view.street}</>
-            ) : (
-              <>
-                PARADA {pad(step + 1)} / {count} · {km(stop.meter)}
-              </>
-            )}
+            PARADA {pad(step + 1)} / {count} · {km(stop.meter)}
           </small>
           <h2>{stop.name}</h2>
           <p>
@@ -463,58 +409,38 @@ function Street({ stop, step, go, change, timer, playing }) {
   )
 }
 
+// Los enlaces #3d y #carnaval abren el desfile. El resto entra a la ciudad.
+const conDesfile = ['#3d', '#carnaval'].includes(location.hash)
+
 function App() {
-  const isDefaultStart = !location.hash || location.hash === '#mapa-3d'
   const [mode, setMode] = useState(location.hash === '#guia' ? 'recorrido' : 'paseo')
   const [active, setActive] = useState(
     {
       '#guia': -1,
       '#socavon': 13,
-      '#plaza': 8,
-      '#adolfo-mier': 8,
       '#mercado': 5,
       '#velasco': 6,
       '#civica': 11,
       '#3d': 0,
       '#carnaval': 0,
-    }[location.hash] ?? (isDefaultStart ? 8 : 0),
+    }[location.hash] ?? 8,
   )
   const walked = useRef(null)
-  const startInPlaza = useRef(isDefaultStart)
+  const [paseo, setPaseo] = useState({ carnaval: conDesfile, simular: false })
+  const [music, setMusic] = useState(false)
+  const audio = useRef(null)
   const [dialog, setDialog] = useState(null)
   const [playing, setPlaying] = useState(false)
   const [hidden, setHidden] = useState(document.hidden)
-  const [refs, setRefs] = useState(() => referencesModule)
   const step = Math.max(0, active),
     stop = stops[step]
   const intro = active < 0,
     last = active === count - 1
-  const lastWalk = walked.current
-  const needsNearStreet =
-    mode === 'calle' && !playing && !!lastWalk?.houses && lastWalk.index === step
-  useEffect(() => {
-    if (!needsNearStreet || refs) return
-    let mounted = true
-    loadReferences().then((mod) => {
-      if (mounted) setRefs(mod)
-    })
-    return () => {
-      mounted = false
-    }
-  }, [needsNearStreet, refs])
-  const nearStreet = needsNearStreet && refs ? refs.nearbyView(lastWalk) : null
-  const streetStop = nearStreet
-    ? {
-        ...stop,
-        view: nearStreet,
-        url: nearStreet.url,
-        meter: nearStreet.at,
-        name: nearStreet.name,
-        description: nearStreet.id
-          ? 'Vuelve al mapa 3D para seguir por esta calle. Las flechas te llevan a las paradas del carnaval.'
-          : stop.description,
-      }
-    : stop
+  const toggleMusic = (on) => {
+    audio.current.volume = 0.48
+    if (on) audio.current.play().catch(() => setMusic(false))
+    else audio.current.pause()
+  }
   const running = playing && !dialog && !hidden
   const select = (i, auto = false) => {
     setActive(i)
@@ -529,27 +455,46 @@ function App() {
       next={() => select(step + 1, true)}
     />
   )
-  const change = (id) => {
-    if (mode === id) return
-    startInPlaza.current = false
-    setPlaying(false)
-    if (id !== 'recorrido' && intro) setActive(0)
-    if (mode === 'paseo' && walked.current) {
-      setActive(walked.current.index)
-      if (id === 'calle' && walked.current.houses && !refs) {
-        loadReferences().then(setRefs)
-      }
-    }
-    if (id === 'paseo' || mode === 'paseo')
-      history.replaceState(null, '', id === 'paseo' ? '#mapa-3d' : '#guia')
+  const ir = (id) => {
+    if (id !== 'paseo') history.replaceState(null, '', '#guia')
     setMode(id)
   }
-  const home = () => {
-    startInPlaza.current = false
+  const change = (id) => {
+    if (mode === id) return
+    setPlaying(false)
+    if (id === 'paseo') return desfile(false)
+    if (intro && id !== 'recorrido') setActive(0)
+    ir(id)
+  }
+  // El desfile empieza siempre en la parada elegida; la ciudad recuerda dónde
+  // estabas antes de abrir la guía.
+  const ciudadAntes = useRef(null)
+  const desfile = (simular) => {
     walked.current = null
-    history.replaceState(null, '', '#guia')
+    setPlaying(false)
+    if (intro) setActive(0)
+    history.replaceState(null, '', '#3d')
+    setPaseo({ carnaval: true, simular })
+    ir('paseo')
+  }
+  const ciudad = () => {
+    const antes = ciudadAntes.current
+    walked.current = antes
+    setPlaying(false)
+    setActive(antes?.index ?? 8)
+    history.replaceState(null, '', antes?.distance ? '#mapa-3d' : '#ciudad')
+    setPaseo({ carnaval: false, simular: false })
+    ir('paseo')
+  }
+  const abrirCarnaval = () => {
+    const w = walked.current
+    if (w?.houses) ciudadAntes.current = w
+    setActive(w && !w.houses ? w.index : -1)
+    ir('recorrido')
+  }
+  const home = () => {
     select(-1)
-    setMode('recorrido')
+    ir('recorrido')
   }
   useEffect(() => {
     const visibility = () => setHidden(document.hidden)
@@ -577,7 +522,25 @@ function App() {
   })
   return (
     <div className={'app ' + mode + (intro ? ' portada' : '')}>
-      <Header mode={mode} change={change} home={home} openInfo={() => setDialog('about')} />
+      <audio
+        loop
+        preload="none"
+        src={media('/banda.mp3')}
+        ref={audio}
+        onPlay={() => setMusic(true)}
+        onPause={() => setMusic(false)}
+      />
+      {mode !== 'paseo' && (
+        <Header
+          mode={mode}
+          change={change}
+          home={home}
+          ciudad={ciudad}
+          music={music}
+          setMusic={toggleMusic}
+          openInfo={() => setDialog('about')}
+        />
+      )}
       {mode === 'recorrido' && (
         <>
           <div className="backdrop" aria-hidden="true">
@@ -614,9 +577,9 @@ function App() {
                   </span>
                 </div>
                 <div className="launch-options">
-                  <button className="primary launch" onClick={() => change('paseo')}>
+                  <button className="primary launch" onClick={() => desfile(true)}>
                     <Box />
-                    Caminar en 3D
+                    Ver la entrada en 3D
                   </button>
                   <button className="secondary guided" onClick={() => select(0, true)}>
                     <Play fill="currentColor" /> Iniciar recorrido
@@ -670,27 +633,19 @@ function App() {
           <RouteMap index={step} go={select} change={change} timer={timer} running={running} />
         </Suspense>
       )}
-      {mode === 'calle' &&
-        (needsNearStreet && !refs ? (
-          <div className="loading">Preparando Street View…</div>
-        ) : (
-          <Street
-            stop={streetStop}
-            step={step}
-            go={select}
-            change={change}
-            timer={timer}
-            playing={playing}
-          />
-        ))}
+      {mode === 'calle' && (
+        <Street stop={stop} step={step} go={select} change={change} timer={timer} playing={playing} />
+      )}
       {mode === 'paseo' && (
-        <Suspense fallback={<div className="loading">Preparando las calles de Oruro…</div>}>
+        <Suspense fallback={<div className="loading">Cargando Oruro…</div>}>
           <Walk
             index={step}
             remember={walked}
-            change={change}
-            paused={Boolean(dialog)}
-            startInPlaza={startInPlaza.current}
+            carnaval={paseo.carnaval}
+            simular={paseo.simular}
+            abrirCarnaval={abrirCarnaval}
+            musica={music}
+            cambiarMusica={toggleMusic}
           />
         </Suspense>
       )}

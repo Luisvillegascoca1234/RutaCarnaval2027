@@ -1,42 +1,35 @@
-import { isViewHash, STREET_MENU, getViewData, loadViewData } from './viewLinks'
-import React, { useRef, useEffect, useState } from 'react'
+import { isViewHash, getViewData, loadViewData } from './viewLinks'
+import React, { lazy, Suspense, useRef, useEffect, useState } from 'react'
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  RotateCcw,
-  Sun,
-  Sunset,
-  Footprints,
-  Pause,
-  Maximize2,
-  Move,
-  Mouse,
-  Navigation,
-  Eye,
-  EyeOff,
-  Plus,
-  Minus,
-  Box,
-  PersonStanding,
-  Drama,
-  Music2,
-  Flower2,
-  Flag,
-  Store,
-  X,
-  MousePointerClick,
-  House,
-  PanelsTopLeft,
-  ExternalLink,
   Church,
   DoorOpen,
+  Drama,
+  ExternalLink,
+  Flag,
+  Flower2,
+  Footprints,
   LocateFixed,
-  Signpost,
+  Minus,
+  Music2,
+  Navigation2,
+  Pause,
+  PersonStanding,
+  Plus,
+  Settings,
+  Store,
+  Undo2,
+  X,
 } from 'lucide-react'
-import { stops, pad, km } from '../route'
+import { stops, pad } from '../route'
 import { startWalk } from './walk.js'
 import { nodes } from './path'
+import { llegada, lugarCerca } from './lugares'
+import Ajustes, { VELOCIDAD_MAX } from './Ajustes'
+
+const CityMap = lazy(() => import('./CityMap'))
 
 const topics = [
   [
@@ -107,53 +100,8 @@ function Stick({ engine }) {
         engine.current?.setStick(0, 0, false)
       }}
     >
-      <span ref={thumb}>
-        <Move />
-      </span>
+      <span ref={thumb} />
     </div>
-  )
-}
-
-if (typeof location !== 'undefined' && isViewHash(location.hash)) loadViewData()
-
-const fallbackInterest = STREET_MENU.interest.map(([id, street]) => ({ id, street }))
-const fallbackPrimary = STREET_MENU.primary.map(([id, street]) => ({ id, street }))
-const fallbackOther = STREET_MENU.other.map(([id, street]) => ({ id, street }))
-
-function Streets({ jumpById, viewData, ensureViewData }) {
-  const interest = viewData ? viewData.interestZones : fallbackInterest
-  const primary = viewData ? viewData.primaryStreets : fallbackPrimary
-  const other = viewData ? viewData.otherStreets : fallbackOther
-  const options = (points) =>
-    points.map((v) => (
-      <option key={v.id} value={v.id}>
-        {v.street}
-        {v.id === 'plazaCalle' && ' · Bolívar'}
-      </option>
-    ))
-  return (
-    <label
-      className="icon street-jump"
-      title="Explorar calles y zonas de interés"
-      onMouseEnter={ensureViewData}
-    >
-      <Signpost />
-      <span>Calles</span>
-      <ChevronDown />
-      <select
-        aria-label="Explorar calles y zonas de interés"
-        value=""
-        onFocus={ensureViewData}
-        onChange={(e) => jumpById(e.target.value)}
-      >
-        <option disabled value="">
-          Ir a una calle o zona
-        </option>
-        <optgroup label="Zonas de interés">{options(interest)}</optgroup>
-        <optgroup label="Plaza y calles principales">{options(primary)}</optgroup>
-        <optgroup label="Otras calles">{options(other)}</optgroup>
-      </select>
-    </label>
   )
 }
 
@@ -261,49 +209,61 @@ function Reference({ stop, close, align, viewData }) {
   )
 }
 
-export default function Walk({ index, remember, change, paused, startInPlaza = false }) {
+if (typeof location !== 'undefined' && isViewHash(location.hash)) loadViewData()
+
+// Las ayudas se conservan entre visitas: al modelar se recarga muchas veces.
+const GUARDADO = 'oruro-debug'
+const DEBUG = { activo: false, velocidad: 5, paredes: false, volar: false }
+function leerDebug() {
+  try {
+    return { ...DEBUG, ...JSON.parse(localStorage.getItem(GUARDADO)) }
+  } catch {
+    return DEBUG
+  }
+}
+
+export default function Walk({ index, remember, carnaval, simular, abrirCarnaval, musica, cambiarMusica }) {
   const canvas = useRef(),
     mini = useRef(),
     overlay = useRef(),
     engine = useRef()
-  const [light, late] = useState(false),
-    [hide, hideUI] = useState(false)
   const [here, setHere] = useState(() => ({
     index,
     meter: nodes[index].meter,
     dist: 0,
     auto: false,
+    carnaval,
     aligned: getViewData()?.linkedView(location.hash) || null,
-    aerial:
-      !isViewHash(location.hash) &&
-      !['#mercado', '#velasco', '#3d', '#socavon', '#civica', '#plaza'].includes(location.hash),
+    aerial: ['#mapa-3d', '#carnaval'].includes(location.hash),
   }))
+  const [panel, setPanel] = useState('')
+  const [tarde, setTarde] = useState(false)
+  const [completa, setCompleta] = useState(!!document.fullscreenElement)
+  const [corre, setCorre] = useState(false)
+  const [debug, setDebug] = useState(leerDebug)
+  const [vuelta, setVuelta] = useState(null)
+  const [viaje, setViaje] = useState(0)
   const [info, inspect] = useState(null)
-  const [houses, showHouses] = useState(() => {
-    if (remember.current?.index === index) return !!remember.current.houses
-    return (
-      startInPlaza ||
-      ['#mercado', '#velasco'].includes(location.hash) ||
-      isViewHash(location.hash)
-    )
-  })
   const [compare, setCompare] = useState(false)
   const [viewData, setViewData] = useState(() => getViewData())
   const [error, setError] = useState('')
-  const ensureViewData = () => {
-    const cur = getViewData()
-    if (cur) {
-      if (!viewData) setViewData(cur)
-      return Promise.resolve(cur)
-    }
-    return loadViewData().then((d) => {
+  const enfocar = () => canvas.current?.focus({ preventScroll: true })
+  const ensureViewData = () =>
+    loadViewData().then((d) => {
       if (d) setViewData(d)
       return d
     })
-  }
+
   useEffect(() => {
-    if (houses || compare || isViewHash(location.hash)) ensureViewData()
-  }, [houses, compare])
+    if (compare || isViewHash(location.hash)) ensureViewData()
+  }, [compare])
+  const mostrar = (dato) => {
+    // Un alfiler de la vista aérea lleva directo al lugar, como en el mapa.
+    if (dato?.lugar) viajar({ lugar: dato.lugar })
+    else inspect(dato)
+  }
+  const alInspeccionar = useRef()
+  alInspeccionar.current = mostrar
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
       try {
@@ -314,10 +274,12 @@ export default function Walk({ index, remember, change, paused, startInPlaza = f
           index,
           setHere,
           remember,
-          inspect,
-          houses,
+          (dato) => alInspeccionar.current(dato),
+          !carnaval,
         )
-        canvas.current.focus({ preventScroll: true })
+        if (simular) engine.current.simulateCarnival()
+        aplicar(debug)
+        enfocar()
       } catch (e) {
         console.error(e)
         setError(e.message)
@@ -328,385 +290,316 @@ export default function Walk({ index, remember, change, paused, startInPlaza = f
       engine.current?.dispose()
     }
   }, [])
+
+  function aplicar(d) {
+    engine.current?.ayudar({
+      velocidad: d.activo ? d.velocidad : 1,
+      paredes: d.activo && d.paredes,
+      volar: d.activo && d.volar,
+    })
+  }
+  function cambiarDebug(cambios) {
+    const d = { ...debug, ...cambios }
+    d.velocidad = Math.max(1, Math.min(VELOCIDAD_MAX, d.velocidad))
+    setDebug(d)
+    aplicar(d)
+    if (!d.activo) setCompare(false)
+    try {
+      localStorage.setItem(GUARDADO, JSON.stringify(d))
+    } catch {
+      // Sin almacenamiento, las ayudas duran lo que dure la página.
+    }
+  }
+  function abrir(cual) {
+    setPanel(cual)
+    setVuelta(null)
+    engine.current?.pause(!!cual, cual === 'ajustes')
+    if (!cual) enfocar()
+  }
+
+  // Un viaje se puede deshacer durante unos segundos.
+  function viajar(punto) {
+    const antes = engine.current.pose()
+    const { lugar } = punto
+    abrir('')
+    inspect(null)
+    if (here.carnaval) engine.current.showFestival(false)
+    const listo = lugar?.parada != null
+      ? (engine.current.teleport(lugar.parada), Promise.resolve(true))
+      : engine.current.viajar(lugar ? llegada(lugar) : punto)
+    listo.then((ok) => {
+      if (!ok) return
+      setViaje((n) => n + 1)
+      setVuelta(antes)
+    })
+  }
   useEffect(() => {
-    engine.current?.pause(paused)
-  }, [paused])
-  const go = (i) => {
-    inspect(null)
-    engine.current?.teleport(i)
-    canvas.current.focus({ preventScroll: true })
-  }
-  const simulateCarnival = () => {
-    inspect(null)
-    setCompare(false)
-    showHouses(false)
-    engine.current?.simulateCarnival()
-    canvas.current?.focus({ preventScroll: true })
-  }
+    if (!vuelta) return
+    const t = setTimeout(() => setVuelta(null), 6000)
+    return () => clearTimeout(t)
+  }, [vuelta])
+
   function jump(view, hash) {
     if (!engine.current || !view) return
     inspect(null)
-    if (!houses) {
-      engine.current.showFestival(false)
-      showHouses(true)
-    }
-    if (engine.current.matchView(view, hash)) {
-      // Mantener el selector al día aun si todavía se está cargando la manzana.
-      setHere((prev) => ({ ...prev, aligned: view, aerial: false }))
-    }
-    canvas.current.focus({ preventScroll: true })
-  }
-  function jumpById(id) {
-    const vd = getViewData()
-    if (vd) return jump(vd.streetById.get(id))
-    ensureViewData().then((d) => d && jump(d.streetById.get(id)))
-  }
-  function jumpHash(hash) {
-    if (!isViewHash(hash)) return
-    const vd = getViewData()
-    if (vd) return jump(vd.linkedView(hash), hash)
-    ensureViewData().then((d) => d && jump(d.linkedView(hash), hash))
+    if (here.carnaval) engine.current.showFestival(false)
+    if (engine.current.matchView(view, hash)) setHere((h) => ({ ...h, aligned: view, aerial: false }))
+    enfocar()
   }
   useEffect(() => {
-    const open = () => jumpHash(location.hash)
+    const open = () => {
+      const hash = location.hash
+      if (isViewHash(hash)) ensureViewData().then((d) => d && jump(d.linkedView(hash), hash))
+    }
     window.addEventListener('hashchange', open)
     return () => window.removeEventListener('hashchange', open)
-  }, [houses])
+  })
+  useEffect(() => {
+    const sync = () => setCompleta(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+
+  const caminando = here.left > 0 || here.alongside != null || here.auto || here.visiting
+  useEffect(() => {
+    const tecla = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      if (e.code === 'KeyM') abrir(panel === 'mapa' ? '' : 'mapa')
+      else if (e.code === 'Escape' && panel) abrir('')
+      else if (e.code === 'Escape' && !caminando && !document.fullscreenElement) abrir('ajustes')
+      else if (debug.activo && !panel && !here.aerial && /^(Equal|Minus|Numpad(Add|Subtract))$/.test(e.code))
+        cambiarDebug({ velocidad: debug.velocidad + (/Equal|Add/.test(e.code) ? 1 : -1) })
+      else return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    // En captura, antes que las teclas de caminar.
+    window.addEventListener('keydown', tecla, true)
+    return () => window.removeEventListener('keydown', tecla, true)
+  })
+
   const vd = viewData || getViewData()
   const i = here.index
-  const offRoute = !here.atTemple && !here.inside && here.dist > 17 && !here.inPlaza
-  const point = houses && here.aligned?.id ? here.aligned : null
-  const street = point && vd?.streetGroups.get(point.street)
-  const name = point
-    ? point.name
-    : here.inside
-      ? 'Santuario del Socavón'
-      : offRoute
-        ? here.street || 'Calles de Oruro'
-        : stops[i].name
-  const step = (delta) => {
-    if (point && street && vd) jump(vd.orientStreet(street[point.index + delta], point.direction))
-    else go(i + delta)
-  }
+  const point = here.aligned?.id ? here.aligned : null
+  const lugar = !here.carnaval && here.x != null ? lugarCerca(here.x, here.z) : null
+  const nombre = here.inside
+    ? 'Santuario del Socavón'
+    : here.carnaval
+      ? stops[i].name
+      : point
+        ? point.name
+        : lugar?.nombre || (here.inPlaza ? stops[8].name : here.street) || 'Oruro'
+  const detalle = here.carnaval
+    ? 'Parada ' + (i + 1) + ' de ' + stops.length
+    : point
+      ? point.street
+      : lugar && here.street !== nombre
+        ? here.street
+        : ''
   if (error)
     return (
       <div className="offline">
         <h2>No se pudo abrir la vista 3D</h2>
         <p>{error}</p>
-        <button className="primary" onClick={() => change('calle')}>
-          Ver Street View
-        </button>
       </div>
     )
+  const templo = here.inside || (here.atTemple && !here.auto)
   return (
-    <div className={'walk' + (hide ? ' clean' : '') + (here.aerial ? ' aerial' : ' street-level')}>
-      <canvas className="world" aria-label="Carnaval de Oruro en 3D" tabIndex="0" ref={canvas} />
-      <div className="walk-shade" />
+    <div
+      className={
+        'walk' +
+        (here.aerial ? ' aerial' : ' street-level') +
+        (here.carnaval ? ' con-carnaval' : '') +
+        (compare ? ' comparando' : '')
+      }
+    >
+      <canvas className="world" aria-label="Oruro en 3D" tabIndex="0" ref={canvas} />
       <MapNotes overlay={overlay} />
-      {houses &&
-        !here.inside &&
-        (compare ? (
-          vd && (
-            <Reference
-              stop={vd.nearbyView(here)}
-              viewData={vd}
-              align={jump}
-              close={() => {
-                if (!point) engine.current?.matchView(null)
-                setCompare(false)
-              }}
-            />
-          )
-        ) : (
+      {viaje > 0 && <div key={viaje} className="fundido" />}
+      <div className="hud-lugar">
+        <h2>{nombre}</h2>
+        {detalle && <p>{detalle}</p>}
+        {debug.activo && here.x != null && (
+          <p className="hud-datos">
+            x {Math.round(here.x)}, z {Math.round(here.z)}, alto {here.altura.toFixed(1)} m,{' '}
+            {here.fps} fps
+          </p>
+        )}
+      </div>
+      <button className="radar" aria-label="Abrir mapa" title="Mapa (M)" onClick={() => abrir('mapa')}>
+        <canvas width="380" height="284" ref={mini} />
+      </button>
+      <button
+        className="hud-boton engranaje"
+        aria-label="Ajustes"
+        title="Ajustes (Esc)"
+        onClick={() => abrir('ajustes')}
+      >
+        <Settings />
+      </button>
+      <div className="zoom-tools">
+        <button aria-label="Primera persona" title="Primera persona (V)" onClick={() => engine.current?.toggleView()}>
+          <PersonStanding />
+        </button>
+        <button
+          className="north"
+          title="Orientar al norte"
+          aria-label="Orientar al norte"
+          onClick={() => engine.current?.north()}
+        >
+          <svg width="25" height="25" viewBox="0 0 32 32">
+            <path d="M16 1 23 16H9Z" fill="#ff624a" />
+            <path d="M16 31 23 16H9Z" fill="#fff" />
+          </svg>
+        </button>
+        <button aria-label="Acercar" title="Acercar" onClick={() => engine.current?.zoom(-0.42)}>
+          <Plus />
+        </button>
+        <button
+          aria-label="Alejar"
+          title="Alejar"
+          disabled={here.far}
+          onClick={() => engine.current?.zoom(0.42)}
+        >
+          <Minus />
+        </button>
+      </div>
+      <Stick engine={engine} />
+      <button
+        className="correr"
+        aria-label="Correr"
+        aria-pressed={corre}
+        onClick={() => {
+          setCorre(!corre)
+          engine.current?.correr(!corre)
+        }}
+      >
+        <Footprints />
+      </button>
+
+      <div className="hud-centro">
+        {vuelta && (
           <button
-            className="compare"
-            aria-label="Comparar con Street View"
+            className="ficha fuerte"
             onClick={() => {
-              setCompare(true)
-              ensureViewData()
+              engine.current.viajar(vuelta)
+              setViaje((n) => n + 1)
+              setVuelta(null)
+              enfocar()
             }}
           >
-            <PanelsTopLeft />
-            <span>
-              Comparar<span> con Street View</span>
-            </span>
-          </button>
-        ))}
-      <div className="camera-tools">
-        <button
-          type="button"
-          className="camera-mode"
-          title="Cambiar perspectiva (V)"
-          onClick={() => engine.current?.toggleView()}
-        >
-          {here.aerial ? (
-            <>
-              <PersonStanding />A pie
-            </>
-          ) : (
-            <>
-              <Box />
-              Vista aérea
-            </>
-          )}
-        </button>
-        {here.inside && !here.nearAltar && !here.visiting && (
-          <button className="altar" onClick={() => engine.current?.visit(true)}>
-            <Footprints /> Ir al altar
+            <Undo2 /> Volver a donde estaba
           </button>
         )}
-        <div className="zoom-tools">
+        {(here.left > 0 || here.alongside != null) && !here.visiting ? (
           <button
-            className="north"
-            title="Orientar al norte"
-            aria-label="Orientar al norte"
-            onClick={() => engine.current?.north()}
+            className="ficha trip"
+            onClick={() => engine.current?.stopWalking()}
+            aria-label="Detener caminata"
           >
-            <svg width="25" height="25" viewBox="0 0 32 32">
-              <path d="M16 1 23 16H9Z" fill="#ff624a" />
-              <path d="M16 31 23 16H9Z" fill="#fff" />
-            </svg>
+            <Footprints />
+            {here.alongside != null ? topics[here.alongside][0] : here.left + ' m'}
+            <X />
           </button>
-          <button title="Acercar" aria-label="Acercar" onClick={() => engine.current?.zoom(-0.42)}>
-            <Plus />
-          </button>
-          <button
-            title="Alejar"
-            aria-label="Alejar"
-            disabled={here.far}
-            onClick={() => engine.current?.zoom(0.42)}
-          >
-            <Minus />
-          </button>
-        </div>
-      </div>
-      <div className="walk-tools">
-        <button
-          className="icon facades"
-          title={houses ? 'Mostrar carnaval' : 'Ver fachadas sin graderías'}
-          aria-label={houses ? 'Mostrar carnaval' : 'Ver fachadas sin graderías'}
-          aria-pressed={houses}
-          onClick={() => {
-            inspect(null)
-            setCompare(false)
-            engine.current?.showFestival(houses)
-            showHouses(!houses)
-          }}
-        >
-          <House />
-          {!houses && <span>Fachadas</span>}
-        </button>
-        {!here.inside && (
-          <Streets jumpById={jumpById} viewData={vd} ensureViewData={ensureViewData} />
+        ) : here.notice ? (
+          <div className="ficha edge">{here.notice}</div>
+        ) : (
+          here.edge && !debug.paredes && !debug.volar && (
+            <div className="ficha edge">Límite de la zona jugable</div>
+          )
         )}
-        {i === 8 && !here.inside && !compare && !point && (
+        {here.marcador && (
           <button
-            className="icon mier-jump"
-            title="Ver 766 Adolfo Mier"
-            aria-label="Ver 766 Adolfo Mier"
-            onClick={() => jumpHash('#adolfo-mier')}
+            className="ficha marcador"
+            aria-label={'Quitar marcador a ' + here.marcador.dist + ' m'}
+            title="Quitar marcador"
+            onClick={() => engine.current?.marcar(null)}
           >
-            <LocateFixed />
-            <span>766 Adolfo Mier</span>
+            <Navigation2 style={{ transform: 'rotate(' + here.marcador.giro + 'rad)' }} />
+            {here.marcador.dist} m
           </button>
         )}
-        {i !== 13 && !here.inside && (
-          <button
-            className="icon sanctuary"
-            aria-label="Ir al Socavón"
-            title="Ir al Socavón"
-            onClick={() => go(13)}
-          >
-            <Church />
-          </button>
-        )}
-        <button
-          className="icon hide-ui"
-          aria-label={hide ? 'Mostrar guía' : 'Ocultar guía'}
-          title={hide ? 'Mostrar guía' : 'Ocultar guía'}
-          onClick={() => hideUI(!hide)}
-        >
-          {hide ? <Eye /> : <EyeOff />}
-        </button>
-        <button
-          className="icon"
-          aria-label={light ? 'Luz de día' : 'Atardecer'}
-          title={light ? 'Luz de día' : 'Atardecer'}
-          onClick={() => {
-            late(!light)
-            engine.current?.light(!light)
-          }}
-        >
-          {light ? <Sun /> : <Sunset />}
-        </button>
-        <button
-          className="icon"
-          title="Volver a la parada (R)"
-          aria-label="Volver a la parada"
-          onClick={() => go(i)}
-        >
-          <RotateCcw />
-        </button>
-      </div>
-      <div className="walk-info">
-        <div className="walk-index">
-          <Navigation />
-          {point && street ? (
-            <>
-              {point.street} <i /> {point.index + 1} / {street.length}
-            </>
-          ) : (
-            <>
-              {here.inside ? 'Interior · ' : houses && 'Fachadas · '}
-              {offRoute ? (
-                Math.round(here.dist) + ' m de la ruta'
-              ) : (
-                <>
-                  Parada {pad(i + 1)} / 14 <i />
-                  {here.meter < 1000 ? Math.round(here.meter) + ' m' : km(here.meter)}
-                </>
-              )}
-            </>
-          )}
-        </div>
-        <div className="pick">
-          <h2 className={point ? 'street-title' : ''} title={name}>
-            {name}
-          </h2>
-          <ChevronDown />
-          <select
-            value={point?.id || i}
-            aria-label={
-              point ? 'Elegir un punto de la calle o una parada' : 'Ir a una parada en 3D'
-            }
-            onChange={(e) => {
-              const value = e.target.value
-              if (vd?.streetById.has(value)) jump(vd.streetById.get(value))
-              else go(Number(value))
-            }}
-          >
-            {point && street && (
-              <optgroup label={point.street}>
-                {street.map((v) => (
-                  <option value={v.id} key={v.id}>
-                    {v.index + 1} · {v.name}
-                  </option>
-                ))}
-              </optgroup>
+        {templo && (
+          <div className="grupo">
+            {here.inside && !here.nearAltar && !here.visiting && (
+              <button onClick={() => engine.current?.visit(true)}>
+                <Church /> Ir al altar
+              </button>
             )}
-            <optgroup label="Paradas del carnaval">
-              {stops.map((s, n) => (
-                <option value={n} key={n}>
-                  {pad(n + 1)} · {s.name}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </div>
-        <div className="walk-actions">
-          <button
-            className="icon"
-            aria-label={point ? 'Punto anterior de la calle' : 'Anterior en 3D'}
-            disabled={point ? !point.index : !i}
-            onClick={() => step(-1)}
-          >
-            <ChevronLeft />
-          </button>
-          <button
-            className="icon"
-            aria-label={point ? 'Punto siguiente de la calle' : 'Siguiente en 3D'}
-            disabled={point && street ? point.index === street.length - 1 : i === 13}
-            onClick={() => step(1)}
-          >
-            <ChevronRight />
-          </button>
-          {(i === 13 || here.inside) && !here.auto ? (
             <button
-              className="icon auto enter-sanctuary"
               onClick={() => {
                 inspect(null)
-                setCompare(false)
                 engine.current?.visit()
-                canvas.current?.focus({ preventScroll: true })
+                enfocar()
               }}
             >
               {here.visiting ? <Pause /> : <DoorOpen />}
-              {here.visiting
-                ? 'Detener visita'
-                : here.inside
-                  ? 'Salir al atrio'
-                  : 'Entrar al Santuario'}
+              {here.visiting ? 'Detener visita' : here.inside ? 'Salir al atrio' : 'Entrar al Santuario'}
             </button>
-          ) : houses && !here.auto ? (
-            <button
-              className="icon auto simulate-carnival"
-              aria-label="Simular entrada del carnaval"
-              title="Ir al inicio y simular la entrada del carnaval"
-              onClick={simulateCarnival}
-            >
-              <Drama />
-              <span className="carnival-full">
-                Simular entrada<span> del carnaval</span>
-              </span>
-              <span className="carnival-short" aria-hidden="true">
-                Carnaval
-              </span>
-            </button>
-          ) : (
-            <button
-              className="icon auto"
-              aria-pressed={here.auto}
-              onClick={() => engine.current?.follow()}
-            >
-              {here.auto ? <Pause /> : <Footprints />}
-              {here.auto
-                ? 'Pausar'
-                : here.meter >= nodes[13].meter - 1
-                  ? 'Reiniciar'
-                  : 'Seguir ruta'}
-            </button>
-          )}
-        </div>
-      </div>
-      <div className="walk-how">
-        {here.aerial && (
-          <span>
-            <MousePointerClick /> Clic para caminar
-          </span>
+          </div>
         )}
-        <span>
-          <b>W A S D</b>
-          {!here.aerial && ' Caminar'}
-        </span>
-        {!here.aerial && (
-          <span>
-            <b>Shift</b> Correr
-          </span>
+        {here.carnaval && (
+          <div className="grupo" role="group" aria-label="Carnaval">
+            <button
+              aria-label="Parada anterior"
+              disabled={!i}
+              onClick={() => engine.current?.teleport(i - 1)}
+            >
+              <ChevronLeft />
+            </button>
+            <button onClick={() => engine.current?.follow()}>
+              {here.auto ? <Pause /> : <Drama />}
+              {here.auto ? 'Pausar' : 'Seguir ruta'}
+            </button>
+            <button
+              aria-label="Parada siguiente"
+              disabled={i === stops.length - 1}
+              onClick={() => engine.current?.teleport(i + 1)}
+            >
+              <ChevronRight />
+            </button>
+            <button
+              onClick={() => {
+                inspect(null)
+                engine.current?.showFestival(false)
+                enfocar()
+              }}
+            >
+              <X /> Salir
+            </button>
+          </div>
         )}
-        <span>
-          <Mouse /> Arrastra para girar
-        </span>
+        {debug.activo && (
+          <div className="grupo velocidad" role="group" aria-label="Velocidad">
+            <button
+              aria-label="Más lento"
+              disabled={debug.velocidad <= 1}
+              onClick={() => cambiarDebug({ velocidad: debug.velocidad - 1 })}
+            >
+              <Minus />
+            </button>
+            <output>{debug.velocidad}×</output>
+            <button
+              aria-label="Más rápido"
+              disabled={debug.velocidad >= VELOCIDAD_MAX}
+              onClick={() => cambiarDebug({ velocidad: debug.velocidad + 1 })}
+            >
+              <Plus />
+            </button>
+          </div>
+        )}
       </div>
-      <Stick engine={engine} />
-      <button className="radar" aria-label="Mostrar mapa de la ruta" onClick={() => change('mapa')}>
-        <canvas width="480" height="360" ref={mini} />
-        <strong>N</strong>
-        <Maximize2 />
-        <small>{here.inside ? 'Santuario' : '© OpenStreetMap'}</small>
-      </button>
-      {here.left > 0 || here.alongside != null ? (
-        <button
-          className="trip"
-          onClick={() => engine.current?.stopWalking()}
-          aria-label="Detener caminata"
-        >
-          <Footprints />
-          {here.alongside != null ? topics[here.alongside][0] : here.left + ' m'} <X />
-        </button>
-      ) : here.notice ? (
-        <div className="edge">{here.notice}</div>
-      ) : (
-        here.edge && <div className="edge">Límite del área recreada · Pulsa ↺ para volver</div>
+
+      {compare && !here.inside && vd && here.x != null && (
+        <Reference
+          stop={vd.nearbyView(here)}
+          viewData={vd}
+          align={jump}
+          close={() => {
+            if (!point) engine.current?.matchView(null)
+            setCompare(false)
+          }}
+        />
       )}
       {info && (
         <section className="map-note" aria-live="polite">
@@ -720,7 +613,7 @@ export default function Walk({ index, remember, change, paused, startInPlaza = f
             className="approach"
             onClick={() => {
               if (info.dancer) engine.current?.accompany(info.dancer)
-              else if (info.stop != null) go(info.stop)
+              else if (info.stop != null) engine.current?.teleport(info.stop)
               else engine.current?.goTo(info.x, info.z)
               inspect(null)
             }}
@@ -733,6 +626,48 @@ export default function Walk({ index, remember, change, paused, startInPlaza = f
                 : 'Caminar hasta aquí'}
           </button>
         </section>
+      )}
+
+      {panel === 'mapa' && (
+        <Suspense fallback={<div className="mapa cargando">Abriendo el mapa…</div>}>
+          <CityMap
+            jugador={engine.current.pose()}
+            marcador={engine.current.marcador()}
+            lugar={lugar}
+            viajar={viajar}
+            marcar={(p) => {
+              engine.current.marcar(p)
+              setHere((h) => ({ ...h }))
+            }}
+            cerrar={() => abrir('')}
+          />
+        </Suspense>
+      )}
+      {panel === 'ajustes' && (
+        <Ajustes
+          aerea={here.aerial}
+          cambiarVista={() => engine.current.toggleView()}
+          tarde={tarde}
+          cambiarLuz={(v) => {
+            setTarde(v)
+            engine.current.light(v)
+          }}
+          musica={musica}
+          cambiarMusica={cambiarMusica}
+          completa={completa}
+          cambiarCompleta={(v) =>
+            v ? document.documentElement.requestFullscreen() : document.exitFullscreen()
+          }
+          debug={debug}
+          cambiarDebug={cambiarDebug}
+          comparar={compare}
+          cambiarComparar={(v) => {
+            setCompare(v)
+            if (v) abrir('')
+          }}
+          abrirCarnaval={abrirCarnaval}
+          cerrar={() => abrir('')}
+        />
       )}
     </div>
   )

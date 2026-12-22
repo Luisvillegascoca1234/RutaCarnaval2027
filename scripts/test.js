@@ -17,6 +17,7 @@ for (const [i, v] of views.entries()) {
 }
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || 'chrome',
+  args: process.env.CHROME_ARGS?.split(' '),
   headless: true,
 })
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
@@ -82,7 +83,7 @@ try {
   await at(13)
   await click('Repetir recorrido')
   await at(13)
-  await click('Oruro, volver a la portada')
+  await click('Carnaval de Oruro, volver a la portada')
   await view(3)
   await at(0)
   await click('Reproducir recorrido')
@@ -96,7 +97,7 @@ try {
   await click('Ver mapa')
   await page.waitForSelector('.leaflet-tile-loaded')
   await page.context().setOffline(false)
-  await click('Oruro, volver a la portada')
+  await click('Carnaval de Oruro, volver a la portada')
   const sizes = [
     [320, 640],
     [360, 740],
@@ -112,7 +113,7 @@ try {
   ]
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
-    for (const selector of ['.brand', '.utilities', 'nav button:last-child', '.launch']) {
+    for (const selector of ['.brand', '.utilities', '.a-la-ciudad', 'nav button:last-child', '.launch']) {
       const isVisible = await page.locator(selector).evaluate((el) => {
         const { x, y, width, height } = el.getBoundingClientRect()
         return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))

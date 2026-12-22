@@ -2,40 +2,42 @@
 
 Abre [Carnaval de Oruro.html](Carnaval%20de%20Oruro.html) con doble clic en Chrome. Contiene la guía, el mapa de la zona, las imágenes, las fuentes y la música. Solo las panorámicas de Google y los enlaces externos necesitan internet. No hace falta configurar una clave.
 
-## Mapa 3D animado
+## Explorar Oruro
 
-La web se abre directamente en el [mapa 3D](http://localhost:4260/#mapa-3d) sobre la plaza 10 de Febrero, sin danzarines ni graderías, para explorar el centro de Oruro desde el inicio. Pulsa **Simular entrada del carnaval** para ir al comienzo del recorrido en la avenida Héroes del Chaco y vivir el desfile en marcha. Tu personaje lleva un chullo y una mochila de aguayo. Sigue la línea dorada del desfile o elige otra calle. Los puntos turquesa muestran el camino a tu destino, que se calcula evitando edificios y graderías. Si la calle está lejos, elige primero un tramo intermedio. El botón **A pie** baja al [nivel de la calle](http://localhost:4260/#3d) sin cambiar tu ubicación. Estos enlaces locales requieren el servidor en marcha. El archivo independiente incluye las dos perspectivas y funciona sin conexión en navegadores con WebGL 2.
+La web se abre a pie, en primera persona, en la plaza 10 de Febrero. No hay desfile: las calles están despejadas para explorar la ciudad. En pantalla sólo quedan el nombre del lugar, el minimapa y el botón de ajustes.
+
+Pulsa el minimapa o la tecla **M** para abrir el mapa. La zona clara es la jugable y su contorno marca las paredes invisibles. Toca cualquier calle para aparecer allí al instante o elige uno de los 23 lugares de interés, como el Socavón, La Rotonda, el Colegio Anglo Americano o el Colegio Alemán. Durante unos segundos puedes volver a donde estabas. Con el clic derecho, o manteniendo pulsado en el móvil, pones un marcador que indica la dirección y la distancia mientras caminas.
+
+En **Ajustes** están la vista aérea, la luz, la música, la pantalla completa, el modo debug y el [carnaval](#carnaval).
 
 | Control | Acción |
 | --- | --- |
-| Simular entrada del carnaval | Ir al inicio de la ruta con comparsas y graderías y poner en marcha el desfile |
-| Clic o toque sobre el suelo | Caminar al punto elegido o a un lugar accesible cercano |
-| V o A pie | Alternar entre la vista aérea y la primera persona |
-| Rueda, dos dedos o + y − | Acercar o alejar el mapa |
-| Brújula | Orientar el mapa al norte |
-| Etiqueta de un grupo | Abrir su ficha y acompañar al grupo al ritmo de la entrada |
-| Esc o movimiento manual | Cancelar el camino o el seguimiento |
-| Iglesia | Ir al atrio del Socavón desde cualquier parada |
-| Entrar al Santuario | Subir los seis peldaños, pasar por la puerta derecha y llegar al pasillo central |
-| Ir al altar o Salir al atrio | Recorrer los pasillos de la nave o regresar al exterior |
-| Casa | Despejar las calles para ver fachadas y abrir la comparación opcional con Street View |
-| W, A, S, D | Avanzar, moverse a ambos lados y retroceder |
+| W, A, S, D o mando táctil | Caminar. Con Mayús, o alejando el dedo del centro, se corre |
+| Ratón o dedo | Arrastrar para mirar |
 | Flechas | Avanzar, retroceder y girar |
-| Ratón | Arrastrar para mirar y usar la rueda para acercar o alejar |
-| Mayús | Correr o acelerar el seguimiento |
-| R | Volver a la parada más próxima |
-| Mando táctil | Arrastrar para andar y alejar el dedo del centro para correr |
-| Nombre de la parada | Elegir entre las 14 ubicaciones |
-| Seguir ruta | Avanzar por el centro del desfile. El movimiento manual cancela el seguimiento |
-| Ojo y sol | Ocultar la guía o alternar entre día y atardecer |
+| M | Abrir o cerrar el mapa |
+| Esc | Cancelar el camino, cerrar un panel o abrir los ajustes |
+| V | Alternar entre la primera persona y la [vista aérea](http://localhost:4260/#mapa-3d) |
+| R | Volver a la calle más próxima |
+| Clic o toque en la vista aérea | Caminar al punto elegido, evitando los edificios |
+| Rueda, dos dedos o + y − | Acercar o alejar la vista aérea |
+| Entrar al Santuario | Aparece en el atrio. Sube los peldaños y llega al pasillo central |
+
+El **modo debug** sirve para revisar el modelo. Multiplica la velocidad hasta 20×, permite atravesar paredes y volar (Espacio sube, C baja), muestra las coordenadas y los fotogramas por segundo y abre la comparación con Street View. Con las teclas + y − se cambia la velocidad sin abrir los ajustes. Se recuerda entre visitas.
+
+Los lugares del mapa están en [lugares.js](src/world/lugares.js). Para añadir uno basta con su nombre, su categoría, su posición y el punto de llegada con la dirección de la mirada.
+
+## Carnaval
+
+El desfile está aparte, en **Ajustes → Carnaval**. Allí se abre la guía con las 14 paradas, el plano de la ruta y las panorámicas. **Ver la entrada en 3D** lleva al comienzo del recorrido en la avenida Héroes del Chaco con comparsas y graderías. En el [desfile](http://localhost:4260/#3d), las flechas cambian de parada, **Seguir ruta** avanza por el centro y **Salir** despeja las calles. En la vista aérea, la etiqueta de un grupo abre su ficha y permite acompañarlo. **Volver a la ciudad** te devuelve al sitio donde estabas.
 
 El escenario permite explorar hasta 240 m a cada lado del trayecto y seguir las calles modeladas del centro más allá de esa distancia. Los anchos de calzada, los retiros de las fachadas y el espacio dedicado al público varían por tramo. La perspectiva a pie toma como referencia una altura de ojos de 1,64 m. El centro incluye una pendiente estimada entre Presidente Montes y Petot, la rampa de la Cívica y los desniveles del templo y el cerro. Las posiciones iniciales de algunas cámaras se desplazan para encuadrar mejor los edificios. Los trajes, los puestos y el orden de las comparsas son interpretaciones artísticas.
 
 ## Calles del centro
 
-En el mapa 3D, abre **Calles** y elige una calle o plaza. Hay 2.688 vistas repartidas en 56 calles y plazas. Las flechas recorren los puntos de la calle elegida. Puedes entrar por la [plaza](https://carnaval.gordex.dev/#plaza-sur), [6 de Octubre](https://carnaval.gordex.dev/#6-de-octubre), [Potosí](https://carnaval.gordex.dev/#potosi) o [Pagador](https://carnaval.gordex.dev/#pagador).
+Hay 2.688 vistas repartidas en 56 calles y plazas. Se abren con un enlace y, con **Comparar con Street View**, las flechas recorren los puntos de esa calle. Puedes entrar por la [plaza](https://carnaval.gordex.dev/#plaza-sur), [6 de Octubre](https://carnaval.gordex.dev/#6-de-octubre), [Potosí](https://carnaval.gordex.dev/#potosi) o [Pagador](https://carnaval.gordex.dev/#pagador).
 
-El selector conserva las 156 referencias del recorrido. Las panorámicas de Street View requieren conexión. Las [fuentes del centro](fuentes-centro.md) explican las fechas y las aproximaciones. En calles con cobertura parcial se estimaron los frentes intermedios a partir de las esquinas.
+La comparación conserva las 156 referencias del recorrido. Las panorámicas de Street View requieren conexión. Las [fuentes del centro](fuentes-centro.md) explican las fechas y las aproximaciones. En calles con cobertura parcial se estimaron los frentes intermedios a partir de las esquinas.
 
 Desde el lado oeste de la 6 de Octubre puedes seguir Rodríguez hasta La Paz, bajar por los talleres de bordado y entrar a la plaza de la Ranchería. León cambia de alineación entre la Caja Petrolera y el mercado. El callejón Tupiza termina dentro de la manzana. Para volver a la 6 por el sur, toma 1 de Noviembre a la altura del Centro Penny o del mirador de La Paz.
 
@@ -45,7 +47,7 @@ Desde [San Miguel](http://localhost:4260/#calle-plAMosaico) se ve [el parque Ava
 
 ## Plaza, Cívica y Socavón
 
-Con el servidor en marcha puedes abrir la [plaza 10 de Febrero](http://localhost:4260/#plaza), la [avenida Cívica](http://localhost:4260/#civica) y el [Santuario del Socavón](http://localhost:4260/#socavon) directamente a pie. En el archivo sin conexión, usa el selector de paradas 09, 12 y 14.
+Con el servidor en marcha puedes abrir la [plaza 10 de Febrero](http://localhost:4260/#plaza), la [avenida Cívica](http://localhost:4260/#civica) y el [Santuario del Socavón](http://localhost:4260/#socavon) directamente a pie. En el archivo sin conexión, elige el lugar en el mapa.
 
 En el atrio, avanza hacia la puerta abierta bajo la estrella azul o pulsa **Entrar al Santuario**. Puedes detener la visita con Esc, con el mando o al empezar a caminar. El plano pequeño del interior muestra tu posición, las bancas y la salida. Alterna con **V** para ver la nave desde arriba. Las dependencias anexas, el museo y las pasarelas se ven desde el recorrido exterior. La entrada al templo es la que permite acceder al interior.
 
@@ -63,7 +65,7 @@ Puedes empezar por [Héroes del Chaco](http://localhost:4260/#vista-2-izquierda)
 
 También puedes [entrar en el mercado Campero](http://localhost:4260/#mercado) o [situarte en el cruce de Velasco Galvarro](http://localhost:4260/#velasco). Son dos accesos al modelo entre los puntos 48 y 49, separados por 200 metros. No encontré panorámicas intermedias en la calle. Para reconstruirla usé la vista aérea y los extremos. La forma de los puestos y las fachadas de esa zona es aproximada. La versión del desfile deja libre el pasillo central.
 
-Desde la [cámara de 766 Adolfo Mier](http://localhost:4260/#adolfo-mier) puedes explorar el frente norte de la plaza. En la versión sin servidor, ve a la parada 09 y elige **766 Adolfo Mier**. La casona ocre, las galerías, la farmacia, las vitrinas, el banco y los vehículos de esa vista se reconstruyeron a partir de la captura de agosto de 2015. La cámara está ajustada respecto a la fachada para compensar el desplazamiento del plano y usa una altura estimada de 3,05 m. Al comenzar a caminar, la altura desciende gradualmente a 1,64 m.
+Desde la [cámara de 766 Adolfo Mier](http://localhost:4260/#adolfo-mier) puedes explorar el frente norte de la plaza. En la versión sin servidor, ábrela desde la [galería](vistas/Oruro-a-pie.html). La casona ocre, las galerías, la farmacia, las vitrinas, el banco y los vehículos de esa vista se reconstruyeron a partir de la captura de agosto de 2015. La cámara está ajustada respecto a la fachada para compensar el desplazamiento del plano y usa una altura estimada de 3,05 m. Al comenzar a caminar, la altura desciende gradualmente a 1,64 m.
 
 Desde la parada de la plaza, la referencia 93 incluye una quinta orientación, **Catedral**. Puedes [mirar hacia el campanario](http://localhost:4260/#vista-93-catedral) y después [cruzar al Banco Bisa](http://localhost:4260/#vista-95-derecha). La Catedral se ve desde fuera. El templo al que se puede entrar es el Santuario del Socavón al final del recorrido.
 
@@ -75,9 +77,9 @@ En la [última cuadra antes del mercado](http://localhost:4260/#vista-44-izquier
 
 Para ver el Banco Mercantil Santa Cruz de frente, abre [794 Adolfo Mier](http://localhost:4260/#vista-101) o elige el punto 101 en [la galería](vistas/Oruro-a-pie.html). El encuadre mira al noroeste desde una altura estimada de 2,32 m. Camina hacia el acceso en diagonal y gira a cualquiera de las dos calles para seguir las arquerías. También puedes abrir las vistas de [la esquina](vistas/794-Adolfo-Mier.jpg) y [el mercado](vistas/Pagador-mercado.jpg) sin cargar el mundo 3D.
 
-En cualquier calle, usa el icono de casa y pulsa **Comparar con Street View**. El selector ofrece 156 puntos de referencia ordenados por distancia. Las flechas avanzan a la siguiente referencia o retroceden a la anterior. La lista permite elegir un punto concreto incluso sin conexión, aunque la imagen de Google solo carga con internet. Pulsa **Alinear** para situar la cámara 3D cerca de las coordenadas y la orientación originales de la panorámica. En algunas manzanas se corrige la posición con respecto a la calzada para evitar vitrinas, cajas, gradas y estacionamientos. El visor de Google conserva sus coordenadas originales. Si hay un obstáculo, el modelo busca un punto libre hacia el eje del desfile. Al alinear, la altura de cámara se estima en 2,36 m en la mayoría de los puntos y se ocultan los viaductos que aún no aparecían en las vistas antiguas de Villarroel y Ejército. Se restablecen al caminar o cerrar la comparación. Después puedes girar ambas vistas de forma independiente. La referencia cambia al desplazarte por la calle y puede corresponder a una fecha anterior al carnaval. La mayor separación entre referencias es de unos 200 m entre la avenida 6 de Agosto y Pagador.
+En cualquier calle, activa el modo debug en los ajustes y pulsa **Comparar con Street View**. El selector ofrece 156 puntos de referencia ordenados por distancia. Las flechas avanzan a la siguiente referencia o retroceden a la anterior. La lista permite elegir un punto concreto incluso sin conexión, aunque la imagen de Google solo carga con internet. Pulsa **Alinear** para situar la cámara 3D cerca de las coordenadas y la orientación originales de la panorámica. En algunas manzanas se corrige la posición con respecto a la calzada para evitar vitrinas, cajas, gradas y estacionamientos. El visor de Google conserva sus coordenadas originales. Si hay un obstáculo, el modelo busca un punto libre hacia el eje del desfile. Al alinear, la altura de cámara se estima en 2,36 m en la mayoría de los puntos y se ocultan los viaductos que aún no aparecían en las vistas antiguas de Villarroel y Ejército. Se restablecen al caminar o cerrar la comparación. Después puedes girar ambas vistas de forma independiente. La referencia cambia al desplazarte por la calle y puede corresponder a una fecha anterior al carnaval. La mayor separación entre referencias es de unos 200 m entre la avenida 6 de Agosto y Pagador.
 
-A los 48 diseños de base se suman más de 300 estudios de fachadas del norte, incluidos los laterales de las esquinas, 16 alzados del centro, 35 frentes y retornos de Bolívar entre Pagador y 6 de Octubre, 20 parcelas de Bolívar y La Plata, y modelos específicos para el mercado, San Francisco, Adolfo Mier, Vásquez, Petot y la Cívica. Los rótulos de 25 establecimientos se asocian a las fachadas según los lugares registrados por OpenStreetMap y el espacio disponible, además de los integrados en los propios edificios. Se usaron las panorámicas como referencia visual para distinguir materiales, colores, ventanas y proporciones de cada tramo. Las alturas, los límites de cada lote, los rótulos y las casas entre puntos de referencia son aproximados. Se emplean divisiones visibles de predios municipales donde la geometría permite proyectarlas. Algunos diseños se repiten. El modo Fachadas incluye peatones animados y 368 vehículos estacionados y una unidad móvil de donación de sangre, con estacionamiento en diagonal alrededor de la plaza. Las matrículas se muestran sin texto. El mapa 3D no incorpora imágenes descargadas de Google.
+A los 48 diseños de base se suman más de 300 estudios de fachadas del norte, incluidos los laterales de las esquinas, 16 alzados del centro, 35 frentes y retornos de Bolívar entre Pagador y 6 de Octubre, 20 parcelas de Bolívar y La Plata, y modelos específicos para el mercado, San Francisco, Adolfo Mier, Vásquez, Petot y la Cívica. Los rótulos de 25 establecimientos se asocian a las fachadas según los lugares registrados por OpenStreetMap y el espacio disponible, además de los integrados en los propios edificios. Se usaron las panorámicas como referencia visual para distinguir materiales, colores, ventanas y proporciones de cada tramo. Las alturas, los límites de cada lote, los rótulos y las casas entre puntos de referencia son aproximados. Se emplean divisiones visibles de predios municipales donde la geometría permite proyectarlas. Algunos diseños se repiten. La ciudad sin desfile incluye peatones animados y 368 vehículos estacionados y una unidad móvil de donación de sangre, con estacionamiento en diagonal alrededor de la plaza. Las matrículas se muestran sin texto. El mapa 3D no incorpora imágenes descargadas de Google.
 
 | Zona | Detalles distintivos |
 | --- | --- |
@@ -111,7 +113,7 @@ Consulta el [registro de escala y referencias visuales](fuentes-ruta.md#arquitec
 ## Visita guiada
 
 - En **Guía**, pulsa el logotipo de Oruro para ir a la portada y elige *Iniciar recorrido* para avanzar cada 16 segundos. El libro de cada parada abre una nota cultural y pausa el avance mientras lees. Las flechas del teclado cambian de parada cuando el visor de Google y el mapa no tienen el foco.
-- En **Plano**, selecciona un número o usa el listado. Pulsa *Caminar aquí* para entrar en el mapa 3D o el botón de reproducción para ver el movimiento entre paradas. Los tiempos son ilustrativos. *Ruta completa* restablece la escala.
+- En **Plano**, selecciona un número o usa el listado. Pulsa *Caminar aquí* para entrar en el desfile en 3D o el botón de reproducción para ver el movimiento entre paradas. Los tiempos son ilustrativos. *Ruta completa* restablece la escala.
 - **Street View**. Arrastra la vista para girar o pulsa las flechas de la calzada para caminar. El control de centrar restablece la panorámica de la parada. El avance de la guía salta de una panorámica a la siguiente. La navegación libre de Google no modifica el punto de la guía.
 - **Música**. El altavoz activa la marcha original *Vuelta por la plaza*. El logotipo de Oruro regresa a la portada.
 
@@ -162,6 +164,8 @@ El proyecto usa Node.js, Vite, React, Three.js, Leaflet, Lucide, DM Sans y Playf
 | `npm run test:walk` | Comprueba la navegación 3D, las 14 ubicaciones y el mando táctil con Chrome |
 | `node scripts/test-grade.js` | Revisa la continuidad, el área y la textura del suelo en los cambios de pendiente |
 | `npm run test:heritage` | Verifica el eje cada 25 cm, los anchos de muestra y el recorrido de ida y vuelta al altar en el HTML autónomo |
-| `npm run test:map` | Comprueba los caminos a pie, las comparsas, las fachadas, el cambio de perspectiva y el zoom táctil |
+| `npm run test:map` | Comprueba el mapa y sus límites, los viajes, el modo debug, la vista aérea, el carnaval y el zoom táctil |
+
+Las pruebas abren el HTML autónomo o la dirección de `ORURO_URL`. En Linux, `CHROME_ARGS="--ignore-gpu-blocklist --use-angle=gl"` hace que Chrome use la tarjeta gráfica y terminen antes.
 
 Las pruebas verifican la correspondencia entre puntos y panorámicas, los controles, el avance por las tres vistas, el modo sin conexión y la portada en once tamaños. La disponibilidad de imágenes en Google depende del proveedor y se verificó por separado.

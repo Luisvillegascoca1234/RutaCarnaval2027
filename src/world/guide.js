@@ -3,6 +3,7 @@ import * as T from 'three'
 import { nodes, segments, project } from './path'
 import { stops } from '../route'
 import city from './trazaCentro'
+import { LUGARES } from './lugares'
 
 const { hypot, abs, PI } = Math
 // A single ribbon follows the surveyed polyline. Its UVs measure distance
@@ -143,6 +144,14 @@ const landmarks = nodes.map((n) => ({
   height: n.i === 13 ? 14 : n.i === 8 ? 6 : 0.8,
 }))
 
+const lugares = LUGARES.map((l) => ({
+  x: l.x,
+  z: l.z,
+  name: l.nombre,
+  height: ['iglesias', 'miradores'].includes(l.categoria) ? 12 : 5,
+  lugar: l,
+}))
+
 export function createGuide(scene, camera, overlay, troupe, fiesta, inspect) {
   const ribbon = createRibbon()
   const trail = createTrail()
@@ -163,7 +172,7 @@ export function createGuide(scene, camera, overlay, troupe, fiesta, inspect) {
   for (const [i, el] of pins.entries()) {
     el.onclick = () => {
       const p = tracking.get(el)
-      if (p) inspect({ x: p.x, z: p.z, kind: i, stop: p.i, menu: p.menu, dancer: i < 3 ? p : null })
+      if (p) inspect({ x: p.x, z: p.z, kind: i, stop: p.i, menu: p.menu, lugar: p.lugar, dancer: i < 3 ? p : null })
     }
   }
   const boxes = []
@@ -219,7 +228,7 @@ export function createGuide(scene, camera, overlay, troupe, fiesta, inspect) {
       { u: w * 0.5, v: h * 0.55, r: 46, t: 60 },
       { u: 0, v: h, r: w < 760 ? 175 : 355, t: w < 760 ? 149 : 208 },
       { u: w, v: h, r: w < 760 ? 130 : 235, t: w < 760 ? 140 : 203 },
-      { u: w, v: 178, r: w < 760 ? 62 : 98, t: 114 },
+      { u: w, v: 180, r: w < 760 ? 120 : 98, t: 170 },
       { u: 0, v: 183, r: w < 760 ? 62 : 98, t: 118 },
     )
     if (w < 760) boxes.push({ u: 40, v: h * 0.74, r: 95, t: 76 }, { u: 0, v: 118, r: 146, t: 82 })
@@ -227,7 +236,7 @@ export function createGuide(scene, camera, overlay, troupe, fiesta, inspect) {
     const maxD = Math.max(35, distance * 1.65)
     const near = (p) => abs(x - p.x) < maxD && hypot(x - p.x, z - p.z) < maxD
     const byDist = (a, b) => (a.x - x) ** 2 + (a.z - z) ** 2 - (b.x - x) ** 2 - (b.z - z) ** 2
-    const important = landmarks.filter(near).sort(byDist)
+    const important = (festival ? landmarks : lugares).filter(near).sort(byDist)
     place(pins[3], important, 84, 1, -1)
     const dancers = festival
       ? troupe.visible.slice(0, 120).filter((p) => p.dist < maxD && Math.abs(p.side) === 3)

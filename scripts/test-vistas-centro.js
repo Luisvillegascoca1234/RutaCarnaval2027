@@ -7,7 +7,7 @@ const app = await createServer({
   server: { host: '127.0.0.1', port: 0, hmr: false },
   logLevel: 'error',
 })
-const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', args: process.env.CHROME_ARGS?.split(' ') })
 const errors = []
 const aliases = ['#plaza-sur', '#6-de-octubre', '#potosi', '#pagador']
 
@@ -17,7 +17,7 @@ async function checkLayout(page) {
   const issues = await page.evaluate(async () => {
     await document.fonts.ready
     const elements = document.querySelectorAll(
-      'button, select, .stick, iframe, .reference a, .reference span, .radar small, .walk-index, .street-text h2, .street-text small, .street .tools a',
+      'button:not(.map-tag), select, .stick, iframe, .reference a, .reference span, .hud-lugar, .map-note, .street-text h2, .street-text small, .street .tools a',
     )
     const visible = [...elements].filter((el) => el.checkVisibility({ visibilityProperty: true }))
     const name = (el) => el.getAttribute('aria-label') || el.className || el.innerText || el.tagName
@@ -131,7 +131,7 @@ try {
       local: streetViews.length,
       streets: streetGroups.size,
       maximum,
-      ids: aliases.map((hash) => linkedView(hash).id),
+      vistas: aliases.map((hash) => linkedView(hash)),
       longest: streetViews.reduce((a, b) => (a.name.length > b.name.length ? a : b)),
       choices: streetGroups.get(sample.street).length,
       first: sample,
@@ -140,7 +140,7 @@ try {
   }, aliases)
   await check.close()
   assert.equal(stats.route, 156)
-  assert.equal(new Set(stats.ids).size, aliases.length)
+  assert.equal(new Set(stats.vistas.map((v) => v.id)).size, aliases.length)
   assert.ok(stats.maximum < 15)
   assert.ok(stats.next)
 
@@ -156,70 +156,55 @@ try {
   })
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const hash = (value) => page.waitForFunction((v) => location.hash === v, value)
-  const point = (id) =>
+  const point = ({ name, street }) =>
     page.waitForFunction(
-      (v) => document.querySelector('.street-level .pick select')?.value === v,
-      id,
+      ([a, b]) =>
+        document.querySelector('.street-level:not(.con-carnaval) .hud-lugar h2')?.textContent === a &&
+        document.querySelector('.hud-lugar p')?.textContent === b,
+      [name, street],
     )
-  const pick = page.locator('.pick select')
-  const change = page.locator('.street-jump select')
-  await page.goto(url + aliases[0])
-  await point(stats.ids[0])
-  for (const [i, id] of stats.ids.entries()) {
-    await page.goto(url + aliases[i])
-    await point(id)
-    assert.equal(await page.locator('.edge').count(), 0)
-    assert.equal(await page.locator('.facades').getAttribute('aria-pressed'), 'true')
+  const comparar = async () => {
+    await click('Ajustes')
+    await page.getByLabel('Comparar con Street View').click()
   }
-  await change.selectOption(stats.first.id)
-  await point(stats.first.id)
-  assert.equal(await change.locator('option').count(), stats.streets + 1)
-  assert.equal(await pick.locator('option').count(), stats.choices + 14)
-  await hash('#calle-' + stats.first.id)
+  await page.addInitScript(() => {
+    if (location.protocol !== 'about:')
+      localStorage.setItem('oruro-debug', '{"activo":true,"velocidad":1}')
+  })
+  for (const [i, view] of stats.vistas.entries()) {
+    await page.goto(url + aliases[i])
+    await point(view)
+    assert.equal(await page.locator('.edge').count(), 0)
+  }
+  await page.goto(url + '#calle-' + stats.first.id)
+  await point(stats.first)
   assert.equal(external.length, 0)
-  await click('Punto siguiente de la calle')
-  await point(stats.next.id)
-  await click('Punto anterior de la calle')
-  await point(stats.first.id)
-  await click('Comparar con Street View')
+  await comparar()
   const ref = page.locator('.reference-steps select')
   assert.equal(await ref.locator('option').count(), stats.choices)
   assert.equal(await ref.inputValue(), String(stats.first.index))
   await click('Derecha')
   await click('Siguiente referencia')
   await hash('#calle-' + stats.next.id + '-derecha')
+  await point(stats.next)
   assert.ok((await page.locator('.reference iframe').getAttribute('src')).includes(stats.next.pano))
-  await click('Street View')
-  await page.locator('.street iframe').waitFor()
-  assert.match(await page.locator('.street-text small').innerText(), /6 DE OCTUBRE/i)
-  assert.ok((await page.locator('.street iframe').getAttribute('src')).includes(stats.next.pano))
-  await click('Mapa 3D')
-  await point(stats.next.id)
-  await hash('#calle-' + stats.next.id + '-derecha')
-  await click('Comparar con Street View')
   assert.equal(await page.locator('.look-around [aria-pressed=true]').innerText(), 'Derecha')
   await click('Original')
-  await click('Cerrar referencia')
+  await page.locator('.world').focus()
   await page.keyboard.down('w')
-  await hash('#3d')
+  await hash('#ciudad')
   await page.keyboard.up('w')
-  await page.waitForFunction(() =>
-    document.querySelector('.walk-index').innerText.includes('M DE LA RUTA'),
-  )
-  await click('Comparar con Street View')
   await click('Alinear cámara 3D con la panorámica')
-  await point(stats.next.id)
+  await point(stats.next)
   await click('Cerrar referencia')
-  await pick.selectOption('8')
-  await point('8')
   await page.goto(url + '#vista-93-catedral')
-  await click('Comparar con Street View')
+  await comparar()
   assert.equal(await ref.locator('option').count(), 156)
   assert.equal(await ref.inputValue(), '92')
   await click('Cerrar referencia')
   const longHash = '#calle-' + encodeURIComponent(stats.longest.id)
   await page.goto(url + longHash)
-  await point(stats.longest.id)
+  await point(stats.longest)
   await page.context().setOffline(true)
   for (const [width, height] of [
     [320, 568],
@@ -229,7 +214,9 @@ try {
   ]) {
     await page.setViewportSize({ width, height })
     await checkLayout(page)
-    await page.locator('.compare').tap()
+    await page.getByRole('button', { name: 'Ajustes', exact: true }).tap()
+    await page.locator('.ajustes').waitFor()
+    await page.getByLabel('Comparar con Street View').click()
     await page.locator('.reference p').waitFor()
     await checkLayout(page)
     await page.getByRole('button', { name: 'Atrás', exact: true }).tap()
@@ -238,6 +225,8 @@ try {
     await click('Cerrar referencia')
   }
   await page.context().setOffline(false)
+  await click('Ajustes')
+  await click('Carnaval')
   await click('Street View')
   await page.locator('.street iframe').waitFor()
   for (const [width, height] of [
@@ -247,13 +236,27 @@ try {
     await page.setViewportSize({ width, height })
     await checkLayout(page)
   }
-  await click('Mapa 3D')
-  await point(stats.longest.id)
-  await click('Simular entrada del carnaval')
+  await click('En 3D')
   await hash('#3d')
-  await click('Pausar')
-  assert.equal(await page.locator('.facades').getAttribute('aria-pressed'), 'false')
-  assert.equal(await page.locator('.pick h2').innerText(), 'Av. Héroes del Chaco')
+  await page.locator('.con-carnaval .hud-datos').waitFor()
+  while (await page.getByRole('button', { name: 'Parada anterior', exact: true }).isEnabled())
+    await click('Parada anterior')
+  await page.keyboard.press('v')
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const etiqueta = page.locator('.map-tag strong').filter({ visible: true }).first()
+    await etiqueta.waitFor()
+    await page.waitForTimeout(400)
+    await etiqueta.click({ force: true })
+    await page.locator('.map-note').waitFor()
+    await checkLayout(page)
+    await click('Cerrar ficha')
+  }
+  await click('Salir')
+  await page.locator('.walk:not(.con-carnaval)').waitFor()
   assert.deepEqual(errors, [])
   console.log(
     'OK · ' +

@@ -523,8 +523,8 @@
   .app {
     min-height: 415px;
   }
-  .mapa,
-  .calle {
+  .app.mapa,
+  .app.calle {
     min-height: 350px;
   }
   .copy h1 {
@@ -637,100 +637,88 @@
 .app.calle {
   min-height: 0;
 }
-@media (min-width: 761px) and (min-height: 541px) and (pointer: coarse) {
-  .walk .stick {
-    bottom: calc(5vh + 154px);
+
+/* Barra de la guía del carnaval en pantallas estrechas. */
+@media (max-width: 1140px) {
+  nav button {
+    padding: 0 14px;
   }
 }
-@media (max-width: 1200px) {
-  .walk .reference > div:first-child > span {
-    min-width: 0;
-    display: -webkit-box;
-    white-space: normal;
-    line-height: 1.14;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+@media (max-width: 960px) {
+  nav button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 0 10px;
   }
 }
-@media (min-width: 761px) and (min-aspect-ratio: 4/5), (orientation: landscape) and (max-height: 540px) {
-  .walk:has(.reference) .walk-tools label.street-jump {
-    width: 44px;
-    padding: 0;
-    justify-content: center;
+@media (max-width: 860px) {
+  nav button {
+    padding: 0 9px;
   }
-  .walk:has(.reference) .street-jump :is(span, svg:last-of-type) {
-    display: none;
+  nav button svg.lucide {
+    width: 16px;
+  }
+  .brand span {
+    font-size: 17px;
+  }
+  .utilities {
+    gap: 5px;
   }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .walk .walk-tools label.street-jump {
-    padding: 0 11px;
-    gap: 5px;
+  nav {
+    max-width: 96vw;
+    gap: 0;
+  }
+  nav button {
+    padding: 0 10px;
+  }
+  .launch-options {
+    gap: 9px;
+    margin-top: 2.6vh;
+  }
+  .launch-options button {
+    min-height: 46px;
+    font-size: 14px;
+    padding: 0 15px;
+    gap: 7px;
+  }
+}
+@media (max-width: 470px) {
+  nav {
+    padding: 4px;
+  }
+  nav button {
     font-size: 12px;
+    gap: 4px;
+    padding: 0 8px;
   }
-  .walk .street-jump .lucide {
-    width: 17px;
+  .launch-options button {
+    font-size: clamp(12px, 3.43vw, 15px);
+    padding: 0 3.4vw;
   }
-  .walk .street-title {
-    min-width: 0;
-  }
-}
-
-@media (max-width: 384px) {
-  .walk .compare span span {
-    display: none;
+  .launch-options button svg.lucide {
+    width: 16px;
   }
 }
-@media (max-aspect-ratio: 4/5), (max-width: 760px) and (min-height: 541px) {
-  .walk .pick .street-title {
-    display: -webkit-box;
-    white-space: normal;
-    line-height: 1.14;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+@media (max-width: 370px) {
+  nav button {
+    font-size: 11px;
+    padding: 0 6px;
   }
-  .walk:has(.reference) :is(.walk-info, .radar) {
-    visibility: hidden;
-  }
-  .walk.street-level:has(.reference) .stick,
-  .walk.aerial:has(.reference) .stick {
-    bottom: calc(28vh + 124px);
-  }
-}
-@media (orientation: portrait) and (max-height: 720px) {
-  .walk:has(.reference) .walk-tools {
-    grid-template-columns: auto 38px;
-  }
-  .walk:has(.reference) .street-jump {
-    grid-area: 1 / 1;
+  nav button svg.lucide {
+    width: 14px;
   }
 }
 @media (orientation: landscape) and (max-height: 540px) {
-  .walk .compare {
-    height: 34px;
-  }
-  .walk:has(.reference) .reference {
-    right: calc(var(--side) + 55px);
-  }
-  .walk.street-level:has(.reference) .stick,
-  .walk.aerial:has(.reference) .stick {
-    inset: 36% auto auto calc(var(--side) + 52px);
-    width: 76px;
-    height: 76px;
-  }
-  .walk:has(.reference) .pick {
-    max-width: 41vw;
-  }
-  .walk:has(.reference) .reference-steps label,
-  .walk:has(.reference) .look-around button {
+  nav button {
     font-size: 11px;
+    padding: 0 7px;
   }
 }
-@media (orientation: landscape) and (max-width: 710px) {
-  .walk .reference button.align b {
-    display: none;
-  }
-  .walk .reference-steps label {
-    gap: 2px;
+/* Móvil pequeño en horizontal: la navegación deja sitio a los cuatro botones. */
+@media (orientation: landscape) and (max-width: 639px) {
+  nav {
+    left: calc(50% - 50px);
   }
 }

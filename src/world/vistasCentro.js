@@ -35,17 +35,6 @@ export const streetViews = [...center, ...noreste, ...este, ...sureste, ...oeste
   return view
 })
 export const streetById = new Map(streetViews.map((view) => [view.id, view]))
-export const interestZones = [...interestShortcuts.values()]
-  .map((id) => streetById.get(id))
-  .filter(Boolean)
-export const primaryStreets = [...primaryShortcuts.values()]
-  .map((id) => streetById.get(id))
-  .filter(Boolean)
-const featured = new Set([...interestZones, ...primaryStreets].map((v) => v.street))
-export const otherStreets = [...streetGroups.values()]
-  .map((group) => group[0])
-  .filter((v) => !featured.has(v.street))
-  .sort((a, b) => a.street.localeCompare(b.street, 'es'))
 
 export function streetLink(hash) {
   const id = shortcuts.get(hash)

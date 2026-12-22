@@ -27,7 +27,7 @@ import { createWalker } from './walker'
 import { findPath } from './navigation'
 import { createGuide } from './guide'
 import { createVisitors } from './visitors'
-import { nearest, project, nodes, sample, meters, clamp, clear, streetName, vertices } from './path'
+import { nearest, project, nodes, sample, meters, clamp, clear, streetName } from './path'
 import {
   PLAZA_COORD,
   STOP8_LOCAL,
@@ -65,7 +65,6 @@ import {
   isChute,
 } from './landmarks'
 import { collectCivicaObstacles, ESTACION_SOCAVON_COORD } from './civica'
-import city from './trazaCentro'
 
 const { sin, cos, abs, hypot, PI } = Math
 const TOBOGAN_DOWN_X = 0.06942
@@ -442,86 +441,6 @@ const margin = [
   [0, 3],
   [0, -3],
 ]
-let routesCache = null
-function getRoutes() {
-  if (!routesCache) {
-    routesCache = city.roads.map(([name, type, pts]) => {
-      const xs = pts.map(([x]) => x),
-        zs = pts.map(([, z]) => z)
-      return {
-        name,
-        pts,
-        w: type === 6 ? 13 : 9,
-        minX: Math.min(...xs) - 175,
-        maxX: Math.max(...xs) + 175,
-        minZ: Math.min(...zs) - 134,
-        maxZ: Math.max(...zs) + 134,
-      }
-    })
-  }
-  return routesCache
-}
-function radar(canvas, x, z, yaw, street) {
-  const routes = getRoutes()
-  const c = canvas.getContext('2d')
-  c.setTransform(1, 0, 0, 1, 0, 0)
-  c.fillStyle = '#26313b'
-  c.fillRect(0, 0, 480, 360)
-  c.save()
-  c.translate(240, 180)
-  c.scale(1.45, 1.45)
-  c.translate(-x, -z)
-  c.lineCap = c.lineJoin = 'round'
-  for (const road of routes) {
-    // Las calles largas siguen visibles lejos del primer vértice de la vía.
-    if (x < road.minX || x > road.maxX || z < road.minZ || z > road.maxZ) continue
-    c.beginPath()
-    for (const pt of road.pts) c.lineTo(...pt)
-    c.strokeStyle = street && street === road.name ? '#6098af' : '#4d5a63'
-    c.lineWidth = road.w
-    c.stroke()
-  }
-  for (const ring of city.parks) {
-    c.beginPath()
-    for (const p of ring) c.lineTo(...p)
-    c.fillStyle = '#3f6556'
-    c.fill()
-  }
-  c.beginPath()
-  for (const p of vertices) c.lineTo(p.x, p.z)
-  c.lineWidth = 5
-  c.strokeStyle = '#ffca4c'
-  c.stroke()
-  for (const n of nodes) {
-    c.fillStyle = '#ffcb54'
-    c.strokeStyle = '#30251f'
-    c.lineWidth = 3
-    c.beginPath()
-    c.arc(n.x, n.z, 6, 0, PI * 2)
-    c.fill()
-    c.stroke()
-  }
-  c.restore()
-  c.translate(240, 180)
-  c.rotate(-yaw)
-  c.fillStyle = '#84d9ff66'
-  c.beginPath()
-  c.moveTo(0, 0)
-  c.arc(0, 0, 75, PI * 0.28, PI * 0.72)
-  c.fill()
-  c.fillStyle = '#fff'
-  c.lineWidth = 5
-  c.strokeStyle = '#242528'
-  c.beginPath()
-  c.moveTo(0, 26)
-  c.lineTo(16, -16)
-  c.lineTo(0, -10)
-  c.lineTo(-16, -16)
-  c.closePath()
-  c.stroke()
-  c.fill()
-}
-
 export function startWalk(
   canvas,
   mini,
@@ -585,6 +504,11 @@ export function startWalk(
   let firstFrame = true,
     urgent = false
   const poke = () => {}
+  // El plano comparte módulo con las calles del centro y llega con ellas.
+  let plano = null
+  import('./mapa').then((m) => {
+    plano = m
+  })
   const trafficRetries = createRetryTracker()
   function ensureTraffic() {
     if (traffic || trafficLoading || disposed || trafficRetries.blocked('traffic'))
@@ -621,10 +545,7 @@ export function startWalk(
     auto = false,
     paused = false,
     distance =
-      hasInitialView ||
-      ['#mercado', '#velasco', '#3d', '#socavon', '#civica', '#plaza'].includes(initialHash)
-        ? 0
-        : 30,
+      ['#mapa-3d', '#carnaval'].includes(initialHash) ? 30 : 0,
     targetDistance = distance,
     lastDistance = distance || 30,
     tilt = 0,
@@ -639,7 +560,16 @@ export function startWalk(
     nextTarget = 0,
     pinch = null,
     hand = null,
-    run = false
+    run = false,
+    correr = false,
+    dibujar = false,
+    marcador = null,
+    vuelo = 0,
+    fps = 60
+  // Ayudas de desarrollo: multiplicador de velocidad, sin colisiones y vuelo.
+  const ayudas = { velocidad: 1, paredes: false, volar: false }
+  const hashCalle = () => (festival.visible ? '#3d' : '#ciudad')
+  const hashAereo = () => (festival.visible ? '#carnaval' : '#mapa-3d')
   let vx = 0,
     vz = 0,
     t0 = 0,
@@ -675,7 +605,7 @@ export function startWalk(
     vx = vz = 0
   }
   function stopWalking() {
-    if (aligned && isViewHash(location.hash)) history.replaceState(null, '', '#3d')
+    if (aligned && isViewHash(location.hash)) history.replaceState(null, '', hashCalle())
     aligned = false
     visiting = ''
     turn = null
@@ -747,7 +677,7 @@ export function startWalk(
       pitch = church.inside(x, z) ? 0.12 : nearest(x, z).index === 13 ? 0.17 : 0.035
     }
     targetDistance = clamp(d, 0, 112)
-    const hash = targetDistance ? '#mapa-3d' : '#3d'
+    const hash = targetDistance ? hashAereo() : hashCalle()
     if (location.hash !== hash) history.replaceState(null, '', hash)
     nextHud = 0
   }
@@ -827,6 +757,59 @@ export function startWalk(
       until = clock + 2
     }
   }
+  // Primer hueco libre alrededor de un punto, para no aparecer dentro de un
+  // coche, un árbol o una pared.
+  function hueco(a, b, radio = 16) {
+    const libre = (u, v) =>
+      !blocked(u, v) &&
+      [0, 1, 2, 3].every((i) => !blocked(u + 0.6 * cos((i * PI) / 2), v + 0.6 * sin((i * PI) / 2)))
+    for (let r = 0; r <= radio; r += 0.5)
+      for (let i = 0, n = r ? 16 : 1; i < n; i++) {
+        const u = a + r * cos((i * PI) / 8),
+          v = b + r * sin((i * PI) / 8)
+        if (libre(u, v)) return { x: u, z: v }
+      }
+    return null
+  }
+  // Viaje directo a un punto de la ciudad. Sin rumbo propio, mira a lo largo
+  // de la calle hacia el lado al que ya miraba.
+  function viajar(punto) {
+    return city.ensureCentroGrid().then(() => {
+      if (disposed) return false
+      const p = punto.nivel ? punto : hueco(punto.x, punto.z)
+      if (!p) {
+        notice = 'Ese punto está ocupado. Prueba al lado.'
+        until = clock + 3
+        return false
+      }
+      reset()
+      stopWalking()
+      nivel = punto.nivel || 0
+      vuelo = 0
+      x = p.x
+      z = p.z
+      if (punto.yaw != null)
+        yaw = punto.pitch == null && cos(punto.yaw - yaw) < 0 ? punto.yaw + PI : punto.yaw
+      pitch = punto.pitch ?? 0.026
+      heading = yaw
+      nextHud = nextName = 0
+      urgent = true
+      city.preloadAt?.(x, z)
+      landmarks.preloadAt?.(x, z)
+      return true
+    })
+  }
+  function ayudar(cambios) {
+    const suelto = ayudas.paredes || ayudas.volar
+    Object.assign(ayudas, cambios)
+    if (ayudas.volar && targetDistance) zoomTo(0)
+    // Al volver a chocar, salir de donde se haya quedado.
+    if (suelto && !ayudas.paredes && !ayudas.volar && blocked(x, z)) {
+      const p = hueco(x, z, 30) || sample(nearest(x, z).meter)
+      x = p.x
+      z = p.z
+    }
+  }
   function visit(toAltar = false) {
     if (visiting) return stopWalking()
     const leave = church.inside(x, z)
@@ -860,7 +843,7 @@ export function startWalk(
   }
   function matchView(view, hash) {
     if (!view) {
-      if (aligned && isViewHash(location.hash)) history.replaceState(null, '', '#3d')
+      if (aligned && isViewHash(location.hash)) history.replaceState(null, '', hashCalle())
       aligned = false
       nextHud = 0
       return
@@ -983,16 +966,25 @@ export function startWalk(
   )
   on(window, 'blur', reset)
   on(window, 'keydown', (e) => {
-    if (paused || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('select,dialog,input'))
+    if (paused || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('select,dialog,input,[role=dialog]'))
       return
     if (
-      !/^(Key[WASDQERV]|Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Escape|Equal|Minus)$/.test(
+      !/^(Key[WASDQERVC]|Space|Arrow(Left|Right|Up|Down)|Shift(Left|Right)|Escape|Equal|Minus)$/.test(
         e.code,
       )
     )
       return
     e.preventDefault()
-    if (e.code === 'KeyR') return teleport(nearest(x, z).index)
+    if (e.code === 'KeyR') {
+      if (festival.visible) teleport(nearest(x, z).index)
+      else viajar({ x, z, yaw, pitch, nivel })
+      return
+    }
+    if (e.code === 'KeyC' || e.code === 'Space') {
+      if (e.code === 'Space' && e.target.closest('button,a')) return
+      if (ayudas.volar) keys.add(e.code)
+      return
+    }
     if (e.code === 'Escape') return stopWalking()
     if (e.code === 'KeyV') return !e.repeat && toggleView()
     if (e.code === 'Equal' || e.code === 'Minus') return zoom(e.code === 'Equal' ? -0.34 : 0.34)
@@ -1025,6 +1017,12 @@ export function startWalk(
     return !zonaPaseo(a, b, nearest(a, b).dist)
   }
   function avanzar(a,b) {
+    if (ayudas.paredes || ayudas.volar) {
+      x = clamp(a, -2100, 1200)
+      z = clamp(b, -800, 2300)
+      nivel = 0
+      return true
+    }
     const alto=nivelPasarela(a,b,nivel)
     if(alto==null || (!alto&&blocked(a,b)))return false
     if (!alto && !nivel && abs(heightAt(a, b) - heightAt(x, z)) > 0.95) return false
@@ -1035,7 +1033,7 @@ export function startWalk(
   }
   const is = (a, b) => Number(keys.has(a) || keys.has(b))
   function update(dt) {
-    const fast = run || is('ShiftLeft', 'ShiftRight')
+    const fast = run || correr || is('ShiftLeft', 'ShiftRight')
     if (turn != null) {
       const a = Math.atan2(sin(turn - yaw), cos(turn - yaw))
       yaw += a * Math.min(1, dt * 4.6)
@@ -1065,7 +1063,7 @@ export function startWalk(
         : alongside && path.length === 1
           ? clamp(remaining * 1.8, 0.5, 3.65)
           : 3.65
-      const step = Math.min(remaining, (fast ? 7.8 : walkingSpeed) * dt)
+      const step = Math.min(remaining, (fast ? 7.8 : walkingSpeed) * (visiting || alongside ? 1 : ayudas.velocidad) * dt)
       const amount = step / (remaining || 1)
       x += dx * amount
       z += dz * amount
@@ -1101,7 +1099,14 @@ export function startWalk(
     const right = is('KeyD') - is('KeyA') + stick.x
     const forward = is('KeyW', 'ArrowUp') - is('KeyS', 'ArrowDown') + stick.z
     yaw += (is('ArrowLeft', 'KeyQ') - is('ArrowRight', 'KeyE')) * dt * 1.85
-    const speed = (fast ? 7.8 : targetDistance ? 3.25 : 2.52) / Math.max(1, hypot(right, forward))
+    const speed =
+      ((fast ? 7.8 : targetDistance ? 3.25 : 2.52) * ayudas.velocidad) /
+      Math.max(1, hypot(right, forward))
+    if (ayudas.volar) {
+      // Se avanza hacia donde se mira; Espacio y C suben y bajan en vertical.
+      const sube = is('Space', 'Space') - is('KeyC', 'KeyC') + forward * sin(pitch)
+      vuelo = clamp(vuelo + sube * speed * dt, 0, 400)
+    } else if (vuelo) vuelo = vuelo < 0.05 ? 0 : vuelo * Math.exp(-7 * dt)
     let targetVx = (forward * sin(yaw) - right * cos(yaw)) * speed
     let targetVz = (forward * cos(yaw) + right * sin(yaw)) * speed
     // Deslizamiento suave cuesta abajo en la pista de hormigón de El Tobogán
@@ -1124,7 +1129,10 @@ export function startWalk(
     if (hypot(vx, vz) < 0.01) return
     // Aun corriendo y con pocos fotogramas, probar cada peldaño y muro estrecho del Socavón.
     const fineStep = enBelzu(x, z) ? 0.093 : x < -1330 && z > 880 && z < 1055 ? 0.14 : 0
-    const n = fineStep ? Math.max(1, Math.ceil((hypot(vx, vz) * dt) / fineStep)) : 1
+    // Con la velocidad de depuración un fotograma salta varios metros: partirlo
+    // evita cruzar muros sin querer.
+    const paso = fineStep || (ayudas.velocidad > 1 && !ayudas.paredes && !ayudas.volar ? 0.3 : 0)
+    const n = paso ? Math.max(1, Math.ceil((hypot(vx, vz) * dt) / paso)) : 1
     const dx=vx*dt/n, dz=vz*dt/n
     for(let i=0;i<n;i++) {
       if(avanzar(x+dx,z+dz))continue
@@ -1162,6 +1170,7 @@ export function startWalk(
     lensFov += ((aligned?.fov || 66) - lensFov) * settle
     const pivot =
       (nivel || surface(x, z)) +
+      vuelo +
       lensHeight -
       0.87 * aerial +
       (motion ? 0 : 0.026 * sin(pace) * Math.min(1, speed) * (1 - aerial))
@@ -1179,14 +1188,15 @@ export function startWalk(
     camera.near = 0.065 + distance * 0.018
     camera.fov = (camera.aspect < 0.9 ? 82 : lensFov) - (camera.aspect < 0.9 ? 22 : 15) * aerial
     camera.updateProjectionMatrix()
-    scene.fog.near = 71 + distance * 0.65
-    scene.fog.far = 248 + distance * 0.38
+    scene.fog.near = 71 + distance * 0.65 + vuelo
+    scene.fog.far = 248 + distance * 0.38 + vuelo * 3
   }
   function frame(now) {
     raf = requestAnimationFrame(frame)
     const elapsed = (now - t0) / 1000
     t0 = now
-    if (paused || document.hidden) return
+    if ((paused && !dibujar) || document.hidden) return
+    if (elapsed > 0 && elapsed < 1) fps += (1 / elapsed - fps) * 0.05
     const dt = Math.min(0.075, elapsed)
     if (++frames > 40 && elapsed < 0.2) {
       frameTime = frameTime * 0.96 + elapsed * 0.04
@@ -1198,7 +1208,7 @@ export function startWalk(
     clock += dt
     const oldX = x,
       oldZ = z
-    update(dt)
+    if (!paused) update(dt)
     const speed = hypot(x - oldX, z - oldZ) / (dt || 1)
     if (speed > 0.03) {
       const dir = Math.atan2(x - oldX, z - oldZ)
@@ -1245,7 +1255,7 @@ export function startWalk(
       !nivel &&
       landmarks.tobogan.isChute(x, z) &&
       ((x - oldX) * TOBOGAN_DOWN_X + (z - oldZ) * TOBOGAN_DOWN_Z) / (dt || 1) > 1.8
-    walker.update(clock, x, z, heading, Math.min(8, speed), scale, nivel || surface(x, z), sliding)
+    walker.update(clock, x, z, heading, Math.min(8, speed), scale, (nivel || surface(x, z)) + vuelo, sliding)
     const inside = church.inside(x, z)
     guide.update(
       clock,
@@ -1264,6 +1274,11 @@ export function startWalk(
       if (now >= nextName) {
         nextName = now + 400
         lastName = streetName(x, z)
+      }
+      if (marcador && hypot(marcador.x - x, marcador.z - z) < 9) {
+        marcador = null
+        notice = 'Llegaste al marcador'
+        until = clock + 2.5
       }
       remember.current = {
         index: h.index,
@@ -1295,6 +1310,13 @@ export function startWalk(
         nearAltar: hypot(x - church.altar.x, z - church.altar.z) < 2,
         street: lastName,
         auto,
+        carnaval: festival.visible,
+        marcador: marcador && {
+          dist: Math.round(hypot(marcador.x - x, marcador.z - z)),
+          giro: yaw - Math.atan2(marcador.x - x, marcador.z - z),
+        },
+        altura: altitude(x, z) + (nivel || surface(x, z)) + vuelo,
+        fps: Math.round(fps),
         alongside: alongside?.kind,
         left: Math.ceil(left),
         notice: clock < until ? notice : '',
@@ -1302,7 +1324,7 @@ export function startWalk(
         far: targetDistance >= 112,
       })
       if (inside) church.plan(mini.getContext('2d'), x, z, yaw)
-      else radar(mini, x, z, yaw, !festival.visible && (aligned?.id || h.dist > 17) && lastName)
+      else plano?.minimapa(mini, { x, z, yaw, marcador, carnaval: festival.visible })
     }
   }
   if (hasInitialView) {
@@ -1331,6 +1353,18 @@ export function startWalk(
   frame(performance.now())
   return {
     teleport,
+    viajar,
+    ayudar,
+    /** Sitio y mirada actuales, para poder volver con `viajar`. */
+    pose: () => ({ x, z, yaw, pitch, nivel }),
+    marcar(p) {
+      marcador = p
+      nextHud = 0
+    },
+    marcador: () => marcador,
+    correr(value) {
+      correr = value
+    },
     visit,
     matchView,
     zoom,
@@ -1344,6 +1378,8 @@ export function startWalk(
       if (!value) ensureTraffic()
       if (value && (isViewHash(location.hash) || ['#mercado', '#velasco'].includes(location.hash)))
         history.replaceState(null, '', '#3d')
+      else if (['#3d', '#carnaval', '#ciudad', '#mapa-3d'].includes(location.hash))
+        history.replaceState(null, '', targetDistance ? hashAereo() : hashCalle())
       if (!nivel && blocked(x, z)) {
         const p = sample(nearest(x, z).meter)
         x = p.x
@@ -1354,7 +1390,7 @@ export function startWalk(
       festival.visible = true
       teleport(0)
       auto = true
-      const hash = targetDistance ? '#mapa-3d' : '#3d'
+      const hash = targetDistance ? hashAereo() : hashCalle()
       if (location.hash !== hash) history.replaceState(null, '', hash)
       nextHud = 0
     },
@@ -1369,8 +1405,10 @@ export function startWalk(
       run = boost
       stopWalking()
     },
-    pause(value) {
+    /** `seguir` deja la escena en marcha detrás de un panel. */
+    pause(value, seguir = false) {
       paused = value
+      dibujar = seguir
       if (value) reset()
     },
     light: sky.setLight,
