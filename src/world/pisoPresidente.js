@@ -2,8 +2,8 @@ import { altitude } from './grade.js'
 
 // Escalinata 314860178 de Caro a Montesinos. d positivo apunta a
 // la casona de ventanas altas y zócalo de sillería.
-export const basePresidente=[-918.04,771.47]
-export const anguloPresidente=Math.atan2(-33.25,16.27)
+export const basePresidente=[-913.39,773.05]
+export const anguloPresidente=Math.atan2(-34.83,11.62)
 const u=Math.cos(anguloPresidente),v=Math.sin(anguloPresidente)
 export const puntoPresidente=(s,d=0)=>[basePresidente[0]+s*u-d*v,basePresidente[1]+s*v+d*u]
 export const terrenoPresidente=(s,d=0)=>altitude(...puntoPresidente(s,d))
