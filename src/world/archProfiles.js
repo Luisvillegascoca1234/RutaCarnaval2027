@@ -1,4 +1,3 @@
-import { seguirMuro } from './seguirMuro'
 import { nodes } from './path'
 
 // Pure-math profile & collision descriptors for Zones 1–3, extracted so
@@ -522,9 +521,9 @@ const monteLots = [
   [-1022.55, 1111.25, 'aleros', 7.03, 0xe2d5b9],
   [-1061.33, 1131.85, 'casaBaja', 5.7, 0xe9d195],
   [-1072.38, 1128.49, 'taller', 8.422, 0xb87156],
-].map(([x, z, ...l]) => [...seguirMuro([x, z]), ...l])
+]
 function monteLot(x, z) {
-  const [l] = monteLots.map((o) => [o, Math.hypot(o[0] - x, o[1] - z)]).filter(([, d]) => d < 1).sort((a, b) => a[1] - b[1])[0] || []
+  const l = monteLots.find(([u, v]) => Math.hypot(u - x, v - z) < 0.24)
   if (!l) return
   const [, , kind, h, color] = l
   return { feature: 'callejon', kind, h, color, plainRoof: true, roof: 'flat', trim: 0xf3e5c7 }

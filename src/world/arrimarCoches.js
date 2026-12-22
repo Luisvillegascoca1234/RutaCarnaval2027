@@ -4,9 +4,9 @@ import { enPlaya } from './playaEstacion'
 // Los coches de las listas a mano se colocaron contra el bordillo que había
 // entonces. Al corregir el ancho de una calle quedan con dos ruedas sobre la
 // acera, así que los que la pisan de costado se arriman otra vez al bordillo
-// real. Los de patios, garajes y playas están enteros dentro de la manzana, y
+// real. Los de patios, garajes y playas están detrás de la línea de fachada, y
 // los atravesados no son paralelos al borde: unos y otros se quedan como están.
-const pisa = 0.25, separacion = 0.2, celda = 32
+const pisa = 0.12, separacion = 0.2, celda = 32, aceraMayor = 7.5
 const clave = (i, j) => i * 4096 + j
 const aristas = new Map()
 for (const [tipo, anillo] of data.blocks) {
@@ -31,6 +31,20 @@ for (const [tipo, anillo] of data.blocks) {
   })
 }
 
+const muros = data.blocks.filter(([tipo]) => tipo === 1).map(([, r]) => {
+  const xs = r.map((p) => p[0]), zs = r.map((p) => p[1])
+  return { r, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }
+})
+const trasFachada = (x, z) => muros.some(({ r, x0, x1, z0, z1 }) => {
+  if (x < x0 || x > x1 || z < z0 || z > z1) return false
+  let dentro = false
+  r.forEach(([a, b], i) => {
+    const [c, d] = r[(i + 1) % r.length]
+    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) dentro = !dentro
+  })
+  return dentro
+})
+
 // Metros que el costado del coche entra en la acera de esa arista.
 function entra(v, e) {
   const alineado = Math.abs(v.s * e.ux + v.c * e.uz)
@@ -39,7 +53,9 @@ function entra(v, e) {
   if (t < -v.l * 0.5 || t > e.L + v.l * 0.5) return 0
   const d = (v.x - e.x) * e.nx + (v.z - e.z) * e.nz
   const hondo = v.w - d
-  return hondo < v.w * 2 ? hondo : 0
+  if (hondo < v.w * 2) return hondo
+  // Entero sobre la acera: el ensanche lo dejó entre el bordillo y la fachada.
+  return hondo < aceraMayor && t > 0 && t < e.L && !trasFachada(v.x, v.z) ? hondo : 0
 }
 
 export function arrimarCoches(cars) {

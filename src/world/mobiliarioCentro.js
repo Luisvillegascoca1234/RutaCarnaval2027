@@ -5,7 +5,7 @@ import * as T from 'three'
 import { random } from './path'
 import { jardinesNorte } from './jardinesNorte'
 import { puestosMercado } from './puestosMercado'
-import { tramos } from './ejesCentro'
+import { pieDeAcera, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { vueloAleman } from './sucreTrazado'
 import { enAcera } from './enAcera'
@@ -67,10 +67,12 @@ export function equiparCentro(cell,lots) {
     }
     // Donde la acera real es más estrecha que la nominal, el soporte se
     // arrima al muro en lugar de quedar en la calzada.
-    const alPie=(s,d)=>{
-      for(let k=d;k>.4-(t.ensanche||0);k-=.08)if(enAcera(...punto(s,k+.1)))return k
+    const alPie=(s,d,vuelo=.1)=>{
+      for(let k=d;k>.4-(t.ensanche||0);k-=.08)if(enAcera(...punto(s,k+vuelo)))return k
       return d
     }
+    // El borde de la banda, menos lo que le falte a la acera en ese punto.
+    const alBorde=(s,d)=>d+Math.min(0,pieDeAcera(t,s)-t.anchoAcera)
     const fuerte=lado==='O'||lado==='N'
     if(t.cebraNegra)colocar(...punto(L/2),{tipo:'bordillo',t})
     if(t.baldosas)colocar(...punto(L/2),{tipo:'baldosas',t})
@@ -82,7 +84,7 @@ export function equiparCentro(cell,lots) {
       if(s>L-.723)continue
       const h=5.632+r()*2.92
       const estilo=t.copas?.[j]??t.copa??(t.poda||j%5===2?'bare':j%4===0?'thin':'pruned')
-      const d=alPie(s,1.15)
+      const d=alPie(s,1.15,.38)
       const [x,z]=punto(s,d)
       const c=cell(x,z)
       ;(c.arboles??=[]).push([x,z,h,estilo])
@@ -99,21 +101,21 @@ export function equiparCentro(cell,lots) {
         disco(...punto(s,.914),alto>1?.539:.441)
       }
     }
-    for(const s of t.macetas||[])ocupar(s,1.245,.316,{tipo:'maceta',semilla:s})
-    if(t.escolar)ocupar(t.escolar,1.262,.235,{tipo:'escolar'})
-    for(const s of t.bolardos||[])ocupar(s,1.331,.205,{tipo:'bolardo'})
-    for(const s of t.balizas||[])ocupar(s,1.3,.19,{tipo:'baliza'})
+    for(const s of t.macetas||[])ocupar(s,alBorde(s,1.245),.316,{tipo:'maceta',semilla:s})
+    if(t.escolar)ocupar(t.escolar,alBorde(t.escolar,1.262),.235,{tipo:'escolar'})
+    for(const s of t.bolardos||[])ocupar(s,alBorde(s,1.331),.205,{tipo:'bolardo'})
+    for(const s of t.balizas||[])ocupar(s,alBorde(s,1.3),.19,{tipo:'baliza'})
     if(t.baranda){
       const [a,b]=t.baranda
-      colocar(...punto(a,1.346),{tipo:'baranda',t,largo:b-a})
+      colocar(...punto(a,alBorde((a+b)/2,1.346)),{tipo:'baranda',t,largo:b-a})
       for(let s=a;s<=b;s+=.226){
         usados.push(s)
-        disco(...punto(s,1.346),.218)
+        disco(...punto(s,alBorde((a+b)/2,1.346)),.218)
       }
     }
     for(const [i,s] of (t.sombrillas||[]).entries()){
-      ocupar(s,1.117,.398,{tipo:'puesto',color:(i+semilla)%4})
-      for(const a of lados)disco(...punto(s+a*.362,1.117),.399)
+      ocupar(s,alBorde(s,1.117),.398,{tipo:'puesto',color:(i+semilla)%4})
+      for(const a of lados)disco(...punto(s+a*.362,alBorde(s,1.117)),.399)
     }
     if(mercado)continue
     // Cruzadas sobre la esquina, con bajantes de servicio hacia las
@@ -139,7 +141,7 @@ export function equiparCentro(cell,lots) {
     if(principal && fuerte && L>44 && !t.sinSenal) {
       const s=L*.743
       if(usados.every(a=>Math.abs(s-a)>2.1))
-        ocupar(s,1.238,.24,{tipo:'senal',prohibir:!pagador||t.z0>875})
+        ocupar(s,alBorde(s,1.238),.24,{tipo:'senal',prohibir:!pagador||t.z0>875})
     }
     if(t.conos){
       for(const s of Array.isArray(t.conos)?t.conos:[18.6,35.9,53.1])ocupar(s,2.973,.257,{tipo:'cono'})
@@ -436,8 +438,9 @@ export function mobiliario(batch,cylinder,obj,hojas) {
     for(let i=0;i<n;i++){
       const a=L*i/n-L/2,b=L*(i+1)/n-L/2
       const c=tint.set(i%2?0x292622:0xe6b737)
-      batch.quad(pt(1.36,.127,a),pt(1.36,.127,b),pt(1.521,.127,b),pt(1.521,.127,a),c)
-      batch.quad(pt(1.521,.127,a),pt(1.521,.127,b),pt(1.521,.008,b),pt(1.521,.008,a),c)
+      const p=pieDeAcera(t,a+L/2)-1.5,q=pieDeAcera(t,b+L/2)-1.5
+      batch.quad(pt(1.36+p,.127,a),pt(1.36+q,.127,b),pt(1.521+q,.127,b),pt(1.521+p,.127,a),c)
+      batch.quad(pt(1.521+p,.127,a),pt(1.521+q,.127,b),pt(1.521+q,.008,b),pt(1.521+p,.008,a),c)
     }
   }else if(tipo==='baldosas'){
     if(t.baldosas==='damero'||t.baldosas==='facultad'){
@@ -445,7 +448,8 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       const celdas=Math.round(L/.288)
       const ancho=1.421+(t.ensanche||0), filas=Math.round(ancho/.284)
       const vertice=(i,j)=>{
-        const [a,b]=punto(L*i/celdas,1.447-ancho+j*ancho/filas)
+        const s=L*i/celdas,fondo=Math.min(ancho,ancho+pieDeAcera(t,s)-1.5)
+        const [a,b]=punto(s,1.447-ancho+j*fondo/filas)
         return [a,.121,b]
       }
       for(let i=0;i<celdas;i++)for(let j=0;j<filas;j++){
@@ -458,8 +462,9 @@ export function mobiliario(batch,cylinder,obj,hojas) {
     const n=Math.round(L/1.464)
     for(let i=0;i<n;i++) {
       const mitad=L*(i+.5)/n
+      // La guarda exterior no sale de la acera donde se estrecha.
       const borde=(s,d)=>{
-        const [a,b]=punto(s,d)
+        const [a,b]=punto(s,d>.7?d+Math.min(0,pieDeAcera(t,s)-1.5):d)
         return [a,.12,b]
       }
       const l=mitad-L/(2*n)+.007,h=mitad+L/(2*n)-.007

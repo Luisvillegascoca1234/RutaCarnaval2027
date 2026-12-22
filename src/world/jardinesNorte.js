@@ -1,4 +1,4 @@
-import { seguirMuro } from './seguirMuro'
+import { seguirMuro, seguirTrazado } from './seguirMuro'
 import { parqueAvaroa } from './parqueAvaroa'
 import { patioDeSanMiguel } from './naveSanMiguel'
 import { cuestaLaPlata } from './cuestaLaPlata'
@@ -62,7 +62,9 @@ const color=new T.Color()
 function registrarPaseo(cell,disco) {
   return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,sinAlza=false,inscripciones}={}) {
     const c=cell(x,z)
-    const punto=(s,d)=>[x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo)]
+    // Lo que tiene cotas propias (gradas, pasarelas) no se mueve: su piso tampoco.
+    const seguir=cotaAbsoluta?(...p)=>p:seguirTrazado
+    const punto=(s,d)=>seguir(x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo))
     const obstaculo=(s,d,r)=>disco(...punto(s,d),r)
     const arbol=(s,d,h,forma)=>{
       const [a,b]=punto(s,d)

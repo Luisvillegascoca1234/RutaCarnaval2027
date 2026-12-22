@@ -161,7 +161,7 @@ export function surveyedLots(ring,i,edge,seed) {
     u=(X-x)/d
     v=(Z-z)/d
   }
-  const row=a?.predios || plazaPlots(x,z)
+  const row=a?.predios || plazaPlots(...source[i])
   if(!row?.length)return
   const invert=a && (Math.abs(v)>Math.abs(u)?v>0:u>0)
   const desde=a?.sinInicio?null:a?.desde, hasta=a?.sinFin?null:a?.hasta

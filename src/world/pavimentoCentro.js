@@ -1,5 +1,5 @@
 import { random } from './path'
-import { tramos } from './ejesCentro'
+import { pieDeAcera, tramos } from './ejesCentro'
 
 // En el mapa de desgaste sólo se toca el canal rojo. Los otros dos
 // contienen las sombras de las dos direcciones de luz.
@@ -41,13 +41,13 @@ export function marcasCentro(stamp){
     const pintar=(id,s,d,w,h,c=0xffffff,turn=0)=>stamp(id,...punto(s,d),giro+turn,w,h,c)
     const unico=lado==='O'||lado==='N'
     for(let s=6.75;s<L;s+=14.04) {
-      pintar(5,s,1.99,.887,14.211,0xcebaa9)
+      pintar(5,s,pieDeAcera(t,s)+.49,.887,14.211,0xcebaa9)
       if(!adoquin) {
         pintar(4,s,mitad-Math.min(1.493,semicalzada*.48)+.207*(r()-.5),2.034,14.478,0xc4b8af)
         if(r()<.44)pintar(8,s,2.064+r()*(mitad-2.43),.82+1.17*r(),.571+1.522*r(),0xb6a79a,6*r())
       }
     }
-    if(L>13)for(const s of [3.211+r()*3.65,L-2.746-r()*3.854])pintar(7,s,1.854,.36,.829)
+    if(L>13)for(const s of [3.211+r()*3.65,L-2.746-r()*3.854])pintar(7,s,pieDeAcera(t,s)+.354,.36,.829)
     if(t.paso){
       const n=Math.max(4,Math.floor((semicalzada*2-.15)/.824))
       for(let i=0;i<n;i++)pintar(i%4,t.paso,mitad+.824*(i-(n-1)/2),.451,2.649,0xebe5ce)

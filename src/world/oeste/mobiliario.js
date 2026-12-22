@@ -1,4 +1,4 @@
-import { seguirMuro } from '../seguirMuro'
+import { seguirTrazado } from '../seguirMuro'
 import { altitude } from '../grade'
 import { caserioOeste } from './caserio'
 import { plazuelasOeste } from './plazuelas'
@@ -54,13 +54,13 @@ export function conjuntosOeste(conjunto, piezas) {
   bocaDeGradas(conjunto)
   let previo
   for (const [i, poste] of lista(postes).entries()) {
-    const unido = poste.endsWith('-'), [X, Z, g] = (unido ? poste.slice(0, -1) : poste).split(',').map(Number), [x, z] = seguirMuro([X, Z])
+    const unido = poste.endsWith('-'), [X, Z, g] = (unido ? poste.slice(0, -1) : poste).split(',').map(Number), [x, z] = seguirTrazado(X, Z)
     tendido(conjunto, x, z, g, unido && previo, i)
     previo = [x, z, g]
   }
   for (const arbol of lista(arboles)) {
     const [x, z, h] = arbol.split(',')
-    conjunto(...seguirMuro([+x, +z]), 0, (_, plantar) => { plantar(0, 0, parseFloat(h), h.endsWith('p') ? 'pine' : 'copa'); return () => {} })
+    conjunto(+x, +z, 0, (_, plantar) => { plantar(0, 0, parseFloat(h), h.endsWith('p') ? 'pine' : 'copa'); return () => {} })
   }
   cancha(conjunto)
   plazuelasOeste(conjunto, altitude)
@@ -112,6 +112,6 @@ function cancha(conjunto) {
 export function aparcadosOeste(aparcado) {
   for (const [i, coche] of lista(coches).entries()) {
     const [x, z, giro, t] = coche.split(','), color = parseInt(t.slice(1), 16)
-    aparcado(...seguirMuro([+x, +z], 4), +giro, tipos[t[0]], color, color, 60000 + i)
+    aparcado(...seguirTrazado(+x, +z), +giro, tipos[t[0]], color, color, 60000 + i)
   }
 }
