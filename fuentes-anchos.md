@@ -16,6 +16,8 @@ El mapa de partida ponía a casi todas las calles un ancho supuesto: 10,6, 13,1 
 - Las diferencias de menos de 0,7 m no se tocan.
 - La foto da bien el ancho, pero su posición se desvía de 1 a 3 m. El centro de la calle se conserva, salvo que lo contradigan la foto y las calles vecinas.
 - Una lectura dudosa sólo cuenta si otra foto de la misma calle da el mismo ancho.
+- Una sola foto que ve un muro, pero no el de enfrente, no mueve una cuadra: hacen falta dos.
+- El muro y el bordillo de una acera se mueven juntos. La acera queda con el ancho de la foto o, si no se ve, con el que tenía, y no crece más de medio metro sobre el mayor de los dos salvo donde un bordillo o un muro medidos no dejan otra cosa. En un callejón el bordillo se detiene antes de cerrar la calzada.
 - Una cuadra se dibuja recta: donde se estrecha o se abre por el camino, el juego lleva el ancho medio y puede separarse uno o dos metros de la foto.
 - En la Panamericana, donde el mapa lleva dos vías juntas, el hueco no se estrecha porque una acabaría dentro de una manzana.
 - No cuentan los edificios retirados de la línea ni las chapas de obra.

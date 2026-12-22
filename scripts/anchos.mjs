@@ -162,7 +162,7 @@ try {
     const t = s.m.map((v) => (v === null ? null : v - s.corre)), quieto = s.corre === s.e
     const ancho = (i, j) => Math.abs(s.m[j] - s.m[i] - s.g[j].u + s.g[i].u)
     s.quietos = [s.muros && quieto && ancho(0, 3) < HOLGURA, s.bordes && quieto && ancho(1, 2) < HOLGURA]
-    const poner = (i, u) => { const h = s.g[i]; if (h?.recto) h.a.lado.datos.push({ s: h.a.s0 + h.s, d: Math.abs(u - h.u) < 0.02 ? 0 : (u - h.u) * (s.dx * -h.a.uz + s.dz * h.a.ux), w: s.conf, sec: s }) }
+    const poner = (i, u) => { const h = s.g[i]; if (h?.recto) h.a.lado.datos.push({ s: h.a.s0 + h.s, d: Math.abs(u - h.u) < 0.02 ? 0 : (u - h.u) * (s.dx * -h.a.uz + s.dz * h.a.ux), w: s.conf, sec: s, solo: (i === 0 || i === 3) && !s.muros }) }
     const obj = s.g.map((h) => h?.u ?? null)
     if (s.muros && !s.quietos[0]) { obj[0] = t[0]; obj[3] = t[3] }
     if (s.bordes && !s.quietos[1]) { obj[1] = t[1]; obj[2] = t[2] }
@@ -184,35 +184,74 @@ try {
     if (d.length > 2 && !abre) { const m = mediana(d.map((o) => o.d)), f = d.filter((o) => Math.abs(o.d - m) < 1.6); if (f.length > d.length / 2) d = f }
     const W = d.reduce((t, o) => t + o.w, 0)
     // Una sola lectura dudosa no mueve una cuadra, y un chaflán sigue a sus lados.
-    if (W < 2 || l.L < 8) { l.en = null; continue }
+    // Tampoco una sola foto que ve un muro y no el de enfrente.
+    if (W < 2 || l.L < 8 || (d.every((o) => o.solo && o.w < 3) && new Set(d.map((o) => o.sec.pano)).size < 2)) { l.en = null; l.datos = []; continue }
     const ms = d.reduce((t, o) => t + o.w * o.s, 0) / W, md = d.reduce((t, o) => t + o.w * o.d, 0) / W
     const a = Math.min(...d.map((o) => o.s)), b = Math.max(...d.map((o) => o.s)), v = d.reduce((t, o) => t + o.w * (o.s - ms) ** 2, 0)
     const k = b - a > 25 ? d.reduce((t, o) => t + o.w * (o.s - ms) * (o.d - md), 0) / (v + (abre ? 0 : 1600)) : 0
     l.en = (s) => Math.max(-MAXIMO, Math.min(MAXIMO, md + k * (Math.max(a, Math.min(b, s)) - ms)))
   }
+  // Muro y bordillo de una acera van juntos: el que no se ha medido acompaña al otro y
+  // la acera queda con el ancho de la foto o, si no lo hay, con el que tenía.
+  const signo = anillos.map(({ ring }) => Math.sign(ring.reduce((t, p, i) => { const q = ring[(i + 1) % ring.length]; return t + p[0] * q[1] - q[0] * p[1] }, 0)))
+  const aceras = secciones.flatMap((s) => [[0, 1], [3, 2]].filter(([m, b]) => s.conf > 1 && s.m[m] !== null && s.m[b] !== null && s.g[m]?.recto).map(([m, b]) => ({ l: s.g[m].a.lado, s: s.g[m].a.s0 + s.g[m].s, w: Math.abs(s.m[b] - s.m[m]) })))
+  // Tope de cada acera: la que tenía o la de las fotos de su cuadra, con medio metro de margen.
+  const tope = (l, s, d) => { const v = aceras.filter((o) => o.l === l && Math.abs(o.s - s) < 45).map((o) => o.w); return Math.max(d, v.length ? mediana(v) : 0) + 0.5 }
+  const acompanar = (deMuro) => {
+    const pares = new Map()
+    for (const l of lados) {
+      if (l.tipo !== 1 || l.L < 6) continue
+      const f = -signo[l.k], fotos = aceras.filter((o) => o.l === l)
+      for (const a of l.aristas) for (let i = 0, n = Math.max(1, Math.round(a.L / 8)); i <= n; i++) {
+        const s = Math.max(0.1, Math.min(a.L - 0.1, (a.L * i) / n)), nx = -a.uz * f, nz = a.ux * f
+        const h = rayo(mapas[0], a.p[0] + a.ux * s, a.p[1] + a.uz * s, nx, nz)
+        if (!h || h.d > 7 || h.d < 0.3 || Math.abs(h.a.ux * a.ux + h.a.uz * a.uz) < 0.94) continue
+        const b = h.a.lado, g = Math.sign(-h.a.uz * nx + h.a.ux * nz), sm = a.s0 + s, sb = h.a.s0 + h.s
+        const foto = fotos.filter((o) => Math.abs(o.s - sm) < 45).map((o) => o.w), acera = foto.length ? mediana(foto) : h.d
+        const medidoMuro = l.en && l.datos.length, medidoBordillo = b.en && b.datos.some((o) => o.sec.bordes)
+        // En un callejón el bordillo no sigue al muro hasta cerrar la calzada.
+        const px = a.p[0] + a.ux * s + nx * (h.d + 0.1), pz = a.p[1] + a.uz * s + nz * (h.d + 0.1), enfrente = rayo(mapas[0], px, pz, nx, nz)
+        const cabe = enfrente ? Math.max(0, (enfrente.d - 3.4) / 2) : MAXIMO
+        const [quien, donde, d] = deMuro ? [b, sb, Math.min(cabe, acera - h.d + (l.en ? l.en(sm) : 0) * f) * g] : [l, sm, (h.d + (b.en ? b.en(sb) : 0) * g - acera) * f]
+        if (deMuro ? medidoBordillo : medidoMuro) continue
+        // Lo que da a un muro o a un bordillo que no se movió se queda donde estaba.
+        const manda = deMuro ? medidoMuro : medidoBordillo
+        if (!pares.has(quien)) pares.set(quien, [])
+        pares.get(quien).push({ s: donde, d: manda ? Math.max(-MAXIMO, Math.min(MAXIMO, d)) : 0, manda })
+      }
+    }
+    for (const [l, v] of pares) {
+      if (!v.some((o) => o.manda)) continue
+      v.sort((a, b) => a.s - b.s)
+      l.en = (s) => { const i = v.findIndex((o) => o.s >= s), b = v[i < 0 ? v.length - 1 : i], a = v[Math.max(0, i - 1)]; return i <= 0 || b.s - a.s < 0.01 ? b.d : a.d + ((b.d - a.d) * (s - a.s)) / (b.s - a.s) }
+    }
+  }
+  acompanar(true); acompanar(false)
   let capas, ejes, vueltas = 0
   const fijos = []
   for (;;) {
-    // La acera no desaparece entre dos secciones: donde la recta del muro alcanza a la
-    // del bordillo cede el que no se ha medido.
-    const signo = anillos.map(({ ring }) => Math.sign(ring.reduce((t, p, i) => { const q = ring[(i + 1) % ring.length]; return t + p[0] * q[1] - q[0] * p[1] }, 0)))
+    // La acera no desaparece entre dos secciones ni se ensancha más que su tope: donde la
+    // recta del muro no guarda la distancia con la del bordillo cede el que no se ha medido.
     const avance = (l, s) => {
       let d = l.en ? l.en(s) : 0
       const x = l.extra
       if (x) { const i = x.findIndex((o) => o.s >= s), b = x[i < 0 ? x.length - 1 : i], a = x[Math.max(0, i - 1)]; d += i <= 0 || b.s === a.s ? b.d : a.d + ((b.d - a.d) * (s - a.s)) / (b.s - a.s) }
       return d
     }
-    for (let vuelta = 0; vuelta < 4; vuelta++) {
+    for (let vuelta = 0; vuelta < 8; vuelta++) {
       const faltas = new Map()
       for (const l of lados) if (l.tipo === 1 && l.L > 3) for (const a of l.aristas) for (const s of new Set([Math.min(0.8, a.L / 2), a.L / 2, Math.max(a.L / 2, a.L - 0.8)])) {
         const f = -signo[l.k], nx = -a.uz * f, nz = a.ux * f, h = rayo(mapas[0], a.p[0] + a.ux * s, a.p[1] + a.uz * s, nx, nz)
         if (!h || h.d > 7 || h.d < 0.3 || Math.abs(h.a.ux * a.ux + h.a.uz * a.uz) < 0.94) continue
         const b = h.a.lado, g = Math.sign(-h.a.uz * nx + h.a.ux * nz), sb = h.a.s0 + h.s
-        const falta = Math.min(h.d, 1) - (h.d + avance(b, sb) * g - avance(l, a.s0 + s) * f)
-        if (falta < 0.05) continue
+        const acera = h.d + avance(b, sb) * g - avance(l, a.s0 + s) * f
+        const falta = Math.max(0, Math.min(h.d, 1) - acera) || Math.min(0, tope(l, a.s0 + s, h.d) - acera)
+        if (Math.abs(falta) < 0.05) continue
         const medido = b.datos.some((o) => o.sec.bordes), [quien, donde, signado] = medido && !(l.datos.some((o) => o.sec.muros) && vuelta % 2) ? [l, a.s0 + s, -falta * f] : [b, sb, falta * g]
         if (!faltas.has(quien)) faltas.set(quien, [])
         faltas.get(quien).push({ s: donde, d: signado })
+        // El muro es recto entre sus vértices: lo que sobra a media cuadra se quita en los dos.
+        if (falta < 0 && quien === l && (falta < -0.7 || !l.datos.some((o) => o.sec.muros))) for (const v of [Math.min(0.8, a.L / 2), Math.max(a.L / 2, a.L - 0.8)]) faltas.get(quien).push({ s: a.s0 + v, d: signado })
       }
       for (const [l, v] of faltas) {
         const base = [...v, ...(l.extra || []), ...[0, l.L].filter((s) => v.every((o) => Math.abs(o.s - s) > 12)).map((s) => ({ s, d: 0 }))].map((o) => o.s)
