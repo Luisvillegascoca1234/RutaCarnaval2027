@@ -42,7 +42,7 @@ usa el satélite sólo donde no hay foto. Casos concretos:
 - **Unos 6000 m estimados**: el resto. De ellos, unos 860 m están en patios y pasajes
   cerrados al paso.
 
-- **Unos 3600 m en el límite de la ciudad**, que se ven y no se pisan: 2100 leídos en
+- **Unos 4100 m en el límite de la ciudad**, que se ven y no se pisan: 2550 leídos en
   las panorámicas y 1550 estimados. Van aparte, en «Límite oriental».
 
 En lo estimado son reales el ancho de cada lote, el patio, la altura aproximada y
@@ -193,6 +193,11 @@ Las manzanas que cierran la vista al final de cada calle. No se pisan. Están en
 - **Rodríguez y León**: observadas hasta el cruce siguiente, con la cancha abierta y
   su parque infantil en León.
 - **1 de Noviembre y Herrera**: observadas las dos esquinas y la cuadra que sigue.
+- **Herrera, tras el segundo cruce**: leída al sesgo desde la esquina, 42 m al norte y
+  58 m al sur, hasta pasar la torre rosada. Las dos vueltas de esquina, de frente.
+- **Tarapacá, al sur de Montesinos**: observada entera, con el costado que da a la
+  plaza. Un autobús tapa unos 6 m de la casa de los portones rojos: ese tramo bajo es
+  estimado. La planta baja de la torre en obra del costado también lo es.
 - **Tejerina, al sur de Herrera**: observado el salón de los arcos blancos.
 - **Avenida Tacna**: sólo los primeros 17 m de la acera que asoma entre las casas.
 
@@ -251,6 +256,8 @@ muro y bordillo (`anchosEste`, en `src/world/este/trazado.js`):
   cuadras la calle del modelo puede ser hasta un metro más ancha que la real.
 - **Últimas manzanas, de Rodríguez a Herrera**: el mapa las cortaba entre 11 y 14,5 m
   antes de su final. Llegan ya al callejón de unos 5 m que muestra el satélite.
+- **Herrera tras el segundo cruce y Tarapacá**: las fachadas del mapa estaban entre 2 y
+  4,8 m por delante de las reales. El retranqueo se midió en las panorámicas.
 
 ## Rótulos
 

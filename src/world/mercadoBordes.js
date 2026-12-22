@@ -223,16 +223,16 @@ export const mercadoBordes = [
     acera(-1071.28, 640.26, [
       casa(42, 66.7, 1.5, 0xb98270, enLadera, 'gradasWashOe'),
       casa(30, 42, 8.8, 0xe4dcc4, { zoc: lisa(.5, 0xb9ae98), remate: 'pretil', vanos: [32.4, 35.6, 39].flatMap((s) => [ventana(s, 1.9, 3.9, 1.2, 0x4a4a4c, { hojas: 3 }), ventana(s, 1.9, 6.7, 1.2, 0x4a4a4c, { hojas: 3 })]).concat([puerta(33, 1.1, 2.3, 0x5a4a40), cortina(37.6, 2.4, 2.4, 0x9a9a98)]) }),
-      casa(12.5, 30, 4.3, 0xc4ab84, { tejado: { tipo: 'chapa', sube: .8, vuelo: .3, color: 0x93897e }, zoc: [.5, 0xa39177, 'mamposteria'], vanos: [enrejada(15, 1.0, 1.1, 1.3, 0x5a3f33), puerta(18, 1.1, 2.3, 0x5a3a30), enrejada(21.5, 1.0, 1.1, 1.3, 0x5a3f33), puerta(26, 1.2, 2.3, 0x6a4438)], desconchones: [[13, 29.5, .6, 4, 26, 0xb39a74]] }),
+      casa(12.5, 30, 4.3, 0xc4ab84, { enCuesta: true, tejado: { tipo: 'chapa', sube: .8, vuelo: .3, color: 0x93897e }, zoc: [.5, 0xa39177, 'mamposteria'], vanos: [enrejada(15, 1.0, 1.1, 1.3, 0x5a3f33), puerta(18, 1.1, 2.3, 0x5a3a30), enrejada(21.5, 1.0, 1.1, 1.3, 0x5a3f33), puerta(26, 1.2, 2.3, 0x6a4438)], desconchones: [[13, 29.5, .6, 4, 26, 0xb39a74]] }),
       casa(0, 12.5, 13.6, 0x9fdcb2, { ...propio, cara: 'camacho' }, 'consulBor'),
     ], { aparcar: [], postes: [14], arboles: [], sinEje: true }),
     acera(-1084.91, 706.11, [
       casa(0, 14, 1.5, 0xaaa296, enLadera, 'bajadaWashOe'),
       casa(14, 24, 4.1, 0xb5a081, { tejado: { tipo: 'chapa', sube: .7, vuelo: .3, color: 0x93897e }, vanos: [enrejada(17, 1.0, 1.1, 1.3, 0x5a3f33), puerta(20.5, 1.1, 2.3, 0x5a3a30)], desconchones: [[14.5, 23.5, .5, 3.8, 20, 0xa38e70]] }),
-      casa(24, 35, 6.1, 0xb4765c, { ladrilloVisto: true, pinta: [[24, 35, 0, 3, 0xe4ddcf]], bandas: [[3, .2, 0xa59a8c, .1]], vanos: [enrejada(27, 1.2, 1.1, 1.2, 0x4a4038), puerta(30, 1, 2.2, 0x5a3a30), ventana(28, 1.4, 4, 1.1, 0x5a4a40), ventana(32, 1.4, 4, 1.1, 0x5a4a40)] }),
-      casa(35, 46.5, 5.9, 0xf0eee8, { tejado: { tipo: 'chapa', sube: .9, vuelo: .35, color: 0x8f8a80 }, zoc: lisa(.5, 0xd9d4c8), vanos: [ventana(38, 1.0, 4.1, 1.05, 0x6a3f33), ventana(43.4, 1.5, 4.1, 1.1, 0x6a3f33, { hojas: 3 }), ventana(40.4, .6, 3.2, .7, 0x6a3f33), enrejada(44.5, 1.2, 1.1, 1.3, 0x4a3a34, { reja: 0xd9d6cc }), puerta(38.4, 1.0, 2.2, 0x5a4038)], bajantes: [[36.7, .3, 5.6, 0xb9b6ae]] }),
+      casa(24, 35, 6.1, 0xb4765c, { enCuesta: true, ladrilloVisto: true, pinta: [[24, 35, 0, 3, 0xe4ddcf]], bandas: [[3, .2, 0xa59a8c, .1]], vanos: [enrejada(27, 1.2, 1.1, 1.2, 0x4a4038), puerta(30, 1, 2.2, 0x5a3a30), ventana(28, 1.4, 4, 1.1, 0x5a4a40), ventana(32, 1.4, 4, 1.1, 0x5a4a40)] }),
+      casa(35, 46.5, 5.9, 0xf0eee8, { enCuesta: true, tejado: { tipo: 'chapa', sube: .9, vuelo: .35, color: 0x8f8a80 }, zoc: lisa(.5, 0xd9d4c8), vanos: [ventana(38, 1.0, 4.1, 1.05, 0x6a3f33), ventana(43.4, 1.5, 4.1, 1.1, 0x6a3f33, { hojas: 3 }), ventana(40.4, .6, 3.2, .7, 0x6a3f33), enrejada(44.5, 1.2, 1.1, 1.3, 0x4a3a34, { reja: 0xd9d6cc }), puerta(38.4, 1.0, 2.2, 0x5a4038)], bajantes: [[36.7, .3, 5.6, 0xb9b6ae]] }),
       casa(46.5, 65, 6.2, 0xdba95a, {
-        zoc: [.65, 0x9a8f7e, 'mamposteria'], tejado: { tipo: 'chapa', sube: 1, vuelo: .35, color: 0x8f8a80, agua: 'der' },
+        enCuesta: true, holgura: .6, zoc: [.65, 0x9a8f7e, 'mamposteria'], tejado: { tipo: 'chapa', sube: 1, vuelo: .35, color: 0x8f8a80, agua: 'der' },
         vanos: [ventana(49.2, 1.0, 4.05, 1.0, roble, { cuadros: 2 }), ventana(54.4, 1.35, 4.05, 1.1, roble, { hojas: 3, cuadros: 2 }), ventana(60.8, 2.5, 4.05, 1.1, roble, { hojas: 5, cuadros: 2, tile: 'cristal' }), enrejada(49, 1.0, 1.3, 1.2, roble), puerta(51.2, 1.0, 2.3, 0x5a3426)],
         medidores: [[52.3, 1.7], [52.75, 1.7]], bajantes: [[52, .3, 5.9, 0xb98f4c]],
       }),
@@ -242,7 +242,7 @@ export const mercadoBordes = [
   // edificio de cristal y las casas de la cuesta (tramo alto estimado).
   ...cuadra('WASHINGTON', null, 'CARO',
     acera(-995.27, 683.17, [
-      casa(37, 51, 19.5, 0xb4765c, { ladrilloVisto: true, bandas: [3, 5.8, 8.6, 11.4, 14.2, 17].map((y) => [y, .22, 0xa59a8c, .7]), pilastras: [[37.2, .3, 0xa59a8c, .1], [44, .3, 0xa59a8c, .1], [50.8, .3, 0xa59a8c, .1]], vanos: [3.8, 6.6, 9.4, 12.2, 15].flatMap((y) => [40.4, 47.4].map((s) => ventana(s, 2.6, y, 1.3, 0x4a4038, { hojas: 3, tile: 'cristal' }))).concat([cortina(40.4, 2.6, 2.5, 0x9a9a98), cortina(47.4, 2.6, 2.5, 0x9a9a98)]) }),
+      casa(37, 51, 19.5, 0xb4765c, { enCuesta: true, ladrilloVisto: true, bandas: [3, 5.8, 8.6, 11.4, 14.2, 17].map((y) => [y, .22, 0xa59a8c, .7]), pilastras: [[37.2, .3, 0xa59a8c, .1], [44, .3, 0xa59a8c, .1], [50.8, .3, 0xa59a8c, .1]], vanos: [3.8, 6.6, 9.4, 12.2, 15].flatMap((y) => [40.4, 47.4].map((s) => ventana(s, 2.6, y, 1.3, 0x4a4038, { hojas: 3, tile: 'cristal' }))).concat([cortina(40.4, 2.6, 2.5, 0x9a9a98), cortina(47.4, 2.6, 2.5, 0x9a9a98)]) }),
       casa(30, 37, 5.4, 0xd99a3f, { remate: 'pretil', zoc: lisa(.5, 0xa87a3a), vanos: [ventana(31.8, 1.4, 3.7, 1.0, 0x5a3a2c), ventana(35, 1.4, 3.7, 1.0, 0x5a3a2c), cortina(33.6, 2.6, 2.5, 0x8a6a4c)] }),
       casa(22.5, 30, 9.2, 0xc27a52, { ladrilloVisto: true, bandas: [[3.1, .2, 0xe0d6c0, .5], [6.1, .2, 0xe0d6c0, .5]], remate: 'losa', vanos: [24.4, 28].flatMap((s) => [ventana(s, 1.9, 3.9, 1.35, 0x4a3a34, { hojas: 3, tile: 'cristal' }), ventana(s, 1.9, 6.9, 1.35, 0x4a3a34, { hojas: 3, tile: 'cristal' }), cortina(s, 2.2, 2.5, 0x9a9a98)]) }),
       casa(13.5, 22.5, 13, 0xd9cdb0, { ...propio }, 'cristalWashBor'),

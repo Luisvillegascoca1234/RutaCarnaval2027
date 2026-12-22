@@ -49,10 +49,10 @@ export const caroNorte = [
 export const washingtonCaro = [
   casa(0, 9, 5.9, 0xb4765c, { ladrilloVisto: true, tejado: chapa(.7, 0xa9b0b2), bandas: [[2.9, .2, 0xa59a8c, .1]], vanos: [reja(2.4, 2.1, 1.2, 1.4, 0x5a4a40), puerta(5.0, 1.0, .1, 2.2, 0x6a4a3c), alta(2.4, 2.0, 3.8, 1.3, 0x5a4a40, { hojas: 4 }), alta(6.6, 2.0, 3.8, 1.3, 0x5a4a40, { hojas: 4 })] }),
   casa(9, 18, 6.8, 0xe6e0d0, { losa: 0xc9c3b3, zoc: [.6, 0xb0a48e], remate: 'cornisa', remateColor: 0xd3cab6, vanos: [11, 15.6].flatMap((s) => [alta(s, 1.4, 4.1, 1.4, 0x5a4038, { hojas: 3 }), reja(s, 1.3, 1.2, 1.4, 0x5a4038)]).concat([puerta(13.3, 1.1, .1, 2.4, 0x5a3a34)]), toldos: [[10, 12.2, 3.1, 2.75, .7, 0x3fa3b5]] }),
-  casa(18, 28, 6.1, 0xb4765c, { ladrilloVisto: true, pinta: [[18, 28, 0, 3.1, 0x93b8a6]], zoc: [.7, 0x9a907e, 'mamposteria'], bandas: [[3.1, .16, 0xa59a8c, .08]], vanos: [puerta(20, 1.1, .3, 2.4, 0x6a5a4a), reja(23, 1.1, 1.3, 1.2, 0x5f5a4e), puerta(26, 1.1, .3, 2.4, 0x7a6a58)], desconchones: [[18.2, 27.8, .8, 3, 22, 0xa8947c]] }),
+  casa(18, 28, 6.1, 0xb4765c, { enCuesta: true, ladrilloVisto: true, pinta: [[18, 28, 0, 3.1, 0x93b8a6]], zoc: [.7, 0x9a907e, 'mamposteria'], bandas: [[3.1, .16, 0xa59a8c, .08]], vanos: [puerta(20, 1.1, .3, 2.4, 0x6a5a4a), reja(23, 1.1, 1.3, 1.2, 0x5f5a4e), puerta(26, 1.1, .3, 2.4, 0x7a6a58)], desconchones: [[18.2, 27.8, .8, 3, 22, 0xa8947c]] }),
   casa(28, 44.4, 4.3, 0x86b09f, {
     zoc: [.85, 0x8b7f70, 'mamposteria'], tejado: { tipo: 'teja', sube: 1.4, vuelo: .55, color: 0x9a6a52 },
-    vanos: [puerta(30.4, 1.1, .5, 2.4, 0x7a6a55), puerta(34, 1.1, .5, 2.4, 0x6a5a4a), reja(37, 1.0, 1.4, 1.2, 0x5f5a4e), ['cortina', 42.6, 1.7, 2.6, 0xa9a49a, .4]],
+    vanos: [puerta(30.4, 1.1, 1.5, 2.4, 0x7a6a55), puerta(34, 1.1, .85, 2.4, 0x6a5a4a), reja(37, 1.0, 1.4, 1.2, 0x5f5a4e), ['cortina', 42.6, 1.7, 2.6, 0xa9a49a, .4]],
     desconchones: [[28.2, 44.2, .9, 4.1, 34, 0xa48f76]], garabatos: [[39.4, 40.4, 1.9, 0x8a3a4a]],
   }, 'turquesaCarN'),
 ]

@@ -31,6 +31,9 @@ export const manzanasNoreste = [
   [1, [[-861.6, 259.6], [-870, 244], [-900, 182], [-903, 171], [-862.6, 147.5], [-851.6, 142.1], [-851.6, 158.2], [-861.6, 158.6]]],
   [1, [[-851.95, 91.4], [-856.4, 74.5], [-868.3, 52.1], [-851.95, 52.3]]],
 ]
+// Bordillos de un pasaje o de una escalinata, donde el de enfrente casi se toca: no hay
+// calzada que ceder al ensanche general de aceras, y con él se montaban uno en otro.
+export const pasajesNoreste = new Set(['11.62,-280.52', '4.59,-256.17', '-4.06,-232.74', '8.76,-254.37', '-845.4,531.105', '-807.222,524.841'])
 
 // Aristas que no son fachada (cortes del mapa, medianeras): 'x,z' del vértice
 // inicial en el contorno original.

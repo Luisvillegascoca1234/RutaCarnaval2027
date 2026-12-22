@@ -24,5 +24,5 @@ export const barrientos=[
       casa(13.645,'adobe',4.32,0x997966,[porton(0x9c5142),puerta()],{roof:'zinc'}),
       casa(6.7,'galpon',4.029,0xb29380,[porton(0x99443b)],{roof:'zinc'}),
       casa(14.17,'ladrillo',6.935,'ladrillo',[puerta('metal'),cortina(0x994a3e)],{...roja,ladrilloVisto:true,fondo:3.81}),
-    ],{adoquin:true,postes:[18.071,45.292,93.14],arboles:[23.66,49.964,54.745,62.49,70.04,76.7,83.21,89],poda:true,aparcar:[]})),
+    ],{adoquin:true,ensanche:1.35,postes:[18.071,45.292,93.14],arboles:[23.66,49.964,54.745,62.49,70.04,76.7,83.21,89],poda:true,aparcar:[]})),
 ]
