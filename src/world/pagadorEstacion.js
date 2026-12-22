@@ -1,6 +1,7 @@
 import { acera, cuadra, predio as casa, puerta, porton, cortina, local } from './predios'
 import { puntoEntelAldana, escuelaAldana, puntaAldana } from './aldanaEsquinas'
 import { casonaBallivian, fniBallivian, esquinaGris } from './pagadorEstacionEsquinas'
+import { cierreVias, sanFelipePagador } from './sureste/remates'
 
 const pag='PAGADOR', ball='BALLIVIÁN', vel='VELASCO GALVARRO'
 const ald='ALDANA', san='SAN FELIPE'
@@ -72,14 +73,16 @@ export const pagadorEstacion=[
   // las ventanas de la casona. El arco gira ahora con la esquina.
   ...cuadra(san,pag,vel,
     acera(-618.75,1848.68,[
+      ...sanFelipePagador,
       casa(13.336,'arcosVelascoSur',7.638,0xa59b89,[],{...plano,roof:'zinc',sinPlaca:true}),
-    ],{sinEje:true,sinInicio:true,retorno:'inicio',conservar:5})),
+    ],{sinEje:true,sinInicio:true})),
   // Vuelta del muro ferroviario en el corte del plano. Sin eje nuevo
   // ni ampliación del paseo por San Felipe.
   ...cuadra(san,vel,'ESTACIÓN',
     acera(-517.24,1878.26,[
       casa(38.53,'tapiaFerroviaria',3.125,0xbfb5a3,[],{...patio,retornoVias:true,sinPlaca:true}),
-    ],{sinEje:true,sinFin:true,retorno:'fin',conservar:4})),
+      ...cierreVias,
+    ],{sinEje:true,sinFin:true})),
   // El frente del ferrocarril atraviesa la prolongación de Ballivián.
   ...cuadra(vel,ald,san,
     acera(-603.56,1853.1,[
