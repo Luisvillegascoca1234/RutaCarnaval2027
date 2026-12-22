@@ -1,165 +1,16 @@
-// Junín closes the northern end of the view up the Avenida Cívica. The
-// billboards are painted here, separately from the everyday shop fronts.
-import { random } from './path'
+// Junín closes the northern end of the view up the Avenida Cívica. Its façades
+// and their billboards are in linaresMercado.js; the street furniture is here.
 import { plazaTrees } from './plazaTrees'
-const { sin, cos, PI } = Math
+const { sin, PI } = Math
 const iron = 0x494544
 
-function graphic(texture, west) {
-  return texture(1024, 410, (c) => {
-    const r = random(west ? 381 : 382)
-    function fill(color, x, y, w, h) {
-      c.fillStyle = color
-      c.fillRect(x, y, w, h)
-    }
-    function label(t, x, y, h, width, color) {
-      c.font = 'bold ' + h + 'px Arial'
-      c.textAlign = 'center'
-      c.fillStyle = color
-      c.fillText(t, x, y, width)
-    }
-    function path(d, color) {
-      c.fillStyle = color
-      c.fill(new Path2D(d))
-    }
-    function grad(x, y, w, h, ...colors) {
-      const g = c.createLinearGradient(x, y, w, h)
-      colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v))
-      return g
-    }
-    if (west) {
-      fill(grad(122, 47, 894, 348, '#5e3f34', '#2f2420', '#372d2c', '#483938'), 0, 0, 1024, 410)
-      for (let i = 0; i < 240; i++) {
-        c.fillStyle = i % 3 ? '#edaf642b' : '#c5421a49'
-        c.beginPath()
-        c.arc(307 * r(), 410 * r(), 2 + 13 * r(), 0, PI * 2)
-        c.fill()
-      }
-      for (let k = 0; k < 2; k++) {
-        c.save()
-        c.translate(682 + k * 129, 30 + k * 6)
-        c.rotate(0.07 - k * 0.115)
-        path(
-          'M0 0H156L134 333Q79 345 24 333Z',
-          grad(0, 0, 154, 0, '#faf4ea', '#998478', '#f5eee1', '#bda99b', '#8e827b', '#f4f0e7'),
-        )
-        path(
-          'M9 34H148L126 309H32Z',
-          grad(0, 0, 158, 0, '#785223', '#f3bf4c', '#d19740', '#e6bb67', '#563725'),
-        )
-        fill('#faf2e2', 8, 14, 142, 44)
-        for (let j = 0; j < 240; j++) fill('#fff7c755', 30 + r() * 95, 44 + r() * 267, 2, 2)
-        c.restore()
-      }
-      label('ORURO', 434, 137, 60, 346, '#f3dec3')
-      label('VIVE LA FIESTA', 430, 207, 56, 434, '#fff5dc')
-      fill('#c8b187', 269, 234, 321, 3)
-      label('BOLIVIA', 430, 275, 27, 199, '#e0c3a0')
-    } else {
-      fill(grad(0, 0, 32, 410, '#efe7cf', '#c4d7dd', '#61aad2', '#e9dcca'), 0, 0, 1024, 410)
-      path('M0 266L96 176L227 218L559 86L728 201L931 164L1024 209V410H0Z', '#8095aa')
-      path('M322 185L559 86L702 181L551 138L584 173L514 133Z', '#dbe7ec')
-      path('M0 269L219 228L471 263L859 150L1024 171V410H0Z', '#466882')
-      path('M0 293Q470 256 1024 331V410H0Z', '#dfd2bf')
-      for (let i = 0; i < 17; i++) fill('#b7b2ab', 0, 309 + 5 * i, 721 * r(), 2)
-      for (let i = 0; i < 3; i++) {
-        const x = 38 + i * 66,
-          y = 97 + i * 39
-        fill(grad(x, y, x + 60, y, '#585765', '#b9b4b2', '#f2dcd0', '#6a676a'), x, y, 59, 334 - y)
-        fill('#373338', x - 3, y - 7, 65, 10)
-        for (let k = 0; k < 5; k++) fill('#52484c', x, y + 39 * k, 59, 3)
-      }
-      path(
-        'M757 12H979L945 366H715Z',
-        grad(715, 20, 972, 40, '#9a866d', '#d3c199', '#998872', '#f6e5bc'),
-      )
-      path('M836 38L946 207H727Z', '#17376e')
-      label('EMISA', 837, 189, 52, 176, '#faf3dc')
-      label('EMISA', 452, 105, 82, 407, '#153866')
-      label('CEMENTO', 852, 267, 30, 165, '#123566')
-      label('ORURO', 842, 307, 30, 144, '#123566')
-    }
-    for (let i = 0; i < 12; i++) {
-      fill('#27231828', i * 86, 0, 2, 410)
-      fill('#fff9ef1a', i * 86 + 2, 0, 2, 410)
-    }
-    for (let i = 0; i < 19000; i++)
-      fill(i % 2 ? '#dac49021' : '#1f181227', r() * 1024, r() * 410, r() * 4, 2)
-  })
-}
-
-function junin({ box, beam, panel }, texture) {
-  for (const [x, z, y, w, h, a] of [
-    [11.763, 111.81, 5.82, 10.62, 4.11, 0.102],
-    [-9.786, 110.39, 6.21, 10.85, 4.05, 0.044],
-  ]) {
-    const yaw = PI - a
-    box(0x413e3e, x - 0.022, y, z + 0.114, w + 0.073, h + 0.067, 0.212, 0, yaw)
-    panel(x, y, z, w, h, yaw, graphic(texture, x > 0))
-    for (let i = 0; i < 6; i++) {
-      const dx = (i - 2.5) * w * 0.184
-      const u = x + cos(a) * dx,
-        v = z + sin(a) * dx
-      box(iron, u - 0.024, y, v + 0.265, 0.071, h + 0.115, 0.096, 0, yaw)
-      for (const s of [-1, 1])
-        beam(iron, [u, y + s * h * 0.41, v + 0.174], [u - 0.096, y + s * 0.61, v + 1.497], 0.074)
-      if (x < 0) box(iron, u - 0.093, 6.109, v + 1.206, 0.09, 4.15, 0.104)
-    }
-  }
-  // Recessed top-floor café and the two full-width balcony guard rails.
+function junin({ box, beam }) {
+  // Newspaper rack at the foot of the Hotel Virgen del Socavón.
   const x = 1.036,
     z = 111.894,
     yaw = PI - 0.102
   const deck = (col, dx, y, d, w, h, l) =>
     box(col, x + dx * 0.9948 + d * 0.1018, y, z + dx * 0.1018 - d * 0.9948, w, h, l, 0, yaw)
-  for (const y of [3.243, 6.271, 9.196]) {
-    deck(0xaca181, 0, y, 0.412, 10.665, 0.179, 1.099)
-    deck(0x6b7048, 0, y - 0.068, 0.939, 10.694, 0.232, 0.134)
-    for (let i = 0; i < 5; i++) deck(0x58393b, 0, y + 0.167 + 0.193 * i, 0.962, 10.48, 0.045, 0.048)
-    for (let i = -8; i <= 8; i++) deck(iron, i * 0.651, y + 0.505, 0.962, 0.039, 0.967, 0.041)
-  }
-  deck(0x36494b, 0, 18.091, 0.545, 2.952, 0.848, 0.179)
-  panel(
-    x + 0.067,
-    18.091,
-    z - 0.653,
-    2.91,
-    0.801,
-    yaw,
-    texture(384, 106, (c) => {
-      c.fillStyle = '#34444a'
-      c.fillRect(0, 0, 384, 106)
-      c.font = 'bold 78px Georgia'
-      c.fillStyle = '#f5e5bd'
-      c.fillText('CAFÉ', 74, 84)
-    }),
-  )
-  // Colourful shop signs and a rack of newspapers at the foot of the tower.
-  deck(0x452d2c, 3.26, 2.754, 0.432, 3.791, 0.774, 0.541)
-  panel(
-    4.36,
-    2.754,
-    111.523,
-    3.763,
-    0.732,
-    yaw,
-    texture(768, 150, (c) => {
-      c.fillStyle = '#f1b328'
-      c.fillRect(0, 0, 768, 150)
-      c.fillStyle = '#974434'
-      c.fillRect(0, 117, 768, 33)
-      c.fillStyle = '#402c47'
-      c.font = 'bold 72px Arial'
-      c.fillText('LIBRERÍA', 143, 91, 433)
-      for (const i of [0, 1]) {
-        c.fillStyle = i ? '#153480' : '#8a2326'
-        c.fillRect(9 + i * 606, 11, 119, 88)
-        c.fillStyle = '#f9e8cf'
-        c.font = 'bold 36px Arial'
-        c.fillText(i ? 'A–Z' : '123', 29 + i * 602, 71)
-      }
-    }),
-  )
   for (let i = 0; i < 4; i++) {
     deck(0x473832, 4.119, 0.412 + i * 0.368, 0.676, 1.538, 0.067, 0.445)
     for (let j = 0; j < 5; j++) {
@@ -215,9 +66,9 @@ function cable(g, x, y, from, to, sag) {
   }
 }
 
-// Terrain-following avenue details (Junín billboards, obelisk plaque, elevated rear trees).
+// Terrain-following avenue details (Junín rack and cables, obelisk plaque, elevated rear trees).
 export function civicaDetalles(g, block, texture, treeOffset = () => 0) {
-  junin(g, texture)
+  junin(g)
   const { box, beam } = g
   for (const dx of [-16, -6, 6, 18]) block(dx - 0.12, dx + 0.12, 109.501, 109.739)
   block(4.474, 5.961, 111.372, 111.749)
