@@ -1,17 +1,42 @@
 // Ajustes de trazado de la zona sureste. Sin dependencias pesadas: lo leen la
 // geometría de las manzanas, las cubiertas y las pruebas.
+import { anchos } from './anchos'
+import { chaflanes } from './chaflanes'
 
 // Chaflanes: bisel(x, z, a, b, corte, calle, frente), con (x, z) el vértice de
 // la línea municipal y (a, b) el del bordillo, los dos en el contorno original.
-export function chaflanesSureste(bisel) {}
+export function chaflanesSureste(bisel) {
+  for (const q of chaflanes) bisel(...q)
+}
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
 // arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro.
-export function anchosSureste(align, aceraAncha) {}
+export function anchosSureste(align) {
+  for (const [d, ...aristas] of anchos) align(d, ...aristas)
+}
 
-// Aristas que no son fachada (cortes del mapa, medianeras): 'x,z' del vértice
-// inicial en el contorno original.
-export const medianerasSureste = []
+// Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.
+export const medianerasSureste = [
+  // Plaza de los juegos, jardín del colegio e isleta del estacionamiento de la
+  // estación: ya están dibujados por dentro y sus bordes son abiertos.
+  '-1123.91,1412.63', '-1116.71,1392.92', '-1085.12,1403.68', '-1091.07,1422.67',
+  '-1093.19,1436.33', '-1093.69,1447.97', '-1094.98,1454.82', '-1071.2,1460.29', '-1061.04,1461.52', '-1057.01,1447.33',
+  '-595.29,1752.64', '-611.24,1750.2', '-596.49,1694.28', '-590.65,1695.97', '-605.19,1745.74', '-602.43,1749.44',
+  // Entrada de la estación, con sus verjas y su hastial, y borde del andén
+  // hacia la playa de vías.
+  '-525.11,1708.73', '-562.66,1705.24', '-548.67,1824.14',
+]
+
+// Playa de vías entre el andén y los fondos de Raika Bakovic.
+export const vias = [[-444, 1446], [-428, 1452], [-430, 1482], [-411, 1496], [-420, 1554], [-416, 1576], [-392, 1586], [-388, 1622], [-396, 1652], [-414, 1660], [-416, 1674], [-404, 1696], [-385, 1706], [-361, 1716], [-362, 1734], [-390, 1784], [-412, 1792], [-440, 1852], [-480, 1850], [-492, 1866], [-548, 1848], [-548.7, 1824.1], [-492.9, 1618.7], [-470, 1530], [-452, 1480]]
+const dentro = (r, x, z) => r.reduce((q, [a, b], i) => { const [c, d] = r[(i + 1) % r.length]; return b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a ? !q : q }, false)
 
 // Puntos donde no debe levantarse una casa interior genérica.
-export const enPatiosSureste = (x, z) => false
+const patios = [
+  vias,
+  // Mercado Bolívar, con sus naves propias.
+  [[-30.76, 1443.61], [67.74, 1473.19], [41.72, 1563.37], [-56.26, 1532.25]],
+  // Patio y cancha del colegio de Montesinos.
+  [[12, 884], [82, 897], [76, 927], [8, 908]],
+]
+export const enPatiosSureste = (x, z) => patios.some((r) => dentro(r, x, z))
