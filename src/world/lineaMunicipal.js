@@ -6,6 +6,7 @@ import { ajustarOctubreNorte } from './octubreNorteTrazado'
 import { ajustarRuta, esquinaMercantil } from './anchosRuta'
 import { cortarEsquinas,ochavas } from './ochavas'
 import { anchosZonas } from './zonas'
+import { esquinasLaPaz } from './laPazTrazado'
 import { ensancheSucre } from './sucreTrazado'
 // El ancho por tipo de vía asignaba casi 13 m de calzada a toda 6 de
 // Octubre. Entre Ayacucho y Bolívar se ve una fila de vehículos y al sur
@@ -290,6 +291,8 @@ ajustarPagadorSotomayor(align,null)
 ajustarAldana(align,null)
 ajustarRuta(align)
 align(1.34,[-520.95,268.81,-535.72,372.46])
+// Bordillo de la plaza de la Ranchería hacia La Paz.
+align({muro:0,borde:1},[-683.94,523.8,-681.05,561.95])
 // En Oblitas el adoquín se estrecha al dejar las ochavas de Potosí.
 align({oeste:1.535},[-391.37,15.78,-469.43,14.75],[-391.68,17.28,-471.16,16.23],
   [-472.3,23.81,-393.29,24.86],[-471.02,25.33,-393.61,26.35])
@@ -323,6 +326,7 @@ function esquinaMovida([x, z], alcance) {
 }
 anchosZonas(align,aceraAncha,mover)
 mover(...esquinaMercantil)
+mover(...esquinasLaPaz)
 const originals = new WeakMap()
 export const originalRing = ring => originals.get(ring) || ring
 export function registrarOriginal(ring, source) {

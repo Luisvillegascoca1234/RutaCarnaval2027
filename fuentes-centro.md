@@ -47,6 +47,24 @@ En la esquina de las gradas, el anuncio de la [farmacia Padre Sharbel](https://w
 
 Hacia Caro el [cerco de chapa y tablones](https://www.google.com/maps/@?api=1&map_action=pano&pano=vMRn37GbsDmJfMckHIsulQ&heading=152&pitch=13) rodea el solar hasta las [puertas gemelas](https://www.google.com/maps/@?api=1&map_action=pano&pano=pdp8bUjXo5805vPOh-WNdA&heading=105&pitch=11). Siguen [Cuerexpress](https://www.google.com/maps/@?api=1&map_action=pano&pano=pdp8bUjXo5805vPOh-WNdA&heading=156&pitch=9), el mirador de madera, los [desprendimientos de revoque](https://www.google.com/maps/@?api=1&map_action=pano&pano=t3jTYQmtiUO6BvoGnSN7Tw&heading=104&pitch=12) y la casa con fajas claras. Enfrente, tras el [muro azul](https://www.google.com/maps/@?api=1&map_action=pano&pano=pdp8bUjXo5805vPOh-WNdA&heading=237&pitch=15) y el doble garaje, comienza la [casa Puña](https://www.google.com/maps/@?api=1&map_action=pano&pano=t3jTYQmtiUO6BvoGnSN7Tw&heading=284&pitch=12). Los planos de las dos plantas y fotografías del estudio de [Lindaura Rasguido Mejía, UMSA, 2018, lámina final](https://repositorio.umsa.bo/bitstream/handle/123456789/18902/PG-4031.pdf?sequence=1&isAllowed=y#page=143) permiten contar siete ejes sobre Soria, seis sobre Caro, tres balcones y el vano de la ochava. Las vistas de [Billar Pinto](https://www.google.com/maps/@?api=1&map_action=pano&pano=RtdKkuda6YGMg2YureCWwA&heading=325&pitch=12), [Batukas](https://www.google.com/maps/@?api=1&map_action=pano&pano=95hYURmJG-TOdNfbQgaMSw&heading=330&pitch=6) y [los postigos de Caro](https://www.google.com/maps/@?api=1&map_action=pano&pano=DN1bBc1JcakBJfmxAgL9Ww&heading=18&pitch=13) fijan los detalles de época. [El Diario, enero de 2015](https://www.pub.eldiario.net/noticias/2015/2015_01/nt150107/nacional.php?-convocan-a-preservar-patrimonios=&n=35) recoge el deterioro de la casa. Se representa la fachada histórica sin presuponer su estado actual.
 
+### Anchos medidos de La Paz
+
+El mapa daba a La Paz de 15 a 19 m entre fachadas y una calzada de avenida. Se midió con las panorámicas de cada cuadra proyectadas sobre el suelo (cámara a 2,95 m, comprobada triangulando puntos fijos), siguiendo el pie del muro y el bordillo. Las posiciones están en [laPazTrazado.js](src/world/laPazTrazado.js).
+
+| Tramo | Entre fachadas | Calzada | En el modelo |
+| --- | --- | --- | --- |
+| Sargento Flores–Lira | Valla del hospital a unos 5 m del bordillo | 9 m | Bordillo y valla corregidos; las demás fachadas, igual |
+| Lira–Oblitas | Sin cambio | 8–9 m | Bordillo corregido |
+| Oblitas–Aroma | Sin cambio | Sin cambio | Ya coincidía |
+| Aroma–Rodríguez | 10,5–13 m | 6,5 m | 11,1–12,6 m y 6,6–6,9 m |
+| Rodríguez–León | 9–9,8 m | 5,4 m | 9,3–9,6 m y 5,4 m |
+| León–Tupiza | Plaza de la Ranchería | 8,7 m | 8,9–9,3 m |
+| Tupiza–1.º de Noviembre | 8,9–9,5 m | 4,8 m | 9,4–9,5 m y 4,7–5 m |
+| 1.º de Noviembre–Herrera | 9,2–10,3 m | 4,6 m | 9,4–10,5 m y 4,6–4,9 m |
+| Herrera–Montesinos | 9 m al norte, 7,7 m al sur | 5,1 m | 8,7–8 m y 5,2 m |
+
+Entre Herrera y Montesinos sólo hay tomas en los dos extremos: el centro de la cuadra se interpola. Los entrantes y salientes de cada casa se promedian en una línea recta. Los coches aparcados quedan en un solo lado, como en las fotos.
+
 ### De 1.º de Noviembre a Herrera
 
 - Soria Galvarro se ve desde [la puerta de Penny](https://www.google.com/maps/@?api=1&map_action=pano&pano=hkjK97joMRUMzq1w8GpkeQ&heading=181&pitch=7) y el [extremo sur](https://www.google.com/maps/@?api=1&map_action=pano&pano=VSfLYyQLl2Stbf31gXnkkA&heading=357&pitch=5). No se encontró una toma intermedia en este tramo. La casa entre Penny y el [zócalo azul](https://www.google.com/maps/@?api=1&map_action=pano&pano=VSfLYyQLl2Stbf31gXnkkA&heading=340&pitch=4) y los frentes de adobe al norte de la [ochava rosa](https://www.google.com/maps/@?api=1&map_action=pano&pano=2hlnVpeN8lzWe_af7kXdSw&heading=63&pitch=8) son aproximados. Las dos alas de Penny y el retorno de la casa salmón mantienen su longitud.

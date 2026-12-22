@@ -74,7 +74,7 @@ export const frentesDiagonal=[
       casa(7.6,'revoqueGastado',4.582,0xb09779,[],{...zinc,contador:.356,pinta:[.716,.929],
         vanos:[[.214,1.723,'madera',2.834],[.54,1.389,'tabla',2.76]]}),
       casa(16.784,'muroMontesinos',4.786,0xbdac97,[],{...sinPlaca,roof:'zinc'}),
-    ],{aparcar:[],postes:[1.597,33.647]}),
+    ],{aparcar:[13.1,31.324,40.29],postes:[1.597,33.647]}),
     acera(-663.02,721.67,[
       punta(6.141),
       casa(6.578,'revoqueGastado',4.591,0xb78473,[],{...zinc,antepecho:1.981,
@@ -89,5 +89,5 @@ export const frentesDiagonal=[
         vanos:[[.143,1.08,'madera',2.674,0x9f6948],[.493,1.522,'reja'],[.787,1.446,'madera',2.727,0xb97741]],
         altos:[[.194,1.29],[.526,1.536],[.812,1.185]]}),
       amarilla(8.161),
-    ],{postes:[13.593,37.591],semaforo:'inicio',rojo:true,frenteCruce:true,aparcar:[11.395,24.674,31.324,40.29]})),
+    ],{postes:[13.593,37.591],semaforo:'inicio',rojo:true,frenteCruce:true,aparcar:[]})),
 ]

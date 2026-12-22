@@ -53,7 +53,7 @@ export const laPaz=[
       casa(9.73,'revoqueGastado',4.661,0xc7b69f,[],{...liso,customRoof:true,teja:0xa87b64,grieta:.673,
         vanos:[[.162,1.393,'reja',1.16],[.451,1.219,'tabla',2.948,0x659381],[.875,1.068,'tabla',2.344,0x457956]]}),
       casa(10.118,'grisLeon',9.982,0xc8c3b3,[],{...liso,sinPlaca:true}),
-    ],{postes:[39.51,80.79,105.84],aparcar:[52.19,69.79,97.81]}),
+    ],{postes:[39.51,80.79,105.84],aparcar:[7.6]}),
     acera(-700.33,387.19,[
       casa(10.076,'portadaVerdeRodriguez',5.374,0xe4dac3,[],{...zinc,sinPlaca:true}),
       casa(10.824,'revoqueGastado',6.786,0xbcae96,[],{...zinc,contador:.71,cinta:4.147,grieta:.61,
@@ -74,7 +74,7 @@ export const laPaz=[
       casa(7.193,'ladrilloEnObra',10.014,'ladrillo',[],{...liso,marco:0xdbceb6,mirador:[.286,2.87],altos:[[.761,2.699,5]],
         vanos:[[.138,1.312,'madera',2.673],[.452,2.194,'porton',2.711,0x9baca2],[.795,2.37,'telas',2.944]],afiche:.913,ladrilloVisto:true}),
       casa(10.196,'cajaPetrolera',16.79,0xd0a16b,[],{...liso,sinPlaca:true}),
-    ],{postes:[8.997,36.46,79.37,114.6],aparcar:[27.51,39.71,62.77,89.64]})),
+    ],{postes:[8.997,36.46,79.37,114.6],aparcar:[62.77]})),
 
   ...cuadra('LA PAZ','TUPIZA','1 DE NOVIEMBRE',
     acera(-650.28,637.45,[

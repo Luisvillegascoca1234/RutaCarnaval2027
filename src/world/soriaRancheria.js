@@ -60,7 +60,7 @@ export const soriaRancheria=[
       casa(12.271,'terrazasAniles',12.938,0xb2755c,[],{...esquina,ladrilloVisto:true}),
       casa(8.71,'rosadaLaPaz',6.936,0xe7dccc,[],esquina),
       casa(5.531,'muroDelVentanuco',4.262,0xb8ad98,[],esquina),
-    ],{postes:[13.304,43.579],aparcar:[6.718,23.311,34.478]}),
+    ],{postes:[13.304,43.579],aparcar:[]}),
     acera(-668.05,650.23,[
       casa(7.229,'adobeOchavado',6.714,0xe0d6c3,[],{...zinc,sinPlaca:true}),
       casa(7.412,'viviendaPotosi',9.694,0xb05a56,[],{...liso,marco:0x433e3b,vuelo:.753,base:3.188,faja:6.374,
@@ -70,6 +70,6 @@ export const soriaRancheria=[
       casa(11.111,'revoqueGastado',4.557,0xc6ac90,[],{...esquina,customRoof:true,metal:1,teja:0x928777,altoBase:.711,jamba:0xb8a38a,grieta:.457,pinta:[.591,.786],
         vanos:[[.131,1.626,'madera',2.969,0x815036],[.469,1.19,'madera',2.572,0x2f615b],[.857,1.006,'reja',1.449]]}),
       casa(11.202,'listelesLaPaz',7.517,0xeae2d5,[],esquina),
-    ],{aparcar:[],postes:[12.339],semaforo:'fin',rojo:true,frenteCruce:true})),
+    ],{aparcar:[7.4],postes:[12.339],semaforo:'fin',rojo:true,frenteCruce:true})),
 
 ]
