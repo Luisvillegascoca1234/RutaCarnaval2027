@@ -26,8 +26,9 @@ try {
     const largo = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / largo, v = (b[1] - a[1]) / largo
     const invertir = Math.abs(v) > Math.abs(u) ? v > 0 : u > 0
     const predios = invertir ? acera.predios : [...acera.predios].reverse()
-    const escala = largo / predios.reduce((s, p) => s + p.width, 0), tramos = []
-    let s = 0
+    // De una media cuadra sólo cuenta su tramo: el resto conserva sus lotes.
+    const propio = predios.reduce((s, p) => s + p.width, 0), escala = acera.conservar ? 1 : largo / propio, tramos = []
+    let s = acera.conservar && (acera.retorno === 'inicio') === invertir ? largo - propio : 0
     for (const p of predios) {
       const fin = s + p.width * escala, casas = [p.casa ?? []].flat()
       if (casas.length) {

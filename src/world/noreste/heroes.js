@@ -117,9 +117,8 @@ export const heroesNe = [
       35.4 5.5 L | rc#c3c8cd *`, { sinEje: true }),
     // Casa en obra de la esquina con Raika Bakovic.
     der(128.43, -303.79, '5.5 6.4 L | i.1-5.4:0-2.8#b8aca6L f2.9,5.4 o2.7:3.4x1.9@3.1 p1.5:1x2.1#8a5a34 w3.9:1.3x1.1@1.2 h.4,5.1', { sinEje: true }),
-    // Casa blanca de la esquina del Barrio Jardín y la calamina frente a la vía.
-    der(7.09, -282.06, '8.2 3.6 P#ecebe6 | ra:.9#d8d5cc w2.4,5.2:1.4x1.2@1 p7.2:1x2.1#6a4a35 z.4#d6d2c8', { sinEje: true }),
-    der(-5.04, 46.31, '11.8 2.7 Z#8a7060 |', { sinEje: true, retorno: 'fin', conservar: 10 })),
+    // Casa blanca de la esquina del Barrio Jardín.
+    der(7.09, -282.06, '8.2 3.6 P#ecebe6 | ra:.9#d8d5cc w2.4,5.2:1.4x1.2@1 p7.2:1x2.1#6a4a35 z.4#d6d2c8', { sinEje: true })),
   // Lote triangular baldío hasta Raika.
   ...cuadra(raika, trans, trans,
     der(160.29, -245.19, '15.4 .6 S |', { eje: 6 }), der(165.41, -229.85, '15 .6 S |', { eje: 5.9 })),

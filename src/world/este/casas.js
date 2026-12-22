@@ -174,8 +174,18 @@ export function casaEs(g, detalle) {
       for (let i = 1; i < ny; i++) box(x, y0 + (y1 - y0) * i / ny, q + sale, w, .05, .07, tinte(c, 1.7))
     }
     // Hastiales pequeños en fila sobre el remate.
-    for (const [a, b, sube, c, hondo = 5] of p.gab || []) {
+    for (const [a, b, sube, c, hondo = 5, arco] of p.gab || []) {
       const x0 = X(a) - .15, x1 = X(b) + .15, m = (x0 + x1) / 2, e = d + .35, { quad } = g
+      if (arco) {
+        // Remate de medio punto con el paño interior en sombra.
+        const n = 10, q = (i, k, z) => [m - Math.cos(Math.PI * i / n) * (x1 - x0) / 2 * k, H + Math.sin(Math.PI * i / n) * sube * k, z]
+        for (let i = 0; i < n; i++) {
+          quad([m, H, e - .1], q(i + 1, .74, e - .1), q(i, .74, e - .1), [m, H, e - .1], arco)
+          quad(q(i, .74, e), q(i, 1, e), q(i + 1, 1, e), q(i + 1, .74, e), c); quad(q(i, .74, e), q(i + 1, .74, e), q(i + 1, 1, e), q(i, 1, e), c)
+          quad(q(i, 1, e), q(i + 1, 1, e), q(i + 1, 1, -hondo), q(i, 1, -hondo), tinte(c, .95)); quad([m, H, -hondo], q(i, 1, -hondo), q(i + 1, 1, -hondo), [m, H, -hondo], c)
+        }
+        continue
+      }
       quad([X(a), H, d + .01], [X(b), H, d + .01], [m, H + sube, d + .01], [m, H + sube, d + .01], p.ca ?? f)
       for (const [u, k] of [[x0, .92], [x1, 1]]) quad([m, H + sube + .1, e], [u, H, e], [u, H, -hondo], [m, H + sube + .1, -hondo], tinte(c, k))
       for (const u of [x0, x1]) quad([m, H + sube + .1, e], [m, H + sube - .1, e], [u, H - .2, e], [u, H, e], tinte(c, .75))
@@ -188,6 +198,7 @@ export function casaEs(g, detalle) {
     if (p.rota) for (const [a, b, y0, y1, n, c] of p.rota) roturas(g, X(a), X(b), y0, y1, n, c ?? tinte(f, .84))
     for (const s of p.med || []) { panel(X(s), 1.65, .04, .34, .44, 0xcfcdc5); panel(X(s), 1.71, .05, .18, .15, 0x34393a) }
     for (const [s, y, r, o] of p.tigo || []) tigoMural(g, X(s), y, r, o)
+    for (const [i, [s, y, r, c]] of (p.disco || []).entries()) g.ring(X(s), y, .02 + i * .004 + (y > base ? d : 0), 0, 0, r, c, 22)
     if (p.varillas) for (let a = .13, n = Math.max(1, Math.round(W / 4)), i = 0; i <= n; i++)
       for (const k of lados) box(Math.min(W - .2, Math.max(.2, i * W / n)) + k * .07, H + .45, -.2, .025, .95, .025, 0x6d4a3a)
   }
