@@ -30,7 +30,7 @@ export const medianerasNoreste = [
   '336.97,-310.51', '329.93,-283.31', '330.43,-281.33',
   // El borde del mapa parte estas manzanas hacia La Plata; al parque Unión sólo
   // le da la espalda el coliseo.
-  '-818.21,14.33', '-820.9,116.53', '-579.88,370.79',
+  '-818.21,14.33', '-820.9,116.53', '-579.88,370.79', '-565.83,272.14',
 ]
 
 // Puntos donde no debe levantarse una casa interior genérica.

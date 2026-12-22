@@ -94,13 +94,6 @@ export const vasquezNe = [
       110 5.4 P#d8c4a0 | rc#b0685a *
       121 3.2 A | rt *
       127.3 3.3 A#b89c7c | rt#5a7a9a q125.8:1x2.1#c8565a z.4`, { sinEje: true })),
-  // Costado del coliseo sobre el parque Unión.
-  ...cuadra('PASAJE DEL PARQUE UNIÓN', 'AROMA', 'RODRÍGUEZ',
-    der(-565.83, 272.14, `
-      9 5 P#b8a888 | P
-      46 6.6 P#cfc8b4 | rt:2.6:.3#8f9ab8 k9.2,18.4,27.6,36.8,45.8 i9-46:4.4-5.8#6f86b8
-      62 2.6 M#b09076 |
-      99.6 3.6 M#b5705c | > 64-96:3:4.6:P#cdb48a rt#7a5a50 v68,74,80,86,92:1.8x1.3`, cerrada)),
   // Entrada del hospital por Belzu: pabellón blanco y verde y muro del vecino.
   ...cuadra('ACCESO AL HOSPITAL', 'BELZU', 'FONDO',
     der(-614.26, 134.74, `
