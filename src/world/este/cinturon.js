@@ -389,8 +389,6 @@ export const cinturonEste = [
 
   // Barrio al este de las casas en tira: sin panorámicas, sólo el satélite.
   ...calle('BARRIO DEL ESTE', '', '',
-    borde(norte, '509.27,73.76', serie(0, 'm6an b12.5gn b19.5bk b27gn m41an b54.5gn')),
-    borde(este, '456.41,60.48', serie(0, 'd14.5cn m20gn b28.2gn')),
     borde(este, '460.38,-19.77', serie(0, 'd10.8sn')),
     borde(este, '446.34,110.78', serie(0, 'm15.5br b24lk m29gn w36.1an')),
     borde(este, '430.36,173.35', serie(0, 'b7gk w27an b36cn m42.5an b49zn d64.6gn')),
@@ -399,7 +397,7 @@ export const cinturonEste = [
     borde(sur, '456.48,76.1', serie(0, 'b8lk m18cn b32gn d44.5rr m52an')),
     borde(norte, '538.89,203.27', serie(0, 'd9.5ln b18cn w28an t37ln b45gn d53yy')),
     borde(sur, '484.85,199.79', serie(0, 'w10an b19ln d28gn m38an t46.5ln b53.1cn')),
-    borde(sur, '517.02,90.9', corta(6, serie(0, 'b9.5cn d19ln m29an b39gk d49.5sn'))),
+    borde(sur, '517.02,90.9', corta(4.6, serie(0, 'b9.5cn d19ln m29an b39gk d49.5sn'))),
     borde(sur, '551.42,217.63', serie(0, 'd10ln m22an b31cn t40gn w54an b63ln d73yn m84gn b94bk t103ln w113an d120.9cn')),
   ),
 
