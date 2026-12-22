@@ -1799,11 +1799,11 @@ function parking(city) {
   // La calle transversal al norte de Mier se ve desde la ochava del banco.
   for (const [dist, lateral, kind, tone, turn] of [
     [22.8, -2.29, 'sedan', 0xedeade, 0.011],
-    [31.83, -2.34, 'micro', 0xa6211a, 0.045],
-    [38.26, 1.36, 'wagon', 0x8e9891, PI - 0.049],
-    [49.78, -2.637, 'compact', 0x8b6559, 0.019],
-    [60.55, 1.53, 'jeep', white, PI],
-    [73.29, -2.38, 'compact', 0x38525f, 0.031],
+    [31.83, -1.43, 'micro', 0xa6211a, -0.055],
+    [38.26, 2.6, 'wagon', 0x8e9891, PI - 0.1],
+    [49.78, -0.46, 'compact', 0x8b6559, -0.05],
+    [60.55, 4, 'jeep', white, PI - 0.07],
+    [73.29, 0.68, 'compact', 0x38525f, -0.05],
   ]) {
     place(2295.4, lateral, kind, tone, turn, -dist)
     cars.at(-1).extension = 100 + Math.floor(dist / 30)
@@ -1895,6 +1895,7 @@ function parking(city) {
   minibus(3082, -1434.8, 954.8, 1.85, 0x316841)
   northTraffic(cars, place, city)
   place(2843.3, -2.15, 'compact', 0x1c5558, -PI / 2, -4.74)
+  Object.assign(cars.at(-1), { x: -1370.73, z: 1040.55 })
   // Vehículos frente a la baranda de la Cívica en la captura de 2015.
   for (const [metre, d, type, color, offset] of [
     [2856.45, 7.35, 'sedan', 0x842234, 0.092],
