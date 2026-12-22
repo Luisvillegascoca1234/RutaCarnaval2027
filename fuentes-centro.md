@@ -935,15 +935,16 @@ Veinticuatro aceras declaradas predio a predio (`src/world/ballivianSur.js`): 10
 - **Callejón junto a La Plata.** Se ve sólo desde la boca: terrazas de piedra con pretil festoneado, costado de la casa de gravilla, machón redondo y casa de ladrillo. Estimado: el fondo y los vanos interiores.
 - **Ochavas.** Tres, en `ochavas.js`: 1,8 m en las dos esquinas de Montes con la calle sin rótulo y 2,6 m en Montes y Ballivián.
 - **Omisiones.** Teléfonos, nombres de personas, propaganda política de los muros, símbolos de odio y mensajes personales. Los grafitis son trazos sin texto.
-- **Simplificaciones.** Los solares y jardines se despejan en `solaresMercado.js`. El suelo del juego es casi llano en Ballivián, en las gradas y en el callejón: la subida se insinúa con el muro escalonado y su baranda. Las escaleras de las casas de La Plata sobresalen 0,5 m, menos que las reales, para no cortar la acera.
+- **Simplificaciones.** Los solares y jardines se despejan en `solaresMercado.js`. En las gradas y en el callejón la subida sigue la rasante de la calle, con el muro escalonado y su baranda. Las escaleras de las casas de La Plata sobresalen 0,5 m, menos que las reales, para no cortar la acera.
 - **Cambios posteriores a 2015 (satélite © 2026, sin fecha de toma verificada).** Hay un edificio alto nuevo en Montes este, hacia el jardín con reja; la estructura de Montes y Ballivián parece terminada; y la cancha de Soria tiene una cubierta roja abovedada. Se conserva lo de 2015, que es lo único con fachada documentada.
 - **Fuentes recientes.** Dos búsquedas web (consulta 2026-12-21): ninguna confirma ni cambia estas fachadas. La lista de recintos electorales de 2024 sitúa el colegio Particular Reekie en Soria Galvarro esquina Aldana (https://oruro.oep.org.bo/wp-content/uploads/2024/12/RecintoElectoral_EJ_2024.pdf).
 
 ### Prolongación hasta San Felipe y el hospital (`bordeSur.js`, `relieveSur.js`)
 
 - **Trazado**: la extracción de `city.json` terminaba en un corte oblicuo entre Ballivián y San Felipe. Las manzanas siguen hasta la calle con ejes de OpenStreetMap (San Felipe `1144255924` y `1143700825`, 6 de Octubre `1143700828`, Tarija `505437765`, Potosí `314861756`) y anchos medidos en el satélite. Los cortes antiguos son ahora medianeras.
-- **Relieve**: modelo Copernicus GLO-30 corregido con 139 cotas de cámara de Street View (`scripts/relieve-sur.csv`, `scripts/relieve-sur.py`). 6 de Octubre sube unos 13 m desde San Felipe hasta la vía de atrás. En el borde con el llano existente se funde a cero, y hasta San Felipe se recupera la mitad del desnivel transversal hacia Soria Galvarro.
-- **Límite**: la Rotonda sigue en el llano y la ladera de Santa Bárbara queda rebajada.
+- **Relieve**: modelo Copernicus GLO-30 corregido con 139 cotas de cámara de Street View (`scripts/relieve-sur.csv`, `scripts/relieve-sur.py`). 6 de Octubre sube unos 13 m desde San Felipe hasta la vía de atrás. En el borde con el llano existente se funde a cero.
+- **Loma entre Washington y San Felipe** (`relieveCuestas.js`, `scripts/relieve-cuestas.py`): lo que faltaba sobre esas dos capas, con el mismo modelo y 622 cotas de cámara (`scripts/relieve-cuestas.csv`). Aldana, La Plata, Montes, Ballivián y Soria Galvarro quedan a menos de 1 m de lo medido; la cresta de Soria, sin panorámicas, sale del modelo. La Cívica, el Socavón y la plaza no se mueven.
+- **Límite**: la manzana del hospital sube entera 6,8 m para no inclinar sus pabellones, y el desnivel que sobra se reparte en San Felipe entre 6 de Octubre y Soria, más empinada que la real. La ladera de Santa Bárbara sigue rebajada.
 
 ### Hospital General San Juan de Dios (`hospitalSur.js`, `fachadasHospitalNorte.js`, `fachadasHospitalCostados.js`, `piezasHospital.js`, `patiosHospital.js`)
 
