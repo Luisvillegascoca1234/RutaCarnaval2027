@@ -62,6 +62,7 @@ export const pruebas = {
     ['Aroma, de Raika a Velasco', [28.6, 307.2], [-65, 284.6]],
     ['Transversal entre Aroma y Rodríguez, de Raika a Velasco', [17.6, 352], [-80.4, 326]],
     ['1 de Noviembre, de Raika a Velasco', [-64.8, 679], [-167.2, 651.4]],
+    ['Calle al este de Tejerina, entre las transversales norte', [285.6, 23.1], [304.7, -77.5]],
     ['Pasaje 1 de 1 de Noviembre a Herrera', [72.3, 718.8], [43.4, 822.9]],
     ['Pasaje 2 de 1 de Noviembre a Herrera', [110.9, 729.2], [84.9, 832]],
     ['Pasaje 3 de 1 de Noviembre a Herrera', [151.9, 739.8], [123.6, 842.4]],

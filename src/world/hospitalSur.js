@@ -1,14 +1,15 @@
 // Hospital General San Juan de Dios: los cuatro frentes de su manzana, entre
 // San Felipe, Tarija, la vía de servicio y 6 de Octubre. Límite del recorrido.
+import { alzaHospital } from './grade'
 import { acera, cuadra, predio } from './predios'
 
 // San Felipe y Tarija se midieron sobre panorámicas de julio y agosto de 2015
 // rectificadas en el plano del muro; los primeros 45 m de 6 de Octubre, en
 // oblicuo desde el cruce. El resto sale de la cubierta vista en el satélite
-// (ver fuentes-centro.md). Todas las alturas son cotas absolutas: de ahí la
+// (ver fuentes-centro.md). Todas las alturas son cotas sobre alzaHospital: de ahí la
 // nivelación rígida, que deja cada pabellón a nivel sobre la ladera.
 const pieza = (ancho, estilo, extras = {}) => predio(ancho, estilo, 8, 'blanco', [], {
-  plainRoof: true, roof: 'flat', customBlock: true, customRoof: true, muroHasta: 0, sinPlaca: true, sinBajante: true, nivelar: { cota: 0 }, ...extras,
+  plainRoof: true, roof: 'flat', customBlock: true, customRoof: true, muroHasta: 0, sinPlaca: true, sinBajante: true, nivelar: { cota: alzaHospital }, ...extras,
 })
 const tramos = (estilo, ...cortes) => cortes.slice(1).map((b, i) => pieza(b - cortes[i], estilo, { tramo: [cortes[i], b] }))
 const cerrada = { sinEje: true, sinInicio: true, sinFin: true, aparcar: [], postes: [], arboles: [] }
