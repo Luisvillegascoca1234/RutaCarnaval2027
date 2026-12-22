@@ -325,7 +325,8 @@ export function ajustarBase(ring, tipo = 1) {
       const j = sign === -1 ? i : (i + spec.pasos) % n
       if (spec.soloOeste && ring[j][0] === Math.max(ring[i][0], spec.end[0])) continue
       const [x, z] = ring[j], [a, b] = ring[(j + sign + n) % n]
-      const d = inset / Math.hypot(x - a, z - b)
+      // [inicio, fin] gira la línea cuando el mapa se desvía de la calle.
+      const d = (Array.isArray(inset) ? inset[+(sign === 1)] : inset) / Math.hypot(x - a, z - b)
       const [X, Z] = adjusted[j]
       adjusted[j] = [X + (x - a) * d, Z + (z - b) * d]
     }
