@@ -17,7 +17,7 @@ export const brasil = [
     ], { postes: [15.2, 34.4] }),
     este('103.46,450.62', [
       // La fachada real queda a unos quince metros, tras el jardín triangular.
-      tapia(17.4, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 8, h: 32, color: 0xd9a672, s: [0, 14.6], base: 5, baja: 's3x3@2.2:n s3x3@5.8:n s3x3@9.4:n s2.4x3@12.8:n', altas: Array(8).fill('e2.6x1.7@4.4:t e3x1.7@8.4:b e2.6x1.7@12.6:t'), vu: .5, zoc: [4.4, 0xe4e0d6], bandas: [[4.4, .7, 0xeae7de, .14], [5.1, 3, 0x46707a, .05]], vid: [[0, 2.4, 5, 31, 0x4b8796, 2, 16, .2]], pilas: [[8.4, 3.6, 0xe9e5da, .05]], rot: [rotulo('HOTEL', 3, 9.4, .9, 4, 0xe3dcc9, 0xb5402f, .8)], hondo: 15 } }),
+      tapia(17.4, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 8, h: 30, color: 0xcf9468, lat: 0xe3dfd4, s: [0, 14.6], base: 5, baja: 's3x3@2.2:n s3x3@5.8:n s3x3@9.4:n s2.4x3@12.8:n', altas: Array(8).fill('e2.6x1.7@4.6:t e2.6x1.7@12.8:t'), vu: .5, zoc: [4.4, 0xe4e0d6], bandas: [[3.4, 1, 0xeceae3, .2], [5.1, 3, 0x46707a, .05]], hondo: 2.5 } }),
       tapia(24.8, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 14, h: 13.4, color: 0xe3dccb, baja: 's2.6@19.4:n g2.4@22.8:g', altas: 'v2x1.5@19.4:c b1.6@22.8:c', n: 3, base: 3.6, bal: [3.6, 6.8, 10].map((y) => [21, 24.6, y, 0xc9b79a, .9]), vu: .3, hondo: 12 } }),
       tapia(44, .55, 0xb8544c, '', { coro: 0xe6ded0, casa: { d: 14, h: 4.6, color: cal, baja: 'a2.8@27:n a2.4@31:g s2.6@35:a a2.4@39:n s2@42.4:g', zoc: [.7, 0x3f7a55], rot: [rotulo('Cruz del Sur', 27, 3.7, 3.4, .8, 0x2f8a63, 0xf3f1e6), rotulo('marca al 10', 33, 2.6, 1.5, 1, 0x2766b0, 0xffffff), rotulo('entel', 37.2, 2.4, 1.4, .9, 0x2f6fae, 0xffffff), rotulo('movil', 41, 2.4, 1.2, .9, 0xc8322f, 0xffffff)], hondo: 9 } }),
     ], { postes: [2.8] }),
