@@ -486,7 +486,7 @@ export function recintosNoreste(conjunto) {
 export function aparcadosRecintos(aparcado) {
   let n = 30000
   for (const [x, z, giro, tipo, color] of [
-    [-893, -137.6 + 7.6, .05, 'hatch', 0xb9bcbe], [-934, -236.2, .13, 'sedan', 0xe4e4e0], [-921, -262.6, .14, 'jeep', 0xc9ccd0], [-928, -263.8, .14, 'hatch', 0x8e2f34], [-938, -265.2, .14, 'jeep', 0xb4b8bc],
+    [-893, -129.79, -1.625, 'hatch', 0xb9bcbe], [-934, -236.2, .13, 'sedan', 0xe4e4e0], [-921, -262.6, .14, 'jeep', 0xc9ccd0], [-928, -263.8, .14, 'hatch', 0x8e2f34], [-938, -265.2, .14, 'jeep', 0xb4b8bc],
     [-398.6, -536, 1.39, 'jeep', 0x3a4048], [-394.4, -561, 1.39, 'wagon', 0xe4e4e0], [-390.4, -583, 1.39, 'hatch', 0xb9bcbe], [-446.6, -520, 1.06, 'sedan', 0xe4e4e0], [-457.6, -539, 1.06, 'hatch', 0xb0b43a],
     [-277.4, -478, 1.35, 'jeep', 0xa12c30], [-273.6, -494, 1.35, 'hatch', 0xdcdcd8],
   ]) aparcado(x, z, giro, tipo, color, color, n++)

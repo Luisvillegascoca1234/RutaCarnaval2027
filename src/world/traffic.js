@@ -1,4 +1,5 @@
 import { estacionarCentro } from './actividadCentro'
+import { arrimarCoches } from './arrimarCoches'
 // Ordinary street view. Vehicle types and liveries interpreted from the panoramas.
 // Signs, fleet numbers and plates are illustrative. No registration data is used.
 import * as T from 'three'
@@ -2133,6 +2134,7 @@ function parking(city) {
   for(const [u,kind,tone] of [[-24,'jeep',0x52606c],[-16,'sedan',0xdbd6c9],[-7,'compact',0xa7a19e],[8,'sedan',white],[29,'pickup',white]])
     plazaCar(u,50.165,PI*.5+.013*sin(u),kind,tone)
   estacionarCentro(city,cars,place)
+  arrimarCoches(cars)
   return cars
 }
 
