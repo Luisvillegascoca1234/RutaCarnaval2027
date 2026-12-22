@@ -2,6 +2,8 @@ import { casaCochaM } from './piezasCochabambaMercado'
 import { medido, tinte } from './piezasAyacuchoMercado'
 import { prisma } from './piezasSucreMontes'
 import { letraTigo } from './piezasPetotMercado'
+import ciudad from './startBlocks'
+import { originalRing } from './lineaMunicipal'
 
 // Piezas de San Felipe y de las calles que bajan a ella. Reciben el estuche
 // de medido(): abscisas en metros desde el extremo izquierdo de la acera,
@@ -27,17 +29,21 @@ export function casaSfeS(g, detalle) {
   for (const [f, y, rad, txt, c] of g.p.pegatinas || []) { g.ring(f * g.W, y, .13, 0, 0, rad, c, 14); g.label(txt, f * g.W, y - .04, .14, rad * 1.5, rad * .5, 0xf2f2ee) }
 }
 
-// Vértices de las esquinas: [x, z] y el siguiente de la calle que dobla.
-export const V = {
+// Vértices de las esquinas: [x, z] y el siguiente de la calle que dobla. Se
+// escriben como en el mapa y se leen donde quedó el muro al medir la calle.
+const muros = new Map()
+for (const [tipo, ...anillos] of ciudad.blocks) if (tipo) for (const r of anillos) originalRing(r)?.forEach((p, i) => muros.set(p.join(), r[i]))
+const enMuro = (o) => Object.fromEntries(Object.entries(o).map(([k, p]) => [k, muros.get(p.join()) || p]))
+export const V = enMuro({
   soria: [-1049.6, 1769.43], octubre: [-966.9, 1783.74], cunaO: [-956.1, 1786.2], cunaE: [-938.92, 1789.34],
   tarija: [-928.09, 1791.13], potosi: [-829, 1808.47], potosiE: [-810.3, 1811.6],
   hospital: [-857.94, 1818.88], arce: [-876.49, 1922.23], potosiS: [-812.65, 1826.84],
-}
-export const C = {
+})
+export const C = enMuro({
   soriaN: [-1033.27, 1725.65], octubreN: [-954.65, 1750.2], cunaON: [-944.12, 1753.5], cunaEN: [-929.8, 1758],
   tarijaN: [-920.06, 1760.99], potosiN: [-826.63, 1789.19], potosiEN: [-811.8, 1797.2],
   potosiS: [-812.65, 1826.84], potosiS2: [-817.45, 1863.14], arceE: [-825.4, 1928.48],
-}
+})
 
 // Del plano de la ciudad a las coordenadas del alzado: [a, d].
 export function punto(g, X, Z) {

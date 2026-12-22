@@ -330,7 +330,91 @@ export const cinturonEste = [
       lote(93.2, 3.2, 0xb3a48f, 'p.9x1.9@82.6:m v1x.8@88:n', null, { rota: [[78.6, 92, .4, 2.8, 8]], pret: .3, fondo: 6 }),
     ]),
     borde(norte, '349.03,901.11', serie(0, 'd9.5sn b19gk t28ln m35cn b43.5bn d52cp')),
-    borde(norte, '462.97,929.67', serie(0, 'b10cn d20ln m30an t38.5gn b48yk b57bn d67rn m77gn t85ln b94cn d101.7bp')),
+    // Acera norte tras el cruce: hasta los pinos, por la foto de la esquina.
+    borde(norte, '462.97,929.67', [
+      lote(9.2, 3.6, 0xeceae4, 'p1.1x2@4.4:r', null, { pinta: [[0, 9.2, .02, .5, 0x1f56a4], [0, 7, 2.5, 3.5, 0x1f56a4], [3.2, 5.6, 2.4, 3.36, 0xcdbd9e]], disco: [[2.4, 1.5, .5, 0x1f4f9a], [7.4, 1.6, .85, 0x1f4f9a]], rot: [rotulo('entel', 7.4, 1.6, 1.5, .5, null, 0xf0f0ec)], pret: .15, fondo: 7 }),
+      lote(18.6, 3.7, 0xa3937c, 'p1x1.9@11.6:r r1.9x1.1^.9@16.4:n', null, { rota: [[9.6, 18.2, 2, 3.5, 12, 0xc3b8a8], [12.4, 15.2, .5, 2, 4, 0xc3b8a8]], zoc: [.5, 0x8d8274], pret: .15, fondo: 7 }),
+      lote(31, 3.9, 0xcfc19c, 'r1.3x.8^1.1@20.1:n p1x1.9@22.1:r g1.9x2.1@24.9:r p1x1.9@28:r r1.2x.8^1.1@29.8:n', null, { zoc: [.5, 0xa39372], bandas: [[2.75, .12, 0xb9aa84, .08]], pret: .3, fondo: 7 }),
+      tapia(34.3, 3, 0x35532a, 'g2.8x2.9@32.7:v', { coro: 0x35532a }),
+      lote(42, 6, 0xaec7b8, 'v1.4x1@36.4:n g2.6x2.4@40:v', 'v1.9x1@36.4:m v1.9x1@40:m', { base: 3, cub: ['agua', .6, 0x47524f], fondo: 9 }),
+      ...serie(42, 'm50an b57bn d67rn m77gn t85ln b94cn d101.7bp'),
+    ]),
+    // Acera sur: de la torre rosada a la esquina gris, por la misma foto; el resto, del satélite.
+    borde(sur, '361.28,915.2', [
+      ...serie(0, 'd8yr b20gn d29yk b38kk'),
+      lote(48.4, 5.9, 0xe2ddd2, 'p1x2@39.4:r r1.3x.9@41.8:n p1x2@44:n g2.2x2.3@46.8:g', 'v1.3x.9@39.8:n v1.3x.9@42.8:n v1.3x.9@46.4:n', { base: 2.9, pret: .3, lat: LAD, fondo: 9 }),
+      lote(57.7, 3.9, 0xe6dfd2, 'p1.2x1.9@50.4:r p.9x1.9@52.8:n r1.2x.9@55.2:n', null, { rot: [['', 50.4, 3, 1.3, .7, 0xb23a36, 0, .08]], pret: .3, fondo: 8, cub: ['agua', .9, 0x7a4f40] }),
+      lote(63.4, 3.6, 0xd3cfc4, 'r.8x1@58.8:n r1.4x.9@60.8:n c1.1x1.8@62.7:g', null, { rota: [[58, 63, .2, 1.4, 4]], pret: .3, fondo: 7 }),
+      lote(72.5, 15.4, 0xe4dfd6, 'r.6x1.4^.8@64.2:n d2.4x2.6@66.4:c r.6x1.4^.8@68.6:n r.6x1.4^.8@69.8:n p.9x2@71.6:c', ['v.7x1.9^.5@64.1:n v.7x1.9^.5@67.5:n f2x1.5^.8@71:n', ...obra(3, 'v.7x1.9^.5@64.1:n v.7x1.9^.5@67.5:n f1.7x1.8^.5@70.6:n')], { base: 3.6, ca: 0xdf928b, vu: .7, vid: [[64.7, 67, 3.7, 14.6, 0x4a525a, 2, 11, .25]], pinta: [[67.9, 69.8, 3.8, 6.3, 0xc9a98a]], bandas: [[15.1, .6, 0xe08f88, .45]], lat: LAD, fondo: 26, tq: [[70, 15.4, .8]] }),
+      lote(80.2, 5.9, 0xd9d6cc, 'p1x2@73.6:r r1.4x.9@76.5:r p1x2@79.2:r', 'v1.7x1@74.6:r v1.7x1@77:r v1x1@79.2:r', { base: 3, pret: .4, lat: 0x9a846c, fondo: 12 }),
+      lote(90, 3, 0xab9479, 'x1x.9@82:n p1x2@89.2:r', null, { rota: [[80.8, 89, .3, 2.8, 14]], cub: ['agua', .5, 0xb4bfb4], fondo: 7 }),
+      lote(96.8, 5.2, 0xa8a398, 'r1.4x.9@92.2:n', 'v1.4x.9@92.2:m', { base: 2.7, zoc: [1, 0x86857f], pret: .2, fondo: 8 }),
+    ]),
+  ),
+
+  // Calle que cruza Herrera al este: a la vuelta de la esquina de entel y de la gris.
+  ...calle('CALLES INTERIORES DEL LÍMITE', '', '',
+    borde(este, '381.9,846.95', [
+      lote(16.6, 3.5, 0xe2e0d8, 'r1x.8^1@8.6:m r1.4x.8^1.1@10.8:m p.9x1.6@14:c', null, { pinta: [[8.4, 16.5, 1.7, 3.4, 0x8fb6d2], [1, 8.4, 2.5, 3.4, 0x8fb6d2]], zoc: [.5, 0x9a9488], pret: .15, fondo: 7 }),
+      tapia(23.4, 2.9, 0xa89a86, 'p1x1.8@17.6:c h1x1.6^.8@19.8 h1x1.6^.8@21.6'),
+      lote(26.8, 5.2, LAD, 'p1x1.9@24.6:r r1.2x1.3^.8@25.9:n', 'f2.8x1@25.1:m', { base: 3, lad: 1, fondo: 7 }),
+      lote(38, 3.8, 0x9b8b74, 'p1.1x2@28.4:n r1.8x1.1^.9@30.8:b p.9x1.9@33:r r1.8x1.1^.9@36.4:b', null, { rota: [[27, 37.8, 2.2, 3.6, 12]], zoc: [.5, 0x8d8274], pret: .15, fondo: 7 }),
+      lote(52.7, 3.8, 0xa3937c, 'p1.1x1.9@39.4:n r1.7x1.1^.9@42.4:b r1.7x1.1^.9@47.8:b r1.7x1.1^.9@51.4:b', null, { pinta: [[38.1, 40.7, .4, 3.4, 0xd6d2c8]], rota: [[41, 52.4, 1.8, 3.6, 14, 0xc3b8a8]], zoc: [.5, 0x8d8274], pret: .15, fondo: 7 }),
+      lote(58.2, 3.6, 0xeceae4, 'p1x2@57:r', null, { pinta: [[52.8, 58.1, .02, .5, 0x1f56a4], [52.8, 58.1, 2.3, 3.5, 0x1f56a4], [56.2, 57.9, 2.2, 3.36, 0xcdbd9e]], disco: [[55, 1.4, .8, 0x1f4f9a]], rot: [rotulo('entel', 55, 1.4, 1.4, .5, null, 0xf0f0ec)], pret: .15, fondo: 7 }),
+    ]),
+    borde(este, '340.71,983.26', [
+      lote(9.7, 5.4, 0xa8a398, 'p.9x1.9@1.4:n r1.4x.8@3.6:n r1.4x.8@6.6:n p1x1.9@9:n', 'v.9x.9@1.2:m v1.4x.9@3.6:m v1.3x.8@7.6:m', { base: 2.7, zoc: [1, 0x86857f], pret: .5, rot: [['', 8.8, 3.6, .6, .9, 0xe6e4dc, 0, .4]], fondo: 7 }),
+      lote(15.4, 5.3, 0xcf6b48, 'd1.5x2.1@11:c p.9x2.1@14.2:c', 'f2.1x1.1@11:g f2.1x1.1@13.7:g', { base: 2.9, pinta: [[9.8, 11.8, 2.1, 3.3, 0xc3c6c8]], bandas: [[2.75, .14, 0xe08a62, .06]], pret: .4, fondo: 9 }),
+      lote(19.6, 8.6, 0x9d978b, 'f3.4x.35^2.75@17.5:n j2.1x2.3@17.4:n', 'f3.6x1.3^1.7@17.5:a', { base: 3.2, pinta: [[15.5, 19.5, 7.1, 8.5, 0xf3e3d8, 'ladrillo']], bandas: [[6.9, .22, 0xb8b2a4, .5]], varillas: 1, lat: LAD, fondo: 12 }),
+      lote(26, 8.3, 0xd3bfa4, 'c2.4x2.1@21.2:n p1x2.1@24.2:n', ['v2x1.2@20.9:m v2.1x1.2@24.2:m', 'v2x1.2@20.9:m v2.3x1.2@24.4:m'], { base: 3.4, pinta: [[19.7, 25.9, 2.4, 3.6, 0xe9e8e4]], rot: [rotulo('aquí', 20.8, 3, 1.8, .8, null, 0x2a5fa8), rotulo('entel', 24.2, 3, 1.2, .5, 0x1f4f9a, 0xf0f0ec)], pret: .5, lat: LAD, fondo: 10, cub: ['agua', -.5, 0xc99b4a] }),
+      lote(34.2, 5, 0x9cbc5e, 'g3.4x3@28.4:v g2x2.2@32.4:n', null, { pinta: [[26.1, 34.1, 3.2, 4.9, 0x52b2c2]], rot: [rotulo('CENTRO DE EQUIPAMIENTO|DE AUTOPARTES', 30.2, 4.45, 7.4, .8, null, 0xf0f0ec), rotulo('AEROPLAST', 30.6, 3.6, 2.6, .5, 0xe6e4dc, 0x2a5fa8)], casa: { d: 9, h: 7.4, hondo: 9, color: LAD, s: [28.6, 34], baja: '' }, fondo: 8 }),
+      // Hotel de miradores con antepechos de molduras blancas.
+      ...[[39.3, 11.8, 2, 36.8], [47.1, 14.4, 3, 43.2]].map(([fin, h, n, m]) => lote(fin, h, 0xc09a84, `c1.9x1.5^1@${m - .4}:a p1.2x2.2@${m + 1.7}:a`, ['f1.8x1.3@' + (m - 1.1) + ':a f1.8x1.3@' + (m + 1.2) + ':a', ...obra(n, `f4.2x1.7^1.1@${m}:a`)], { base: 3.2, vu: .6, zoc: [.5, 0xb59a80], pinta: Array.from({ length: n + 1 }, (_, i) => [m - 1.1, m + 1.1, 3.35 + i * (h - 3.5) / (n + 1), 3.8 + i * (h - 3.5) / (n + 1), 0xe9e2d8]), bandas: [[h - .1, .22, 0xe0d2c4, .15]], pret: .3, lat: LAD, fondo: 12 })),
+      lote(53.3, 5.4, 0xd98a22, 'a2x2.1@49.8:n', 'v1.4x1@48.8:a v1.4x1@51.4:m', { base: 3.7, ca: LAD, rot: [rotulo('PANAMERICANA', 49.8, 3.1, 3.9, 1, 0x5a4a7c, 0xe8c25a)], cub: ['agua', .4, 0xa9a299], fondo: 8 }),
+      lote(69.1, 4.5, 0xe6e4de, 'g1.2x2@54.6:r c1.7x2.2@59.6:g r1.4x1.1@64.2:r', null, { pinta: [[53.4, 69, 3, 4.4, 0x2a5597], [55.8, 61.8, 2.4, 3, 0x7fae54], [61.8, 69, .02, 3, 0x2a5597]], rot: [[55, 1.4], [59.6, 1.4], [63.4, 1.8]].map(([x, a]) => rotulo('tigo', x, 3.6, a, .7, null, 0xf0f0ec)), pret: .15, fondo: 8 }),
+    ]),
+  ),
+
+  ...calle('TARAPACÁ', '', '',
+    borde(este, '185.41,1122.29', [
+      // Solar cercado con calaminas; dentro asoman una casita y sus cobertizos.
+      tapia(12.7, 2.5, chapa, 'g3x2.45*4@.2-12.6', { carp: 0xb2b1aa, coro: 0x9b9b96, casa: [{ d: 6, h: 3.9, s: [.6, 3.4], hondo: 5, color: 0xc4bccb, lat: 0xa98f72, baja: '', altas: 'x1.2x.9@2:n', base: 2.6, cub: ['agua', .4, 0x9a8a80] }, { d: 12, h: 3.2, s: [6, 12.4], hondo: 6, color: 0xa98f72, baja: '', cub: ['agua', .9, 0x9d9184] }] }),
+      tapia(13.5, 2.6, 0x6b4632, 'p.7x1.95@13.1:r'),
+      tapia(17.8, 2.4, 0x84807a, 'g1.4x2.35*3@13.6-17.7:g', { coro: 0x6f6b66 }),
+      lote(24, 4.1, 0xcfc8ba, 'c1.2x1.9@19.8:g', null, { bandas: [[2.75, .14, 0xb9b2a4, .08]], rota: [[22.4, 23.8, 2.9, 4, 5, 0x9b8468], [17.9, 18.8, 2.9, 4, 4, 0x9b8468]], med: [23], fondo: 7 }),
+      tapia(27.6, 2.9, 0xb5ada0, 'g3.2x2.7@25.8:z'),
+      tapia(31.1, 2.9, 0xb5ada0, 'g3.2x2.75@29.4:r'),
+      lote(37.8, 4, 0x9c8c78, 'c1.3x1.9@32.4:r', null, { pinta: [[34.6, 36.4, .5, 2, 0xa8362e], [31.3, 34.4, .1, 1.1, 0x5a5048]], bandas: [[2.8, .12, 0x8a7a66, .06]], pret: .25, fondo: 7, casa: asoma(32, 37.4, 5.2, '', { d: 9 }) }),
+      lote(58.3, 6, 0x95856f, 'r1.2x.8@39.8:n p1x2@41.6:b r1.2x.8@44:n r1.2x.8@46.6:n g2.4x2.4@49.2:n r1.2x.8@52:n p1x2@54.2:m r1.2x.8@56.6:n', 'v1.15x.8^1*7:m', { base: 2.8, pret: 1.2, zoc: [.4, 0x7f8078], lat: 0x9b8468, fondo: 9, cub: ['agua', .5, 0xa56a50] }),
+      tapia(61.2, 2.8, 0xb5b0a4, 'g2.4x2.4@59.7:r', { coro: 0xc9c4b8 }),
+      tapia(73.5, 2.6, 0x9b968c, '', { bandas: [[2.5, .1, 0x7a4a40, .08]], casa: asoma(63, 69, 3.4, '', { d: 8 }) }),
+      // Centro de salud amarillo, con su ala de tres plantas al fondo del patio.
+      tapia(77.4, 2.5, 0x9b968c, 'g3.6x2.35@75.5:r', { casa: { d: 9, h: 8, s: [73.6, 77.4], hondo: 14, color: 0xe3d8ae, lat: 0xe3d8ae, baja: '', altas: obra(2, 'v1.6x1.1@75.4:n'), base: 2.7, cub: ['agua', .5, 0x8a7a58] } }),
+      lote(88.7, 6.9, 0xc99d45, 'p1.2x2.2@78.2:r r1.5x1.4@83.8:n r1.6x1.5@86:n', 'f1.7x1.2^.5@80.4:n f1.8x1.5^.5@83:n f1.7x1.6^.5@86:n v1.2x1.6^.5@88:n', { base: 3.3, pilas: [[84.6, .3, 0x6a5a3c, .5], [87.2, .3, 0x6a5a3c, .5]], pinta: [[81.5, 81.95, 3.4, 6.3, 0xe8e2d2]], bandas: [[3.2, .2, 0xa8a27c, .1], [5.7, .2, 0xa8a27c, .1]], vu: .4, gab: [[83.4, 88.6, 1.2, 0x8a7a58, 9]], rot: [['', 79.8, 1.9, 1.5, 1.1, 0xe9ecec, 0, .1], rotulo('CENTRO DE SALUD|SAN FRANCISCO|DE ASÍS', 81.7, 1.9, 1.9, 1.2, 0xf0f0ee, 0xb3323a)], lat: 0xe3d8ae, fondo: 13 }),
+      lote(103.1, 3.6, 0xd2c9b9, 'p.95x1.7@89.8:t p.95x1.8@92.4:t r.95x.75^1.2@95.8:n r.95x.75^1.2@98:n p.95x1.8@101:t', null, { zoc: [.6, 0x9d978c], bandas: [[2.55, .12, 0xbdb3a2, .08]], rota: [[91, 94.6, 2.7, 3.5, 7, 0x8f7c62], [95.4, 97, 2.7, 3.5, 4, 0x8f7c62], [98.8, 101.4, 2.7, 3.5, 6, 0x8f7c62]], pret: .1, fondo: 7 }),
+      lote(113.4, 4.7, 0xe2dbce, 'g3x2.2@105.2:r g1.6x2@108.3:r g2.6x2.2@111.6:r', 'f2.6x1^.4@105.4:r f1.6x1^.4@108.4:r', { base: 2.8, bandas: [[2.9, .12, 0x9c3f38, .06], [4.55, .16, 0x3a3432, .16]], pret: .2, fondo: 8 }),
+      // Esquina de adobe con el revoque verde gastado.
+      lote(131.9, 3.9, 0x8fa694, 'p1x2@119.2:r r1x.7^1.1@121.8:n g1.2x1.9@129.6:n', null, { pinta: [[113.5, 131.8, 2.75, 3.85, 0xa8745c]], rota: [[114, 131, .5, 2.6, 16, 0x9a937c]], zoc: [.4, 0x8a7a68], disco: [[129.8, 2.45, .16, 0x3a62b0]], fondo: 7 }),
+    ]),
+  ),
+
+  // Costado norte de esa manzana, frente a la plaza.
+  ...calle('MONTESINOS', '', '',
+    borde(sur, '223.53,993.42', [
+      lote(8.4, 19.6, LAD, 'g2.6x2.6*2:g', ['h3.4x1.9@5.8 h1x1.9@1.8', 'f3.2x1.6@5.8:n v1x1.6@1.8:n', ...obra(3, 'h3.4x1.9@5.8 h1x1.9@1.8')], { base: 3.6, lad: 1, varillas: 1, lat: LAD, fondo: 14 }),
+      tapia(17.9, 3.6, 0xb3a795, 'p.9x1.9@11.4:r p.9x1.9@15.6:r', { coro: 0x9c7a68 }),
+      // Edificio de fachada pintada: tres cristaleras bajo un gran arco y remate escalonado.
+      lote(28.6, 20.4, 0xe9e2d6, 'g2.4x3@19.4:c t3.8x2.7@23.2:y g2.4x3@27:c', ['v2.6x1.5^8.8@19.4:m v1.6x1.3^8.8@21.4:m v1.6x1.3^8.8@25:m v2.6x1.5^8.8@27.1:m'], {
+        base: 4.2, pret: 1, pinta: [[18.5, 28, 4.9, 11.9, 0x8e8f74], [21.6, 25, 12.6, 18, 0x8e8f74], [18.2, 21, 15, 15.7, 0xdf928b], [25.6, 28.3, 15, 15.7, 0xdf928b], [18.3, 20.8, 16.2, 17.7, 0x3f4a4c], [25.7, 28.2, 16.2, 17.7, 0x3f4a4c]],
+        vid: [[19, 21.7, 5.6, 11.2, 0x3a4648, 4, 6], [22.3, 24.3, 5.6, 11.4, 0x3a4648, 2, 6], [24.9, 27.6, 5.6, 11.2, 0x3a4648, 4, 6], [22.2, 24.4, 13, 17.6, 0x3a4648, 2, 5]],
+        bandas: [[4.3, .5, 0xd2472e, .3], [18.6, .2, 0xe0705c, .16], [20.2, .3, 0xe0705c, .2]], gab: [[21, 25.6, 1, 0xe0705c, 1, 0xe9e2d6]], lat: LAD, fondo: 22 }),
+      lote(38, 6.6, 0xb9c3ae, 'p1.1x2@30:n p1x1.9@33.4:r p1x2@36.4:c', 'v.8x1.2@30:m f2x1.3@33.2:b v.8x1.2@36.2:m', { base: 3.1, pinta: [[31.6, 34.8, .02, 3, 0x5a8468], [31.6, 34.8, 3.1, 5.2, 0xd9b9b0], [31.6, 34.8, 5.2, 6.4, 0x5a8468]], pret: .4, fondo: 9 }),
+      lote(51.5, 3.8, 0xaaa094, 'r1.1x.8@39.9:n p1.1x1.9@42:n r1.1x.8@44.8:n j1.5x2@46.6:n p1.2x2.1@50.3:c', null, { bandas: [[3.6, .14, 0x9c7a68, .1]], zoc: [.4, 0x8f887c], fondo: 7 }),
+      lote(62.9, 3.9, 0xa39a8c, 'p.8x1.8@52.6:r p1.1x1.9@54.9:n p1.1x1.9@59.8:z', null, { zoc: [.7, 0x958c80], fondo: 7 }),
+      lote(74.8, 6, 0xefeeea, 'p1.1x1.9@66.2:n p1.1x1.9@72.4:n', 'v1.9x1.2@66.6:c v1.9x1.2@72:c', { base: 3, zoc: [.4, 0x8d8a86], rot: [66.4, 72.2].map((x) => rotulo('TORNERÍA', x, 2.6, 1.8, .4, null, 0xb23a30)), rota: [[73.6, 74.7, 4, 5.8, 4, 0x9b8468]], lat: 0x9b8468, fondo: 9 }),
+      tapia(77, 2.8, 0x8a5a52, 'g2x2.6@76:o'),
+      tapia(90.9, 2.5, chapa, 'g3.4x2.45*4@77.1-90.8', { carp: 0xaaa9a3, coro: 0x9b9b96, casa: [asoma(78, 84, 3.6, '', { d: 8, color: 0xa98f72 })] }),
+    ]),
   ),
 
   ...calle('TEJERINA', '', '',
