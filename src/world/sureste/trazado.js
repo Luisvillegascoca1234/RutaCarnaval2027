@@ -27,8 +27,20 @@ export function anchosSureste(align, _, mover) {
     [-711.01, 1350.75, -738.28, 1431.05], [-709.09, 1349.76, -737.33, 1432.91], [-728.09, 1434, -700.73, 1353.44], [-730.02, 1435.02, -701.69, 1351.61],
     [-741.58, 1441.12, -767.03, 1521.5], [-739.69, 1440.13, -766.05, 1523.37], [-756.88, 1524.57, -731.4, 1444.08], [-758.77, 1525.57, -732.39, 1442.25],
     [-770.26, 1531.6, -797.89, 1617.27], [-768.36, 1530.61, -796.92, 1619.17], [-787.82, 1620.6, -760.11, 1534.67], [-789.71, 1621.56, -761.09, 1532.81])
+  // 6 de Octubre, de Sucre a Aldana: 8,2 m entre fachadas hasta Murguía y de 7,1 a 8 después.
+  align({ muro: 3.28, borde: 3.4 }, [-833.7, 1413.18, -862.4, 1492.23], [-831.74, 1412.19, -861.47, 1494.07])
+  align({ muro: 4.28, borde: 4.4 }, [-847.25, 1496.8, -818.52, 1417.68], [-849.2, 1497.77, -819.44, 1415.83])
+  align({ muro: [3.7, 3.8], borde: [3.7, 3.8] }, [-866.1, 1502.19, -897.15, 1583.98], [-864.13, 1501.21, -896.26, 1585.85])
+  align({ muro: [4, 4.9], borde: [4, 4.9] }, [-882.14, 1588.94, -850.94, 1506.76], [-884.09, 1589.86, -851.84, 1504.91])
   // 6 de Octubre, de Aldana a Ballivián: la acera oeste mide metro y medio largo.
   align({ muro: 2.39, borde: 2.6 }, [-900.81, 1593.94, -956.92, 1749.48], [-898.88, 1592.99, -956.01, 1751.34])
+  // Montesinos, de Soria Galvarro a 6 de Octubre: nueve metros entre fachadas, no quince.
+  align({ muro: 0, borde: 0 }, [-653.73, 792.2, -613, 800.91], [-653.13, 790.79, -611.04, 799.79])
+  align({ muro: [3.1, 3.75], borde: [3.3, 3.95] }, [-608.58, 785.7, -644.21, 778.08], [-607.47, 787.47, -645.65, 779.3])
+  mover([-658.54, 788.8, -658.54, 788.77], [-657.16, 790.5, -656.82, 788.76], [-653.73, 792.2, -653.2, 789.46], [-613, 800.91, -612.32, 797.4])
+  // Soria Galvarro, de Montesinos a Caro: diez metros al norte y ocho y medio en Caro, no dieciséis.
+  align({ muro: [3.4, 3.3], borde: [2.7, 2.6] }, [-717.68, 779.22, -729.25, 828.54], [-715.85, 777.83, -728.18, 830.53])
+  align({ muro: [4.2, 2.3], borde: [4.2, 2.3] }, [-714.28, 833.9, -703.27, 786.98], [-716.05, 834.87, -704.26, 784.65])
   // Soria Galvarro, de Aldana a Arce: el mapa ponía el muro oeste siete metros
   // dentro de las casas. Nueve metros entre fachadas hasta San Felipe y doce
   // hasta Arce, medidos en el satélite. Al este, sólo desde Ballivián.
@@ -41,6 +53,10 @@ export function anchosSureste(align, _, mover) {
   align(3, [-974.46, 1797.19, -996.02, 1891.33], [-972.64, 1795.98, -994.88, 1893.06])
   align(2.4, [-998.37, 1902.08, -1016.53, 2002.8, 2], [-996.63, 1900.87, -1015.32, 2004.58, 2])
   align(3.2, [-1063.78, 1779.57, -1084.91, 1879.09], [-1061.98, 1778.34, -1083.74, 1880.82])
+  // Velasco Galvarro, de San Felipe a Arce: la vereda oeste, a su sitio en las panorámicas.
+  align(3.5, [-621.77, 1860.74, -645.97, 1957.51], [-619.93, 1859.57, -644.86, 1959.26])
+  // Tarapacá, de Montesinos a Herrera: la vereda oeste está once metros más al este.
+  align(11, [233.59, 881.78, 213.7, 954.2], [235.42, 880.73, 214.75, 955.98])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.

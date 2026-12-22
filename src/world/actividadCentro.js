@@ -1,5 +1,4 @@
 import { paseantesVillarroel } from './paseoVillarroel'
-import { estacionarFondoSur } from './fondoSur'
 import { estacionarPetotSur } from './petotSurSubida'
 import { aparcadosNoreste } from './noreste/mobiliario'
 import { aparcadosEste } from './este/mobiliario'
@@ -9,7 +8,7 @@ import { taxisEstacion, paseoEstacion } from './playaEstacion'
 import { puntoUnion, pisoUnion, anguloUnion } from './pisoUnion'
 import { puntoPadilla } from './plazuelaPadilla'
 import { random, nearest } from './path'
-import { tramos } from './ejesCentro'
+import { saliente, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { genteMercado } from './puestosMercado'
 import { tocaPuesto } from './puestosMercadoTrazado'
@@ -42,8 +41,9 @@ const octubre={
   'JUNÍN':{E:[6.4,13,19.8,37.5,52.3,68.3]},
   'ADOLFO MIER':{E:[6.3,12.7,19,25.3,38.7,51,61.4,73.1]},
   // La fila desde Sucre hacia Bolívar se conserva en traffic.
-  'SUCRE':{O:[11.8,22.7,32.2,39,49.1,60.3,66.7],E:[17.3,26.2,52.3]},
-  'MURGUÍA':{O:[59.54],E:[7.42,14.187,20.55,27.218,33.445,43.671,49.956,63.304,71.458,77.64]},
+  // De Sucre a Aldana la calle mide ocho metros: una sola fila, como en las fotos.
+  'SUCRE':{O:[11.8,22.7,32.2,39,49.1,60.3,66.7]},
+  'MURGUÍA':{E:[7.42,14.187,20.55,27.218,33.445,43.671,49.956,63.304,71.458,77.64]},
 }
 const potosi={
   'COCHABAMBA':{O:[8.7,16.5,23.2,30.7,38.4,44.7,51.1,57.6,65.3,72.8,79.2]},
@@ -72,7 +72,8 @@ function plazas(t,r) {
   if(t.principal&&t.aparcar&&(t.z0<955||t.desde==='ALDANA'||t.desde==='BALLIVIÁN'))return t.aparcar
   if(t.principal)return distribucion[t.calle][t.desde]?.[t.lado]||[]
   if(t.aparcar)return t.aparcar
-  if(t.mercado || t.L<21)return []
+  // Los pasajes del Barrio Jardín apenas tienen dos metros entre bordillos.
+  if(t.mercado || t.L<21 || t.calle==='PASAJE DEL BARRIO JARDÍN')return []
   const lista=[]
   const principal=t.calle==='ADOLFO MIER'||t.calle==='SUCRE'||t.calle==='JUNÍN'
   const peso=t.lado==='N'?.52:.29
@@ -121,7 +122,6 @@ export function estacionarCentro(city,cars,place) {
     aparcado(x,z,fni.giro-Math.PI/2+yaw,tipo,color,color,433)
   }
   taxisEstacion(aparcado)
-  estacionarFondoSur(aparcado)
   estacionarPetotSur(aparcado)
   for(const f of [aparcadosNoreste,aparcadosEste,aparcadosSureste,aparcadosOeste])f(aparcado)
   const giro=Math.PI
@@ -136,7 +136,8 @@ export function estacionarCentro(city,cars,place) {
       const micro=r()<(feria?.741:seis&&angosta?.592:t.pagador&&t.z0>900?.267:t.principal?.144:.083)
       const tipo=micro?'micro':pick(flota)
       const detenido=t.principal&&angosta&&!t.alBorde
-      const d=t.mercado?3.432:detenido?3.12+.24*r():angosta?2.41+.08*r():2.46+.16*r()
+      const banda=t.mercado?3.432:detenido?3.12+.24*r():angosta?2.41+.08*r():2.46+.16*r()
+      const fuera=t.mercado?0:saliente(t,s,2.3), d=fuera>.12?Math.max(banda,1.5+fuera+1.02):banda
       const [x,z]=t.punto(s,d)
       const {meter,dist}=nearest(x,z)
       if(dist<8.46)continue

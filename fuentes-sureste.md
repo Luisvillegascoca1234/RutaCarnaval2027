@@ -75,7 +75,7 @@ cruce. Lo demás lleva alzados sobrios y sin rótulos.
 | Sucre | Esquinas de Raika y Brasil observadas, con la casa de fiestas de tres órdenes de arcos; el resto, estimado |
 | Murguía y Aldana | Esquinas de Raika y Brasil observadas, con el edificio de balcones curvos de Murguía; el resto, estimado |
 | Tejerina, al sur de Montesinos | Esquinas con Ejército, Ayacucho, Junín, Mier y Bolívar observadas; el resto, estimado |
-| Tarapacá, vereda oeste | Esquinas con Ejército, Ayacucho, Junín, Mier y Bolívar observadas; el resto, estimado |
+| Tarapacá, vereda oeste, de Ejército a Bolívar | Esquinas con Ejército, Ayacucho, Junín, Mier y Bolívar observadas; el resto, estimado |
 | Callejón entre Bolívar, Sucre y Murguía, y pasajes de chalés al norte | Estimado por satélite. La torre de once plantas de Sucre también |
 | Patios de manzana y remates de calles ciegas | Estimado por satélite |
 | Andén, playa de vías, vagones y talleres | Posición, largo y colores de cubierta del satélite; alzados estimados |
@@ -124,6 +124,8 @@ Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
 | Potosí, de Sucre a Aldana | 10,6 m | 7,9–8,3 m |
 | Potosí, de Aldana a Arce | 10–11,5 m | 7,5–8,4 m |
 | 6 de Octubre, de Aldana a San Felipe | 11 m | 8,7 m |
+| 6 de Octubre, de Sucre a Murguía | 11,1 m | 8,3 m |
+| 6 de Octubre, de Murguía a Aldana | 11 m | 7,1–8 m |
 | La Plata, de Sucre a Murguía | 10,9 m | 8,2 m |
 | La Plata, de Murguía a Aldana | 11,5 m | 10,9 m, y 9,4 m junto al muro de piedra |
 | Ballivián, de Presidente Montes a La Plata | 10,6 m | 8,8 m |
@@ -134,9 +136,12 @@ Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
 | Tarija, junto al hospital | 10,6 m | 9,7–10,9 m |
 | Arce | 11–11,5 m | 8,7 m al oeste del hospital; 9 m hasta el muro de la iglesia, 11 m hasta su fachada |
 | San Felipe, de Soria Galvarro a 6 de Octubre | 14,5 m | 11,8 m |
+| Montesinos, de La Paz a 6 de Octubre | 14,7 m | 9,2 m |
+| Soria Galvarro, de Montesinos a Caro | 15,8 m | 10,5 m al norte y 8,7 m en Caro |
 
-6 de Octubre sólo tiene panorámicas en las bocacalles de Aldana y San Felipe; el
+6 de Octubre, de Aldana a San Felipe, sólo tiene panorámicas en las bocacalles; el
 resto de la cuadra es del satélite, que enseña una sola fila estacionada, al este.
+De Murguía a Aldana se midió también desde las dos bocacalles, a lo largo de la calle.
 
 La manzana del hospital se corrió entera de 2 a 4 m al este, hasta la línea del
 satélite, y con ella la iglesia del Carmen y su paseo de gradas. Los metros de
@@ -149,6 +154,38 @@ En Junín y Ayacucho, entre la 6 de Agosto y Raika Bakovic, la calle mide unos
 14 m y el mapa daba 10,6 m. El muro sur gira sobre la esquina de la 6 de Agosto
 hasta retirarse 4,2 m y 3,8 m en la de Raika Bakovic. Los lotes ya estudiados
 junto a la ruta conservan ancho y alzado, y se retiran entre 0 y 2 m con el giro.
+
+## Los límites de la ciudad
+
+Manzanas que se ven desde el borde del paseo y no se pisan. Sustituyen a la
+fachada estimada común del cinturón. Están en
+[cinturonSoria.js](src/world/sureste/cinturonSoria.js),
+[cinturonPagador.js](src/world/sureste/cinturonPagador.js),
+[cinturonHospital.js](src/world/sureste/cinturonHospital.js) y
+[cinturonTarapaca.js](src/world/sureste/cinturonTarapaca.js).
+
+| Lugar | Observado | Estimado |
+| --- | --- | --- |
+| Soria Galvarro, vereda oeste, de Ballivián a San Felipe | Panorámicas de 2015: lotes, plantas, colores y vanos | Las dos últimas cuadras, de San Felipe al sur, por satélite |
+| Ballivián, de Soria Galvarro a La Plata | Vereda sur y peldaños de la calzada, en panorámicas de 2015 | Los peldaños se adaptaron a la calle ya estrechada; su número es aproximado |
+| La Plata, de Ballivián a Arce | Las dos veredas, en panorámicas de 2015 | Las cuadras al sur de Arce, por satélite |
+| San Felipe, al oeste de Soria Galvarro | Las dos veredas hasta La Plata y la vereda sur siguiente, en panorámicas de 2015 | Vereda norte al oeste de La Plata |
+| Torres de La Plata y la de atrás | Planta y alto, en el satélite de 2026. Son posteriores a las fotos | Fachadas |
+| Arce y Presidente Montes, al oeste de Soria Galvarro | Lotes y cubiertas, por satélite | Alzados |
+| San Felipe, vereda sur, de Potosí a la vía | Panorámicas de agosto de 2015 | Fondos de lote |
+| Potosí, Pagador y Velasco Galvarro, de San Felipe a Santa Bárbara, y Arce entre ellas | Panorámicas de 2015: lotes, alturas, vanos, árboles, postes y faroles de brazo naranja | Lo que tapan los árboles y los fondos de lote. En Potosí las fotos muestran un solar donde el satélite de 2026 tiene plazuela y cancha: se siguió el satélite |
+| Borde de la playa de vías, al este de Velasco Galvarro | Muros y cubiertas, por satélite | Alzados |
+| Santa Bárbara, detrás del hospital, y el callejón ajardinado que baja de ella | Lotes, cubiertas, matas y una losa en obra, por satélite | Alzados |
+| Tarija, al sur de Jaén | Vereda oeste, en panorámicas | Vereda este: lotes y cubiertas del satélite, alzados estimados |
+| Tarapacá, vereda oeste, de Herrera a Montesinos y la cuadra siguiente | Panorámicas de agosto de 2015: edificio de cinco pisos de la esquina, tapias, casa de tres niveles revocada y edificio blanco de miradores | Fondos de lote. El frente a Montesinos de la casa de la esquina, por satélite |
+
+Dos veredas se corrieron hasta donde las ponen las fotos: la oeste de Velasco
+Galvarro, 3,5 m entre San Felipe y Arce, y la oeste de Tarapacá, 11 m entre
+Herrera y Montesinos.
+
+Quedan con la fachada estimada común las manzanas sin panorámica a más de 100 m
+del paseo: el resto de Tarija y Santa Bárbara hacia el sur, el fondo de
+Presidente Montes y las del colegio al este de la vía.
 
 ## Calzadas
 

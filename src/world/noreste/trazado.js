@@ -10,6 +10,9 @@ export function chaflanesNoreste(bisel) {
   // Esquina del Liceo Antofagasta en Oblitas y Vásquez.
   bisel(-606.44, 24.88, -604.83, 23.36, 2.6, 'OBLITAS',
     lote('3.68 3.1 U#9fc4dc | i.6-3.08:1.1-2.8#eceeee i.05-.4:0-3.1#eceeee i3.28-3.63:0-3.1#eceeee o1.84:2.2x1.5@1.2#4a3c32 z.6#eceeee')[0])
+  // Casa gris de tres plantas en Vásquez y Sotomayor, con el ventanal en la esquina.
+  bisel(-575.35, -371.12, -577.07, -369.85, 3, 'VÁSQUEZ',
+    lote('4.24 8.4 C#968f82 | Q f2.9,5.7 m2.12:3.6x1.8@3.4#2f3438 m2.12:3.6x1.5@6.2#2f3438 w3.4:1x1.2@1.3#5f262c')[0])
 }
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una

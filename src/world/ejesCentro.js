@@ -90,6 +90,25 @@ function anchoReal(mx, mz, nx, nz) {
   return mejor < Infinity ? mejor : 1.5
 }
 
+// Metros que el bordillo se adentra en la calzada más allá de la banda de la
+// acera, entre s-l y s+l. En las aceras que se ensanchan a lo largo de la cuadra
+// un solo ancho no basta para arrimar los coches.
+export function saliente(t, s, l) {
+  let mayor = 0
+  for (const q of [s - l, s, s + l]) {
+    const [x, z] = t.punto(q)
+    let cerca = Infinity
+    for (const e of bordillos.get(celdaBordillo(x, z)) || []) {
+      if (e.knx * t.nx + e.knz * t.nz < 0.94) continue
+      const u = (x - e.x1) * e.ux + (z - e.z1) * e.uz
+      const d = (e.x1 + e.ux * u - x) * t.nx + (e.z1 + e.uz * u - z) * t.nz
+      if (u > -0.3 && u < e.L + 0.3 && d > 0.6 && d < 5 && d < cerca) cerca = d
+    }
+    if (cerca < Infinity) mayor = Math.max(mayor, cerca - t.anchoAcera)
+  }
+  return mayor
+}
+
 function borde(a,p,q){
   const [x,z]=p,[X,Z]=q
   const largo=Math.hypot(X-x,Z-z), nx=(Z-z)/largo, nz=(x-X)/largo

@@ -1,4 +1,5 @@
 import { potosiEste, potosiOeste } from './noreste/colas'
+import { fila } from './noreste/lotes'
 import { acera, cuadra, predio as casa, puerta, porton, local, cortina } from './predios'
 
 const liso={plainRoof:true}
@@ -74,7 +75,7 @@ export const sotomayor=[
 
   ...cuadra(sur,'VÁSQUEZ',seis,
     acera(-426.94,-350.07,[
-      antiguo(12.82,'arena',4.93,[[.24,1.109,'reja'],[.487,.876,'madera'],[.794,2.238,'cochera']]),
+      ...fila('6.2 8.4 C#968f82 | Q f2.9,5.7 v.9:1.5x1.9@3.4 v4.6:.9x1.7@3.5 v.9:1.5x1.5@6.2 v4.6:.9x1.4@6.2 w.7:1x1.2@1.3#5f262c w3.6:.8x.8@1.7#5f262c'),
       casa(11.92,'mirador',7.228,'rosaViejo',[puerta(),porton(0x964b3a)],{...liso,marco:0x996f5a}),
       casa(15.73,'adobe',4.635,0xe5b470,[puerta(),puerta(),puerta()],{marco:0x804b35}),
       casa(5.614,'jardin',9.484,0xc56854,[],{...liso,marco:0x8c3934}),
