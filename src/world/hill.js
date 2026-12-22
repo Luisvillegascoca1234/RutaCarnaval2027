@@ -5,6 +5,7 @@ import { neighbourhoods } from './terraces'
 import { atmospheric, cityHorizon } from './oruroHorizon'
 import { vaguadaPetot } from './cuestaPetot'
 import { cerroLibre } from './grade'
+import { cajaSierra, cotaSierra } from './oeste/sierra'
 
 // Projected OpenStreetMap summit positions (metres). Heights, ravines and
 // individual hillside dwellings are artistic estimates from the street views.
@@ -64,9 +65,19 @@ function getGallo() {
   })
   return galloCache
 }
+// Cordón que cierra por el oeste las calles de Caro, Bolívar y Panamericana.
+let sierraCache = null
+const getSierra = () => (sierraCache ??= relief(
+  cajaSierra.x0, cajaSierra.z0, 16, cajaSierra.ancho / 16, cajaSierra.largo / 16,
+  (x, z) => {
+    const h = cotaSierra(x, z)
+    return h && max(0, h + smooth(h / 34) * erosion(x, z) * .9)
+  },
+))
 export function hillFloor(x, z) {
-  if (x < -2190 || x >= -1460 || z < 444 || z >= 1314) return 0
-  return getGallo().at(x, z)
+  if (x >= -1460) return 0
+  const cerro = x < -2190 || z < 444 || z >= 1314 ? 0 : getGallo().at(x, z)
+  return x < -1540 ? max(cerro, getSierra().at(x, z)) : cerro
 }
 
 const pieKaluyo = [
@@ -131,7 +142,7 @@ function westernRange() {
   return [santa, kaluyo, rubiales]
 }
 
-function crags(field, mat, detail) {
+function crags(field, mat, detail, matorral = 0) {
   const { x0, z0, stride, n, m, cols, values } = field
   const positions = [],
     colors = [],
@@ -140,7 +151,8 @@ function crags(field, mat, detail) {
   const tint = new T.Color()
   const pale = new T.Color(0xdabb91),
     dark = new T.Color(0x504136),
-    blue = new T.Color(0x8a8387)
+    blue = new T.Color(0x8a8387),
+    monte = new T.Color(0x5b4a38)
   for (let j = 0; j <= m; j++)
     for (let i = 0; i <= n; i++) {
       const x = x0 + i * stride,
@@ -169,6 +181,7 @@ function crags(field, mat, detail) {
       )
       tint.copy(dark).lerp(pale, light)
       if (!detail) tint.lerp(blue, 0.56)
+      if (matorral) tint.lerp(monte, matorral * (.75 + .25 * v))
       colors.push(tint.r, tint.g, tint.b)
       if (i < n && j < m && (h || values[k + 1] || values[k + cols] || values[k + cols + 1]))
         index.push(k, k + cols, k + 1, k + 1, k + cols, k + cols + 1)
@@ -199,6 +212,7 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
     const mat = atmospheric(new T.MeshLambertMaterial({ vertexColors: true, map: stone }), true)
     root.add(cityHorizon())
     for (const field of [gallo, santa, kaluyo, rubiales]) root.add(crags(field, mat, field !== rubiales))
+    root.add(crags(getSierra(), mat, true, .72))
     const rocks = masonry()
     const tones = [0x735d48, 0xbc9775, 0xaf8868, 0x846a53, 0xd0ac8d, 0xae9382]
     for (const field of [gallo, santa]) {
@@ -233,7 +247,10 @@ export function createHill(scene, masonry, { progressive = false } = {}) {
       const w = 7.42 + r() * 3.16,
         d = 6.9 + r() * 2.59
       const floors = r() < 0.49 ? 1 : r() < 0.84 ? 2 : 3
-      residential.house(x, z, y + 0.72, d, w, 3.06 * floors, angle, floors)
+      // Las que quedarían dentro de la sierra se asientan sobre ella.
+      const suelo = x < -1540 ? max(y, getSierra().at(x, z)) : y
+      if (suelo > cap + 6) return
+      residential.house(x, z, suelo + 0.72, d, w, 3.06 * floors, angle, floors)
       if (walk) homes.push({ x, z, w: w / 2 + 0.18, d: d / 2 + 0.18 })
     }
     // East-facing blocks behind the church. Reduce density at the crest and
