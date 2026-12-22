@@ -2,7 +2,11 @@
 // el muro y el bordillo respecto del mapa, medidos por correlación entre
 // panorámicas vecinas o en el satélite. Cada pareja va del vértice inicial al
 // final en el contorno original; la segunda de cada arista es su bordillo.
+// Con `fijos: '-'` el paño gira sobre la esquina de la 6 de Agosto, y los lotes
+// de la avenida conservan su sitio.
 export const anchos = [
+  [{ muro: -4.2, borde: -4.2, fijos: '-' }, [-333.11,1281.17,-235.67,1310.71], [-334.18,1279.28,-233.81,1309.71]],
+  [{ muro: -3.8, borde: -3.8, fijos: '-' }, [-307.69,1189.77,-211.12,1220.68], [-308.7,1187.87,-209.3,1219.69]],
   [-9.4,
     [-110.03,900.03,-32.12,917.97], [-111.05,898.25,-30.84,916.72],
   ],
