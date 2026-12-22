@@ -139,8 +139,8 @@ export const sanFelipe = [
       mo(24.4, 32.6, 3, 0xc8bda6, { fondo: .5, remate: 'pretil', remateColor: 0xa39a86, zoc: [.45, 0x8f8776], v: [['chapa', 27.4, 30, .1, 2.6, 0x6a5a50, { hojas: 2 }]] }),
     ), { postes: [20] }),
     acera(-928.09, 1791.13, [
-      // Casitas de tres hastiales que asoman tras la esquina del alero negro.
-      mo(0, 5.4, 5.2, 0xc98f86, { remate: 'pretil', remateColor: 0xa56f68, zoc: [.5, 0x8d7a70], v: [['ventana', .9, 2.3, 3.4, 4.5, 0x6d4a38, { cuadros: 2 }], ['ventana', 3.2, 4.6, 3.4, 4.5, 0x6d4a38, { cuadros: 2 }], ['porton', .9, 1.9, .1, 2.3, 0x5b3a2c, { hojas: 1 }], ['cortina', 2.6, 4.8, .1, 2.5, 0x9a9a92]] }),
+      // Casa rosada de dos cuerpos volados (continúa desde octubreSur) y tres hastiales hacia San Felipe.
+      propia(0, 5.4, 'vecinaRosaTarija', 5.6, 0xb47775, { ...techada, sinBajante: true }),
       ...[5.4, 10.2, 15].map((a, i) => mo(a, a + 4.8, 4.3, 0xe6e3da, {
         tejado: { tipo: 'chapa', sube: 1.1, vuelo: .3, color: [0x9a9089, 0x8f7f76, 0xa39a92][i], fondo: 7 }, pinta: [[a, a + 4.8, .05, 1.3, 0xb5694e, 'ladrillo', 1.6, 1.1]], pilastras: [[a + .08, .14, 0xcfcabd, .08]],
         v: [['tablas', a + .7, a + 1.7, .1, 2.3, [0x8a5a38, 0x6f4630, 0x7d5236][i], { hojas: 1 }], ['ventana', a + 2.5, a + 4.1, 1.5, 2.7, 0x6d4a38, { hojas: 3, cuadros: 2, tile: 'cortina', poyo: 0xb9a58c }]],

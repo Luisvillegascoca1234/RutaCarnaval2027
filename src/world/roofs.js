@@ -354,6 +354,8 @@ export function interior(models, faces, lot, leaves, cylinder) {
   if (enAndenAldana(x,z) || enPatiosNorte(x,z) || enPatiosColegios(x,z) || enPatiosBolivarOeste(x,z) || enMercadoLopez(x,z) || enPatiosWashingtonNorte(x,z) || enSolaresMercado(x,z) || enHospital(x,z) || enPatiosArceSur(x,z) || enPatiosZonas(x,z) || enCierreMuroLaPlata(x,z)) return
   // Jardín rosado de Sucre, abierto detrás de su verja.
   if (Math.hypot(x+1149.27,z-1325.91)<1) return
+  // Patio interior y cubierta a cuatro aguas de la esquina de Ballivián y Tarija.
+  if (Math.hypot(x+907.88,z-1753.51)<2) return
   // Patio arbolado y cubierta a dos aguas del Museo de Arte Sacro.
   if (x> -794 && x< -746 && z>628 && z<655 || x> -795 && x< -779 && z>618 && z<678) return
   // El cobertizo rojo del patio ya se ve por encima de la tapia del Faro.

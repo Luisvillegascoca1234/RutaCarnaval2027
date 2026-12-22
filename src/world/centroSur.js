@@ -18,6 +18,7 @@ import { fachadasArceSurTemplo } from './fachadasArceSurTemplo'
 import { fachadasSanFelipe } from './fachadasSanFelipe'
 import { fachadasMurguiaSur } from './fachadasMurguiaSur'
 import { fachadasMuroLaPlata } from './muroLaPlata'
+import { casaBallivianTarija } from './casaBallivianTarija'
 
 export const groups = [
   fachadasAldana,
@@ -39,6 +40,7 @@ export const groups = [
   fachadasSanFelipe,
   fachadasMurguiaSur,
   fachadasMuroLaPlata,
+  casaBallivianTarija,
 ]
 
 registerStyles(groups)

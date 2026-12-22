@@ -10,6 +10,10 @@ export const volumenRotonda = {
 }
 export const ocreRotonda = 0xe6b16c
 export const altoRotonda = 10.56
+// Única constante del color de muro de la esquina Ballivián y Tarija
+// (blanco hueso con matiz rosado mínimo; foto aérea Mapillary 20-07-2025).
+export const COLOR_MURO_ESQUINA = 0xf5e8ea
+export const ALTO_ESQUINA = 7.05
 
 export function ajustarOctubreSur(align, bisel) {
   if (align) {
@@ -114,6 +118,12 @@ export function ajustarOctubreSur(align, bisel) {
     1737.46,
     2.791,
     'TARIJA',
-    predio(1, 'rosaTarija', 6.92, 0xcb8c7c, [], { plainRoof: true }),
+    predio(1, 'esquinaBallivianTarija', ALTO_ESQUINA, COLOR_MURO_ESQUINA, [], {
+      plainRoof: true,
+      customRoof: true,
+      sinBajante: true,
+      sinPlaca: true,
+      fondo: 3.0,
+    }),
   )
 }
