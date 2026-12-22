@@ -183,6 +183,42 @@ Referencias: [El muro largo tras Aroma](https://www.google.com/maps/@?api=1&map_
 
 **Estimado.** Presidente Montes al sur de León y los tramos de La Plata sin panorámica.
 
+## Límites de la ciudad
+
+Manzanas que se ven desde el final del paseo y no se pisan (`cinturon.js`, `cinturonNorte.js`,
+`recintos.js` y `huellas.js`, en `src/world/noreste`). Las panorámicas son de julio y agosto de 2015.
+Los anchos salen del satélite.
+
+| Borde | Observado en foto | Panorámicas |
+| --- | --- | --- |
+| Lira, al oeste del hospital | Las dos aceras hasta la esquina siguiente: tapia de pilastras, casa ocre con rótulo «GNOSIS», muros rojos al sur; adobe, casas crema y blanca de carpintería verde al norte | [norte](https://www.google.com/maps/@?api=1&map_action=pano&pano=5wOkghCJYU4u5GRU4ShNRg&heading=330&pitch=8), [final](https://www.google.com/maps/@?api=1&map_action=pano&pano=pBWAPzAbkFSaByORw3DgVg&heading=88&pitch=8) |
+| Oblitas, al oeste | Las dos aceras hasta Soria Galvarro, el edificio blanco y de ladrillo de la esquina y los muros de adobe de la subida | [cuesta](https://www.google.com/maps/@?api=1&map_action=pano&pano=8JT59dQ1HkAzQcgEkCSNHg&heading=255&pitch=8) |
+| Soria Galvarro, de Oblitas a Aroma | Las dos aceras, con la hilera de adobe, la tienda de la esquina de Belzu y la casa celeste de hastial naranja | [adobes](https://www.google.com/maps/@?api=1&map_action=pano&pano=Pb4IpjZi7L8jdJlBrhQmTw&heading=220&pitch=8), [Belzu](https://www.google.com/maps/@?api=1&map_action=pano&pano=5kxupSXvF3eB3MNwiYbmXA&heading=290&pitch=8), [curva](https://www.google.com/maps/@?api=1&map_action=pano&pano=kpuGLilSV9QsIVsLZPreJw&heading=250&pitch=8) |
+| Aroma, acera norte | Tapias, portones y casas bajas entre La Plata y Presidente Montes | [subida](https://www.google.com/maps/@?api=1&map_action=pano&pano=_DFgBv4c0CGACeO5zTfN3g&heading=20&pitch=8) |
+| Av. Sargento Flores, parque y acera sur | Las quince casas, el pretil oval de los juegos, las pérgolas, los parterres y la fuente | [casas](https://www.google.com/maps/@?api=1&map_action=pano&pano=6BSNjjmN5wt6OV99VFd-qg&heading=190&pitch=8), [parque](https://www.google.com/maps/@?api=1&map_action=pano&pano=v6qQtOObrIdiNrkMfFF9eA&heading=20&pitch=8), [fuente](https://www.google.com/maps/@?api=1&map_action=pano&pano=QR7BxzIZCrSMXpi43uI9oA&heading=340&pitch=4) |
+| Regimiento | Muro camuflado, frontón de adobe y torreón al poniente; en La Paz, casa de camuflaje, verja, pórtico con garitas, edificio de comando y mediana arbolada | [pórtico](https://www.google.com/maps/@?api=1&map_action=pano&pano=vUoK2VVnverxio5tILd0Yw&heading=265&pitch=8), [verja](https://www.google.com/maps/@?api=1&map_action=pano&pano=F3U4URTMygXADT5SXyCb1w&heading=270&pitch=8), [frontón](https://www.google.com/maps/@?api=1&map_action=pano&pano=_G9YLLZq40tBWNP6CWxXFQ&heading=20&pitch=8) |
+| Plazuela 5 Esquinas y Germán Busch | Rotonda del IV Centenario, globo sobre tres patas, gasolinera, parterre con estatua, mural y casas de las esquinas | [rotonda](https://www.google.com/maps/@?api=1&map_action=pano&pano=uU7k1EWBkjPNMpYw8JhEHA&heading=300&pitch=8), [globo](https://www.google.com/maps/@?api=1&map_action=pano&pano=mSBSMUOM6sD2sRmqzyPj6Q&heading=350&pitch=8), [esquina norte](https://www.google.com/maps/@?api=1&map_action=pano&pano=mSBSMUOM6sD2sRmqzyPj6Q&heading=60&pitch=8), [Busch](https://www.google.com/maps/@?api=1&map_action=pano&pano=XX0REzDh7p2aBTXVt8jZvQ&heading=240&pitch=8) |
+| Santa Cruz, Potosí y Pagador, al norte | Esquinas de Potosí, Facultad Técnica con su arboleda, edificio de la esquina de Pagador y verja de piedra | [Potosí](https://www.google.com/maps/@?api=1&map_action=pano&pano=4uEXbTGPX0LEaWJf4wkRhg&heading=10&pitch=8), [facultad](https://www.google.com/maps/@?api=1&map_action=pano&pano=qWxEQZp5y0tSTX7te5onaw&heading=90&pitch=8), [Pagador](https://www.google.com/maps/@?api=1&map_action=pano&pano=PVA-_bkBMkxn-ii2eyBnjw&heading=20&pitch=8) |
+| Prolongación Velasco Galvarro y Héroes del Chaco, al norte | Primeras casas de cada acera | [Velasco](https://www.google.com/maps/@?api=1&map_action=pano&pano=Dugplclxi1NKrPPG0RVlpA&heading=15&pitch=8), [Héroes del Chaco](https://www.google.com/maps/@?api=1&map_action=pano&pano=Ck5_BU8xwOZF_AtnLuX-lg&heading=90&pitch=8) |
+| Plazuela del avión | Caza camuflado sobre su base y mediana de la Av. Gran Chaco | [avión](https://www.google.com/maps/@?api=1&map_action=pano&pano=75gB8JlaYSHNQMJ51hrD0A&heading=10&pitch=8) |
+
+**Estimado en el borde.**
+
+- La callejuela de adoquín frente al costado del hospital y la calle ciega al sur de Lira: sólo se
+  ven en escorzo desde sus esquinas.
+- Las casas altas de Belzu, la cuadra media de Santa Cruz entre 5 Esquinas y Potosí, y los cierres
+  curvos de las bocacalles de 6 de Octubre y Germán Busch.
+- El costado este, tras el arroyo, y las manzanas al oeste de la segunda cuadra de Lira.
+- El interior del regimiento: pabellones, patios y coliseo tienen la planta y la cubierta del
+  satélite, y la altura de lo que asoma sobre el muro.
+- Los coches parados y el paso de los postes.
+
+**La ladera sobre Soria Galvarro.** El mapa dejaba en blanco la manzana al oeste de esa calle, entre
+Oblitas y Belzu: el contorno sale del satélite. Las 393 casas que suben por el cerro están en
+su sitio y con su tamaño y giro, según las huellas de edificios de
+[Overture Maps](https://overturemaps.org) (Google Open Buildings, Microsoft ML Buildings y
+OpenStreetMap, ODbL). Sus plantas, colores y ventanas son estimados.
+
 ## Calles cerradas al paseo y límites del mapa
 
 - **La Plata, Presidente Montes y las cuadras de Belzu, Aroma, Rodríguez y León que suben al

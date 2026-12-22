@@ -110,11 +110,32 @@ San Felipe y el satélite da 9; de San Felipe a Arce, 15 y da 12. El eje del map
 sigue ahí la fachada oeste. Se movieron el muro oeste, el eje y, desde
 Ballivián, el este. La cuesta que arranca en Aldana es de bloques hexagonales
 (panorámica `Hew71H`, 2015); más arriba no hay fotos y se deja el asfalto que
-parece ver el satélite. Las gradas de su acera oeste no están: dependen del relieve.
+parece ver el satélite. Las gradas de su acera oeste siguen la pendiente del
+relieve, algo menor que la de la foto, y por eso las huellas son más largas.
 
-6 de Octubre frente al hospital pasa de 13 a 10 m entre fachadas moviendo la
-acera oeste. La manzana del hospital queda como estaba, con sus muros hasta 4 m
-al oeste del satélite hacia el sur; el ancho de las dos calles que la bordean es el real.
+6 de Octubre frente al hospital pasa de 13 a 10 m entre fachadas.
+
+De La Rotonda al hospital el mapa daba calles de 10 a 11,6 m entre fachadas.
+Las panorámicas de 2015 y 2016 proyectadas al suelo y el satélite coinciden en
+7 a 9 m, y casi siempre sobraba en el lado oeste o en el sur:
+
+| Calle | Antes | Ahora |
+| --- | --- | --- |
+| Potosí, de Aldana a Arce | 10–11,5 m | 7,5–8,4 m |
+| Ballivián, de Presidente Montes a La Plata y de Tarija a Potosí | 10,6 m | 7,6–8,2 m |
+| Presidente Montes, al norte y al sur de Ballivián | 11,6 y 10 m | 7,6 y 7,8 m |
+| La Plata, de Aldana a Ballivián | 11,2 m | 8,6 m |
+| Aldana, de Presidente Montes a Potosí | 10,2–10,6 m | 6,8–8,1 m |
+| Tarija, junto al hospital | 10,6 m | 7–8,9 m |
+| Arce | 11–11,5 m | 7,7–8,3 m |
+| San Felipe, de Soria Galvarro a 6 de Octubre | 14,5 m | 11,8 m |
+
+La manzana del hospital se corrió entera de 2 a 4 m al este, hasta la línea del
+satélite, y con ella la iglesia del Carmen y su paseo de gradas. Los metros de
+cada paño están en [rotonda.js](src/world/sureste/rotonda.js). Sólo tienen
+satélite, sin foto a pie de calle: 6 de Octubre y Arce al lado oeste del
+hospital, Ballivián al oeste de Potosí con su escalinata, y Presidente Montes al
+sur de Ballivián, donde sólo una panorámica deja estimar la cuesta.
 
 En Junín y Ayacucho, entre la 6 de Agosto y Raika Bakovic, la calle mide unos
 14 m y el mapa daba 10,6 m. El muro sur gira sobre la esquina de la 6 de Agosto
