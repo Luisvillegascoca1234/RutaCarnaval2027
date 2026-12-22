@@ -1,6 +1,8 @@
 // Aldeas Infantiles SOS: casitas ocres de cubierta parda repartidas en un parque
 // cercado, la administración junto a la entrada y los talleres del ángulo
 // noroeste. Plantas y arbolado del satélite; alzados de las panorámicas de 2015.
+import { moverEntero } from '../moverEntero'
+
 const { sin, cos, PI } = Math
 const lados = [-1, 1]
 const ocre = 0xd0a25c, pardo = 0x6d4c3f
@@ -24,12 +26,15 @@ function casa({ caja, paño }, L, W, alta) {
   if (alta) caja(L * .18, y + .2, W * .1, .6, 1, .6, 0xa3623f)
 }
 
+// Las casas se trasladan sin deformarse cuando el muro del recinto cambia de sitio.
+const entero = { entero: true }
+
 export function aldeasNoreste(conjunto) {
-  for (const [i, [x, z]] of casitas.entries()) conjunto(x, z, 1.806, (_, plantar) => {
+  for (const [i, [x, z]] of casitas.entries()) conjunto(...moverEntero(x, z, 1.806), (_, plantar) => {
     plantar(5 + i % 3, 8.4, 3.4 + i % 4 * .5, i % 2 ? 'copa' : 'pruned')
     return (g) => casa(g, 13.4, 9.6, true)
-  })
-  for (const [x, z, giro, L, W] of pabellones) conjunto(x, z, giro, () => (g) => casa(g, L, W, false))
+  }, entero)
+  for (const [x, z, giro, L, W] of pabellones) conjunto(...moverEntero(x, z, giro), () => (g) => casa(g, L, W, false), entero)
   for (const [x, z, h] of pinos) conjunto(x, z, 0, (_, plantar) => { plantar(0, 0, h, 'pine'); return () => {} })
   // Plazoleta de la entrada con su jardinera, y senderos entre las casas.
   conjunto(134.6, -374, 0, () => ({ paño, tubo, viga }) => {
@@ -46,12 +51,12 @@ export function aldeasNoreste(conjunto) {
   })
   // Talleres del Instituto de Aprendizaje Industrial, tras el muro de la avenida.
   for (const [x, z, giro, L, W, h, muro, techo] of [[127, -424, .24, 24, 15, 4.6, 0xb7aea0, 0xb9b8b2], [115.6, -429, 1.8, 14, 8, 3.4, 0x9a9184, 0x9aa6ac], [116, -407, .24, 11, 13, 3.6, 0xa39a8c, 0x97a2a8], [150, -420, 1.8, 20, 9, 4, 0xb7aea0, 0xa9adad], [178, -411, .24, 26, 7, 3.8, 0xc9803f, 0xd8d8d4], [205, -403, .3, 40, 13, 5.2, 0xd39a4a, 0xe3e3df]])
-    conjunto(x, z, giro, () => ({ caja, paño }) => {
+    conjunto(...moverEntero(x, z, giro), () => ({ caja, paño }) => {
       caja(0, h / 2, 0, L, h, W, muro)
       for (const k of lados) {
         paño([-L / 2 - .3, h, k * (W / 2 + .3)], [L / 2 + .3, h, k * (W / 2 + .3)], [L / 2 + .3, h + W * .16, 0], [-L / 2 - .3, h + W * .16, 0], techo)
         paño([k * L / 2, h, -W / 2], [k * L / 2, h, W / 2], [k * L / 2, h + W * .16, 0], [k * L / 2, h + W * .16, 0], muro)
         for (let j = 0; j < Math.round(L / 5); j++) caja(-L / 2 + (j + .5) * L / Math.round(L / 5), h * .62, k * (W / 2 + .02), 2.6, h * .3, .05, 0x55636a)
       }
-    })
+    }, entero)
 }

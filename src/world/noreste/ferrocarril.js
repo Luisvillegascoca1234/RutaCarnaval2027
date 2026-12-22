@@ -1,6 +1,8 @@
 // Patio ferroviario de la Av. Héroes del Chaco: vías, coches estacionados,
 // galpones y la locomotora azul y amarilla. Trazado del satélite; colores y
 // alturas, de las panorámicas de agosto de 2015.
+import { moverEntero } from '../moverEntero'
+
 const { cos, sin, PI, hypot, atan2 } = Math
 const lados = [-1, 1]
 const riel = 0x5f4d42, azul = 0x24365c, amarillo = 0xd8b13a, crema = 0xe2ddcf, chapa = 0x5a4238
@@ -104,10 +106,10 @@ export function ferrocarrilNoreste(conjunto) {
       for (let s = -L / 2 + .6; s < L / 2; s += 2.4) if (!paso(s / L + .5)) caja(s, .15, 0, .24, .05, 2, 0x7d6c5a)
     })
   }
-  for (const [x, z, giro, tipo] of coches) conjunto(x, z, giro, (bloqueo) => {
+  for (const [x, z, giro, tipo] of coches) conjunto(...moverEntero(x, z, giro), (bloqueo) => {
     if (tipo === 1) for (let s = -6; s <= 6; s += 1.6) bloqueo(s, 0, 1.35)
     return (g) => coche(g, tipo)
-  })
+  }, { entero: true })
   const eje = 1.806
   for (const [x, z, L, W, h, sube, muro, techo, n] of [
     [-91, -41, 64, 11.4, 4.6, 2.6, 0x8d7a68, chapa], [-71, -41, 74, 12, 4.8, 2.7, 0x8d7a68, chapa], [-43.5, -91, 34, 10, 4.6, 2.4, 0x9a6a55, 0x6a5048],
