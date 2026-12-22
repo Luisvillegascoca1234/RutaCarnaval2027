@@ -1,5 +1,6 @@
 // Ochavas de Ejército, Montesinos, Herrera y Ayacucho que no dan a Raika ni a Brasil.
-import { c } from './notacion'
+import { predio } from '../predios'
+import { c, tapia } from './notacion'
 
 export const ochavasNorte = [
   // Ayacucho y Tejerina: alojamiento azul, miradores de ladrillo y casa rosada.
@@ -12,4 +13,10 @@ export const ochavasNorte = [
   [59.31, 1129.68, 57.4, 1130.78, 4.2, 'AV. DEL EJÉRCITO', c(0, 5.9, 18.6, 0xe6e4de, `E2.95,4,11,6.9:6a5a48 =.3,.9,6.6,18.2,.35:b0633a =5,5.6,6.6,18.2,.35:b0633a =0,5.9,18.1,18.6,.4:b0633a =0,5.9,6.3,6.9,.35:e6e4de F2.95,5.4,1.6,4.7:8aa0a0!x #0,5.9,.1,4.4:e0e0dc!c =.4,5.5,2.9,4.2,.25:2f6fb0 T2,2.2,2.6!a T4.4,2,2.6!x`, { t: [['UNIVERSO', .6, 5.3, 3.1, 4, null, 0xf2f2ec, { d: .28 }]] })],
   [162.97, 1153.76, 164.06, 1155.55, 2.8, 'AV. DEL EJÉRCITO', c(0, 3.9, 16.4, 0xd9c070, `E1.95,3.5,10,5.9:4f70a0 =0,3.9,15.7,16.4,.6:b04a2e =0,.25,5.7,15.7,.2:d9b85a =3.65,3.9,5.7,15.7,.2:d9b85a F1.95,3.4,1.3,4.2:4a4a4e!x #0,3.9,.1,4:dfe3ea =0,3.9,3,3.9,.12:2f5fae M1.95,2.4,2.6!c`)],
   [156.01, 1181.27, 157.85, 1180.16, 2.6, 'AV. DEL EJÉRCITO', c(0, 3.7, 6.5, 0x9c8260, `=0,3.7,6.3,6.55,.35:7a5f48 #.1,3.6,.6,6.1:8a7252!d D1.85,1.4,2.7:5a3a30 #0,3.7,.1,.5:8a7a66!p`, { r: 'c:8d7a64' })],
+  // Montesinos y Herrera con Tejerina: casa roja en curva, tapias y adobe.
+  [114.86, 931.56, 112.98, 932.67, 3.2, 'MONTESINOS', { ...predio(1, 'curvaSe', 6.6, 0xa03a34, [], { v: '0,2.7:a03a34 0,.6:8d8a80 2.7,6.4:9d8a6e 2.7,4.1,2,10:a03a34 4.15,5.65,2,10:d9b98a!w 6.35,6.65,.35:6e3028!v', plainRoof: true, sinBajante: true, roof: 'tile', losa: 0x6e3028 }), curva: 3.2 }],
+  [95.93, 959.33, 97.77, 958.27, 2.6, 'MONTESINOS', c(0, 3.7, 4.4, 0xd2c3a2, `=0,3.7,4.2,4.4,.1:a89a7c D1.85,1.3,2.4:5a4636 #0,3.7,.1,.6:9a8f7c`, { r: 'c' })],
+  [106.17, 962.08, 105.12, 960.24, 4, 'MONTESINOS', c(0, 5.65, 4.3, 0xa28e73, `#.1,5.5,.1,4.1:98856a!d =0,5.65,4.1,4.35,.15:7f6d55 D2.8,1,2:3a302a`, { r: 't:8a6a50' })],
+  [136.54, 856.63, 135.5, 854.82, 3.2, 'HERRERA', tapia(0, 4.5, 2.5, 0x6e2f2a, `#.1,4.4,.1,2.45:6e2f2a!v =2.2,2.3,.1,2.5,.05:4a2020`)],
+  [126.26, 854.03, 128.13, 852.96, 2.6, 'HERRERA', tapia(0, 3.7, 2.4, 0xd8d2c2, `#0,3.7,.1,.7:b5ab98!p`)],
 ]
