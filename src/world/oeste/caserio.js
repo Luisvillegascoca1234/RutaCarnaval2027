@@ -4,7 +4,7 @@ import { huellas } from './huellas'
 
 // Las casas que se ven por encima de las fachadas, desde las calles altas y
 // desde el cerro: volumen, cubierta y ventanas menudas sobre la huella real.
-const muros = [0xb88f74, 0xb88f74, 0xc08d70, 0xb39878, 0xa98c6d, 0xb5b0a6, 0xddd2bb, 0xe6dcc6, 0xb88f74, 0xcbb095, 0xcfc4ae, 0xb9c4bd]
+const muros = [0xa8876b, 0xb08d70, 0x9c7d63, 0xa98c6d, 0xb39878, 0x98806a, 0xb5a58f, 0xcfc4ae, 0xa8876b, 0xb39072, 0x9f8468, 0xc2b59f]
 const lado = 48
 // Suelo que se ve: la rasante más el relieve del Pie de Gallo donde aflora.
 const suelo = (x, z) => altitude(x, z) + hillFloor(x, z)

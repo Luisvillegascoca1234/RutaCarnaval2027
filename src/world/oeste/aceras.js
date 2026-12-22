@@ -12,14 +12,14 @@ import { tabla } from './tabla'
 // y, detrás, campos opcionales:
 //   :PDV/VV  vanos por planta, de izquierda a derecha y de abajo arriba
 //            (P portón, G portón ancho, D puerta, T cortina, A tienda abierta,
-//            V ventana, R con reja, W ventanal, L arqueada, v ventanuco,
+//            V ventana, R con reja, W ventanal, L arqueada, v ventanuco, C con tejadillo,
 //            B balcón, «.» ciego)
 //   &rrggbb muro   ^rrggbb plantas altas   %rrggbb zócalo   *rrggbb portones
 //   =6 fondo del cuerpo   <4,2 retirada 4 m tras una tapia de 2
-//   >3 sobre un muro de 3 m con baranda   +a pretil de arcos   !nombre rótulo
+//   >3 sobre un muro de 3 m con baranda   +a pretil de arcos, +t torreones   !nombre rótulo
 //   ~7,9 tangentes de esquina, en décimas
 const cubiertas = {
-  g: 0xa7abaa, w: 0xdfe0dc, r: 0xb2483c, o: 0x8a5f48, n: 0xc9774a, a: 0xd3b04e, b: 0x5f84a6, v: 0x5f8a6a, p: 0xc98a86, l: 0xb3aca0, t: 0xa8604a,
+  g: 0xa7abaa, w: 0xdfe0dc, r: 0xa34a3e, o: 0x86604b, n: 0xb8744f, a: 0xd3b04e, b: 0x5f84a6, v: 0x5f8a6a, p: 0xc98a86, l: 0xb3aca0, t: 0xa8604a,
 }
 export const pinturas = {
   a: 0xb09372, b: 0xeeeae0, c: 0xe9d9b8, d: 0xe6b48c, e: 0xa9cbd6, f: 0xd78f94, g: 0xb5b0a6, h: 0xd9d8d2, i: 0x6f93b5, j: 0xe9c76b, k: 0x8d6a50, l: 0xc58468,
@@ -54,7 +54,7 @@ function lote(codigo, semilla, cota) {
     o.r = r || 'l'
     o.techo = tono(cubiertas[o.r] ?? cubiertas.l, .92 + .14 * ((semilla * 31 % 53) / 53))
     // Las medianeras rara vez se revocan: quedan en ladrillo o adobe.
-    o.lateral = m === 'a' || m === 'z' ? 0xa98c6d : semilla % 5 < 4 || m === 'l' || m === 'x' ? 0xb88f74 : tono(color, .9)
+    o.lateral = m === 'a' || m === 'z' ? 0xa98c6d : semilla % 5 < 4 || m === 'l' || m === 'x' ? 0xab8a6e : tono(color, .9)
   }
   return {
     width: +ancho, estilo: estilos[t], h: casa ? o.n * 2.7 + .8 : 2.4, color, locales: [], roof: 'flat', plainRoof: true,
@@ -64,8 +64,9 @@ function lote(codigo, semilla, cota) {
 
 // El asterisco tras el nombre de la calle la abre al paseo; las demás, de mucha
 // cuesta o sin salida, quedan sin eje.
+const adoquinadas = new Set(['CARO', 'WASHINGTON'])
 const opciones = { aparcar: [], arboles: [], postes: [] }
 export const acerasOeste = tabla.trim().split('\n').map((fila, k) => {
   const [clave, via, lotes] = fila.split('|'), [x, z] = clave.split(',').map(Number), calle = via.replace('*', ''), cota = Math.round(altitude(x, z))
-  return { x, z, calle: calle || 'LADERA OESTE', sinEje: calle === via, desde: '', hasta: '', ...opciones, predios: lotes.split(' ').map((c, j) => lote(c, 1 + k * 131 + j * 17, cota)) }
+  return { x, z, calle: calle || 'LADERA OESTE', sinEje: calle === via, adoquin: adoquinadas.has(calle), desde: '', hasta: '', ...opciones, predios: lotes.split(' ').map((c, j) => lote(c, 1 + k * 131 + j * 17, cota)) }
 })

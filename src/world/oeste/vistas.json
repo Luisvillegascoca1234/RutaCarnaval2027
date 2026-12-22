@@ -1,1 +1,16 @@
-[]
+[
+  {"id":"bolCurvaOe","street":"Bolívar","name":"Edificio crema y subida a la Panamericana","pano":"5wCJvcEGS3HeQj4XEfbkaw","lat":-17.968495,"lng":-67.1201055,"heading":290,"pitch":14,"anchor":{"x":-1582.9,"z":1083.6}},
+  {"id":"bolSolarOe","street":"Bolívar","name":"Bajada de Bolívar desde el solar","pano":"r0lf_eEnyJ9TMG0byS9v0Q","lat":-17.9686308,"lng":-67.1196129,"heading":112,"pitch":8,"anchor":{"x":-1530.8,"z":1098.7}},
+  {"id":"panEscuelaOe","street":"Av. Panamericana","name":"Curva alta de la Panamericana","pano":"_PDvsNY-l6iaAT6JZKZ2Nw","lat":-17.9685175,"lng":-67.1204629,"heading":298,"pitch":10,"anchor":{"x":-1620.7,"z":1086.1}},
+  {"id":"panMuroOe","street":"Av. Panamericana","name":"Muro de piedra de la curva","pano":"RWxx0Ib6Dgjycf0HSQX4Vw","lat":-17.9686938,"lng":-67.1208496,"heading":262,"pitch":10,"anchor":{"x":-1661.6,"z":1105.7}},
+  {"id":"panCanchaOe","street":"Av. Panamericana","name":"Cancha y colegio junto a Bolívar","pano":"bZZZqpNMIdihgOr7hIHeOg","lat":-17.9690283,"lng":-67.1210462,"heading":25,"pitch":8,"anchor":{"x":-1682.4,"z":1142.9}},
+  {"id":"panEscaleraOe","street":"Av. Panamericana","name":"Casas sobre el muro de contención","pano":"6ZIFii4ZFN4ofyo5n2XWlA","lat":-17.9693008,"lng":-67.121136,"heading":215,"pitch":14,"anchor":{"x":-1691.9,"z":1173.2}},
+  {"id":"panDescensoOe","street":"Av. Panamericana","name":"Tapias y talleres de la Panamericana","pano":"_BflWS8000ob0J9SbLKmrQ","lat":-17.9698503,"lng":-67.1212901,"heading":195,"pitch":10,"anchor":{"x":-1708.2,"z":1234.3}},
+  {"id":"panTresOe","street":"Av. Panamericana","name":"Casas de ladrillo hacia el sur","pano":"9FDq3FliLysmNOvri7AxYg","lat":-17.9701291,"lng":-67.1213932,"heading":190,"pitch":10,"anchor":{"x":-1719.1,"z":1265.3}},
+  {"id":"caroLinaresOe","street":"Caro","name":"Subida de la Caro desde Linares","pano":"F2rT1XE-1zJp9TE1qaSgVA","lat":-17.964422,"lng":-67.1176483,"heading":290,"pitch":10,"anchor":{"x":-1323.0,"z":630.7}},
+  {"id":"caroMediaOe","street":"Caro","name":"Casas de colores de la Caro alta","pano":"L0DVRz7BRPok7NQ3v43HCQ","lat":-17.9643096,"lng":-67.117999,"heading":285,"pitch":12,"anchor":{"x":-1360.1,"z":618.2}},
+  {"id":"caroBaptistaOe","street":"Caro","name":"Esquina de Caro y Baptista","pano":"kZmxNlwhIPdUg_y3H_EXBQ","lat":-17.9642134,"lng":-67.1182855,"heading":268,"pitch":12,"anchor":{"x":-1390.4,"z":607.5}},
+  {"id":"caroFinOe","street":"Caro","name":"Final de la Caro hacia el mirador","pano":"XSAqc8tIo400Imns4Nwtlg","lat":-17.9640911,"lng":-67.1187053,"heading":290,"pitch":10,"anchor":{"x":-1434.8,"z":593.9}},
+  {"id":"wasCaroOe","street":"Washington","name":"Subida de la Washington","pano":"frnlnlHGqzosnjByb5_L4A","lat":-17.9647539,"lng":-67.1146436,"heading":292,"pitch":10,"anchor":{"x":-1005.2,"z":667.6}},
+  {"id":"wasMiradorOe","street":"Washington","name":"Muros de adobe y casas altas","pano":"vFGsp7tiZN1IrL3T7sx3Uw","lat":-17.9645938,"lng":-67.1150625,"heading":300,"pitch":12,"anchor":{"x":-1049.5,"z":649.8}}
+]

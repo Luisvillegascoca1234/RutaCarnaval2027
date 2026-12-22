@@ -12,10 +12,10 @@ import { mata, remiendo } from '../fachadasMurguiaColegios'
 // cada pieza se asienta sobre el terreno que tiene debajo. a va de izquierda a
 // derecha mirando desde la calle y d es positivo hacia ella.
 const { max, min, round, floor, ceil, abs } = Math
-// La muestra de ladrillo es muy roja; estos tintes la acercan al ladrillo hueco
-// anaranjado de Oruro.
-const gambote = [0xe2ddd6, 0xd2ccc6, 0xeee6dc, 0xd9d8c8]
-const sombra = 0x2b2623, hormigon = 0xaaa59b, barro = 0xb88f74, hierro = 0x3a3938
+// La muestra de ladrillo es muy roja; estos tintes la acercan al ladrillo pardo,
+// sin revocar, de la ladera.
+const gambote = [0xcdbba6, 0xbfae9a, 0xd8c7b2, 0xc6b69e]
+const sombra = 0x2b2623, hormigon = 0xaaa59b, barro = 0xab8a6e, hierro = 0x3a3938
 const metales = [0x5d6a64, 0x6b6f72, 0x7a4a3a, 0x46566a, 0x8a8478, 0x4f5f4c, 0x6d5a48, 0x9aa0a0, 0x7d3a34, 0x39506b]
 const maderas = [0x5b4335, 0x6d4a38, 0x4b3a30, 0x7a5a42, 0x55605a, 0x70403a]
 const marcos = [0x4a4038, 0x6a5344, 0x8d8f8c, 0xe4e0d6, 0x54606a, 0x5b3d30]
@@ -108,7 +108,7 @@ function corredor(g, detalle, x, y0, b, h, marco, barra) {
   for (const s of [-1, 1]) for (let k = .15; k < .8; k += .2) g.box(x + s * b / 2, y0 + .42, k, .03, .84, .03, barra)
 }
 // Anchos relativos de cada vano y su medida máxima en metros.
-const peso = { L: .9, P: 1.35, G: 1.7, D: .62, T: 1.15, A: 1.15, V: 1, W: 1.45, v: .6, B: 1.2, '.': .7, _: 1.4, R: 1 }
+const peso = { L: .9, P: 1.35, G: 1.7, D: .62, T: 1.15, A: 1.15, V: 1, W: 1.45, v: .6, B: 1.2, '.': .7, _: 1.4, R: 1, C: 1.3 }
 const patronBajo = (n, r, porton) => {
   const l = Array.from({ length: n }, () => (r() < .16 ? '.' : r() < .72 ? 'R' : 'v'))
   const i = floor(r() * n); if (porton && n > 1) l[i] = 'P'
@@ -178,7 +178,13 @@ function techo(g, detalle, a0, a1, H, P, o, c, medianera, r) {
     }
     return
   }
-  if (o.pretil && !detalle) {
+  if (o.pretil === 't' && !detalle) {
+    // Última planta roja con torreones de chapa oscura y pilastras de arriba abajo.
+    const rojo = 0x84403a, y = H - 2.7
+    pano(g, a0, a1, y, H, rojo, .02)
+    for (const f of [0, .36, 1]) caja(g, max(a0, a0 + b * f - .28), min(a1, a0 + b * f + .28), H - o.n * 2.7, H, 0, .12, rojo)
+    for (const f of [.2, .68]) { const x = a0 + b * f, e = min(1.15, b * .17), z = -1.2; for (const [p, q] of [[[-e, .1], [e, .1]], [[e, .1], [e, z - e]], [[e, z - e], [-e, z - e]], [[-e, z - e], [-e, .1]]]) quad([x + p[0], H, p[1]], [x + q[0], H, q[1]], [x, H + 2, (z - e) / 2], [x, H + 2, (z - e) / 2], 0x4a4744) }
+  } else if (o.pretil && !detalle) {
     // Pretil de arcos sobre la cornisa.
     caja(g, a0, a1, H - .1, H + .35, -.2, .06, tinte(o.color, .95))
     for (const f of [.36, .64]) g.arch(a0 + b * f, H + .35, .06, .95, .85, .1, tinte(o.color, .85), o.color, 12, .02)
@@ -210,7 +216,7 @@ function techo(g, detalle, a0, a1, H, P, o, c, medianera, r) {
     }
   } else if (!pretil) canales([a0, H - vuelo * s + .03, vuelo], [a1, H - vuelo * s + .03, vuelo], [a0 + ci, Y + .03, -D], [a1 - cf, Y + .03, -D], .5, .84)
   // Piedras que sujetan las calaminas sueltas.
-  if (detalle && !pretil && o.r === 'o') for (let k = 0; k < b * .6; k++) { const f = .1 + .8 * r(); box(a0 + ci * f + .3 + (b - (ci + cf) * f - .6) * r(), H + D * s * f + .1, -D * f, .26, .16, .22, elige(r, [0x8e8475, 0x9f9585, 0x776d60])) }
+  if (detalle && !pretil && o.n < 3 && (o.r === 'o' || o.r === 'g' && o.s % 3)) for (let k = 0; k < b * 1.1; k++) { const f = .1 + .8 * r(); box(a0 + ci * f + .3 + (b - (ci + cf) * f - .6) * r(), H + D * s * f + .1, -D * f, .26, .16, .22, elige(r, [0x8e8475, 0x9f9585, 0x776d60])) }
 }
 
 // Cuerpo de casa entre a0 y a1 ─────────────────────────────────────────
@@ -231,7 +237,7 @@ function cuerpo(g, detalle, a0, a1, o, pisos, r) {
     g.quad([a0, bajoTierra, 0], [a1, bajoTierra, 0], [a1, H, 0], [a0, H, 0], color)
     q(a1, 0, a1 - P.cf, -P.D); q(a1 - P.cf, -P.D, a0 + P.ci, -P.D); q(a0 + P.ci, -P.D, a0, 0)
     // Medianeras de ladrillo con su losa a la vista.
-    if (o.lateral === 0xb88f74) for (const [x, d, X, E] of [[a1, 0, a1 - P.cf, -P.D], [a0 + P.ci, -P.D, a0, 0]]) {
+    if (o.lateral === 0xab8a6e) for (const [x, d, X, E] of [[a1, 0, a1 - P.cf, -P.D], [a0 + P.ci, -P.D, a0, 0]]) {
       const l = g.plano(x, d, X, E), L = Math.hypot(X - x, E - d); if (L < 2.5) continue
       l.mosaico(L / 2, (F + H) / 2, .015, L, H - F, gambote[(o.s + 1) % 4], 'ladrillo', 3.4, 2.1)
       for (let k = 1; k <= n; k++) l.panel(L / 2, F + k * h - .1, .02, L, .2, hormigon)
@@ -252,8 +258,19 @@ function cuerpo(g, detalle, a0, a1, o, pisos, r) {
     else if (c === 'T' || c === 'A') tienda(g, detalle, x, t, min(k - .3, 2.5), max(1.8, min(2.35, tope - t)), tinteP, c === 'A', random(o.s + 9))
     else if (c !== '.' && c !== '_') vanoAlto(c, x, k, max(F, t - .55), F + 2.2)
   }
+  function base0(y) { return y + .95 }
   function vanoAlto(c, x, k, y, tope) {
     if (c === 'B') return corredor(g, detalle, x, y + .1, min(k - .2, 3.4), 2.1, marco, barra)
+    if (c === 'C') {
+      // Ventana con tejadillo de teja a dos aguas y antepecho de ladrillo.
+      const B = min(k - .7, 1.7), a = B / 2 + .28, t = base0(y) + 1.25, teja = 0x8c4a38
+      ventana(g, detalle, x, t - .62, B, 1.15, 0x7a3e34, vidrio, .05, 3)
+      if (!detalle) {
+        caja(g, x - B / 2 - .1, x + B / 2 + .1, t - 1.36, t - 1.2, 0, .16, 0x9a5a48)
+        for (const [s, q] of [[-1, teja], [1, tinte(teja, .86)]]) { g.quad([x + s * a, t + .08, .62], [x, t + .5, .62], [x, t + .5, 0], [x + s * a, t + .08, 0], q); g.quad([x + s * a, t, .62], [x, t + .42, .62], [x, t + .5, .62], [x + s * a, t + .08, .62], tinte(teja, .7)) }
+      } else for (const s of [-1, 1]) g.box(x + s * (a - .1), t - .05, .3, .07, .07, .58, 0x5b3a30)
+      return
+    }
     const B = min(k - .45, c === 'v' ? .7 : c === 'W' ? 2.3 : 1.4), A = c === 'v' ? .65 : 1.2, base = y + (c === 'v' ? 1.4 : .95), hh = min(A, tope - base)
     if (B < .4 || hh < .45) return
     if (c === 'L') {
@@ -280,10 +297,18 @@ export function casaOe(g, detalle) {
   if (z) {
     // Casa sobre la terraza de un muro de piedra, con baranda.
     const { W } = g, T = terreno(g)
-    for (const [a0, a1] of tramos(W, 3)) {
-      const m = (a0 + a1) / 2, y0 = min(T(a0), T(a1)) - .4, y1 = T(m) + z
-      if (!detalle) { caja(g, a0, a1, y0, y1, -2.3, 0, 0x9a8b75) }
-      else { cantos(g, random(g.p.oe.s + round(a0 * 9)), a0, a1, y0 + .3, y1, .012); for (const y of [.45, .9]) g.box(m, y1 + y, -.1, a1 - a0, .05, .05, 0xc9a84a); g.box(a0 + .05, y1 + .45, -.1, .06, .9, .06, 0xb89a45) }
+    for (const [a0, a1] of tramos(W, 1.5)) {
+      const y0 = min(T(a0), T(a1)) - .4, Y0 = T(a0) + z, Y1 = T(a1) + z
+      if (!detalle) { caja(g, a0, a1, y0, min(Y0, Y1), -2.3, 0, mortero); g.quad([a0, min(Y0, Y1), 0], [a1, min(Y0, Y1), 0], [a1, Y1, 0], [a0, Y0, 0], mortero); g.quad([a0, Y0, .03], [a1, Y1, .03], [a1, Y1, -2.3], [a0, Y0, -2.3], 0xa79d8d) }
+      else cantos(g, random(g.p.oe.s + round(a0 * 9)), a0, a1, y0 + .3, (Y0 + Y1) / 2 - .05, .012)
+    }
+    // Baranda amarilla en zigzag con postes azules: sigue la escalera.
+    const paso = tramos(W, 1.7), alto = (k) => T(W * k / paso.length) + z
+    for (const [k, [a0, a1]] of paso.entries()) {
+      const cae = alto(k + 1) - alto(k), ini = alto(k) + (k % 2 ? cae * .35 : 0), fin = alto(k + 1) + ((k + 1) % 2 ? cae * .35 : 0), m = a0 + (a1 - a0) * .45, media = ini + (fin - ini) * .1
+      if (!detalle) { quadTubo(g, a0, ini + 1, m, media + 1, -.12, 0xd2a233); quadTubo(g, m, media + 1, a1, fin + 1, -.12, 0xd2a233); continue }
+      for (const y of [.3, .55, .78]) { quadTubo(g, a0, ini + y, m, media + y, -.12, 0xe0c878); quadTubo(g, m, media + y, a1, fin + y, -.12, 0xe0c878) }
+      g.box(a0 + .04, ini + .5, -.12, .08, 1.05, .1, 0x3f7fb0)
     }
     return casa(retirar(g, 2, z), detalle)
   }
@@ -297,21 +322,24 @@ function casa(g, detalle) {
     const trozo = (l) => { const q = l.slice(floor(l.length * k / partes), floor(l.length * (k + 1) / partes)); return q.length ? q : [k % 2 ? 'R' : 'D'] }
     cuerpos.push(cuerpo(g, detalle, W * k / partes, W * (k + 1) / partes, o, pisos.map(trozo), r))
   }
-  if (o.rotulo && detalle) { const { F } = cuerpos[0], b = min(W * .8, 2.4); g.label(o.rotulo, W / 2, F + 2.42, .09, b, .34, 0xf4f1e8) }
+  if (o.rotulo && detalle) { const { F } = cuerpos[0], b = min(W * .8, 2.4); o.rotulo === 'tigo' ? W > 6 && [.3, .74].forEach((f) => g.label('tigo', W * f, F + 1.75, .1, 1.7, .95, 0xf4f1e8)) : g.label(o.rotulo, W / 2, F + 2.42, .09, b, .34, 0xf4f1e8) }
 }
 
 // Tapias, muros y solares ──────────────────────────────────────────────
 const suelos = [0xa8947a, 0x9e8a70, 0xb09c82]
 const tramos = (W, paso) => { const n = max(1, round(W / paso)); return Array.from({ length: n }, (_, k) => [W * k / n, W * (k + 1) / n]) }
 
-// Mampostería de piedra sin labrar: cantos desiguales sobre el mortero.
+// Mampostería de piedra sin labrar: cantos menudos y desiguales, rojizos,
+// sobre un mortero oscuro.
+const piedras = [0x8d715b, 0x9c8067, 0xae9477, 0x7b6250, 0xbda488, 0x957660, 0xa58c74, 0x86705f]
+const mortero = 0x6d5a4b
 function cantos(g, r, a0, a1, y0, y1, s) {
-  const { quad } = g, m = max(1, round((y1 - y0) / .4)), h = (y1 - y0) / m, e = () => (r() - .5) * .12
+  const { quad } = g, m = max(1, round((y1 - y0) / .3)), h = (y1 - y0) / m, e = () => r() * .07
   for (let j = 0; j < m; j++) for (let a = a0 - r() * .3; a < a1 - .1;) {
-    const l = .32 + .5 * r(), x = max(a0, a) + .03, X = min(a1, a + l) - .03, y = y0 + h * j; a += l
-    if (X - x < .1) continue
-    const z = s + .02 * r()
-    quad([x + abs(e()), y + .03 + abs(e()) * .6, z], [X - abs(e()), y + .03 + abs(e()) * .6, z], [X - abs(e()), y + h - .03 - abs(e()), z], [x + abs(e()), y + h - .03 - abs(e()), z], elige(r, [0xb3a48c, 0xa2937c, 0xc2b398, 0x978a78, 0xab957b, 0xbaad9a]))
+    const l = .22 + .42 * r() * r() + .1 * r(), x = max(a0, a) + .015, X = min(a1, a + l) - .015, y = y0 + h * j + (r() - .5) * .08; a += l
+    if (X - x < .08) continue
+    const z = s + .025 * r()
+    quad([x + e(), y + .01 + e(), z], [X - e(), y + .01 + e(), z], [X - e(), y + h - .01 - e(), z], [x + e(), y + h - .01 - e(), z], tinte(elige(r, piedras), .9 + .2 * r()))
   }
 }
 
@@ -347,17 +375,17 @@ export function muroOe(g, detalle) {
   for (const [k, [a0, a1]] of tramos(W, 3.2).entries()) {
     const m = (a0 + a1) / 2, y0 = min(T(a0), T(a1)) - .5, y1 = max(T(m) + (o.n || 1.1), T(m, -2.4) + .55)
     if (!detalle) {
-      caja(g, a0, a1, y0, y1, -.42, 0, 0x9a8b75)
-      caja(g, a0, a1, y1, y1 + .1, -.46, .05, 0xaea596)
+      caja(g, a0, a1, y0, y1, -.42, 0, mortero)
+      for (let q = 0, w = (a1 - a0) / 5; q < 5; q++) caja(g, a0 + w * q, a0 + w * (q + 1), y1 - .1, y1 + .02 + .16 * r(), -.44, .03, elige(r, piedras))
     } else { cantos(g, random(o.s + k), a0, a1, y0 + .4, y1, .012); if (k % 5 === 2) garabato(g, a0 + .3, a1 - .3, T(m) + 1, elige(r, [0x31343c, 0x7a3032, 0x2f4d7a]), .045) }
   }
 }
 
 // Corte de roca al pie de la avenida, con arbustos en las repisas.
 export function taludOe(g, detalle) {
-  const { W, p, quad } = g, o = p.oe, r = random(o.s), T = terreno(g), n = max(2, round(W / 1.7)), alto = o.n || 2.5, F = 4
-  const P = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: F + 1 }, (_, j) => { const f = j / F, borde = i === 0 || i === n ? 0 : 1; return [W * i / n + borde * (r() - .5) * .7, f * alto * (.86 + .28 * r()), -.1 - f * alto * .42 - (j ? borde * r() * .55 : 0)] }))
-  const q = P.map((l, i) => l.map(([a, y, d]) => [a, T(W * i / n) - .15 + y, d])), rocas = [0x9a8265, 0x87715a, 0xab9070, 0x7a6752, 0xa28b71]
+  const { W, p, quad } = g, o = p.oe, r = random(o.s), T = terreno(g), alto = o.n || 2.5, roca = alto >= 3, n = max(2, round(W / (roca ? 1.15 : 1.7))), F = roca ? 6 : 4, cae = roca ? .15 : .42
+  const P = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: F + 1 }, (_, j) => { const f = j / F, borde = i === 0 || i === n ? 0 : 1; return [W * i / n + borde * (r() - .5) * .7, f * alto * (.86 + .28 * r()), -.1 - f * alto * cae - (j ? borde * r() * (roca ? .5 : .55) : 0)] }))
+  const q = P.map((l, i) => l.map(([a, y, d]) => [a, T(W * i / n) - .15 + y, d])), rocas = roca ? [0x96785c, 0x7d624b, 0xad8e6d, 0x6a5341, 0x8c7360, 0xb79a78] : [0x9a8265, 0x87715a, 0xab9070, 0x7a6752, 0xa28b71]
   if (!detalle) {
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < F; j++) quad(q[i][j], q[i + 1][j], q[i + 1][j + 1], q[i][j + 1], elige(r, rocas))
@@ -365,7 +393,7 @@ export function taludOe(g, detalle) {
       const [a, y, d] = q[i][F], [A, Y, D] = q[i + 1][F], e = d - 2.6, E = D - 2.6
       quad(q[i][F], q[i + 1][F], [A, max(T(A, E) + .1, Y - .5), E], [a, max(T(a, e) + .1, y - .5), e], elige(r, suelos))
     }
-    for (const i of [0, n]) for (let j = 0; j < F; j++) quad(q[i][j], q[i][j + 1], [q[i][j + 1][0], q[i][j + 1][1], -alto * .42 - 1], [q[i][j][0], q[i][j][1], -alto * .42 - 1], rocas[1])
+    for (const i of [0, n]) for (let j = 0; j < F; j++) quad(q[i][j], q[i][j + 1], [q[i][j + 1][0], q[i][j + 1][1], -alto * cae - 1], [q[i][j][0], q[i][j][1], -alto * cae - 1], rocas[1])
   }
   for (let k = 0, m = round(W / 2.4); k < m; k++) { const i = floor(r() * n), j = 1 + floor(r() * (F - .01)), [a, y, d] = q[i][j], k1 = [a, y - .3, d - .1, .45 + .4 * r(), .8 + .6 * r(), elige(r, [0x66763f, 0x55703a, 0x7a7a45, 0x8a8450])]; if (!detalle) mata(g, false, ...k1) }
 }
