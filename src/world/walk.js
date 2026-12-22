@@ -9,6 +9,7 @@ import { isViewHash, loadViewData, getViewData } from './viewLinks'
 import { createRetryTracker } from './chunkLoader'
 import { altitude, enLadera } from './grade'
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { createParade } from './parade'
 import { createStands } from './stands'
 import { createCrossings, track } from './bridges'
@@ -315,20 +316,49 @@ function createProgressiveLandmarks(scene, proj, festival) {
     civicaMod.update(lastTime, lastX, lastZ)
   }
   function checkTriggers(x, z) {
-    if (hypot(x - socavonPos.x, z - socavonPos.z) < 480) {
+    const load = isPhone() ? 330 : 480
+    const unload = isPhone() ? 420 : 720
+    const dSoc = hypot(x - socavonPos.x, z - socavonPos.z)
+    const dCiv = hypot(x - civMid.x, z - civMid.z)
+    const dPlz = Math.min(hypot(x - plazaPos.x, z - plazaPos.z), hypot(x - marketPos.x, z - marketPos.z))
+    const bdx = Math.max(0, -937 - x, x + 543)
+    const bdz = Math.max(0, 1230 - z, z - 1450)
+    const dBol = hypot(bdx, bdz)
+    if (dSoc < load) {
       loadChurch()
       loadCloister()
       loadTobogan()
+    } else if (dSoc > unload) {
+      if (churchMod) {
+        churchMod.dispose()
+        churchMod = null
+      }
+      if (cloisterMod) {
+        cloisterMod.dispose()
+        cloisterMod = null
+      }
     }
-    if (hypot(x - civMid.x, z - civMid.z) < 480) {
+    if (dCiv < load) {
       loadCivica()
       loadTobogan()
+    } else if (dCiv > unload && civicaMod) {
+      civicaMod.dispose()
+      civicaMod = null
     }
-    if (hypot(x - plazaPos.x, z - plazaPos.z) < 480 || hypot(x - marketPos.x, z - marketPos.z) < 480)
-      loadPlaza()
-    const bdx = Math.max(0, -937 - x, x + 543)
-    const bdz = Math.max(0, 1230 - z, z - 1450)
-    if (hypot(bdx, bdz) < 480) loadBolivar()
+    if (dSoc > unload && dCiv > unload && toboganMod) {
+      toboganMod.dispose()
+      toboganMod = null
+    }
+    if (dPlz < load) loadPlaza()
+    else if (dPlz > unload && plazaMod) {
+      plazaMod.dispose()
+      plazaMod = null
+    }
+    if (dBol < load) loadBolivar()
+    else if (dBol > unload && bolivarMod) {
+      bolivarMod.dispose()
+      bolivarMod = null
+    }
   }
 
   const church = {
@@ -482,11 +512,25 @@ export function startWalk(
   const festival = new T.Group()
   if (initialHouses) festival.visible = false
   scene.add(festival)
-  const fiesta = createFiesta(festival, city)
-  const stands = createStands(festival, sample, meters, clear)
-  const troupe = createParade(festival, sample, meters)
+  let fiesta = null,
+    stands = null,
+    troupe = null,
+    visitors = null
   const landmarks = createProgressiveLandmarks(scene, project, festival)
   const { church } = landmarks
+  function ensureFestival() {
+    if (fiesta) return
+    fiesta = createFiesta(festival, city)
+    stands = createStands(festival, sample, meters, clear)
+    troupe = createParade(festival, sample, meters)
+    visitors = createVisitors(festival, project, city, landmarks, fiesta)
+  }
+  function releaseFestival() {
+    if (!fiesta) return
+    for (const part of [stands, troupe, fiesta, visitors]) part?.dispose()
+    fiesta = stands = troupe = visitors = null
+  }
+  if (festival.visible) ensureFestival()
   const surface = (x, z) =>
     church.floor(x, z) ||
     landmarks.tobogan.floor(x, z) ||
@@ -499,9 +543,15 @@ export function startWalk(
     pisoConchupata(x, z) ||
     landmarks.civicaFloor(x, z)
   const heightAt = (a, b) => altitude(a, b) + surface(a, b)
-  const visitors = createVisitors(festival, project, city, landmarks, fiesta)
   const walker = createWalker(scene)
-  const guide = createGuide(scene, camera, overlay, troupe, fiesta, inspect)
+  const guide = createGuide(
+    scene,
+    camera,
+    overlay,
+    { get visible() { return troupe ? troupe.visible : [] } },
+    { get obstacles() { return fiesta ? fiesta.obstacles : [] } },
+    inspect,
+  )
   const initialHash = location.hash
   const hasInitialView = isViewHash(initialHash)
   let firstFrame = true,
@@ -666,6 +716,7 @@ export function startWalk(
   if (remember.current?.index === index) {
     ;({ x, z, yaw, pitch, heading, nivel = 0 } = remember.current)
     festival.visible = !remember.current.houses
+    if (festival.visible) ensureFestival()
     if (remember.current.houses) {
       aligned = remember.current.aligned || false
       distance = targetDistance = remember.current.distance || 0
@@ -1038,7 +1089,7 @@ export function startWalk(
       church.blocked(a, b) ||
       landmarks.plaza.blocked(a, b) ||
       city.blocked(a, b) ||
-      (festival.visible && stands.blocked(a, b))
+      (festival.visible && stands?.blocked(a, b))
     )
       return true
     if (
@@ -1048,7 +1099,7 @@ export function startWalk(
         )) ||
       landmarks.obstacles.some((o) => (o.x - a) ** 2 + (o.z - b) ** 2 < (o.r + 0.19) ** 2) ||
       (festival.visible &&
-        fiesta.obstacles.some((o) => (o.x - a) ** 2 + (o.z - b) ** 2 < (o.r + 0.19) ** 2))
+        fiesta?.obstacles.some((o) => (o.x - a) ** 2 + (o.z - b) ** 2 < (o.r + 0.19) ** 2))
     )
       return true
     return !zonaPaseo(a, b, nearest(a, b).dist)
@@ -1276,6 +1327,7 @@ export function startWalk(
     if (!festival.visible) ensureTraffic()
     traffic?.update(clock, x, z, !festival.visible, camera, landmarks)
     if (festival.visible) {
+      ensureFestival()
       fiesta.update(x, z)
       stands.update(clock, x, z, h.meter, church.inside(x, z))
       troupe.update(clock, x, z, h.meter, camera)
@@ -1413,7 +1465,11 @@ export function startWalk(
     showFestival(value) {
       stopWalking()
       festival.visible = value
-      if (!value) ensureTraffic()
+      if (value) ensureFestival()
+      else {
+        ensureTraffic()
+        if (isPhone()) releaseFestival()
+      }
       if (value && (isViewHash(location.hash) || ['#mercado', '#velasco'].includes(location.hash)))
         history.replaceState(null, '', '#3d')
       else if (['#3d', '#carnaval', '#ciudad', '#mapa-3d'].includes(location.hash))
@@ -1426,6 +1482,7 @@ export function startWalk(
     },
     simulateCarnival() {
       festival.visible = true
+      ensureFestival()
       teleport(0)
       auto = true
       const hash = targetDistance ? hashAereo() : hashCalle()

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isCoarse, isPhone, releaseCanvasOnUpload } from './gpuMemory'
 
 // Stencilled relief signs are drawn into one reusable sheet. Each character
 // retains its own 3D plane, including lettering on projecting shop signs.
@@ -34,7 +35,7 @@ const accents = new Map([
   ['FOTOGRAFIA', 'FOTOGRAFÍA'],
 ])
 export function crearLetras() {
-  const scale = matchMedia('(pointer:coarse)').matches ? 0.5 : 1
+  const scale = isPhone() ? 0.375 : isCoarse() ? 0.5 : 1
   let sheet = null
   function ensureSheet() {
     if (sheet) return sheet
@@ -86,6 +87,7 @@ export function crearLetras() {
       if (sheet) sheet.canvas = v
     },
   })
+  releaseCanvasOnUpload(map)
   const mat = new T.MeshLambertMaterial({
     map,
     vertexColors: true,
@@ -131,6 +133,10 @@ export function crearLetras() {
     texto,
     mat,
     dispose() {
+      if (sheet?.canvas) {
+        sheet.canvas.width = 0
+        sheet.canvas.height = 0
+      }
       map.dispose()
       mat.dispose()
       sheet = null

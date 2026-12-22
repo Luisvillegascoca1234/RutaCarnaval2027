@@ -1,13 +1,16 @@
 import { pintarPlaza } from './frentePlaza'
 import { divideGrade } from './grade'
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { random, sample, nodes, profileAt } from './path'
 
 function texture(w, h, draw, repeat = false) {
+  const scale = isPhone() && Math.max(w, h) >= 1024 ? 0.5 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
+  canvas.width = Math.round(w * scale)
+  canvas.height = Math.round(h * scale)
   const c = canvas.getContext('2d')
+  if (scale !== 1) c.scale(scale, scale)
   draw(c)
   const tex = new T.CanvasTexture(canvas)
   tex.colorSpace = T.SRGBColorSpace
@@ -28,10 +31,13 @@ function lazyTexture(w, h, draw, repeat = false) {
     get() {
       if (!canvas) {
         tex._baked = true
+        const scale = isPhone() && Math.max(w, h) >= 1024 ? 0.5 : 1
         canvas = document.createElement('canvas')
-        canvas.width = w
-        canvas.height = h
-        draw(canvas.getContext('2d'))
+        canvas.width = Math.round(w * scale)
+        canvas.height = Math.round(h * scale)
+        const c = canvas.getContext('2d')
+        if (scale !== 1) c.scale(scale, scale)
+        draw(c)
       }
       return canvas
     },

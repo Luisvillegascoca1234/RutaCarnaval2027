@@ -6,6 +6,7 @@
 //    la ciudad – 2006» con los cuatro retratos y dedicatoria de COTEOR Ltda.
 //  - Placa de bronce del Monumento a la Mujer Boliviana (1977).
 import * as T from 'three'
+import { lazyCanvasTexture } from './gpuMemory'
 
 function makeCanvas(w, h) {
   const canvas = document.createElement('canvas')
@@ -351,7 +352,9 @@ function drawPuma(c, x, y, s, stony = false) {
 
 // Cara SUR (hacia calle Bolívar): Mural «Oruro, ayer, hoy y mañana» (8m x 3m)
 function drawSouthMural() {
-  const [canvas, c] = makeCanvas(1024, 384)
+  return lazyCanvasTexture(
+    () => {
+      const [canvas, c] = makeCanvas(1024, 384)
 
   // 1. Fondo pictórico andino (cielo azulado al amanecer sobre cerros y horizonte)
   const sky = c.createLinearGradient(0, 0, 1024, 290)
@@ -701,17 +704,21 @@ function drawSouthMural() {
   c.strokeStyle = 'rgba(42, 30, 22, 0.35)'
   c.lineWidth = 6
   c.strokeRect(3, 3, 1018, 378)
-
-  const tex = new T.CanvasTexture(canvas)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+      return canvas
+    },
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace
+      tex.anisotropy = 4
+    },
+  )
 }
 
 // Cara NORTE (hacia Plaza Manuel de Castro y Padilla):
 // Estandarte carmesí «1606 – Acta de Fundación de la ciudad – 2006» / COTEOR Ltda.
 function drawNorthBanner() {
-  const [canvas, c] = makeCanvas(1024, 384)
+  return lazyCanvasTexture(
+    () => {
+      const [canvas, c] = makeCanvas(1024, 384)
 
   // Fondo rojo carmesí institucional (idéntico a la fotografía del Pasaje Panamericano)
   const bg = c.createLinearGradient(0, 0, 1024, 384)
@@ -846,16 +853,20 @@ function drawNorthBanner() {
   c.strokeStyle = 'rgba(42, 10, 14, 0.55)'
   c.lineWidth = 5
   c.strokeRect(2.5, 2.5, 1019, 379)
-
-  const tex = new T.CanvasTexture(canvas)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+      return canvas
+    },
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace
+      tex.anisotropy = 4
+    },
+  )
 }
 
 // Placa de bronce del pedestal del Monumento a la Mujer Boliviana (1977)
 function drawWomanPlaque() {
-  const [canvas, c] = makeCanvas(512, 384)
+  return lazyCanvasTexture(
+    () => {
+      const [canvas, c] = makeCanvas(512, 384)
   const g = c.createLinearGradient(0, 0, 512, 384)
   g.addColorStop(0, '#a8843f')
   g.addColorStop(0.5, '#8a682c')
@@ -887,11 +898,13 @@ function drawWomanPlaque() {
   c.font = 'bold 20px Georgia, serif'
   c.fillStyle = '#e5c67a'
   c.fillText('ORURO · 1977', 256, 342)
-
-  const tex = new T.CanvasTexture(canvas)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+      return canvas
+    },
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace
+      tex.anisotropy = 4
+    },
+  )
 }
 
 // Escultura en bronce patinado del Monumento a la Mujer Boliviana (1977)

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isCoarse, isPhone, releaseCanvasOnUpload } from './gpuMemory'
 import { sample, profileAt, meters, random } from './path'
 import { hexagonalNoreste } from './noreste/suelos'
 import { hexagonalSureste } from './sureste/suelos'
@@ -7,8 +8,8 @@ import { hexagonalSureste } from './sureste/suelos'
 // this route. Red stores diffuse light, green and blue the two sun directions.
 export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
   const { progressive = false, x: focusX = 0, z: focusZ = 0, rodaduras = null } = options
-  const coarse = matchMedia('(pointer:coarse)').matches
-  const scale = coarse ? 1 : 2
+  const coarse = isCoarse()
+  const scale = isPhone() ? 0.5 : coarse ? 1 : 2
   const canvas = document.createElement('canvas')
   // Del borde norte del mapa a la calle Santa Bárbara, detrás del hospital.
   canvas.width = 2048 * scale
@@ -150,6 +151,8 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
   const mask = new T.CanvasTexture(canvas)
   mask.flipY = false
   mask.anisotropy = 4
+  mask.userData.keepCanvas = progressive
+  releaseCanvasOnUpload(mask)
   let fullDone = !progressive
   let rodadurasDone = !progressive && !!rodaduras
   mask.finishFull = (allLots, rodadurasFn) => {
@@ -183,6 +186,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
       drawLotBatch(allLots, false)
       changed = true
     }
+    if (fullDone && rodadurasDone) mask.userData.keepCanvas = false
     if (changed) mask.needsUpdate = true
   }
   for (const mat of [ground, sidewalk]) {

@@ -223,6 +223,51 @@ function leerDebug() {
   }
 }
 
+function sameHud(a, b, detailed) {
+  if (a === b) return true
+  if (!a || !b) return false
+  if (
+    a.index !== b.index ||
+    a.street !== b.street ||
+    a.aligned !== b.aligned ||
+    a.edge !== b.edge ||
+    a.atTemple !== b.atTemple ||
+    a.inside !== b.inside ||
+    a.visiting !== b.visiting ||
+    a.nearAltar !== b.nearAltar ||
+    a.auto !== b.auto ||
+    a.carnaval !== b.carnaval ||
+    a.alongside !== b.alongside ||
+    a.left !== b.left ||
+    a.notice !== b.notice ||
+    a.aerial !== b.aerial ||
+    a.near !== b.near ||
+    a.far !== b.far ||
+    a.inPlaza !== b.inPlaza
+  )
+    return false
+  if (!!a.marcador !== !!b.marcador) return false
+  if (
+    a.marcador &&
+    (a.marcador.dist !== b.marcador.dist || Math.abs(a.marcador.giro - b.marcador.giro) > 0.03)
+  )
+    return false
+  const lugA = !a.carnaval && a.x != null ? lugarCerca(a.x, a.z)?.nombre : null
+  const lugB = !b.carnaval && b.x != null ? lugarCerca(b.x, b.z)?.nombre : null
+  if (lugA !== lugB) return false
+  if (detailed) {
+    if (
+      Math.round(a.x ?? 0) !== Math.round(b.x ?? 0) ||
+      Math.round(a.z ?? 0) !== Math.round(b.z ?? 0) ||
+      (a.altura ?? 0).toFixed(1) !== (b.altura ?? 0).toFixed(1) ||
+      a.fps !== b.fps ||
+      Math.round(a.meter ?? 0) !== Math.round(b.meter ?? 0)
+    )
+      return false
+  }
+  return true
+}
+
 export default function Walk({ index, remember, carnaval, simular, abrirCarnaval, musica, cambiarMusica }) {
   const canvas = useRef(),
     mini = useRef(),
@@ -265,6 +310,8 @@ export default function Walk({ index, remember, carnaval, simular, abrirCarnaval
   }
   const alInspeccionar = useRef()
   alInspeccionar.current = mostrar
+  const hudDetalle = useRef(false)
+  hudDetalle.current = debug.activo || compare
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
       try {
@@ -273,7 +320,7 @@ export default function Walk({ index, remember, carnaval, simular, abrirCarnaval
           mini.current,
           overlay.current,
           index,
-          setHere,
+          (next) => setHere((prev) => (sameHud(prev, next, hudDetalle.current) ? prev : next)),
           remember,
           (dato) => alInspeccionar.current(dato),
           !carnaval,

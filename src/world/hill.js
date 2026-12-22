@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { clamp, random } from './path'
 import { smooth, noise, rockMap, erosion } from './altiplano'
 import { neighbourhoods } from './terraces'
@@ -213,6 +214,7 @@ function crags(field, mat, detail, matorral = 0) {
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(index)
   g.computeVertexNormals()
+  if (!detail || isPhone()) g.userData.sinCortes = true
   return new T.Mesh(g, mat)
 }
 

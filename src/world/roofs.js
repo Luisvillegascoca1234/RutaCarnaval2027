@@ -10,6 +10,7 @@ import { enHospital } from './patiosHospital'
 import { enPatiosArceSur } from './patiosArceSur'
 import { topeInterior } from './interioresBajos'
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { random, nearest, sample } from './path'
 
 // All roof finishes share the façade atlas so the entire block still uses two draws.
@@ -98,6 +99,8 @@ function drawRoofs(c) {
 }
 
 export function roofAtlas(texture) {
+  const scale = isPhone() ? 0.5 : 1
+  const dim = 2048 * scale
   if (texture._drawFacades && !texture._baked) {
     const drawFacades = texture._drawFacades
     let canvas = null
@@ -108,8 +111,9 @@ export function roofAtlas(texture) {
         if (!canvas) {
           texture._baked = true
           canvas = document.createElement('canvas')
-          canvas.width = canvas.height = 2048
+          canvas.width = canvas.height = dim
           const c = canvas.getContext('2d')
+          if (scale !== 1) c.scale(scale, scale)
           c.save()
           c.beginPath()
           c.rect(0, 0, 2048, 1638)
@@ -131,8 +135,9 @@ export function roofAtlas(texture) {
     return texture
   }
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 2048
+  canvas.width = canvas.height = dim
   const c = canvas.getContext('2d')
+  if (scale !== 1) c.scale(scale, scale)
   c.drawImage(texture.image, 0, 0, 2048, 1638)
   drawRoofs(c)
   texture.image = canvas

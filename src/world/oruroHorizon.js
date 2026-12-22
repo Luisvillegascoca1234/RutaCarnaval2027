@@ -1,14 +1,17 @@
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { nearest, random } from './path'
 import { noise } from './altiplano'
 
 // Continue the city beyond the detailed street sectors. These are distant
 // silhouettes and small courtyard roofs, not additional navigable street data.
 function roofs() {
+  const scale = isPhone() ? 0.5 : 1
   const c = document.createElement('canvas')
-  c.width = c.height = 1024
+  c.width = c.height = 1024 * scale
   const g = c.getContext('2d'),
     r = random(54981)
+  if (scale !== 1) g.scale(scale, scale)
   const pick = (arr) => arr[Math.floor(r() * arr.length)]
   const zinc = [
     '#97908b',
@@ -139,6 +142,7 @@ export function cityHorizon() {
   const zinc = [0xb7aaa0, 0x9c9997, 0xcebd9f, 0xba7d6a, 0xbdc1be, 0xa89888]
   const lots = new Set()
   const interval = 671 / 64
+  const phone = isPhone()
   for (let j = 0; j < 3910; j++) {
     // Match the footprint and orientation to a random lot in the same
     // 8 x 8 courtyard grid as the painted roofs.
@@ -151,6 +155,7 @@ export function cityHorizon() {
       w = 3.9 + r() * 1.27,
       d = 3.76 + r() * 1.37
     const h = 7 + r() * 5 + r() ** 6 * 10
+    if (phone && (j & 1)) continue
     if (nearest(x, z).dist < 20) continue
     if (x < -975 && [1154, 1253, 1353].some((v) => Math.abs(z - v - (x + 1013) * 0.306) < 34)) continue
     const paint = paints[Math.floor(r() * paints.length)]
@@ -188,6 +193,7 @@ export function cityHorizon() {
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(idx)
+  g.userData.sinCortes = true
   const mat = new T.MeshBasicMaterial({ map: roofs(), side: T.DoubleSide, vertexColors: true })
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(

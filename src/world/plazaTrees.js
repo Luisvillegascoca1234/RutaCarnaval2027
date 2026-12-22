@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random, sample } from './path'
 
 // A dry-season mix of evergreens, pollarded and deciduous trees. Shape,
@@ -10,16 +11,23 @@ const side = vec(1, 0, 0)
 const radial = (a, spread, rise) => vec(cos(a) * spread, rise, sin(a) * spread)
 const TAU = 2 * PI
 
-function canvas(width, height, draw) {
-  const map = document.createElement('canvas')
-  map.width = width
-  map.height = height
-  draw(map.getContext('2d'), random(73106))
-  const tex = new T.CanvasTexture(map)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.wrapS = tex.wrapT = T.RepeatWrapping
-  tex.anisotropy = 2
-  return tex
+function canvas(width, height, draw, scale = 1) {
+  return lazyCanvasTexture(
+    () => {
+      const map = document.createElement('canvas')
+      map.width = Math.round(width * scale)
+      map.height = Math.round(height * scale)
+      const ctx = map.getContext('2d')
+      if (scale !== 1) ctx.scale(scale, scale)
+      draw(ctx, random(73106))
+      return map
+    },
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace
+      tex.wrapS = tex.wrapT = T.RepeatWrapping
+      tex.anisotropy = 2
+    },
+  )
 }
 
 // Three variants each of olive-green foliage, pine sprays and fine
@@ -143,14 +151,46 @@ function batch(root, name, material) {
 }
 
 export function treeMaterials() {
+  const scale = isPhone() ? 2 / 3 : 1
   return {
     bark: new T.MeshLambertMaterial({ vertexColors: true, map: canvas(128, 256, bark) }),
     canopy: new T.MeshLambertMaterial({
       vertexColors: true,
-      map: canvas(768, 768, sprays),
+      map: canvas(768, 768, sprays, scale),
       alphaTest: 0.37,
       side: T.DoubleSide,
     }),
+  }
+}
+
+let sharedTrees = null
+let sharedTreeRefs = 0
+export function acquireTreeMaterials() {
+  if (!sharedTrees) {
+    sharedTrees = treeMaterials()
+    sharedTrees.bark.userData.sharedTree = true
+    sharedTrees.canopy.userData.sharedTree = true
+  }
+  sharedTreeRefs++
+  return sharedTrees
+}
+
+export function releaseTreeMaterials(mats) {
+  if (!mats) return
+  if (mats !== sharedTrees) {
+    mats.bark?.map?.dispose()
+    mats.bark?.dispose()
+    mats.canopy?.map?.dispose()
+    mats.canopy?.dispose()
+    return
+  }
+  if (--sharedTreeRefs <= 0) {
+    sharedTreeRefs = 0
+    sharedTrees.bark.map?.dispose()
+    sharedTrees.bark.dispose()
+    sharedTrees.canopy.map?.dispose()
+    sharedTrees.canopy.dispose()
+    sharedTrees = null
   }
 }
 export function plazaTrees(root, { box, beam }, block, shade, materials = treeMaterials()) {

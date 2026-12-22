@@ -14,6 +14,7 @@
     "test:heritage": "node scripts/test-heritage.js",
     "test:map": "node scripts/test-map.js",
     "test:centro": "node scripts/test-centro.js && node scripts/test-vistas-centro.js",
+    "test:phone-memory": "node scripts/test-phone-memory.js",
     "test:walk": "node scripts/test-walk.js"
   },
   "type": "module",

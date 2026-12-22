@@ -1,4 +1,5 @@
 import { applyGrade } from './grade'
+import { prepareSceneForUpload } from './gpuMemory'
 import * as T from 'three'
 import { streetReflection } from './glass'
 
@@ -194,6 +195,7 @@ export function createOptics(renderer) {
           .copy(scene.userData.sunDirection)
           .transformDirection(camera.matrixWorldInverse)
       applyGrade(scene, camera)
+      prepareSceneForUpload(scene)
       reflection.update(scene, camera)
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)

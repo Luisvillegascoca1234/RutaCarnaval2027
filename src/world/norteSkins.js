@@ -7,6 +7,7 @@ import { seisLots, seisAt, seisPaint, seisDetail } from './avenidaSeis'
 import { leonLots, leonAt, leonPaint, leonDetail } from './norteLeon'
 import { marketLots, marketAt, marketPaint, marketDetail } from './norteMercado'
 import * as T from 'three'
+import { isCoarse, isPhone, releaseCanvasOnUpload } from './gpuMemory'
 import { windowGlass } from './glass'
 import city from './startBlocks'
 import { nearest, sample, random } from './path'
@@ -274,6 +275,20 @@ function getPattern(ctx, key, makeTile) {
 }
 
 let cachedSpeckles = null
+function clearPaintCaches() {
+  for (const cv of masonryTiles.values()) {
+    cv.width = 0
+    cv.height = 0
+  }
+  masonryTiles.clear()
+  if (cachedSpeckles) {
+    for (const cv of cachedSpeckles) {
+      cv.width = 0
+      cv.height = 0
+    }
+    cachedSpeckles = null
+  }
+}
 function getSpeckles() {
   if (cachedSpeckles) return cachedSpeckles
   cachedSpeckles = [0, 1].map((idx) => {
@@ -1307,7 +1322,8 @@ function partySign(c) {
 // Share the frontage projection with city.js, so a shop stays on its own plot
 // even when adjacent plot widths are unequal.
 export function createNorthPaint(scene, { progressive = false } = {}) {
-  const coarse = matchMedia('(pointer:coarse)').matches
+  const coarse = isCoarse()
+  const phone = isPhone()
   const bands = [
     { max: 420, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
     { max: 780, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
@@ -1389,7 +1405,7 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
     const canvas = document.createElement('canvas')
     const cols = Math.ceil(Math.sqrt(slots.size)),
       rows = Math.ceil(slots.size / cols)
-    const edge = Math.min(coarse ? 224 : 272, 4 * Math.floor(1024 / cols))
+    const edge = Math.min(phone ? 128 : coarse ? 224 : 272, 4 * Math.floor((phone ? 512 : 1024) / cols))
     canvas.width = edge * cols
     canvas.height = edge * rows
     const ctx = canvas.getContext('2d')
@@ -1404,6 +1420,7 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
       else elevation(ctx, study)
       ctx.restore()
     }
+    if (phone) clearPaintCaches()
     const positions = [],
       uv = [],
       indices = []
@@ -1429,7 +1446,7 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
-    const tex = new T.CanvasTexture(canvas)
+    const tex = releaseCanvasOnUpload(new T.CanvasTexture(canvas))
     tex.anisotropy = 4
     tex.colorSpace = T.SRGBColorSpace
     const mat = new T.MeshLambertMaterial({ side: T.DoubleSide, map: tex })
@@ -1450,11 +1467,26 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
     return Math.hypot(dx, dz)
   }
 
+  function releaseBand(band) {
+    if (!band.mesh) return
+    scene.remove(band.mesh)
+    band.mat.dispose()
+    band.tex.dispose()
+    band.geo.dispose()
+    band.mesh = band.mat = band.tex = band.geo = null
+    band.built = false
+  }
+
   function update(x, z) {
+    const unload = phone ? 460 : 560
     for (const band of bands) {
       if (!band.surfaces.length) continue
       const d = distToBand(band, x, z)
       if (d < 360) buildBand(band)
+      else if (band.mesh && d > unload) {
+        releaseBand(band)
+        continue
+      }
       if (band.mesh) band.mesh.visible = d < 420
     }
   }

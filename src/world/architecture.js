@@ -1,5 +1,6 @@
 import { utilities } from './comercio'
 import * as T from 'three'
+import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { nearest, sample, nodes } from './path'
 import * as norte from './norte'
 import { createRetryTracker } from './chunkLoader'
@@ -136,31 +137,36 @@ export function dressLot(w) {
   w.front = front
 }
 
-// Bake a single zone's strip at identical per-tile resolution (512px desktop / 320px coarse).
+// Bake a single zone's strip at identical per-tile resolution (512px desktop / 320px iPad / 224px phone).
 // Stop 0 only paints Zone 0 (12 tiles) instead of all 64 tiles upfront.
 export function zoneAtlas(key) {
   const mod = key === 4 ? centralMod : districts[key]
   if (!mod) return null
   const { count, cols, rows } = ZONE_META[key]
-  const canvas = document.createElement('canvas')
-  const edge = matchMedia('(pointer:coarse)').matches ? 320 : 512
-  canvas.width = edge * cols
-  canvas.height = edge * rows
-  const context = canvas.getContext('2d')
-  for (let i = 0; i < count; i++) {
-    context.save()
-    context.translate((i % cols) * edge, Math.floor(i / cols) * edge)
-    context.scale(edge / 512, edge / 512)
-    context.beginPath()
-    context.rect(0, 0, 512, 512)
-    context.clip()
-    mod.paint(context, i)
-    context.restore()
-  }
-  const tex = new T.CanvasTexture(canvas)
-  tex.anisotropy = 4
-  tex.colorSpace = T.SRGBColorSpace
-  return tex
+  const edge = isPhone() ? 224 : isCoarse() ? 320 : 512
+  return lazyCanvasTexture(
+    () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = edge * cols
+      canvas.height = edge * rows
+      const context = canvas.getContext('2d')
+      for (let i = 0; i < count; i++) {
+        context.save()
+        context.translate((i % cols) * edge, Math.floor(i / cols) * edge)
+        context.scale(edge / 512, edge / 512)
+        context.beginPath()
+        context.rect(0, 0, 512, 512)
+        context.clip()
+        mod.paint(context, i)
+        context.restore()
+      }
+      return canvas
+    },
+    (tex) => {
+      tex.anisotropy = 4
+      tex.colorSpace = T.SRGBColorSpace
+    },
+  )
 }
 
 export function atlas() {

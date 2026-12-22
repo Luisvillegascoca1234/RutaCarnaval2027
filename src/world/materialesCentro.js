@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isCoarse, isPhone, releaseCanvasOnUpload } from './gpuMemory'
 import { random } from './path'
 
 const {sin}=Math
@@ -277,31 +278,41 @@ function bakeCentro(scale) {
   }
   c.fillStyle=c.createPattern(getSpeckleTile(),'repeat')
   c.fillRect(0,0,3072,1536)
+  if (speckleTile) {
+    speckleTile.width = 0
+    speckleTile.height = 0
+    speckleTile = null
+  }
   return cv
 }
 
 let cachedCentro=null
 export function materialesCentro() {
-  const scale = matchMedia('(pointer:coarse)').matches ? .5 : 1
+  const scale = isPhone() ? .375 : isCoarse() ? .5 : 1
   if(cachedCentro && cachedCentro.scale===scale) return cachedCentro.tex
   const tex=new T.CanvasTexture(null)
   tex.colorSpace=T.SRGBColorSpace
   tex.anisotropy=4
   let cv=null
+  let baked=false
   Object.defineProperty(tex.source,'data',{
     configurable:true,
     enumerable:true,
     get(){
-      if(!cv) cv=bakeCentro(scale)
+      if(!baked){
+        baked=true
+        cv=bakeCentro(scale)
+      }
       return cv
     },
     set(v){
       cv=v
     },
   })
+  releaseCanvasOnUpload(tex)
   tex.addEventListener('dispose',()=>{
     if(cachedCentro?.tex===tex) cachedCentro=null
-    cv=null
+    if(cv){ cv.width=0; cv.height=0; cv=null }
   })
   cachedCentro={scale,tex}
   return tex

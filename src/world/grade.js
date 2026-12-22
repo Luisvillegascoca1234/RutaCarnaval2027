@@ -542,8 +542,8 @@ function ajustarMalla(mesh) {
   ajustadas.add(g)
   const position = g.attributes.position
   const atributos = Object.entries(g.attributes)
-  if (!position || position.usage !== T.StaticDrawUsage || g.userData.sinCortes || g.groups.length || g.morphAttributes.position ||
-      atributos.some(([, q]) => q.isInterleavedBufferAttribute || q.isInstancedBufferAttribute)) return
+  if (!position || !position.array || position.usage !== T.StaticDrawUsage || g.userData.sinCortes || g.groups.length || g.morphAttributes.position ||
+      atributos.some(([, q]) => !q.array || q.isInterleavedBufferAttribute || q.isInstancedBufferAttribute)) return
   mesh.updateWorldMatrix(true, false)
   const e = mesh.matrixWorld.elements, q = position.array
   const p = new Float64Array(position.count * 3)

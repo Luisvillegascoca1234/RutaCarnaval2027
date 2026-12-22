@@ -165,6 +165,7 @@ El proyecto usa Node.js, Vite, React, Three.js, Leaflet, Lucide, DM Sans y Playf
 | `node scripts/test-grade.js` | Revisa la continuidad, el área y la textura del suelo en los cambios de pendiente |
 | `npm run test:heritage` | Verifica el eje cada 25 cm, los anchos de muestra y el recorrido de ida y vuelta al altar en el HTML autónomo |
 | `npm run test:map` | Comprueba el mapa y sus límites, los viajes, el modo debug, la vista aérea, el carnaval y el zoom táctil |
+| `npm run test:phone-memory` | Comprueba el tope de memoria WebGL y lienzos 2D en modo teléfono, la descarga al viajar, cero re-renders al girar la vista y que el iPad conserve su calidad |
 
 Las pruebas abren el HTML autónomo o la dirección de `ORURO_URL`. En Linux, `CHROME_ARGS="--ignore-gpu-blocklist --use-angle=gl"` hace que Chrome use la tarjeta gráfica y terminen antes.
 

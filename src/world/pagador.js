@@ -1,6 +1,7 @@
 import { marketPaint, crossroads, velascoFront } from './velasco'
 import { cornerRoof, pharmacyReturn, iceCart } from './pagadorCorner'
 import * as T from 'three'
+import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
 import { marketUmbrella } from './bolivar'
 
@@ -47,12 +48,14 @@ export function marketProfile(w) {
 
 // Hand-painted material tiles. No image data from the panorama is used.
 export function marketAtlas() {
-  const cv = document.createElement('canvas'),
-    ctx = cv.getContext('2d'),
-    r = random(1710)
-  const size = matchMedia('(pointer:coarse)').matches ? 256 : 512
-  cv.width = size * 4
-  cv.height = size * 6
+  const size = isPhone() ? 192 : isCoarse() ? 256 : 512
+  return lazyCanvasTexture(
+    () => {
+      const cv = document.createElement('canvas'),
+        ctx = cv.getContext('2d'),
+        r = random(1710)
+      cv.width = size * 4
+      cv.height = size * 6
   const rect = (x, y, w, h, c) => {
     ctx.fillStyle = c
     ctx.fillRect(x, y, w, h)
@@ -197,10 +200,13 @@ export function marketAtlas() {
       rect(0, 0, 512, 512, '#14151b68')
     })
   marketPaint(tile, rect, type, ctx, r)
-  const tex = new T.CanvasTexture(cv)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 8
-  return tex
+      return cv
+    },
+    (tex) => {
+      tex.colorSpace = T.SRGBColorSpace
+      tex.anisotropy = 8
+    },
+  )
 }
 export function marketFacade(batch, models, w, p, b) {
   const { h, seed, width: W } = w,

@@ -1,6 +1,7 @@
 // Railway insets of Héroes del Chaco and 6 de Agosto. Four surfaces share
 // the same cross-section, from the dusty yard to the asphalt by the market.
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { random } from './path'
 
 const scale = 112,
@@ -197,10 +198,12 @@ function surfaceAt(segment, z, section) {
 }
 
 export function railway(track) {
+  const texScale = isPhone() ? 0.5 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = width * 4
-  canvas.height = height
+  canvas.width = width * 4 * texScale
+  canvas.height = height * texScale
   const c = canvas.getContext('2d')
+  if (texScale !== 1) c.scale(texScale, texScale)
   for (let i = 0; i < 4; i++) {
     c.save()
     c.translate(width * (i + 0.5), 0)
