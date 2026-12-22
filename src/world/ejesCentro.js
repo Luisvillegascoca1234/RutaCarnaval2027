@@ -152,16 +152,26 @@ export function juntoAlFrente(x,z,u,v) {
 const celdas=new Map()
 const indice=x=>Math.floor(x/64)
 const clave=(x,z)=>x*1024+z
-for(const t of tramos){
-  const [x,z]=t.punto(0,t.mitad),[a,b]=t.punto(t.L,t.mitad)
-  const radio=t.mitad+(t.ensanche||0)+15
+function abrir(x,z,a,b,radio){
+  const L=Math.hypot(a-x,b-z),dx=(a-x)/L,dz=(b-z)/L
   for(let i=indice(Math.min(x,a)-radio);i<=indice(Math.max(x,a)+radio);i++)
     for(let j=indice(Math.min(z,b)-radio);j<=indice(Math.max(z,b)+radio);j++){
       const id=clave(i,j)
       if(!celdas.has(id))celdas.set(id,[])
-      celdas.get(id).push({x,z,dx:t.dx,dz:t.dz,L:t.L,r2:radio*radio})
+      celdas.get(id).push({x,z,dx,dz,L,r2:radio*radio})
     }
 }
+for(const t of tramos)abrir(...t.punto(0,t.mitad),...t.punto(t.L,t.mitad),t.mitad+(t.ensanche||0)+15)
+// Cuadras de fachadas sin eje, que no abren paso por sí solas. La calle se ve
+// entera y sin esto se cortaba a media cuadra, sin nada delante.
+for(const eje of [
+  [[-1089,706],[-1067,639]], // Camacho, de Caro a Tupiza
+  [[-1414.65,721.55],[-1410.39,715.59],[-1404.72,695.74],[-1406.14,682.68],[-1411.25,669.92],[-1417.49,658.85],[-1440.18,630.48],[-1444.44,623.11],[-1444.44,615.45],[-1437.06,590.76]], // Pasaje Baptista 2
+  [[-1640,1165],[-1671,1154]], // Sucre, al pie de las gradas
+  [[-997,702],[-1005,726]], // Washington, al norte de Caro
+  [[-1545,1305],[-1518,1312]], // Bajada junto a las canchas
+  [[-748,272],[-718,271]], // Aroma, de La Paz a Soria Galvarro
+])for(let i=1;i<eje.length;i++)abrir(...eje[i-1],...eje[i],10)
 
 export function zonaPaseo(x,z,distanciaRuta) {
   if(distanciaRuta<=240 || enIngavi(x,z) || enUnion(x,z) || enPlaya(x,z) || pisoMontesinos(x,z) || pisoPresidente(x,z) || pisoConchupata(x,z))return true
