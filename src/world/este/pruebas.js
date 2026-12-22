@@ -59,6 +59,8 @@ export const pruebas = {
     ['Rotonda Ex-Terminal por el sur', [160, 243], [179, 242]],
     ['Paso norte de la mediana de Brasil', [159.3, 277.6], [173.3, 281.5]],
     ['Paso sur de la mediana de Brasil', [135.2, 374.4], [148.5, 378.1]],
+    ['Plataforma del sur de la terminal, de Raika a Brasil', [31.5, 358.5], [121, 378]],
+    ['Plataforma de la terminal entre los puestos y el parterre', [150, 262], [112, 243]],
   ],
   cerrado: [
     ['la isleta de la Rotonda Ex-Terminal', 170, 236],

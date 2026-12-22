@@ -120,6 +120,8 @@ const plazas = new Map([
   ['-968.39,1612.37', 0xb2a99b],
   ...suelosZonas,
 ])
+// Las plataformas elevadas sobre la calzada llevan además su bordillo.
+const conBordillo = new Set(suelosZonas.filter(([, , borde]) => borde).map(([id]) => id))
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
 function basicParcelar(ring, i) {
@@ -913,6 +915,11 @@ export function createCityCore(scene, options = {}) {
   }
   for (const ring of data.parks) {
     const jardin = pavimentoJardin(ring)
+    if (conBordillo.has(ring[0].join())) {
+      const borde = [...ring].reverse()
+      kerb(borde)
+      if (!centro) pendingKerbRings.push(borde)
+    }
     if (jardin) floor([ring], 0.123, stone.set(jardin))
     else if (ring.every(([x, z]) => nearest(x, z).dist > 9))
       floor([ring], 0.06, stone.set(0xaede7e))

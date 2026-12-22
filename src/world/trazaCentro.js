@@ -1,6 +1,6 @@
 import data from './city.json'
 import { callesSur } from './bordeSur'
-import { medianaBrasil, isleta } from './este/isletas'
+import { medianaBrasil, plataformaTerminal, isleta } from './este/isletas'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -23,9 +23,11 @@ function rotular([nombre,tipo,puntos]) {
 }
 
 // El mapa une en una cuña sin ancho las tres isletas de la avenida Brasil y
-// tapa los dos pasos de coches entre ellas.
+// tapa los dos pasos de coches entre ellas. Al sur de la terminal ponía un
+// triángulo de acera en la calzada de Raika Bakovic y dejaba sin losa la plataforma.
 const partidas = {
   '142.29,376.5': medianaBrasil.map((m) => [0, isleta(...m)]),
+  '25.62,361.27': [[0, plataformaTerminal]],
 }
 
 export default {

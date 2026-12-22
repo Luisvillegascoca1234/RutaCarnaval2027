@@ -1,6 +1,6 @@
 // Árboles, postes, escaleras, muros y puestos de la zona este.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
-import { arriates, centroEsqueleto, centroOporto, centroPlacita, centroRecinto, deposito, depositos, esqueleto, explanada, jardineras, oporto, paseoEste, placita, recinto, rotonda, rotulosOporto } from './piezas'
+import { arriates, centroAroma, centroEsqueleto, centroOporto, centroPlacita, centroRecinto, deposito, depositos, esquinaAroma, esqueleto, explanada, jardineras, oporto, paseoEste, placita, puestosTerminal, recinto, rotonda, rotulosOporto } from './piezas'
 import { medianaBrasil, rotondaTerminal } from './isletas'
 import { centroTerminal, ovaloTerminal, rotulosTerminal, terminal } from './terminal'
 
@@ -20,6 +20,9 @@ export function conjuntosEste(conjunto, piezas) {
   // Por isleta: [centro, largo] de cada arriate, en fracción del eje y metros, y farolas.
   const camas = [[[[.55, 6.4]], [.16]], [[[.1, 10], [.29, 11], [.5, 11], [.71, 11], [.9, 9]], [.02, .4, .81]], [[[.5, 9]], []]]
   medianaBrasil.forEach(([p, q, ancho], i) => conjunto(...p, Math.atan2(q[1] - p[1], q[0] - p[0]), arriates(p, q, ancho, ...camas[i])))
+  conjunto(...centroAroma, esquinaAroma)
+  conjunto(104, 238, .2606, puestosTerminal([[37, 8.8, 7, 4], [-34, 4.6, 5, 5.5]],
+    [[25, 3.6], [28.4, 3.4], [31.8, 3.2], [35.2, 3.3], [38.6, 3.8], [42, 5.4], [-40, -2.6], [-36.4, -3], [-32.8, -3], [-29.2, -2.6]]))
   // Arbolado de la acera norte, que no tiene calzada propia en el mapa.
   conjunto(285.77, 241.41, .2387, (_, arbol) => { for (const s of [14, 34, 54, 76]) arbol(s, 1.6, 5.4 + s % 3 * .4, 'bare'); return () => {} })
   conjunto(278.96, 195.54, 1.7996, paseoEste(piezas.banco, piezas.farol))
