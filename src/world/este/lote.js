@@ -13,14 +13,15 @@ export const lote = (fin, h, color, baja, altas, datos = {}) => ({ fin, h, color
 // Muro de cierre de un patio, con la casa del fondo si se ve: casa: { d, h, color, altas… }.
 export const tapia = (fin, h, color, baja, datos = {}) => lote(fin, h, color, baja, null, { tapia: 1, ...datos })
 
-const ladrillo = 0xb0705a, adobe = 0xa98f72
-const calcular = (lista) => {
-  let s0 = 0
+const ladrillo = 0xab8574, adobe = 0xa98f72
+// Tras un chaflán la acera empieza en `ini`: las abscisas siguen midiéndose desde la esquina.
+const calcular = (lista, ini = 0) => {
+  let s0 = ini
   return lista.map(({ fin, h, color, baja, altas, datos }) => {
     const o = [s0, fin], w = +(fin - s0).toFixed(2), { tapia, estilo = 'casaEs', lat, cub, ...resto } = datos
     s0 = fin
     const visible = cub && cub[0] !== 'plana'
-    const p = predio(w, estilo, h, lat ?? (h > 4.4 ? ladrillo : adobe), [], {
+    const p = predio(w, estilo, h, lat && lat !== 0xb5745d ? lat : h > 4.4 ? ladrillo : adobe, [], {
       o, f: color, muroHasta: 0, sinBajante: true, sinPlaca: true,
       ...(baja && { baja }), ...(altas && { altas }), ...(cub && { cub }),
       ...(visible && { customRoof: true }), ...(tapia && { fondo: .28, customRoof: true, tapia: 1 }), ...resto,
@@ -30,15 +31,19 @@ const calcular = (lista) => {
 }
 // Izquierda → derecha es S→N en la acera oeste y E→O en la sur: el motor pide
 // los predios de norte a sur y de oeste a este.
-const lado = (invertir) => (clave, lista, opciones = {}) => {
-  const [x, z] = clave.split(',').map(Number), p = calcular(lista)
+const lado = (invertir) => (clave, lista, { ini, ...opciones } = {}) => {
+  const [x, z] = clave.split(',').map(Number), p = calcular(lista, ini)
   return acera(x, z, invertir ? p.reverse() : p, { aparcar: [], ...opciones })
 }
 export const oeste = lado(true), sur = lado(true), este = lado(false), norte = lado(false)
 export const calle = cuadra
 
 // Casa baja con antejardín: muro o verja de h metros y la vivienda detrás.
-export const antejardin = (fin, h, muro, puertas, casa, datos = {}) =>
-  tapia(fin, h, muro, puertas, { casa: { d: 3.2, h: 2.9, hondo: 8, cub: ['chapa', 1, 0xaaa398], ...casa }, ...datos })
+// Entre 1,2 y 1,9 m es murete con verja, salvo que se anote `verja: 0` o su propia reja.
+const verjas = [0x2e2d2e, 0xe6e4dc, 0x7e3330, 0x2e2d2e, 0x84878a, 0x3f6f54]
+export const antejardin = (fin, h, muro, puertas, casa, datos = {}) => {
+  const verja = datos.verja ?? (h >= 1.2 && h <= 1.9 && [h + .1, verjas[Math.round(fin * 7) % 6]])
+  return tapia(fin, verja ? .72 : h, muro, puertas, { casa: { d: 3.2, h: 2.9, hondo: 8, cub: ['chapa', 1, 0xaaa398], ...casa }, ...datos, verja: verja || undefined })
+}
 // Rótulo: texto, centro, altura, ancho, alto, fondo (null = pintado), tinta y resalte.
 export const rotulo = (t, s, y, a, h, fondo, tinta, sale = .08) => [t, s, y, a, h, fondo, tinta, fondo == null && sale === .08 ? .02 : sale]

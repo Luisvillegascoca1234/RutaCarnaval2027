@@ -12,7 +12,7 @@ export const tonos = {
 const medidas = {
   p: [.95, 2.15, .08], d: [1.4, 2.3, .08], g: [2.8, 2.5, .06], m: [2.6, 2.5, .06], c: [2.6, 2.6, .08],
   t: [1.3, 2.3, .08], e: [2.4, 2.1, .35], v: [1.4, 1.25, 1], r: [1.4, 1.25, 1], k: [1, 1.2, 1],
-  j: [2.6, 2.3, .06], h: [1.5, 1.3, .95], b: [1.3, 2.15, .1], f: [3, 1.4, .9], x: [1.4, 1.25, .95], l: [3, 2, .1], a: [2.2, 2.35, .08], s: [1.6, 2.2, .1],
+  w: [2.4, 1.6, .75], j: [2.6, 2.3, .06], h: [1.5, 1.3, .95], b: [1.3, 2.15, .1], f: [3, 1.4, .9], x: [1.4, 1.25, .95], l: [3, 2, .1], a: [2.2, 2.35, .08], s: [1.6, 2.2, .1],
 }
 // Ladrillo sin revocar: cualquier muro de este color se dibuja con su aparejo.
 export const LAD = 0xb5745d
@@ -53,6 +53,18 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
         case 't': vano(g, detalle, ['tienda', f, b, h, c, y, o]); break
         case 'j': vano(g, detalle, ['tijera', f, b, h, c, y, o]); break
         case 'k': vano(g, detalle, ['bloque', f, b, h, c, y, o]); break
+        case 'w': {
+          // Mirador: cuerpo saliente con antepecho, losa y cristal también en los costados.
+          const sale = .62, y0 = y - .62, y1 = y + h + .22, col = p.mira ?? p.ca ?? (p.lad ? LAD : p.f ?? p.color)
+          if (!detalle) {
+            box(x, (y0 + y1) / 2, sale / 2, b, y1 - y0, sale, col === LAD ? 0xa9664f : col)
+            if (col === LAD) g.mosaico(x, (y0 + y1) / 2, sale + .004, b, y1 - y0, 0xf3e3d8, 'ladrillo', 2.3, 2.34)
+            for (const e of [y0, y1]) box(x, e, sale / 2 + .04, b + .12, .14, sale + .1, p.losas ?? 0xc9c2b4)
+            for (const s of lados) box(x + s * b / 2, y + h / 2, sale / 2, .05, h, sale - .2, 0x3a444c)
+          }
+          ventana(g, detalle, x, y + h / 2, b - .24, h, c, 'visillo', sale + .02, b > 1.9 ? 3 : 2)
+          break
+        }
         case 'v': case 'r': case 'e': case 'f': {
           const n = q.t === 'f' ? Math.max(2, Math.round(b / 1.1)) : b > 1.7 ? 3 : 2
           if (marco != null && !detalle) {
@@ -115,6 +127,13 @@ function obra(g, detalle, y0, y1, plantas, d = 0, c = 0xf3e3d8) {
   for (const y of plantas) box(W / 2, y - .1, d + .03, W, .24, .08, 0xb4aea3)
 }
 
+// La calamina natural brilla: los grises de la ortofoto se aclaran a pie de calle.
+function calamina(c) {
+  if (c == null) return c
+  const v = [c >> 16, c >> 8 & 255, c & 255], claro = Math.max(...v) - Math.min(...v) < 44
+  return claro ? v.reduce((s, q) => s * 256 + Math.round(q + (236 - q) * .52), 0) : c
+}
+
 function volumenPropio(g, h, fondo, c) {
   // Cuerpo retirado detrás de una tapia: tres muros y la losa.
   const { W, quad } = g
@@ -125,7 +144,7 @@ function volumenPropio(g, h, fondo, c) {
 }
 
 export function casaEs(g, detalle) {
-  const { W, p, box, band, panel, label } = g, H = g.H
+  const { W, p, box, band, panel, label, railing } = g, H = g.H
   const [s0, s1] = p.o ?? [0, W], X = (s) => (s - s0) / (s1 - s0) * W
   const f = p.f ?? p.color, plantas = Array.isArray(p.altas) ? p.altas : p.altas ? Array(p.n ?? 1).fill(p.altas) : []
   const base = plantas.length ? p.base ?? 2.9 : H, pret = p.pret ?? (p.cub ? .1 : .3)
@@ -166,14 +185,22 @@ export function casaEs(g, detalle) {
       g.round(X(s), y + 1, y + 1.2, -2, r, 0x28282b, .2, 10)
     }
   } else {
-    if (p.rota) for (const [a, b, y0, y1, n, c] of p.rota) roturas(g, X(a), X(b), y0, y1, n, c)
+    if (p.rota) for (const [a, b, y0, y1, n, c] of p.rota) roturas(g, X(a), X(b), y0, y1, n, c ?? tinte(f, .84))
     for (const s of p.med || []) { panel(X(s), 1.65, .04, .34, .44, 0xcfcdc5); panel(X(s), 1.71, .05, .18, .15, 0x34393a) }
     for (const [s, y, r, o] of p.tigo || []) tigoMural(g, X(s), y, r, o)
     if (p.varillas) for (let a = .13, n = Math.max(1, Math.round(W / 4)), i = 0; i <= n; i++)
       for (const k of lados) box(Math.min(W - .2, Math.max(.2, i * W / n)) + k * .07, H + .45, -.2, .025, .95, .025, 0x6d4a3a)
   }
   if (p.zoc) zocalo(g, detalle, 0, W, ...p.zoc)
-  if (p.baja) vanos(g, detalle, p.baja, 0, base, X, p)
+  if (p.verja) {
+    // Verja sobre el murete del antejardín, entre pilares.
+    const [alto, c] = p.verja, n = Math.max(1, Math.round(W / 3.2)), t = tinte(f, 1.12)
+    if (!detalle) {
+      g.mosaico(W / 2, H / 2, .012, W, H, t, 'piedra', 1.9, 1.9)
+      for (let i = 0; i <= n; i++) box(Math.min(W - .17, Math.max(.17, i * W / n)), (alto + .12) / 2, -.12, .34, alto + .12, .34, t)
+    } else for (let i = 0; i < n; i++) railing((i + .5) * W / n, H + .04, -.12, W / n - .34, alto - H - .04, c)
+  }
+  if (p.baja) vanos(g, detalle, p.baja, 0, p.tapia ? Math.max(base, 2.9) : base, X, p)
   plantas.forEach((t, i) => t && vanos(arriba, detalle, t, niveles[i], hp, X, p))
   for (const [a, b, y, c = cemento, sale = .8, forja] of p.bal || []) {
     const x = (X(a) + X(b)) / 2, w = X(b) - X(a)
@@ -200,7 +227,8 @@ export function casaEs(g, detalle) {
     if (tipo === 'hastial') hastial(g, detalle, sube, color ?? 0x9a8a80, vuelo, d)
     else if (tipo === 'agua') agua(g, detalle, sube, color ?? 0x9a8a80, vuelo)
     else if (tipo !== 'plana') {
-      const t = { tipo, sube, vuelo: vuelo + d, color, fondo: p.fondo, hastial: p.color }
+      // Las cubiertas bajas se ven desde la calle con toda su caída.
+      const t = { tipo, sube: H < 5.4 && sube >= .5 ? Math.max(sube, Math.min(1.75, (p.fondo ?? 7) * .21)) : sube, vuelo: vuelo + d, color: calamina(color), fondo: p.fondo, hastial: p.color }
       if (detalle && tipo !== 'chapa' || !detalle) tejado(g, detalle, t)
     }
   }
@@ -208,8 +236,8 @@ export function casaEs(g, detalle) {
   // Casa retirada tras la tapia.
   for (const q of [p.casa ?? []].flat()) {
     const a = q.s ? X(q.s[0]) : 0, b = q.s ? X(q.s[1]) : W, e = g.plano(a, -q.d, b, -q.d), hondo = q.hondo ?? 7
-    if (!detalle) volumenPropio(e, q.h, hondo, q.lat ?? 0xb0705a)
-    casaEs({ ...e, H: q.h, w: { ...e.w, width: b - a }, p: { color: 0xb0705a, fondo: hondo, ...q, o: q.s ?? p.o, casa: null } }, detalle)
+    if (!detalle) volumenPropio(e, q.h, hondo, q.lat && q.lat !== LAD ? q.lat : 0xab8574)
+    casaEs({ ...e, H: q.h, w: { ...e.w, width: b - a }, p: { color: 0xab8574, fondo: hondo, ...q, o: q.s ?? p.o, casa: null } }, detalle)
   }
 }
 
