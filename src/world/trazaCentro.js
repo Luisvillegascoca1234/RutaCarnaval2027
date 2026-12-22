@@ -23,6 +23,8 @@ const movidos=new Map([
   ['-1042.72,1446.13',[-1042.2,1446.3]],['-891.51,1591.38',[-890.8,1591.6]],['-923.85,1682.16',[-922.8,1682.5]],['-963.86,1791.38',[-962.8,1791.8]],
   // Bajada de Cochabamba al paso a desnivel, por la calzada y no por el bordillo (sureste/trazado.js).
   ['-390.22,1032.78',[-389.6,1034.5]],
+  // Ayacucho al llegar a la 6 de Agosto, en el medio de la calle ya estrechada.
+  ['-336.32,1173.21',[-337,1175.2]],
 ])
 function rotular([nombre,tipo,puntos]) {
   const p=puntos.map(q=>movidos.get(q.join())??q), via=[nombre,tipo,p]

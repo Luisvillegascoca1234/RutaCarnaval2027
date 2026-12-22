@@ -52,6 +52,10 @@ export function anchosSureste(align, _, mover) {
   align(2.1, [-480.09, 1022.2, -405.45, 1040.74], [-481.18, 1020.38, -403.58, 1039.66])
   align({ oeste: 5.6 }, [-296.03, 1047.52, -387.33, 1025.35], [-294.93, 1049.32, -389.26, 1026.65])
   align({ oeste: 4.5 }, [-390.72, 1046.71, -301.26, 1068.01], [-391.77, 1044.92, -299.42, 1066.9])
+  // Ayacucho, de Velasco Galvarro a 6 de Agosto: de doce metros a once y medio. La acera
+  // norte baja entera; el chaflán de siete metros la une a la esquina de la avenida.
+  align({ oeste: 2.6 }, [-333.58, 1165.79, -417.12, 1139.34], [-334.1, 1167.2, -418.96, 1140.33])
+  mover([-333.58, 1165.79, -334.85, 1169.79])
 }
 
 // Aristas que no son fachada: 'x,z' del vértice inicial en el contorno original.

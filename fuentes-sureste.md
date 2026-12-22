@@ -125,6 +125,7 @@ correctas, se descontó antes de repartir lo que sobraba entre los dos lados.
 | --- | --- | --- | --- |
 | Cochabamba, de Pagador a Velasco Galvarro | 11,8 m | 15,8 m | 11,8 m |
 | Cochabamba, de Velasco Galvarro a 6 de Agosto | 12,3–13,4 m | 15,2–20,8 m | 12,3 m en Velasco, 16,5 a media cuadra y 20,8 en la avenida |
+| Ayacucho, de Velasco Galvarro a 6 de Agosto | 11,3 m, y 12,5 m junto a Velasco | 14,1–15,6 m | 11,6–12,1 m |
 
 Las esquinas de la 6 de Agosto son ruta y no se movieron: donde el muro nace en
 ellas, el paño gira y aún sobra ancho hacia la avenida.
