@@ -175,7 +175,7 @@ export function bandejasAvenidas(conjunto) {
         paño([0, .42, m], [D, .42, m], [D, .42, -m], [0, .42, -m], cesped)
         for (let s = .5, j = 0; s < D - .5; s += .16 + r() * .3, j++) {
           const d = (r() * 2 - 1) * (m - .5), w = .12 + r() * .22, a = r() * 3.14, x = Math.cos(a) * w, z = Math.sin(a) * w, y = .424 + (j % 7) * .002
-          paño([s - x, y, d - z], [s + z * .7, y, d - x * .7], [s + x, y, d + z], [s - z * .6, y, d + x * .6], r() < .05 ? 0x7d7a4c : tinte(cesped, .88 + .26 * r()))
+          paño([s - z * .6, y, d + x * .6], [s + x, y, d + z], [s + z * .7, y, d - x * .7], [s - x, y, d - z], r() < .05 ? 0x7d7a4c : tinte(cesped, .88 + .26 * r()))
         }
         // Alcorque de tierra al pie de cada árbol.
         for (const [s, d] of arboles) tubo(s, .43, d, .62, .03, 0x7d6b52)
