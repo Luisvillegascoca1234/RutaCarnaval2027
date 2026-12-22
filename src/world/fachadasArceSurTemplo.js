@@ -221,7 +221,7 @@ function paseoArcS(g, detalle) {
   }
   if (!detalle) {
     // Plataforma baja, con su solado, y la escalerilla junto al hospital.
-    piso(-2, 10, 0, 10.35, T1, solado); piso(2.6, 10, 10.35, 12.3, T1, solado)
+    quad([-.5, T1, 10.35], [10, T1, 10.35], [10, T1, 0], [-1.85, T1, 0], solado); piso(2.6, 10, 10.35, 12.3, T1, solado)
     gradas(-2.4, 2.6, 10.5, 12.25, 10.15, T1, 0x8e8a83); caja(g, -1.4, 2.6, 9, T1, 10.2, 10.42, 0x77736c); caja(g, -1.4, 2.6, T1, T1 + .45, 10.2, 10.42, blanco)
     // Primer tramo: gradas blancas, césped en talud y gradas grises.
     gradas(10, 19.4, 2.5, 5.3, T1, T2, 0xe9e6de); gradas(10, 19.4, 8.8, 12.2, T1, T2, gris)
