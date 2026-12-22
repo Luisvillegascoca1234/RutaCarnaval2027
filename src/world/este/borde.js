@@ -1,6 +1,8 @@
 // Lo que se ve al otro lado del límite este además de las casas: la plazuela de
 // Villarroel, la cancha de León, árboles, postes, faroles y algún coche parado.
 // No se pisa, así que nada lleva colisión salvo la que añaden los árboles.
+import { enAcera } from '../enAcera'
+import { seguirTrazado } from '../seguirMuro'
 import { arco, explanada, lienzo } from './piezas'
 import { arriate, farolGlobo, losas, reja, suelo } from './plazas'
 
@@ -109,12 +111,26 @@ const redonda = (obstaculo) => {
 // Jardín triangular de la avenida Tacna, visto entre las casas.
 const jardin = (puntos, arboles) => (_, arbol) => { for (const [s, d, h] of arboles) arbol(s, d, h, 'bare'); return ({ paño }) => suelo(paño, puntos, .2, 0x8f8c62) }
 
+// Un palo no pisa la calzada: si su sitio cae fuera de la acera o en el mismo
+// bordillo, se arrima a la fachada lo justo. Sin acera cerca se queda donde está.
+const holgura = .3
+const alPie = ({ x, z, giro }, s, d) => {
+  const u = Math.cos(giro), v = Math.sin(giro)
+  const libre = (e) => [[0, 0], [holgura, 0], [-holgura, 0], [0, holgura], [0, -holgura]].every(([a, b]) => {
+    const [p, q] = seguirTrazado(x + s * u - e * v, z + s * v + e * u)
+    return enAcera(p + a, q + b)
+  })
+  for (let k = 0; k <= 1; k += .05) for (const e of [d - Math.sign(d) * k, d + Math.sign(d) * k]) if (libre(e)) return e
+  return d
+}
+
 export function conjuntosBorde(conjunto) {
   for (const [a, b, arboles, postes, faroles] of frentes) {
     const { x, z, giro } = frente(a, b)
     conjunto(x, z, giro, (_, arbol) => {
-      for (const [s, d, h, forma] of arboles) arbol(s, d, h, forma)
-      return (g) => { for (const [s, d, h, m] of postes) poste(g, s, d, h, m ? madera : hormigon); for (const f of faroles) farol(g, ...f) }
+      const pie = (s, d) => alPie({ x, z, giro }, s, d)
+      for (const [s, d, h, forma] of arboles) arbol(s, pie(s, d), h, forma)
+      return (g) => { for (const [s, d, h, m] of postes) poste(g, s, pie(s, d), h, m ? madera : hormigon); for (const [s, d, color] of faroles) farol(g, s, pie(s, d), color) }
     })
   }
   conjunto(306.56, 639.49, .2898, cancha)

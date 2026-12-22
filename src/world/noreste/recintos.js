@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from 'three'
+import { moverEntero } from '../moverEntero'
 
 // Lo que asoma detrás de los límites del noreste: el parque de Sargento Flores,
 // el regimiento con su coliseo y su pórtico, la gasolinera y la rotonda de la
@@ -208,7 +209,8 @@ const enVerja = (s, d) => [-777.1 - .1044 * s - .9945 * d, -395.13 - .9945 * s +
 const alNorte = (s, d) => [-788.17 - .1058 * s - .9944 * d, -500.41 - .9944 * s + .1058 * d]
 function cuartelLaPaz(conjunto) {
   // Vista desde la avenida: s crece hacia el sur y d hacia el fondo.
-  conjunto(-786.6, -495.9, PI / 2, () => (g) => {
+  // El pórtico avanza de una pieza con el muro norte, que toca su primera torre.
+  conjunto(...moverEntero(-786.6, -495.9, PI / 2, -4.5), () => (g) => {
     const { caja, tubo, viga } = g
     for (const k of lados) {
       garita(g, k * 4.5, 0, 2, 2.2, 6.4, k)
@@ -222,11 +224,11 @@ function cuartelLaPaz(conjunto) {
     }
     caja(0, 5.55, 0, 7.2, 1.5, .5, 0xc0502e); caja(0, 5.55, -.28, 7, 1.3, .03, 0xcc5a34)
     for (const k of lados) disco(g, k * 2.9, 5.55, -.32, .46, 0, 0x2a2422, 14)
-    caja(0, .1, 14, 6.6, .06, 27, 0xa7a39a); for (const k of lados) { caja(k * 3.5, .4, 14, .3, .8, 26, 0xc9c0a8); for (let d = 3; d < 26; d += 4) { caja(k * 3.5, .75, d, .55, 1.5, .55, ocre); caja(k * 3.5, 1.55, d, .7, .1, .7, 0xd9cdb4) } }
+    caja(0, .1, 16, 6.6, .06, 31, 0xa7a39a); for (const k of lados) { caja(k * 3.5, .4, 16, .3, .8, 30, 0xc9c0a8); for (let d = 3; d < 30; d += 4) { caja(k * 3.5, .75, d, .55, 1.5, .55, ocre); caja(k * 3.5, 1.55, d, .7, .1, .7, 0xd9cdb4) } }
     tubo(-1.4, .8, 4, .04, 1.4, 0xc0502e)
-  }, { inscripciones: (escribir) => { escribir('RA-1', 1.4, .5, 0x1f1a18, (u, v) => [-u, 5.85 + v, -.34]); escribir('ELIODORO CAMACHO', 4.6, .44, 0x1f1a18, (u, v) => [-u, 5.25 + v, -.34]) } })
+  }, { entero: true, inscripciones: (escribir) => { escribir('RA-1', 1.4, .5, 0x1f1a18, (u, v) => [-u, 5.85 + v, -.34]); escribir('ELIODORO CAMACHO', 4.6, .44, 0x1f1a18, (u, v) => [-u, 5.25 + v, -.34]) } })
   // Comando: dos plantas camufladas, almenas y torre sobre el acceso.
-  conjunto(-815.4, -497, 1.4, () => (g) => {
+  conjunto(...moverEntero(-815.4, -497, 1.4), () => (g) => {
     const { caja, paño } = g, L = 58, W = 8.6, h = 6.4, e = -W / 2
     caja(0, h / 2, 0, L, h, W, ocre); camuflaje(g, [L / 2, e], [-L / 2, e], 0, h, 2)
     for (const k of lados) paño([-L / 2 - .3, h, k * (W / 2 + .4)], [L / 2 + .3, h, k * (W / 2 + .4)], [L / 2 - 4, h + 1.9, 0], [-L / 2 + 4, h + 1.9, 0], 0xb8443a)
@@ -239,7 +241,7 @@ function cuartelLaPaz(conjunto) {
       for (let q = -a / 2 + .3; q < a / 2; q += .9) caja(s + q, b + .25, e - 1.35, .5, .5, .4, 0xb9bcb2)
     }
     caja(0, 1.5, e - 1.42, 2.4, 3, .1, 0x2a2624); caja(0, 3.3, e - 1.44, 2.8, .5, .1, 0xa03a30); caja(0, 5, e - 1.44, 2.2, 1.6, .1, 0x4a5058)
-  })
+  }, { entero: true })
   const pab = (x, z, giro, ...a) => conjunto(x, z, giro, () => (g) => pabellon(g, ...a))
   pab(-807, -444, 1.47, 44, 5.4, 3.2, 0xcbb894, 0x6f3a36); pab(-838, -420, -.12, 56, 6, 3.2, 0xcbb894, 0x6f3a36); pab(...alNorte(31, 34), 1.465, 44, 8, 3.8, ocre, 0xb7a48c); pab(...alNorte(80, 26), 1.465, 30, 9, 3.6, 0xc9bfa6, 0xb4b2ac)
   // Suelo del jardín, senderos, fuente y busto.

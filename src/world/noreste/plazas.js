@@ -1,6 +1,8 @@
 // Plazas del Barrio Jardín y de la Av. Héroes del Chaco, tal como se ven en las
 // panorámicas de 2015: la cancha techada, la de básquet, la plazuela de la fuente,
 // el parque longitudinal, el triángulo de juegos y la pasarela sobre la vía.
+import { moverEntero } from '../moverEntero'
+
 const { sin, cos, PI, hypot, atan2 } = Math
 const lados = [-1, 1]
 const rojo = 0xb5403a, azul = 0x2b5f9f, naranja = 0xd2603a, ladrillo = 0xb8625a, claro = 0xe6dccb, hierro = 0x3f4447, pasto = 0x7f8c4e
@@ -32,7 +34,7 @@ const cerco = (bloqueo, pts, r = .6) => {
 
 function canchaTechada(conjunto) {
   const L = 17, W = 11.2, w = 9.7
-  conjunto(-13.15, -304.8, -1.334, (bloqueo) => {
+  conjunto(...moverEntero(-13.15, -304.8, -1.334), (bloqueo) => {
     cerco(bloqueo, [[-L, -W], [L, -W], [L, W], [-L, W], [-L, -W]])
     return (g) => {
       const { caja, tubo, viga, paño } = g
@@ -64,7 +66,7 @@ function canchaTechada(conjunto) {
       }
       for (const k of lados) for (const d of [3.5, 7]) viga([-L, alto(d) - .04, k * d], [L, alto(d) - .04, k * d], .07, 0x8d3a34)
     }
-  })
+  }, { entero: true })
   // Arenero con columpios y la jardinera redonda, al este de la cancha.
   conjunto(8, -312, 0, (bloqueo, plantar) => {
     const p = local(8, -312), hilera = [[21.5, -334], [19.8, -327.6], [18.2, -321.4], [16.6, -315.2], [15, -309], [13.4, -303], [11.8, -297]]

@@ -85,12 +85,12 @@ export const estimadas = [
   ...calle('BORDE ESTE', 'TRANSVERSAL NORTE 2', 'TRANSVERSAL NORTE 4',
     O('446.38,73.81', 'b4.6gp b12gk m22an j31cn m34.6gk j46cp j56.6cn m60.6gk j69.4sk m74gk j86.6sn d95.6rr w101.2a')),
 
-  // Callejones entre Raika Bakovic y Avenida Brasil.
+  // Callejones entre Raika Bakovic y Avenida Brasil. Sin árboles: la acera no llega a un metro.
   ...calle('CALLEJÓN ENTRE RAIKA Y BRASIL', 'RODRIGUEZ', 'HERRERA',
     E('21.59,566.87', 'm6gk j20.4sp j33.6cn b38.4sy t50.4ln m64gk j75.8rr j85cn j95.6bn j106.4cn m110.6gn d120lp m122.4an', { eje: '', postes: [30, 82] }),
-    O('41.07,445.47', 'b10.8yv m14an d19.6cn j27.6gn m40.4lk q48.6bw m61.4gk q67.4bw m72gn d78.6gn m84lk j101cn m106gk j117gp m122.6gn', { eje: '', arboles: [118], postes: [56, 104] }),
+    O('41.07,445.47', 'b10.8yv m14an d19.6cn j27.6gn m40.4lk q48.6bw m61.4gk q67.4bw m72gn d78.6gn m84lk j101cn m106gk j117gp m122.6gn', { eje: '', arboles: [], postes: [56, 104] }),
     E('-5.24,688.07', 'b8cn m12.6gp m20.8an b32.4gp j44.4cn j54.4yy j66.8bp j77.6cn j87.6cn b98gn d103.4lp m109.4yy q113.5lk', { eje: '', postes: [33, 88] }),
-    O('8.86,574.7', 'm5.4an j15cn j25.4bp j36cp j46.4sr j58.6yv j67.6cn m72an b79.4gk d91.4ga m104.4lk m113.5cn', { eje: '', arboles: [16], postes: [59.4] }),
+    O('8.86,574.7', 'm5.4an j15cn j25.4bp j36cp j46.4sr j58.6yv j67.6cn m72an b79.4gk d91.4ga m104.4lk m113.5cn', { eje: '', arboles: [], postes: [59.4] }),
     E('-34.24,800.06', 'm7.6gn m13an j21.6cn j32lp j37.4yo j46gp b57gn j69.4cv j80rr b83.4rr m93gn j105.1an', { eje: '', postes: [22, 70] }),
     O('-18.04,695.88', 'm14.6gk t26.4bw j33.6cn m36an b41sr m47gn m60.6lk q68.4lk d80.6rr j91.6cn m96gp b104.8cn', { eje: '', postes: [46, 92] })),
 

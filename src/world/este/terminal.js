@@ -6,6 +6,8 @@
 // los pasajes de boleterías, abiertos de norte a sur como en la realidad.
 //
 // Ejes locales: s crece hacia Brasil, d hacia Aroma. Origen en la torre.
+import { moverEntero } from '../moverEntero'
+
 const rosa = 0xbd7b82, rosaOscuro = 0x9b565f, beige = 0xd5cab0, blanco = 0xebe8df, cemento = 0xb1aba0
 const vidrio = 0x36464a, verde = 0x6d8a78, hierro = 0x43454a, piso = 0xb5aea3, sombra = 0x57504c, teja = 0x7c4a40
 const lados = [-1, 1]
@@ -222,10 +224,16 @@ function patios({ paño, caja }) {
   for (let d = -10; d < 44; d += 4.4) caja(42.4, .17, d, 8.4, .02, .14, 0xd9d3c2, .42)
 }
 
-// Costado de Raika Bakovic: escalera cubierta del hotel y cocheras blancas
-// en dientes de sierra, con su marquesina hacia el patio.
-function poniente({ caja, paño, tubo, viga }) {
-  const s0 = -49.6, s1 = -41.6, d = -2.2
+// Escalera cubierta del hotel, sobre Raika Bakovic. Es un cuerpo rígido: si el
+// muro de la calle cambia de sitio se corre entera y la pasarela se acorta.
+const pieEscalera = [-49.6, -2.2]
+const avance = (() => {
+  const [x, z, giro] = centroTerminal, [p, q] = moverEntero(x, z, giro, ...pieEscalera)
+  return (p - x) * Math.cos(giro) + (q - z) * Math.sin(giro)
+})()
+export function escaleraTerminal(g) {
+  const { caja, paño, tubo, viga } = haciaFuera(g, -43, 14)
+  const s0 = pieEscalera[0] + avance, s1 = s0 + 8, d = pieEscalera[1]
   // La escalera sube hacia el sur y vuelve por la pasarela de la torre.
   for (const e of [d - 1.5, d + 1.5]) {
     paño([s0, 3.2, e], [s1, 6.4, e], [s1, 7.5, e], [s0, 4.3, e], blanco)
@@ -246,6 +254,10 @@ function poniente({ caja, paño, tubo, viga }) {
   for (const e of lados) tubo(s0 - 2.4, 1.3, d - 2.6 + e * .95, .04, 2.6, 0xb04547)
   for (let i = 0; i < 9; i++) tubo(s0 + .3 + i * .55, .55, d + 2.5, .025, 1, 0xb73b3a)
   viga([s0 + .2, 1, d + 2.5], [s0 + 4.9, 1, d + 2.5], .05, 0xb73b3a)
+}
+
+// Cocheras blancas en dientes de sierra, con su marquesina hacia el patio.
+function poniente({ caja, paño }) {
   // Cocheras: ocho dientes hacia la calle.
   const D0 = 6.4, n = 8, w = 4.05
   for (let i = 0; i < n; i++) {
@@ -306,8 +318,8 @@ export function rotulosTerminal(escribir) {
   for (const [palabra, d, y] of [['HOTEL', -1, 29.6], ['TERMINAL', 1.8, 33], ['ORURO', 4.6, 31.2]])
     [...palabra].forEach((c, i) => letra(c, d, y - i * 1.75))
   for (const d of [.8, 2.9]) letra('★', d, 17.6, 1.3)
-  escribir('HOTEL TERMINAL ORURO', 4.4, .5, 0x5b5a57, (u, v) => [-49.74, 5.55 + v, -2.2 + u * .68])
 }
+export const rotuloEscalera = (escribir) => escribir('HOTEL TERMINAL ORURO', 4.4, .5, 0x5b5a57, (u, v) => [pieEscalera[0] + avance - .14, 5.55 + v, pieEscalera[1] + u * .68])
 
 // Jardín ovalado frente a la puerta sur.
 export function ovaloTerminal(obstaculo, arbol) {
