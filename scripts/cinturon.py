@@ -1,7 +1,7 @@
 """Manzanas que rodean la ciudad modelada: se ven desde el límite del paseo, no se pisan.
 
 python scripts/cinturon.py volcado.json calles.osm.json salida.json [ancho=250]
-volcado.json: contornos finales, ejes y rejilla de relieve y paseo del juego. calles.osm.json: respuesta de
+volcado.json (scripts/cinturon-datos.mjs): contornos finales, ejes y rejilla de relieve y paseo del juego. calles.osm.json: respuesta de
 Overpass con geometría. Requiere Shapely 2. Datos © OpenStreetMap contributors, ODbL.
 """
 import json, math, sys
@@ -51,16 +51,26 @@ for e in o['elements']:
 for n, k, p in d['roads']: corte.append(LineString(p).buffer(6.4 if k == 6 else 3.8 if k == 5 else 2.25, join_style=2, mitre_limit=1.25))
 libre = region.difference(unary_union([hecho.buffer(.05), unary_union(corte), cerro, dentro.difference(hecho)]))
 abrir = lambda q, r: q.buffer(-r, join_style=2, mitre_limit=1.5).buffer(r, join_style=2, mitre_limit=1.5)
-bloques, medianeras, viejas, filas, recintos = [], [], set(), [], []
+bloques, medianeras, viejas, filas, recintos, tapan = [], [], set(), [], [], []
 arbolM = shapely.STRtree(muros); arbolB = shapely.STRtree(bordillos)
 pack = lambda r: [[round(a, 2), round(b, 2)] for a, b in r.coords[:-1]]
 claves = {','.join(map(str, p)) for t, *rs in d['blocks'] for r in rs for p in r}
 num = lambda v: str(int(v)) if v == int(v) else repr(v)
 clave = lambda p: num(p[0]) + ',' + num(p[1])
 nuevos = []
+# Una fachada ya levantada no puede quedar tapada por una manzana nueva pegada a ella.
+declaradas = set(d['declaradas']); caras = []
+for (t, *rs), orig in zip(d['blocks'], d['orig']):
+    for r, s in zip(rs, orig):
+        if t == 1 and len(r) == len(s): caras += [LineString([a, r[(i + 1) % len(r)]]) for i, a in enumerate(r) if clave(s[i]) in declaradas]
+caras = unary_union(caras)
+# Delante de ella queda al menos el ancho de una calle.
+cerca = [p for p in partes(abrir(libre, 6)) if caras.intersection(p.buffer(3.2)).length > 6]
+libre = libre.difference(unary_union([caras.buffer(8.5, cap_style='flat').intersection(p) for p in cerca]))
 for pieza in partes(abrir(libre, 6)):
     if pieza.area < 600: continue
     pieza = Polygon(pieza.exterior, [h for h in pieza.interiors if Polygon(h).area > 60]).simplify(.55)
+    if caras.intersection(pieza.buffer(3.2)).length > 6: tapan.append(pieza); continue
     # Manzana cortada por la extracción: el resto comparte medianera con lo hecho.
     ve = [bordillos[i] for i in arbolB.query(pieza.buffer(.6)) if bordillos[i].distance(pieza) < .6 and bordillos[i].buffer(.7).intersection(pieza.exterior).length > 7]
     junto = unary_union([pieza.buffer(.35, join_style=2)] + ve).buffer(0)
@@ -116,10 +126,11 @@ for (t, *rs), orig in zip(d['blocks'], d['orig']):
         if len(r) != len(s): continue
         for i, a in enumerate(r):
             b = r[(i + 1) % len(r)]; L = math.dist(a, b)
-            if L > 6 and all(nb.distance(Point(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)) < 2.2 for f in (.12, .5, .88)): viejas.add(clave(s[i]))
+            if clave(s[i]) not in declaradas and L > 6 and all(nb.distance(Point(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)) < 2.2 for f in (.12, .5, .88)): viejas.add(clave(s[i]))
 json.dump(dict(blocks=bloques, medianeras=medianeras, cortes=sorted(viejas), recintos=recintos), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(filas, open(out.replace('.json', '-aristas.json'), 'w'), ensure_ascii=False)
 from collections import Counter
+print('descartadas por tapar fachadas:', [(round(p.centroid.x), round(p.centroid.y), round(p.area)) for p in tapan])
 print(len(nuevos), 'manzanas', n, 'cuerpos', len(filas), 'fachadas', round(sum(f['L'] for f in filas)), 'm · medianeras', len(medianeras), '+', len(viejas))
 for z in ('noreste', 'este', 'sureste', 'oeste'):
     F = [f for f in filas if f['zona'] == z]; print(z, len({f['m'] for f in F}), 'manzanas', round(sum(f['L'] for f in F)), 'm · se ven', round(sum(f['L'] for f in F if f['visto'])), 'm · a menos de 60 m', round(sum(f['L'] for f in F if f['visto'] and f['dist'] < 60)), 'm')
