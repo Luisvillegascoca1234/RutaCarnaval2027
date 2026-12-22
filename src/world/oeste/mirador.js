@@ -18,7 +18,7 @@ function hiladas(l, detalle, x, y, b, h, d = .02) {
   for (let k = 1, n = round(b / .5); k < n; k++) l.panel(x - b / 2 + k * b / n, y, d + .01, .016, h, 0xad7a66)
 }
 // Chapa ondulada a un agua: planchas de tono desigual entre dos aristas.
-function chapa(g, a0, a1, [d0, y0], [d1, y1], tonos, r, z0 = y0, z1 = y1) {
+export function chapa(g, a0, a1, [d0, y0], [d1, y1], tonos, r, z0 = y0, z1 = y1) {
   const n = max(2, round((a1 - a0) / .85)), f = (i) => i / n, m = (p, q, t) => p + (q - p) * t
   for (let i = 0; i < n; i++) for (const [s, t] of [[0, .52], [.5, 1]]) {
     const P = (k, u) => [m(a0, a1, f(k)), m(m(y0, z0, f(k)), m(y1, z1, f(k)), u) + (s ? 0 : .012), m(d0, d1, u)]
@@ -26,7 +26,7 @@ function chapa(g, a0, a1, [d0, y0], [d1, y1], tonos, r, z0 = y0, z1 = y1) {
   }
 }
 // Cuerpo con el pie en el terreno y la coronación en y; e es el grueso hacia atrás.
-function cuerpo(g, a0, a1, y0, y1, d0, d1, c, l = tinte(c, .9)) {
+export function cuerpo(g, a0, a1, y0, y1, d0, d1, c, l = tinte(c, .9)) {
   const T = terreno(g), b = min(T(a0, d0), T(a1, d0), T(a0, d1), T(a1, d1)) - .6, q = (p, u, s, t, k) => g.quad(p, u, s, t, k)
   q([a0, b, d0], [a1, b, d0], [a1, y1, d0], [a0, y0, d0], c); q([a1, b, d0], [a1, b, d1], [a1, y1, d1], [a1, y1, d0], l)
   q([a1, b, d1], [a0, b, d1], [a0, y0, d1], [a1, y1, d1], l); q([a0, b, d1], [a0, b, d0], [a0, y0, d0], [a0, y0, d1], l)

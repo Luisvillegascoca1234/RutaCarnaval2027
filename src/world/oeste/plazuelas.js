@@ -96,7 +96,35 @@ function patioColegio(conjunto) {
   })
 }
 
+// Muro azul que separa la Panamericana del camino de tierra bajo la roca, con
+// la máscara de diablo en mosaico de su punta norte. Los lemas no se copian.
+function muroPanamericana(conjunto, altitude) {
+  const X = -1756, Z = 1370, P = [[-1750.5, 1349], [-1757, 1378], [-1761, 1390]], azul = 0x2f66a0, crudo = 0xa39a8c
+  const tramos = P.slice(1).map(([x, z], k) => { const [a, b] = P[k], L = hypot(x - a, z - b); return { a, b, L, u: (x - a) / L, v: (z - b) / L } })
+  // s metros desde la punta norte; e, hacia la calzada.
+  const en = (s, e = 0) => { const t = s > tramos[0].L ? tramos[1] : tramos[0], q = t === tramos[0] ? s : s - tramos[0].L; return [t.a + t.u * q + t.v * e, t.b + t.v * q - t.u * e] }
+  const L = tramos[0].L + tramos[1].L
+  conjunto(X, Z, 0, () => ({ paño, tubo }) => {
+    const S = (s) => altitude(...en(s)), p = (s, y, e) => { const [x, z] = en(s, e); return [x - X, S(s) + y, z - Z] }
+    const cara = (s, y, S1, Y, c, e = .16) => { for (let k = 0, n = max(1, round((S1 - s) / 2.4)); k < n; k++) { const a = s + (S1 - s) * k / n, b = s + (S1 - s) * (k + 1) / n; paño(p(a, y, e), p(b, y, e), p(b, Y, e), p(a, Y, e), c) } }
+    cara(0, -.6, 1.2, 2.2, crudo, .15); cara(1.2, .55, 7.4, 2.2, 0xdcdad3, .15); cara(1.2, -.6, 7.4, .55, azul, .15); cara(7.4, -.6, 11.4, 2.2, crudo, .15); cara(11.4, -.6, L, 2.2, azul, .15)
+    for (let k = 0; k < 12; k++) { const a = L * k / 12, b = L * (k + 1) / 12; paño(p(a, 2.2, .15), p(b, 2.2, .15), p(b, 2.2, -.15), p(a, 2.2, -.15), 0xb5ad9f); paño(p(b, -.6, -.15), p(a, -.6, -.15), p(a, 2.2, -.15), p(b, 2.2, -.15), crudo) }
+    paño(p(0, -.6, -.15), p(0, -.6, .15), p(0, 2.2, .15), p(0, 2.2, -.15), crudo)
+    for (const [a, b, c] of [[13, 15.5, 0x3a74ad], [19, 24, 0x29598e], [27, 27.4, 0xd9dad6], [31, 38, 0x3b76ae]]) cara(a, .1, b, 2, c, .165)
+    // Máscara: cuernos, orejas, ojos, nariz y colmillos.
+    const C = 9.4, forma = (q, c, e) => paño(...q.map(([s, y]) => p(C - s, y, e)), c), par = (q, c, e = .18) => { forma(q, c, e); forma([q[1], q[0], q[3], q[2]].map(([s, y]) => [-s, y]), c, e) }
+    const ojo = (s, y, r, c, e) => { for (let k = 0; k < 10; k++) { const a = k * PI / 5, b = (k + 1) * PI / 5; forma([[s, y], [s, y], [s + r * cos(b), y + r * sin(b)], [s + r * cos(a), y + r * sin(a)]], c, e) } }
+    par([[1.35, .5], [.35, .5], [.3, 1.35], [1.5, 1.55]], 0xb23a3a); par([[1.7, .35], [1.2, .3], [1.1, 1], [1.75, 1]], 0x3f8a57); par([[1.5, 1.45], [1.15, 1.4], [1.35, 2.1], [1.75, 2.15]], 0x41689c); par([[.75, 1.4], [.4, 1.4], [.5, 2.05], [.55, 2.05]], 0x4d9a4f)
+    forma([[.3, 1.35], [-.3, 1.35], [-.12, 2.15], [.12, 2.15]], 0xc23b35, .18); forma([[.65, .55], [-.65, .55], [-.22, 1.35], [.22, 1.35]], 0xc9b13d, .19)
+    for (const s of [-.78, .78]) { ojo(s, 1.1, .46, 0xe4e2da, .2); ojo(s * .92, 1.1, .16, 0x2f3b52, .21) }
+    par([[.85, .28], [.1, .28], [.1, .55], [1, .55]], 0x7d2c2f); for (const s of [-.6, -.2, .2, .6]) forma([[s + .1, .5], [s - .1, .5], [s, .2], [s, .2]].reverse(), 0xe9e6db, .2)
+    // Pilares de una obra parada, con sus esperas, al borde del barranco.
+    for (const [x, z] of [[-1747.6, 1383], [-1748.9, 1389.5], [-1750.8, 1396]]) { const y = altitude(x, z); tubo(x - X, y + 1.2, z - Z, .17, 2.6, 0xaaa59a); for (const [e, f] of [[-.09, -.09], [.09, -.09], [.09, .09], [-.09, .09]]) tubo(x - X + e, y + 3.1, z - Z + f, .014, 1.3, 0x7a4736) }
+  }, { cotaAbsoluta: true })
+}
+
 export function plazuelasOeste(conjunto, altitude) {
+  muroPanamericana(conjunto, altitude)
   plazuelaBaptista(conjunto)
   naveTechada(conjunto, altitude)
   patioColegio(conjunto)
