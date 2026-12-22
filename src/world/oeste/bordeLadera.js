@@ -81,6 +81,13 @@ function verjaMierCn(g, detalle) {
     Q.forEach(([a, d], k) => { const [x, z] = Q[(k + 1) % 4], q = g.plano(a, d, x, z), L = Math.hypot(x - a, z - d); q.panel(L / 2, B + 3.5, 0, L, 12.2, naranja); if (k === 0 || k === 2) q.quad([0, Y, 0], [L, Y, 0], [L / 2, Y + 2.9, 0], [L / 2, Y + 2.9, 0], naranja) })
     const m = (p, q) => [(p[0] + q[0]) / 2, Y + 3, (p[1] + q[1]) / 2], M = m(Q[0], Q[1]), N = m(Q[3], Q[2]), t = ([a, d]) => [a, Y, d]
     quad(t(Q[1]), t(Q[2]), N, M, 0xa9563c); quad(t(Q[3]), t(Q[0]), M, N, 0xb35f43)
+    // Campanario blanco junto a la nave, con mirador y dos ventanas de medio punto.
+    const x0 = 12.7, x1 = 16.1, e0 = -23, e1 = -26.4, V = 0xebe6da, faja = 0x9d9b89, t0 = B - 1
+    g.box((x0 + x1) / 2, (t0 + B + 15.6) / 2, (e0 + e1) / 2, x1 - x0, B + 15.6 - t0, x1 - x0, V); g.box((x0 + x1) / 2, B + 16.2, (e0 + e1) / 2, x1 - x0 - .7, 1.2, x1 - x0 - .7, 0x3c4a52)
+    for (const a of [x0 + .15, x1 - .15]) for (const d of [e0 - .15, e1 + .15]) g.box(a, (t0 + B + 16.8) / 2, d, .42, B + 16.8 - t0, .42, faja)
+    for (const y of [7.6, 9.95, 12.5, 14.4]) g.box((x0 + x1) / 2, B + y, (e0 + e1) / 2, x1 - x0 + .1, .32, x1 - x0 + .1, faja)
+    g.box((x0 + x1) / 2, B + 16.95, (e0 + e1) / 2, x1 - x0 + .1, .35, x1 - x0 + .1, V); g.box((x0 + x1) / 2, B + 17.2, (e0 + e1) / 2, x1 - x0 + .9, .16, x1 - x0 + .9, 0xc9bfa9)
+    for (const l of [g.plano(x0, e0, x1, e0), g.plano(x0, e1, x0, e0)]) for (const y of [10.5, 13]) { l.panel(1.7, B + y + .4, .06, 1.15, .85, 0x3f5560); l.arch(1.7, B + y + .8, .06, .575, .6, .12, 0x8d6a58, 0x5d3f35, 10, .02); l.box(1.7, B + y - .06, .06, 1.35, .1, .12, 0xb8a994) }
     for (const [a, d, h] of [[11, -16, 7], [17, -14.5, 8], [22, -20, 9.5], [-3, -15, 6.5], [27, -17, 7.5]]) { g.round(A(a), B - .3, B + h * .5, d, .16, 0x6b5743); mata(g, false, A(a), B + h * .32, d, h * .2, h * .42, 0x4d6236); mata(g, false, A(a) + .4, B + h * .6, d - .3, h * .15, h * .4, 0x56693a) }
   } else {
     for (let k = 0; k < 26; k++) { const a = 9.4 + 8.6 * r(); remiendo(g, A(a), C + .3 + 2.5 * r(), .3 + .6 * r(), .15 + .3 * r(), elige(r, [0x8d6f55, 0xaa8a6c, 0xb39678]), .015, k * 5) }
