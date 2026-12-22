@@ -1,6 +1,7 @@
 import { altitude } from '../grade'
 import { caserioOeste } from './caserio'
 import { plazuelasOeste } from './plazuelas'
+import { caminosLadera } from './caminosLadera'
 
 // Árboles, postes, canchas y coches de la zona oeste. Los postes siguen la
 // línea que se ve en las panorámicas de cada calle; su paso exacto es estimado.
@@ -37,6 +38,7 @@ const tipos = { h: 'hatch', s: 'sedan', w: 'wagon', j: 'jeep', m: 'micro' }
 
 export function conjuntosOeste(conjunto, piezas) {
   caserioOeste(conjunto)
+  caminosLadera(conjunto)
   let previo
   for (const [i, poste] of lista(postes).entries()) {
     const unido = poste.endsWith('-'), [x, z, g] = (unido ? poste.slice(0, -1) : poste).split(',').map(Number)
