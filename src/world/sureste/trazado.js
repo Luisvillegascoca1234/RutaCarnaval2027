@@ -34,6 +34,10 @@ export function anchosSureste(align, _, mover) {
   align({ muro: [4, 4.9], borde: [4, 4.9] }, [-882.14, 1588.94, -850.94, 1506.76], [-884.09, 1589.86, -851.84, 1504.91])
   // 6 de Octubre, de Aldana a Ballivián: la acera oeste mide metro y medio largo.
   align({ muro: 2.39, borde: 2.6 }, [-900.81, 1593.94, -956.92, 1749.48], [-898.88, 1592.99, -956.01, 1751.34])
+  // Montesinos, de Soria Galvarro a 6 de Octubre: nueve metros entre fachadas, no quince.
+  align({ muro: 0, borde: 0 }, [-653.73, 792.2, -613, 800.91], [-653.13, 790.79, -611.04, 799.79])
+  align({ muro: [3.1, 3.75], borde: [3.3, 3.95] }, [-608.58, 785.7, -644.21, 778.08], [-607.47, 787.47, -645.65, 779.3])
+  mover([-658.54, 788.8, -658.54, 788.77], [-657.16, 790.5, -656.82, 788.76], [-653.73, 792.2, -653.2, 789.46], [-613, 800.91, -612.32, 797.4])
   // Soria Galvarro, de Aldana a Arce: el mapa ponía el muro oeste siete metros
   // dentro de las casas. Nueve metros entre fachadas hasta San Felipe y doce
   // hasta Arce, medidos en el satélite. Al este, sólo desde Ballivián.
