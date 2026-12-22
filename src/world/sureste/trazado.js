@@ -2,6 +2,7 @@
 // geometría de las manzanas, las cubiertas y las pruebas.
 import { anchos } from './anchos'
 import { chaflanes } from './chaflanes'
+import { rotonda } from './rotonda'
 
 // Chaflanes: bisel(x, z, a, b, corte, calle, frente), con (x, z) el vértice de
 // la línea municipal y (a, b) el del bordillo, los dos en el contorno original.
@@ -11,8 +12,16 @@ export function chaflanesSureste(bisel) {
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
 // arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro.
-export function anchosSureste(align) {
+export function anchosSureste(align, _, mover) {
+  rotonda(mover)
   for (const [d, ...aristas] of anchos) align(d, ...aristas)
+  // Aldana y Potosí junto a la iglesia: con las fachadas en su sitio (rotonda.js), aceras de metro y medio.
+  align({ muro: .223, borde: .35 },
+    [-897.15, 1583.98, -973.42, 1559.27], [-896.26, 1585.85, -975.31, 1560.23],
+    [-976.86, 1569.3, -900.81, 1593.94], [-977.78, 1567.42, -898.88, 1592.99])
+  align({ muro: .49, borde: .6 },
+    [-801.09, 1627.38, -826, 1732.78, 2], [-799.22, 1626.42, -824.63, 1734.35, 2],
+    [-815.41, 1733.41, -791.02, 1630.7, 2], [-817.04, 1734.8, -792, 1628.81, 2])
   // Soria Galvarro, de Aldana a Arce: el mapa ponía el muro oeste siete metros
   // dentro de las casas. Nueve metros entre fachadas hasta San Felipe y doce
   // hasta Arce, medidos en el satélite. Al este, sólo desde Ballivián.

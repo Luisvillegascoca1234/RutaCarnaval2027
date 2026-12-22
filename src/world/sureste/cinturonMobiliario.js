@@ -13,7 +13,7 @@ const linea = (x0, z0, x1, z1) => {
 }
 
 // Bordillos norte y sur de Ballivián entre La Plata y la Soria.
-const norte = [[-1124.3, 1699.7], [-1061.4, 1719.4], [-1040, 1722.5]], sur = [[-1126, 1705.8], [-1094.3, 1718.4], [-1040, 1726.6]]
+const norte = [[-1123.5, 1700], [-1061.4, 1719.4], [-1040, 1722.5]], sur = [[-1125.2, 1703.7], [-1092.9, 1713.1], [-1039.4, 1724.7]]
 const sobre = (q, x) => { const i = x < q[1][0] ? 0 : 1, [a, b] = q[i], [c, d] = q[i + 1]; return [x, mezcla(b, d, (x - a) / (c - a))] }
 // Sesgo del peldaño para que quede a escuadra con la calle.
 const sesgo = (x) => x < -1094 ? 2.2 : x > -1062 ? .6 : mezcla(2.2, .6, (x + 1094) / 32)
@@ -82,8 +82,8 @@ function gradasBallivian(conjunto) {
 
 const calles = {
   sanFelipeSur: linea(-1060.6, 1780.1, -1146.1, 1766.2), sanFelipeNorte: linea(-1142, 1756, -1056.7, 1770),
-  plataEste: linea(-1125.1, 1707.8, -1142, 1756), plataOeste: linea(-1153, 1754.1, -1135.5, 1705.4),
-  soriaOeste: linea(-1081.8, 1879.6, -1060.6, 1780.1), ballivianSur: linea(-1135.5, 1705.4, -1211.5, 1675.8),
+  plataEste: linea(-1124.3, 1705.6, -1142, 1756), plataOeste: linea(-1153, 1754.1, -1134.5, 1702.6),
+  soriaOeste: linea(-1081.8, 1879.6, -1060.6, 1780.1), ballivianSur: linea(-1134.5, 1702.6, -1210.4, 1672.9),
   plataSurEste: linea(-1146.1, 1766.2, -1180.1, 1862.4), plataSurOeste: linea(-1188.7, 1854.6, -1156.8, 1764.2),
 }
 // Calle, separación de la fachada y [abscisa, alto, porte] de cada árbol.

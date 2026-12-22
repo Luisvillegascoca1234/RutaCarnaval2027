@@ -4,8 +4,8 @@ import { fila } from './lotes'
 // Límites de la ciudad por el noreste: las cuadras que siguen a las bocas que ya
 // no se recorren y los costados que se ven desde el borde del paseo. Sustituyen
 // a las casas estimadas de ../cinturon.js y se escriben con la misma notación.
-// Medidas en las panorámicas de 2012 a 2015; lo que sólo se conoce por satélite
-// o en escorzo está declarado en docs/fuentes-noreste.md. Las abscisas son las de
+// Medidas en las panorámicas de julio y agosto de 2015; lo que sólo se conoce por satélite
+// o en escorzo está declarado en fuentes-noreste.md. Las abscisas son las de
 // la fotografía: la acera las reparte en el largo de su arista.
 const visto = { sinEje: true, sinInicio: true, sinFin: true, arboles: [], postes: [], aparcar: [] }
 // Mirando la fachada, a la izquierda queda el oeste o el norte (on) o el este o el sur (es).
