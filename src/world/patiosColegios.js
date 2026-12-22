@@ -57,39 +57,69 @@ function canchaAnglo(conjunto){
   })
 }
 
+// Verja baja de arquillos verdes en un tramo del parque Postel.
+function arquillos({caja,viga},x,d,X,D){
+  const L=hypot(X-x,D-d), ux=(X-x)/L, uz=(D-d)/L, paso=.56, n=Math.max(1,Math.round(L/paso)), p=L/n
+  const reja=0x2f7d4a
+  caja((x+X)/2,.18,(d+D)/2,Math.abs(X-x)+.08,.12,Math.abs(D-d)+.08,0xb7b1a5)
+  caja((x+X)/2,.3,(d+D)/2,Math.abs(X-x)+.04,.035,Math.abs(D-d)+.04,reja)
+  for(let i=0;i<n;i++){
+    const a=i*p, b=(i+1)*p, m=(a+b)/2, r=p*.48
+    const pt=(s,y)=>[x+ux*s,y,d+uz*s]
+    viga(pt(a,.24),pt(a,.48),.024,reja)
+    for(let k=0;k<4;k++){
+      const t=k*PI/4, u=(k+1)*PI/4
+      viga(pt(m-r*cos(t),.48+.26*sin(t)),pt(m-r*cos(u),.48+.26*sin(u)),.024,reja)
+    }
+  }
+}
+
+// Farola delgada naranja de globo único, propia del parque Postel.
+function farolPostel({caja,tubo,globo},s,d){
+  caja(s,.2,d,.22,.16,.22,0x9e988c)
+  tubo(s,1.9,d,.04,3.4,0xb55936)
+  globo(s,3.78,d,.19,0xeee9dc,.2)
+}
+
 // Origen en la esquina noroeste del parque, junto a Petot. s hacia
 // Camacho y d hacia el cordón de Murguía. La fuente queda frente a la
-// reja del colegio, entre dos prados cercados.
-function parquePostel(conjunto,banco,farol){
+// reja del colegio, entre dos prados cercados con verja de arquillos;
+// la acera exterior queda libre y continua (2,25 m) hasta el bordillo.
+function parquePostel(conjunto,banco){
   conjunto(-1389.97,1321.3,.301,(bloqueo,plantar)=>{
-    const prados=[[2.6,31.2],[50.6,79.6]], D0=3.2, D1=10.1, fuente=[40.9,5.5]
-    for(const [a,b] of prados)
-      for(const [x,d,X,D] of [[a,D0,b,D0],[a,D1,b,D1],[a,D0,a,D1],[b,D0,b,D1]])borde(bloqueo,x,d,X,D)
+    const prados=[[-.7,31.2],[50.6,80.2]], D0=2.4, D1=10.25, fuente=[40.9,5.8]
+    for(const [i,[a,b]] of prados.entries()){
+      const ladosCerca=i===0
+        ? [[a,D0,b,D0],[a,D1,b,D1],[b,D0,b,D1]]
+        : [[a,D0,b,D0],[a,D1,b,D1],[a,D0,a,D1],[b,D0,b,D1]]
+      for(const [x,d,X,D] of ladosCerca)borde(bloqueo,x,d,X,D)
+    }
     bloqueo(...fuente,3.25)
-    const bancos=[[35,9.2,1],[46.8,9.2,1],[35,1.8,-1],[46.8,1.8,-1],[16.4,11.2,1],[65.6,11.2,1]]
+    const bancos=[[35,9.3,1],[46.8,9.3,1],[35,1.8,-1],[46.8,1.8,-1],[16.4,10.72,1],[65.6,10.72,1]]
     for(const [s,d] of bancos)for(let i=-2;i<=2;i++)bloqueo(s+.425*i,d,.413)
-    const faroles=[[32.4,5.5],[49.4,5.5],[1.4,11.3],[80.8,11.3]]
-    for(const [s,d] of faroles)bloqueo(s,d,.3)
-    for(const [s,d,h,f] of [[6.2,5.2,11,'pine'],[12.6,8.4,8.6,'bare'],[19,4.8,12.4,'pine'],[25.6,8.1,7.4,'thin'],
-      [55.8,5.1,9.6,'bare'],[62.2,8.6,12.6,'pine'],[69,4.9,8.8,'bare'],[75.6,8,11.2,'pine'],[29.6,10.95,6.4,'bare'],[52.4,10.95,6.4,'bare']])
+    const faroles=[[.4,6.1],[12.2,9.6],[32.4,5.8],[49.4,5.8],[68.6,9.6]]
+    for(const [s,d] of faroles)bloqueo(s,d,.25)
+    for(const [s,d,h,f] of [[1.1,-17.5,7.4,'copa'],[.35,-14.0,6.8,'copa'],
+      [6.2,5.0,11,'pine'],[12.6,8.0,8.6,'bare'],[19,4.6,12.4,'pine'],[25.6,7.8,7.4,'thin'],
+      [55.8,4.9,9.6,'bare'],[62.2,8.1,12.6,'pine'],[69,4.7,8.8,'bare'],[75.6,7.7,11.2,'pine'],[28.8,9.5,6.4,'bare'],[53.0,9.5,6.4,'bare']])
       plantar(s,d,h,f)
     return (g)=>{
-      const {caja,tubo,globo,paño}=g
-      for(const [a,b] of prados){
-        paño([a,.14,D0],[b,.14,D0],[b,.14,D1],[a,.14,D1],0x6f9150)
-        for(const [x,d,X,D] of [[a,D0,b,D0],[a,D1,b,D1],[a,D0,a,D1],[b,D0,b,D1]]){
-          caja((x+X)/2,.52,(d+D)/2,Math.abs(X-x)+.04,.04,Math.abs(D-d)+.04,verde)
-          caja((x+X)/2,.22,(d+D)/2,Math.abs(X-x)+.04,.04,Math.abs(D-d)+.04,verde)
-          const n=ceil(hypot(X-x,D-d)/1.2)
-          for(let i=0;i<=n;i++)caja(x+(X-x)*i/n,.3,d+(D-d)*i/n,.045,.5,.045,verde)
-        }
-        for(let s=a+2.2;s<b-1.5;s+=4.6)caja(s,.42,D0+.7,1.9,.84,.8,0x4d6b3a)
+      const {caja,paño}=g
+      for(const [i,[a,b]] of prados.entries()){
+        paño([a,.145,D0],[b,.145,D0],[b,.145,D1],[a,.145,D1],0x6f9150)
+        const ladosCerca=i===0
+          ? [[a,D0,b,D0],[a,D1,b,D1],[b,D0,b,D1]]
+          : [[a,D0,b,D0],[a,D1,b,D1],[a,D0,a,D1],[b,D0,b,D1]]
+        for(const [x,d,X,D] of ladosCerca)arquillos(g,x,d,X,D)
+        for(let s=a+2.8;s<b-1.5;s+=5.2)caja(s,.46,D0+.85,1.7,.76,.75,0x496637)
+        for(let s=a+3.6;s<b-2.2;s+=6.8)caja(s,.42,D1-.85,1.5,.68,.7,0x4d6b3a)
       }
-      // Pila circular de borde blanco con franja azul y la fuente de
-      // bronce verde de dos platos, como en la panorámica de 2015.
+      // Pila circular de borde blanco con franja azul y zócalo terracota,
+      // y fuente de bronce verde de dos platos.
       const [fs,fd]=fuente, bronce=0x3e7a62
       anillo(g,fs,fd,3,0,.62,.3,0xeeeae0)
-      anillo(g,fs,fd,3.16,.2,.18,.02,0x3f7fb5)
+      anillo(g,fs,fd,3.16,.34,.18,.02,0x346fa8)
+      anillo(g,fs,fd,3.16,.12,.18,.02,0xa64a38)
       disco(g,fs,fd,2.86,.48,0x7fa9b5)
       prisma(g,fs,fd,.5,.48,.82,bronce)
       anillo(g,fs,fd,.8,1.12,.2,.5,0x356b55,16)
@@ -101,7 +131,7 @@ function parquePostel(conjunto,banco,farol){
       prisma(g,fs,fd,.12,2.3,.62,bronce)
       prisma(g,fs,fd,.2,2.92,.26,bronce)
       for(const [s,d,k] of bancos)banco(g,s,d,k)
-      for(const [s,d] of faroles)farol(g,s,d)
+      for(const [s,d] of faroles)farolPostel(g,s,d)
     }
   })
 }

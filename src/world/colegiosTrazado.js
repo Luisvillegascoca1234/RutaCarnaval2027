@@ -45,5 +45,34 @@ export function enPatiosColegios(x,z){
   if(x>-1632 && x< -1545 && z>1168 && z<1262)return true
   if(dentro(x,z,clubTenis))return true
   if(x>-1600 && x< -1547 && z>1135 && z<1188.19+(x+1549.81)*.3162)return true
-  return x>-1393 && x< -1305 && z>1288 && z<1345
+  return x>-1396 && x< -1305 && z>1288 && z<1345
+}
+
+// Manzana del Colegio Postel y Parque Postel (Petot, Sucre, Camacho y Murguía).
+// El ajuste de anchos desplazó el bordillo este de Petot hacia el colegio sin
+// mover la línea de fachada ni corregir el entrante del bordillo en el parque,
+// dejando la acera de Petot en 0,55 m y la mitad este del parque sin bordillo.
+// Aquí se restituye el ancho real de Petot (14 m entre fachadas, acera continua
+// de 2,35 m) y un bordillo continuo alrededor de todo el parque Postel.
+export function ajustarPostel(ring, fuente, tipo) {
+  const [x0, z0] = fuente[0]
+  if (tipo === 0 && x0 === -1389.89 && z0 === 1320.6) {
+    const out = ring.slice()
+    // Bordillo exterior continuo por Camacho y Murguía rodeando el parque.
+    out[0] = [-1314.2, 1357.79]
+    out[1] = [-1352.94, 1345.93]
+    out[2] = [-1375.5, 1339.02]
+    out[3] = [-1396.78, 1332.51]
+    return out
+  }
+  if (tipo === 1 && x0 === -1395.94 && z0 === 1331.71) {
+    const out = ring.slice()
+    // Retranqueo de la línea municipal este de Petot a 2,35 m del bordillo
+    // y 2,25 m al norte del bordillo de Murguía, alineada con el parque.
+    out[0] = [-1393.85, 1331.05]
+    out[1] = [-1369.1, 1253.12]
+    out[5] = [-1390.09, 1320.23]
+    return out
+  }
+  return ring
 }

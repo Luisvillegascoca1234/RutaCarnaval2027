@@ -184,20 +184,46 @@ function hastialMgu(g, detalle) {
   ventanas(g, detalle, [[1.1, 3.7, .6, 1.85], [5.7, 8.1, .6, 1.85], [9, 11.6, .6, 1.85], [12.2, 14.4, .6, 1.85]], madera, { tile: 'cristal', reja: 0x4a3f38, hojas: 3 })
 }
 
-// Muro de postes de la esquina de Petot, con la casa crema al fondo. Sirve
-// a las dos calles: el número de recuadros depende del ancho.
+// Muro de postes de la esquina de Petot, con la casa crema de dos plantas
+// al fondo. El volumen de la casa se levanta una sola vez desde Petot (flanco)
+// con sus ventanas en ambas caras para evitar solapes en la esquina.
 function postesMgu(g, detalle) {
-  const { W, panel } = g, f = -2.6, n = Math.round(W / 1.6), paso = (W - .36) / n, flanco = g.p.lateral
+  const { W, panel, box, quad } = g, f = -1.9, n = Math.max(2, Math.round(W / 1.65)), paso = (W - .36) / n, flanco = g.p.lateral
+  const caraSur = flanco ? g.plano(1.9, -9.2, 1.9, f) : null
   if (!detalle) {
-    volumen(g, 0, W, 0, -.25, 0, 1.4, cemento); volumen(g, -.05, W + .05, .06, -.32, 2.7, 2.88, 0xb5b0a4); for (let k = 0; k <= n; k++) { const x = .18 + k * paso; volumen(g, x - .18, x + .18, .03, -.28, 0, 2.75, 0xa7a297) }
-    suelo(g, 0, W, -.25, f, .05, 0xa79f92); if (!flanco) { volumen(g, .3, W - 2.4, f, -8.6, 0, 5.2, 0xe0d2b6); g.quad([0, 5.2, f + .4], [W - 2.2, 5.2, f + .4], [W - 2.2, 5.9, -8.8], [0, 5.9, -8.8], 0xa9a296); caja(g, 0, W - 2.2, 5.1, 5.25, f, f + .4, 0x8d8d88) }
-    if (flanco) { panel(W - 1.2, 1.2, .035, 1, 2.3, 0x6d3a34); for (let k = 0; k < Math.floor(W / 1.2); k++) panel(.6 + k * 1.2, .4, .012, 1, .6, k % 2 ? 0x4a4f52 : 0x5d6163) }
+    volumen(g, 0, W, 0, -.25, 0, 1.4, cemento); volumen(g, -.05, W + .05, .06, -.32, 2.7, 2.88, 0xb5b0a4)
+    for (let k = 0; k <= n; k++) { const x = .18 + k * paso; volumen(g, x - .18, x + .18, .03, -.28, 0, 2.75, 0xa7a297) }
+    suelo(g, 0, W, -.25, f, .08, 0x9f998e)
+    if (flanco) {
+      // Base enchapada de piedra pizarra y portón rojizo hacia Petot.
+      pano(g, 0, W - 2, .05, 1.32, 0x5c646b, .012, 'piedra')
+      volumen(g, W - 2.1, W - .2, .02, -.24, 0, 2.7, 0x8f8a80)
+      panel(W - 1.15, 1.25, .035, 1.45, 2.35, 0x6f392d)
+      // Casa crema completa de la esquina, con cubierta de chapa y cenefa blanca.
+      volumen(g, 1.9, W - .25, f, -9.2, 0, 5.45, 0xe0d2b6)
+      caja(g, 1.65, W - .15, 5.38, 5.56, -9.3, f + .32, 0xd8d2c6)
+      quad([1.65, 5.56, f + .32], [W - .15, 5.56, f + .32], [W - .15, 6.22, -9.3], [1.65, 6.22, -9.3], 0x9ea29e)
+      quad([1.9, 5.45, f], [1.9, 5.45, -9.2], [1.9, 6.18, -9.2], [1.9, 5.54, f], 0xe0d2b6)
+      quad([W - .25, 5.45, -9.2], [W - .25, 5.45, f], [W - .25, 5.54, f], [W - .25, 6.18, -9.2], 0xe0d2b6)
+      box(4.8, 6.45, -7.2, 1.0, .95, 1.0, 0x26282b)
+    } else {
+      pano(g, 0, W, .05, .75, 0x676d72, .012, 'piedra')
+    }
   } else {
-    garabato(g, W * .12, W * .46, .9, 0xb23b3b); garabato(g, W * .5, W * .92, 1.05, 0xb23b3b); garabato(g, W * .3, W * .75, .55, 0x2f86ab)
-    for (let k = 0; k < n; k++) { const a0 = .36 + k * paso, b = paso - .36; for (let i = 0; i < 4; i++) { g.line(a0 + i * b / 4, 1.4, a0 + (i + 1) * b / 4, 2.7, -.1, .02, 0xd9d7cf); g.line(a0 + (i + 1) * b / 4, 1.4, a0 + i * b / 4, 2.7, -.1, .02, 0xd9d7cf) } }
-    panel(W / 2, 1.2, .01, W, .02, tinte(cemento, .8))
+    garabato(g, W * .12, W * .46, .95, 0xb23b3b); garabato(g, W * .5, W * .82, 1.05, 0xb23b3b); garabato(g, W * .25, W * .68, .55, 0x2f86ab)
+    for (let k = 0; k < n; k++) {
+      if (flanco && k === n - 1) continue
+      const a0 = .36 + k * paso, b = paso - .36
+      for (let i = 0; i < 4; i++) {
+        g.line(a0 + i * b / 4, 1.4, a0 + (i + 1) * b / 4, 2.7, -.1, .022, 0x4b4844)
+        g.line(a0 + (i + 1) * b / 4, 1.4, a0 + i * b / 4, 2.7, -.1, .022, 0x4b4844)
+      }
+    }
   }
-  if (!flanco) ventanas(g, detalle, [[.8, 1.6, 3.3, 4.4]], 0x4a2f28, { d: f + .04, tile: 'cristal' })
+  if (flanco) {
+    ventanas(g, detalle, [[2.9, 5.3, 3.55, 4.75], [6.8, 7.9, 3.65, 4.65]], 0x4a2f28, { d: f + .04, tile: 'cortina', hojas: 3 })
+    ventanas(caraSur, detalle, [[1.8, 4.4, 3.55, 4.75], [5.4, 6.4, 3.65, 4.65]], 0x4a2f28, { d: .04, tile: 'cortina', hojas: 3 })
+  }
 }
 
 // Acera sur ───────────────────────────────────────────────────────────
@@ -332,21 +358,27 @@ function adobePetotMgu(g, detalle) {
   for (const x of [m - 1.9, m - 4.7]) vano(g, detalle, x - .28, x + .28, 1.5, 3.2, 0x3a2c25, { tile: 'cristal', hojas: 1 })
 }
 
-// Casa de tres buhardillas: nervios blancos entre paños de ladrillo
-// anaranjado y un coronamiento de triángulos invertidos.
+// Casa de tres buhardillas: nervios blancos en cabrio sobre paños de ladrillo
+// anaranjado; la medianera sur hacia la esquina lleva ladrillo visto y forjados.
 function almenasPetotMgu(g, detalle) {
-  const { W, panel, quad } = g, H = 8.9, naranja = 0xc4744f, n = 3, b = W / n
+  const { W, panel, quad } = g, H = 8.2, naranja = 0xc4744f, ladrillo = 0xb1694a, n = 3, b = W / n
+  const sur = g.plano(0, -9, 0, 0)
   if (!detalle) {
-    volumen(g, 0, W, 0, -9, 0, H, 0xefebe2); pano(g, 0, W, .05, 2.75, 0x9a5a44, .01); caja(g, 0, W, 2.75, 3, 0, .5, 0xefebe2); caja(g, 0, W, H - .06, H + .1, -9, .25, 0xefebe2)
+    volumen(g, 0, W, 0, -9, 0, H, 0xefebe2); pano(g, 0, W, .05, 2.65, 0x9a5a44, .01); caja(g, 0, W, 2.65, 2.88, 0, .42, 0xefebe2); caja(g, 0, W, H - .06, H + .1, -9, .22, 0xefebe2)
     for (let k = 0; k < n; k++) {
       const m = (k + .5) * b
-      for (const [x, w] of [[m - b * .32, b * .22], [m + b * .32, b * .22]]) { panel(x, 4.7, .015, w, 3.3, naranja) }
-      for (const x of [k * b, (k + 1) * b]) { const [u, v] = [Math.max(0, x - b * .34), Math.min(W, x + b * .34)]; quad([x, 6.6, .02], [x, 6.6, .02], [v, H - .1, .02], [u, H - .1, .02], 0xa8583f) }
-      quad([m - .75, 7, .03], [m + .75, 7, .03], [m + .42, 8, .03], [m - .42, 8, .03], 0x59666c)
+      for (const [x, w] of [[m - b * .32, b * .22], [m + b * .32, b * .22]]) { panel(x, 4.55, .015, w, 3.1, naranja) }
+      for (const x of [k * b, (k + 1) * b]) { const [u, v] = [Math.max(0, x - b * .34), Math.min(W, x + b * .34)]; quad([x, 6.25, .02], [x, 6.25, .02], [v, H - .1, .02], [u, H - .1, .02], 0xa8583f) }
+      quad([m - .72, 6.55, .03], [m + .72, 6.55, .03], [m + .38, 7.48, .03], [m - .38, 7.48, .03], 0x59666c)
     }
-    for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .13), Math.min(W, k * b + .13), 0, 6.6, 0, .22, 0xefebe2)
-  } else for (let k = 0; k < n; k++) { const m = (k + .5) * b; panel(m, 7.5, .04, .05, 1, 0xefebe2); for (let y = 3.2; y < 6.3; y += .22) for (const s of lados) panel(m + s * b * .32, y, .02, b * .22, .02, tinte(naranja, .8)) }
-  for (let k = 0; k < n; k++) { const m = (k + .5) * b; for (const y of [3.25, 5]) vano(g, detalle, m - .55, m + .55, y, y + 1.3, 0x54382f, { tile: 'cortina' }); if (k < 2) hoja(g, detalle, m - 1.4, m + 1.4, 2.45, 0x8f4a34, { marco: 0x5f3024, hojas: 4 }); else hoja(g, detalle, m - .5, m + .5, 2.4, 0x5f3024) }
+    for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .13), Math.min(W, k * b + .13), 0, 6.25, 0, .2, 0xefebe2)
+    // Medianera sur de ladrillo con forjados de cemento y ventanucos altos.
+    sur.mosaico(4.5, H / 2, .015, 9, H, 0xd8a892, 'ladrillo', 1.9, .9)
+    for (const y of [2.75, 5.5, H - .15]) sur.panel(4.5, y, .022, 9, .22, 0xc7bfb2)
+    for (const x of [.15, 4.5, 8.85]) sur.panel(x, H / 2, .022, .26, H, 0xc7bfb2)
+  } else for (let k = 0; k < n; k++) { const m = (k + .5) * b; panel(m, 7.02, .04, .05, .92, 0xefebe2); for (let y = 3.1; y < 6.0; y += .22) for (const s of lados) panel(m + s * b * .32, y, .02, b * .22, .02, tinte(naranja, .8)) }
+  ventanas(sur, detalle, [[2.0, 3.1, 6.2, 7.05], [5.8, 6.9, 6.2, 7.05]], 0x54382f, { tile: 'cristal' })
+  for (let k = 0; k < n; k++) { const m = (k + .5) * b; for (const y of [3.1, 4.75]) vano(g, detalle, m - .55, m + .55, y, y + 1.25, 0x54382f, { tile: 'cortina' }); if (k < 2) hoja(g, detalle, m - 1.4, m + 1.4, 2.38, 0x8f4a34, { marco: 0x5f3024, hojas: 4 }); else hoja(g, detalle, m - .5, m + .5, 2.35, 0x5f3024) }
 }
 
 // Medianera del muro de cemento y la casa blanca, calle arriba.
@@ -382,13 +414,27 @@ function condominioMgu(g, detalle) {
   if (!detalle) for (const y of [.6, 1.25]) caja(g, 0, W, y, y + .08, -.05, 0, 0x7a6850)
 }
 
-// Edificio anaranjado de la esquina del parque: hastial rebajado, fajas
-// blancas, ala de balcón curvo y zócalo de sillar negro; a la izquierda, la
-// casa de adobe claro.
+// Edificio anaranjado de la esquina del parque (hastial rebajado, fajas
+// blancas, balcón curvo y zócalo negro) y, a su izquierda, el chalé crema
+// de cubierta inclinada parda, puerta en arco y recercos de ladrillo.
 function naranjaPos(g, detalle) {
-  const { W, panel, quad, round, box } = g, naranja = 0xcf7a45, b0 = 13.9, b1 = 22.9, m = (b0 + b1) / 2, H = 9.4
+  const { W, panel, quad, round, box, arch } = g, naranja = 0xcf7a45, b0 = 13.9, b1 = 22.9, m = (b0 + b1) / 2, H = 9.4
+  const chale = 0xe5ddc8, mansarda = 0x623b2c, ladrillo = 0xa35339
   if (!detalle) {
-    volumen(g, 0, 11.6, 0, -9, 0, 5.2, 0xd6c6a8); volumen(g, 6.4, 11.6, -.01, -9, 5.2, 6.1, 0xd6c6a8); caja(g, 0, 11.6, 4.5, 4.66, 0, .14, 0xc4b08d); pano(g, 0, 11.6, .05, 1, 0xa99c86, .012, 'piedra')
+    // Chalé crema de cubierta amansardada parda (panorámica 2025).
+    volumen(g, 0, 11.6, 0, -9.5, 0, 4.1, chale)
+    volumen(g, 0, 11.6, -2.1, -9.5, 4.1, 7.9, chale)
+    caja(g, -.05, 11.65, 3.96, 4.12, 0, .34, 0xf0ebe0)
+    quad([-.05, 4.12, .34], [11.65, 4.12, .34], [11.65, 7.9, -2.1], [-.05, 7.9, -2.1], mansarda)
+    quad([-.05, 7.9, -2.1], [11.65, 7.9, -2.1], [11.65, 7.9, -9.6], [-.05, 7.9, -9.6], 0x7b5446)
+    pano(g, 0, 11.6, .05, .82, 0x947c64, .014, 'piedra')
+    // Recercos de ladrillo en la puerta en arco y ventanas bajas.
+    arch(6.2, 2.25, .05, .72, .72, .22, ladrillo, 0x5c3629, 14)
+    panel(6.2, 1.15, .03, 1.44, 2.2, 0x5c3629)
+    for (const x of [1.5, 3.6, 8.9]) caja(g, x - .85, x + .85, 1.15, 2.55, 0, .06, ladrillo)
+    // Dos buhardillas en la cubierta parda.
+    for (const x of [4.2, 7.6]) { volumen(g, x - .75, x + .75, -.5, -2.2, 4.8, 6.8, chale); quad([x - .85, 6.75, -.35], [x + .85, 6.75, -.35], [x, 7.35, -1.6], [x, 7.35, -1.6], mansarda) }
+
     volumen(g, 11.6, b0, 0, -7, 0, 4, naranja); caja(g, 11.6, b0, 3.9, 4.06, 0, .08, blanco)
     volumen(g, b0, b1, .1, -9.5, 0, H, naranja); for (const d of [.1, -9.5]) { quad([b0, H, d], [b1, H, d], [m + 2.2, H + .95, d], [m - 2.2, H + .95, d], naranja); quad([m - 2.2, H + .95, d], [m + 2.2, H + .95, d], [m, H + 1.12, d], [m, H + 1.12, d], naranja) }
     const T = [[b0 - .15, H], [m - 2.2, H + 1], [m, H + 1.18], [m + 2.2, H + 1], [b1 + .15, H]]; for (let k = 1; k < T.length; k++) faldon(g, T[k - 1], T[k], .35, -9.8, 0xb9b2a6, blanco)
@@ -396,13 +442,14 @@ function naranjaPos(g, detalle) {
     volumen(g, b1, W - .4, 0, -8, 0, 7.6, naranja); volumen(g, b1, W, 0, -8, 0, 3, naranja); round(W - 1.35, 3.17, 4.05, -.35, 1.35, naranja, 1.35, 16); volumen(g, b1 - .1, W - .1, .15, -8, 7.6, 7.75, blanco)
     pano(g, 11.6, W, .05, .85, 0x3a3d40, .115); box(b1 - .7, 10.6, -2, 1, 1.1, 1, 0x232426); panel(b1 - .2, 6.5, .12, .07, 6.4, 0x8a4a32)
   } else {
-    juntas(g, 11.6, W, .05, .85, .125, .42, .27); garabato(g, .8, 2.6, 1.6, 0x3a3b40)
+    juntas(g, 11.6, W, .05, .85, .125, .42, .27); garabato(g, 7.8, 10.2, 1.25, 0x3a3b40)
     for (let k = 0; k < 4; k++) g.frame(b1 + .35 + k * .55, 1.6, .06, .38, .9, 0x6d3a28, .05, .04)
   }
   const o = { tile: 'cortina', hojas: 3, d: .14 }
   for (const y of [1.25, 4, 6.95]) ventanas(g, detalle, [[b0 + 1.4, b0 + 3.8, y, y + 1.2], [b1 - 3.4, b1 - 1.2, y, y + 1.2]], blanco, y < 2 ? { ...o, reja: blanco } : o)
   vano(g, detalle, b1 + .7, b1 + 1.7, 4.2, 5.7, blanco, { tile: 'cortina' }); hoja(g, detalle, 12.2, 13.2, 2.3, 0x8a4a32)
-  hoja(g, detalle, 4.3, 5.5, 2.5, 0x4e2f26); ventanas(g, detalle, [[1.2, 2.5, 1.5, 3.1], [7.4, 8.7, 1.5, 3.1]], 0x4e2f26, { tile: 'cristal', reja: 0x3f322c })
+  ventanas(g, detalle, [[.9, 2.1, 1.35, 2.38], [3.0, 4.2, 1.35, 2.38], [8.3, 9.5, 1.35, 2.38]], 0x5c3629, { d: .07, tile: 'cristal', reja: 0x3f322c })
+  ventanas(g, detalle, [[3.7, 4.7, 5.3, 6.5], [7.1, 8.1, 5.3, 6.5]], 0x5c3629, { d: -.46, tile: 'cortina' })
 }
 
 // Camacho, acera este al sur de Sucre: casa blanca de planta alta corrida
@@ -441,18 +488,36 @@ function verdeCam(g, detalle) {
   hoja(g, detalle, W * .5, W * .5 + .8, 2.35, 0x3f2620); vano(g, detalle, 1.1, 1.8, 1.4, 2.5, 0x4a3a32, { tile: 'cristal', hojas: 1 })
 }
 
-// Costado de Petot del pabellón de aulas del Postel, con el jardín de la
-// esquina cerrado por la verja verde de arquillos.
+// Jardín de la esquina del Postel sobre Petot: el bloque de aulas (con su cara
+// oeste unificada) lo dibuja postelAulas; los árboles de copa y la farola van
+// en parquePostel. Aquí van el muro norte del patio, el césped en escuadra, la
+// verja verde de arquillos dentro de la línea municipal y los setos recortados.
 function flancoPostelPet(g, detalle) {
-  const { W, quad, round, line, panel } = g, a0 = 5, a1 = 16.6, m = (a0 + a1) / 2, claro = 0xeae2cc, f = -1.4
+  const { W, line } = g, a0 = 3.0, reja = 0x2f7d4a
   if (!detalle) {
-    volumen(g, 0, a0, 0, -.3, 0, 2.6, 0xa99c86); volumen(g, a0, a1, f, f - 1.6, 0, 9, claro); quad([a0, 9, f], [a1, 9, f], [m, 10.4, f], [m, 10.4, f], claro); for (const [p, q] of [[[a0 - .6, 8.85], [m, 10.5]], [[m, 10.5], [a1 + .6, 8.85]]]) faldon(g, p, q, f + .6, f - 1.8, 0x8f8a80, 0x4a4643)
-    for (const x of [m - 2, m, m + 2]) { panel(x, 6.2, f + .02, 1.1, 4.4, 0x59666a); caja(g, x - .62, x - .52, 3.9, 8.5, f, f + .12, 0x3f3d3c); caja(g, x + .52, x + .62, 3.9, 8.5, f, f + .12, 0x3f3d3c) } caja(g, a0, a1, 3, 3.2, f, f + .2, 0x4a4a48); pano(g, a0, a1, .05, 3, 0x6d6c68, f + .012)
-    suelo(g, a0, W, .02, f, .08, 0x7f9455)
-  } else for (const x of [m - 2, m, m + 2]) for (const y of [4.6, 5.5, 6.4, 7.3]) panel(x, y, f + .04, 1.05, .05, 0x3f3d3c)
-  if (detalle) for (let x = a0 + .2; x < W - .3; x += .42) { for (let k = 0; k < 5; k++) { const t = k * Math.PI / 5, u = (k + 1) * Math.PI / 5; line(x + .25 - .25 * Math.cos(t), .45 + .3 * Math.sin(t), x + .25 - .25 * Math.cos(u), .45 + .3 * Math.sin(u), -.04, .025, 0x2f7d4a) } line(x, .05, x, .45, -.04, .025, 0x2f7d4a) }
-  else caja(g, a0, W, .28, .34, -.07, -.03, 0x2f7d4a)
-  for (const [x, r, h] of [[1.2, .9, 4.4], [3.4, 1, 4.8], [7.4, .8, 3.8], [19, .5, 1.3], [21, .5, 1.3], [23.4, .5, 1.2], [26.2, .5, 1.3]]) mata(g, detalle, x, x < 8 ? .8 : .1, -.75, r, h, x < 8 ? 0x6f8a4a : 0x4f6a3a)
+    // Muro del patio al norte de las aulas.
+    volumen(g, 0, a0, 0, -.32, 0, 3.35, 0xd8ccb4)
+    caja(g, -.02, a0 + .02, 3.35, 3.48, -.38, .06, 0xb8ac96)
+    // Césped sobre el suelo del bloque (0,145 > 0,13) enlazando con el parque Postel.
+    suelo(g, a0, W, -.05, -2.5, .145, 0x6f9150)
+    caja(g, a0, W, .13, .24, -.16, -.02, 0xb7b1a5)
+    caja(g, a0, W, .29, .34, -.08, -.03, reja)
+  } else {
+    for (let x = a0 + .15; x < W - .25; x += .46) {
+      for (let k = 0; k < 4; k++) {
+        const t = k * Math.PI / 4, u = (k + 1) * Math.PI / 4
+        line(x + .23 - .23 * Math.cos(t), .48 + .27 * Math.sin(t), x + .23 - .23 * Math.cos(u), .48 + .27 * Math.sin(u), -.05, .024, reja)
+      }
+      line(x, .22, x, .48, -.05, .024, reja)
+    }
+  }
+  // Setos redondeados bien retirados dentro del jardín.
+  for (const [x, d, r, h, c] of [
+    [17.6, -1.35, .58, 1.25, 0x456334],
+    [20.2, -1.35, .62, 1.32, 0x4d6b38],
+    [23.0, -1.35, .58, 1.22, 0x456334],
+    [25.6, -1.35, .6, 1.28, 0x4d6b38],
+  ]) mata(g, detalle, x, .16, d, r, h, c)
 }
 const jardinPostelPet = () => {}
 

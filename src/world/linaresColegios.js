@@ -113,9 +113,9 @@ export const linaresColegios = [
         pinta: [[0, 16.6, 2.95, 9, 0xb27a62]], remate: 'pretil', remateColor: 0xe4ddd0, bandas: [[2.9, .2, 0xe4ddd0, .2], [5.9, .2, 0xe4ddd0, .14]], pilastras: [[.3, .3, 0xe4ddd0, .12], [5.6, .3, 0xe4ddd0, .12], [11, .3, 0xe4ddd0, .12], [16.3, .3, 0xe4ddd0, .12]],
         vanos: [...[2.9, 8.3, 13.7].flatMap((s) => [ventana(s, 2, 1.4, 3.8, 0x5a3a30, { hojas: 3 }), ventana(s, 2, 1.4, 6.8, 0x5a3a30, { hojas: 3 })]), ['porton', 2.9, 2.9, 2.45, 0x7d3f34, .1, {}], ['puerta', 8.3, 1.1, 2.4, 0x5a332c, .1, {}], ['porton', 13.7, 2.9, 2.45, 0x7d3f34, .1, {}]],
       }),
-      hito(11.6, 'almenasPetotMgu', 8.9, 0xefebe2),
+      hito(11.6, 'almenasPetotMgu', 8.2, 0xefebe2),
       hito(9.84, 'postesMgu', 2.9, 0x9b968c, { lateral: true }),
-    ], { sinEje: true, arboles: [6, 11, 21, 34, 46, 57, 66, 74], poda: true })),
+    ], { eje: 7.0, arboles: [6, 11, 21, 34, 46, 57, 66, 74], poda: true, postes: [5, 40, 76], aparcar: [15, 28, 41, 53, 63, 71], paso: 79.2, discontinua: true })),
   // Linares al sur de Murguía: el muro y la casa blanca que doblan la
   // esquina, y enfrente la ladera baldía con los bloques de departamentos.
   ...cuadra(lin, mur, alta,
