@@ -306,7 +306,31 @@ align(aceraAncha(1.357,.55),[-443.67,486.11,-541.77,491.09],[-442.36,487.55,-543
   [-543.55,501.79,-445.28,496.81],[-544.85,500.36,-443.51,495.21])
 align(aceraAncha(1.087,.55),[-558.02,492.33,-673.8,505.23],[-556.74,493.7,-675.14,506.895],
   [-670.97,515.58,-559.74,503.19,2],[-672.61,514.27,-557.97,501.48,2])
-anchosZonas(align,aceraAncha)
+// Esquinas llevadas una a una a su sitio. Lejos del centro hay manzanas enteras
+// corridas varios metros en el mapa, y no por igual en sus cuatro lados: mover
+// aristas no basta. Cada entrada es [x, z, X, Z], el vértice de la línea municipal
+// en el contorno original y su posición real; el bordillo acompaña a su esquina.
+const esquinas = new Map()
+const celdaEsquina = v => Math.floor(v / 4)
+const mover = (...puntos) => {
+  for (const [x, z, X, Z] of puntos) {
+    const clave = celdaEsquina(x) + ',' + celdaEsquina(z)
+    if (!esquinas.has(clave)) esquinas.set(clave, [])
+    esquinas.get(clave).push({ x, z, dx: X - x, dz: Z - z })
+  }
+}
+function esquinaMovida([x, z], alcance) {
+  let mejor = null
+  const i = celdaEsquina(x), j = celdaEsquina(z)
+  for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) {
+    for (const e of esquinas.get(a + ',' + b) || []) {
+      const d = Math.hypot(e.x - x, e.z - z)
+      if (d <= alcance) { alcance = d; mejor = e }
+    }
+  }
+  return mejor
+}
+anchosZonas(align,aceraAncha,mover)
 const originals = new WeakMap()
 export const originalRing = ring => originals.get(ring) || ring
 export function registrarOriginal(ring, source) {
@@ -336,6 +360,12 @@ export function ajustarBase(ring, tipo = 1) {
       const [X, Z] = adjusted[j]
       adjusted[j] = [X + (b - z) * d, Z + (x - a) * d]
     }
+  }
+  for (let i = 0; i < n; i++) {
+    const e = esquinaMovida(ring[i], tipo === 0 ? 3.4 : 0.02)
+    if (!e) continue
+    if (adjusted === ring) adjusted = ring.slice()
+    adjusted[i] = [adjusted[i][0] + e.dx, adjusted[i][1] + e.dz]
   }
   if (adjusted !== ring) originals.set(adjusted, ring)
   return adjusted

@@ -105,7 +105,9 @@ function borde(a,p,q){
   const ensanche=a.ensanche??Math.max(0,+(anchoReal(muroX+dx*L/2,muroZ+dz*L/2,nx,nz)-1.5).toFixed(3))
   const x0=muroX+nx*ensanche,z0=muroZ+nz*ensanche
   const punto=(s,d=0)=>[x0+dx*s+nx*d,z0+dz*s+nz*d]
-  const mitad=eje(a.eje??a.calle,...punto(L/2),nx,nz)
+  // Donde la línea municipal se ha corregido y la calle del mapa ya no pasa por
+  // el medio, el predio declara en metros la distancia de la fachada al eje.
+  const mitad=typeof a.eje==='number' ? a.eje-ensanche : eje(a.eje??a.calle,...punto(L/2),nx,nz)
   const anchoAcera=1.5
   const semicalzada=mitad-anchoAcera
   const pagador=a.calle==='PAGADOR'
