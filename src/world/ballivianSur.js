@@ -9,9 +9,9 @@ import { cuadra, acera, predio, puerta, porton, local } from './predios'
 // usa el nombre de Aldana, que es la que continúa. En el mapa tampoco tiene
 // nombre, y por eso sus aceras piden el eje de las vías anónimas (`anonima`).
 const aldana = 'ALDANA', montes = 'PRESIDENTE MONTES', plata = 'LA PLATA', ball = 'BALLIVIÁN', soria = 'SORIA GALVARRO'
-const casa = (ancho, estilo, alto, color, extras = {}) => predio(ancho, estilo, alto, color, [], { plainRoof: true, roof: 'flat', sinBajante: true, nivelar: true, ...extras })
+const casa = (ancho, estilo, alto, color, extras = {}) => predio(ancho, estilo, alto, color, [], { plainRoof: true, roof: 'flat', sinBajante: true, ...extras })
 // Casas corrientes estimadas con el satélite, donde no llega ninguna vista.
-const comun = (ancho, estilo, alto, color, locales, extras = {}) => predio(ancho, estilo, alto, color, locales, { nivelar: true, ...extras })
+const comun = (ancho, estilo, alto, color, locales, extras = {}) => predio(ancho, estilo, alto, color, locales, extras)
 const propia = { customRoof: true }
 const libre = { customBlock: true, customRoof: true, muroHasta: 0, sinPlaca: true }
 const vertice = (x, z, extras = {}) => ({ nivelar: [x, z], sinPlaca: true, ...extras })
