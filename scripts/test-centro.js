@@ -216,6 +216,12 @@ async function checkCenter({ streets, crossings }) {
     const [c, d] = ring[(i + 1) % ring.length]
     return b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a ? !dentro : dentro
   }, false)
+  // Ninguna calle del oeste va ladeada como el cerro que cruza.
+  const { altitude: suelo } = await import('/src/world/grade.js'), { tramos: calles } = await import('/src/world/ejesCentro.js')
+  for (const t of calles) if (t.x0 < -835) for (let s = 3; s < t.L - 3; s += 4) {
+    const p = t.punto(s, t.mitad - 2.5), q = t.punto(s, t.mitad + 2.5), ladeo = Math.abs(suelo(...p) - suelo(...q)) / 5
+    check(ladeo < .25, 'Calle ladeada un ' + Math.round(ladeo * 100) + ' %: ' + t.calle + ' ' + p.map((v) => v.toFixed(0)))
+  }
   // Las gradas del cerro van por la calle: ningún peldaño dentro de una casa.
   const { gradasCerro } = await import('/src/world/pisoGradas.js')
   for (const g of gradasCerro) for (let s = g.desde; s <= g.hasta; s += 2) for (const d of [-g.ancho, 0, g.ancho]) {
