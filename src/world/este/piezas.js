@@ -162,7 +162,7 @@ export function recinto(obstaculo, arbol) {
     const { paño, globo, caja, tubo } = g, S = 147.2, D = 113.6
     // Hormigón en paños; la plaza abierta al este lleva fajas rojizas.
     for (let i = 0; i < 12; i++) for (let j = 0; j < 9; j++)
-      losa(paño, i * S / 12, (i + 1) * S / 12, j * D / 9, (j + 1) * D / 9, .16, (i + j) % 2 ? 0xb3ada2 : 0xaaa499)
+      losa(paño, i * S / 12, (i + 1) * S / 12, j * D / 9, (j + 1) * D / 9, .16, (i + j) % 2 ? 0xb1aba0 : 0xada79c)
     for (let i = 0; i < 8; i++) losa(paño, 138.4, S, 39.4 + i * 4.2, 39.9 + i * 4.2, .175, 0xa87f76)
     for (const s of [138.4, 142.6, 146.6]) losa(paño, s, s + .5, 39.4, 69.3, .175, 0xa87f76)
     // Arriates de León: bordillo claro con reja baja o rojo y blanco.
