@@ -187,6 +187,8 @@ Las manzanas que cierran la vista al final de cada calle. No se pisan. Están en
 - **Villarroel**: las dos aceras hasta la segunda transversal, con la plazuela de los
   arriates redondos, los locales retirados unos 14 m y la mediana que continúa. Más
   allá se leen de lejos: la altura y el color son fiables, los vanos no tanto.
+- **Esquina de Villarroel con el borde este**: observada la obra redonda abierta y las
+  dos casas siguientes, unos 35 m calle adentro.
 - **Aroma A y B, y la calle que las cierra**: observadas, con las dos aceras de esa calle.
 - **21 de Enero**: observada hasta el cruce siguiente. De la acera norte más allá del
   cruce sólo se distingue la parte este.
@@ -231,7 +233,7 @@ calle, ese tramo se ha copiado de ella; el resto sale de la cubierta.
 | Prolongación de Brasil al norte de Villarroel | 367 | ninguno |
 | Sargento Tejerina, al norte de Villarroel | 313 | ninguno |
 | Paralela este a Tejerina | 390 | esquina de Villarroel |
-| Borde este | 101 | ninguno; el fondo de la manzana, unos 13 m, es el del satélite |
+| Borde este | 65 | ninguno; la mitad de atrás de la manzana es ya del límite |
 | Callejón entre Raika Bakovic y Brasil | 678 | cruces con las transversales |
 | Paralelas 1 a 4 a Brasil, de Rodríguez a León | 978 | sus dos bocacalles |
 | Pasajes 1 a 4, de 1 de Noviembre a Herrera (cerrados) | 828 | sus dos bocacalles |
@@ -256,6 +258,9 @@ muro y bordillo (`anchosEste`, en `src/world/este/trazado.js`):
   cuadras la calle del modelo puede ser hasta un metro más ancha que la real.
 - **Últimas manzanas, de Rodríguez a Herrera**: el mapa las cortaba entre 11 y 14,5 m
   antes de su final. Llegan ya al callejón de unos 5 m que muestra el satélite.
+- **Borde este**: en el mapa la manzana es una tira de 2 m y el resto está al otro lado
+  del límite. Las dos mitades quedan a ras. En el satélite la acera este de esa calle
+  está unos 5 m más al oeste; no se ha movido.
 - **Herrera tras el segundo cruce y Tarapacá**: las fachadas del mapa estaban entre 2 y
   4,8 m por delante de las reales. El retranqueo se midió en las panorámicas.
 

@@ -71,7 +71,13 @@ export const estimadas = [
     O('293.44,148.48', 'b7rr q20.6lk d30.4sk b36.6bw m38.6gn', {})),
   ...calle('PARALELA ESTE A TEJERINA', 'AV. VILLARROEL', 'TRANSVERSAL NORTE 2',
     E('368.27,157.56', 'j13.6gp d24lw m40.4lk m50.4an j62.4gw q75.6bn m85gk d91sk b98gp m100.9an'),
-    E('398.11,279.8', 'j19.6gp j30gk j42gn m51gp b65sk d71.6gp m83.6bk m92gk t99.8bn'),
+    // Las tres últimas piezas salen en la foto de la esquina; la obra redonda está en borde.js.
+    este('398.11,279.8', [...serie(0, 'j19.6gp j30gk j42gn m51gp b65sk'),
+      lote(84.6, 12.4, 0xc9b9a0, 'g4x2.3@68.4:n f3x1@72.6:g d2x2.4@76.6:c g2.6x2.4@79.4:b p1.1x2.3@81.4:c p1.1x2.3@83:c', Array(3).fill('v1.9x1.5@70.2:m f2.8x1.5@78:n v1.7x1.5@82.8:m'), {
+        base: 3, ca: 0xdcd0b6, vu: .6, zoc: [.9, 0x9c6a54], pinta: [[65.1, 66.2, 3.1, 11.1, 0x9c5f50], [73.1, 74.1, 3.1, 11.1, 0x9c5f50], [75.7, 76.1, 3.1, 11.1, 0x7e3a34], [79.8, 80.2, 3.1, 11.1, 0x7e3a34]],
+        bandas: [[3, .18, 0x8a3a34, .12], [11.7, 1.2, 0xdcd0b6, .4], [12.3, .14, 0x7e4a40, .5]], lat: 0xb5745d, fondo: 12, tq: [[70, 12.4, .8]] }),
+      lote(93, 6.9, 0xb5745d, 'g3.8x2.4@86.8:o g3.6x2.4@90.8:z', 'h3.6x2^.4@86.9 h3.4x2^.4@90.9', { base: 3.1, lad: 1, vu: .7, varillas: 1, pret: 1, fondo: 7 }),
+      tapia(99.8, .14, 0xb5aea2, '', { coro: 0xb5aea2 })], anonima),
     O('383.09,57.08', 'm11.6gn b18gn m35gk j42gn j52gk j61.6gp m72gk q77.6ln b84.6yo j100.9gv'),
     O('414.28,180.86', 'm9lk t19.6rr b23.6so d29bw d37.6sk m39.8an'),
     // La manzana acaba en punta: ese final es vereda.

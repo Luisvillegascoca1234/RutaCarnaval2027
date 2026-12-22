@@ -117,8 +117,16 @@ const anchos = `
 5.19 4.59 . -1484.5,679.94,-1484.5,663.11 -1486,680.79,-1486,660.15
 6.03 5.43 . -1442.22,879.99,-1460.94,879.37 -1440.87,881.54,-1462.63,880.81
 `
+// La manzana de Caro y Camacho se metía en cuña en la de enfrente, al otro lado
+// de la Washington. En el satélite acaba en las gradas que bajan entre ambas.
+const gradasWashington = [
+  [-980.79, 677.45, -982.9, 679.2], [-978.4, 675.13, -982, 680.4], [-973.47, 663.69, -981.8, 681], [-962.13, 679.49, -981.65, 681.45],
+  // Su bordillo.
+  [-981.74, 676.29, -981.2, 677.6], [-979.66, 674.26, -980.6, 679], [-973.84, 660.76, -980.2, 680.2], [-964.38, 673.04, -979.9, 681.5], [-959.59, 680.72, -979.7, 683.2],
+]
 export function anchosOeste(align, aceraAncha, mover) {
   mover(...esquinasOeste)
+  mover(...gradasWashington)
   for (const fila of anchos.trim().split('\n')) {
     const [muro, borde, fijos, ...pares] = fila.split(' ')
     align({ muro: +muro, borde: +borde, fijos }, ...pares.map((p) => p.split(',').map(Number)))
