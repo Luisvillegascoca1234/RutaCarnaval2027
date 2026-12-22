@@ -1,12 +1,14 @@
 // Árboles, postes, escaleras, muros y puestos de la zona sureste.
 // conjunto(x, z, giro, dibujar) es el de jardinesNorte.js.
 import { bandejasAvenidas, centroBrasil, filasBrasil } from './avenidaBrasil'
+import { patiosSureste } from './patios'
 import { playaVias } from './playaVias'
 
 export function conjuntosSureste(conjunto) {
   playaVias(conjunto)
   centroBrasil(conjunto)
   bandejasAvenidas(conjunto)
+  patiosSureste(conjunto)
 }
 
 // Coches parados: aparcado(x, z, giro, tipo, color, franja, extension). La

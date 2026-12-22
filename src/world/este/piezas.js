@@ -76,24 +76,6 @@ const farolRojo = (tubo, s, d) => {
   tubo(s, 2.9, d, .055, 5.6, 0xb23a35)
   tubo(s, 5.72, d, .13, .12, 0xb23a35); tubo(s, 5.88, d, .22, .2, 0xe6e2d4); tubo(s, 6.02, d, .36, .1, 0xc9c8c0)
 }
-// Esquina de Raika Bakovic y Aroma: faroles, reloj publicitario, papelera y bancos.
-export const centroAroma = [38, 360, 0]
-export const esquinaAroma = (obstaculo) => {
-  const faroles = [[-6.6, -4.8], [-3.4, 3.6], [9.5, -.4], [25.5, -9.8]], bancos = [[6.6, -1.4], [13, -5.2], [19.4, -9]]
-  for (const [s, d] of [...faroles, [-1.2, 3.4], [-6.1, 1.6]]) obstaculo(s, d, .3)
-  for (const [s, d] of bancos) for (const u of [-.8, 0, .8]) obstaculo(s + u * .86, d - u * .5, .4)
-  return ({ caja, tubo }) => {
-    for (const [s, d] of faroles) farolRojo(tubo, s, d)
-    tubo(-1.2, 1.1, 3.4, .07, 2.2, 0x4f8a4a)
-    caja(-1.2, 3.3, 3.4, 1, 2.3, .16, 0x9aba3c, .5); caja(-1.2, 2.9, 3.4, .84, 1.1, .2, 0x2f3f6a, .5)
-    caja(-1.2, 4.05, 3.4, .62, .62, .2, 0xf0efe8, .5); caja(-1.2, 4.12, 3.4, .05, .26, .24, 0x24272a, .5)
-    tubo(-6.1, .6, 1.6, .26, .8, 0x54584a)
-    for (const [s, d] of bancos) {
-      caja(s, .52, d, 2.2, .1, .55, 0xb9b0a2, .53)
-      for (const u of [-.8, .8]) caja(s + u * .86, .3, d - u * .5, .2, .4, .45, 0x9b9488, .53)
-    }
-  }
-}
 // Jardineras de los medianos de Villarroel: bordillo rojo, césped y copas bajas.
 export const jardineras = (largo, tramo, ancho = 1.1) => (obstaculo, arbol) => {
   const n = Math.floor(largo / tramo), centros = Array.from({ length: n }, (_, i) => (i + .5) * largo / n)
@@ -157,24 +139,20 @@ export const rotonda = (radio) => (obstaculo) => {
     }
   }
 }
-// Isleta de Brasil: arriates en huso, arbustos y farolas de dos brazos. [a, b, ancho].
+// Isleta de Brasil: arriates en huso de murete crema con paños rojos, césped y farolas de dos brazos. [a, b, ancho].
 export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) => {
   const L = Math.hypot(a - x, b - z)
   for (const f of farolas) obstaculo(f * L, 0, .3)
   for (const [c, l] of camas) for (let s = -l / 2 + .8; s < l / 2 - .7; s += .8) obstaculo(c * L + s, 0, ancho * .26 * (1 - Math.abs(s) / l))
-  return ({ paño, globo, caja, tubo }) => {
+  return ({ paño, caja, tubo }) => {
     for (const [c, l] of camas) {
       const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
       for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
         const [u, v, q, r] = [s(i), s(i + 1), k * w(i), k * w(i + 1)]
-        const lado = [[u, .11, q], [v, .11, r], [v, .3, r], [u, .3, q]]
-        paño(...(k > 0 ? lado.reverse() : lado), 0xb3a99b)
-        const suelo = [[u, .3, 0], [v, .3, 0], [v, .3, r], [u, .3, q]]
+        const lado = [[u, .11, q], [v, .11, r], [v, .52, r], [u, .52, q]]
+        paño(...(k > 0 ? lado.reverse() : lado), (i + (k > 0)) % 3 ? 0xcfc4b0 : 0x8f3b38)
+        const suelo = [[u, .46, 0], [v, .46, 0], [v, .5, r], [u, .5, q]]
         paño(...(k < 0 ? suelo : suelo.reverse()), i % 3 ? 0x7b8450 : 0x8a7757)
-      }
-      for (let i = 0; i < l / 1.7; i++) {
-        const r = .36 + i * 5 % 4 * .07
-        globo(c * L - l / 2 + 1.2 + i * 1.6, .28 + r * .7, (i % 2 ? .22 : -.2), r, i % 3 ? 0x5f7f45 : 0x73854a, r * .9)
       }
     }
     for (const f of farolas) {
@@ -183,28 +161,6 @@ export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) =
       caja(s, 8.62, 0, .07, .07, 3.4, acero)
       for (const k of [-1, 1]) caja(s, 8.58, k * 1.75, .26, .13, .7, 0xd9dad4)
     }
-  }
-}
-// Plataforma de la terminal: dos parterres de tierra y los puestos de comida.
-export const puestosTerminal = (parterres, puestos) => (obstaculo) => {
-  for (const [s, d] of puestos) obstaculo(s, d, 1.15)
-  return ({ paño, caja }) => {
-    for (const [s, d, a, b] of parterres) {
-      const n = 20, p = (i, k, y) => [s + Math.cos(i * Math.PI * 2 / n) * a * k, y, d + Math.sin(i * Math.PI * 2 / n) * b * k]
-      for (let i = 0; i < n; i++) {
-        paño(p(i + 1, 1, .1), p(i, 1, .1), p(i, 1, .32), p(i + 1, 1, .32), 0xb0a698)
-        paño(p(i + 1, 1, .32), p(i, 1, .32), p(i, .93, .32), p(i + 1, .93, .32), 0xc2b8a9)
-        if (i % 2) paño(p(i + 1, .93, .28), p(i - 1, .93, .28), [s, .34, d], [s, .34, d], i % 4 > 1 ? 0x8c7657 : 0x857052)
-      }
-    }
-    puestos.forEach(([s, d], i) => {
-      const lona = [0x3563a0, 0x2f5f9a, 0xc05a4e, 0x3b6fae, 0x7a5aa0][i % 5]
-      caja(s, .6, d, 1.7, .95, .8, i % 2 ? 0xd7d2c4 : 0x4a6fa0)
-      caja(s, 1.1, d, 1.8, .06, .95, 0xcfc8b6)
-      for (const [u, v] of [[-.95, -.8], [.95, -.8], [-.95, .8], [.95, .8]]) caja(s + u, 1.12, d + v, .05, 2, .05, 0x8d8f8c)
-      paño([s - 1.15, 2.1, d + 1.05], [s + 1.15, 2.1, d + 1.05], [s + 1.15, 2.42, d], [s - 1.15, 2.42, d], lona)
-      paño([s - 1.15, 2.42, d], [s + 1.15, 2.42, d], [s + 1.15, 2.1, d - 1.05], [s - 1.15, 2.1, d - 1.05], lona)
-    })
   }
 }
 // Bancos y faroles del paseo arbolado que baja de los talleres a Villarroel.
@@ -221,7 +177,7 @@ export const deposito = (r, h) => () => ({ tubo }) => {
 
 // Suelos y volúmenes que las aceras no alcanzan a describir. Los puntos se dan
 // en planta, [s, d]; `lienzo` levanta un muro visto desde su derecha.
-const lienzo = (paño, p, q, y0, y1, color, sale = 0) => {
+export const lienzo = (paño, p, q, y0, y1, color, sale = 0) => {
   const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * sale, (q[0] - p[0]) / l * sale]
   const [a, b] = [p, q].map(([s, d]) => [s + n[0], d + n[1]])
   paño([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], color)
@@ -244,13 +200,13 @@ const pabellon = ({ paño }, esquinas, h, color, pretil, caras) => {
   paño(...esquinas.map(([s, d]) => [s, h + .1, d]), 0xb9b4aa)
 }
 // Murete bajo de jardín que sigue una lista de puntos, con el remate a tramos blancos.
-const murete = (paño, puntos, h, ancho, color, claro = color) => puntos.slice(1).forEach((q, i) => {
+export const murete = (paño, puntos, h, ancho, color, claro = color) => puntos.slice(1).forEach((q, i) => {
   const p = puntos[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * ancho, (q[0] - p[0]) / l * ancho]
   const [a, b] = [p, q].map(([s, d]) => [s + n[0], d + n[1]])
   lienzo(paño, a, b, 0, h, color); lienzo(paño, q, p, 0, h, color)
   paño([a[0], h, a[1]], [b[0], h, b[1]], [q[0], h, q[1]], [p[0], h, p[1]], i % 2 ? claro : color)
 })
-const arco = (s, d, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [s + r * Math.cos(t), d + r * Math.sin(t)] })
+export const arco = (s, d, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [s + r * Math.cos(t), d + r * Math.sin(t)] })
 
 // Manzana del recinto cultural: s de Brasil a la Paralela 6, d de León a 1 de Noviembre.
 export const centroRecinto = [67.5, 590.2, .2478]
