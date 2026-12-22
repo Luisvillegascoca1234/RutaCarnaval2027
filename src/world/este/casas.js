@@ -151,7 +151,10 @@ export function casaEs(g, detalle) {
   const hp = plantas.length ? (H - base - pret) / plantas.length : 0, vu = p.vu ?? 0, d = vu
   const arriba = vu ? g.plano(0, vu, W, vu) : g, niveles = plantas.map((_, i) => base + i * hp)
   if (!detalle) {
-    if (p.lad === 1) obra(g, false, 0, H, [...niveles, H], 0)
+    if (p.lad === 1) {
+      obra(g, false, 0, vu ? base : H, vu ? [] : [...niveles, H], 0)
+      if (vu) { box(W / 2, (base + H) / 2, vu / 2, W, H - base, vu, 0xa9664f); obra(g, false, base, H, [base + .22, ...niveles.slice(1), H], vu) }
+    }
     else {
       paño(g, 0, 0, vu ? base + .02 : p.lad ? base : H, W, f)
       if (vu) box(W / 2, (base + H) / 2, vu / 2, W, H - base, vu, p.ca ?? f)

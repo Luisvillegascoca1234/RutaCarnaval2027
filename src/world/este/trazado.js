@@ -19,7 +19,7 @@ export function chaflanesEste(bisel) {
 
 // Anchos de calle: align(inset, [x, z, a, b], ...) mueve muro y bordillo de una
 // arista, como en lineaMunicipal.js; aceraAncha(borde, ensanche) sólo el muro.
-export function anchosEste(align) {
+export function anchosEste(align, aceraAncha, mover) {
   // Raika Bakovic al norte de Villarroel mide unos 13 m entre fachadas: las
   // panorámicas caben sólo si las dos líneas retroceden.
   align(-1.3,
@@ -29,9 +29,6 @@ export function anchosEste(align) {
     [114.09, 36.05, 126.5, -12.65], [112.27, 37.11, 125.43, -14.51],
     [100.95, 85.94, 111.43, 46.31], [99.12, 87, 110.36, 44.47],
     [71.34, 193.35, 98.25, 96.19, 2], [69.46, 194.39, 97.18, 94.35, 2])
-  // La manzana del borde este es en el mapa una tira de dos metros: el fondo de
-  // sus casas, medido en el satélite, llega unos trece.
-  align(11, [425.93, 183.98, 400.14, 280.34], [427.76, 182.92, 401.2, 282.17])
   // Raika Bakovic frente a la antigua terminal y hasta León: la acera este
   // está dibujada sobre la calzada.
   align(-0.8,
@@ -120,7 +117,51 @@ export function anchosEste(align) {
     [212.59, 865.07, 236.69, 774.8], [210.76, 866.12, 235.63, 772.97])
   align({ muro: [0, 2.4], borde: [0, 2.4] },
     [229.69, 759.96, 202.34, 862.37], [231.52, 758.88, 203.41, 864.19])
+  callesMedidas(align, mover)
   limiteEste(align)
+}
+
+// Calles sin panorámicas a las que el mapa daba el ancho de todas: diez metros y
+// medio, o quince y medio en Sargento Tejerina. El satélite, a plomo en las que van de norte a sur,
+// da la fachada de cada lado. Las de menos de seis metros se quedan en 6,2, lo justo
+// para dos aceras y un carril; su eje se corre en trazaCentro.js.
+function callesMedidas(align, mover) {
+  const los = (muro, borde, ...aristas) => align({ muro, borde }, ...aristas)
+  // La que sube de Villarroel junto a la obra redonda.
+  los(2.6, 1.6, [398.11, 279.8, 424.52, 183.6], [396.28, 280.86, 423.49, 181.77])
+  // La acera rodea la obra por Villarroel.
+  los(0, 1.9, [400.14, 280.34, 398.11, 279.8], [401.2, 282.17, 396.28, 280.86])
+  los(0, [0, 1.9], [448.99, 293.67, 403.43, 281.57], [449.8, 295.08, 402.02, 282.39])
+  // Callejón entre Raika Bakovic y Brasil, en diagonal entre León y 1 de Noviembre.
+  los(3.7, 2.85, [41.07, 445.47, 11.28, 564.38], [42.89, 444.39, 12.39, 566.15])
+  los(.7, -.15, [21.59, 566.87, 51.34, 448.12], [19.78, 567.93, 50.25, 446.29])
+  los([3.1, 0], [2.25, -.85], [8.86, 574.7, -15.55, 685.58], [10.65, 573.55, -14.41, 687.4])
+  los([4.4, 1.3], [3.55, .45], [-5.24, 688.07, 19.16, 577.19], [-7.02, 689.18, 18.04, 575.33])
+  los(0, -.85, [-18.04, 695.88, -44.47, 797.28], [-16.2, 694.78, -43.41, 799.13])
+  los(4.4, 3.55, [-34.24, 800.06, -7.73, 698.37], [-36.07, 801.13, -8.81, 696.57])
+  // Paralelas 1 a 4 a Brasil: sobra casi todo por el oeste.
+  los(3.7, 2.85,
+    [130.68, 468.61, 99.34, 587.2], [132.52, 467.54, 100.41, 589.01],
+    [170.14, 478.82, 139.32, 597.12], [171.97, 477.74, 140.4, 598.94],
+    [249.05, 499.23, 219.27, 617.58], [250.87, 498.15, 220.37, 619.39])
+  los(.7, -.15,
+    [109.63, 589.75, 140.95, 471.26], [107.79, 590.84, 139.88, 469.44],
+    [149.58, 599.79, 180.4, 481.47], [147.76, 600.85, 179.33, 479.65],
+    [229.55, 620.17, 259.32, 501.89], [227.74, 621.24, 258.23, 500.06])
+  // La 3 es casi un pasillo: se estrecha por los dos lados.
+  los(3, 2.15, [209.85, 489.09, 179.06, 607.79], [211.68, 488.01, 180.14, 609.64])
+  los(1.4, .55, [189.33, 610.41, 220.11, 491.75], [187.5, 611.52, 219.03, 489.92])
+  // Pasaje sin salida al este de Raika Bakovic: el fondo hace chaflán y se lleva por esquinas.
+  mover([91.37, -61.75, 87.18, -63.09], [76.6, -15.62, 72.41, -16.96], [74.12, -12.7, 70.6, -13.2])
+  los(0, [1.6, -.85], [76.6, -15.62, 91.37, -61.75], [75.26, -16.36, 90.37, -63.57])
+  los(0, -.85, [81.12, -64.49, 66.5, -18.85], [83.02, -65.53, 68.02, -18.68])
+  // Sargento Tejerina, entre las transversales norte 2 y 5.
+  los([4.5, 2.7], [4.5, 2.7], [324.13, 96.21, 336.21, 44.68], [322.68, 95.84, 335.1, 42.84])
+  los(1.6, 1.6, [321.52, 38.1, 310.01, 87.2], [323.32, 37.03, 311.13, 89.03])
+  los(4.9, 4.9, [311.57, 142.37, 324.13, 96.21], [309.72, 143.43, 322.68, 95.84])
+  los(1.2, 1.2, [307.41, 97.48, 296.3, 138.28], [309.26, 96.39, 297.36, 140.11])
+  los(1.9, 1.9, [298.03, 189.74, 308.71, 152.57], [296.17, 190.78, 307.67, 150.74])
+  los(2, 2, [293.44, 148.48, 282.78, 185.59], [295.31, 147.43, 283.81, 187.42])
 }
 
 // Límite de la ciudad. El mapa del paseo cortaba las últimas manzanas a unos
@@ -134,9 +175,10 @@ function limiteEste(align) {
   los([-6.2, -5], [-5.6, -4.4], [282.09, 749.66, 305.08, 663.91], [280.26, 750.71, 304.02, 662.06])
   los([14.5, 13.8], [13.8, 13.1], [260.4, 781.04, 236.35, 871.55], [262.24, 779.97, 237.4, 873.39])
   los([0, -1.2], [.4, -.8], [256.42, 876.69, 280.05, 786.33], [254.59, 877.76, 278.99, 784.47])
-  // Manzanas que en la calle son una sola: se cierra la rendija entre las dos.
+  // Manzanas que en la calle son una sola: se cierra la rendija entre las dos. La del borde este es
+  // en el mapa una tira de dos metros; el fondo de sus casas ocupa la mitad que añade el cinturón.
   los(2.28, 1.2, [336.4, 511.24, 345.75, 472.88], [336.17, 512.37, 346.89, 468.39])
-  los(2.4, 1.2, [402.58, 280.11, 427.93, 185.4], [402.02, 282.39, 428.58, 183.15])
+  los(2.4, 0, [402.58, 280.11, 427.93, 185.4], [402.02, 282.39, 428.58, 183.15])
   // Las transversales siguen con el ancho que ya tienen dentro del paseo.
   los(-3.4, -2.4, [347.73, 469.8, 396.81, 483], [346.89, 468.39, 398.23, 482.19])
   los(1.5, 1.5, [399.08, 472.9, 362.02, 462.95], [400.17, 474.75, 360.16, 464],
@@ -201,7 +243,7 @@ const limite = (x, z) => (x > 295 && x < 353 && z > 637 && z < 668) || (x > 394 
 const tapias = [[331.6, 520.6, 302, 627.4, 26], [343.5, 523.7, 313.9, 631, 9], [292.9, 660.5, 269.6, 746.5, 24], [305.1, 663.9, 282.1, 749.7, 7], [260.4, 781, 236.4, 871.6, 24], [280, 786.3, 256.4, 876.7, 11],
   [400.8, 315.7, 376, 413.7, 11], [376, 413.7, 411.5, 423.4, 10], [373.3, 424, 408.8, 433.8, 12], [336.4, 511.2, 385.6, 524, 11], [343.5, 523.7, 382.5, 533.8, 12],
   [282.1, 749.7, 321.3, 760.6, 13], [305.1, 663.9, 345.2, 675.1, 13], [403.4, 281.6, 449, 293.7, 13], [347.7, 469.8, 396.8, 483, 14],
-  [326.7, 782.5, 337.5, 742.8, 13], [299, 899, 255.8, 887.7, 13], [395.6, 526.2, 406.6, 486, 9], [427.9, 185.4, 402.6, 280.1, 4],
+  [326.7, 782.5, 337.5, 742.8, 13], [299, 899, 255.8, 887.7, 13], [395.6, 526.2, 406.6, 486, 9], [427.9, 185.4, 402.6, 280.1, 14],
   [223, 998, 217, 1017, 14], [240, 1006, 232, 1038, 24], [214, 1056, 209, 1072, 20], [390, 910, 396, 911.6, 8]]
 const trasTapia = (x, z) => tapias.some(([a, b, c, d, r]) => {
   const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v)))
