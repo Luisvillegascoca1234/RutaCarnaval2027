@@ -13,7 +13,7 @@ export const pruebas = {
     ['Av. Héroes del Chaco', 'Transversal de Raika Backovic', 'Sargento Flores', [47.58, -181.52], [36.56, -126.15], ['O', 'E']],
     ['Av. Héroes del Chaco', 'Transversal de Raika Backovic', 'Sargento Flores', [34.44, -118.79], [22.58, -87.7], ['O', 'E']],
     ['Av. Sargento Flores', 'Héroes del Chaco', 'Prolongación Velasco Galvarro', [-116.49, 35.67], [-102.26, 81.73], ['E']],
-    ['Av. Héroes del Chaco', 'Calle del Barrio Jardín', 'Pasaje del Barrio Jardín', [-1.42, -191.7], [-6.79, -179.97], ['O']],
+    ['Av. Héroes del Chaco', 'Calle del Barrio Jardín', 'Pasaje del Barrio Jardín', [-1.42, -191.7], [-8, -178.4], ['O']],
     ['Raika Backovic', 'Transversal de Raika Backovic', 'Transversal de Raika Backovic', [138.72, -82.06], [133.66, -60.2], ['O', 'E']],
     ['Raika Backovic', 'Transversal de Raika Backovic', 'Transversal de Raika Backovic', [154.99, -141.31], [143.28, -98.05], ['O', 'E']],
     ['Raika Backovic', 'Transversal de Raika Backovic', 'Transversal de Raika Backovic', [169.68, -202.46], [162.26, -171.85], ['O', 'E']],

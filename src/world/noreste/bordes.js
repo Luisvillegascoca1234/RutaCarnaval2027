@@ -42,7 +42,7 @@ export const bordesNe = [
   // Muros sobre la avenida.
   ...cuadra(chaco, jardin, jardin,
     der(-20.02, -170.37, rojizo(0, 4.8, 2.2), { sinEje: true }),
-    der(-15.49, -171.79, rojizo(0, 23.4), { eje: 7, arboles: [], postes: [13.4] }),
+    der(-15.49, -171.79, rojizo(0, 28.6), { eje: 5, arboles: [], postes: [13.4] }),
     izq(2.5, -186.82, rojizo(0, 52.4), { eje: 5.5, arboles: [], postes: [14, 40] }),
     izq(36.04, -227.02, `8.4 .2 S |\n${rojizo(8.4, 23.7, 2.2)}`, { eje: 5.5, arboles: [], postes: [2] })),
   ...cuadra(chaco, trans, 'SARGENTO FLORES',
