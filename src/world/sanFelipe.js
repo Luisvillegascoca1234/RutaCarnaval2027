@@ -11,7 +11,7 @@ import { C, tono, V } from './piezasSanFelipe'
 const felipe = 'SAN FELIPE', octubre = '6 DE OCTUBRE', soria = 'SORIA GALVARRO', tarija = 'TARIJA', potosi = 'POTOSÍ', pagador = 'PAGADOR', arce = 'ARCE', ballivian = 'BALLIVIÁN'
 
 // Fachada singular: su frente s0–s1 en metros reales sobre la acera.
-const propia = (s0, s1, estilo, alto, color, extras = {}) => predio(s1 - s0, estilo, alto, color, [], { roof: 'flat', plainRoof: true, nivelar: true, sinBajante: true, sinPlaca: true, ...extras })
+const propia = (s0, s1, estilo, alto, color, extras = {}) => predio(s1 - s0, estilo, alto, color, [], { roof: 'flat', plainRoof: true, sinBajante: true, sinPlaca: true, ...extras })
 // Volumen completo dibujado por el estilo, y cubierta propia sobre el normal.
 const libre = { customBlock: true, customRoof: true, muroHasta: 0 }, techada = { customRoof: true }
 // En las esquinas las dos caras comparten la cota del vértice y el retiro.

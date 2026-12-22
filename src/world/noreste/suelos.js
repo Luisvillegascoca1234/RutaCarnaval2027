@@ -20,7 +20,7 @@ export const sueloNoreste = ([v]) => islas.get(v.join())
 export const hexagonalNoreste = () => hexagonales([
   [8.7, -317.8, -330, -281.6, -464], // Potosí, de Sotomayor a Santa Cruz
   [5.6, -128.4, -194, -102, -300.1, -97.4, -321.7, -82.4, -372.2, -61, -450], // Prolongación Velasco Galvarro
-  [10, 27, -361, 29.4, -339.6], [6, 27.4, -337, 71.1, -326.5], // Costados de la plazuela de la fuente
+  [10, 27, -361, 29.4, -339.6], [6.1, 27.4, -340.2, 78.8, -327.8], // Costados de la plazuela de la fuente; el sur llega hasta los raíles
   [6, -721.6, 18.6, -596.9, 18], [7, -735, -126.7, -590.4, -124.5], // Oblitas y Lira, de La Paz a Vásquez
   [5.6, -590.4, -124.5, -597.5, 18], // Vásquez, de Lira a Oblitas
   [6.6, -579, -361.7, -752, -383.6], // Sotomayor, de Vásquez a La Paz
