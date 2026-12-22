@@ -168,6 +168,8 @@ export function casaEs(g, detalle) {
       t ? g.mosaico(x, (y0 + y1) / 2, q + .008, w, y1 - y0, c, t, 2.3, 2.34) : panel(x, (y0 + y1) / 2, q + .008, w, y1 - y0, c)
     }
     for (const [y, a, c, sale = .1] of p.bandas || []) band(y, a, sale, c, y >= base ? d : 0)
+    // Tierra de la franja abierta: hasta el fondo indicado.
+    if (p.tierra) box(W / 2, .19, -p.tierra / 2, W, .06, p.tierra, 0xa8957c)
     if (p.tapia) box(W / 2, H + .04, -.14, W + .02, .1, .4, p.coro ?? tinte(f, .9))
     // Muro cortina: vidrio con retícula de nx por ny.
     for (const [a, b, y0, y1, c, nx = 3, ny = 4, sale = .05] of p.vid || []) {

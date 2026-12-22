@@ -57,10 +57,11 @@ export const rodriguez = calle('RODRIGUEZ', 'RAIKA BAKOVIC', 'TARAPACA 1',
     lote(35.3, 3.2, cal, 'v1.4x1.1@27.6:m p@30:m v1.4x1.1@32.8:m', null, { zoc: [.7, 0xa59b8c], cub: ['chapa', 1, 0xa7a196], fondo: 7 }),
   ], { postes: [16.2] }),
   sur('100.79,460.88', [
+    tapia(0, .3, 0x9a8f80, '', { coro: 0x8a7f70 }),
     lote(6.6, 2.7, 0xd9d2c4, 'p@1.6:r v1.2x.9@3.4:a p@5.2:m', null, { zoc: [.5, 0xb0a596], cub: ['teja', .9, 0xb79c86], fondo: 7 }),
     lote(13.8, 2.8, 0xd3cab6, 'v1.2x.9@8.2:a p@9.8:m v1.2x.9@11.4:a p@12.8:r', null, { zoc: [.5, 0xb0a596], cub: ['teja', .9, 0xb79c86], fondo: 7 }),
     lote(30.9, 17, 0xd39a86, 'c2.8x2.6@16.2:g p1.1@18.4:c p1.1@21:c c2.2x2.6@23.4:g s2.2x2.4@26.2:n s2.4x2.4@29:n', Array(4).fill(''), { base: 3.6, vu: 1, pret: .5, vid: [4.7, 7.9, 11.1, 14.3].map((y) => [15.1, 30.8, y, y + 1.8, 0x3a5558, 9, 1, .06]), zoc: [3.4, 0xd2cec4], pilas: [[14.5, 1.1, 0xc4cbc4, .2], [25, .5, 0xd9d4c8, .1], [27.6, .5, 0xd9d4c8, .1]], bandas: [[6.8, .3, 0xe0b9a4, .03], [10, .3, 0xe0b9a4, .03], [13.2, .3, 0xe0b9a4, .03]], fondo: 14, lat: 0xe3dfd4 }),
-  ], { cantos: [3.7, 0], arboles: [2.2, 5.8, 21.6, 25.4, 28.8], postes: [.6] }),
+  ], { ini: -3.7, arboles: [2.2, 5.8, 21.6, 25.4, 28.8], postes: [.6] }),
 )
 
 export const leon = calle('LEÓN', 'RAIKA BAKOVIC', 'TEJERINA',
