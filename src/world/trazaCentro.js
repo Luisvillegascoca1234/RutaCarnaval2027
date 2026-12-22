@@ -40,8 +40,8 @@ const partidas = {
 
 export default {
   ...data,
-  parks:data.parks.map(parqueNoreste),
   blocks:data.blocks.flatMap(b=>partidas[b[1][0].join()]??[b]),
+  parks:data.parks.map(parqueNoreste),
   roads:[...data.roads.map(rotular),
     // OSM 314860175/176/184 y los tres tramos de gradas 918075833,
     // 918075837 y 397153585. La Plata enlaza con el pie de la cuesta.

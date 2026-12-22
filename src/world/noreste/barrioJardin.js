@@ -34,7 +34,7 @@ export const barrioJardinNe = [
     der(-9.51, -193.73, `
       3.8 .3 S |
       9.6 5.8 P#ecebe6 | n2.6:.35 i3.8-6:5.1-5.8#ecebe6 v4.8:1.5x1@3.7#3a302c v7.5:2x1.3@3.8#5a3a4a k5.9,9.4#4a4640 Q#5a5650
-      17.4 2.1 P#d9d6cf | rv`, { eje: 7, postes: [12] })),
+      17.4 2.1 P#d9d6cf | rv`, { eje: 7, postes: [11] })),
   // Calle central del barrio: lado este.
   ...cuadra(jardin, chaco, pasaje,
     izq(-60.33, -194.26, `

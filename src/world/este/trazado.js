@@ -103,6 +103,13 @@ export function anchosEste(align) {
     [293.01, 510.61, 262.52, 628.91], [294.83, 509.53, 263.5, 630.72, 2],
     [208.76, 625.96, 180.22, 736.22],
     [210.59, 624.86, 181.3, 738.05])
+  // La acera norte de Herrera, de Brasil a Tejerina, mide unos cuatro metros.
+  // La primera casa conserva los cinco metros de su vuelta a Brasil.
+  align({ muro: -2.3, borde: -.8 },
+    [41.02, 820.19, 12.64, 812.55], [42.08, 822.03, 10.95, 813.65])
+  align({ muro: -2.6, borde: -.8 },
+    [81.28, 831.03, 48.26, 822.14], [119.93, 841.43, 88.52, 832.98],
+    [82.36, 832.87, 46.42, 823.2], [120.98, 843.27, 86.7, 834.04])
   align({ muro: [0, -3], borde: [0, -3] },
     [212.59, 865.07, 236.69, 774.8], [210.76, 866.12, 235.63, 772.97])
   align({ muro: [0, 2.4], borde: [0, 2.4] },

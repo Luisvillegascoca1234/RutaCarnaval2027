@@ -55,6 +55,7 @@ export const pruebas = {
     ['Paralela 6 a Brasil', [215.2, 622.2], [184, 742.8]],
     ['De la terminal a 21 de Enero cruzando Brasil', [118, 392], [142.6, 409.5]],
     ['Acera del jardín triangular', [103, 455], [146, 465]],
+    ['Calle al este de Tejerina, entre las transversales norte', [285.6, 23.1], [304.7, -77.5]],
     ['Pasaje 1 de 1 de Noviembre a Herrera', [72.3, 718.8], [43.4, 822.9]],
     ['Pasaje 2 de 1 de Noviembre a Herrera', [110.9, 729.2], [84.9, 832]],
     ['Pasaje 3 de 1 de Noviembre a Herrera', [151.9, 739.8], [123.6, 842.4]],
