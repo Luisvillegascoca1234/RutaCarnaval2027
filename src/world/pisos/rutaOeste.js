@@ -1,6 +1,6 @@
 // Pisos de la segunda mitad del recorrido: plaza, Presidente Montes, Petot, Cívica, Junín y Santuario.
 // Según las panorámicas de agosto de 2015: toda la calzada es asfalto viejo menos la Linares.
-import { plazaPoint } from '../frentePlaza'
+import { AMBAR, plazaPoint } from '../frentePlaza'
 import { ACEITE, GRIETA, PARCHE, PARCHE_VIEJO, PIEL, REGISTRO, SUMIDERO, TAPA, tonoDeParche } from './pintura'
 import { CEMENTO, HEXAGONAL, LOSETA, MOSAICO } from './tipos'
 import { pasoPeatonal, tramo, usoDeCalle } from './uso'
@@ -40,14 +40,17 @@ const CIVICA = [-1372.122, 1037.372], RUMBO = 2.857026
 const civica = (x, z) => [CIVICA[0] + cos(RUMBO) * x + sin(RUMBO) * z, CIVICA[1] - sin(RUMBO) * x + cos(RUMBO) * z]
 const recta = (punto, a, b, c, d, semi, semilla) => tramo(...punto(a, b), ...punto(c, d), semi, semilla)
 
-const BLANCO = 0xe9e5da, AMARILLO = 0xdfa94a
+const BLANCO = 0xe9e5da, GASTADO = 0xcdc9be
 
 export function marcas(e, stamp) {
   esquinasDePlaza(e)
-  // Los tres carriles de la plaza, fuera de las plazas de estacionar.
+  // Los tres carriles de la plaza, fuera de las plazas de estacionar. Su asfalto está entero:
+  // ni remiendos ni brea, sólo alguna grieta fina.
   for (const [a, b, c, d, semi, semilla] of [
     [57.2, -34, 53.9, 34, 3.3, 611], [43, -48.7, -27, -48.7, 3.3, 877], [-41.8, -34, -41.9, 33, 3, 1291],
-  ]) usoDeCalle(e, { ...recta(plazaPoint, a, b, c, d, semi, semilla), obra: 0.7, sumideros: false })
+  ]) usoDeCalle(e, { ...recta(plazaPoint, a, b, c, d, semi, semilla), obra: 0, sumideros: false })
+  for (const [u, v, giro, largo] of [[14.5, -49.6, 0.1, 2.6], [27, -45.9, 1.4, 2.2], [-41, -10.5, 0.06, 2.4], [-42.8, 9, 1.52, 3], [-39.6, 21, 0.2, 2.1], [58.9, -13, 0.2, 2.4], [55.6, 11, -0.12, 2.7]])
+    e.poner(GRIETA, ...plazaPoint(u, v), giro - 0.3, largo, 0.42)
   // Rejilla en la esquina de Mier con La Plata.
   e.poner(SUMIDERO, ...plazaPoint(60.4, -51.2), 0.5, 0.52, 1.1)
   petot(e)
@@ -72,33 +75,41 @@ function esquinasDePlaza(e) {
   for (const t of [[-33.6, -40.4, -38.4, -40.6, -33.8, -45.2], [42.6, 39.2, 47.4, 39.3, 42.7, 43.8]])
     for (let i = 0; i < 6; i += 2) {
       const [x, z] = punto(t[i], t[i + 1]), [X, Z] = punto(t[(i + 2) % 6], t[(i + 3) % 6])
-      e.poner(2, (x + X) / 2, (z + Z) / 2, girar(X - x, Z - z), 0.42, hypot(X - x, Z - z) + 0.2, AMARILLO)
+      e.poner(2, (x + X) / 2, (z + Z) / 2, girar(X - x, Z - z), 0.42, hypot(X - x, Z - z) + 0.2, AMBAR)
     }
-  // Estacionamiento en fila frente a la recova y en la acera norte de Mier.
-  for (let v = -29; v < 30; v += 5.6) e.poner(3, ...punto(-43.1, v), -0.3, 0.1, 2.4, BLANCO)
+  // Al otro lado de la calzada se aparca en fila: recova, Mier norte y La Plata este.
+  for (const [a, b, c, d] of [[-43.1, -31, -43.1, 30], [33, -50, -24, -49.8], [55.2, 30, 57.9, -30]]) {
+    const L = hypot(c - a, d - b)
+    for (let s = 0; s < L - 3; s += 5.7) {
+      const t = (s + 1.6) / L
+      e.poner(Math.round(s) % 4, ...punto(a + (c - a) * t, b + (d - b) * t), girar(...[0, 1].map((k) => punto(c, d)[k] - punto(a, b)[k])), 0.12, 3.1, GASTADO)
+    }
+  }
+  // Rayado amarillo donde no se para, junto al bordillo de La Plata.
+  for (const v of [-31.6, -30.7]) e.poner(1, ...punto(58.9, v), -0.3 - 1.05, 0.13, 2.2, AMBAR)
   // Desde Montes hasta la Petot, la fila va pegada al norte.
   for (const p of [[-1047, 1144.8, -1125, 1118.4], [-1134, 1115.6, -1212, 1090.8], [-1224, 1088, -1306.9, 1060.6]]) {
     const mier = tramo(...p, 2.7)
-    for (let s = 9; s < mier.L - 7; s += 5.6) e.poner(Math.round(s) % 4, ...mier.punto(s, 0.7), mier.giro, 0.1, 2.2, BLANCO)
+    for (let s = 9; s < mier.L - 7; s += 5.6) e.poner(Math.round(s) % 4, ...mier.punto(s, 0.7), mier.giro, 0.1, 2.2, GASTADO)
   }
 }
 
 // Flecha de giro a la izquierda: el asta se curva y acaba en punta. punto(avance, izquierda)
 const LAMINA = [[0.012, 0.99], [0.108, 0.99], [0.108, 0.62], [0.012, 0.62]]
 function flecha(e, punto) {
-  const eje = (t) => [4.6 * t - 0.5 * t * t, 1.9 * t * t]
+  const eje = (t) => [5.2 * t - 0.7 * t * t, 2.1 * t * t]
   const canto = (t, w) => {
     const [a, b] = eje(t), [c, d] = eje(t + 0.01), l = hypot(c - a, d - b)
     return [a - ((d - b) / l) * w, b + ((c - a) / l) * w]
   }
   const n = 6
   for (let k = 0; k < n; k++) {
-    const t = (k / n) * 0.78, s = ((k + 1) / n) * 0.78, w = 0.16 + 0.12 * t, q = 0.16 + 0.12 * s
+    const t = (k / n) * 0.78, s = ((k + 1) / n) * 0.78, w = 0.2 + 0.11 * t, q = 0.2 + 0.11 * s
     const uv = LAMINA.map(([a], i) => [a, 0.99 - (0.37 * (i < 2 ? k : k + 1)) / n])
     e.cara(k % 4, [punto(...canto(t, w)), punto(...canto(t, -w)), punto(...canto(s, -q)), punto(...canto(s, q))], uv, BLANCO)
   }
   const punta = punto(...eje(1.12))
-  e.cara(0, [punto(...canto(0.76, 0.62)), punto(...canto(0.76, -0.62)), punta, punta], LAMINA, BLANCO)
+  e.cara(0, [punto(...canto(0.76, 0.8)), punto(...canto(0.76, -0.8)), punta, punta], LAMINA, BLANCO)
 }
 
 // Asfalto de los más viejos: lo parte una grieta por el eje y las de frío lo cuadriculan.
