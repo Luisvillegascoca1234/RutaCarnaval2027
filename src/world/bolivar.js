@@ -1,6 +1,6 @@
 import { mercaderia } from './mercaderia'
 import { random, nodes } from './path'
-import { CHAPA, HIERRO, MADERA, TELA } from './materia'
+import { CHAPA, HIERRO, MADERA, MOLDURA, TELA } from './materia'
 import { boulevard, upperFloor } from './bolivarFronts'
 import { retail } from './bolivarRetail'
 import { bolivarStudy, calleBolivar } from './bolivarPintura'
@@ -616,6 +616,10 @@ export function detail({ w, profile: p, box, quad }) {
   if (t < 2) return pagador(w, p, box, quad)
   if (bolivarStudy(w, p, box, quad, stencil, shopSign))
     return upperFloor(w, p, box, quad, 3.43, stencil)
+  if (p.feria) {
+    box(0, 3.435, 0.089, width, 0.102, 0.356, MOLDURA | trim)
+    return plantasAltas()
+  }
   for (const sign of [-1, 1]) {
     box(sign * (s - 0.11), h * 0.5, 0.024, 0.19, h, 0.21, old ? 0xd6b892 : p.color)
     box(sign * (s - 0.17), 0.38, 0.09, 0.33, 0.59, 0.34, 0x827973)
@@ -748,6 +752,8 @@ export function detail({ w, profile: p, box, quad }) {
       box(((j - 8.5) * width) / 18, h - 0.201, 0.171, 0.122, 0.149, 0.189, 0xc9ad86)
   }
   if (p.elevation) return upperFloor(w, p, box, quad, 3.3, stencil)
+  plantasAltas()
+  function plantasAltas() {
   for (let i = 0; i < rows; i++) {
     const f = (step * (h - 0.115)) / 512
     const y = h - (i + 1) * f
@@ -824,6 +830,7 @@ export function detail({ w, profile: p, box, quad }) {
       }
     }
   }
+}
 }
 
 const pigments = [

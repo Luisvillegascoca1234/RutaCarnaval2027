@@ -11,11 +11,13 @@ import { nearest, sample, random } from './path'
 import { splitFrontage } from './frontage'
 import { windowGlass } from './glass'
 import { bolivarSigns, signFrames } from './bolivarRotulos'
-import { pintarGeneros } from './bolivarGeneros'
-import { montarTiendas, montarSueltas, anchoVano } from './bolivarTiendas'
+import { pintarGeneros, LADO, ALTO } from './bolivarGeneros'
+import { CHAPA, HIERRO, TELA, de } from './materia'
+import { feriaEn } from './feriaTrazo'
+import { montarTiendas, montarSueltas, anchoVano, vaciarReparto } from './bolivarTiendas'
 
 const white = 0xeee9db,
-  iron = 0x393334,
+  iron = HIERRO | 0x393334,
   black = 0x282326,
   ash = 0x91887b,
   red = 0xbc2934,
@@ -330,6 +332,20 @@ const plots = [
     [0.41, 'MODA CELULAR', 'phone', teal],
     [0.27, '', 'window', white],
   ],
+  // Ala del colegio San Francisco: la librería, Runner, Codecell y Punto Tigo.
+  [-1963, 0xe2dfd6, [0.17, '', 'wood', 0xe2dfd6], [0.16, '', 'desk', 0xe2dfd6], [0.25, '', 'paper', 0xe2dfd6], [0.25, '', 'paper', 0xe2dfd6], [0.17, '', 'desk', 0xe2dfd6]],
+  [-1950, 0xe2dfd6, [0.19, '', 'sport', 0xe2dfd6], [0.17, '', 'kidshoes', 0xe2dfd6], [0.2, '', 'mannequins', 0xe2dfd6], [0.16, '', 'shut', 0x6e4a3c], [0.13, '', 'phone', 0xe2dfd6], [0.15, '', 'phone', 0xe2dfd6]],
+  // De la 6 de Agosto a media cuadra (feriaTrazo.js).
+  [-5001, 0xb29d80, [0.33, '', 'kids', 0x3573a8], [0.3, '', 'shut', 0x2f5f96], [0.37, '', 'racks', 0x3f7fae]],
+  [-5002, 0xc3ae8c, [0.32, '', 'racks', 0x9aa09c], [0.36, '', 'telas', 0x9aa09c], [0.32, '', 'kids', 0x3d6796]],
+  [-5003, 0x6d3a31, [0.42, 'VIVA', 'phone', leaf], [0.58, '', 'hogar', 0x5d3029]],
+  [-5004, 0xcdbfae, [0.46, 'GALERÍA ORURO', 'arch', 0x5f7fae], [0.54, 'POLLOS', 'diner', 0xb5342b]],
+  [-5005, 0xcdbfae, [0.4, 'FARMACIA', 'pharmacy', 0xe6e2d6], [0.2, '', 'lobby', 0x8a8175], [0.4, '', 'shut', 0xc4232f]],
+  [5001, 0xa9aca6, [0.42, 'AMPLIFICACIÓN', 'audio', 0x33725a], [0.3, 'VIVA', 'shut', 0x8fbe2f], [0.28, '', 'shut', 0x2f62a5]],
+  [5002, 0x8f7a66, [0.36, '', 'optic', 0x9c8a72], [0.3, '', 'half', 0x7d5a40], [0.34, '', 'phone', 0xa4bf3f]],
+  [5003, 0x8c9a94, [0.34, '', 'optic', 0x7f958c], [0.36, '', 'bags', 0x7d6a52], [0.3, '', 'paper', 0x9aa09c]],
+  [5004, 0x9aa09c, [0.33, '', 'racks', 0x6d7f86], [0.4, 'KRISTELL', 'phone', navy], [0.27, '', 'shut', 0x2f62a5]],
+  [5005, 0x9aa09c, [0.34, '', 'tops', 0x5f8f8a], [0.28, 'REPOSTERÍA', 'snacks', 0xd5c7a2], [0.38, '', 'window', 0x7f958c]],
   [-2003, 0xd6a050, [0.4, '', 'window', ash], [0.3, '', 'gate', wood], [0.3, '', 'wood', wood]],
 ]
 const wallKey = (w) => w.side * Math.round(w.m)
@@ -354,8 +370,9 @@ export function createBolivarPaint(scene) {
   function ensureBuilt() {
     if (built) return
     built = true
+    vaciarReparto()
     const coarse = isCoarse()
-    const size = isPhone() ? 896 : coarse ? 1280 : 2560
+    const size = isPhone() ? 872 : coarse ? 1248 : 2512
     const signs = bolivarSigns(scene, coarse)
     const sfArt = createSanFranciscoArt(scene, coarse)
     const positions = [],
@@ -372,10 +389,10 @@ export function createBolivarPaint(scene) {
             len = Math.hypot(u2 - x, v2 - z)
           if (
             len < 3 ||
-            Math.min(x, u2) > -543 ||
+            Math.min(x, u2) > -318 ||
             Math.max(x, u2) < -937 ||
             Math.max(z, v2) < 1230 ||
-            Math.min(z, v2) > 1450
+            Math.min(z, v2) > 1466
           )
             return
           const u = (u2 - x) / len,
@@ -405,11 +422,12 @@ export function createBolivarPaint(scene) {
               b = z + mid * v
             const [refX, refZ] = origMid ? origMid(j) : [a, b]
             const { meter: m, dist } = nearest(refX, refZ)
-            if (m < 1695 || m > 2010 || dist > 12.01) continue
+            const feria = m > 1480 && m < 1495 && feriaEn(refX, refZ, u)
+            if (!feria && (m < 1695 || m > 2010 || dist > 12.01)) continue
             const s = sample(m)
             const side = (refX - s.x) * Math.cos(s.yaw) - (refZ - s.z) * Math.sin(s.yaw) >= 0 ? 1 : -1
-            const key = wallKey({ m, side })
-            const id = locate({ m, side, dist })
+            const key = feria ? feria.clave : wallKey({ m, side })
+            const id = feria ? lookup.get(key) : locate({ m, side, dist })
             signs.attach(key, a, b, u, v, width)
             sfArt.attach(key, a, b, u, v, width)
             const pon = (esquinas, [u0, v0, u1, v1], color) => {
@@ -437,7 +455,8 @@ export function createBolivarPaint(scene) {
     texture = lazyCanvasTexture(
       () => {
         const canvas = document.createElement('canvas')
-        canvas.width = canvas.height = size
+        canvas.width = size
+        canvas.height = Math.round((size * ALTO) / LADO)
         pintarGeneros(canvas.getContext('2d'), size)
         return canvas
       },
@@ -505,6 +524,7 @@ export function calleBolivar(w, p, box, q, stencil, shopSign) {
     if (dx < 0.2) q(from, to, [to[0], to[1] + r, to[2] + r], [from[0], from[1] + r, from[2] + r], tint)
   }
   function banner(a, y, b, color, d = 1.05) {
+    color = de(TELA, color)
     box(a, y, d, 0.047, 1.96, 0.04, iron)
     for (let k = 0; k < 3; k++) {
       const pos = (t, u) => [
@@ -517,22 +537,23 @@ export function calleBolivar(w, p, box, q, stencil, shopSign) {
     }
   }
   function awning(x, y, b, depth, color) {
+    color = TELA | color
     for (let j = 0; j < 15; j++) {
       const a = x + (b * (j - 7)) / 15
       box(a, y, 0.16 + depth * 0.5, b / 14.86, 0.041, depth, color, 0.179)
-      box(a, y - depth * 0.09 - 0.084, 0.136 + depth, b / 14.83, 0.17, 0.033, j % 3 ? color : 0x466781)
+      box(a, y - depth * 0.09 - 0.084, 0.136 + depth, b / 14.83, 0.17, 0.033, j % 3 ? color : TELA | 0x466781)
     }
     for (let s of [-1, 1])
       box(x + s * b * 0.45, y - 0.235, 0.162 + depth * 0.46, 0.028, 0.034, depth * 0.96, iron, -0.393)
   }
   function sign(a, y, width, h, title, tint, ink, z = 0.471) {
-    box(a, y, z * 0.51, width, h, z, tint)
+    box(a, y, z * 0.51, width, h, z, CHAPA | tint)
     stencil(q, title, Math.min(width * 0.886, title.length * h * 0.42), h * 0.479, (u, v) => [a - u, y + v, z * 1.012], ink)
   }
   function tallSign(a, b, word, paper, ink) {
     const height = word.length * 0.341 + 0.287
-    box(a, b + height * 0.5, 0.877, 0.159, height, 0.702, paper)
-    for (let y of [b, b + height]) box(a, y, 0.606, 0.166, 0.06, 1.248, 0x60524a)
+    box(a, b + height * 0.5, 0.877, 0.159, height, 0.702, CHAPA | paper)
+    for (let y of [b, b + height]) box(a, y, 0.606, 0.166, 0.06, 1.248, HIERRO | 0x60524a)
     for (let side of [-1, 1])
       for (let i = 0; i < word.length; i++)
         stencil(

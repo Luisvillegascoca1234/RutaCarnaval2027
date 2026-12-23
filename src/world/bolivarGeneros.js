@@ -7,14 +7,16 @@ import {
   zapato, prenda, pantalon, maniqui, celular, blister, cajita, frasco, botella, lentes, camara, marco, mochila, cartera,
   gorra, libros, olla, silla, aviso, dibujoTela,
 } from './bolivarObjetos'
+import { masCuadros } from './bolivarGenerosMas'
 
-export const LADO = 2560
-const A = 320, B = 480, FAJA = 2400
+export const LADO = 2880, ALTO = 3040
+const A = 320, B = 480, FAJA = 2880
 const filas = [
   ['phoneIn*', 'phoneA', 'phoneB', 'phoneC', 'optic', 'opticIn', 'photo'],
   ['shoeIn*', 'shoeA', 'shoeB', 'shoeC', 'bags', 'kids', 'hogar'],
   ['clothIn*', 'manA', 'manB', 'railA', 'suits', 'folded', 'telas'],
   ['pharmIn*', 'pharmA', 'paper', 'snacks', 'dinerIn', 'deskIn', 'lobby'],
+  ['clothIn2*', 'clothIn3', 'sport', 'bags2', 'hogar2', 'paper2', 'railB'],
   ['shutA', 'shutB', 'shutC', 'doorWood', 'garage', 'gallery', 'plasterA', 'plasterB'],
 ]
 export const celdas = {}
@@ -37,6 +39,22 @@ Object.assign(celdas, {
   liso: [2160, FAJA, 100, 160],
   rollo: [2260, FAJA, 300, 160],
 })
+// Última columna: segundas versiones de lo que más se repite en la calle.
+Object.assign(celdas, {
+  photo: [2560, 3 * B, A, B],
+  phoneIn2: [2240, 0, 2 * A, B],
+  bankIn: [2560, B, A, B],
+  phoneIn3: [2560, 2 * B, A, B],
+  deskIn2: [2560, 4 * B, A, B],
+  doorB: [2560, 5 * B, A, B],
+})
+// Franja alta de la pared del fondo, [u0, u1, y0, y1] en la celda: ahí va el
+// color de cada empresa.
+const franja = (w, fondo, y1) => {
+  const s = 760 / (760 + fondo * 200), l = w / 2 - (w / 2 + 26) * s
+  return [l / w, 1 - l / w, (160 - 220 * s) / B, (160 - 220 * s + y1 * s) / B]
+}
+export const franjas = { shoeIn: franja(640, 5.4, 112), phoneIn: franja(640, 4.4, 138), phoneIn2: franja(640, 3.6, 116), phoneIn3: franja(320, 2.8, 110), bankIn: franja(320, 4.6, 120) }
 
 const vidrio = (g, w = A) => {
   degradado(g, 0, 0, w, B, ['#26313e', '#222c38', '#2b3540'])
@@ -419,7 +437,7 @@ const pinta = {
     // Mesa baja de ofertas y dos banquetas en el centro.
     gondola(g, 226, 374, 190, 62, '#efeadd')
     for (let i = 0; i < 3; i++) zapato(g, 234 + i * 60, 373, 54, una(r, ['cordon', 'taco', 'deporte']), una(r, CUERO))
-    aviso(g, r, 284, 384, 74, 36, ['OFERTA'], '#d8343b', '#fff8e4')
+    aviso(g, r, 292, 382, 56, 42, ['%'], '#d8343b', '#fff8e4')
     for (const x of [142, 448]) {
       elipse(g, x + 26, 470, 34, 6, '#00000066')
       redondo(g, x, 430, 52, 17, 6, '#7a2230')
@@ -970,6 +988,7 @@ const pinta = {
     caja2d(g, 0, 150, w, 10, '#00000066')
   },
 }
+Object.assign(pinta, masCuadros({ sala, pared, canto, colgadas, doblada, estante, gondola, vidrio, mostrador, clavijero, filaCelulares }))
 const hojas = [
   ['#f7f3e4', '#1c2d5a', ['VENTA DE', 'CELULARES'], '#c0272d'],
   ['#f0c22c', '#1d1a18', ['OFERTA'], '#c0272d'],

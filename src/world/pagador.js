@@ -8,6 +8,7 @@ import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
 import { fondosMercado, marketUmbrella } from './bolivar'
 import { sobreMuro } from './surtidoTiendas'
+import { puestosFeria } from './bolivarFeria'
 import { alPie, frente, lonaCorta } from './generoMercado'
 
 // Looking east from Pagador (ltdBCEhQRvYilP1fJTSDvQ, 63°, 106°, 142°).
@@ -97,6 +98,10 @@ export function marketBackdrop(batch, w, p) {
 }
 
 export function marketFacade(batch, models, w, p, b, genero = null) {
+  if (w.front.feria) {
+    const tono = new Tinta()
+    return puestosFeria(w, b, (a, c, d, e, col) => models.quad(p(...a), p(...c), p(...d), p(...e), tono.set(col)), genero)
+  }
   const { h, seed, width: W } = w,
     k = w.front.pagador,
     s = W / 2,

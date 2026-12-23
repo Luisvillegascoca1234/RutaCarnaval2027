@@ -1,5 +1,6 @@
 // Av. Héroes del Chaco and Av. 6 de Agosto. Distances follow the walk, not the city grid.
 import { studyProfile, bespoke } from './norteSkins'
+import { HIERRO, VIDRIO } from './materia'
 // Each row gives a wall colour, height and roof. The two low, long halls use a shared roofline.
 const lots = [
   [0xafa698, 6.2, 'zinc'],
@@ -1173,6 +1174,20 @@ function houseDetails(data, variant) {
   }
 }
 
+// Predios cuyas tiendas monta bolivarTiendas: aquí sólo lo que queda encima.
+function altosFeria({ w, box }, tile, h) {
+  const sx = w.width / 512, sy = (h - 0.12) / 512
+  for (const [x, y, width, height, col, d, back] of plans[tile]) {
+    const alto = h - y * sy, bajo = Math.max(3.44, h - (y + height) * sy)
+    if (alto - bajo > 0.03) box((256 - x - width * 0.5) * sx, (alto + bajo) / 2, (d + back) / 2, width * sx, alto - bajo, d - back, col)
+  }
+  if (tile !== 11) return
+  box(0, h - 79 * sy, 0.103, 492 * sx, 108 * sy, 0.251, 0xa89b83)
+  for (let i = -3; i <= 3; i++) {
+    box(i * 67 * sx, h - 79 * sy, 0.23, 63 * sx, 86 * sy, 0.024, VIDRIO | 0x535854)
+    box(i * 67 * sx, h - 75 * sy, 0.263, 63 * sx, 0.036, 0.043, HIERRO | inox)
+  }
+}
 export function detail({ w, profile, box, quad }) {
   const { tile, h } = profile
   if (w.width < 2.8) return
@@ -1221,6 +1236,7 @@ export function detail({ w, profile, box, quad }) {
   if (profile.depot) depotRoof(data)
   if (profile.hotel || profile.tower) cornerTower(data)
   if (!plans[tile]) paint(document.createElement('canvas').getContext('2d'), tile)
+  if (profile.feria) return altosFeria(data, tile, h)
   const sx = w.width / 512,
     sy = (h - 0.12) / 512
   for (const [x, y, width, height, col, d, back] of plans[tile]) {

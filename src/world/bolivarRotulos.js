@@ -4,6 +4,7 @@
 import * as T from 'three'
 import { isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
+import { HIERRO } from './materia'
 import { VIVO, CUERO, una, caja2d, degradado, forma, elipse, trazo, redondo, rotulo, grano, resplandor, celular, zapato, camara, lentes } from './bolivarObjetos'
 
 const marino = '#253a72', azul = '#1f67a8', lima = '#a9c23a', papel = '#fbf6e8', carmin = '#b3222c', tinta = '#1f242e'
@@ -100,6 +101,22 @@ const signs = [
   [1999, 0.5, 3.27, 11.2, 0.9, 0.498, 'Banco Ecofuturo', '', '#4cae3c'],
   [2004, 0.5, 3.27, 12.1, 0.9, 0.498, 'Banco Ecofuturo', '', '#4cae3c'],
   [-1999, 0.525, 2.99, 4.4, 0.76, 0.42, 'MODA CELULAR', '', '#2b7669', '#f7efd9'],
+  // Frente de la marquesina del colegio.
+  [-1963, 0.745, 3.17, 5.3, 0.98, 1.01, 'LA FUENTE DEL SABER', 'LIBRERÍA Y PAPELERÍA', '#e2662e', '#fff6dc'],
+  [-1950, 0.175, 3.17, 4.0, 0.94, 1.01, 'RUNNER', 'ROPA DEPORTIVA', '#e4e0d3', '#23486e'],
+  [-1950, 0.795, 2.5, 1.7, 0.4, 0.42, 'Codecell', '', '#7f9a3a', '#f7f4e2'],
+  [-1950, 0.86, 3.17, 3.3, 0.94, 1.01, 'Punto tigo', '', marino],
+  // De la 6 de Agosto a media cuadra.
+  [-5003, 0.21, 2.99, 4.2, 0.8, 0.42, 'VIVA', 'SESITEL', lima],
+  [-5004, 0.23, 3.0, 4.3, 0.8, 0.42, 'GALERÍA ORURO', '', '#5f7fae'],
+  [-5004, 0.73, 3.0, 4.9, 0.82, 0.42, 'POLLOS AL SPIEDO', 'BROASTER', '#c9502a', '#ffe58a'],
+  [-5005, 0.2, 3.0, 3.9, 0.8, 0.42, 'FARMACIA', 'ESTRELLA BLANCA', '#f3f1e9'],
+  [-5005, 0.5, 2.99, 1.5, 0.56, 0.36, 'BAÑO PÚBLICO', '', '#17452f', '#8df2b4'],
+  [-5005, 0.8, 1.42, 1.85, 1.85, 0.115, 'WELLA', '', '#c4232f'],
+  [5001, 0.21, 2.99, 4.2, 0.62, 0.42, 'AMPLIFICACIÓN Y SONIDO', '', '#2f6b52', '#f4f1e2'],
+  [5001, 0.57, 2.99, 2.9, 0.72, 0.42, 'VIVA', 'estás vivo', lima],
+  [5004, 0.53, 3.0, 4.2, 0.82, 0.42, 'KRISTELL - CELL', 'tigo', marino],
+  [5005, 0.48, 3.0, 2.9, 0.82, 0.42, 'REPOSTERÍA', 'CASETA Nº 39', '#d9ccaa', '#35507a'],
 ]
 const arco = ['#d8343b', '#f0b429', '#5fae4a', '#2d8fc4', '#7a5bb0']
 
@@ -300,6 +317,13 @@ const dibujos = {
     rotulo(g, 'FARMACIA', (x + h * 0.35 + w) / 2, h * 0.34, h * 0.42, claro ? '#1f6f86' : '#dbe8a6', { ancho: w - h * 1.2, letra: serif })
     rotulo(g, sub, (x + h * 0.35 + w) / 2, h * 0.73, h * 0.32, claro ? '#b8242f' : '#f6efdc', { ancho: w - h * 1.2 })
   },
+  WELLA(g, r, w, h) {
+    // Pintado sobre la cortina: disco blanco con la melena de tres ondas.
+    for (let y = 0; y < h; y += h / 24) caja2d(g, 0, y, w, h / 48, '#0000001f')
+    elipse(g, w / 2, h / 2, w * 0.47, h * 0.47, '#f6f1ea')
+    for (let i = 0; i < 3; i++) trazo(g, '#c4232f', h * 0.035, [[w * 0.24, h * (0.38 + i * 0.065)], [w * 0.4, h * (0.27 + i * 0.065), w * 0.52, h * (0.38 + i * 0.065)], [w * 0.64, h * (0.47 + i * 0.065), w * 0.77, h * (0.34 + i * 0.065)]])
+    rotulo(g, 'WELLA', w / 2, h * 0.67, h * 0.17, '#c4232f', { peso: 'italic bold', ancho: w * 0.6 })
+  },
   'Banco Ecofuturo'(g, r, w, h) {
     degradado(g, 0, 0, w, h, ['#6cc04a', '#3f9e36'])
     caja2d(g, 0, h * 0.9, w, h * 0.1, '#2b7a2c')
@@ -498,7 +522,7 @@ export function signFrames(key, W, box) {
   for (const [id, u, y, w, h, d] of signs) {
     if (id !== key) continue
     const x = W * (0.5 - u)
-    box(x, y, d - 0.095, w + 0.03, h + 0.029, 0.158, 0x676056)
-    for (const s of [-1, 1]) box(x + w * 0.422 * s, y, d * 0.487, 0.074, 0.129, d * 0.904, 0x615447)
+    box(x, y, d - 0.095, w + 0.03, h + 0.029, 0.158, HIERRO | 0x676056)
+    for (const s of [-1, 1]) box(x + w * 0.422 * s, y, d * 0.487, 0.074, 0.129, d * 0.904, HIERRO | 0x615447)
   }
 }
