@@ -1,4 +1,5 @@
 import { ventana } from './carpinteria'
+import { desconches } from './desconche'
 import { cal, lados, nogal, hierro, vano, zocalo, garabato } from './potosiNorteCasas'
 import { puesto } from './aldanaEstacion'
 
@@ -14,7 +15,7 @@ function publicidadPagador(g,detalle){
   }else{
     label('INTERNET',W*.456,2.716,.047,W*.604,.642,0xaf6851)
     label('IMPRESIONES',W*.492,1.818,.048,W*.651,.489,0x9e7164)
-    for(let i=0;i<31;i++)panel(W*(.077+g.r()*.813),1.106+2.173*g.r(),.051,.086+g.r()*.396,.048+g.r()*.118,0xe1d2bb)
+    desconches(g,W*.077,W*.9,1.106,3.28,24,0xe1d2bb,.053)
     garabato(g,.543,W*.281,.836,0x74645a,.077)
   }
 }

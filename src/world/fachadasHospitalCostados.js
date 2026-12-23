@@ -152,7 +152,7 @@ function bloqueHosS(g, detalle) {
       if (y1 - y0 > .5) vano(g, detalle, x - ancho / 2, x + ancho / 2, y0, y1, nogal, { tile: k ? 'visillo' : 'cristal', hojas: ciego ? 3 : 2, reja: k === plantas - 1 ? 0x3f2d27 : undefined })
     }
   }
-  if (detalle) for (let k = 0; k < W; k++) { const x = .4 + g.r() * (W - .8); g.panel(x, terreno(g, x, 0) + 1 + g.r() * 2.2, .012, .3 + .5 * g.r(), .08 + .12 * g.r(), tinte(color, .9 + .16 * g.r())) }
+  if (detalle) for (let k = 0; k < W; k++) { const x = .4 + g.r() * (W - .8); parche(g, x, terreno(g, x, 0) + 1 + g.r() * 2.2, .5 + .9 * g.r(), .2 + .35 * g.r(), tinte(color, .88 + .1 * g.r()), .012, x) }
 }
 
 // Muro del patio de ambulancias y muro alto sobre la terraza de Tarija.

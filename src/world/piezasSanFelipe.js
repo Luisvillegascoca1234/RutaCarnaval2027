@@ -2,7 +2,8 @@ import { casaCochaM } from './piezasCochabambaMercado'
 import { medido, tinte } from './piezasAyacuchoMercado'
 import { prisma } from './piezasSucreMontes'
 import { letraTigo } from './piezasPetotMercado'
-import { desconches, laguna, parche } from './desconche'
+import { calvas as caido } from './calvas'
+import { laguna, parche } from './desconche'
 import { random } from './path'
 import ciudad from './startBlocks'
 import { originalRing } from './lineaMunicipal'
@@ -17,8 +18,7 @@ export { tejadillo } from './piezasCamachoMercado'
 export { prisma } from './piezasSucreMontes'
 
 // Revoque caído en un tramo del frente: pocas lagunas de borde natural.
-export const calvas = (e, a, b, y0, y1, n, c, d = .013) => e.fino(() =>
-  desconches({ r: e.g.r, quad: (...q) => e.cara(q.slice(0, 4), q[4]) }, a, b, y0, y1, n * 1.3, c, d))
+export const calvas = (e, a, b, y0, y1, n, c, d) => caido(e, a, b, y0, y1, n * 1.3, c, d)
 // Cuerpo de ladrillo a la vista bajo una laguna: hiladas dentro del óvalo.
 export function calvaLadrillo(g, a0, a1, y0, y1, c = 0xa87a62, d = .014) {
   const x = (a0 + a1) / 2, y = (y0 + y1) / 2, b = a1 - a0, h = y1 - y0, r = random(Math.round((x * 31 + y * 17) * 9) + 3)

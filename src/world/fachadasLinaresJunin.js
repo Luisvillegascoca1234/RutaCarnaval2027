@@ -1,4 +1,5 @@
 import { medido, sombra } from './piezasAyacuchoMercado'
+import { calvas, capas } from './calvas'
 import { barrotes, blanco, flanco, gradas, hormigon, sillarPintado, tinte, tono } from './piezasLinaresMercado'
 
 // Junín, acera norte entre Petot y Linares, frente al atrio y la avenida
@@ -67,7 +68,7 @@ const adobeVallaLinM = medido(13.85, 25.7, (e) => {
   for (const [a, b] of [[15.3, 16.35], [17.65, 18.65], [21.8, 22.6], [23.7, 24.55]]) { e.pano(a - .12, b + .12, 1.35, 3.25, tinte(cre, .86), .012); e.ventana(a, b, 1.42, 3.12, mad, { hojas: 2, cuadros: 5, tile: 'visillo' }); barrotes(e, a, b, 1.42, 3.12, 0x2e2a28, .12, .25) }
   e.pano(19.68, 20.92, .1, 3.2, tinte(cre, .84), .012); e.puerta(19.8, 20.8, 3.1, 0x3a2520, { y0: .15, montante: .5, hojas: 1 })
   for (const s of [16.95, 21.05, 23.2, 25.45]) { e.tubo(s, .1, 3.35, 0x35302e, .16); e.fino(() => { e.linea(s, 3.35, s - .25, 3.6, .1, 0x35302e, .2); e.linea(s - .25, 3.6, s - .25, 3.85, .1, 0x35302e, .4) }) }
-  e.fino(() => { const r = e.g.r; for (let i = 0; i < 26; i++) { const s = 14 + 11.4 * r(), y = .95 + 2.8 * r(), w = .1 + .35 * r(), h = .08 + .25 * r(); e.cara([[s - w, y - h * .5, .009], [s + w * .5, y - h, .009], [s + w, y + h * .4, .009], [s - w * .3, y + h, .009]], [0xc4b48a, 0xdfd2ac, 0xb9ac8c][i % 3]) } })
+  capas(e, 14, 25.4, .9, 3.8, 40, [0xc4b48a, 0xdfd2ac, 0xb9ac8c], .009)
   e.caja(18.95, 19.35, .55, 1.05, 0, .06, 0xc9cbc4)
   // Valla de una crema: fondo gris, dos envases blancos. La fotografía del
   // anuncio se reduce a una mancha clara, sin rostro.
@@ -255,7 +256,7 @@ export function casaEsquinaPetot(e, a, b, huecos) {
     e.marco(p, q, y0, y1, .1, tinte(c, 1.05), .02, true); e.ventana(p, q, y0, y1, 0x6a3a2c, { hojas: n, tile: 'visillo' }); e.caja(p - .15, q + .15, y0 - .16, y0 - .05, 0, .17, 0xa39a8e)
     e.fino(() => { for (let k = 1; k < 7; k++) e.pano(p, q, y0 + (y1 - y0) * k / 7 - .01, y0 + (y1 - y0) * k / 7 + .01, 0x5a2f28, .14); for (let s = p + .06, i = 0; s < q; s += .18, i++) { const h = (y1 - y0) * (i % 3 === 1 ? .45 : 1); e.pano(s - .01, s + .01, y0 + (y1 - y0 - h) * .5, y1 - (y1 - y0 - h) * .5, 0x5a2f28, .145) } })
   }
-  e.fino(() => { const r = e.g.r; for (let i = 0; i < Math.round((b - a) * 2.6); i++) { const s = a + .1 + (b - a - .5) * r(), y = i % 3 ? .95 + .7 * r() : 2.5 + 2 * r(), w = .06 + .2 * r(), h = .05 + .16 * r(); e.cara([[s, y, .012], [s + w, y - h * .4, .012], [s + w * 1.2, y + h, .012], [s - w * .2, y + h * .8, .012]], [0xb9d6c4, 0xd2b088, 0xe8cfae][i % 3]) } })
+  capas(e, a + .1, b - .1, .9, 1.75, (b - a) * 2.6, [0xb9d6c4, 0xd2b088]); calvas(e, a + .1, b - .1, 2.5, 4.5, (b - a) * 1.6, 0xe8cfae, .012)
 }
 const casaPetotLinM = medido(50.4, 57.4, (e) => {
   const c = 0xdfc09a, H = 6.9

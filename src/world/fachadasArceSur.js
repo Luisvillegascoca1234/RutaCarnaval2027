@@ -1,4 +1,6 @@
 import { REVOQUE_VIEJO } from './materia'
+import { chorretes } from './calvas'
+import { desconches } from './desconche'
 import { aNivel } from './puertasEnCuesta'
 import { casaJunM, eje } from './piezasJuninMercado'
 import { tinte, vano } from './mierPetotPiezas'
@@ -289,7 +291,7 @@ function chaletArcS(g, detalle) {
   for (const [s0, s1, d, h] of bloques) {
     for (let y = .5; y < h - .7; y += .2) panel((S(s0) + S(s1)) / 2, y, d + .012, S(s1) - S(s0), .035, 0x8f908c)
     for (let a = S(s0) + .16; a < S(s1); a += .32) panel(a, h - .34, d + .085, .02, .52, 0xe3c4bb)
-    for (let k = 0; k < (s1 - s0) * 7; k++) panel(S(s0) + r() * (S(s1) - S(s0)), h - .56 + r() * .44, d + .084, .09, .06, r() > .5 ? 0xd8a99e : 0xad7468)
+    desconches(g, S(s0), S(s1), h - .58, h - .1, (s1 - s0) * 3, 0xd8a99e, d + .088)
   }
   vano(correr(g, -4.4), true, ventanaFondo)
   box(S(32.6), 2.4, -4.3, .1, 3.2, .1, 0xd9d8d2)
@@ -315,7 +317,8 @@ function corralArcS(g, detalle) {
   const { panel, box, r } = g, S = eje(g), [s, b, h] = g.p.oxido, x = S(s)
   if (!detalle) { panel(x, h / 2, .02, b + .1, h + .04, 0x3a2a26); panel(x, h / 2 + .04, .03, b, h - .06, 0x9c4c45); box(x, h + .05, .1, b + .3, .1, .2, 0xb9ae98); return }
   for (let k = 0; k * .1 < b; k++) panel(x - b / 2 + k * .1, h / 2, .036, .035, h - .08, 0x7d3a35)
-  for (let k = 0; k < 60; k++) panel(x + (r() - .5) * (b - .2), .1 + r() * (h - .3), .04, .03 + .06 * r(), .12 + .5 * r(), r() > .35 ? 0xb9aaa0 : 0x6f3a33)
+  desconches(g, x - b / 2, x + b / 2, .1, h - .1, 20, 0xa3685f, .041)
+  for (const [y, n, l] of [[h - .06, 22, .9], [h * .66, 16, .7], [.25, 14, .2]]) chorretes(g, x - b / 2, x + b / 2, y, n, l, 0x6a352c, .0475)
   for (const y of [.25, h * .66]) panel(x, y, .044, b, .06, 0x8a5a50)
 }
 
@@ -333,7 +336,7 @@ function cercoArcS(g, detalle) {
     for (let i = 0; i <= n; i++) box(a0 + i * (a1 - a0) / n, H / 2, .04, .22, H, .12, 0xa79a8a)
     return
   }
-  for (let k = 0; k < 26; k++) panel(a0 + r() * (a1 - a0), .5 + r() * .9, .02, .25 + .5 * r(), .1 + .25 * r(), r() > .5 ? 0xae9886 : 0x86705f)
+  desconches(g, a0, a1, .1, 1.42, 50, 0x86705f, .015); desconches(g, a0, a1, .4, 1.42, 26, 0xae9886, .024)
   for (const s of g.p.carteles || []) { const x = S(s); panel(x, 1.5, .024, .42, .58, 0xe6e2d8); panel(x, 1.68, .028, .34, .08, 0xb0524a); for (const y of [1.55, 1.46, 1.37]) panel(x, y, .028, .32, .03, 0x7d7a74) }
 }
 
@@ -352,8 +355,7 @@ function armazonArcS(g, detalle) {
 // Galpón largo de la vía: muro bajo, portones y un hastial de calamina.
 function galponArcS(g, detalle) {
   casaArcS(g, detalle)
-  const { panel, W, H, r } = g
-  if (detalle) for (let k = 0; k < W * 1.6; k++) panel(r() * W, .3 + r() * (H - .6), .018, .1 + .4 * r(), .06 + .2 * r(), tinte(g.p.color, r() > .5 ? .86 : 1.1))
+  if (detalle) desconches(g, .1, g.W - .1, .2, g.H - .3, g.W * 2.4, tinte(g.p.color, .86), .018)
 }
 
 export const fachadasArceSur = { casaArcS, voladaArcS, tresPisosArcS, chaletArcS, corralArcS, cercoArcS, armazonArcS, galponArcS }
