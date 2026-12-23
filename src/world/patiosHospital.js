@@ -90,8 +90,8 @@ export function patiosHospital(conjunto) {
 function puestos(conjunto) {
   const O = [-865.4, 1815.95], giro = Math.atan2(-16.75, -96.9), P = (s, d) => [O[0] + s * cos(giro) - d * sin(giro), O[1] + s * sin(giro) + d * cos(giro)]
   const puesto = (s, d, l, f, hacer) => conjunto(...P(s, d), giro, (bloqueo) => { for (let i = -l / 2; i <= l / 2; i += .35) bloqueo(i, 0, f / 2 + .1); return hacer })
-  // Quiosco rojo de la esquina.
-  puesto(96.3, 1.35, 1.7, 1.3, ({ caja, paño }) => {
+  // Quiosco rojo de la esquina, antes del poste del semáforo.
+  puesto(93.4, 1.35, 1.7, 1.3, ({ caja, paño }) => {
     caja(0, .62, 0, 1.7, 1.1, 1.3, 0xc3232b); for (const s of lados) for (const d of lados) caja(s * .8, 1.4, d * .6, .08, 1.7, .08, 0xb01d25)
     caja(0, 1.5, -.55, 1.6, .9, .06, 0x5b1a1c); caja(0, 1.2, .62, 1.7, .06, .5, 0xd8d3c8)
     const y = 2.2, a = 1.05, b = .95
@@ -99,20 +99,20 @@ function puestos(conjunto) {
   })
   // Toldos verdes con golosinas y la mesa de desayunos.
   const golosinas = [0xd5342f, 0xeab32f, 0x2f7a45, 0x2f5f9c, 0xe07a2c, 0xf0ece0]
-  for (const [s, l, c, e] of [[86.6, 2.1, 0x2f7d63, 0x2f74ab], [81.4, 2.4, 0x2f6d57, 0x2c7a48], [77.2, 2.2, 0x9b3540, 0x2c7a48]]) puesto(s, 1.05, l, .9, ({ caja, paño }) => {
+  for (const [s, l, c, e] of [[86.6, 2.1, 0x2f7d63, 0x2f74ab], [81.4, 2.4, 0x2f6d57, 0x2c7a48], [75.4, 2.2, 0x9b3540, 0x2c7a48]]) puesto(s, 1.05, l, .9, ({ caja, paño }) => {
     caja(l / 2 + .03, 1.05, -.05, .04, 1.9, 1, e); caja(-l / 2 - .03, 1.05, -.2, .04, 1.9, .6, e); caja(0, 1.2, -.46, l, 1.8, .03, e)
     for (let k = 0; k < 3; k++) { caja(0, .35 + k * .42, -.1 - k * .12, l - .2, .05, .5, 0x7c5b3f); for (let i = 0; i < 9; i++) caja(-l / 2 + .25 + i * (l - .5) / 8, .48 + k * .42, -.1 - k * .12, .16, .2, .3, golosinas[(i * 5 + k * 2) % 6]) }
     for (const i of lados) caja(i * l / 2, 1, .4, .05, 2, .05, 0x5a5f60), caja(i * l / 2, 1.05, -.42, .05, 2.1, .05, 0x5a5f60)
     paño([-l / 2 - .15, 1.95, .85], [l / 2 + .15, 1.95, .85], [l / 2 + .1, 2.2, -.5], [-l / 2 - .1, 2.2, -.5], c); paño([-l / 2 - .15, 1.78, .87], [l / 2 + .15, 1.78, .87], [l / 2 + .15, 1.95, .85], [-l / 2 - .15, 1.95, .85], c)
   })
-  puesto(92.6, 1.25, 2.6, .8, ({ caja, paño }) => {
+  puesto(90.6, 1.25, 2.6, .8, ({ caja, paño }) => {
     caja(0, .74, 0, 2.6, .06, .8, 0xb58a5c); caja(0, .4, .38, 2.5, .62, .03, 0xc9b28c)
     for (let i = 0; i < 6; i++) caja(-1 + i * .4, .88, .05 * (i % 2), .16, .22, .16, [0xe9e4d8, 0xb9502e, 0xd8c06a][i % 3])
     for (const s of lados) caja(s * 1.35, 1.1, .45, .04, 2.1, .04, 0x9a9da0)
     paño([-1.5, 2.1, .7], [1.5, 2.1, .7], [1.5, 2.3, -1.1], [-1.5, 2.3, -1.1], 0xa9c6d3); caja(1.2, .4, .75, .9, .06, .26, 0x2f7d45)
   })
   // Señal de no tocar bocina.
-  puesto(94.4, 1.7, .1, .1, ({ caja }) => { caja(0, 1.2, 0, .06, 2.4, .06, 0x6a6d6e); caja(0, 2.2, .04, .66, .95, .03, 0xf0f0ec); caja(0, 2.38, .06, .4, .2, .01, 0x202224); caja(0, 1.94, .06, .52, .08, .01, 0x202224) })
+  puesto(97, 1.7, .1, .1, ({ caja }) => { caja(0, 1.2, 0, .06, 2.4, .06, 0x6a6d6e); caja(0, 2.2, .04, .66, .95, .03, 0xf0f0ec); caja(0, 2.38, .06, .4, .2, .01, 0x202224); caja(0, 1.94, .06, .52, .08, .01, 0x202224) })
 }
 
 // Plazoleta entre el muro del patio y la vía de servicio: la jardinera en
