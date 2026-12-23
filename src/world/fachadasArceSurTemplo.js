@@ -1,29 +1,44 @@
 import { eje } from './piezasJuninMercado'
 import { tinte } from './mierPetotPiezas'
 import { caja } from './piezasBolivarEste'
+import { REVOQUE, REVOQUE_VIEJO } from './materia'
 import { terreno } from './piezasHospital'
 import { baranda, cantoPintado, casaArcS, copa, mata } from './fachadasArceSur'
 
 // Manzana de la iglesia de la Virgen del Carmen: la terraza de Arce sobre su
 // muro de contención, el templo de torre rosada y el paseo de gradas de
 // Tarija. Todo se nivela por cotas absolutas (ver arceSur.js).
-const { cos, sin, PI, hypot } = Math, lados = [-1, 1]
+const { cos, sin, PI, hypot, min, max, floor } = Math, lados = [-1, 1]
 const blanco = 0xf3f1ea, crema = 0xe8dcc0, magenta = 0xa9566a, junta = 0xe9dfdc, ambar = 0xd3a040, amarillo = 0xdcc04a
-const solado = 0xbdb6a9, sillar = [0x85817a, 0x76726b, 0x928d84, 0x7e7a72]
+const solado = REVOQUE_VIEJO | 0x9d968a, sillar = [0x82817f, 0x797876, 0x8b8985, 0x7e7b77]
 
 const lerp = (a, b, t) => a + (b - a) * t
 // Cota de la terraza en el alzado: va de p.terraza[0] a p.terraza[1].
 const rasante = ({ p, W }) => (a) => lerp(p.terraza[0], p.terraza[1], a / W) - p.nivelar.cota
 
-// Sillarejo oscuro sin rejuntar del muro bajo la iglesia.
+// Muro bajo la iglesia: piedra tosca en hiladas flojas, casi toda tapada por
+// una lechada gris que se perdió en parte, con mechinales y el pie húmedo
+// (Street View, Arce con Tarija).
 function sillarejo(g, detalle, a0, a1, y0, ycima, d) {
-  const { quad, panel, r } = g
-  if (!detalle) return quad([a0, y0, d], [a1, y0, d], [a1, ycima(a1), d], [a0, ycima(a0), d], 0x6a665f)
-  const h = .3
-  for (let y = y0, j = 0; y < Math.max(ycima(a0), ycima(a1)) - .12; y += h, j++) for (let a = a0 - (j % 2) * .3; a < a1 - .08;) {
-    const b = .4 + r() * .45, i = Math.max(a0, a), f = Math.min(a1, a + b), t = Math.min(y + h - .03, ycima((i + f) / 2) - .02)
-    if (f - i > .1 && t - y > .06 && r() > .03) panel((i + f) / 2, (y + t) / 2 + (r() - .5) * .02, d + .012 + r() * .02, f - i - .035, t - y, sillar[Math.floor(r() * 4)])
-    a += b
+  const { quad, r } = g, j = (k) => (r() - .5) * k
+  if (!detalle) return quad([a0, y0, d], [a1, y0, d], [a1, ycima(a1), d], [a0, ycima(a0), d], REVOQUE_VIEJO | 0x7a7977)
+  // Las piedras llenan todo el paño: cada una comparte las esquinas movidas con
+  // sus vecinas y se distingue por la sombra de abajo más que por el color.
+  const techo = max(ycima(a0), ycima(a1))
+  for (let y = y0, h, f = 0; y < techo - .06; y += h, f++) {
+    h = .15 + r() * .12
+    for (let a = a0 - (f % 2) * .12, b; a < a1 - .05; a += b) {
+      b = .16 + r() * r() * .5
+      const u = max(a0, a) + .012, v = min(a1, a + b) - .012, m = (u + v) / 2, z = min(y + h, ycima(m) - .02), t = (m - a0) / (a1 - a0)
+      if (v - u < .07 || z - y < .07) continue
+      if (r() < .012 && y > y0 + .5) { quad([m - .055, y + .02, d + .009], [m + .05, y + .03, d + .009], [m + .04, z - .01, d + .009], [m - .05, z, d + .009], 0x1b1917); continue }
+      // Donde la lechada aguanta, la piedra apenas abulta y no echa sombra.
+      const tapada = r() < .6 - .55 * t, e = min(.032, (v - u) * .14), s = (tapada ? .006 : .012) + r() * .014
+      const c = REVOQUE | tinte(tapada ? 0x807f7d : y < y0 + .25 ? 0x6d6963 : sillar[floor(r() * 4)], .95 + .1 * r()), q = d + (tapada ? .009 : .018)
+      const pts = [[u, y + h * (.35 + .3 * r())], [u + e * (.4 + r()), y + s + r() * .02], [v - e * (.4 + r()), y + s + r() * .02], [v, y + h * (.35 + .3 * r())], [v - e * (.4 + r()), z - r() * .022], [u + e * (.4 + r()), z - r() * .022]].map(([g, k]) => [g, min(k, z), q])
+      if (!tapada) quad([u + .01, y - .012 + j(.01), d + .009], [v - .01, y - .012 + j(.01), d + .009], [v, y + h * .5, d + .009], [u, y + h * .5, d + .009], 0x4f4c48)
+      quad(pts[0], pts[1], pts[2], pts[3], c); quad(pts[0], pts[3], pts[4], pts[5], c)
+    }
   }
 }
 
