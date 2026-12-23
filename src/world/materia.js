@@ -6,10 +6,11 @@ import * as T from 'three'
 // marcada no recibe el desgaste de revoque de `patina.js`.
 export const PIEDRA = 1 << 24, MADERA = 2 << 24, HIERRO = 3 << 24, CHAPA = 4 << 24,
   TELA = 5 << 24, LADRILLO = 6 << 24, SILLAR = 7 << 24, MOLDURA = 8 << 24,
-  PULIDO = 9 << 24, TABLA = 10 << 24, CARTEL = 11 << 24
+  PULIDO = 9 << 24, TABLA = 10 << 24, CARTEL = 11 << 24, VIDRIO = 12 << 24, PERSIANA = 13 << 24
+
+export const de = (materia, colores) => colores.map((c) => materia | c)
 
 export class Tinta extends T.Color {
-  materia = 0
   setHex(hex, espacio) {
     super.setHex(hex, espacio)
     this.materia = Math.floor(hex) >>> 24
@@ -21,6 +22,8 @@ export class Tinta extends T.Color {
     return this
   }
 }
+
+Tinta.prototype.materia = 0
 
 // El lote acumula rojo + 2·materia. Aquí se separan al subir la malla.
 export const rojoMarcado = (c) => c.r + 2 * (c.materia || 0)
@@ -80,12 +83,13 @@ if(vMateria>.5){
   float suelo=p.y-.1, pie=1.-smoothstep(.02,.55,suelo);
   float mancha=ruidoM(p*2.1)*.6+ruidoM(p*6.7)*.4;
   if(k==1){
-    // Cantera picada: huella del puntero, granos oscuros y roce del paso.
-    float g=granoM(p*96.,fino), m=granoM(p*37.,medio), h=granoM(p*37.+vec3(.35,.6,.35),medio);
-    c*=1.+.5*g+.34*m+.55*(m-h)+.34*(mancha-.5);
-    c=mix(c,c*.45,smoothstep(.2,.36,g+.3*m)*.75);
-    c=mix(c,vec3(.2,.165,.13)*(.7+.6*mancha),pie*(.3+.4*smoothstep(.35,.7,ruidoM(p*7.))));
-    c*=1.-.16*smoothstep(.5,.85,ruidoM(vec3(p.x*9.,p.y*.7,p.z*9.)))*(1.-tumbada);
+    // Cantera picada: cristal menudo, huella del puntero y agua que baja.
+    float g=granoM(p*170.,fino), m=granoM(p*74.,fino), q=granoM(p*74.+vec3(.5,.8,.5),fino), h=granoM(p*23.,medio);
+    c*=1.+.55*g+.42*m+.5*(m-q)+.2*h+.3*(mancha-.5);
+    c=mix(c,c*.38,smoothstep(.17,.33,g*.8+.5*m)*.8);
+    c=mix(c,c*1.3+.012,smoothstep(.2,.36,-g*.7-.5*m)*.5);
+    c=mix(c,vec3(.2,.165,.13)*(.7+.6*mancha),pie*(.25+.35*smoothstep(.35,.7,ruidoM(p*7.))));
+    c*=1.-.24*smoothstep(.48,.85,ruidoM(vec3(p.x*8.,p.y*.55,p.z*8.)))*(1.-tumbada);
   } else if(k==2||k==10){
     // Tabla barnizada: la veta sigue la pieza, de pie (2) o tumbada (10).
     vec2 q=k==2?t:t.yx;
@@ -161,6 +165,35 @@ if(vMateria>.5){
     c*=1.+.05*(mancha-.5)+.05*granoM(p*120.,fino);
     c*=1.-.1*smoothstep(.6,.95,ruidoM(vec3(t.x*23.,p.y*.9,2.)))*(1.-tumbada);
     brilloM=.12; durezaM=22.; cieloM=.35;
+  } else if(k==12){
+    // Luna de ventana: enfrente, el cielo sobre una línea de casas.
+    vec3 mira=normalize(p-cameraPosition), r=reflect(mira,normalize(vCaraM));
+    float hoja=floor(t.x*1.31)+floor(p.y*.7)*7., giro=azarM(vec3(hoja,4.,1.))-.5;
+    r.x+=.035*giro+.006*sin(p.y*5.+hoja); r.y+=.03*giro;
+    float rumbo=atan(r.x,r.z)*5.1, casa=floor(rumbo);
+    float techo=.2+.2*azarM(vec3(casa,2.,6.)), alto=r.y/max(length(r.xz),.05);
+    vec2 v=fract(vec2(rumbo*5.,alto*13.)); float hueco=step(.3,v.x)*step(v.x,.72)*step(.3,v.y)*step(v.y,.8);
+    vec3 enfrente=mix(vec3(.2,.17,.14),vec3(.36,.32,.27),azarM(vec3(casa,8.,3.)))*(1.-.35*hueco);
+    enfrente=mix(vec3(.09,.09,.095),enfrente,smoothstep(-.1,.04,alto));
+    vec3 cielo=mix(vec3(.5,.57,.63),vec3(.16,.29,.47),smoothstep(techo,1.3,alto));
+    vec3 fuera=mix(enfrente,cielo,smoothstep(techo-.02,techo+.02,alto));
+    float vuelta=.13+.6*pow(clamp(1.-abs(dot(mira,normalize(vCaraM))),0.,1.),3.);
+    c*=1.+.3*(mancha-.5);
+    c=mix(c,fuera,vuelta*(1.-tumbada));
+    c+=vec3(.028,.026,.023)*smoothstep(.45,.9,ruidoM(vec3(t.x*5.,p.y*1.7,8.)))*(.4+pie);
+    brilloM=.5; durezaM=120.;
+  } else if(k==13){
+    // Cortina de enrollar: lamas de 8 cm, golpes, óxido abajo y polvo arriba.
+    float l=fract(p.y/.08), w=clamp(paso/.08,0.,1.);
+    float lama=(sin(l*6.2832)*.5+.5)*(1.-smoothstep(.25,.6,w))+.5*smoothstep(.25,.6,w);
+    float raja=juntaM(min(l,1.-l)*.08,.004,paso);
+    float golpe=ruidoM(vec3(t.x*1.9,p.y*2.3,5.));
+    c*=.72+.42*lama+.16*(golpe-.5); c*=1.-.6*raja;
+    c*=1.-.13*smoothstep(.55,.9,ruidoM(vec3(t.x*21.,p.y*.6,3.)));
+    float oxido=smoothstep(.5,.8,ruidoM(vec3(t.x*13.,p.y*5.,2.))*.7+.42*(1.-smoothstep(.0,.7,suelo)));
+    c=mix(c,vec3(.17,.1,.065)*(.7+.6*lama),oxido*.6);
+    c+=.018*lama*smoothstep(.4,.8,mancha);
+    brilloM=.22; durezaM=18.; cieloM=.5;
   }
   diffuseColor.rgb=max(c,vec3(.003));
 }
