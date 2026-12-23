@@ -2,10 +2,13 @@ import { altitude, cerroLibre } from '../grade'
 import { hillFloor } from '../hill'
 import { huellas } from './huellas'
 import { seguirTrazado } from '../seguirMuro'
+import * as M from './materia'
 
 // Las casas que se ven por encima de las fachadas, desde las calles altas y
 // desde el cerro: volumen, cubierta y ventanas menudas sobre la huella real.
 const muros = [0xa8876b, 0xb08d70, 0x9c7d63, 0xa98c6d, 0xb39878, 0x98806a, 0xb5a58f, 0xcfc4ae, 0xa8876b, 0xb39072, 0x9f8468, 0xc2b59f]
+// Los tonos pálidos van revocados; el resto, ladrillo sin revocar o adobe.
+const palidos = [6, 7, 11]
 const lado = 48, terraplen = [0x85705a, 0x7b6751, 0x8f7a62]
 // Suelo que se ve: la rasante más el relieve del Pie de Gallo donde aflora.
 const suelo = (x, z) => altitude(x, z) + hillFloor(x, z)
@@ -42,7 +45,13 @@ export function caserioOeste(conjunto, enCerro = false) {
   }
   for (const [id, casas] of celdas) {
     const [X, Z] = id.split(',').map((q) => (+q + .5) * lado)
-    conjunto(X, Z, 0, () => ({ paño }) => { for (const c of casas) (c.w > 12 ? nave : casa)(paño, c, X, Z) }, { cotaAbsoluta: true })
+    // De cerca, la misma casa un dedo más ancha con la materia de cada cara.
+    const cercano = () => {
+      const alza = ([x, y, z]) => [x + X, y + .015, z + Z]
+      const piel = (a, b, c, d, color, clase = 0) => M.caraEnCota(alza(a), alza(b), alza(c), alza(d), color, clase)
+      for (const c of casas) if (c.w <= 12) casa(piel, { ...c, w: c.w + .02, d: c.d + .02 }, X, Z, true)
+    }
+    conjunto(X, Z, 0, () => ({ paño }) => { for (const c of casas) (c.w > 12 ? nave : casa)(paño, c, X, Z) }, { cotaAbsoluta: true, cercano })
   }
 }
 
@@ -62,35 +71,45 @@ function nave(paño, { x, z, w, d, a, c }, X, Z) {
   arco.slice(1).forEach(([t, h], k) => { const [T, g] = arco[k]; paño(P(w + .6, H + g, T * d), P(-w - .6, H + g, T * d), P(-w - .6, H + h, t * d), P(w + .6, H + h, t * d), tonos[k]); for (const s of [-w, w]) { paño(P(s, H, T * d), P(s, H, t * d), P(s, H + h, t * d), P(s, H + g, T * d), 0x9da3a2); paño(P(s, H, t * d), P(s, H, T * d), P(s, H + g, T * d), P(s, H + h, t * d), 0x9da3a2) } })
 }
 
-function casa(paño, { x, z, w, d, a, n, c, k }, X, Z) {
+function casa(paño, { x, z, w, d, a, n, c, k }, X, Z, cerca) {
   const u = Math.cos(a), v = Math.sin(a), P = (s, y, t) => [x + s * u - t * v - X, y, z + s * v + t * u - Z]
   const cotas = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([s, t]) => suelo(x + s * u - t * v, z + s * v + t * u))
   const bajo = Math.min(...cotas), alto = Math.max(...cotas), F = Math.max(bajo, alto - 1.4) + .15, H = F + 2.65 * n, y0 = bajo - .5
   // En la cuesta la casa se apoya en un terraplén de piedra, no en un muro de su color.
   const muro = muros[k % 12], pie = F - bajo > 1.4 ? F - .1 : y0, piedra = terraplen[k % 3]
-  const q = (s, t, S, T) => { paño(P(s, pie, t), P(S, pie, T), P(S, H, T), P(s, H, t), muro); if (pie > y0) paño(P(s, y0, t), P(S, y0, T), P(S, pie, T), P(s, pie, t), piedra) }
+  const obra = palidos.includes(k % 12) ? M.ESTUCO : n > 1 || k >> 8 & 1 ? M.LADRILLO : M.ADOBE
+  const rojiza = (c >> 16 & 255) > (c & 255) * 1.45, chapa = rojiza && k >> 9 & 1 ? M.TEJA : M.CALAMINA
+  const q = (s, t, S, T) => { paño(P(s, pie, t), P(S, pie, T), P(S, H, T), P(s, H, t), muro, obra); if (pie > y0) paño(P(s, y0, t), P(S, y0, T), P(S, pie, T), P(s, pie, t), piedra, M.PIEDRA) }
   q(-w, -d, w, -d); q(w, -d, w, d); q(w, d, -w, d); q(-w, d, -w, -d)
   // Las cubiertas pardas y sin brillo suelen ser losas; el resto, chapa o teja.
   const claro = (c >> 16 & 255) + (c >> 8 & 255) + (c & 255), forma = k >> 5 & 7
   if (n > 1 && forma < 3 && claro < 560) {
-    paño(P(-w, H, -d), P(w, H, -d), P(w, H, d), P(-w, H, d), c)
-    for (const [s, t, S, T] of [[-w, -d, w, -d], [w, -d, w, d], [w, d, -w, d], [-w, d, -w, -d]]) paño(P(s, H, t), P(S, H, T), P(S, H + .35, T), P(s, H + .35, t), oscuro(muro, .92))
+    paño(P(-w, H, -d), P(w, H, -d), P(w, H, d), P(-w, H, d), c, M.HORMIGON)
+    for (const [s, t, S, T] of [[-w, -d, w, -d], [w, -d, w, d], [w, d, -w, d], [-w, d, -w, -d]]) paño(P(s, H, t), P(S, H, T), P(S, H + .35, T), P(s, H + .35, t), oscuro(muro, .92), obra)
   } else {
     const e = .3, sube = .22 * Math.min(d, 5), o = oscuro(c, .9)
     if (forma < 6) {
-      paño(P(-w - e, H - .06, -d - e), P(w + e, H - .06, -d - e), P(w + e, H + sube, 0), P(-w - e, H + sube, 0), c)
-      paño(P(w + e, H - .06, d + e), P(-w - e, H - .06, d + e), P(-w - e, H + sube, 0), P(w + e, H + sube, 0), o)
-      for (const s of [-w, w]) paño(P(s, H, -d), P(s, H, d), P(s, H + sube, 0), P(s, H + sube, 0), muro)
+      paño(P(-w - e, H - .06, -d - e), P(w + e, H - .06, -d - e), P(w + e, H + sube, 0), P(-w - e, H + sube, 0), c, chapa)
+      paño(P(w + e, H - .06, d + e), P(-w - e, H - .06, d + e), P(-w - e, H + sube, 0), P(w + e, H + sube, 0), o, chapa)
+      for (const s of [-w, w]) paño(P(s, H, -d), P(s, H, d), P(s, H + sube, 0), P(s, H + sube, 0), muro, obra)
     } else {
-      paño(P(-w - e, H - .02, -d - e), P(w + e, H - .02, -d - e), P(w + e, H + sube, d + e), P(-w - e, H + sube, d + e), c)
-      for (const s of [-w, w]) paño(P(s, H, -d), P(s, H, d), P(s, H + sube, d), P(s, H + sube, d), muro)
-      paño(P(-w, H, d), P(w, H, d), P(w, H + sube, d), P(-w, H + sube, d), muro)
+      paño(P(-w - e, H - .02, -d - e), P(w + e, H - .02, -d - e), P(w + e, H + sube, d + e), P(-w - e, H + sube, d + e), c, chapa)
+      for (const s of [-w, w]) paño(P(s, H, -d), P(s, H, d), P(s, H + sube, d), P(s, H + sube, d), muro, obra)
+      paño(P(-w, H, d), P(w, H, d), P(w, H + sube, d), P(-w, H + sube, d), muro, obra)
     }
   }
   const m = Math.max(1, Math.round(w / 1.9)), vidrio = 0x3a3f44
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
     if ((k >> (i * 3 + j)) % 4 === 0) continue
     const s = -w + (j + .5) * 2 * w / m, y = F + 2.65 * i + .95
-    for (const t of [-d - .03, d + .03]) paño(P(s - .55, y, t), P(s + .55, y, t), P(s + .55, y + 1.05, t), P(s - .55, y + 1.05, t), vidrio)
+    for (const q of [-1, 1]) {
+      const vano = (l, r, h, H, v, col, clase) => { const t = q * (d + v); paño(P(s + l, y + h, t), P(s + r, y + h, t), P(s + r, y + H, t), P(s + l, y + H, t), col, clase) }
+      vano(-.55, .55, 0, 1.05, .03, vidrio)
+      if (!cerca) continue
+      // Marco, alféizar y dos hojas; alguna con visillo.
+      vano(-.62, .62, -.1, 1.1, .036, 0x8d8478, M.HORMIGON)
+      vano(-.53, .53, .02, 1.03, .046, k >> 4 & 1 ? 0x5b4434 : 0xb9b6ac, M.CHAPA)
+      for (const m of [-1, 1]) vano(m * .27 - .22, m * .27 + .22, .08, .97, .056, (k >> i + j + (m > 0) & 3) === 1 ? 0x9b978c : 0x2b3036)
+    }
   }
 }

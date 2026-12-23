@@ -3,6 +3,7 @@ import { barrera, cal, guinda, hierro, marfil, piedra, pretil, roca, rojo } from
 import { balaustrada } from './terrazaFaro'
 
 const {oeste:O}=murosFaro
+const mamposteria=0x847866
 const azul=0x79a2b4, metal=0xa3a29c, agua=0xb5d5d4
 const fondo=suelo+.125, borde=suelo+.466, pedestal=suelo+2.174
 // Estanque 554405107 y murete 554405105. Extremo de cada sección
@@ -88,7 +89,9 @@ function astas(g){
   for(const [j,[x,z]] of [[-15.174,5.587],[-13.423,6.576]].entries()){
     for(let k=0;k<11;k++){
       const y=(11-k)*h/11
-      caja(x+.132*k,fondo+y/2,z+.294*k,j?.986:1.527,y,.398,piedra,-.36)
+      // El costado es mampostería; la huella, losa.
+      caja(x+.132*k,fondo+y/2-.03,z+.294*k,j?.986:1.527,y-.06,.398,mamposteria,.42)
+      caja(x+.132*k,fondo+y-.03,z+.294*k,j?1.02:1.56,.06,.42,piedra,.42)
     }
   }
   for(let i=0;i<4;i++){

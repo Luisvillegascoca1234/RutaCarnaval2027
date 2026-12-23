@@ -1,7 +1,8 @@
 // Relieve a escala de calle. Coordenadas de la fachada: el eje positivo
 // de las abscisas va hacia la izquierda del observador.
+import { HIERRO } from './materia'
 export { lantern } from './lantern'
-const metal = 0x3a3933
+const metal = HIERRO | 0x3a3933
 const { sin, cos, PI } = Math
 
 export function cockade(q, x, y, d, r) {

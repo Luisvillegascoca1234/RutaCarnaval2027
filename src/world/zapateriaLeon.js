@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cubiertaOchava } from './cubiertaOchava'
 import { lados } from './potosiNorteCasas'
 
@@ -89,10 +90,7 @@ function zapateriaLeon(g,detalle){
     box(x,4.124,.289,.092,.093,.79,0xa3492c,-.947)
     for(const j of lados)box(x,2.419+j,.125,.149,.022,.143,metal)
   }
-  for(let j=0;j<W*2;j++){
-    const u=.171+g.r()*(W-.342)
-    panel(u,.39+g.r()*.58,.05,.083,.041+g.r()*.153,j%4?0x9a7d63:0xd2b380)
-  }
+  desconches(g,.17,W-.17,.36,1.02,14,0x9a7d63,.05)
 }
 
 export const tallerDeZapatos={zapateriaLeon}

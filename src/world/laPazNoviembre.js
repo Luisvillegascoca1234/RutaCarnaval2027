@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { rotonda } from './esquinaCircular'
 import { cal, hierro, lados, puertaVieja } from './octubreNortePiezas'
 import { vano, zocalo, garabato } from './potosiNorteCasas'
@@ -139,7 +140,7 @@ function sillaresLaPaz(g,detalle){
     box(W*.209,3.217,.097,W*.35,.353,.152,0xb7aba1)
   }else {
     for(let y=.488;y<H;y+=.387)panel(W/2,y,.022,W,.013,0xb4a58f)
-    for(let j=0;j<23;j++)panel(.171+g.r()*(W-.342),3.731+.65*g.r(),.026,.269+g.r()*.31,.176,0xbaad99)
+    desconches(g,.17,W-.17,3.66,4.46,22,0xbaad99,.026)
     cajaLuz(g,.751*W,.512)
     garabato(g,.076*W,.238*W,.996,0x7e8e9a,.113)
     panel(.956*W,2.024,.138,.594,1.281,0xe6b6a6,'afiches')

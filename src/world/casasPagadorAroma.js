@@ -1,3 +1,4 @@
+import { desconches, parche } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal,hierro,nogal,lados,zocalo,vano,garabato,viviendaPotosi } from './potosiNorteCasas'
@@ -20,8 +21,8 @@ function salaEnVenta(g,detalle){
     label('ESTA CASA',W*.275,3.482,.038,W*.418,.34,0x383333)
     label('EN VENTA',W*.745,3.421,.036,W*.373,.395,0x343231)
     for(let i=0;i<3;i++)panel(W*(.125+.043*i),1.931,.22,.046*W,.674,cal,'afiches')
-    panel(W*.87,1.458,.23,W*.273,.754,0xdfcda9,'estuco')
-    garabato(g,W*.899,W*.983,1.541,0x806d61,.255)
+    parche(g,W*.948,1.5,W*.125,.9,0xdfcda9,.03,W)
+    garabato(g,W*.915,W*.985,1.541,0x806d61,.04)
   }
 }
 
@@ -90,10 +91,7 @@ function tejaPostigos(g,detalle){
   const {W,H,p,panel,box}=g
   revoqueGastado(g,detalle)
   if(p.verde&&detalle){
-    for(let i=0;i<95;i++){
-      const u=W*g.r(),v=.923+3.101*g.r()
-      g.line(u,v,Math.min(W,u+.061+.126*g.r()),v+.013,.037,.011+g.r()*.053,0xdddbbf)
-    }
+    desconches(g,.1,W-.1,.9,4.05,30,0xdddbbf,.037)
     for(let j=0;j<7;j++)panel(.508*W,1.391+j*.167,.21,1.348,.039,cal)
   }
   if(p.fisura){

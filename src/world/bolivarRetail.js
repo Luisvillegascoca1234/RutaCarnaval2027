@@ -211,21 +211,6 @@ export function retail(w, p, box, q, stencil, sign) {
           ]
           q(pt(i, 0), pt(i + 1, 0), pt(i + 1, 0.065), pt(i, 0.065), 0xe4e2cd)
         }
-        for (let i = 0; i < 3; i++) {
-          box(a, 1.341 + i * 0.329, 0.651, 1.945, 0.032, 0.114, 0xbaac87)
-          for (let l = 0; l < 9; l++) {
-            const x = a + (l - 4) * 0.208
-            paint(
-              x,
-              1.371 + i * 0.329,
-              0.673,
-              0.16,
-              0.223,
-              [0x5a6d74, 0xb87756, 0xb3ab9c, 0x23272b][(i + l) % 4],
-            )
-            paint(x, 1.399 + i * 0.329, 0.682, 0.112, 0.14, 0x322923)
-          }
-        }
       }
     }
     if (m === 1857)

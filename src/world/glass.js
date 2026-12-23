@@ -65,6 +65,15 @@ export function windowGlass(scene, mat, atlas = false) {
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
+      #ifdef CENTRO_WINDOWS
+      {
+        // Por el escaparate entra luz de día: el género se distingue aunque la
+        // acera esté en sombra. Va con la luz ambiente, así que no luce de noche.
+        vec2 celda=floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,4.));
+        if(celda.y==1.||(celda.y==3.&&celda.x<4.))
+          outgoingLight=max(outgoingLight,reflectedLight.indirectDiffuse*1.75);
+      }
+      #endif
       if(glassActive > 0. && glazing.y>.44 && abs(dot(glassPlane,vec4(glazing,1.)))<1.24){
         vec3 pigment = sampledDiffuseColor.rgb;
         float cold = smoothstep(-.003,.012,pigment.b-pigment.r);

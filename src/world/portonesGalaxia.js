@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, lados, vano, garabato } from './potosiNorteCasas'
 import { colgante, letrasVerticales, cajaLuz } from './potosiCasas'
 import { puertaVieja } from './octubreNortePiezas'
@@ -106,10 +107,7 @@ function farmaciaGalaxia(g,detalle){
     g.band(H-.137,.104,.216,0xb2987c)
   }else{
     garabato(g,.702*W,.937*W,1.139,0x6d4537,.067)
-    for(let i=0;i<44;i++){
-      const x=g.r()*W,y=H-.351-g.r()*.679
-      panel(x,y,.032,.289,.134,0x957661)
-    }
+    desconches(g,.1,W-.1,H-1.06,H-.3,18,0x957661,.032)
     colgante(g,.334*W,3.471,1.278,1.761,0xe9ddc3,(f,x,y,d)=>{
       letrasVerticales(f,'FARMACIA',x-.274,y,d,1.537,.159,tinta)
       letrasVerticales(f,'AMOR DE DIOS',x+.039,y,d,1.586,.114,guinda)

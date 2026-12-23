@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, lados, vano, zocalo, garabato } from './potosiNorteCasas'
@@ -139,7 +140,7 @@ function naveBlanca(g,detalle){
   calamina(fondo,detalle,0xa8a497,0x9a9686,4.526,.617,.761)
   vano(g,detalle,W*.476,W*.156,3.143,gris,'metal',0x886d51,.225)
   if(detalle){
-    for(let i=0;i<45;i++)panel(W*(.405+.136*g.r()),1.341+1.631*g.r(),.287,.147+.125*g.r(),.08+.132*g.r(),i%4?0xafd1d1:gris)
+    for(const [f,y,b,h] of [[.421,1.62,.34,.47],[.447,1.71,.31,.42],[.508,1.55,.37,.5],[.527,2.18,.3,.4]])panel(W*f,y,.287,b,h,0xdfe4dc,'afiches')
     garabato(g,.037*W,.117*W,1.168,gris,.21)
     cajaLuz(g,.762*W,1.464,.232)
   }
