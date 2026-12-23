@@ -129,7 +129,7 @@ const plazas = new Map([
   ...suelosZonas,
 ])
 // Las plataformas elevadas sobre la calzada llevan además su bordillo.
-const conBordillo = new Set(['-898.04,1696.06', ...suelosZonas.filter(([, , borde]) => borde).map(([id]) => id)])
+const conBordillo = new Set(['-898.04,1696.06', '-968.39,1612.37', ...suelosZonas.filter(([, , borde]) => borde).map(([id]) => id)])
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
 function basicParcelar(ring, i) {

@@ -1,10 +1,15 @@
 // Cancha abierta en el entrante de Soria (OpenStreetMap, vía 658221464). El
 // satélite reciente la muestra ya bajo un tinglado rojo; se deja descubierta,
 // como corresponde a las fachadas de 2015. Líneas, arcos y colores son estimados.
+// El trazado del mapa se metía casi tres metros en la calzada: el piso acaba en la
+// línea del bordillo y la pista se corre hacia dentro.
 const linea = 0xe9e4d6, tubo = 0xd8d6cf, tablero = 0xe6e2d8, aro = 0xc65a34
 
+export const pisoCancha = (ring) => ring[0].join() === '-968.39,1612.37'
+  ? [ring[0], [-991.53, 1604.23], [-997.6, 1621.21], ring[3]] : ring
+
 export function canchaSoria(conjunto) {
-  conjunto(-984.28, 1616.34, 0.338, (disco) => {
+  conjunto(-982.79, 1616.86, 0.338, (disco) => {
     for (const s of [-11.6, 11.6]) for (const d of [-1.5, 1.5]) disco(s, d, 0.18)
     return ({ caja, paño, viga }) => {
       const y = 0.145, raya = (a, b, c, d) => paño([a, y, d], [c, y, d], [c, y, b], [a, y, b], linea)
