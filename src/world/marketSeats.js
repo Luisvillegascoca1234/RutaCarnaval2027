@@ -34,7 +34,7 @@ export function bolivarFixtures() {
     list.push([m, s, d, i, i < 6 ? seats[i] * 0.657 : 2.17, i < 6 ? (two(i) ? 1.31 : 0.79) : 1.46])
   for (const [side, first, variant] of [
     [1, 1506.5, [0, 1, 4, 2, 0, 4, 1, 3, 1, 0, 2, 1, 0, 3, 4, 0]],
-    [-1, 1506.9, [1, 5, 0, 3, 4, 2, 0, 1, 3, 5, 1, 2, 0, 1]],
+    [-1, 1506.9, [6, 1, 8, 5, 0, 7, 3, 9, 4, 2, 10, 0, 1, 6, 3, 8, 5, 1, 7, 2, 0, 9]],
     [1, 1615.5, [5, 0, 6, 3, 1, 0, 4, 7, 1, 5, 4, 3, 2]],
     [-1, 1616.6, [1, 4, 0, 2, 4, 3, 5, 1, 8, 3, 4, 5, 0]],
   ]) {
@@ -42,41 +42,27 @@ export function bolivarFixtures() {
     for (const [j, i] of variant.entries()) {
       const width = i < 6 ? seats[i] * 0.657 : 2.17
       const m = end + width / 2
+      const norte = side === -1
       const d =
         i >= 6
-          ? 3.557
-          : (two(i) ? 3.365 : 3.106) + 0.083 * Math.sin(m * 2.831) + (side === -1 && m < 1600 ? 0.26 : 0)
+          ? m < 1600
+            ? 4.15
+            : norte
+              ? 4.0
+              : 3.5
+          : (two(i) ? 3.15 : 2.95) +
+            0.08 * Math.sin(m * 2.831) +
+            (norte ? (m < 1600 ? 0.55 : 0.5) : 0)
       if (m + width / 2 < (first < 1600 ? 1593 : 1681)) {
         // Ends of the shorter planks stop at the utility poles on the curb.
-        if (side === 1 && Math.abs(m - 1542.6) < 1) add(1542.08, side, 4, 3.046)
-        else if (side === 1 && Math.abs(m - 1573.5) < 1) add(1573.84, side, 1, 3.022)
-        else if (side === 1 && Math.abs(m - 1630.6) < 1) add(1631.98, side, 4, 3.94)
-        // De Velasco Galvarro a Pagador la calzada es más ancha.
-        else add(m, side, i, m > 1603 ? d + 0.75 : d)
+        if (side === 1 && Math.abs(m - 1542.6) < 1) add(1542.08, side, 4, 2.92)
+        else if (side === 1 && Math.abs(m - 1573.5) < 1) add(1573.84, side, 1, 2.9)
+        else if (side === 1 && Math.abs(m - 1630.6) < 1) add(1631.98, side, 4, 3.15)
+        else add(m, side, i, d)
       }
       end += width + 0.775 + 2.045 * (0.5 + 0.5 * Math.sin(m * 8.73 + j))
     }
   }
-  // Behind the short benches, breaking up the retail frontage. The counters
-  // face the pedestrian corridor between these stands and the dancing lane.
-  for (const [m, i] of [
-    [1508, 0],
-    [1511, 2],
-    [1518, 1],
-    [1524, 3],
-    [1531, 4],
-    [1535, 0],
-    [1543, 2],
-    [1547, 1],
-    [1557, 3],
-    [1561, 0],
-    [1564, 2],
-    [1573, 4],
-    [1579, 1],
-    [1583, 3],
-    [1590, 0],
-  ])
-    add(m, -1, i + 6, 6.403 + 0.352 * Math.cos(m * 3.4))
   return list
 }
 

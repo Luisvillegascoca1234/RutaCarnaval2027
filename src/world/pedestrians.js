@@ -834,12 +834,13 @@ function locations(city, landmarks) {
   }
   for (const side of sides) {
     for (let m = 1503 + r() * 3; m < 1594; m += 2.72 + r() * 2.85) {
-      const d = side > 0 ? 1.895 + r() * 0.791 : -7.113 - r() * 0.983
+      const d = side > 0 ? 1.4 + r() * 0.45 : -2.2 - r() * 0.55
       shopper(m, d, 0, side * (0.56 + r() * 2.03), true)
       if (r() > 0.64) shopper(m + 1.08, d - 0.178 * side, 0, side * 2.36, true)
     }
     for (let m = 1611 + r() * 6; m < 1696; m += 3.11 + r() * 2.66) {
-      shopper(m, side * (2.68 + 0.238 * r()), 0, side * (0.28 + 2.48 * r()), true)
+      const d = side > 0 ? 2.35 + 0.35 * r() : -3.15 - 0.4 * r()
+      shopper(m, d, 0, side * (0.28 + 2.48 * r()), true)
     }
     for (let m = 2117 + r() * 4; m < 2191; m += 2.41 + 2.17 * r()) {
       const d = side * (side > 0 ? 7.715 + r() * 0.966 : 6.754 + r() * 0.156)
@@ -850,13 +851,13 @@ function locations(city, landmarks) {
   }
   // Pairs approaching or leaving the open market aisle, with room to pass.
   for (let m = 1504; m < 1590; m += 7.63 + r() * 3.1) {
-    shopper(m, -3.631 - r() * 1.21, 1.91 + r() * 0.751, 0, true)
-    if (r() > 0.45) shopper(m + 1.42, -5.64, 0, 0.835, true)
+    shopper(m, -1.35 - r() * 0.55, 1.91 + r() * 0.751, 0, true)
+    if (r() > 0.45) shopper(m + 1.42, -2.05, 0, 0.835, true)
   }
   // Walk beside the stalls and cross to the park from the side-street gap.
   // These are kept well clear of the central camera line and the parked vans.
   for (let m = 1507; m < 1591; m += 12.1 + r() * 3.5)
-    shopper(m, -1.533 - 0.47 * r(), 2.511 + r() * 0.63, 0, true)
+    shopper(m, 0.55 + 0.45 * r(), 2.511 + r() * 0.63, 0, true)
   for (const [m, d, angle] of [
     [2115, -4.62, 1.74],
     [2115.73, -3.89, 1.34],
@@ -945,9 +946,9 @@ function locations(city, landmarks) {
   atMarket(1499.53, 1.87, -0.884, 'sell', 0x327788, 0xf4deb1)
   atMarket(1500.4, 1.366, 2.197, 'choose', 0x3c4d58)
   atMarket(1501.9, 1.762, -1.679, 'florist', 0x24465c, 0xe3c783)
-  atMarket(1502.24, -6.898, 0.878, 'carry', 0x8a3850)
-  atMarket(1501.14, -6.81, 1.87, 'porter', 0x534845)
-  atMarket(1497.69, -7.256, 1.8, 'sell', 0x656858, 0xd6c6a2)
+  atMarket(1502.24, -3.1, 0.878, 'carry', 0x8a3850)
+  atMarket(1501.14, -3.2, 1.87, 'porter', 0x534845)
+  atMarket(1497.69, -3.65, 1.8, 'sell', 0x656858, 0xd6c6a2)
   atMarket(1681.17, -2.38, PI, 'turn', 0xdddedd, null, 0.437)
   atMarket(1678.54, -2.963, PI, 'turn', 0x3b3233, null, 0.393)
   atMarket(1682.01, 2.511, PI, 'turn', 0xd78796, null, 0.437)
@@ -958,7 +959,7 @@ function locations(city, landmarks) {
   atMarket(1685.97, -3.904, 2.71, 'chat', 0x212b45)
   for (const side of sides) {
     for (let m = 1506; m < 1592; m += 6.66 + 3.53 * r()) {
-      const d = side > 0 ? 2.519 : -8.147
+      const d = side > 0 ? 1.92 : -2.82
       atMarket(
         m,
         d,
@@ -967,29 +968,18 @@ function locations(city, landmarks) {
         pick([0xa33c51, 0x4e5c58, 0x324777, 0x276c79, 0x675058]),
         r() < 0.64 ? pick([0xead4a6, 0xd66a79, 0x92aac2]) : null,
       )
-      atMarket(m + 0.453, d - side * 1.105, side * 1.894, 'choose', pick(fabrics))
+      atMarket(m + 0.453, d - side * 0.85, side * 1.894, 'choose', pick(fabrics))
     }
     for (let m = 1613; m < 1681; m += 7.8 + 3.86 * r()) {
       atMarket(
         m,
-        side * 2.805,
+        side > 0 ? 2.45 : -3.35,
         -side * 1.28,
         side < 0 ? 'sell' : 'carry',
         pick(fabrics),
         r() < 0.36 ? 0xc1ab82 : null,
       )
     }
-  }
-  // De Velasco Galvarro a Pagador la calzada real es más ancha que la de los
-  // puestos del mercado: compradores y vendedoras siguen a los bancos.
-  for (const p of people) {
-    if (p.x < -588 || p.x > -495) continue
-    const { meter, dist } = nearest(p.x, p.z)
-    if (meter < 1604 || meter > 1695 || dist < 2.3 || dist > 3.46 || onWalk(p.x, p.z)) continue
-    const q = sample(meter), k = 0.75 / dist
-    p.x += (p.x - q.x) * k
-    p.z += (p.z - q.z) * k
-    if (p.market) p.market.d *= 1 + k
   }
   r = originalStream
   for (const p of people) {

@@ -8,6 +8,7 @@ import data from './startBlocks'
 import { frentes } from './cuadras'
 import { originalRing } from './lineaMunicipal'
 import { avanceDelMuro, sinMedir } from './anchosMedidos'
+import { sinMedirBolivar } from './anchosBolivar'
 
 // Una misma referencia geométrica para la pintura, el arbolado, los
 // postes, los peatones y los coches. s crece de norte a sur o de oeste
@@ -83,8 +84,9 @@ function indexarBordillos(lugar = p => p) {
   return bordillos
 }
 const bordillos = indexarBordillos()
+const deshacer = (p, f, tipo) => sinMedir(sinMedirBolivar(p, f, tipo), f, tipo)
 // Los mismos bordillos en el trazado previo a la medida de los anchos.
-const bordillosPrevios = indexarBordillos((p, f) => sinMedir(p, f, 0))
+const bordillosPrevios = indexarBordillos((p, f) => deshacer(p, f, 0))
 
 function anchoReal(mx, mz, nx, nz, indice = bordillos) {
   let mejor = Infinity
@@ -210,7 +212,7 @@ for(const [t,...rings] of data.blocks){
       const minimo=.6
       if(tramo.L>=3.5 && tramo.semicalzada>=minimo && tramo.semicalzada<13.1){
         tramos.push(tramo)
-        lineas.push(borde(a,sinMedir(p,source[i],1),a.hastaEsquina??sinMedir(ring[j],source[j],1),null,null,bordillosPrevios))
+        lineas.push(borde(a,deshacer(p,source[i],1),a.hastaEsquina??deshacer(ring[j],source[j],1),null,null,bordillosPrevios))
       }
     }
   }
@@ -219,7 +221,7 @@ for(const [t,...rings] of data.blocks){
 // Las manzanas de suelo están separadas de las de fachadas en city.json.
 // Identificar el bordillo paralelo por la distancia a la línea del muro.
 export function juntoAlFrente(p,q,fp,fq) {
-  const [x,z]=sinMedir(p,fp,0),[a,b]=sinMedir(q,fq,0),l=Math.hypot(a-x,b-z),X=(x+a)/2,Z=(z+b)/2
+  const [x,z]=deshacer(p,fp,0),[a,b]=deshacer(q,fq,0),l=Math.hypot(a-x,b-z),X=(x+a)/2,Z=(z+b)/2
   return lineas.some(t=>{
     const u=X-t.x0,v=Z-t.z0
     if(Math.abs(u*t.nx+v*t.nz-t.anchoAcera)>.46 || Math.abs((a-x)*t.nx+(b-z)*t.nz)>.04*l)return false

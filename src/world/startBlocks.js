@@ -11,6 +11,7 @@ import { manzanasNoreste } from './noreste/trazado'
 import { desplazar } from './anchosMedidos'
 import { ajustarPostel } from './colegiosTrazado'
 import { desplazarVillarroel } from './anchosVillarroel'
+import { desplazarBolivar } from './anchosBolivar'
 import { desplazarZonas } from './anchosZonas'
 import { rematar } from './rematarAceras'
 
@@ -104,7 +105,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
 const medir = (ring, type) => {
   const base = ajustarBase(ring, type)
   trazo.push([type, base, ring])
-  const final = desplazarVillarroel(desplazar(base, ring, type), ring, type)
+  const final = desplazarBolivar(desplazarVillarroel(desplazar(base, ring, type), ring, type), ring, type)
   if (final !== base) {
     registrarOriginal(final, ring)
     sinAnchos.set(final, () => base)

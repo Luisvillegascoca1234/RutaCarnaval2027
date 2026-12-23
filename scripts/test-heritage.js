@@ -263,9 +263,9 @@ try {
     // Av. 6 de Agosto: unos 29 m entre muros en las fotos; véase fuentes-anchos.md.
     if (m < 1400) assert.ok(Math.abs(l + r - 29) < 0.6, `m ${m}: ${l + r}`)
     else if (m === 2154) assert.ok(r > 7 && r < 9)
-    // Anchos medidos cuadra a cuadra; véase fuentes-ruta.md.
+    // Anchos medidos cuadra a cuadra; véase fuentes-ruta.md y fuentes-anchos.md.
     else {
-      const medido = { 1640: 13.1, 1775: 11.9, 2450: 10, 2720: 14.1 }[m]
+      const medido = { 1640: 11, 1775: 10.1, 2450: 10, 2720: 14.1 }[m]
       assert.ok(Math.abs(l + r - medido) < 0.6, `m ${m}: ${l + r}`)
     }
   }

@@ -9,7 +9,7 @@ for (const side of [1, -1]) {
     const { x, z, yaw } = sample(m)
     const c = Math.cos(yaw),
       s = Math.sin(yaw),
-      off = side === 1 ? 3.32 : -8.94
+      off = side === 1 ? 2.65 : -3.55
     frames.push({ x: x + c * off, z: z - s * off, c, s, span, side, m, j })
     m += span + 0.08 + (j % 7 === 3 ? 1.87 : 0)
   }
@@ -35,8 +35,8 @@ export function marketAisle(place) {
   for (const { side, span, m, j } of frames) {
     const sign = j * 5 + side + 1,
       h = 2.49 + Math.sin(sign * 3) * 0.14
-    const outer = side > 0 ? 1.52 : 5.75,
-      post = side > 0 ? 3.32 : 8.94
+    const outer = side > 0 ? 0.95 : 1.25,
+      post = side > 0 ? 2.65 : 3.55
     const len = post - outer,
       dz = span / 2 - 0.21,
       cloth = canvas[sign % canvas.length]

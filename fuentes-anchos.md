@@ -140,3 +140,42 @@ Valores en metros: `Ac. N` (acera norte), `Calz. N` (calzada norte), `Mediana` (
 | Borde Este – Av. Tacna (`+400…+506`) | 33,6–33,9 / 29,8–30,9 | 32,0 / 26,0 | 2,5–3,0 | 7,5 | 10,5 | 8,0 | 3,0–3,5 | Misma mediana ajardinada de 10,5 m en dos tramos (`400…445` y `458…506`), con corte transversal en `x 445…458`. Cruce de Av. Tacna (`x 506…536`) completamente abierto con pórtico metálico al este. |
 | Este de Av. Tacna (`+536…+650`, cinturón) | 31,4–33,1 / 28,4–30,1 | 25,0 / 19,0 | 3,0 *(est. en torre)* | 8,0 | 3,0 | 8,0 | 3,0 | La avenida se estrecha ~7–9 m respecto al mapa y la mediana pasa a un parterre central angosto de 3,0 m con césped, árboles jóvenes y farolas dobles centrales. |
 | Continuación fuera del cinturón (`+650…+1326`, hasta Circunvalación) | *(sólo `streets.json`)* | ~24–25 / ~19 *(Bing z18)* | ~3,0 *(est.)* | ~8,0 | ~2,5–3,0 | ~8,0 | ~3,0 *(est.)* | Misma sección angosta con mediana fina hasta la rotonda de Circunvalación; fuera del área edificada en 3D. |
+
+## Revisión de la calle Bolívar de punta a punta
+
+Las panorámicas del mercado y de las cuadras orientales de la calle Bolívar estaban tapadas por puestos, lonas y coches, o distorsionadas por aceras en escalón. Al sumarse las diferencias del mapa base con los ajustes de ruta y de `anchosMedidos.json`, la calle aparecía ensanchándose hacia el este hasta llegar a 16 m en el mercado y al este de Tarapacá, y mostraba saltos bruscos en Linares–Petot (8,9 m), en Potosí–Pagador (11,8 m frente a Bata) y en 6 de Agosto–Raika Bakovic (8,9 m).
+
+Para corregirla sin tocar `anchosMedidos.json` ni el frente de la Plaza 10 de Febrero (`x: -1120..-950`), se midió cada una de las 18 cuadras (de Av. Panamericana al este de Tarapacá) combinando ortofoto aérea **Bing Aerial** (zoom 19, `0,284 m/px`), comprobación temporal en **Esri World Imagery Vivid** (toma `2025-06-21`, resolución `0,34 m`) y 19 panorámicas de **Google Street View** (2015–2022). La corrección vive en `src/world/anchosBolivar.js`, aplicada tras `desplazarSeisAgosto` para conservar los 29 m de la Av. 6 de Agosto en el cruce.
+
+### Lecturas dudosas comprobadas
+
+- **`x = -609` (Potosí – Pagador, junto a Bata):** la lectura previa daba 12,1 m (`-4,0` / `+8,1`). En la ortofoto y en las panorámicas (`mMQK7SbHDMT4_Vj4jk0G5w` y 396 Bolívar) el muro sur se mantiene alineado a ~5,05 m del eje; la lectura de `+8,1` captó un local retranqueado. El ancho real de la cuadra es ~10,1 m (calzada ~5,8 m).
+- **`x = +120..+130` (al este de Tarapacá):** las lecturas previas daban 18,3–19,5 m (`-9,6` / `+9,9` y `-8,8` / `+9,5`). Las panorámicas (`3PMd1s4B40J_rb7eX41jkw`, `k6Kr6aFn5b-rq7M4rkYdeQ`) confirman que las aceras están elevadas en dos escalones sobre la calzada, lo que alarga ~1,2× la proyección sobre el suelo, y que la calle sigue la misma línea del Mercado Bolívar sin abrirse a 19 m. La ortofoto (Bing z19 y Esri `2025-06-21`) mide ~14,4 m entre muros y ~9,5 m de calzada.
+- **Mercado Bolívar (Tejerina – Tarapacá):** el ensanche a ~14,3 m respecto a las cuadras anteriores (11,0–12,4 m) sí es real; se recorta únicamente el exceso de ~1,3 m que había introducido la proyección sobre acera escalonada.
+
+### Tabla cuadra a cuadra (oeste → este)
+
+Medidas en metros (entre muros / calzada). «Sin cambio» indica cuadras que ya coincidían con la ortofoto y las panorámicas, o el frente de plaza excluido.
+
+| Cuadra | Antes (m) | Medido real (m) | Aplicado (m) | Fuentes y notas |
+|---|---|---|---|---|
+| Panamericana – Baptista | 10,9 / 7,2 | ~10,8 / 7,1 | Sin cambio | Bing z19 + SV `r0lf_eEnyJ9TMG0byS9v0Q` (2022) |
+| Baptista – Linares | 12,7 / 8,2 | ~11,6 / 7,4 | 11,6 / 7,4 | Bing z19 + SV `bNEy3AIYNgocQruWdY4t_w` |
+| Linares – Petot | 8,9 / 5,9 | ~11,2 / 7,0 | 11,2 / 7,0 | Corrige estrechamiento sin pano; Bing z19 + SV Petot |
+| Petot – Camacho | 12,0 / 5,8 | ~11,8 / 5,8 | Sin cambio | Acera norte ancha real; SV `znHQTgPrRfzTr2QrWKuU7A` |
+| Camacho – Washington | 9,3 / 5,0 | ~9,4 / 5,0 | Sin cambio | Bing z19 + 3 lecturas c3 (`Q7ZT9LdKN_NfJSRAQG-22g`) |
+| Washington – P. Montes | 10,0 / 6,1 | ~10,0 / 6,0 | Sin cambio | Coincide y linda con el frente de plaza |
+| P. Montes – La Plata | Plaza | — | Excluido | Frente de la Plaza 10 de Febrero (`x: -1120..-950`) |
+| La Plata – Soria Galvarro | 10,5 / 6,3 | ~10,4 / 6,2 | Sin cambio | Bing z19 + SV `bE7Vlpiun8s5yLJlhw-5iQ` |
+| Soria Galvarro – 6 de Octubre | 12,0 / 5,0 | ~11,7 / 5,0 | Sin cambio | Acera ancha real (Colegio San Francisco; `Y_YcpyK9OkPJfVjDHGP-hQ`) |
+| 6 de Octubre – Potosí | 9,2 / 5,0 | ~9,6 / 5,4 | 9,6 / 5,4 | Bing z19 + SV; transición continua hacia Bata |
+| Potosí – Pagador (Bata) | 11,8 / 7,4 | ~10,1 / 5,8 | 10,1 / 5,8 | Descarta lectura de 12,1 m en `-609`; SV `mMQK7SbHDMT4_Vj4jk0G5w` |
+| Pagador – Velasco Galvarro | 13,1 / 8,4 | ~11,0 / 6,8 | 11,0 / 6,8 | Frente sur recortaba 2,2 m de edificios; SV `Q3HRm_uer5eo46nTAYKTEQ` |
+| Velasco Galvarro – Av. 6 de Agosto | 16,0 / 13,0 | ~11,0 / 7,4 | 11,0 / 7,4 | Frente norte estaba 5 m tras los quioscos; puestos reubicados en calzada (`EewR9lo8q4jtHzW3dXwLqw`) |
+| Av. 6 de Agosto – Raika Bakovic | 8,9 / 5,1 | ~11,0 / 7,2 | 11,0 / 7,2 | Corrige estrangulamiento al cruzar la 6 de Agosto (`5tbvV-WzxvVXKpzbZNoHgA`) |
+| Raika Bakovic – Av. Brasil | 14,0 / 9,4 | ~12,2 / 8,0 | 12,2 / 8,0 | Bing z19 + SV `xJKgvG-4nY3437xQO_-vwQ` (2015) |
+| Av. Brasil – Tejerina | 13,9 / 9,3 | ~12,4 / 8,2 | 12,4 / 8,2 | Bing z19 + SV `n_WamoJz8hYJpLHLemiknA` (2015) |
+| Tejerina – Tarapacá (Mercado Bolívar) | 15,6 / 9,5 | ~14,3 / 9,4 | 14,3 / 9,4 | Ensanche real del mercado; Bing z19 + Esri 2025 + SV `kYmW9KYbvgE5PHgz2HkbAQ` |
+| Tarapacá – Este | 16,3 / 10,0 | ~14,4 / 9,5 | 14,4 / 9,5 | Descarta 18–19 m por aceras elevadas; Bing z19 + Esri 2025 + SV `3PMd1s4B40J_rb7eX41jkw` |
+
+En Velasco Galvarro – Av. 6 de Agosto, la distancia entre los frentes fijos de quioscos se midió directamente en la ortofoto (11,0 m); el reparto entre calzada libre (7,4 m) y aceras (1,8 m por lado) bajo las lonas y el ancho del pasillo entre puestos del juego se estimaron a partir de la panorámica `EewR9lo8q4jtHzW3dXwLqw` y las cuadras contiguas.
