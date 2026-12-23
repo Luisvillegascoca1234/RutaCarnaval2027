@@ -1,19 +1,20 @@
 import { ejePilar, frenteArco as D } from './aceraRecova'
+import { HIERRO, MOLDURA, PIEDRA, SILLAR, TABLA, TELA } from './materia'
 
 // Galerías de Presidente Montes. Se reconocen dos campañas de obra desde la
 // plaza. Los primeros arcos de Adolfo Mier dejan a la vista la cantería.
 // El resto tiene arquivoltas de yeso blanco y ménsulas pareadas.
-const stone = 0xa59a83,
-  white = 0xf5ecd9,
-  ivory = 0xe6dcca,
+const stone = SILLAR | 0x978c76,
+  white = MOLDURA | 0xf5ecd9,
+  ivory = MOLDURA | 0xe6dcca,
   gray = 0xa5aaa0,
-  steel = 0x353537
+  steel = HIERRO | 0x353537
 const pi = Math.PI
 export const arcadeScale = 1.115
 const red = 0xc41f34,
   yellow = 0xf5bc20,
   green = 0x0b7054
-const flag = [red, yellow, green]
+const flag = [red, yellow, green].map((c) => TELA | c)
 const warm = [0x61404a, 0x753740, 0x8a4246, 0x3f4952, 0x473c47, 0x5c4341]
 const cold = [0x737778, 0x989995, 0xa19890, 0x565f61, 0x6a6b70]
 const rand = (n) => {
@@ -135,7 +136,7 @@ function arch(q, x, y, d, r, h, width, depth, c, n = 18, wedges = false) {
     z,
   ]
   for (let j = 0; j < n; j++) {
-    const hue = wedges ? [0xa69b86, 0xab9e8a, 0xa49986, 0xb3a58f][j % 4] : c
+    const hue = wedges ? PIEDRA | [0x9a8f79, 0xa0947d, 0x958a75, 0xa89b84][j % 4] : c
     q(p(j, 0, d), p(j + 1, 0, d), p(j + 1, width, d), p(j, width, d), hue)
     if (depth > 0.008)
       q(
@@ -169,26 +170,26 @@ function roundPillar(q, a, z, b, h, r, R, col, n = 10) {
   for (let j = 0; j < n; j++) q(p(j, b, r), p(j + 1, b, r), p(j + 1, b + h, R), p(j, b + h, R), col)
 }
 function pier(box, q, a, d, square) {
-  const hue = square ? 0x938673 : 0x8e816f
+  const hue = PIEDRA | (square ? 0x857965 : 0x736959)
   if (square) {
     box(a, 1.601, d, 0.614, 2.985, 0.597, hue)
-    for (let k = 0; k < 6; k++) box(a, 0.413 + k * 0.486, d, 0.622, 0.015, 0.613, 0x716554)
+    for (let k = 0; k < 6; k++) box(a, 0.413 + k * 0.486, d, 0.622, 0.015, 0.613, PIEDRA | 0x5b5143)
   } else {
     roundPillar(q, a, d, 0.381, 2.519, 0.189, 0.158, hue, 14)
-    roundPillar(q, a, d, 0.217, 0.213, 0.23, 0.184, 0x675c4d)
-    roundPillar(q, a, d, 2.851, 0.119, 0.161, 0.239, 0x998b76)
-    roundPillar(q, a, d, 2.794, 0.035, 0.188, 0.188, 0x756759)
+    roundPillar(q, a, d, 0.217, 0.213, 0.23, 0.184, PIEDRA | 0x5f5547)
+    roundPillar(q, a, d, 2.851, 0.119, 0.161, 0.239, PIEDRA | 0x857a67)
+    roundPillar(q, a, d, 2.794, 0.035, 0.188, 0.188, PIEDRA | 0x6a5f50)
   }
   const w = square ? 0.641 : 0.458
   for (const [y, t, s, c] of [
-    [0.204, 0.161, 0.087, 0x6e6251],
-    [0.318, 0.071, 0.035, 0x746753],
-    [2.987, 0.084, 0.025, 0x806f5a],
-    [3.057, 0.062, 0.082, 0xad9f87],
-    [3.12, 0.062, 0.142, stone],
-    [3.177, 0.052, 0.169, 0xbdb299],
+    [0.204, 0.161, 0.087, 0x6b604f],
+    [0.318, 0.071, 0.035, 0x6f6350],
+    [2.987, 0.084, 0.025, 0x766a57],
+    [3.057, 0.062, 0.082, 0x968a74],
+    [3.12, 0.062, 0.142, 0x9b8f79],
+    [3.177, 0.052, 0.169, 0xa79b84],
   ]) {
-    box(a, y, d, w + s, t, w + s, c)
+    box(a, y, d, w + s, t, w + s, PIEDRA | c)
   }
 }
 function lower(box, q, x, w, d, exposed) {
@@ -425,8 +426,8 @@ function wrapping(q, w, L) {
 function newsstand(box, q, a, w, seed) {
   // Mesas con faldón, revistas en escalera y pliegues en el toldo.
   const palette = [0xc79c5d, 0xd6ccb8, 0x87375a, 0x32617b, 0x4e6650, 0xb25938, 0xbba885]
-  const tarp = [0x173773, 0x213b79, 0x1e3261, 0x1b3968, 0x1a3476][seed % 5]
-  const shade = seed < 5 || (seed > 17 && seed < 24) ? 0xc44929 : 0xa31c21
+  const tarp = TELA | [0x173773, 0x213b79, 0xb8562f, 0x1b3968, 0x1a3476, 0x7d2230, 0x1e3261][seed % 7]
+  const shade = TELA | (seed < 5 || (seed > 17 && seed < 24) ? 0xc44929 : 0xa31c21)
   const empty = [2, 5, 18, 26].includes(seed)
   const timber = seed === 21 || seed === 20
   const W = w * 0.698
@@ -435,7 +436,7 @@ function newsstand(box, q, a, w, seed) {
       const x = a + (j - 3) * 0.283,
         t = 1.187 + rand(seed * 6 + j) * 0.629,
         base = 0.159
-      const col = j % 2 ? 0xb8976b : 0xb29773
+      const col = TABLA | (j % 2 ? 0xb8976b : 0xb29773)
       q(
         [x - 0.133, base, 0.745],
         [x + 0.133, base, 0.745],
@@ -459,7 +460,7 @@ function newsstand(box, q, a, w, seed) {
     return
   }
   box(a, 0.558, 0.615, W, 0.837, 0.983, tarp)
-  box(a, 1.003, 0.615, W + 0.066, 0.064, 1.011, 0x735038)
+  box(a, 1.003, 0.615, W + 0.066, 0.064, 1.011, TABLA | 0x735038)
   for (let j = 0; j < 14; j++) {
     const p = (k, t) => [
       a + W * (k / 14 - 0.5),
@@ -484,7 +485,7 @@ function newsstand(box, q, a, w, seed) {
   for (let j = 0; j < 3; j++) {
     const depth = 1.082 - 0.239 * j,
       y = 1.042 + 0.161 * j
-    box(a, y, depth - 0.113, W, 0.055, 0.249, 0x8c633d)
+    box(a, y, depth - 0.113, W, 0.055, 0.249, TABLA | 0x8c633d)
     for (let k = 0; k < 9; k++) {
       const x = a + W * ((k + 0.5) / 9 - 0.5),
         z = depth + 0.075,

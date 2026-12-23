@@ -7,6 +7,7 @@
 // - Ala sobre Presidente Montes: 3 vanos (balcón, cartela floral, balcón).
 // - Ala sobre Adolfo Mier: 4 vanos alternados, con cabina acristalada de cajero
 //   automático en el vano contiguo al chaflán.
+import { HIERRO, MOLDURA, PIEDRA, TABLA } from './materia'
 
 const H = 12.9
 
@@ -477,16 +478,16 @@ export function bankDetails({ b, wire, quad, scroll, surface, width, h = H, corn
 
   const cream = 0xefe3c6
   const creamMid = 0xe4d4b2
-  const sandstone = 0xd8c39b
+  const sandstone = MOLDURA | 0xd8c39b
   const shade = 0xc5ae84
-  const white = 0xfaf6ec
-  const whiteBright = 0xfffdf7
-  const whiteShade = 0xe5ddca
-  const granite = 0x5c635b
-  const graniteCap = 0x737a72
-  const iron = 0x16181a
-  const mahogany = 0x3f2219
-  const mahoganyHi = 0x532e22
+  const white = MOLDURA | 0xfaf6ec
+  const whiteBright = MOLDURA | 0xfffdf7
+  const whiteShade = MOLDURA | 0xe5ddca
+  const granite = PIEDRA | 0x5c635b
+  const graniteCap = PIEDRA | 0x737a72
+  const iron = HIERRO | 0x16181a
+  const mahogany = TABLA | 0x3f2219
+  const mahoganyHi = TABLA | 0x532e22
 
   // Tangentes de inglete exactas en las dos aristas del chaflán
   const tanL = corner ? 0.4685 : mier ? 0 : 0.3724
