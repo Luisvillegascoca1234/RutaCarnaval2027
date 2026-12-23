@@ -2,6 +2,7 @@ import { ventana } from '../carpinteria'
 import { random } from '../path'
 import { tinte } from '../piezasBolivarEste'
 import { mata, remiendo } from '../fachadasMurguiaColegios'
+import { mataRoca } from '../jardinFachada'
 import { ladrillo } from './bordeBallivian'
 import { caja, elige, pano, porton, puerta, taludOe, terreno } from './casas'
 import { chapa, cuerpo } from './mirador'
@@ -9,7 +10,7 @@ import { chapa, cuerpo } from './mirador'
 // Casas sobre el corte de roca al final de la Panamericana y acera norte de
 // Adolfo Mier junto al templo del Socavón. No se pisan. a crece de izquierda a
 // derecha mirando la fachada.
-const hormigon = 0xa9a296, zocalo = 0xb7a08a, matas = [0x66763f, 0x7a7a45, 0x8a8450, 0x55703a]
+const hormigon = 0xa9a296, zocalo = 0xb7a08a
 const roca = (g, detalle, alto, semilla) => taludOe({ ...g, p: { ...g.p, oe: { s: semilla, n: alto } } }, detalle)
 
 // Casa enlucida de una planta, casita de ladrillo y monte bajo sobre la roca.
@@ -20,8 +21,8 @@ function taludPanaCn(g, detalle) {
     cuerpo(g, A(14.6), W + .4, Z + 3.3, Z + 2.8, -1.9, -8.5, tierra, 0xa98c6d); chapa(g, A(14.4), W + .7, [-1.6, Z + 3.26], [-8.8, Z + 2.76], [0xa5a29a, 0x98948b, 0xaeaaa0], r)
     cuerpo(g, A(10), A(14.6), X + 4.9, X + 4.7, -2.8, -7.5, 0xa9765c, 0x9a8a78); ladrillo(g, A(10), A(14.6), X - 1, X + 4.9, -2.78, 0xc6d0bf)
     pano(g, A(10), A(14.6), X + 2.4, X + 2.65, hormigon, -2.76); const l = g.plano(A(10), -7.5, A(10), -2.8); ladrillo(l, 0, 4.7, X - 1, X + 4.8, .02, 0xc6d0bf)
-    for (let k = 0; k < 8; k++) { const a = A(.6 + 9.2 * r()), d = -1.6 - 1.6 * r(); mata(g, false, a, T(a) + 5 + .4 * r(), d, .55 + .5 * r(), .9 + 1 * r(), elige(r, matas)) }
-    for (let k = 0; k < 6; k++) mata(g, false, A(15 + 13 * r()), Z - .5, -1.7, .4 + .3 * r(), .7 + .5 * r(), elige(r, matas))
+    for (let k = 0; k < 8; k++) { const a = A(.6 + 9.2 * r()), d = -1.6 - 1.6 * r(); mataRoca(g, a, T(a) + 5.15 + .4 * r(), d, .34 + .24 * r(), k) }
+    for (let k = 0; k < 6; k++) mataRoca(g, A(15 + 13 * r()), Z - .35, -1.7, .28 + .16 * r(), k)
   } else { for (let k = 0; k < 10; k++) { const a = A(15 + 13 * r()); g.panel(a, Z + .5 + 2.3 * r(), -1.885, .3 + .5 * r(), .2 + .3 * r(), elige(r, [0x9c8268, 0xb0957a])) } }
   for (const a of [16.4, 20.6, 26.2]) ventana(g, detalle, A(a), Z + 1.9, 1.35, 1, 0x6b4b38, 'visillo', -1.87, 2)
   puerta({ ...g, box: (a, y, d, ...o) => g.box(a, y, d - 1.9, ...o), panel: (a, y, d, ...o) => g.panel(a, y, d - 1.9, ...o) }, detalle, A(18.4), Z + .15, .95, 2.15, 0xb0763f)
@@ -41,7 +42,7 @@ function ochavaPanaCn(g, detalle) {
     }
     if (k < 3) for (const x of k ? [L / 2] : [1.5, 4.25, 6.9]) { ventana(l, detalle, x, B + 1.5, k ? 1.3 : 1.55, 1.35, 0x4a5a68, 'cristal', .04, 2); if (!detalle && k < 2) l.panel(x, B + 1.5, .06, k ? 1 : 1.3, 1.1, 0x4a83bd, 'cortina'); ventana(l, detalle, x, B + 4.3, 1.45, 1.2, 0x5a4336, 'cortina', .04, 2) }
   })
-  if (!detalle) { g.quad([P[0][0], H, P[0][1]], [P[1][0], H, P[1][1]], [P[2][0], H, P[2][1]], [P[4][0], H, P[4][1]], 0x9a8c7c); g.quad([P[4][0], H, P[4][1]], [P[2][0], H, P[2][1]], [P[3][0], H, P[3][1]], [P[3][0], H, P[3][1]], 0x9a8c7c); const l = g.plano(1.4, -12, .5, -3); ladrillo(l, 0, 9, B - 2, H, 0, 0xc6cfbd); mata(g, false, 9.8, B - 1, -3, .9, 1.3, matas[0]) }
+  if (!detalle) { g.quad([P[0][0], H, P[0][1]], [P[1][0], H, P[1][1]], [P[2][0], H, P[2][1]], [P[4][0], H, P[4][1]], 0x9a8c7c); g.quad([P[4][0], H, P[4][1]], [P[2][0], H, P[2][1]], [P[3][0], H, P[3][1]], [P[3][0], H, P[3][1]], 0x9a8c7c); const l = g.plano(1.4, -12, .5, -3); ladrillo(l, 0, 9, B - 2, H, 0, 0xc6cfbd); mata(g, false, 9.8, B - 1, -3, .9, 1.3, 0x66763f) }
 }
 
 // Escalera de hormigón entre barandas azules y casa enlucida de dos aguas.

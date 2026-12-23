@@ -4,6 +4,7 @@ import { ventana } from '../carpinteria'
 import { garabato } from '../potosiNorteCasas'
 import { tinte } from '../piezasBolivarEste'
 import { mata, remiendo } from '../fachadasMurguiaColegios'
+import { mataRoca } from '../jardinFachada'
 
 // Casas de las laderas del oeste. Cada lote llega de tabla.js con su tipo,
 // plantas, cubierta y muro, leídos del satélite o de las fotografías, y aquí se
@@ -401,7 +402,9 @@ export function taludOe(g, detalle) {
     }
     for (const i of [0, n]) for (let j = 0; j < F; j++) quad(q[i][j], q[i][j + 1], [q[i][j + 1][0], q[i][j + 1][1], -alto * cae - 1], [q[i][j][0], q[i][j][1], -alto * cae - 1], rocas[1])
   }
-  for (let k = 0, m = round(W / 2.4); k < m; k++) { const i = floor(r() * n), j = 1 + floor(r() * (F - .01)), [a, y, d] = q[i][j], k1 = [a, y - .3, d - .1, .45 + .4 * r(), .8 + .6 * r(), elige(r, [0x66763f, 0x55703a, 0x7a7a45, 0x8a8450])]; if (!detalle) mata(g, false, ...k1) }
+  for (let k = 0, m = round(W / 2.4); k < m; k++) { const i = floor(r() * n), j = 1 + floor(r() * (F - .01)), [a, y, d] = q[i][j], radio = .26 + .2 * r(); r(); r(); if (!detalle) mataRoca(g, a, y, d - .05, radio, k) }
+  // Al pie se junta la tierra que cae y crece la paja.
+  if (!detalle) for (let k = 0, m = round(W / 1.1); k < m; k++) { const a = W * (k + .2 + .6 * r()) / m, i = min(n, round(a / W * n)); if (r() < .62) g.planta('mata', [[a, T(a) + .02, q[i][0][2] + .05]], .22 + .3 * r(), { paja: r() < .55 ? true : 'verde', hojas: 7 }) }
 }
 
 // Baranda metálica amarilla sobre el bordillo, abierta a la vista.

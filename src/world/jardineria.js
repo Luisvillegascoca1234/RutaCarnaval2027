@@ -707,10 +707,11 @@ export function tomarVerde() {
   const lado = isPhone() ? 512 : 1024
   mat.onBeforeCompile = (s) => {
     s.uniforms.laminaSuelo = { value: suelo }
-    s.vertexShader = 'varying vec3 enMundo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nenMundo=(modelMatrix*vec4(position,1.)).xyz;')
-    s.fragmentShader = 'varying vec3 enMundo;\nuniform sampler2D laminaSuelo;\n' + s.fragmentShader
+    s.fragmentShader = 'uniform sampler2D laminaSuelo;\n' + s.fragmentShader
       .replace('#include <color_fragment>', '')
       .replace('#include <map_fragment>', `
+      // El punto del mapa sale de la posición en la cámara, que ya viaja.
+      vec3 enMundo=cameraPosition-vViewPosition*mat3(viewMatrix);
       vec2 uvX=dFdx(vMapUv),uvY=dFdy(vMapUv);
       vec2 q=enMundo.xz,qX=dFdx(q),qY=dFdy(q);
       if(vMapUv.x>.999){
@@ -742,7 +743,7 @@ export function tomarVerde() {
       }`)
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
   }
-  mat.customProgramCacheKey = () => 'jardin-v2-' + lado
+  mat.customProgramCacheKey = () => 'jardin-v3-' + lado
   softenDistance(mat)
   return (compartido = mat)
 }

@@ -13,6 +13,17 @@ export function mataViva(g, x, y, d, r, h, c = 0x55703a, flor) {
   else g.planta('vaso', [[x, y, d]], h, { ancho: Math.min(r * 1.8, h * 1.5), ...(pardo(c) && { especie: 'tola', ralo: 0.35 }) })
 }
 
+// Lo que agarra en la grieta de un corte de roca o al borde de un talud: tola
+// baja y redonda, sin tallo a la vista, con alguna mata de paja al lado.
+export function mataRoca(g, x, y, d, r, k = 0) {
+  const e = Math.sin(x * 7.1 + y * 3.3 + k)
+  if (k % 3 !== 2) {
+    g.planta('recortado', [[x, y - 0.12, d]], [r, r * (1.15 + 0.2 * e), r * 0.8], { especie: 'tola', forma: 1.9, giro: e * 3 })
+    g.planta('recortado', [[x + r * 0.8 * (e > 0 ? 1 : -1), y - 0.2, d + 0.03]], [r * 0.62, r * 0.85, r * 0.55], { especie: 'tola', forma: 2, giro: e })
+  }
+  if (k % 3) g.planta('mata', [[x - r * (e > 0 ? 0.75 : -0.75), y - 0.06, d + 0.06]], 0.42 + 0.22 * Math.abs(e), { paja: k % 2 ? true : 'verde', hojas: 9 })
+}
+
 // Seto recortado entre a0 y a1, en tramos cortos de tijera desigual.
 export function setoVivo(g, a0, a1, y, d, ancho, alto, op) {
   const n = Math.max(1, Math.round((a1 - a0) / 1.6)), b = (a1 - a0) / n
