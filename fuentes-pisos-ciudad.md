@@ -517,7 +517,7 @@ Qué se ve en el suelo de cada cuadra y en qué foto. Es la base de `src/world/p
 | La Paz → 6 de Octubre | -600, 19 | hexagonal | cemento | cemento | NmPczKF8sMZepshz0rW29Q |
 | 6 de Octubre → Potosí | -431, 20 | hexagonal | cemento | cemento | FTwHSbjo1lUIriTO7Qgplg |
 | Potosí → … | -287, 26 | hexagonal | cemento | cemento | LaT-ECYg4SYICjYFnrPkKg |
-| … → Velasco Galvarro | -162, 29 | asfalto | cemento | cemento | visor por coordenadas |
+| … → Velasco Galvarro | -162, 29 | hexagonal | cemento | cemento | visor por coordenadas |
 | … → La Paz | -774, 20 | hexagonal | cemento | cemento | yGIMIjqSzhIj_Na6Ac9XAQ |
 
 ## Pagador
