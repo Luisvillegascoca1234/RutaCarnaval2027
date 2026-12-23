@@ -1,16 +1,16 @@
 // Aceras del resto de la ciudad que no son el cemento corriente, medidas en el bordillo del
 // juego y vistas a pie de calle (fuentes-pisos-ciudad.md). De 870 lados vistos, 765 son cemento.
-import { AJEDREZ, CEMENTO, FRANJA, LAJA, LOSETA, MOSAICO } from './tipos'
+import { ADOQUIN, AJEDREZ, AMARILLA, CEMENTO, LAJA, LOSETA, RECUADRO } from './tipos'
 
-// Hasta que lleguen a tipos.js.
-const RECUADRO = FRANJA, AMARILLA = [4, 0.33, 0.33, 0xcdab74], ADOQUIN = [2, 0.4, 0.4, 0xb59a90]
 const tierra = 0x8f8270
+// Dos filas de paños al tresbolillo.
+const DOBLE = [RECUADRO[0], 1.25, 1.3, RECUADRO[3]]
 
 export const aceras = [
   // Cemento con paños pintados de rojo.
   [RECUADRO, null, -519.3, 1118.5, -607.3, 1089.2], // Ayacucho
-  [RECUADRO, null, -420, 711.9, -574.7, 704.3], // Herrera
-  [RECUADRO, null, -593.3, 793.8, -531.4, 802.2], // Montesinos
+  [DOBLE, null, -420, 711.9, -574.7, 704.3], // Herrera
+  [DOBLE, null, -593.3, 793.8, -531.4, 802.2], // Montesinos
   [RECUADRO, null, -663.5, 955.3, -631.9, 874.9, -607.7, 799.4, -584.2, 705.7, -575, 628.3, -535.5, 382.4], [RECUADRO, null, -543.7, 491.1, -525.2, 382], [RECUADRO, null, -508, 259.7, -490.1, 144], [RECUADRO, null, -497.1, 125.1, -483.4, 23.8], [RECUADRO, null, -461.3, -130.5, -455, -166.3], // 6 de Octubre
   [RECUADRO, null, -457, 1240.8, -474.1, 1303.3], // Velasco Galvarro
   // Adoquín rosado.
@@ -34,7 +34,7 @@ export const aceras = [
   [AJEDREZ, 0xcdab74, -695.8, 1827, -675.6, 1753], // Pagador
   [AJEDREZ, 0xcdab74, -809.8, 1815, -701.1, 1832.6], // San Felipe
   // Mediana de la Brasil, junto a la terminal.
-  [RECUADRO, null, 139.1, 397, 166.5, 287.5, 171.6, 259.6], [RECUADRO, null, 167.5, 259.7, 162.4, 286.2, 134.6, 397.9], // Av. Brasil
+  [DOBLE, null, 139.1, 397, 166.5, 287.5, 171.6, 259.6], [DOBLE, null, 167.5, 259.7, 162.4, 286.2, 134.6, 397.9], // Av. Brasil
   // Loseta.
   [LOSETA, null, -35.8, -284.5, -18.1, -348.5], [LOSETA, null, 303.7, 515, 271.8, 637.9], // Barrio
   [LOSETA, null, -721.7, 650.6, -667.4, 647.1], [LOSETA, null, -457.7, 637.3, -396.3, 642.9], // 1 de Noviembre
