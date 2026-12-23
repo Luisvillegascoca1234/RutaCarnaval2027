@@ -28,6 +28,10 @@ export function manzanas(lista) {
     const [x, z] = r.ring[0]
     // Los patios son anillos dentro de otra manzana: ni dan a una calle ni se mueven.
     r.patio = anillos.some((o) => o !== r && o.tipo === r.tipo && x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && r.x1 - r.x0 < o.x1 - o.x0 && dentroDe(o.ring, x, z))
+    // Isletas y medianas: bordillo sin manzana dentro. Lo que llevan encima
+    // (arriates, bancos) no sigue a ningún muro, así que se quedan quietas.
+    r.isla = !r.tipo && !r.patio && !anillos.some((o) => o.tipo === 1 && o.x0 > r.x0 - 1 && o.x1 < r.x1 + 1 && o.z0 > r.z0 - 1 && o.z1 < r.z1 + 1
+      && abs(area(o.ring)) > 6 * hypot(o.x1 - o.x0, o.z1 - o.z0) && o.ring.some((p) => dentroDe(r.ring, ...p)))
     const n = r.e.length, gira = (i) => { const a = r.e[(i + n - 1) % n], b = r.e[i]; return a.ux * b.ux + a.uz * b.uz < 0.94 }
     const ini = max(0, r.e.findIndex((_, i) => gira(i)))
     let l = null

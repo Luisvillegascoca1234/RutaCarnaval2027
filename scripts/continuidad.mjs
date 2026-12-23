@@ -60,7 +60,7 @@ try {
   const comunes = (tipo, sigma) => {
     for (const l of lados) {
       if (l.tipo !== tipo) continue
-      const quieto = l.r.patio
+      const quieto = l.r.patio || l.r.isla
       ec([[2 * l.id, 1]], 0, quieto ? 0.01 : sigma); ec([[2 * l.id + 1, 1]], 0, quieto ? 0.01 : sigma)
       ec([[2 * l.id, 1], [2 * l.id + 1, -1]], 0, 0.15 + 0.01 * l.L)
       if (fijos.length) for (const a of l.aristas) for (let i = 0, n = Math.ceil(a.L / 6); i <= n; i++) {
@@ -92,7 +92,7 @@ try {
     }
   }
   const casar = (tipo, juicio) => {
-    for (const p of parejas(lados.filter((l) => l.tipo === tipo), 14)) {
+    for (const p of parejas(lados.filter((l) => l.tipo === tipo && !l.r.isla), 14)) {
       if (abs(p.t) > 9 && !casa(ex, p, ['salto', 'alinear'])) continue
       const q = antes(p), v = juicio(p, q)
       const h = min(p.g / 2, p.A.L / 2, p.B.L / 2)

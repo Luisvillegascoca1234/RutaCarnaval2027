@@ -1033,7 +1033,7 @@ De Soria Galvarro a Pagador, los finales de Soria, 6 de Octubre, Tarija y Potos�
 
 ## Bolívar, acera sur, de la 6 de Agosto hacia el este
 
-De agosto de 2015 a las panorámicas más recientes, esa acera no tiene edificios: es una fila de puestos de calamina de una planta, de x −379 a −323. Se ve en las vistas a pie de calle de la Bolívar entre (−388, 1440) y (−330, 1452).
+En las panorámicas de agosto de 2015 y en la ortofoto, esa acera no tiene edificios: es una fila de puestos de calamina de una planta, de x −379 a −323. Se ve en las vistas a pie de calle de la Bolívar entre (−388, 1440) y (−330, 1452).
 
 - **Altura.** Alero entre 2,45 y 2,6 m, contado con las personas y las cortinas metálicas de al lado; cumbrera cerca de 3 m. El techo cae hacia la calle.
 - **Fondo.** Algo menos de 5 m en la ortofoto z19; el juego usa 4,3 m de cuerpo más el alero.
