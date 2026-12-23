@@ -2,6 +2,7 @@ import { alero, casas, cintas, plantaCasa } from './carpinteria'
 import { plantaBaja, banderola } from './localesCentro'
 import { senalesFlores } from './senalesFlores'
 import { relieveVanos } from './relieveVanos'
+import { bocasTeja } from './bocasTeja'
 import { createRetryTracker } from './chunkLoader'
 import idsNoreste from './noreste/ids'
 import idsEste from './este/ids'
@@ -218,7 +219,7 @@ function accesorios(g) {
 const otros = new Set(['noreste', 'este', 'oeste'])
 export function menudoCentro(g) {
   const { estilo } = g.p, propio = singulares[estilo]?.menudo
-  const comun = () => g.w.z > 1389 + (g.w.x + 581) * 0.29 && !otros.has(styleToChunk[estilo]) && relieveVanos(g, calleCentro)
+  const comun = () => g.w.z > 1389 + (g.w.x + 581) * 0.29 && !otros.has(styleToChunk[estilo]) && (bocasTeja(g), relieveVanos(g, calleCentro))
   if (propio) propio(g, comun)
   else comun()
 }

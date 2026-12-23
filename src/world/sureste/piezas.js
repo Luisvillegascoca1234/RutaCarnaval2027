@@ -5,6 +5,8 @@ import { escalonar } from '../escalonar'
 import { brazosToldo, cortinaRelieve, desconche, hojaRelieve, portonRelieve, toldoTela } from '../carpinteriasSur'
 import { surtido } from '../surtidoTiendas'
 import { mercancias } from './mercancias'
+import { cocaCola } from '../murales'
+import { bocasTeja } from '../bocasTeja'
 import { carpinteria, con } from '../piezasBolivarEste'
 import { CARTEL, CHAPA, HIERRO, MOLDURA, PIEDRA } from '../materia'
 
@@ -267,6 +269,7 @@ function trazado({ W, p }) {
 // Lo menudo: molduras de puertas y portones, candados, género y canto de los
 // desconchados. Sólo se dibuja a unos pasos (ver buildMenudo en cityCore.js).
 casaSe.menudo = (g) => {
+  bocasTeja(g)
   const { f, X, Z, piezas, fondos, pintados } = trazado(g)
   for (const [i, [t, q, c, o]] of piezas.entries()) {
     const [s, b0, h, y0 = base(t)] = q, x = X(s), b = b0 * Math.min(1.04, f), k = suerte(g, x)
@@ -308,6 +311,7 @@ export function casaSe(g, detalle) {
       else panel(m, y, d - .006, L, h, k, 'cemento')
       if (!o.includes('s')) box(m, y0 + .06, d / 2 + .02, L + .04, .12, d + .04, tinte(k, .86))
     } else if (t === 'L') { if (!detalle) estructura(g, a, b, q[2], q[3], q[4] ?? 1, q[5] ?? 2, c, o, Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2) - hundido) }
+    else if (t === 'N') { if (!detalle) cocaCola(g, a, b, q[2], q[3], Z((q[0] + q[1]) / 2, q[2]) - hundido + .024) }
     else if (t === 'X') { if (!detalle) esperas(g, a, b, q[2] ?? g.H, q[3] ?? 3) }
     else if (t === '~') toldo(g, detalle, a, b, q[2], q[3] ?? .9, c, o)
     else if (t === '|') { if (detalle) railing(m, q[2], q[4] ?? Z((q[0] + q[1]) / 2, q[2] + .3) + .05, L, q[3], c ?? hierro) }
