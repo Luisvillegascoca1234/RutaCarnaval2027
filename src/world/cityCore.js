@@ -597,7 +597,7 @@ export function createCityCore(scene, options = {}) {
     marketMat = null,
     centerMat = null
   function facadeMesh(paint) {
-    centerMat ??= windowGlass(
+    centerMat ??= centro.conNorte(windowGlass(
       scene,
       finish.finish(
         new T.MeshLambertMaterial({
@@ -607,7 +607,8 @@ export function createCityCore(scene, options = {}) {
         }),
       ),
       'centro',
-    )
+    ))
+    if (paint.metros) centerMat.userData.cargarNorte()
     return paint.mesh(centerMat)
   }
 
@@ -1298,6 +1299,7 @@ export function createCityCore(scene, options = {}) {
       center = new Batch(),
       b = new Batch(),
       a = new Batch()
+    b.norte = center
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
       if (seAsienta(w)) {
@@ -1390,6 +1392,7 @@ export function createCityCore(scene, options = {}) {
       signs = new Batch(),
       close = new Batch()
     const texto = getLettering().texto
+    detail.norte = close
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     const capas = [detail, close, signs]

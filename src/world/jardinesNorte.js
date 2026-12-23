@@ -32,6 +32,7 @@ import { conjuntosOeste } from './oeste/mobiliario'
 import { castroPadilla } from './plazuelaPadilla'
 import * as T from 'three'
 import {random} from './path'
+import { cara } from './noreste/acabados'
 
 // Las huellas públicas incluyen las dos alamedas y las plazuelas,
 // pero no los macizos interiores, los asientos ni el quiosco.
@@ -111,16 +112,21 @@ function registrarPaseo(cell,disco) {
         const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2]
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
       }
-      const desde=batch.p.length,caras=batch.i.length
-      dibujar({caja,tubo,globo,paño,viga,sinSombra:f=>batch.sinSombra(f)})
+      // Muros, losas y tejados con muestra en metros (noreste/acabados.js).
+      const muestra=(material,puntos,col,s0,y0)=>batch.norte
+        ? cara(batch.norte,...puntos.map(p=>pt(...p)),material,col,s0,y0)
+        : paño(...puntos,Array.isArray(col)?col[2]:col)
+      const capas=batch.norte?[batch,batch.norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length])
+      dibujar({caja,tubo,globo,paño,viga,muestra,sinSombra:f=>batch.sinSombra(f)})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.
-      if(cotaAbsoluta)for(let i=desde;i<batch.p.length;i+=3)
-        batch.p[i+1]-=altitude(batch.p[i],batch.p[i+2])
-      else divideGrade(batch.p,batch.i,batch.u,batch.c,caras)
-      // Alturas medidas sobre la rasante anterior a relieveOeste.js.
-      if(sinAlza)for(let i=desde;i<batch.p.length;i+=3)
-        batch.p[i+1]-=alzaOeste(batch.p[i],batch.p[i+2])
+      capas.forEach(({p,i:orden,u,c:tono},k)=>{
+        const [desde,caras]=marcas[k]
+        if(cotaAbsoluta)for(let i=desde;i<p.length;i+=3)p[i+1]-=altitude(p[i],p[i+2])
+        else divideGrade(p,orden,u,tono,caras)
+        // Alturas medidas sobre la rasante anterior a relieveOeste.js.
+        if(sinAlza)for(let i=desde;i<p.length;i+=3)p[i+1]-=alzaOeste(p[i],p[i+2])
+      })
     }
     const trazo=trazar(obstaculo,arbol)
     ;(c.paseos??=[]).push(envolver(trazo))
