@@ -294,12 +294,12 @@ export function placita() {
     const { paño, caja, verde: jardin } = g, verde = 0x7fae96, oscuro = 0x5f8f78, blanco = 0xe6e2d8, rojo = 0xb0564a
     for (let i = 0; i < 6; i++) losa(paño, .2 + i * 4.4, 4.6 + i * 4.4, .1, 13.4, .16, i % 2 ? 0xb3ada2 : 0xaaa499)
     // Las caras largas llevan un paño rehundido con ventanas estrechas.
-    pabellon(g, [[5.4, 10.6], [17, 10.6], [17, 3.6], [5.4, 3.6]], 3.6, verde, 0x8fbca4, [
+    g.deUnaPieza(11.2, 7.1, () => pabellon(g, [[5.4, 10.6], [17, 10.6], [17, 3.6], [5.4, 3.6]], 3.6, verde, 0x8fbca4, [
       [[1.6, .5, 1, 1.5], [3.4, .5, 1, 1.5], [6.4, 2.2, .1, 2.3, oscuro], [9.4, .9, 1.1, 1.4]],
       [[2, 1, 1, 1.3], [5, 1, 1, 1.3]],
       [[2.4, .8, 1, 1.4], [3.8, .8, 1, 1.4], [6.2, 1.6, .1, 2.4, oscuro], [8.2, .4, 1, 1.5], [9.9, .4, 1, 1.5]],
       [[2, .5, 1, 1.5], [4.6, .5, 1, 1.5]],
-    ])
+    ]))
     murete(paño, arco(9.6, 3.4, 2.9, Math.PI * 1.06, Math.PI * 1.9, 12), .5, .34, rojo, blanco)
     murete(paño, arco(8.8, 10.9, 2.3, Math.PI * .92, Math.PI * .12, 12), .5, .34, rojo, blanco)
     // Dos arriates redondeados con reja blanca.

@@ -54,6 +54,9 @@ quiebre|-806|1829|100|la acera sur vuelve a salir en Potosí; Street View AAMo5-
 quiebre|-797|389|183|La Plata se abre por el oeste al sur de Rodríguez; Bing z19 y Street View mZL2FZVblWubrLrm7LyaJg
 quiebre|112|933|282|la acera norte de Montesinos se corre 2 m en Tarapacá; Bing z19
 quiebre|-26|551|293|León gira 12 grados en Raika Bakovic y los dos muros caen sobre la foto; Bing z19
+quiebre|-1010|2031|16|la 6 de Octubre tuerce y se corre unos 2 m al sur de Santa Bárbara; Bing z19
+quiebre|-1218|1974|284|al oeste de La Plata la nave de calamina sobresale unos 13 m y Santa Bárbara queda en pasaje; Bing z19
+quiebre|-1214|1978|14|la manzana al norte de Santa Bárbara se retira unos 9 m en La Plata; Bing z19
 
 # Hay quiebre, pero menor que el del plano: salto que debe quedar, en metros.
 salto|226.5|616.9|285|3.3|León se corre 3,3 m, no 4,8; Bing z19
@@ -155,6 +158,8 @@ fijo|-528|300|14|costado del parque de la Unión Nacional, levantado aparte
 fijo|-532|328|14|costado del parque de la Unión Nacional, levantado aparte
 fijo|-536|356|14|costado del parque de la Unión Nacional, levantado aparte
 fijo|-8|-177|13|paso estrecho entre la punta del Barrio Jardín y el muro de la vía, ya casa con la foto; Bing z19
+fijo|-953.9|1783.3|1.4|esquina de la cuña con San Felipe: su acera ya es mínima
+fijo|-1015|2030|10|boca sur de la 6 de Octubre en Santa Bárbara, ya casa con la foto; Bing z19
 fijo|-941|1795|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
 fijo|-929|1797|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
 fijo|-917|1799|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)

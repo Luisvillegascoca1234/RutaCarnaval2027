@@ -485,7 +485,7 @@ function pasarela(conjunto) {
         caja(s + o * .9, .18, 3, 3.6, .1, 8.4, 0xcbc6ba); caja(s - o * .3, .62, 4.8, .2, .95, 6, 0xe2dfd6)
       }
     }
-  })
+  }, { apoyos: [[0, 0], [L, 0]] })
 }
 
 export function plazasNoreste(conjunto) {

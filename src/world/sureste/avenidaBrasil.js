@@ -114,7 +114,7 @@ export function centroBrasil(conjunto) {
           if (alta) jardinera(g, a, b, n < 2 ? .65 : .9); else cordon(g, a, b)
           for (let s = i ? 12 : 8; s < b; s += 34) farola(g, s, alta ? .5 : .2)
           const t = random(90 + n * 7 + i)
-          for (const p of puestos) puesto(g, ...p, t)
+          for (const p of puestos) g.deUnaPieza(p[0], p[1], () => puesto(g, ...p, t))
           // Contenedores de basura junto al cruce de Junín.
           if (n === 4 && i === k - 1) for (const q of [0, 1.9]) { g.caja(b - 3 - q, .72, eje + 2, 1.5, 1.1, 1.05, 0x4a4b48); g.caja(b - 3 - q, 1.3, eje + 2, 1.6, .08, 1.15, 0x3a3b39) }
         }

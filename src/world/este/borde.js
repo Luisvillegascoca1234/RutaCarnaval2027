@@ -130,11 +130,11 @@ export function conjuntosBorde(conjunto) {
     conjunto(x, z, giro, (_, arbol) => {
       const pie = (s, d) => alPie({ x, z, giro }, s, d)
       for (const [s, d, h, forma] of arboles) arbol(s, pie(s, d), h, forma)
-      return (g) => { for (const [s, d, h, m] of postes) poste(g, s, pie(s, d), h, m ? madera : hormigon); for (const [s, d, color] of faroles) farol(g, s, pie(s, d), color) }
+      return (g) => { for (const [s, d, h, m] of postes) poste(g, s, pie(s, d), h, m ? madera : hormigon); for (const [s, d, color] of faroles) { const e = pie(s, d); g.deUnaPieza(s, e, () => farol(g, s, e, color)) } }
     })
   }
   conjunto(306.56, 639.49, .2898, cancha)
-  conjunto(398.11, 279.8, .2661, redonda)
+  conjunto(398.11, 279.8, .2661, redonda, { apoyos: [[0, 0]] })
   // Plazuela de los arriates redondos, continuación de la de enfrente.
   conjunto(400.76, 315.74, .2527, explanada(38.6, 13.8, [[30.4, 4.2, 2.7, 0], [21.6, 5, 2.6, 5], [13, 4.2, 2.7, 0], [6.6, 5, 2.6, 5.2]]))
   conjunto(400.76, 315.74, .2527, (_, arbol) => { arbol(30.6, .6, 5.6, 'bare'); arbol(7.4, .6, 5.8, 'bare'); return (g) => { for (const s of [34.6, 26, 17.4, 8.8]) farolGlobo(g, s, 1.6, 4.3); poste(g, 35.8, .5, 8.4) } })

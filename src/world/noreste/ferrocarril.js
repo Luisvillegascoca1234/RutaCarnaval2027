@@ -2,6 +2,7 @@
 // galpones y la locomotora azul y amarilla. Trazado del satélite; colores y
 // alturas, de las panorámicas de agosto de 2015.
 import { moverEntero } from '../moverEntero'
+import { seguirTrazado } from '../seguirMuro'
 
 const { cos, sin, PI, hypot, atan2 } = Math
 const lados = [-1, 1]
@@ -16,6 +17,13 @@ const vias = [
   [[50, -232], [42.5, -224], [37, -205], [29, -183.6], [21, -142], [13.8, -104.6]],
   [[-38, -139], [-55, -120], [-72, -92]],
 ]
+// Las dos vías paralelas comparten franja: acompañan al arrastre medio de sus dos
+// bordes, sin abrirse una hacia cada uno. Al sur del paso a nivel cada cual sigue al suyo.
+const sentadas = vias.map((linea, n) => linea.map(([x, z], i) => {
+  const pares = n < 2 && z < -335 ? [vias[0][i], vias[1][i]] : [[x, z]]
+  const [u, v] = pares.reduce(([u, v], p) => { const [a, b] = seguirTrazado(...p); return [u + (a - p[0]) / pares.length, v + (b - p[1]) / pares.length] }, [0, 0])
+  return [x + u, z + v]
+}))
 const largo = 17.4
 // Coches: [x, z, rumbo del eje, tipo]. 0 coche azul de techo blanco, 1 locomotora, 2 bodega.
 const fila = (a, b, n, tipo) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * (i + .5) / n, a[1] + (b[1] - a[1]) * (i + .5) / n, atan2(b[1] - a[1], b[0] - a[0]), tipo])
@@ -97,14 +105,14 @@ function tanque({ caja, paño, viga }) {
 
 export function ferrocarrilNoreste(conjunto) {
   conjunto(-1, -79.4, 1.82, () => tanque)
-  for (const linea of vias) for (let i = 0; i + 1 < linea.length; i++) {
+  for (const linea of sentadas) for (let i = 0; i + 1 < linea.length; i++) {
     const [a, b] = linea[i], [c, e] = linea[i + 1], L = hypot(c - a, e - b)
     conjunto((a + c) / 2, (b + e) / 2, atan2(e - b, c - a), () => ({ caja }) => {
       // En el paso a nivel los rieles van embebidos en la calzada, sin durmientes a la vista.
       const paso = (t) => { const z = b + (e - b) * t; return z > -335 && z < -318 }, n = Math.ceil(L / 2)
       for (const k of lados) for (let i = 0; i < n; i++) caja(-L / 2 + (i + .5) * L / n, paso((i + .5) / n) ? .12 : .215, k * .5, L / n + .02, .1, .07, riel)
       for (let s = -L / 2 + .6; s < L / 2; s += 2.4) if (!paso(s / L + .5)) caja(s, .15, 0, .24, .05, 2, 0x7d6c5a)
-    })
+    }, { entero: true })
   }
   for (const [x, z, giro, tipo] of coches) conjunto(...moverEntero(x, z, giro), (bloqueo) => {
     if (tipo === 1) for (let s = -6; s <= 6; s += 1.6) bloqueo(s, 0, 1.35)

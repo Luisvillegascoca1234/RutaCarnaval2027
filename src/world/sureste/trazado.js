@@ -77,7 +77,14 @@ export function anchosSureste(align, _, mover) {
   align({ muro: [2, 0], borde: [2, 0] }, [-277.37, 1073.49, -179.45, 1098.41], [-278.45, 1071.67, -177.62, 1097.33])
   // Santa Bárbara, de La Plata a Potosí: de 11 a 16 metros entre fachadas, no de 16 a 32.
   // La vereda sur coincide con el satélite; la norte quedaba dentro de los patios.
-  align({ muro: [9.5, 14.4], borde: [9.5, 14.4] }, [-1117.96, 1979.37, -1210.37, 1951.99], [-1116.93, 1981.23, -1212.29, 1952.98])
+  align({ muro: [9.5, 17.1], borde: [9.5, 17.1] }, [-1117.96, 1979.37, -1210.37, 1951.99], [-1116.93, 1981.23, -1212.29, 1952.98])
+  // Su esquina de La Plata va ocho metros más al este.
+  align({ muro: [-8, 0], borde: [-8, 0] }, [-1210.37, 1951.99, -1183.71, 1872.96], [-1212.29, 1952.98, -1184.72, 1871.27])
+  // Al oeste de La Plata la nave de calamina sólo deja un pasaje de cuatro metros y medio.
+  mover([-1227.15, 1968.3, -1229.2, 1978.8], [-1254.65, 1961.41, -1256.8, 1972.2], [-1259.71, 1957.06, -1262.8, 1964.2])
+  // La 6 de Octubre llega a Santa Bárbara dos metros más al este.
+  align({ muro: [0, 2], borde: [0, 2] }, [-1008.46, 1957.8, -1016.53, 2002.8], [-1006.98, 1958.07, -1015.32, 2004.58])
+  align({ muro: [-1.8, 0], borde: [-1.8, 0] }, [-1005.55, 2005.06, -998.81, 1967.44], [-1007.28, 2006.24, -1000.03, 1965.74])
   align({ muro: [8.8, 7.4], borde: [8.8, 7.4] }, [-1016.53, 2002.8, -1107, 1984.05], [-1015.32, 2004.58, -1108.9, 1985.19])
   align({ muro: [7.6, 8.8], borde: [7.6, 8.8] }, [-906.8, 2025.2, -1005.55, 2005.06], [-905.61, 2026.97, -1007.28, 2006.24])
   align({ muro: [3.2, 7.4], borde: [3.2, 7.4] }, [-847.41, 2042.2, -897, 2027.2], [-846.26, 2044.12, -898.69, 2028.25])
