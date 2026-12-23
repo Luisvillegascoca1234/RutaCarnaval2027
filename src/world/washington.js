@@ -63,7 +63,6 @@ export const washington = [
       barandaAmarilla: true,
       colegio: true,
       postes: [4.5, 36.2, 63.5],
-      baldosas: true,
     }),
     // Acera sur, de Washington a Presidente Montes.
     acera(-1124.94, 1122.88, [
@@ -77,7 +76,6 @@ export const washington = [
       postes: [9.2, 44.5, 76.2],
       // El semáforo ya cuelga del pilar de la recova.
       paso: 81.85,
-      baldosas: true,
     }),
   ),
   ...cuadra(wash, 'JUNÍN', mier,

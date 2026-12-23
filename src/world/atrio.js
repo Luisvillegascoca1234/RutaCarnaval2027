@@ -25,10 +25,6 @@ const civToWorld = (clx, clz) => [
   CIV_START.x + CIV_CA * clx + CIV_SA * clz,
   CIV_START.z - CIV_SA * clx + CIV_CA * clz,
 ]
-const worldToCiv = (wx, wz) => [
-  CIV_CA * (wx - CIV_START.x) - CIV_SA * (wz - CIV_START.z),
-  CIV_SA * (wx - CIV_START.x) + CIV_CA * (wz - CIV_START.z),
-]
 // North outer curb of Adolfo Mier rose-concrete sidewalk (matches civicaMier.js mierCenter + 4.65)
 const mierNorthCiv = (clx) => -0.49 + max(0, clx - 10.2) * 0.045 + 4.65
 const CIV_SEAM_X = 38.5
@@ -151,7 +147,6 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
   }
   const tileMat = firme(M.OCTAVO, 0xffffff, -2)
   const paverMat = firme(M.DAMERO)
-  const asphMat = firme(M.ASFALTO, 0x66676a)
   const curbMat = M.acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), {
     clase: M.PINTURA,
   })
@@ -197,8 +192,6 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
       spine.push([lx0, zTop(lx0) + smoothRun(lx0)])
     }
   }
-  // Collect outer sidewalk boundary in CIV coords so central asphalt hugs the blue curb seamlessly
-  const curbCivPts = []
   for (let i = 0; i <= nSeg; i++) {
     const [lx0, lz0] = spine[i]
     const prev = spine[max(0, i - 1)]
@@ -225,9 +218,6 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
       row.push([wx, wz, lx, lz])
     }
     walkRows.push(row)
-    const [cwX, cwZ] = toWorld(lx0 + nx * 2.2, lz0 + nz * 2.2)
-    curbCivPts.push(worldToCiv(cwX, cwZ))
-
     // Bright blue concrete curb (#1F6FD6) along outer edge of curved sidewalk (off = 3.38..3.66 m)
     const [wxA, wzA] = toWorld(lx0 + nx * 3.38, lz0 + nz * 3.38)
     const [wxB, wzB] = toWorld(lx0 + nx * 3.66, lz0 + nz * 3.66)
@@ -260,27 +250,6 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
   curbMesh.name = 'Bordillo azul Plaza del Folklore'
   curbMesh.receiveShadow = true
   parent.add(curbMesh)
-
-  // Interpolate west edge (Atrio blue curb) in CIV lx_civ as a function of clz
-  curbCivPts.sort((a, b) => a[1] - b[1])
-  function curbWestClx(clz) {
-    if (clz <= curbCivPts[0][1]) return curbCivPts[0][0]
-    const last = curbCivPts[curbCivPts.length - 1]
-    if (clz >= last[1]) {
-      // Smooth north edge from ramp toe (clz ~68, clx ~95) to Tobogán/Junín landing (clz 75.5, clx 77)
-      const f = min(1, max(0, (clz - last[1]) / max(0.5, PLAZA_NORTH_Z - last[1])))
-      return last[0] * (1 - f) + 77.0 * f
-    }
-    for (let i = 0; i < curbCivPts.length - 1; i++) {
-      const [x0, z0] = curbCivPts[i],
-        [x1, z1] = curbCivPts[i + 1]
-      if (clz <= z1) {
-        const f = z1 > z0 ? (clz - z0) / (z1 - z0) : 0
-        return x0 + (x1 - x0) * f
-      }
-    }
-    return last[0]
-  }
 
   // 2. Unified South Monumento al Minero Checkered Promenade in CIV coordinates:
   //    Starts strictly at the single shared seam lx_civ = 38.5 (zero overlap with civica.js),
@@ -315,23 +284,7 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
   }
   parent.add(buildGradedStrip(T, eastRows, 1, 1, 0.032, paverMat, 'Paseo este Plaza del Folklore'))
 
-  // 4. Central Weathered Gray Asphalt Roadway framed cleanly inside the L-shaped checkered promenade:
-  //    Butt-joints eastRows at lx_civ = 47.0 and promRows at lz_civ = 31.0; hugs the curved Atrio blue curb west.
-  const asphRows = []
-  for (let k = 0; k <= 22; k++) {
-    const clz = PLAZA_SOUTH_Z + (k / 22) * (PLAZA_NORTH_Z - PLAZA_SOUTH_Z)
-    const westX = max(PLAZA_BALCONY_X + 2.0, curbWestClx(clz))
-    const row = []
-    for (let i = 0; i <= 12; i++) {
-      const clx = PLAZA_BALCONY_X + (i / 12) * (westX - PLAZA_BALCONY_X)
-      const [wx, wz] = civToWorld(clx, clz)
-      row.push([wx, wz, clx, clz])
-    }
-    asphRows.push(row)
-  }
-  parent.add(buildGradedStrip(T, asphRows, 1, 1, 0.024, asphMat, 'Calzada Plaza del Folklore'))
-
-  // 5. Crisp pale limestone curb border (#C9C2B6) cleanly framing the asphalt / checkered promenade L-seam
+  // 4. Crisp pale limestone curb border (#C9C2B6) cleanly framing the asphalt / checkered promenade L-seam
   const borderPos = [],
     borderCol = [],
     borderIdx = []

@@ -70,6 +70,14 @@ export function plazaPlots(x, z) {
   return plots.get(x + ',' + z)
 }
 
+// Las plazas en batería se pintan de ámbar y el borde del carril en blanco. Bajo el motor
+// de cada coche queda su mancha de aceite: poner(a lo largo, hacia el bordillo, ancho, largo).
+export const AMBAR = 0xdfa94a
+export function goteo(poner, semilla) {
+  const azar = (k) => Math.abs(Math.sin(semilla * 12.9898 + k * 78.233) * 43758.5453) % 1
+  if (azar(1) < 0.72) poner(azar(2) * 0.7 - 0.35, azar(3) * 0.8 - 0.4, 0.6 + 0.6 * azar(4), 0.7 + 0.9 * azar(5))
+}
+
 // Los bordillos y las líneas de estacionamiento usan el mismo sistema que
 // los coches. El hueco intermedio coincide con la salida hacia la fuente.
 export function pintarPlaza(stamp) {
@@ -80,8 +88,10 @@ export function pintarPlaza(stamp) {
   }
   for(let j=0;j<=count;j++){
     const u=start+(j-.5)*step
-    mark(j%4,u,41.83,.096,5.08,0xe7e2cd,angle)
-    if(j<count)mark(j%4,u+step/2+.717,44.26,.088,2.318,0xe6dec1,Math.PI/2)
+    mark(j%4,u,41.83,.1,5.08,AMBAR,angle)
+    if(j===count)continue
+    mark(j%4,u+step/2+.717,44.26,.1,2.318,0xe6dec1,Math.PI/2)
+    goteo((a,b,w,h)=>mark(8,u+step/2+a,41-b,w,h,0xffffff,Math.PI/2),j)
   }
   // Dos pasos por esquina. La última franja queda delante del rebaje,
   // sin invadir la cuneta, las plazas en batería ni las columnas.

@@ -1,7 +1,7 @@
-import { pintarPlaza } from './frentePlaza'
+import { AMBAR, goteo, pintarPlaza } from './frentePlaza'
 import { marcasSeisAgosto } from './calzadaSeisAgosto'
 import * as T from 'three'
-import { Estampas } from './pisos/pintura'
+import { ACEITE, Estampas } from './pisos/pintura'
 import { materialEn } from './pisos/plano'
 import { usoDeCruces } from './pisos/uso'
 import * as rutaEste from './pisos/rutaEste'
@@ -377,8 +377,10 @@ export function createStreetSurface(scene, marcasCentro) {
   for (const [start, count, step, angle] of plazaBays) {
     for (let i = 0; i <= count; i++) {
       const m = start + step * (i - 0.5)
-      stamp(i % 4, m, 3.695, 0.084, 4.91, 0xebe5d8, angle)
-      if (i < count) stamp(i % 4, m + step * 0.5 - 0.532, 1.341, 0.091, step * 0.746, 0xece5d7)
+      stamp(i % 4, m, 3.695, 0.1, 4.91, AMBAR, angle)
+      if (i === count) continue
+      stamp(i % 4, m + step * 0.5 - 0.532, 1.341, 0.1, step * 0.746, 0xece5d7)
+      goteo((...p) => stamp(ACEITE, m + step * 0.5 + p[0], 4.6 + p[1], p[2], p[3]), i + start)
     }
   }
   // Crossing of the north arm of Presidente Montes at the corner bank. The route
