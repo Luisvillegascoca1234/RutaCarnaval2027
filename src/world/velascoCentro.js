@@ -148,8 +148,8 @@ export const velasco=[
       casa(11.8,'cornisa',4.92,'crema',[puerta('malla'),local('aquí entel','celulares','marino',{bandera:'entel'}),puerta()],{alero:0x367790}),
       casa(13.8,'cinta',8.16,'tierra',[puerta(),local('','telas'),local('','abarrotes')],{marco:0x8d533d,bandera:true}),
       casa(9.1,'patio',4.49,'marfil',[chapa(0xaea99e)]),
-      casa(14.1,'lanas',5.24,'crema',[],{roof:'zinc'}),
-      casa(12.4,'ferbo',5.24,'marfil',[],{roof:'zinc',bandera:true}),
+      casa(14.1,'lanas',5.24,0x9c9382,[],{roof:'zinc'}),
+      casa(12.4,'ferbo',5.24,0x9c9382,[],{roof:'zinc',bandera:true}),
     ],{retorno:'inicio',conservar:2,sombrillas:[29.1,42.3,45.8],aparcar:[],postes:[17.2,45.3,79.2]})),
   ...cuadra(calle,'BOLÍVAR','MURGUÍA',
     acera(-537.26,1595.32,[

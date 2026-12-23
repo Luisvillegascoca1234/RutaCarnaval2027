@@ -5,7 +5,7 @@ import { escalonar } from '../escalonar'
 import { brazosToldo, cortinaRelieve, desconche, hojaRelieve, portonRelieve, toldoTela } from '../carpinteriasSur'
 import { surtido } from '../surtidoTiendas'
 import { mercancias } from './mercancias'
-import { cocaCola } from '../murales'
+import { anunciosFabrica, cocaCola } from '../murales'
 import { bocasTeja } from '../bocasTeja'
 import { carpinteria, con } from '../piezasBolivarEste'
 import { CARTEL, CHAPA, HIERRO, MOLDURA, PIEDRA } from '../materia'
@@ -250,7 +250,7 @@ function rotulo(g, detalle, X, Z, [txt, s0, s1, y0, y1, fondo, tinta = 0xf6f3ea,
   if (!detalle) { if (fondo != null) grueso ? box(m, (y0 + y1) / 2, z + grueso / 2 + .02, L, h, grueso, con(CARTEL, fondo)) : panel(m, (y0 + y1) / 2, z + .03, L, h, fondo); return }
   const lineas = txt.split('|'), pesos = o.p ?? lineas.map(() => 1), S = pesos.reduce((a, b) => a + b, 0), d = z + (fondo == null || !grueso ? .038 : grueso + .03)
   let y = y1 - h * .08
-  lineas.forEach((t, i) => { const k = h * .84 * pesos[i] / S; if (t) label(t, m, y - k / 2, d, L * .92, k * .74, o.t?.[i] ?? tinta); y -= k })
+  lineas.forEach((t, i) => { const k = h * .84 * pesos[i] / S; if (t === 'COCA-COLA') { const w = Math.min(L * .9, k * 2.6); cocaCola({ quad: g.quad, label: g.label }, m - w / 2, m + w / 2, y - k, y, d, o.t?.[i] ?? tinta) } else if (t) label(t, m, y - k / 2, d, L * .92, k * .74, o.t?.[i] ?? tinta); y -= k })
 }
 
 // Escala, plano de cada punto y fondo de cada paño: lo mismo en los tres niveles.
@@ -290,6 +290,7 @@ casaSe.menudo = (g) => {
 
 export function casaSe(g, detalle) {
   const { W, p, box, panel, mosaico, quad, line, railing, r } = g, { f, X, Z, piezas, fondos, pintados } = trazado(g)
+  if (detalle && p.avisos) anunciosFabrica(g, X(p.avisos[0]), p.avisos[1] * f, p.avisos[2])
   let i = 0
   for (const [t, q, c, o] of piezas) {
     const hundido = Math.max(0, (t === 'L' ? .008 : .012) - fondos[i])

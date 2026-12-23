@@ -88,7 +88,12 @@ const rayosSfeS = medido(36.4, 48, (e) => {
 })
 
 // Dos plantas grises con el revoque ocre asomando en calvas grandes.
-function parche(e, P, c, d) { const x = P.reduce((q, p) => q + p[0], 0) / P.length, y = P.reduce((q, p) => q + p[1], 0) / P.length; e.base(() => P.forEach(([a, b], i) => { const [m, n] = P[(i + 1) % P.length]; e.cara([[x, y, d], [a, b, d], [m, n, d], [m, n, d]], c) })) }
+// El borde se muerde a trechos de un palmo, como lo deja la paleta.
+function parche(e, P, c, d) {
+  const x = P.reduce((q, p) => q + p[0], 0) / P.length, y = P.reduce((q, p) => q + p[1], 0) / P.length
+  const Q = P.flatMap(([a, b], i) => { const [m, n] = P[(i + 1) % P.length], l = Math.hypot(m - a, n - b), k = Math.max(1, Math.round(l / .24)); return Array.from({ length: k }, (_, j) => { const t = j / k, v = (azar(a * 3 + b * 7 + j * 1.9) - .5) * .17; return [a + (m - a) * t + (n - b) / l * v, b + (n - b) * t - (m - a) / l * v] }) })
+  e.base(() => Q.forEach(([a, b], i) => { const [m, n] = Q[(i + 1) % Q.length]; e.cara([[x, y, d], [a, b, d], [m, n, d], [m, n, d]], c) }))
+}
 const remendadaSfeS = medido(56.7, 65.4, (e) => {
   const gris = 0x77746a, oc = 0xb29a66, alt = 7.5, rojo = 0x7a3a34
   e.trama(56.7, 65.4, .45, 6.9, tono(gris, 'cemento'), 'cemento', 3.4, 3.4, .006); e.base(() => { e.caja(61.4, 65.4, 6.8, alt, -6, 0, gris); e.caja(56.7, 61.4, 6.86, 7, -.2, .08, 0x605d56); e.caja(61.4, 65.45, alt - .04, alt + .1, -6, .1, 0x605d56) }); e.trama(61.4, 65.4, 6.9, alt - .04, tono(gris, 'cemento'), 'cemento', 3.4, 3.4, .006); e.zocalo(.45, 0x837d72, 'piedra')

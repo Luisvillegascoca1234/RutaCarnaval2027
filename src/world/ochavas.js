@@ -154,7 +154,7 @@ bisel(-432.89,1137.05,-431.87,1138.95,2.32,velasco,predio(1,'andes',4.69,'cal'))
 bisel(-417.12,1139.34,-418.96,1140.33,4.24,velasco,predio(1,'luminex',21.63,'crema'))
 bisel(-435.74,1147.27,-433.92,1146.28,2.954,velasco,predio(1,'adobe',4.19,'cal',[local('TODO CERÁMICA','ferreteria','blanco',{muestras:true})],{zocalo:0x2e7286}))
 
-bisel(-527.28,1491.71,-526.21,1493.61,2.63,velasco,predio(1,'ferbo',5.24,'marfil',[],{roof:'zinc'}))
+bisel(-527.28,1491.71,-526.21,1493.61,2.63,velasco,predio(1,'ferbo',5.24,0x9c9382,[],{roof:'zinc'}))
 bisel(-261.61,509.3,-260.51,511,2.24,velasco,predio(1,'tapial',3.43,'arena',[local('','cochera','gris',{color:0xe6dabc})]))
 bisel(-251.15,511.22,-253.01,512.37,2.77,velasco,predio(1,'vecindad',7.3,'cal',[local('','abarrotes')],{marco:0x8a5144,zocalo:0x8a5144}))
 bisel(-191.28,282.92,-192.44,281.4,4.32,velasco,predio(1,'alojamientoAroma',12.96,0xf2d2ce,[],{plainRoof:true}))

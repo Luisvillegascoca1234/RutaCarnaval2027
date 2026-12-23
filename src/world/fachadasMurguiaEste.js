@@ -1,4 +1,4 @@
-import { muralCarnaval, muralTentaculos, puertaCarnaval } from './murales'
+import { muralCarnaval, muralTentaculos, puertaCarnaval, sanSimon } from './murales'
 import { VIDRIO } from './materia'
 import { garabato } from './potosiNorteCasas'
 import { volumen, suelo } from './colegiosPiezas'
@@ -311,7 +311,7 @@ function flancoEsquinaMge(g, detalle) {
 }
 
 export const fachadasMurguiaEste = {
-  muralMge, rentaMge, ladrilloMge, pulpoMge, espigaMge, duraznoMge, setoMge, tablasMge, porcheMge,
+  coca: sanSimon, muralMge, rentaMge, ladrilloMge, pulpoMge, espigaMge, duraznoMge, setoMge, tablasMge, porcheMge,
   rosaJardinMge, palmerasMge, verdeMge, crujiasMge, aletasMge, calaminaMge, esquinaMge,
   flancoEsquinaMge, retamasWas, rojoWas, grisWas,
 }

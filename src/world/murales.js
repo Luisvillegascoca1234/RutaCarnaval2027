@@ -1,5 +1,7 @@
 import { ShapeUtils, Vector2 } from 'three'
+import { desconches } from './desconche'
 import { tinte } from './piezasBolivarEste'
+import { CARTEL, HIERRO, LADRILLO, MADERA, VIDRIO } from './materia'
 
 // Murales y paredes pintadas del sur, calcados a trazo de las panorámicas del
 // visor. Cada figura se da en píxeles de la foto; «plano» la endereza a metros
@@ -250,8 +252,8 @@ export function muralTentaculos(g, detalle) {
 
 // ---------------------------------------------------------------------------
 // Pagador y San Felipe: la pared roja con la marca en letra corrida.
-export function cocaCola(g, a0, a1, y0, y1, z = .02) {
-  const L = a1 - a0, k = L / 3.7, { trazo, mancha } = pintor(g, ([x, y]) => [a0 + (.56 + x + .16 * y) * k, y0 + (y1 - y0) * .33 + (y + .05 * x) * k], z), c = 0xf1ede6
+export function cocaCola(g, a0, a1, y0, y1, z = .02, c = 0xf1ede6) {
+  const L = a1 - a0, k = L / 3.7, { trazo, mancha } = pintor(g, ([x, y]) => [a0 + (.56 + x + .16 * y) * k, y0 + (y1 - y0) * .33 + (y + .05 * x) * k], z)
   const pluma = (a, b) => t => a + (1 - a) * sin(PI * min(1, max(0, t * b))) ** 1.2
   trazo(0, c, .15 * k, [[.7, .76], [.62, .9], [.44, .93], [.24, .78], [.12, .52], [.13, .3], [.26, .22], [.44, .3], [.56, .44]], { punta: pluma(.25, 1) })
   trazo(0, c, .1 * k, [[.1, .34], [.1, .16], [.24, .07], [.46, .13], [.7, .1], [.92, .02], [1.12, .1]], { punta: pluma(.15, 1) })
@@ -262,4 +264,74 @@ export function cocaCola(g, a0, a1, y0, y1, z = .02) {
   trazo(0, c, .15 * k, [[1.86, .76], [1.8, .92], [1.62, .94], [1.44, .78], [1.34, .52], [1.36, .3], [1.5, .21], [1.66, .29], [1.76, .42]], { punta: pluma(.25, 1) })
   trazo(0, c, .075 * k, [[1.86, .76], [1.96, .92], [2.14, .99], [2.36, .97], [2.56, 1.03]], { punta: pluma(.2, 1) })
   trazo(1, c, .06 * k, [[1.95, .45], [2.06, .6], [2.17, .84], [2.17, .97], [2.1, .9], [2.05, .6], [2.05, .36], [2.12, .27], [2.22, .34]], { punta: .2 })
+}
+
+// ---------------------------------------------------------------------------
+// Potosí y Murguía: el restaurante San Simón, rojo con la onda blanca. En el
+// chaflán, la botella que un mozo lleva en su bandeja (visor, Potosí).
+export function sanSimon(g, detalle) {
+  const { W, H, box, panel, band, label, line } = g, cal = 0xe9e6dd, chaflan = W < 4, { trazo, mancha } = pintor(g, ([x, y]) => [x, y], .04)
+  if (!detalle) {
+    band(H - .07, .14, .16, LADRILLO | 0xb98a6c); band(H - .7, .15, .1, 0xb3363a); band(H - .39, .5, .02, 0xb92c31); band((H - .78) / 2, H - .78, .026, 0xb3272b)
+    mancha(0, 0xd9d8cf, chaflan
+      ? [[0, 1.72], [W * .22, 1.2], [W * .5, .9], [W * .8, .8], [W, .82], [W, .34], [W * .6, .3], [W * .25, .5], [0, .86]]
+      : [[0, 1.3], [W * .08, 1.9], [W * .19, 2.17], [W * .3, 2.02], [W * .425, 1.52], [W * .425, 1.02], [W * .3, 1.42], [W * .19, 1.55], [W * .09, 1.2], [0, .52]])
+    if (chaflan) return
+    panel(W * .6, 1.2, .044, 2.06, 2.4, HIERRO | 0x4b2f2a); panel(W * .6, 1.18, .05, 1.86, 2.3, 0x1b1716); panel(W * .6 + .1, 1.12, .056, .86, 2.14, VIDRIO | 0x39454a)
+    for (const s of [-.38, .48]) box(W * .6 + s, 1.12, .07, .07, 2.18, .04, MADERA | 0x6b4632)
+    // Disco de la marca, de canto a la pared.
+    box(W * .52, H - .5, .3, .05, .05, .5, HIERRO | 0x8b8e90)
+    return
+  }
+  for (let y = .62; y < H - .85; y += .66) { line(0, y, W, y, .046, .016, 0x7c1c20); line(0, y - .014, W, y - .014, .0465, .01, 0xd0565a) }
+  if (chaflan) {
+    const c = W * .6, y0 = 1.72, f = (l) => l.map(([x, y]) => [c + x, y0 + y])
+    // Contorno, tapa, etiqueta y brillos; debajo, bandeja, mano y puño.
+    for (const e of [-1, 1]) trazo(1, cal, .036, f([[e * .07, 1.62], [e * .075, 1.42], [e * .1, 1.28], [e * .19, 1.08], [e * .2, .9], [e * .165, .74], [e * .19, .56], [e * .2, .3], [e * .17, .04]]), { n: 3 })
+    for (const [a, b, y] of [[-.075, .075, 1.62], [-.08, .08, 1.52], [-.19, .19, 1.08], [-.2, .2, .82], [-.17, .17, .04]]) trazo(1, cal, .034, f([[a, y], [b, y]]), { n: 1 })
+    for (const x of [-.1, 0, .1]) trazo(1, cal, .045, f([[x * 1.05, .7], [x, .4], [x * 1.05, .12]]), { punta: .4 })
+    trazo(1, cal, .03, f([[-.03, 1.46], [-.045, 1.24]]), { punta: .3 }); trazo(1, cal, .03, f([[.03, 1.4], [.03, 1.2], [.09, 1.12]]), { punta: .3 })
+    cocaCola(g, c - .16, c + .17, y0 + .86, y0 + 1.05, .046)
+    trazo(1, cal, .05, f([[-.44, .02], [-.3, -.05], [.1, .0], [.42, .12]]), { punta: .3 }); trazo(1, cal, .04, f([[-.42, .02], [-.1, .06], [.4, .16]]), { punta: .3 })
+    trazo(1, cal, .04, f([[-.2, -.06], [-.14, -.2], [.02, -.24], [.12, -.14]]), { punta: .3 }); for (const [x, y] of [[-.06, -.08], [.04, -.05], [.14, -.01]]) trazo(1, cal, .034, f([[x, y], [x + .05, y - .14], [x + .14, y - .1]]), { punta: .3 })
+    trazo(1, cal, .04, f([[.02, -.24], [-.06, -.42], [.02, -.6]]), { punta: .2 }); trazo(1, cal, .04, f([[.24, -.1], [.3, -.34], [.36, -.56]]), { punta: .2 })
+    for (const k of [0, 1, 2]) trazo(1, cal, .036, f([[.34 + k * .05, .3 + k * .22], [.28 + k * .05, .42 + k * .22], [.38 + k * .05, .52 + k * .22]]), { punta: .4 })
+    label('Con', W * .34, .58, .052, .4, .2, 0xc9962f); cocaCola(g, W * .47, W * .97, .27, .7, .052, 0xb3272b)
+    desconches(g, W * .1, W * .5, 2, 2.9, 14, 0xc9b9ae, .042)
+    return
+  }
+  const x = W * .52
+  for (const [t, y, w] of [['RESTAURANT', 3.36, 2.12], ['SAN SIMÓN', 2.8, 1.76]]) { label(t, x + .02, y - .018, .046, w * 1.03, .43, 0x231a16); label(t, x, y, .052, w, .4, 0xd3a62f) }
+  // Rejas de tijera recogidas a los lados, y el papel del menú.
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = W * .6 + s * (.9 - i * .07); box(a, 1.18, .12, .022, 2.26, .03, HIERRO | 0x5a3a33); if (i < 3) for (let y = .2; y < 2.2; y += .3) line(a, y, a - s * .07, y + .15, .137, .014, HIERRO | 0x6b463d) }
+  panel(W * .6 + .28, 1.62, .062, .3, .24, 0xe2ded2); for (const y of [1.68, 1.62, 1.56]) panel(W * .6 + .28, y, .066, .22, .02, 0x4a4540)
+  // Disco luminoso perpendicular: rojo por las dos caras.
+  const R = .36, y = H - .5, z = .62
+  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const p = (j) => [W * .52 + s * .05, y + R * sin(PI * j / 8), z - s * R * cos(PI * j / 8)]; g.quad([W * .52 + s * .05, y, z], p(2 * i), p(2 * i + 1), p(2 * i + 2), CARTEL | 0xc2242b) }
+  for (let i = 0; i < 16; i++) { const p = (s, j) => [W * .52 + s * .05, y + R * sin(PI * j / 8), z + R * cos(PI * j / 8)]; g.quad(p(-1, i), p(1, i), p(1, i + 1), p(-1, i + 1), 0xd9d6cf) }
+  for (const s of [-1, 1]) cocaCola({ quad: (...q) => g.quad(...q.slice(0, 4).map(([a, b]) => [W * .52 + s * .056, b, z - s * a]), q[4]), label: () => {} }, -R * .86, R * .86, y - .1, y + .16, 0)
+}
+
+// ---------------------------------------------------------------------------
+// San Felipe: los avisos pintados en la franja alta de una fábrica de
+// detergentes y electrolito (visor, 2021). x0 y paso, en metros de la fachada.
+export function anunciosFabrica(g, x0, paso, y0, z = .04) {
+  const tinta = 0x55585a, ocre = 0xc09a55, plomo = 0x9ba3a0
+  const L = [0, 1, 2, 3, 4].map(i => pintor(g, ([x, y]) => [x0 + i * paso + x, y0 + y], z))
+  const letrero = (i, l) => l.forEach(([t, x, y, w, h]) => g.label(t, x0 + i * paso + x, y0 + y, z + .004, w, h, tinta))
+  // Engranaje de la casa, con su disco oscuro.
+  L[0].mancha(0, ocre, Array.from({ length: 56 }, (_, i) => { const t = i / 56 * 2 * PI, r = i % 4 < 2 ? .4 : .31; return [.5 + r * cos(t), .45 + r * sin(t)] }), 1)
+  L[0].ovalo(1, 0xd0ccc0, .5, .45, .2); L[0].ovalo(2, 0x3f4140, .5, .45, .165); L[0].mancha(3, 0xcfcbbf, [[.4, .55], [.47, .55], [.47, .45], [.57, .47], [.61, .4], [.55, .34], [.4, .34]], 1)
+  g.label('ORURO', x0 + .5, y0 + .2, z + .012, .34, .07, 0xd8d3c6)
+  // Batería.
+  L[1].mancha(0, plomo, [[.2, .5], [.62, .38], [.62, .12], [.22, .22]], 1); L[1].mancha(0, tinte(plomo, 1.14), [[.62, .38], [.84, .5], [.84, .24], [.62, .12]], 1); L[1].mancha(1, 0x2e3133, [[.2, .5], [.38, .62], [.84, .5], [.62, .38]], 1)
+  for (let i = 0; i < 5; i++) L[1].ovalo(2, 0xb9bdba, .36 + i * .08, .545 - i * .02, .024, .017, 0, 8)
+  letrero(1, [['ELECTROLITO Y', .5, .85, .78, .075], ['AGUA DESTILADA', .5, .74, .84, .08]])
+  // Pote de crema.
+  L[2].mancha(0, 0xb9c3c2, [[.26, .12], [.74, .12], [.82, .24], [.8, .4], [.2, .4], [.18, .24]], 2); L[2].mancha(1, 0x93b0b6, [[.22, .4], [.78, .4], [.74, .5], [.26, .5]], 1); for (const x of [.3, .7]) L[2].mancha(1, ocre, Array.from({ length: 16 }, (_, i) => { const t = i / 16 * 2 * PI, r = i % 2 ? .035 : .075; return [x + r * cos(t), .28 + r * sin(t)] }), 1)
+  g.label('LIMÓN', x0 + 2 * paso + .5, y0 + .28, z + .01, .22, .06, ocre); letrero(2, [['DETERGENTE', .46, .87, .66, .075], ['CREMA A LIMÓN', .5, .76, .82, .075], ['Y A LA ROSA', .5, .65, .68, .07]])
+  // Bidón y botella.
+  L[3].mancha(0, 0x9a9a6c, [[.32, .1], [.68, .1], [.72, .18], [.72, .56], [.62, .68], [.38, .68], [.28, .56], [.28, .18]], 2); L[3].mancha(1, 0xd3d0c2, [[.34, .26], [.66, .26], [.66, .56], [.34, .56]], 1); L[3].mancha(1, ocre, [[.31, .13], [.69, .13], [.69, .23], [.31, .23]], 1); L[3].ovalo(2, 0xa9473d, .5, .38, .035, .05, 0, 10)
+  letrero(3, [['DETERGENTE LÍQUIDO', .5, .87, .88, .065], ['A', .13, .77, .1, .06], ['LIMÓN', .15, .69, .22, .06], ['A LA', .86, .77, .18, .06], ['ROSA', .86, .69, .2, .06]])
+  L[4].mancha(0, 0xa9b3a8, [[.36, .06], [.64, .06], [.65, .42], [.56, .62], [.545, .86], [.455, .86], [.44, .62], [.35, .42]], 1); L[4].mancha(1, 0x7f8f6c, [[.37, .08], [.63, .08], [.63, .26], [.37, .26]], 1); L[4].mancha(1, 0xd3d3c8, [[.365, .28], [.635, .28], [.64, .42], [.36, .42]], 1)
 }

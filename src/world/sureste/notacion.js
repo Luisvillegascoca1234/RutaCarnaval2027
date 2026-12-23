@@ -19,7 +19,8 @@ export const c = (s0, s1, alto, color, v, { r = 'l', ...extras } = {}) => {
   })
 }
 // Muro o cerramiento sin casa detrás.
-export const tapia = (s0, s1, alto, color, v = '', extras = {}) => c(s0, s1, alto, color, v, { fondo: .3, customRoof: true, sinPlaca: true, ...extras })
+// Una tapia baja con la calle; nivelada, su última hilada se estiraría.
+export const tapia = (s0, s1, alto, color, v = '', extras = {}) => c(s0, s1, alto, color, v, { fondo: .3, customRoof: true, sinPlaca: true, nivelar: false, ...extras })
 
 // Los predios se anotan siempre de izquierda a derecha; el motor los pide de
 // norte a sur y de oeste a este.
