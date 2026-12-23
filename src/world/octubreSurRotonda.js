@@ -1,4 +1,6 @@
 import { rotonda } from './esquinaCircular'
+import { laguna } from './desconche'
+import { LADRILLO } from './materia'
 import { lados, cal } from './octubreNortePiezas'
 import { ocreRotonda, altoRotonda } from './octubreSurTrazado'
 
@@ -455,28 +457,20 @@ function puertaLateral(g, detalle, x) {
   box(x, 1.942, 0.244, 0.091, 3.49, 0.076, 0x512c27)
 }
 
-function desconchon(g, x, y, rx, ry, n) {
-  const borde = []
-  for (let i = 0; i < n; i++) {
-    const f = (2 * PI * i) / n,
-      k = 0.717 + 0.352 * g.r()
-    borde.push([x + rx * cos(f) * k, y + ry * sin(f) * k, 0.021])
+// Revoco caído en capas: la mancha, unos saltos alrededor y, si es grande, las
+// hiladas de ladrillo que asoman por el centro.
+function desconchon(g, x, y, rx, ry, d = 0.021) {
+  const { r } = g
+  laguna(g, r, x, y, rx * 2.2, ry * 2.1, 0xb7aa96, d)
+  for (let i = 0; i < 3; i++) {
+    const f = 2 * PI * r(), b = Math.min(rx, 0.12 + 0.2 * r())
+    laguna(g, r, x + (rx - b * 0.3) * cos(f), y + ry * 1.05 * sin(f), b, b * 0.7, 0xb7aa96, d)
   }
-  for (let i = 0; i < n; i++) {
-    const a = borde[i],
-      b = borde[(i + 1) % n]
-    g.quad([x, y, 0.021], a, b, [x, y, 0.021], 0xb7aa96)
-    if (i % 4 !== 1) g.line(a[0], a[1], b[0], b[1], 0.027, 0.024, 0x998773)
-  }
-  // Filas cortas de ladrillo visibles bajo las capas de revoco.
-  if (ry < 0.7) return
-  for (let k = -3; k <= 3; k++) {
-    const w = rx * (0.4 + 0.227 * g.r()),
-      f = y + k * 0.151
-    g.panel(x, f, 0.029, w * 2, 0.137, k % 3 ? 0xbaa395 : 0xbaa18a)
-    g.panel(x, f - 0.067, 0.03, w * 2, 0.016, 0x9a887b)
-    for (let a = x - w + (k % 2 ? 0.17 : 0.366); a < x + w - 0.03; a += 0.443)
-      g.panel(a, f, 0.031, 0.018, 0.134, 0x9f8a78)
+  if (rx < 0.5) return
+  const filas = Math.floor((ry * 0.52) / 0.144)
+  for (let k = -filas; k <= filas; k++) {
+    const w = rx * (0.5 - 0.34 * Math.abs(k / (filas + 1))), a = x - w * (0.8 + 0.4 * r()), b = x + w * (0.8 + 0.4 * r())
+    g.panel((a + b) / 2, y + k * 0.144, d + 0.006, b - a, 0.144, LADRILLO | 0xb5988a)
   }
 }
 
@@ -577,9 +571,9 @@ export function naveRotonda(g, detalle) {
       if (!este && (ultimo || j === n - 2))
         box(t + 0.754, H / 2, 0.062, 0.312, H - 0.27, 0.218, 0xb5a690)
     } else {
-      if (i > 0) desconchon(g, a + 1.078, 8.773 - (i % 3) * 0.238, 1.271, 0.856 + 0.126 * i, 18)
-      if (i % 3 !== 0) desconchon(g, a - 1.728, 4.933, 0.783, 1.088, 16)
-      if (i % 2 === 0) desconchon(g, t, 4.566, 0.198, 1.836, 14)
+      if (i > 0) desconchon(g, a + 1.078, 8.773 - (i % 3) * 0.238, 1.271, 0.856 + 0.126 * i)
+      if (i % 3 !== 0) desconchon(g, a - 1.728, 4.933, 0.783, 1.088)
+      if (i % 2 === 0) desconchon(g, t, 3.1 + 2.2 * g.r(), 0.19, 0.5 + 0.4 * g.r(), 0.191)
       if (i === 2 || i === 4) {
         box(t + 0.388, H * 0.499, 0.226, 0.076, H - 0.323, 0.084, 0x7e8883)
         for (let k = 1; k < 6; k++) box(t + 0.388, 1.79 * k, 0.226, 0.094, 0.057, 0.113, 0x616360)

@@ -1,5 +1,6 @@
 // Av. Héroes del Chaco and Av. 6 de Agosto. Distances follow the walk, not the city grid.
 import { studyProfile, bespoke } from './norteSkins'
+import { letrasTrazo } from './letrasTrazo'
 import { HIERRO, VIDRIO } from './materia'
 // Each row gives a wall colour, height and roof. The two low, long halls use a shared roofline.
 const lots = [
@@ -205,7 +206,7 @@ function design(c, t) {
     for (let j = 0; j <= n; j++) slab(x + (w * j) / n - 1, y, 2, h, col, 0.064)
     slab(x - 5, y - 7, w + 10, 6, ivory, 0.2)
     slab(x - 3, 506, w + 6, 6, concrete, 0.26)
-    for (let a of [-4, 4]) slab(x + w * 0.5 + a - 1, y + h * 0.61, 2.3, h * 0.12, 0xe5c27b, 0.13)
+    for (let a of [-4, 4]) slab(x + w * 0.5 + a * 0.7 - 0.5, y + h * 0.6, 1, h * 0.075, 0xb09a6c, 0.11)
   }
   function grille(x, y, w, h, col) {
     slab(x, y, w, 2.2, col, 0.48, 0.433)
@@ -893,59 +894,11 @@ function brickReturn({ w, profile, box, quad }) {
   }
 }
 
-// A few letters for raised trade signs. Each horizontal run is one face,
-// independent of the facade atlas used on the lower detail level.
-const letters = {
-  A: '25755',
-  B: '65656',
-  C: '34443',
-  D: '65556',
-  E: '74647',
-  F: '74644',
-  G: '34553',
-  H: '55755',
-  I: '72227',
-  J: '11152',
-  K: '55655',
-  L: '44447',
-  M: '57755',
-  N: '57555',
-  O: '25552',
-  P: '65644',
-  Q: '25573',
-  R: '65655',
-  S: '34216',
-  T: '72222',
-  U: '55557',
-  V: '55552',
-  X: '55255',
-  Y: '55222',
-  Z: '71247',
-}
 function textBoard(data, a, y, d, width, height, title, bg, fg = 0xfff4d7) {
   const { box, quad } = data
-  const k = Math.min((width * 0.87) / (4 * title.length - 1), height * 0.143),
-    l = k * 1.072
   box(a, y, d - 0.073, width, height, 0.146, bg)
   for (const s of [-1, 1]) box(a, y + s * height * 0.47, d + 0.012, width + 0.047, 0.043, 0.069, fg)
-  const start = a + (4 * title.length - 1) * k * 0.5
-  for (let j = 0; j < title.length; j++) {
-    const codes = letters[title[j]]
-    if (!codes) continue
-    for (let i = 0; i < 5; i++) {
-      const bits = Number(codes[i])
-      for (let p = 0; p < 3; p++) {
-        if (!(bits & (4 >> p))) continue
-        const x = start - k * (4 * j + p),
-          u = y + (2.5 - i) * l
-        let n = 1
-        while (p + n < 3 && bits & (4 >> (p + n))) n++
-        const v = x - n * k
-        quad([x, u - l, d + 0.016], [v, u - l, d + 0.016], [v, u, d + 0.016], [x, u, d + 0.016], fg)
-        p += n - 1
-      }
-    }
-  }
+  letrasTrazo(quad, title, a, y, width * 0.87, height * 0.62, d + 0.016, fg)
 }
 function awning(data, center, width, height, color, depth = 1.32, striped = true) {
   const { quad, box } = data

@@ -1,4 +1,6 @@
 import { ventana } from './carpinteria'
+import { pegada } from './cercosCalle'
+import { tinte } from './piezasBolivarEste'
 import { cal, hierro, nogal, lados, vano, zocalo, garabato } from './potosiNorteCasas'
 import { desconchon } from './potosiNorteLiraOeste'
 import { chapas, cajaLuz, colgante, guarda, letrasVerticales, localHundido } from './potosiCasas'
@@ -43,7 +45,7 @@ function tallerArtcar(g,detalle){
 function losaPotosi(g,detalle){
   const {W,H,box,line}=g
   const base=3.844
-  chapas(g,detalle,0,W,3.718,.069,false)
+  chapas(g,detalle,0,W,3.718,.069,false,[0xc6c9c6,0xb7bcbb,0xcdcec9,0xbcbdb6])
   const fondo=6.49
   if(!detalle){
     box(W/2,base/2,-fondo/2,W,base,fondo,0xaba597)
@@ -79,7 +81,17 @@ function losaPotosi(g,detalle){
   }
   line(.407*W,H+.072,.809*W,base,.516,.135,0xb08e62)
   box(.406*W,H,.535,.092,.761,.379,0xb7a080)
-  for(let i=0;i<22;i++)desconchon(g,W*(.453+.3*g.r()),.217+g.r()*3.192,.043+.268*g.r(),.089+.113*g.r(),.096,0x9a6550)
+  // Óxido en bandas atravesadas, donde la chapa se dobló o tocó el clavo: nace
+  // recto y escurre distinto por cada onda.
+  for(const [u,y,ancho,alto] of [[.47,2.78,.38,.09],[.53,1.96,.62,.27],[.68,2.42,.24,.07],[.5,1.3,.46,.07],[.62,.62,.58,.17],[.74,1.52,.12,.16],[.71,3.1,.34,.06]]){
+    const n=Math.max(2,Math.round(ancho/.048))
+    for(let k=0;k<n;k++){
+      const x=u*W+(k-n/2)*.048,e=Math.sin(Math.PI*(k+.6)/(n+.2)),t=y+.02*g.r()*e,b=y-alto*(.35+.65*g.r())*(.3+.7*e),c=.82+.3*g.r()
+      g.quad([x-.004,b-.03,.092],[x+.052,b-.012,.092],[x+.05,t+.012,.092],[x-.002,t+.016,.092],tinte(0xa9826a,c))
+      g.quad([x+.002,b,.096],[x+.046,b+.01,.096],[x+.046,t,.096],[x+.002,t,.096],tinte(0x7d4a36,c))
+    }
+  }
+  pegada(g,.24*W,.24*W+1.5,.42,1,.094,[[0xe6e4dc,0x3b4a86,0xb7503f],[0x9fb3c4,0xf0eee6,0xc9a58b]],{semilla:31,b:.46,h:.66,falta:.05})
 }
 
 function senorExaltacion(g,detalle){

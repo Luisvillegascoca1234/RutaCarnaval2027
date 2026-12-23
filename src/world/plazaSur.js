@@ -235,10 +235,10 @@ function luzio(g,detail) {
 // Mugre de un fuste: sube desde la basa y baja del capitel, más en unas caras
 // que en otras, y se pierde en el color de la columna.
 function mugreFuste({quad,r},a,lo,hi,d,radio,rt,color) {
-  const n=20, tono=[.78,.83,.88,.92,.955,.98], fase=6*r()
+  const n=20, tono=[.9,.925,.948,.966,.98,.992], fase=6*r()
   const mezcla=k=>[16,8,0].reduce((s,b)=>s|Math.round((color>>b&255)*k)<<b,0)
   const p=(j,y)=>{const t=2*PI*j/n,q=radio+(rt-radio)*(y-lo)/(hi-lo)+.004;return [a+q*cos(t),y,d+q*sin(t)]}
-  const alto=(j,sube)=>(sube>0?.42:.27)*(1+.32*sin(2*PI*j/n*2+fase)+.24*sin(2*PI*j/n*5+fase*2.3*sube))
+  const alto=(j,sube)=>(sube>0?.4:.24)*(1+.2*sin(2*PI*j/n+fase)+.12*sin(2*PI*j/n*2+fase*2.3*sube))
   for(let i=0;i<n;i++)for(const sube of [1,-1])tono.forEach((k,j)=>{
     const y=(e,j)=>(sube>0?lo:hi)+sube*alto(e%n,sube)*(j/6)**1.25
     const cerca=[p(i+1,y(i+1,j)),p(i,y(i,j))],lejos=[p(i,y(i,j+1)),p(i+1,y(i+1,j+1))]

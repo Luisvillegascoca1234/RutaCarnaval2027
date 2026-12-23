@@ -136,7 +136,9 @@ if(DE_MATERIA){
     float n=granoM(s*31.,medio), g=granoM(t*180.,fino);
     c*=1.+.26*n+.17*g;
     float oxido=smoothstep(.25,.5,granoM(s*vec2(33.,15.)+5.,medio)+.12*pie);
-    c=mix(c,vec3(.125,.075,.05),oxido*.7);
+    // Sobre pintura clara el óxido mancha; en negro agujerearía los barrotes.
+    float clara=smoothstep(.16,.45,dot(c,vec3(.33)));
+    c=mix(c,mix(vec3(.125,.075,.05),c*vec3(.68,.5,.38),clara),oxido*.7*(1.-.35*clara));
     brilloM=.42*(1.-.7*oxido); durezaM=40.; cieloM=.3;
   } else if(k==4){
     // Chapa lacada o aluminio: limpia, con agua seca y algún golpe.
@@ -259,7 +261,7 @@ if(DE_MATERIA){
     c*=1.+.6*g+.3*mancha-.3*pie; c=mix(c,dot(c,vec3(.33))*vec3(1.35,1.12,.9),.4*smoothstep(.1,.45,mancha));
     cielo=.012;
   } else if(k==3){
-    c=mix(c*(1.+.3*g),vec3(.125,.075,.05),.6*smoothstep(.88,.96,a4.a)); cielo=.012;
+    c=mix(c*(1.+.3*g),mix(vec3(.125,.075,.05),c*.6,smoothstep(.16,.45,dot(c,vec3(.33)))),.6*smoothstep(.88,.96,a4.a)); cielo=.012;
   } else if(k==4||k==11){
     c*=1.+.06*mancha-.2*agua-.18*pie; cielo=.025;
   } else if(k==5){
@@ -314,6 +316,6 @@ export function conMateria(mat, muestra) {
         ? fragmento.replace('varying vec3 vSitio;', (d) => d + comun)
         : muestreo + '\n' + cara + comun + fragmento)
   }
-  mat.customProgramCacheKey = () => clave.call(mat) + (corto ? '-materia-corta-3' : '-materia-3')
+  mat.customProgramCacheKey = () => clave.call(mat) + (corto ? '-materia-corta-4' : '-materia-4')
   return mat
 }
