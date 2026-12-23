@@ -1300,7 +1300,7 @@ export function createCityCore(scene, options = {}) {
       center = new Batch(),
       b = new Batch(),
       a = new Batch()
-    b.norte = center
+    centro?.abrirNorte(center)
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
       if (seAsienta(w)) {
@@ -1340,6 +1340,7 @@ export function createCityCore(scene, options = {}) {
       for (const tree of c.arboles) grove.tree(...tree)
       grove.finish()
     }
+    centro?.abrirNorte(null)
     if (b.p.length) c.group.add(ajustada(b.mesh(material)))
     if (a.p.length) c.group.add(ajustada(a.mesh(wallMat)))
     if (center.p.length && centro) c.group.add(ajustada(facadeMesh(center)))
@@ -1393,7 +1394,7 @@ export function createCityCore(scene, options = {}) {
       signs = new Batch(),
       close = new Batch()
     const texto = getLettering().texto
-    detail.norte = close
+    centro?.abrirNorte(close)
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     const capas = [detail, close, signs]
@@ -1420,6 +1421,7 @@ export function createCityCore(scene, options = {}) {
       }
       if (marcas) asentarPredio(capas, marcas, w)
     }
+    centro?.abrirNorte(null)
     if (close.p.length && centro) {
       c.panels = ajustada(facadeMesh(close))
       c.group.add(c.panels)

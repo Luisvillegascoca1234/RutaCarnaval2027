@@ -32,7 +32,7 @@ import { conjuntosOeste } from './oeste/mobiliario'
 import { castroPadilla } from './plazuelaPadilla'
 import * as T from 'three'
 import {random} from './path'
-import { cara } from './noreste/acabados'
+import { cara, loteNorte } from './noreste/acabados'
 
 // Las huellas públicas incluyen las dos alamedas y las plazuelas,
 // pero no los macizos interiores, los asientos ni el quiosco.
@@ -113,10 +113,11 @@ function registrarPaseo(cell,disco) {
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
       }
       // Muros, losas y tejados con muestra en metros (noreste/acabados.js).
-      const muestra=(material,puntos,col,s0,y0)=>batch.norte
-        ? cara(batch.norte,...puntos.map(p=>pt(...p)),material,col,s0,y0)
+      const norte=loteNorte()
+      const muestra=(material,puntos,col,s0,y0)=>norte
+        ? cara(norte,...puntos.map(p=>pt(...p)),material,col,s0,y0)
         : paño(...puntos,Array.isArray(col)?col[2]:col)
-      const capas=batch.norte?[batch,batch.norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length])
+      const capas=norte?[batch,norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length])
       dibujar({caja,tubo,globo,paño,viga,muestra,sinSombra:f=>batch.sinSombra(f)})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.

@@ -588,7 +588,7 @@ function tramoPotosi(L, bahias, pinos = []) {
         const sem = L * 1.7 + i * 23
         prisma(c, 0, 0, len + 0.24, 0.1, hw * 2 + 0.24, M.losa, 0xb3a896, { abajo: 0.72 })
         // Cuerpo bajo de esquinas redondas, con la tapa salmón que vuela y se decolora
-        muro(redondeado(c, len - 0.2, hw * 2 - 0.2, 0.42, 6), {
+        muro(redondeado(c, len - 0.2, hw * 2 - 0.2, 0.42, isPhone() ? 4 : 6), {
           h, f: 0.2, col: (j) => salmones[(j * 5 + i) % 6], pie: 0.8, s0: sem,
           tapa: { h: 0.075, vuelo: 0.045, col: (j) => tapasPotosi[Math.floor(ruido(sem + j * 3.1) * 5)] }, dentro: h,
         })
@@ -597,7 +597,7 @@ function tramoPotosi(L, bahias, pinos = []) {
         for (const k of lados) for (const q of [-0.36, 0.02, 0.34]) prisma(c + q * len, h + 0.02, k * (hw - 0.1), 0.09, 0.06, 0.302, M.murete, 0xd8cfc1, { caras: 'fdt' })
         // Cuerpo central escalonado, de tapa encalada
         const lenUp = Math.min(5.6, len * 0.28)
-        muro(redondeado(c, lenUp - 0.1, hw * 1.88 - 0.2, 0.4, 2), {
+        muro(redondeado(c, lenUp - 0.1, hw * 1.88 - 0.2, 0.4, isPhone() ? 1 : 2), {
           y0: h, h: hAlto - h, f: 0.2, col: (j) => salmones[(j * 5 + i + 2) % 6], pie: 0.9, s0: sem + 9,
           tapa: { h: 0.08, vuelo: 0.035, col: (j) => (j % 3 ? 0xd9d1c3 : 0xcdc3b3) }, dentro: hAlto,
         })

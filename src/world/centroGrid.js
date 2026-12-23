@@ -17,5 +17,5 @@ export {
 } from './calleCentroRuntime'
 export { alzado } from './alzado'
 export { materialesCentro } from './materialesCentro'
-export { conNorte } from './noreste/acabados'
+export { abrirNorte, conNorte } from './noreste/acabados'
 export { rodaduras, marcasCentro } from './pavimentoCentro'

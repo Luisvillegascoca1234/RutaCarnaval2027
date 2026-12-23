@@ -1,18 +1,19 @@
 import * as T from 'three'
 import { isCoarse, isPhone } from '../gpuMemory'
+import { swatches } from '../materialesCentro'
 
 // Materiales del norte de la Villarroel: medianas, regimiento, hospital y vía.
-// Ocho muestras periódicas dibujadas aquí, en capas de una misma textura. El
+// Nueve muestras periódicas dibujadas aquí, en capas de una misma textura. El
 // primer canal es la luz de la superficie (la mitad del rango es el tinte tal
 // cual) y el segundo su relieve, que mueve la normal: las juntas, la piedra y la
 // teja responden al sol de cada muro. Las coordenadas van en metros, así que un
 // solo paño cubre un muro entero sin que la muestra se estire.
 const { sin, cos, abs, floor, min, max, sqrt, hypot, PI } = Math
-const capas = ['bloque', 'murete', 'sillar', 'losa', 'tierra', 'revoque', 'teja', 'calamina']
-const medidas = [2.4, 2.4, 2.4, 3, 4, 4, 1.76, 2.4]
-const relieves = [.007, .009, .024, .004, .013, .0025, .036, .013]
+const capas = ['bloque', 'murete', 'sillar', 'losa', 'tierra', 'revoque', 'teja', 'calamina', 'ladrillo']
+const medidas = [2.4, 2.4, 2.4, 3, 4, 4, 1.76, 2.4, 2]
+const relieves = [.007, .009, .024, .004, .013, .0025, .036, .013, .01]
 // Las tintas del camuflaje se calculan al dibujar: no hay muestra que se repita.
-export const M = { ...Object.fromEntries(capas.map((c, i) => [c, i])), camuBloque: 8, camuRevoque: 9 }
+export const M = { ...Object.fromEntries(capas.map((c, i) => [c, i])), camuBloque: capas.length, camuRevoque: capas.length + 1 }
 const TRAMO = 512
 
 const suave = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -124,6 +125,16 @@ const muestra = {
       return [(1.02 + .34 * tono + .16 * (musgo[p] - .5) + .1 * (grano[p] - .5) - (lomo ? .16 * suave(.42, .62, abs(t)) : .34)) * (.5 + .5 * corte), .4 + .45 * perfil + .16 * (1 - b) * corte]
     }
   },
+  // Gambote de Oruro: hilada de 12,5 cm, mortero ancho y piezas mal cocidas.
+  ladrillo({ ruido, nube }) {
+    const canto = ruido(90, 161), grano = ruido(200, 162), picado = nube(26, 163), ancha = nube(4, 164)
+    return (x, y, p) => {
+      const f = floor(y / .125), X = x + (f % 2) * .125, k = floor(X / .25), d = min(X - k * .25, (k + 1) * .25 - X, y - f * .125, (f + 1) * .125 - y) - .006 + .008 * (canto[p] - .5)
+      const cara = suave(0, .006, d), g = grano[p] - .5, q = picado[p] - .5, tono = dado(f, k % 8, 165)
+      const barro = .84 + .3 * tono + .14 * g + .26 * q - (tono > .93 ? .3 : 0)
+      return [(barro * cara + (1.02 + .16 * g + .1 * q) * (1 - cara)) * (1 + .12 * (ancha[p] - .5)), cara * (.62 + .24 * q + .1 * g) + .12 + .1 * g * (1 - cara)]
+    }
+  },
   calamina({ ruido, nube }) {
     const lluvia = ruido(70, 142, 3), ancha = nube(6, 143)
     return (x, y, p) => {
@@ -148,8 +159,9 @@ function guijarros(luz, alto, n) {
   }
 }
 
-function hornear(n) {
-  const datos = new Uint8Array(n * n * 2 * capas.length), luz = new Float32Array(n * n), alto = new Float32Array(n * n), tejido = campos(n)
+function hornear(n, canales) {
+  // Sin relieve (teléfono) basta un canal: lo saltado va ya en la luz.
+  const datos = new Uint8Array(n * n * canales * capas.length), luz = new Float32Array(n * n), alto = new Float32Array(n * n), tejido = campos(n)
   capas.forEach((nombre, capa) => {
     const f = muestra[nombre](tejido), m = medidas[capa]
     for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
@@ -157,15 +169,20 @@ function hornear(n) {
       luz[k] = a; alto[k] = b
     }
     if (nombre === 'tierra') guijarros(luz, alto, n)
-    for (let k = 0, o = capa * n * n * 2; k < n * n; k++) { datos[o++] = min(255, max(0, luz[k] * 128)); datos[o++] = min(255, max(0, alto[k] * 200 + 20)) }
+    const mella = [0, .4, .22, 0, 0, 0, 0, 0, .1][capa]
+    for (let k = 0, o = capa * n * n * canales; k < n * n; k++) {
+      const h = min(255, max(0, alto[k] * 200 + 20))
+      if (canales > 1) { datos[o++] = min(255, max(0, luz[k] * 128)); datos[o++] = h } else datos[o++] = min(255, max(0, luz[k] * 128 * (1 - mella * (1 - suave(43, 84, h)))))
+    }
   })
   return datos
 }
 
 function cargar() {
-  const lado = isPhone() ? 192 : isCoarse() ? 256 : 512
-  const mapa = new T.DataArrayTexture(hornear(lado), lado, lado, capas.length)
-  mapa.format = T.RGFormat
+  const lado = isPhone() ? 160 : isCoarse() ? 256 : 512
+  const canales = isPhone() ? 1 : 2
+  const mapa = new T.DataArrayTexture(hornear(lado, canales), lado, lado, capas.length)
+  mapa.format = canales > 1 ? T.RGFormat : T.RedFormat
   mapa.wrapS = mapa.wrapT = T.RepeatWrapping
   mapa.magFilter = T.LinearFilter
   mapa.minFilter = T.LinearMipmapLinearFilter
@@ -222,8 +239,8 @@ export function conNorte(mat) {
       if(enMetros){
       float clase=floor(vMapUv.x/${TRAMO}.);
       vec2 lugar=vec2(vMapUv.x-clase*${TRAMO}.,vMapUv.y-64.);
-      float camu=step(7.5,clase);
-      float capa=camu>.5?(clase>8.5?5.:0.):clase;
+      float camu=step(${M.camuBloque}.-.5,clase);
+      float capa=camu>.5?(clase>${M.camuRevoque}.-.5?${M.revoque}.:0.):clase;
       float medida=${porMedida(medidas)};
       hondo=${porMedida(relieves)};
       sitio=vec3(lugar/medida,capa);
@@ -235,19 +252,23 @@ export function conNorte(mat) {
         vec2 q=lugar*vec2(1.75,2.35)+.42*(nubeNorte(lugar*3.7).ba-.5);
         vec4 a=nubeNorte(q),b=nubeNorte(q*1.07+vec2(31.4,17.7));
         vec4 c=nubeNorte(q*2.6+vec2(5.2,3.9));
-        vec3 k=tinte;
-        k=mix(k,tinte*vec3(1.66,1.86,2.62),mancha(a.r*.8+c.r*.2,.565));
-        k=mix(k,tinte*vec3(.42,.32,.29),mancha(a.g*.8+c.g*.2,.545));
-        k=mix(k,tinte*vec3(.075,.09,.15),mancha(b.b*.8+c.b*.2,.635));
+        // Cuatro pinturas: ocre, crema, pardo y negro, con el brillo del tinte.
+        float brillo=dot(tinte,vec3(.36,.54,.1))/.307;
+        vec3 k=tinte*vec3(.82,.8,.86);
+        k=mix(k,vec3(.68,.53,.29)*brillo,mancha(a.r*.8+c.r*.2,.56));
+        k=mix(k,vec3(.125,.056,.027)*brillo,mancha(a.g*.8+c.g*.2,.55));
+        k=mix(k,vec3(.018,.015,.013)*brillo,mancha(b.b*.8+c.b*.2,.605));
         tinte=k;
       }
       // Lo que ha saltado deja ver el mortero; en la piedra, la junta.
       float roto=capa<.5?.0:capa<1.5?1.:capa<2.5?.55:0.;
-      roto*=1.-smoothstep(.17,.33,pieza.g);
+      roto*=${isPhone() ? '0.' : '1.-smoothstep(.17,.33,pieza.g)'};
       tinte=mix(tinte,vec3(.36,.325,.285),roto*.72);
       if(capa>1.5&&capa<2.5)tinte*=mix(vec3(1.05,1.,.93),vec3(.95,1.,1.08),media.g);
-      if(capa>6.5)tinte=mix(tinte,tinte*vec3(1.02,.68,.5),smoothstep(.56,.8,ancha.b*.7+media.r*.3)*.5);
-      float paredes=capa<2.5||(capa>4.5&&capa<5.5)?1.:0.;
+      if(capa>6.5&&capa<7.5)tinte=mix(tinte,tinte*vec3(1.02,.68,.5),smoothstep(.56,.8,ancha.b*.7+media.r*.3)*.5);
+      float paredes=capa<2.5||(capa>4.5&&capa<5.5)||capa>7.5?1.:0.;
+      // El mortero del ladrillo es gris, no del color del barro.
+      if(capa>7.5)tinte=mix(vec3(dot(tinte,vec3(.36,.4,.24)))*vec3(1.12,1.04,.94),tinte,${isPhone() ? '.9' : 'smoothstep(.2,.42,pieza.g)'});
       tinte*=pieza.r*1.992;
       tinte*=.93+.14*ancha.r;
       // Salpicadura del pie: irregular y sólo en lo que toca el suelo.
@@ -279,15 +300,25 @@ const tinta = new T.Color()
 const resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
+// Lote de la celda que se está levantando (cityCore.js). Fuera de ella no hay
+// material de fachadas y quien dibuja pone un color liso.
+let abierto = null
+export const abrirNorte = (lote) => { abierto = lote }
+export const loteNorte = () => abierto
+
 // Cuadrilátero en coordenadas del mundo: a→b es la hilada y d queda arriba.
-// col admite un color o uno por vértice; s0 y y0 desplazan la muestra.
+// col admite un color o uno por vértice; s0 y y0 desplazan la muestra. Con una
+// lista en s0 las coordenadas de la muestra se dan hechas. Un nombre en lugar
+// del material toma esa celda del atlas del centro (cristal, visillo, cortina…).
 export function cara(lote, a, b, c, d, material, col, s0 = 0, y0 = 0) {
   const u = resta(b, a), L = sqrt(punto(u, u)) || 1, w = resta(d, a), e = u.map((q) => q / L), k = punto(w, e), v = w.map((q, i) => q - e[i] * k), H = sqrt(punto(v, v)) || 1
-  const n = lote.p.length / 3, base = material * TRAMO + 128
+  const n = lote.p.length / 3, base = material * TRAMO + 128, celda = swatches[material]
   ;[a, b, c, d].forEach((p, i) => {
     const r = resta(p, a)
     lote.p.push(...p)
-    lote.u.push(base + s0 + punto(r, e), 64 + y0 + punto(r, v) / H)
+    if (celda) lote.u.push(celda[i === 1 || i === 2 ? 1 : 0], celda[i > 1 ? 3 : 2])
+    else if (Array.isArray(s0)) lote.u.push(base + 256 + s0[i][0], 320 + s0[i][1])
+    else lote.u.push(base + s0 + punto(r, e), 64 + y0 + punto(r, v) / H)
     tinta.set(Array.isArray(col) ? col[i] : col)
     lote.c.push(tinta.r, tinta.g, tinta.b)
   })
@@ -295,10 +326,23 @@ export function cara(lote, a, b, c, d, material, col, s0 = 0, y0 = 0) {
   lote.metros = true
 }
 
+// Paño de una fachada (alzado.js) entre a0 y a1.
+export function pared(g, a0, a1, y0, y1, d, material, col) {
+  if (a1 - a0 < .02 || y1 - y0 < .02) return
+  if (!abierto) return g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, col)
+  cara(abierto, g.pt(a0, y0, d), g.pt(a1, y0, d), g.pt(a1, y1, d), g.pt(a0, y1, d), material, col, a0 + g.p.s0 % 60, y0)
+}
+// Pilar de fachada: frente, dos lados y dorso.
+export function pilar(g, a, l, y0, y1, d0, d1, material, col) {
+  if (!abierto) return g.box(a, (y0 + y1) / 2, (d0 + d1) / 2, l, y1 - y0, d1 - d0, col)
+  const p = (s, y, d) => g.pt(a + s * l / 2, y, d), lado = matiz(col, .92), v = a * 3.1
+  for (const [s, d, S, D, c] of [[-1, d1, 1, d1, col], [1, d1, 1, d0, lado], [1, d0, -1, d0, lado], [-1, d0, -1, d1, lado]]) cara(abierto, p(s, y0, d), p(S, y0, D), p(S, y1, D), p(s, y1, d), material, c, v % 40, y0)
+}
+
 export const matiz = (c, k) => tinta.set(c).multiplyScalar(k).getHex()
 
 // Piezas de un paseo (jardinesNorte.js) con estos materiales.
-export function piezas({ muestra: poner }) {
+export function piezas({ muestra: poner, paño }) {
   const caraP = (a, b, c, d, material, col, s0, y0) => poner(material, [a, b, c, d], col, s0, y0)
   // Prisma sin base. abajo oscurece el pie; caras elige frente, dorso, lados y tapa.
   const prisma = (s, y0, d, l, h, f, material, col, { giro = 0, abajo = 1, tapa = material, colTapa = col, s0 = s * 1.7, caras = 'fdlrt' } = {}) => {
@@ -329,7 +373,7 @@ export function piezas({ muestra: poner }) {
         const q = typeof tapa.col === 'function' ? tapa.col(i) : tapa.col, o = e + (tapa.vuelo ?? .03), y1 = alto + tapa.h
         caraP(en(i, o, alto), en(i + 1, o, alto), en(i + 1, o, y1), en(i, o, y1), material, q, s, 7)
         caraP(en(i, o, y1), en(i + 1, o, y1), en(i + 1, -o, y1), en(i, -o, y1), material, q, s, 7 + tapa.h)
-        caraP(en(i + 1, -o, dentro), en(i, -o, dentro), en(i, -o, y1), en(i + 1, -o, y1), material, matiz(q, .86), s, 7)
+        if (y1 - dentro > .09) caraP(en(i + 1, -o, dentro), en(i, -o, dentro), en(i, -o, y1), en(i + 1, -o, y1), material, matiz(q, .86), s, 7)
       } else {
         const q = matiz(c, 1.06)
         caraP(en(i, e, alto), en(i + 1, e, alto), en(i + 1, -e, alto), en(i, -e, alto), material, q, s, y0 + h)
@@ -338,5 +382,29 @@ export function piezas({ muestra: poner }) {
       s += dir[i][2]
     }
   }
-  return { cara: caraP, prisma, muro }
+  // Como caja(), con muestra y sin base.
+  const caja = (s, y, d, l, h, f, col, material = M.revoque, giro = 0) => prisma(s, y - h / 2, d, l, h, f, material, col, { giro })
+  // Suelo sobre un contorno cualquiera, con la muestra continua de lado a lado.
+  // Sin material (céspedes) queda liso, en el lote común.
+  const piso = (pts, y, material, col) => {
+    const v = pts.map(([a, b]) => new T.Vector2(a, b))
+    for (const t of T.ShapeUtils.triangulateShape(v, [])) {
+      const [a, b, c] = t.map((i) => v[i]), giro = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x), q = giro < 0 ? [a, b, c, c] : [a, c, b, b]
+      const r = q.map((p) => [p.x, y, p.y])
+      if (material == null) paño(...r, col)
+      else caraP(...r, material, col, q.map((p) => [p.x, p.y]))
+    }
+  }
+  // Lámina vertical de w por h centrada en c. eje dice hacia dónde mira ('s' o
+  // 'd') y k su sentido; plano es la cara del muro y vuela lo que sobresale.
+  const lamina = (eje, k, plano, c, y, w, h, vuela, material, col, s0) => {
+    const p = (q, v) => (eje === 'd' ? [c + k * q * w / 2, y + v * h / 2, plano + k * vuela] : [plano + k * vuela, y + v * h / 2, c - k * q * w / 2])
+    caraP(p(-1, -1), p(1, -1), p(1, 1), p(-1, 1), material, col, s0, y)
+  }
+  // Las cuatro caras de una garita o de una torre.
+  const garita = (s, d, l, f, y1, material, col, zocalo = .36) => {
+    prisma(s, zocalo, d, l, y1 - zocalo, f, material, col, { s0: s * 2.3 + 11 })
+    prisma(s, 0, d, l + .03, zocalo, f + .03, M.bloque, 0x2b2723)
+  }
+  return { cara: caraP, prisma, muro, caja, piso, lamina, garita }
 }
