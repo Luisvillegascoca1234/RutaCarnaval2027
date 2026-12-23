@@ -1,6 +1,7 @@
 // Pisos del resto de la ciudad: centro, norte, este y sur, vistos en foto cuadra a cuadra;
 // donde no hay foto, en la vista aérea. Las aceras y las marcas, en sus módulos.
-import { CEMENTO, HEXAGONAL, MOSAICO, TIERRA } from './tipos'
+import { losaNueva } from '../anchosPanamericana'
+import { CEMENTO, HEXAGONAL, HORMIGON, MOSAICO, TIERRA } from './tipos'
 
 export { aceras } from './ciudadAceras'
 export { marcas } from './ciudadMarcas'
@@ -116,6 +117,8 @@ export const calzadas = [
   [HEXAGONAL, 4.1, -1599.6, 528.7, -1494.5, 528.9, -1484.5, 531.2, -1287.3, 596.2, -1170.5, 595.9, claro],
   [HEXAGONAL, 3.1, -1586.3, 575, -1579.8, 551.9, claro], [HEXAGONAL, 4.5, -1501.5, 528.8, -1472, 577.5, claro],
   [HEXAGONAL, 4.5, -1557.6, 1299.3, -1500.6, 1318, claro], [HEXAGONAL, 5.1, -1490.7, 1313.4, -1406, 1333.6, claro],
+  // Segunda calzada de la Panamericana: losa de hormigón, en la vista aérea de 2025.
+  ...losaNueva.map((fila) => [HORMIGON, ...fila, claro]),
   // Ladera por la vista aérea: sin foto a pie de calle.
   [HEXAGONAL, 3.7, -1594, 619.4, -1570.1, 630.2, -1543.7, 650.6, -1472.2, 693.5, -1507.7, 722.1, claro], [HEXAGONAL, 3.7, -1507.7, 722.1, -1511.7, 702, -1518.2, 688.4, -1543.7, 650.6, claro],
   [HEXAGONAL, 3.3, -1485.6, 881.5, -1472.8, 776.6, -1479.4, 702.7, claro], [HEXAGONAL, 3.1, -1466, 371.4, -1446.7, 395.8, -1426, 419.4, -1414.5, 428.7, -1313.8, 489.5, claro],

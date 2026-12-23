@@ -1,5 +1,7 @@
 // Plazuela y canchas de la zona oeste, leídas en la imagen de satélite de 2026.
 // Las piezas siguen el terreno: y se mide desde el suelo de cada punto.
+import { jardineraPanamericana } from './jardineraPanamericana'
+
 const { sin, cos, PI, hypot, atan2, max, round } = Math
 const cal = 0xdcd5c6, hormigon = 0xb6afa2
 
@@ -143,6 +145,7 @@ function rendijas(conjunto) {
 export function plazuelasOeste(conjunto, altitude) {
   rendijas(conjunto)
   muroPanamericana(conjunto, altitude)
+  jardineraPanamericana(conjunto)
   plazuelaBaptista(conjunto)
   naveTechada(conjunto, altitude)
   patioColegio(conjunto)

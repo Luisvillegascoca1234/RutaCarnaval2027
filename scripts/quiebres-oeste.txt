@@ -131,5 +131,4 @@ ancho|-1417|1390|13.9|Petot entre Murguía y Aldana, estimado: en anchos-medidas
 # Muros que no se mueven.
 fijo|-1008|1204|62|plaza 10 de Febrero y su frente sur, dibujados con su propia base en bordePlaza.js y frentePlaza.js
 fijo|-1061|1190|47|muro de fondo de la Gobernación, la recova y su acera cuelgan de él
-fijo|-1410|1590|12|isleta de la Panamericana con Camacho, su bordillo roza el de la cuadra
 fijo|-1041|649|6|boca del pasaje de 2,3 m en Washington

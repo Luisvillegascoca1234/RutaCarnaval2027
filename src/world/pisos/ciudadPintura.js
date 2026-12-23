@@ -1,3 +1,4 @@
+import { jardineras } from '../anchosPanamericana'
 import { random } from '../path'
 import { BREA, GRIETA, PARCHE, PARCHE_VIEJO, PIEL, TAPA, tonoDeParche } from './pintura'
 import { cuadra, enLinea, red } from './red'
@@ -128,7 +129,25 @@ const LETRAS = [
   [[0, 0, 0, 1], [0, 1, 1, 1], [0, 0.52, 0.8, 0.52], [0, 0, 1, 0]],
 ]
 
+// Panamericana: cebras de Petot y de Camacho, de acera a acera por el hueco de la
+// jardinera, y el sombreado amarillo donde se juntan las dos calzadas.
+function panamericana(e) {
+  const [a, b, c] = jardineras
+  for (const [p, q, vieja, nueva] of [[a.at(-1), b[0], 8.6, 9], [b.at(-1), c[0], 9.4, 9]]) {
+    const L = hypot(q[0] - p[0], q[1] - p[1]), dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L, x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2
+    const giro = atan2(dx, dz)
+    for (const [semi, d] of [[vieja / 2 - 0.3, -vieja / 2 - 0.3], [nueva / 2 - 0.3, nueva / 2 + 0.3]])
+      pasoPeatonal(e, { punto: (s, t) => [x + dx * s - dz * (t + d), z + dz * s + dx * (t + d)], semi, giro, s: 0, color: BLANCO, semilla: round(abs(x + d)) })
+  }
+  const fin = c.at(-1), junta = [fin, [-1354.6, 1632], [-1347.6, 1645]]
+  junta.slice(1).forEach(([x, z], i) => {
+    const [u, v] = junta[i], L = hypot(x - u, z - v), n = round(L / 1.9)
+    for (let k = i ? 0 : 1; k < n; k++) e.poner(k % 4, u + ((x - u) * k) / n, v + ((z - v) * k) / n, atan2(x - u, z - v) + 0.95, 0.4, 3, AMBAR)
+  })
+}
+
 export function pintura(e) {
+  panamericana(e)
   const { arcos } = red(), medios = arcos.map((a) => enLinea(a.puntos, a.largo / 2))
   for (const [x, z, marcas] of cuadras) {
     let cual = 0

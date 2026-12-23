@@ -1,16 +1,17 @@
 import data from '../startBlocks'
 
 // Caminos cerrados de la ladera: pasan por el cerro, sin manzanas al lado.
-// Ancho y firme leídos en la imagen de satélite de 2026.
+// Ancho y firme leídos en la imagen de satélite de 2026. limpio: la roca no monta sobre el
+// bordillo; tope: alto del muro contra el que muere.
 const tierra = { talud: 0x94795a }, hormigon = { talud: 0x8f8577, muro: true }
 const asfalto = { borde: 0xb1aa9d, talud: 0x8c8172, muro: true }, losa = { borde: 0xb7ae9e, talud: 0x8f8372, muro: true }
 const vistos = {
-  '-1926,882': [6.4, tierra], '-1466,372': [7, hormigon], '-1851,998': [4, tierra], '-1718,1488': [7, losa],
+  '-1926,882': [6.4, tierra], '-1466,372': [7, hormigon], '-1851,998': [4, tierra], '-1718,1488': [7, losa], '-1581,1520': [9, { ...losa, limpio: true, tope: 1.5 }],
   'Av. Panamericana': [8.4, asfalto], 'Av. Panorámica': [7.6, losa], 'Av. del Minero': [7.6, losa], Baptista: [8, losa],
 }
 export const caminos = data.roads.flatMap(([nombre, tipo, q]) => {
   if (tipo < 5 || q.length < 2 || !q.some(([x, z]) => x < -1290 && z > 330 && z < 2000)) return []
-  const [ancho, firme] = vistos[nombre] ?? vistos[q[0].slice(0, 2).map(Math.round).join()] ?? [4.6, tierra]
+  const [ancho, firme] = vistos[q[0].slice(0, 2).map(Math.round).join()] ?? vistos[nombre] ?? [4.6, tierra]
   // Un punto cada cuatro metros, con su tangente.
   const puntos = []
   for (let i = 1; i < q.length; i++) {

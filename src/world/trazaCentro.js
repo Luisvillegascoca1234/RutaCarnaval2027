@@ -11,6 +11,7 @@ import { pisoCancha } from './canchaSoria'
 import { cerrarCallejonLaPlata, esCallejonFalsoLaPlata } from './muroLaPlata'
 import { parquesVillarroel } from './anchosVillarroel'
 import { parqueJacha } from './anchosJacha'
+import { calzadaNueva, contornoJardinera, jardineras } from './anchosPanamericana'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -64,6 +65,10 @@ function rotular([nombre,tipo,puntos]) {
 const partidas = {
   '142.29,376.5': medianaBrasil.map((m) => [0, isleta(...m)]),
   '25.62,361.27': [[0, plataformaTerminal]],
+  // Panamericana: la jardinera entre las dos calzadas sustituye a la cuña y a la isleta.
+  '-1559.42,1513.2': [[0, contornoJardinera(jardineras[0])]],
+  '-1558.24,1514.4': [[0, contornoJardinera(jardineras[1])]],
+  '-1409.46,1582.52': [[0, contornoJardinera(jardineras[2])]],
 }
 
 export default {
@@ -93,6 +98,7 @@ export default {
     ['Lira',5,[[-592.9,-124.9],[-457.17,-124.2]]],
     ['Av. Sargento Flores',6,[[-590.7,-193.2],[-448.66,-170.73]]],
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
+    ['Av. Panamericana',5,calzadaNueva],
     ...callesSur,
     ...callesNorte,
   ].map(centrarLaPaz).map(centrarNoreste).map(centrarOeste).map(centrarMedidos).map(centrarContinuos)

@@ -64,6 +64,15 @@ de piedra hasta el suelo. Van en la malla del cerro para compartir su niebla.
 La calzada del final de la Panamericana baja unos 7 m entre z 1375 y 1433, cuando la real sube unos 3. No se pisa y desde el
 límite del paseo queda tras el cambio de rasante.
 
+### Segunda calzada de la Av. Panamericana
+
+De la curva de Linares a la cancha Iuricancho la avenida tiene hoy dos calzadas. Las panorámicas son de 2015 y sólo muestran la
+vieja; la nueva se lee en la vista aérea de Esri de 2025 y en la de Google: losa de hormigón de unos 8 m, del lado del cerro, con
+una jardinera angosta en medio y pasos de peatones en Petot y Camacho. El trazado está en `src/world/anchosPanamericana.js`:
+ocupa el lugar de la cuña de roca y la isleta del mapa y recorta tres manzanas. Son supuestos el alto y el color de los muretes, el
+muro de piedra que ya tenía la manzana de Camacho y que las dos calzadas vayan casi a la misma cota. En la foto la losa sigue hasta
+`z 1722`; en el juego muere contra un muro en `z 1679`, porque ahí el cerro sube más que el real.
+
 ## Ancho de las calles
 
 El mapa abre casi todas las calles del mercado de arriba a 10,6 u 11,2 m. Estas se midieron de pie de muro a pie de muro en las

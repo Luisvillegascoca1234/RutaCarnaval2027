@@ -11,7 +11,7 @@ const tono = (c, k) => { const f = .9 + .2 * ((k * 7919 % 97) / 97); return [16,
 const suelo = (x, z) => max(altitude(x, z), cotaCerro(x, z))
 
 function perfil({ ancho, firme, puntos }) {
-  const m = ancho / 2, n = puntos.length, f = firme.muro ? .7 : .45
+  const m = ancho / 2, n = puntos.length, f = firme.limpio ? 1.05 : firme.muro ? .7 : .45
   const P = puntos.map(([x, z], i) => {
     const [a, b] = puntos[max(0, i - 1)], [c, d] = puntos[min(n - 1, i + 1)], l = hypot(c - a, d - b) || 1
     const u = -(d - b) / l, v = (c - a) / l
@@ -59,6 +59,7 @@ export function caminosLadera(conjunto) {
     for (let i = 0; i < P.length - 1; i += 10) {
       const tramo = P.slice(i, i + 11)
       if (!tramo.some((p, k) => k && p.visto && tramo[k - 1].visto)) continue
+      const cierra = firme.tope && i + 11 >= P.length
       const [X, Z] = [tramo[tramo.length >> 1].x, tramo[tramo.length >> 1].z]
       conjunto(X, Z, 0, () => ({ paño }) => {
         const en = (p, w, y) => [p.x + p.u * w - X, y, p.z + p.v * w - Z]
@@ -82,6 +83,13 @@ export function caminosLadera(conjunto) {
             cara(a, b, m, m + (firme.muro ? .12 : .7), [a.y + y, b.y + y], [pie(a), pie(b)], tono(firme.talud, i + k))
           }
         }
+        if (!cierra) return
+        // El muro del fondo, de lado a lado y con su canto.
+        const q = tramo.at(-1), h = q.y + firme.tope, bajo = (w) => min(q.y, suelo(q.x + q.u * w, q.z + q.v * w)) - .5
+        const g = .3, atras = ([x, y, z]) => [x + q.v * g, y, z - q.u * g]
+        const [A, B, C, D] = [en(q, -m, h), en(q, m, h), en(q, m, bajo(m)), en(q, -m, bajo(-m))]
+        paño(D, C, B, A, tono(firme.borde, 1)); paño(atras(C), atras(D), atras(A), atras(B), tono(firme.talud, 2))
+        paño(A, B, atras(B), atras(A), firme.borde); paño(C, atras(C), atras(B), B, firme.talud); paño(atras(D), D, A, atras(A), firme.talud)
       }, { cotaAbsoluta: true })
     }
   }
