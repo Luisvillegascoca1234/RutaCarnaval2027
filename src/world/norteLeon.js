@@ -44,8 +44,8 @@ const sites = [
   [-584, 12.49, 0xd47361],
   [-592, 6.66, 0xa49783],
   [-602, 3.59, blue],
-  [-613, 3.35, 0xb2a48c],
-  [-624, 3.35, 0xb2a48c],
+  [-613, 3.35, 0xa19070],
+  [-624, 3.35, 0xa19070],
   [-635, 13.55, 0xd69149],
   [-645, 4.02, 0xb7aa97],
   [-655, 3.5, 0xaa8a6c],
@@ -105,7 +105,7 @@ export function leonAt(m, side, dist) {
   return index < 0 ? undefined : index
 }
 export function leonPaint(id, tools) {
-  const { c, rand, rect, glass, rise, line, masonry, door, shop, sign, window, text, script, wash } =
+  const { c, rand, rect, glass, rise, line, masonry, door, shop, sign, window, text, script, wash, cartel, disco, relleno } =
     tools
   const [p, H, C] = sites[id]
   rect(0, 0, 512, 512, C)
@@ -119,66 +119,18 @@ export function leonPaint(id, tools) {
     rect(x, y, w, 2, '#fff4d499')
     rect(x, y + h - 2, w, 2, '#16151d58')
   }
-  function badge(x, y, r, col) {
-    c.beginPath()
-    c.arc(x, y, r, 0, 2 * Math.PI)
-    c.fillStyle = '#' + col.toString(16).padStart(6, '0')
-    c.fill()
-  }
-  function wall(y, h, mix) {
-    for (let j = 0; j < 450; j++)
-      rect(rand() * 511, y + rand() * h, rand() * 15, rand() * 5, mix ? '#fff8d437' : '#2014102a')
-    for (let j = 0; j < 8; j++)
-      wash(rand() * 507, y, 6 + rand() * 31, h * 0.72, '#1c170b32', '#301f1200')
-  }
+  const badge = (x, y, r, col, pintado) => disco(x, y, r, r, col, pintado)
   function low(x = 54, bar = 163, tone = brown) {
     rect(0, 436, 512, 76, 0x776558)
-    wall(364, 140, true)
     door(x, bar, 92, tone)
     window(x < 220 ? 286 : 66, 154, 135, 139, 4, true, C)
     rim(0, 10, 512, 19, C, 0.21)
   }
-  function scriptLogo(x, y, width, height) {
-    c.save()
-    c.font = 'italic bold ' + height + 'px Georgia'
-    c.textAlign = 'center'
-    c.textBaseline = 'middle'
-    c.fillStyle = '#fff5e6'
-    c.fillText('Coca-Cola', x, y, width)
-    c.strokeStyle = '#fff2e2'
-    c.lineWidth = height * 0.054
-    c.beginPath()
-    c.moveTo(x - width * 0.49, y + height * 0.438)
-    c.bezierCurveTo(
-      x - width * 0.224,
-      y + height * 0.107,
-      x - width * 0.2,
-      y + height * 0.91,
-      x + width * 0.28,
-      y + height * 0.271,
-    )
-    c.stroke()
-    c.restore()
-  }
-  function paper(x, y, w, h, tone) {
-    rect(x, y, w, h, tone)
-    for (let j = 0; j < 6; j++)
-      rect(
-        x + w * 0.1,
-        y + h * (0.1 + j * 0.142),
-        w * (0.49 + rand() * 0.38),
-        h * (j === 0 ? 0.161 : 0.061),
-        j === 0 ? 0xb52a38 : 0x4f5355,
-      )
-  }
+  const scriptLogo = (x, y, w, h) => text('Coca-Cola', x, y, w, h, 0xfff5e6)
+  const paper = cartel
   function posters(x, y, w, h, n) {
-    for (let j = 0; j < n; j++) {
-      c.save()
-      c.translate(x + rand() * w, y + rand() * h)
-      c.rotate(rand() * 0.24 - 0.12)
-      paper(0, 0, 9 + rand() * 8, 13 + rand() * 7, [0xebe8d4, 0xbdbecc, 0x8dbaca, 0xcabda4][j % 4])
-      c.restore()
-    }
+    for (let j = 0; j < n; j++)
+      cartel(x + rand() * w, y + rand() * h, 9 + rand() * 8, 13 + rand() * 7, [0xebe8d4, 0xbdbecc, 0x8dbaca, 0xcabda4][j % 4], rand() * 0.24 - 0.12)
   }
   if ([563, 569, 775, 781].includes(p)) {
     const big = p < 600,
@@ -268,11 +220,6 @@ export function leonPaint(id, tools) {
       badge(x, 116, 74, 0xd7dcdd)
       badge(x, 116, 72, 0x224a85)
       text('tigo', x, 108, 117, 60, cream)
-      c.beginPath()
-      c.arc(x, 114, 50, 0.44, 2.7)
-      c.strokeStyle = '#fcfbfc'
-      c.lineWidth = 3
-      c.stroke()
       c.restore()
     }
     if (p < 0) text('La señal de Bolivia', 147, 385, 271, 44, blue)
@@ -320,14 +267,6 @@ export function leonPaint(id, tools) {
       door(x, 204, 65, j === 0 ? 0x563d35 : 0x754f45)
       rect(x + 2, 209, 61, 32, 0x3b3433)
       for (let k = 0; k < 3; k++) rect(x + 7 + 19 * k, 212, 14, 26, 0x7b6b55)
-    }
-    for (let j = 0; j < 22; j++) {
-      let x = rand() * 511
-      for (let i = 0; i < 10; i++) {
-        const next = x + rand() * 43 - 21
-        line(x, 22 + 16 * i, next, 41 + 16 * i, '#6c645e83', 1.14)
-        x = next
-      }
     }
     rim(0, 5, 512, 12, 0xa3917e, 0.139)
     rim(0, 182, 512, 8, 0xb29c82, 0.093)
@@ -399,7 +338,6 @@ export function leonPaint(id, tools) {
       door(33, 193, 39, 0x804732)
       door(105, 196, 187, 0x89483b, 4)
       window(335, 202, 126, 84, 4, true, cream)
-      wall(168, 321)
       text('LLAMAMIENTO', 375, 305, 155, 24, 0x574137)
       text('HUARI', 388, 363, 177, 61, 0x956f53)
       rect(0, 167, 512, 8, 0x917f6c)
@@ -439,7 +377,6 @@ export function leonPaint(id, tools) {
     }
     if (p === 729) {
       rect(341, 0, 171, 512, C)
-      wall(12, 486)
       script(377, 319, 17, 11)
     }
     if (p === 718) {
@@ -452,7 +389,6 @@ export function leonPaint(id, tools) {
   if (p === 741) {
     rect(0, 0, 512, 512, 0xafaa97)
     masonry(0, 0, 512, 512, 30, 16, true)
-    wall(0, 472)
     script(34, 267, 39, 16)
   }
   if (p === 752) {
@@ -522,8 +458,10 @@ export function leonPaint(id, tools) {
       shop(x + 23, 233, 79, 0xe9dc9f)
     }
     door(383, 209, 123, 0x245d9f, 2, true)
-    sign('Rosticería                       FRIAL', 9, 125, 493, 79, 0x27608d, cream, 0.349)
-    text('Central', 392, 187, 71, 20, cream)
+    sign('', 9, 125, 493, 79, 0x27608d, cream, 0.349)
+    text('Rosticería', 108, 164, 172, 46, cream)
+    text('FRIAL', 344, 174, 164, 46, cream)
+    text('Central', 296, 142, 71, 16, cream)
     for (const x of [38, 281]) {
       for (let i = 0; i < 47; i++)
         badge(
@@ -590,13 +528,12 @@ export function leonPaint(id, tools) {
       door(275, 321, 88, brown)
       if (p === -592) {
         rect(0, 215, 512, 297, 0xe8e4d9)
-        c.fillStyle = '#609abd'
         c.beginPath()
         c.moveTo(0, 294)
         c.bezierCurveTo(186, 483, 261, 536, 512, 365)
         c.lineTo(512, 512)
         c.lineTo(0, 512)
-        c.fill()
+        relleno('#609abd')
         door(83, 324, 75, 0x913425)
         door(406, 332, 71, 0x43302d)
         window(238, 324, 83, 92, 4, true, brown)
@@ -609,8 +546,6 @@ export function leonPaint(id, tools) {
     }
   }
   if ([-613, -624].includes(p)) {
-    wall(0, 400)
-    wall(212, 287, true)
     script(44, 345, 14, 14)
     rim(0, 5, 512, 12, brown, 0.135)
     if (p === -613) door(414, 115, 83, blue)
@@ -636,7 +571,6 @@ export function leonPaint(id, tools) {
   }
   if (p === -645 || p === -655) {
     low(p === -655 ? 352 : 65, 202, p === -655 ? brown : iron)
-    wall(29, 302)
     script(129, 90, 20, 18)
   }
   if (p === -665) {
@@ -649,30 +583,26 @@ export function leonPaint(id, tools) {
         rect(x + 3 * k, 77, 0.9, 434, '#141b1779')
         rect(x + 3 * k + 1, 77, 0.8, 434, '#eee5d975')
       }
-      for (let j = 0; j < 35; j++)
-        rect(x + rand() * 34, 213 + rand() * 274, 4 + rand() * 4, 5 + rand() * 19, '#eadfd256')
     }
     rect(218, 68, 108, 444, 0xb9ab94)
     door(239, 137, 66, 0x673e32, 2)
     glass(237, 116, 70, 51, 4, brown, 0x473b31)
     posters(249, 208, 34, 152, 13)
     posters(64, 211, 137, 128, 15)
-    wall(77, 435)
   }
   if ([-698, -710, -722, -734].includes(p)) {
     rect(0, 340, 512, 172, 0x712c33)
     rim(0, 344, 512, 17, 0xeed2ba, 0.148)
     for (let x of [0, 493]) rim(x, 0, 19, 512, 0xbd886c, 0.184)
-    wall(3, 331)
     const xc = p === -722 ? 285 : p === -710 ? 104 : 258
     rect(xc - 117, 2, 234, 340, p === -710 || p === -722 ? 0xe0d8c8 : 0xb79070)
     if (p === -710 || p === -722) {
-      badge(xc, 182, 108, 0x344c60)
-      badge(xc, 182, 95, pale)
-      badge(xc, 182, 78, red)
-      badge(xc, 182, 71, 0x2d7485)
+      badge(xc, 182, 108, 0x344c60, true)
+      badge(xc, 182, 95, pale, true)
+      badge(xc, 182, 78, red, true)
+      badge(xc, 182, 71, 0x2d7485, true)
       if (p === -722) {
-        badge(xc, 182, 81, 0x304368)
+        badge(xc, 182, 81, 0x304368, true)
         line(xc, 129, xc, 232, pale, 6)
         line(xc - 55, 154, xc + 55, 154, pale, 5)
         for (let s of [-1, 1]) {
@@ -683,9 +613,9 @@ export function leonPaint(id, tools) {
         }
         text('UTO', xc, 265, 63, 17, pale)
       } else {
-        badge(xc, 182, 108, 0xdfd9c9)
-        badge(xc, 182, 62, 0x273b4b)
-        badge(xc, 182, 58, 0x5491a0)
+        badge(xc, 182, 108, 0xdfd9c9, true)
+        badge(xc, 182, 62, 0x273b4b, true)
+        badge(xc, 182, 58, 0x5491a0, true)
         for (let i = 0; i < 12; i++) {
           c.save()
           c.translate(xc, 182)
@@ -704,8 +634,6 @@ export function leonPaint(id, tools) {
         let a = (i * Math.PI) / 7
         if (p === -722) badge(xc + 86 * Math.sin(a), 182 + 86 * Math.cos(a), 4, 0x893636)
       }
-    } else {
-      wall(0, 301)
     }
     pane(xc - 104, 4, 211, 47, 0.061, 6, 0x615548)
     if (p === -698) {
@@ -736,7 +664,6 @@ export function leonPaint(id, tools) {
     rect(0, 2, 512, 291, C)
     rect(0, 295, 512, 212, 0x735d4c)
     masonry(0, 9, 512, 291, 15, 8, true)
-    wall(134, 355)
     script(65, 268, 29, 16)
     if (p === -767) {
       sign('MORA', 19, 93, 428, 129, 0x30608b)
@@ -777,7 +704,6 @@ export function leonPaint(id, tools) {
   }
   if ([-816, -822, -830, -840, -849].includes(p)) {
     if (p === -840) {
-      wall(3, 512)
       masonry(0, 0, 512, 512, 26, 14, true)
       for (let i = 0; i < 380; i++)
         rect(
@@ -830,14 +756,13 @@ export function leonPaint(id, tools) {
     }
     for (const x of [edge, edge + 157]) rim(x, 0, 10, 387, mirror ? 0x909a80 : 0xce7762, 0.45)
     if (!mirror) {
-      badge(259, 289, 22, blue)
-      badge(259, 288, 17, cream)
-      badge(259, 288, 13, 0x82a579)
-      badge(259, 288, 8, blue)
+      badge(259, 296, 19, blue)
+      badge(259, 296, 15, cream)
+      badge(259, 296, 11, 0x82a579)
       paper(62, 431, 16, 21, cream)
       paper(140, 449, 12, 18, cream)
-      text('UNIDAD EDUCATIVA', 256, 328, 141, 12, red)
-      text('MARIO FLORES', 256, 351, 137, 25, 0x20364a)
+      text('UNIDAD EDUCATIVA', 256, 347, 141, 11, red)
+      text('MARIO FLORES', 256, 368, 137, 23, 0x20364a)
       door(10, 392, 154, 0x6c828c, 4)
       script(199, 459, 15, 16)
     } else {
@@ -849,7 +774,6 @@ export function leonPaint(id, tools) {
     rect(0, 0, 512, 512, 0xece8df)
     rect(0, 420, 512, 92, 0xa8a090)
     masonry(0, 412, 512, 100, 24, 20, true)
-    wall(182, 225)
     rim(0, 59, 512, 8, C, 0.16)
     if (p === 952) door(76, 148, 183, 0x6f574d, 4)
     if (p === 976) {
@@ -868,8 +792,9 @@ export function leonPaint(id, tools) {
       else door(28 + i * 157, 306, 134, p === 987 ? 0x60554e : i === 0 ? 0xb5a78c : 0xb2645a, 2, true)
     }
     if (p === 987) {
-      sign('SERVICIOS', 123, 198, 273, 79, 0x623947)
-      text('internet', 249, 251, 113, 32, pale)
+      sign('', 123, 198, 273, 79, 0x623947)
+      text('SERVICIOS', 259, 225, 236, 36, cream)
+      text('internet', 259, 257, 113, 22, pale)
     } else rim(0, 258, 512, 21, 0xaa9c89, 0.659)
   }
   if (p === 1008 || p === 1017) {
@@ -892,7 +817,6 @@ export function leonPaint(id, tools) {
   }
   if (p === -1036 || p === -1030) {
     rect(0, 0, 512, 512, 0xa98e7a)
-    wall(0, 478)
     for (let k = 0; k < 3; k++) {
       window(12 + k * 165, 66, 133, 123, 3, true, 0x894e38)
       door(14 + k * 165, 318, 121, brown, 3)
@@ -913,7 +837,6 @@ export function leonPaint(id, tools) {
       sign('HELADOS', 19, 215, 170, 61, cream, red)
       shop(346, 307, 128, 0x99ad75)
     } else {
-      wall(7, 470, true)
       sign('STARD', 0, 184, 237, 119, 0x163859, 0x69be92, 0.361)
       text('Escuela de Conducción', 119, 205, 211, 19, cream, 'Georgia')
       sign('DANIEL', 333, 211, 177, 76, cream, red, 0.251)
@@ -927,7 +850,6 @@ export function leonPaint(id, tools) {
       text('PÚBLICO', 351, 292, 189, 76, blue)
     }
     if (p === -955) {
-      wall(3, 490)
       door(168, 152, 144, red, 2, true)
     }
     // De la tapia de campaña queda el paño central; los otros dos van repintados.
@@ -937,8 +859,6 @@ export function leonPaint(id, tools) {
       text('GOBERNADOR', 268, 260, 452, 89, cream)
       text('2020', 376, 354, 165, 77, cream)
     }
-    wall(26, 481, true)
-    wall(55, 432)
   }
   if ([-966, -975, -985, -996, -1007, -1015].includes(p)) {
     rect(0, 213, 512, 288, 0xe4dfd4)
@@ -950,14 +870,11 @@ export function leonPaint(id, tools) {
       rect(0, 0, 238, 512, 0xd5ae67)
       text('GARAJE', 110, 211, 221, 78, brown)
     }
-    wall(2, 496, true)
-    wall(103, 409)
     script(177, 365, 23, 18)
   }
   if (p === -1046) {
     low(399, 212, brown)
     door(22, 224, 179, 0x72706a, 3, true)
-    wall(35, 229)
   }
 }
 

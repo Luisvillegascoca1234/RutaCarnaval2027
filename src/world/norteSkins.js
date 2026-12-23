@@ -9,6 +9,9 @@ import { marketLots, marketAt, marketPaint, marketDetail } from './norteMercado'
 import * as T from 'three'
 import { isCoarse, isPhone, releaseCanvasOnUpload } from './gpuMemory'
 import { windowGlass } from './glass'
+import { surfaceFinish } from './patina'
+import { garabato } from './firmasAerosol'
+import { cursiva } from './letraCursiva'
 import city from './startBlocks'
 import { nearest, sample, random } from './path'
 import { splitFrontage } from './frontage'
@@ -227,6 +230,7 @@ const masonryTiles = new Map()
 const patternCache = new WeakMap()
 const noopGrad = { addColorStop() {} }
 const noopCtx = {
+  mudo: true,
   save() {},
   restore() {},
   beginPath() {},
@@ -255,6 +259,32 @@ const noopCtx = {
   createRadialGradient: () => noopGrad,
   createPattern: () => null,
 }
+// Lienzo sin pintura para la pasada que sólo recoge el relieve y los rótulos.
+// Lleva la cuenta de los giros y escalas, como hace el de verdad.
+function lienzoMudo() {
+  const pila = []
+  let m = [1, 0, 0, 1, 0, 0]
+  const por = (a, b, c, d, e, f) => {
+    const [A, B, C, D, E, F] = m
+    m = [A * a + C * b, B * a + D * b, A * c + C * d, B * c + D * d, A * e + C * f + E, B * e + D * f + F]
+  }
+  return {
+    ...noopCtx,
+    save: () => pila.push(m),
+    restore: () => (m = pila.pop() || m),
+    translate: (x, y) => por(1, 0, 0, 1, x, y),
+    scale: (x, y) => por(x, 0, 0, y, 0, 0),
+    rotate: (g) => por(Math.cos(g), Math.sin(g), -Math.sin(g), Math.cos(g), 0, 0),
+    matriz: () => m,
+  }
+}
+const deBulto = !isPhone()
+let regla = null, cola = null
+function anchoTexto(msg, font) {
+  regla ??= document.createElement('canvas').getContext('2d')
+  regla.font = 'bold 100px ' + font
+  return regla.measureText(msg).width / 100
+}
 
 function getPattern(ctx, key, makeTile) {
   let map = patternCache.get(ctx)
@@ -275,41 +305,13 @@ function getPattern(ctx, key, makeTile) {
   return pat
 }
 
-let cachedSpeckles = null
 function clearPaintCaches() {
   for (const cv of masonryTiles.values()) {
     cv.width = 0
     cv.height = 0
   }
   masonryTiles.clear()
-  if (cachedSpeckles) {
-    for (const cv of cachedSpeckles) {
-      cv.width = 0
-      cv.height = 0
-    }
-    cachedSpeckles = null
-  }
 }
-function getSpeckles() {
-  if (cachedSpeckles) return cachedSpeckles
-  cachedSpeckles = [0, 1].map((idx) => {
-    const cv = document.createElement('canvas')
-    cv.width = cv.height = 512
-    const g = cv.getContext('2d')
-    const r = random(36011 + idx * 7367)
-    for (let j = 0; j < 4500; j++) {
-      const x = r() * 512,
-        y = r() * 512,
-        w = r() * 2.91,
-        h = r() * 2.47
-      g.fillStyle = r() < 0.5 ? '#321c131b' : '#ffefda20'
-      g.fillRect(x, y, w, h)
-    }
-    return cv
-  })
-  return cachedSpeckles
-}
-
 function getPebbleDash(ctx) {
   return getPattern(ctx, 'pebble4', () => {
     const cv = document.createElement('canvas')
@@ -347,20 +349,108 @@ function getFineSpeckle(ctx, key, seed, count, colA, colB, sx, sy, minW = 0) {
 // Every projecting piece takes its own UV crop from the elevation. The
 // recesses and support blocks therefore stay registered at any lot width.
 function elevation(c, id) {
-  const dry = c === noopCtx
+  const dry = !!c.mudo
   const rand = random(id * 7367 + 36011)
-  const relief = []
-  function rect(x, y, w, h, t) {
+  const relief = [], piezas = [], firmas = [], rejas = [], carteles = []
+  const origen = dry ? null : c.getTransform()
+  const matriz = () => {
+    if (dry) return c.matriz()
+    const t = c.getTransform(), k = origen.a
+    return [t.a / k, t.b / k, t.c / k, t.d / k, (t.e - origen.e) / k, (t.f - origen.f) / k]
+  }
+  const recto = () => matriz().every((v, i) => Math.abs(v - (i === 0 || i === 3 ? 1 : 0)) < 1e-6)
+  // Las piezas de encima tapan a las de abajo: manda la última que cubre el punto.
+  const fondo = (x, y) => {
+    for (let k = relief.length - 1; k >= 0; k--) {
+      const [a, b, w, h, , d] = relief[k]
+      if (x >= a && x <= a + w && y >= b && y <= b + h) return d
+    }
+    return 0.024
+  }
+  // Lo que se pinta después encima de un rótulo o de un disco lo quita.
+  function tapar(x, y, w, h) {
+    const [a, b, e, d, tx, ty] = matriz()
+    const xs = [x, x + w].flatMap((u) => [y, y + h].map((v) => [a * u + e * v + tx, b * u + d * v + ty]))
+    const X0 = Math.min(...xs.map((p) => p[0])), X1 = Math.max(...xs.map((p) => p[0]))
+    const Y0 = Math.min(...xs.map((p) => p[1])), Y1 = Math.max(...xs.map((p) => p[1]))
+    for (let k = piezas.length - 1; k >= 0; k--) {
+      const { X, Y } = piezas[k]
+      if (X > X0 && X < X1 && Y > Y0 && Y < Y1) piezas.splice(k, 1)
+    }
+  }
+  // Letras y discos salen de la pared en geometría: en el atlas cada punto cubre
+  // de cuatro a ocho centímetros. Los que se pisan se escalonan un centímetro.
+  function pieza(o, rx, ry) {
+    const m = matriz(), X = m[0] * o.x + m[2] * o.y + m[4], Y = m[1] * o.x + m[3] * o.y + m[5]
+    const RX = Math.abs(m[0]) * rx + Math.abs(m[2]) * ry, RY = Math.abs(m[1]) * rx + Math.abs(m[3]) * ry
+    let capa = 0
+    for (const p of piezas)
+      if (Math.abs(p.X - X) < p.RX + RX && Math.abs(p.Y - Y) < p.RY + RY) capa = Math.max(capa, p.capa + 1)
+    piezas.push({ ...o, m, X, Y, RX, RY, capa, d: fondo(X, Y) + 0.016 + 0.01 * capa })
+  }
+  function tinta(x, y, w, h, t) {
     if (dry) return
+    // Las veladuras no cambian de qué es el punto que tapan.
+    const vela = typeof t === 'object' || t.length === 9, modo = c.globalCompositeOperation
+    if (vela) c.globalCompositeOperation = 'source-atop'
     c.fillStyle = typeof t === 'number' ? rgb(t) : t
     c.fillRect(x, y, w, h)
+    c.globalCompositeOperation = modo
+  }
+  // El alfa del atlas dice de qué es cada punto: 1, vidrio o sin decir; 0,94,
+  // chapa, madera o letrero; 0,75, revoque; 0,5, ladrillo. Un 3 % menos avisa de
+  // que ahí el dibujo es curvo. `patina.js` pone encima la textura fina.
+  function rebajar(x, y, w, h, parte) {
+    c.save()
+    c.globalCompositeOperation = 'destination-out'
+    c.fillStyle = `rgba(0,0,0,${parte})`
+    c.fillRect(x, y, w, h)
+    c.restore()
+  }
+  function rect(x, y, w, h, t) {
+    // Las motas sueltas salían como rayas barridas; el grano lo pone `patina.js`.
+    if (typeof t === 'string' && t.length === 9 && w < 17 && h < 17) return
+    if (typeof t === 'number') tapar(x, y, w, h)
+    if (dry) return
+    tinta(x, y, w, h, t)
+    if (typeof t !== 'number' || w < 150 || h < 34) return
+    rebajar(x, y, w, h, Math.max(t >> 16, (t >> 8) & 255, t & 255) > 88 ? 0.25 : 0.06)
+  }
+  // Pintura de canto curvo sobre la pared: rellena el trazado abierto y avisa de
+  // que ese canto no debe salir a escalones.
+  function relleno(col) {
+    if (dry) return
+    c.globalCompositeOperation = 'source-atop'
+    c.fillStyle = typeof col === 'number' ? rgb(col) : col
+    c.fill()
+    c.globalCompositeOperation = 'source-over'
+    suave()
+  }
+  function suave() {
+    if (dry) return
+    c.save()
+    c.globalCompositeOperation = 'destination-out'
+    c.strokeStyle = '#00000008'
+    c.lineWidth = 8 + (c.lineWidth > 2 ? c.lineWidth : 0)
+    c.stroke()
+    c.restore()
+  }
+  function disco(x, y, rx, ry, col, pintado = false) {
+    const suelto = !pintado && Math.max(rx, ry) > 9
+    if (!dry) {
+      const k = suelto ? 0.95 : 1
+      c.beginPath()
+      c.ellipse(x, y, rx * k, ry * k, 0, 0, Math.PI * 2)
+      relleno(col)
+    }
+    if (suelto) pieza({ x, y, rx, ry, col: typeof col === 'number' ? col : parseInt(col.slice(1), 16) }, rx, ry)
   }
   function wash(x, y, w, h, a, b) {
     if (dry) return
     const g = c.createLinearGradient(x, y, x, y + h)
     g.addColorStop(0, a)
     g.addColorStop(1, b)
-    rect(x, y, w, h, g)
+    tinta(x, y, w, h, g)
   }
   function line(x, y, u, v, col, k = 1) {
     if (dry) return
@@ -369,20 +459,30 @@ function elevation(c, id) {
     c.lineTo(u, v)
     c.strokeStyle = typeof col === 'number' ? rgb(col) : col
     c.lineWidth = k
+    const modo = c.globalCompositeOperation
+    c.globalCompositeOperation = 'source-atop'
     c.stroke()
+    c.globalCompositeOperation = modo
+    if (k > 1.9 && Math.abs(u - x) > 1.5 && Math.abs(v - y) > 1.5) suave()
   }
+  // Los rótulos se levantan después con el alfabeto de `letreros.js`.
   function text(msg, x, y, w, h, col, font = 'Arial') {
-    if (dry) return
-    c.save()
-    c.textAlign = 'center'
-    c.textBaseline = 'middle'
-    c.font = 'bold ' + h + 'px ' + font
-    c.fillStyle = rgb(col)
-    c.fillText(msg, x, y, w)
-    c.restore()
+    const ancho = msg === 'Coca-Cola' ? w : Math.min(w, anchoTexto(msg, font) * h)
+    pieza({ msg, x, y, ancho, alto: h * 0.716, col }, ancho * 0.45, h * 0.3)
   }
   function masonry(x, y, w, h, bw, bh, dark = false) {
     if (dry) return
+    // El ladrillo chico lo dibuja el sombreador, hilada a hilada. Aquí queda
+    // sólo la cochura desigual, que es lo que se ve de lejos.
+    if (bw <= 17 && bh <= 9) {
+      rebajar(x, y, w, h, 0.34)
+      for (let k = Math.round((w * h) / 900); k > 0; k--)
+        tinta(x + rand() * (w - 20), y + rand() * (h - 7), 8 + rand() * 12, 3 + rand() * 4, rand() < 0.5 ? '#f0d4a712' : '#40201614')
+      return
+    }
+    // Los sillares de más de medio metro no existen en estas tapias: son revoque.
+    // El adobe y el bloque se adivinan debajo.
+    if (bw > 29 && bh > 15) return
     const key = `m:${bw}:${bh}:${dark ? 1 : 0}`
     const pat = getPattern(c, key, () => {
       const cols = 8,
@@ -422,54 +522,59 @@ function elevation(c, id) {
     c.rect(x, y, w, h)
     c.clip()
     c.translate(x, y)
+    if (dark && bh > 9) c.globalAlpha = 0.42
     c.fillStyle = pat
     c.fillRect(0, 0, w, h)
     c.restore()
   }
   function shadow(x, y, w, h, depth) {
     const d = 3 + depth * 38
-    rect(x + 2, y + 2, w, h, '#140b0726')
-    wash(x + 1, y + h - 1, w, d, '#22171194', '#23161000')
-    rect(x + w, y + 2, d * 0.2, h, '#24171020')
+    tinta(x + 2, y + 2, w, h, '#140b0716')
+    wash(x + 1, y + h - 1, w, d, '#22171180', '#23161000')
   }
   function rise(x, y, w, h, col, d = 0.14, paint = true) {
+    tapar(x, y, w, h)
     relief.push([x, y, w, h, col, d])
     shadow(x, y, w, h, d)
     if (paint) {
-      rect(x, y, w, h, col)
+      tinta(x, y, w, h, col)
+      if (!dry) rebajar(x, y, w, h, 0.06)
       wash(x, y, w, h, '#fffff41c', '#15131617')
-      rect(x, y, w, 0.9, '#ffffff7e')
+      tinta(x, y, w, 0.9, '#ffffff7e')
     }
   }
   function glass(x, y, w, h, n = 3, frame = iron, tint = 0x526670, curtains = false, grille = false) {
-    rect(x - 2, y - 2, w + 4, h + 4, 0x1b1919)
+    tapar(x, y, w, h)
+    tinta(x - 2, y - 2, w + 4, h + 4, 0x1b1919)
     wash(x, y, w, h, rgb(tint), '#242123')
     for (let i = 0; i < n; i++) {
       const a = x + (i * w) / n,
         b = w / n
       if (curtains && rand() < 0.65) {
-        rect(a, y, b * 0.92, h, rand() < 0.48 ? 0x9e7b63 : 0xa7977c)
-        for (let p = 1; p < b * 0.92; p += 3.7) rect(a + p, y, 1.42, h, '#36211e53')
+        tinta(a, y, b * 0.92, h, rand() < 0.48 ? 0x9e7b63 : 0xa7977c)
+        for (let p = 1; p < b * 0.92; p += 3.7) tinta(a + p, y, 1.42, h, '#36211e53')
       } else {
-        rect(a, y, b, h, rand() < 0.4 ? '#13101844' : '#aecdda16')
+        tinta(a, y, b, h, rand() < 0.4 ? '#13101844' : '#aecdda16')
         const k = 0.39 + rand() * 0.22
-        rect(a, y + k * h, b, (1 - k) * h, '#140e123e')
-        rect(a + 1, y + 4, b * 0.17, h * 0.49, '#a5c9cc20')
+        tinta(a, y + k * h, b, (1 - k) * h, '#140e123e')
+        tinta(a + 1, y + 4, b * 0.17, h * 0.49, '#a5c9cc20')
       }
-      rect(a, y, 2, h, frame)
-      rect(a + 0.5, y, 0.63, h, '#eae0c880')
+      tinta(a, y, 2, h, frame)
+      tinta(a + 0.5, y, 0.63, h, '#eae0c880')
     }
     wash(x, y, w, h * 0.28, '#12111890', '#14111a00')
-    if (grille) {
-      for (let i = 4; i < w; i += 6) rect(x + i, y, 1.65, h, iron)
-      for (let k = 6; k < h; k += 19) rect(x, y + k, w, 2, iron)
+    // De cerca la reja pintada se deshace. En el teléfono no hay sitio para más.
+    if (grille && deBulto && recto()) rejas.push([x, y, w, h, fondo(x + w / 2, y + h / 2)])
+    else if (grille) {
+      for (let i = 4; i < w; i += 6) tinta(x + i, y, 1.65, h, iron)
+      for (let k = 6; k < h; k += 19) tinta(x, y + k, w, 2, iron)
     }
-    rect(x, y + h * 0.271, w, 1.97, frame)
-    rect(x, y + h - 2, w, 2, frame)
+    tinta(x, y + h * 0.271, w, 1.97, frame)
+    tinta(x, y + h - 2, w, 2, frame)
   }
   function window(x, y, w, h, n = 3, grille = true, trim = cream) {
     shadow(x - 5, y - 5, w + 10, h + 10, 0.105)
-    rect(x - 5, y - 5, w + 10, h + 10, trim)
+    tinta(x - 5, y - 5, w + 10, h + 10, trim)
     glass(x, y, w, h, n, iron, blue, true, grille)
     rise(x - 7, y + h + 2, w + 14, 5, trim, 0.152)
     rise(x - 5, y - 6, 5, h + 8, trim, 0.071)
@@ -477,24 +582,37 @@ function elevation(c, id) {
   function door(x, y, w, col, n = 2, slats = false) {
     const h = 509 - y
     shadow(x, y, w, h, 0.156)
-    rect(x - 4, y - 5, w + 8, h + 6, black)
-    rect(x, y, w, h, col)
+    tapar(x, y, w, h)
+    tinta(x - 4, y - 5, w + 8, h + 6, black)
+    tinta(x, y, w, h, col)
+    if (!dry) rebajar(x - 4, y - 5, w + 8, h + 6, 0.06)
     if (slats) {
       for (let j = 0; j < h; j += 4.5) {
-        rect(x, y + j, w, 1.4, '#1d0b0948')
-        rect(x, y + j + 1.5, w, 0.67, '#ffeece55')
+        tinta(x, y + j, w, 1.4, '#1d0b0948')
+        tinta(x, y + j + 1.5, w, 0.67, '#ffeece55')
       }
     } else {
       for (let i = 0; i < n; i++) {
         const a = x + (w * i) / n,
           b = w / n
-        rect(a, y, 1, h, black)
-        rect(a + 3, y + 5, b - 6, h - 9, '#37190723')
-        rect(a + 4, y + 7, b - 8, h - 13, '#ffeaad0c')
-        for (let j = 0; j < 35; j++)
-          rect(a + rand() * b, y + rand() * h, rand() * 4, rand() * 3, '#efd1a333')
+        tinta(a, y, 1, h, black)
+        if (b > 44) {
+          // Portón de plancha: bastidor y tres paños.
+          tinta(a + 3, y + 5, b - 6, h - 9, '#1c100a2e')
+          for (let k = 1; k < 3; k++) {
+            tinta(a + 1, y + (h * k) / 3, b - 1, 3, rgb(col) + 'ff')
+            tinta(a + 1, y + (h * k) / 3 + 3, b - 1, 1.4, '#120a0a58')
+          }
+          tinta(a + b / 2 - 1.5, y + 5, 3, h - 9, rgb(col) + 'ff')
+          continue
+        }
+        // Hoja de tableros: dos altos arriba y uno apaisado al pie.
+        for (const [v, t] of [[0.17, 0.3], [0.51, 0.24], [0.8, 0.15]]) {
+          tinta(a + b * 0.17, y + h * v, b * 0.66, h * t, '#1a0c065c')
+          tinta(a + b * 0.17 + 1.6, y + h * v + 2.2, b * 0.66 - 1.6, h * t - 2.2, '#ffe9c21f')
+        }
       }
-      rect(x + w * 0.47, y + h * 0.58, 5, 6, 0xc1ae85)
+      tinta(x + w * 0.47, y + h * 0.58, 5, 6, 0xc1ae85)
     }
     wash(x, y, w, h, '#15131a00', '#26161151')
     rise(x - 4, y - 8, w + 8, 6, stone, 0.157)
@@ -502,13 +620,13 @@ function elevation(c, id) {
     rise(x + w, y, 3, h, iron, 0.073)
   }
   function shop(x, y, w, tone) {
-    rect(x - 5, y - 7, w + 10, 514 - y, tone)
-    rect(x, y, w, 510 - y, 0x261f1d)
+    tinta(x - 5, y - 7, w + 10, 514 - y, tone)
+    tinta(x, y, w, 510 - y, 0x261f1d)
     for (let k = 0; k < 4; k++) {
       const v = y + ((505 - y) * (k + 1)) / 5
       for (let j = 0; j < 11; j++) {
         const height = 8 + rand() * (505 - y) * 0.106
-        rect(
+        tinta(
           x + 4 + ((w - 8) * j) / 11,
           v - height,
           (w - 8) / 12,
@@ -516,57 +634,33 @@ function elevation(c, id) {
           [0x7a3431, 0xbca451, 0x4f7670, 0xb2834a, 0xd9d1b5][Math.floor(rand() * 5)],
         )
       }
-      rect(x, v, w, 3, 0x926744)
+      tinta(x, v, w, 3, 0x926744)
     }
     wash(x, y, w, (510 - y) * 0.5, '#0c0707ad', '#09080729')
-    for (let j = 0; j < 6; j++) rect(x, y + j * 4, w, 3, tone)
+    for (let j = 0; j < 6; j++) tinta(x, y + j * 4, w, 3, tone)
     rise(x - 3, 449, w + 6, 61, tone, 0.34)
     rise(x - 6, 443, w + 12, 7, stone, 0.45)
   }
   function sign(name, x, y, w, h, col, ink = white, depth = 0.16) {
     rise(x, y, w, h, col, depth)
-    rect(x + 2, y + 2, w - 4, 1.6, ink)
-    rect(x + 2, y + h - 3, w - 4, 1.5, ink)
-    text(name, x + w / 2, y + h * 0.548, w * 0.908, h * 0.648, ink)
+    tinta(x + 2, y + 2, w - 4, 1.6, ink)
+    tinta(x + 2, y + h - 3, w - 4, 1.5, ink)
+    if (name) text(name, x + w / 2, y + h * 0.548, w * 0.908, h * 0.648, ink)
   }
   function script(x, y, k, n) {
-    c.save()
-    c.translate(x, y)
-    c.rotate(-0.083)
-    c.strokeStyle = '#36221d6e'
-    c.lineWidth = 1.41
-    c.beginPath()
-    c.moveTo(0, k * 0.51)
-    for (let j = 0; j < n; j++)
-      c.bezierCurveTo(
-        j * k * 0.4 + rand() * k,
-        rand() * k - k * 0.59,
-        j * k * 0.4 - k * 0.23,
-        rand() * k + k * 0.25,
-        (j + 1) * k * 0.4,
-        k * 0.45,
-      )
-    c.stroke()
-    c.restore()
+    if (recto()) firmas.push([x, y, k, n, fondo(x, y)])
+    else for (let j = 0; j < n * 4 + 1; j++) rand()
   }
   function corrugated(x, y, w, h, mix) {
     const bw = w / mix.length
     for (let j = 0; j < mix.length; j++) {
       const a = x + j * bw
-      rect(a, y, bw + 0.4, h, mix[j])
+      tinta(a, y, bw + 0.4, h, mix[j])
       for (let i = 0; i < bw; i += 4) {
-        rect(a + i, y, 1.54, h, '#37232140')
-        rect(a + i + 1.63, y, 1.07, h, '#fff3cc32')
+        tinta(a + i, y, 1.54, h, '#37232140')
+        tinta(a + i + 1.63, y, 1.07, h, '#fff3cc32')
         wash(a + i, y, rand() * 6, h * rand(), rand() < 0.5 ? '#a9432b6c' : '#dfaf8047', '#4f1b0f00')
       }
-      for (let i = 0; i < 144; i++)
-        rect(
-          a + rand() * bw,
-          y + h * rand(),
-          1 + rand() * 2,
-          rand() * 10,
-          rand() < 0.4 ? '#fff4d653' : '#9c482c69',
-        )
     }
   }
   const sand = 0xc5a477
@@ -744,11 +838,10 @@ function elevation(c, id) {
       [314, 'BOLIVIA'],
     ]) {
       c.save()
-      c.globalAlpha = 0.32
       c.translate(x, 404)
       c.scale(0.78, 1.55)
       c.rotate(-0.058)
-      text(word, 0, 0, 136, 16, 0x352f2b)
+      text(word, 0, 0, 136, 16, 0x8b8276)
       c.restore()
     }
     script(164, 414, 22, 3)
@@ -1113,15 +1206,11 @@ function elevation(c, id) {
     c.bezierCurveTo(97, 224, 166, 283, 512, 193)
     c.lineTo(512, 165)
     c.bezierCurveTo(191, 257, 57, 123, 0, 11)
-    c.fillStyle = '#34679d'
-    c.fill()
+    relleno('#34679d')
     for (let j = 0; j < 2; j++)
       for (const x of [31, 206, 379]) window(x, 39 + j * 134, 91, 62, 4, true, white)
     for (const x of [54, 359]) door(x, 379, 99, 0x8c7067, 3, true)
-    c.beginPath()
-    c.ellipse(259, 379, 69, 42, -0.11, 0, Math.PI * 2)
-    c.fillStyle = '#2b4e73'
-    c.fill()
+    disco(259, 379, 69, 42, 0x2b4e73)
     text('entel', 258, 382, 111, 38, white)
     rise(0, 1, 512, 14, white, 0.274)
   }
@@ -1172,8 +1261,7 @@ function elevation(c, id) {
       glass(147, 76, 217, 314, 6, 0x728481, 0x4c8888)
       c.beginPath()
       c.ellipse(255, 76, 108, 33, 0, Math.PI, Math.PI * 2)
-      c.fillStyle = '#47726f'
-      c.fill()
+      relleno('#47726f')
       for (let j = 1; j < 5; j++) rect(147, 74 + j * 63, 217, 4, iron)
       for (const x of [4, 104, 391, 491]) rise(x, 4, 9, 392, white, 0.453)
     }
@@ -1239,28 +1327,18 @@ function elevation(c, id) {
         window,
         text,
         script,
-        wash,
+        // Los churretes de cada pared ya los pone `patina.js`.
+        wash: (x, y, w, h, a, b) => (w > 47 || a.length < 9 || b.length < 9) && wash(x, y, w, h, a, b),
         shadow,
+        disco,
+        relleno,
+        curvo: (x, y, w, h) => dry || rebajar(x, y, w, h, 0.03),
+        cartel: (x, y, w, h, tono, giro = 0) => carteles.push([x, y, w, h, tono, giro, fondo(x + w / 2, y + h / 2)]),
       },
     )
   wash(0, 0, 512, 35, '#281b185f', '#26190e00')
   wash(0, 418, 512, 94, '#38201000', '#29190554')
-  for (let j = 0; j < 52; j++) {
-    const x = rand() * 512,
-      y = rand() < 0.47 ? 0 : rand() * 512
-    wash(x, y, rand() * 7, rand() * 107, '#311e101c', '#43251600')
-  }
-  if (!dry) {
-    const stamp = getSpeckles()[id & 1]
-    c.save()
-    const fx = id & 2 ? -1 : 1,
-      fy = id & 4 ? -1 : 1
-    c.translate(fx < 0 ? 512 : 0, fy < 0 ? 512 : 0)
-    c.scale(fx, fy)
-    c.drawImage(stamp, 0, 0)
-    c.restore()
-  }
-  plans[id] = relief
+  plans[id] = Object.assign(relief, { piezas, firmas, rejas, carteles })
 }
 
 // Party-room placard above the roller shutter. Give the type its own
@@ -1325,6 +1403,7 @@ function partySign(c) {
 export function createNorthPaint(scene, { progressive = false } = {}) {
   const coarse = isCoarse()
   const phone = isPhone()
+  const acabado = surfaceFinish()
   const bands = [
     { max: 420, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
     { max: 780, surfaces: [], minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity },
@@ -1434,12 +1513,15 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
     }
     if (phone) clearPaintCaches()
     const positions = [],
+      obras = [],
       uv = [],
       indices = []
+    let obra = 14
     function image(id, pt, d, x = 0, y = 0, w = 512, h = 512) {
       const k = positions.length / 3
       const p = (a, b) => pt(a / 512, b / 512, d)
       positions.push(...p(x, y + h), ...p(x + w, y + h), ...p(x + w, y), ...p(x, y))
+      obras.push(obra, obra, obra, obra)
       indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
       const u = (a) => ((id % cols) + (1.2 + a * 0.9953125) / 512) / cols
       const v = (b) => 1 - (Math.floor(id / cols) + (1.2 + b * 0.9953125) / 512) / rows
@@ -1447,6 +1529,11 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
     }
     for (const [id, pt, depth] of band.surfaces) {
       const slot = slots.get(id)
+      // Revoque viejo en las casas bajas; la parte decimal reparte las manchas.
+      const [X, , Z] = pt(0.5, 0.5, 0), suerte = Math.abs(Math.sin(X * 12.9 + Z * 78.2) * 437.5) % 1
+      // Las tapias y casas de un piso son las más gastadas.
+      const casa = studies[id][1] > 5 ? 0.02 + 0.96 * suerte : (0.07 + 0.38 * suerte + (Math.floor(suerte * 997) % 3)) / 3.77
+      obra = (studies[id][1] > 10 ? 14 : 15) + casa
       image(slot, pt, depth)
       if (id === villarroelStart + 3) {
         image(slots.get(-1), (u, v, d) => pt((361 + 143 * u) / 512, (324 + 49 * v) / 512, d), 0.774)
@@ -1456,13 +1543,16 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
     const geo = new T.BufferGeometry()
     geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    geo.setAttribute('materia', new T.Float32BufferAttribute(obras, 1))
     geo.setIndex(indices)
     geo.computeVertexNormals()
     const tex = releaseCanvasOnUpload(new T.CanvasTexture(canvas))
     tex.anisotropy = 4
     tex.colorSpace = T.SRGBColorSpace
     const mat = new T.MeshLambertMaterial({ side: T.DoubleSide, map: tex })
-    windowGlass(scene, mat)
+    windowGlass(scene, acabado.finish(mat, 'mascara'))
+    const clave = mat.customProgramCacheKey
+    mat.customProgramCacheKey = () => clave() + '-mascara'
     const mesh = new T.Mesh(geo, mat)
     mesh.name = 'Frentes de la avenida 6 de Agosto'
     mesh.receiveShadow = true
@@ -1512,6 +1602,7 @@ export function createNorthPaint(scene, { progressive = false } = {}) {
     update,
     preloadAt: update,
     dispose() {
+      acabado.dispose()
       for (const band of bands) {
         if (!band.mesh) continue
         scene.remove(band.mesh)
@@ -1532,7 +1623,7 @@ export function bespoke(data) {
   } = data
   const W = w.width,
     S = W / 2
-  if (!plans[id]) elevation(noopCtx, id)
+  if (!plans[id]) elevation(lienzoMudo(), id)
   for (const [x, y, width, height, col, d] of plans[id]) {
     box(
       ((256 - x - width / 2) * W) / 512,
@@ -1543,6 +1634,49 @@ export function bespoke(data) {
       d + 0.018,
       col,
     )
+  }
+  const px = W / 512, py = (h - 0.12) / 512
+  for (const { msg, x, y, ancho, alto, rx, ry, col, m, d } of plans[id].piezas) {
+    const en = (u, v) => [(256 - m[0] * u - m[2] * v - m[4]) * px, h - (m[1] * u + m[3] * v + m[5]) * py, d]
+    if (msg === 'Coca-Cola') {
+      cola ??= cursiva(msg, isPhone() ? 1 : 3)
+      const A = Math.min(ancho * px, alto * 1.25 * py * cola.proporcion), H = A / cola.proporcion
+      for (const t of cola.tiras) quad(...t.map(([u, v]) => en(x + (u * H - A / 2) / px, y - (v * H - H / 2) / py)), col)
+    } else if (msg) quad.texto?.(msg, ancho * px, alto * py, (a, b) => en(x + a / px, y - b / py), col)
+    else
+      for (let k = 0, n = deBulto ? 16 : 9; k < n; k++) {
+        const [p, q, r] = [k, k + 0.5, k + 1].map((t) => en(x + rx * Math.cos((t * 2 * Math.PI) / n), y + ry * Math.sin((t * 2 * Math.PI) / n)))
+        quad(en(x, y), r, q, p, col)
+      }
+  }
+  const X = (x) => (256 - x) * px, Y = (y) => h - y * py
+  const barra = (x, y, w, h, d, col) => quad([X(x + w), Y(y + h), d], [X(x), Y(y + h), d], [X(x), Y(y), d], [X(x + w), Y(y), d], col)
+  for (const [x, y, ancho, alto, d] of plans[id].rejas) {
+    const n = Math.max(2, Math.round((ancho * px) / 0.13)), grueso = 0.016 / px
+    for (let i = 0; i <= n; i++) barra(x + ((ancho - grueso) * i) / n, y, grueso, alto, d + 0.05, 0x2f2b2d)
+    const m = Math.max(1, Math.round((alto * py) / 0.42)), canto = 0.024 / py
+    for (let i = 0; i <= m; i++) barra(x, y + ((alto - canto) * i) / m, ancho, canto, d + 0.042, 0x37322f)
+  }
+  // Papeles pegados: hoja, titular y renglones, cada uno un poco torcido.
+  for (const [k, [x, y, ancho, alto, tono, giro, d]] of plans[id].carteles.entries()) {
+    const c = Math.cos(giro), s = Math.sin(giro), A = ancho * px, B = alto * py
+    const hoja = (u, v, a, b, e, col) => {
+      const q = (i, j) => [X(x) - (i * c + j * s) * A, Y(y) - (j * c - i * s) * B, d + e]
+      quad(q(u + a, v + b), q(u, v + b), q(u, v), q(u + a, v), col)
+    }
+    hoja(0, 0, 1, 1, 0.012 + 0.002 * (k % 4), tono)
+    const e = 0.021 + 0.002 * (k % 4)
+    hoja(0.08, 0.07, 0.84, 0.2, e, [0xa8303a, 0x2d4f86, 0x3b3636, 0xb5652b][k % 4])
+    hoja(0.1, 0.33, 0.45 + 0.3 * ((k * 0.37) % 1), 0.24, e, [0x8a96a0, 0xc79a6a, 0x6f8f76][k % 3])
+    if (deBulto) for (let i = 0; i < 3; i++) hoja(0.1, 0.65 + i * 0.1, 0.5 + 0.3 * ((k * 0.61 + i * 0.43) % 1), 0.035, e, 0x55565a)
+  }
+  for (const [x, y, k, n, d] of plans[id].firmas) {
+    const line = (a, b, u, v, e, size, col) => {
+      const q = size / (2 * Math.hypot(u - a, v - b) || 1), dx = (v - b) * q, dy = (a - u) * q
+      quad([a - dx, b - dy, e], [u - dx, v - dy, e], [u + dx, v + dy, e], [a + dx, b + dy, e], col)
+    }
+    const a = (x - 256) * px
+    garabato({ w, p: {}, line: (a, b, u, v, ...resto) => line(-a, b, -u, v, ...resto) }, a, a + Math.max(1.6, n * k * 0.5 * px), h - y * py, 0x2f2a30, d + 0.012)
   }
   if (id >= marketStart) return marketDetail(id - marketStart, data)
   if (id >= leonStart) return leonDetail(id - leonStart, data)

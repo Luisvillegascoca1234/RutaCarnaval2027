@@ -129,18 +129,12 @@ export function marketPaint(id, tools) {
     script,
     wash,
     rand,
+    disco,
+    curvo,
   } = tools
   const [p, H, C] = plots[id]
   const east = p > 0
   rect(0, 0, 512, 512, C)
-  function texture(y = 0, h = 512, n = 600) {
-    for (let j = 0; j < n; j++) {
-      const x = 512 * rand(),
-        z = y + rand() * h
-      rect(x, z, rand() * 7, rand() * 4, rand() < 0.5 ? '#efe9ce38' : '#34221126')
-      if (j % 31 === 0) wash(x, z, rand() * 3, rand() * 64, '#20181630', '#20130f00')
-    }
-  }
   function trim(x, y, w, h, t = light, d = 0.207) {
     rise(x, y, w, h, t, d)
     rect(x + 1, y, w - 2, 1.4, '#fff9e589')
@@ -156,12 +150,7 @@ export function marketPaint(id, tools) {
     rect(x, y, w, h, trim)
     wash(x, y, w, 18, '#1b101482', '#0c050600')
   }
-  function badge(x, y, r, col) {
-    c.beginPath()
-    c.arc(x, y, r, 0, Math.PI * 2)
-    c.fillStyle = '#' + col.toString(16).padStart(6, '0')
-    c.fill()
-  }
+  const badge = (x, y, r, col) => disco(x, y, r, r, col)
   function arc(x, y, w, h, t = light) {
     c.save()
     c.beginPath()
@@ -249,10 +238,13 @@ export function marketPaint(id, tools) {
   }
   if (p === 1125) {
     rect(0, 0, 512, 512, 0xe3e1d6)
+    c.globalCompositeOperation = 'source-atop'
     for (let j = 0; j < 130; j++) {
       rect(0, j, 374 - 342 * (j / 130) ** 2, 1.14, 0x2062a1)
       rect(0, 129 + j, 36 - 35 * (j / 130), 1.14, 0x2062a1)
     }
+    c.globalCompositeOperation = 'source-over'
+    curvo(0, 0, 400, 262)
     rect(0, 438, 512, 74, 0x264c7a)
     door(277, 241, 93, rust)
     badge(177, 281, 81, blue)
@@ -262,7 +254,6 @@ export function marketPaint(id, tools) {
     badge(436, 259, 52, blue)
     text('*10', 436, 261, 75, 41, cream)
     script(44, 386, 24, 6)
-    texture()
   }
   if (p === 1134) {
     window(42, 121, 123, 72, 4, true, 0x986858)
@@ -273,14 +264,12 @@ export function marketPaint(id, tools) {
     door(83, 349, 98, brown)
     door(245, 338, 76, rust)
     window(373, 329, 87, 88, 4, true, C)
-    texture(11, 491, 1601)
   }
   if (p === 1145) {
     masonry(0, 0, 512, 512, 26, 10, true)
     door(32, 159, 165, blue, 3)
     door(225, 109, 261, 0x9e483a, 3)
     sign('TRUPER', 216, 49, 276, 89, white, red)
-    texture()
   }
   if (p === 1156) {
     rect(0, 0, 512, 512, 0xd4d1c8)
@@ -347,7 +336,6 @@ export function marketPaint(id, tools) {
 
   if (p === -1055 || p === -1062) {
     rect(0, 394, 512, 118, 0xaf6757)
-    texture()
     for (let i = 0; i < 2; i++) {
       if (i === 0 && p === -1055) door(32, 186, 115, iron)
       else window(51 + i * 232, 172, 152, 111, 4, true, rust)
@@ -397,7 +385,6 @@ export function marketPaint(id, tools) {
 
   if (p === -1110 || p === -1115 || p === -1124) {
     slab(26, rust, 14)
-    texture(0, 497, 1431)
     if (p === -1124) {
       door(55, 142, 233, brown, 3)
       shop(337, 225, 117, 0x958157)
@@ -449,7 +436,6 @@ export function marketPaint(id, tools) {
   }
   if (p === -1157 || p === -1165) {
     masonry(0, 0, 512, 512, 36, 21, true)
-    texture()
     if (p === -1157) {
       door(170, 149, 266, red, 2, true)
       sign('FARMACIA', 117, 5, 371, 87, 0x287143)
@@ -478,7 +464,6 @@ export function marketPaint(id, tools) {
   }
   if (p === -1175 || p === -1186) {
     zinc(0, 512, 10)
-    texture()
     if (p === -1186) {
       door(340, 187, 76, brown, 1)
       c.beginPath()
@@ -519,7 +504,6 @@ export function marketPaint(id, tools) {
     if (p === 1248) sign('COMEDOR', 117, 259, 225, 27, cream, rust)
   }
   if (p === 1259 || p === 1269) {
-    texture(0, 492)
     for (let i = 0; i < 2; i++) {
       const x = 62 + i * 196
       glass(x, 61, 188, 119, 9, silver, 0x4f5759)
@@ -648,7 +632,6 @@ export function marketPaint(id, tools) {
       slab(y + 83, white, 6, 0.214)
     }
     for (let x of [1, 232, 474]) trim(x, 0, 35, 368, white, 0.252)
-    texture(0, 344, 637)
     slab(345, cream, 13, 0.412)
     if (left) {
       door(44, 357, 192, 0x60453a, 3, true)
@@ -677,7 +660,6 @@ export function marketPaint(id, tools) {
     }
     if (!side) trim(156, 2, 139, 379, 0xc3807d, 0.503)
     stall(408, 0x594039, 0x674b40)
-    texture(361, 149, 481)
   }
   if ([1389, 1392, 1403].includes(p)) {
     rect(0, 0, 512, 512, 0xaaa297)
@@ -699,7 +681,6 @@ export function marketPaint(id, tools) {
       }
       for (let u of [0.009, 0.468, 0.913]) trim(x + step * u, 3, step * 0.066, 349, 0xbdb5a8, 0.451)
     }
-    texture(0, 351)
     slab(345, C, 18, 0.71)
     stall(408, 0x7d6b4e, blue)
   }
@@ -761,7 +742,6 @@ export function marketPaint(id, tools) {
   }
   if (p === 1452) {
     masonry(0, 0, 512, 512, 57, 16, true)
-    texture(19, 491, 1163)
     slab(9, 0xbaab92, 21)
     window(14, 144, 129, 67, 3, true, 0x766e57)
     door(52, 327, 82, olive)
@@ -794,7 +774,6 @@ export function marketPaint(id, tools) {
   }
   if (p === 1479) {
     masonry(0, 0, 512, 512, 48, 22, true)
-    texture(12, 485, 1984)
     slab(12, 0xe3d6bb, 16)
     door(21, 223, 74, brown)
     door(171, 273, 86, iron)
@@ -806,7 +785,6 @@ export function marketPaint(id, tools) {
   if (p <= -1229 && p >= -1313) {
     rect(0, 363, 512, 149, 0x908781)
     masonry(0, 395, 512, 117, 23, 9, true)
-    texture()
     const open = [-1236, -1248, -1260].includes(p)
     if (open) {
       glass(16, 164, 305, 127, 11, iron, 0x707062)
@@ -828,7 +806,6 @@ export function marketPaint(id, tools) {
     script(155, 454, 22, 11)
   }
   if (p <= -1323) {
-    texture()
     const x = 109 + (id % 4) * 67
     zinc(0, 165, 15)
     if (p === -1342) {
