@@ -805,6 +805,23 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Sucre frente al coliseo del Colegio Alemán', bapSucre, [-1600.4, 1178.6], 'Sucre')
   bothWays('Baptista frente al club de tenis', bapSucre, [-1545.2, 1230], 'Baptista')
   bothWays('Del Anglo Americano al parque Postel', bapSucre, petMur)
+  // En la recova se puede entrar desde ambas aceras y recorrer el
+  // pasillo continuo entre los puestos y las columnas, sin salir al asfalto.
+  const [, muroRecova] = data.blocks.find(([t, ring]) => t && originalRing(ring)[0].join() === '-1152.99,1207.55')
+  const [, aceraRecova] = data.blocks.find(([t, ring]) => !t && originalRing(ring)[0].join() === '-1154.89,1208.51')
+  for (const i of [2, 3]) {
+    const a = muroRecova[i], b = muroRecova[i + 1], largo = distance(a, b)
+    const sitio = (s, d) => {
+      const [x, z] = point(a, b, s / largo)
+      return [x + (b[1] - a[1]) * d / largo, z - (b[0] - a[0]) * d / largo]
+    }
+    for (let s = i === 2 ? -1 : 0; s <= largo + (i === 3 ? 1 : 0); s += 0.25) {
+      const p = sitio(s, 2.1)
+      check(enAnillo(aceraRecova, ...p) && !blocked(...p), 'Paso interrumpido en la recova ' + p)
+    }
+    const s = i === 2 ? 0 : largo
+    check(city.blocked(...sitio(s, 3.37)) && enAnillo(aceraRecova, ...sitio(s, 3.73)), 'Pilar de la recova fuera de la acera ' + i)
+  }
   // Bolívar entre Montes y Camacho, Washington hasta Sucre y la acera
   // este de Camacho: ruta del desfile al oeste de la plaza.
   const monBol = [-1067.4, 1240.16], wasBol = [-1159.61, 1210.66], camBol = [-1250.96, 1182]

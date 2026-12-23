@@ -2,6 +2,7 @@ import data from './trazaCentro'
 import {bordeOeste,manzanasOeste} from './bordeOeste'
 import { manzanasSur } from './bordeSur'
 import { ajustarBase, aplicarOchavas, originalRing, registrarOriginal } from './lineaMunicipal'
+import { aceraRecova } from './aceraRecova'
 import { frentePlaza } from './frentePlaza'
 import { ensancharAceras } from './acerasAncho'
 import { manzanasMier } from './oeste/trazado'
@@ -87,6 +88,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
     const prev = baseBlocks[i][j + 1]
     const fuente = fuenteDe(prev)
     const recorte = anteriores.get(prev)
+    if (!type) r = aceraRecova(r, fuente)
     trazo.push([type, r, fuente])
     const desplazado = desplazarSeisAgosto(ajustarPostel(desplazar(r, fuente, type), fuente, type), fuente, type)
     const final = aplicarOchavas(desplazado, fuente)
