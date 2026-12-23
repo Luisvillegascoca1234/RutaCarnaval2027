@@ -3,8 +3,8 @@
 # Las distancias sobre la foto tienen un error de 1,5 m por la inclinación de los tejados.
 
 # La calle se corre de verdad.
-quiebre|19.9|-447.9|291|la calle se corre 2-3 m; ejes OSM 2,5 m; Bing z19
-quiebre|34.9|-431.8|104|la calle se corre 2-3 m; ejes OSM 2,5 m; Bing z19
+quiebre|19.9|-447.9|291|la calle se corre 2-3 m; se ve igual en Bing z19 y Esri z17
+quiebre|34.9|-431.8|104|la calle se corre 2-3 m; se ve igual en Bing z19 y Esri z17
 quiebre|-31.4|-281.7|103|la calle se corre unos 8 m; ejes OSM 12 m; Bing z19
 quiebre|246.7|880.7|195|el pasaje se abre a calle ancha; ejes OSM 2,3 m; Bing z19
 quiebre|256.6|880.4|17|el pasaje se abre a calle ancha; ejes OSM 2,3 m; Bing z19
@@ -12,27 +12,23 @@ quiebre|-56.9|671.3|284|1 de Noviembre estrecha de 18 a 13 m; Bing z19
 quiebre|-31.7|1447.7|107|la manzana del mercado va retranqueada por todos sus lados; Bing z19
 quiebre|67.4|1477.4|107|la manzana del mercado va retranqueada, 2,9 m en la foto; Bing z19
 quiebre|-5.5|813|195|la Av. Brasil se abre al sur, unos 4,9 m; Bing z19
-quiebre|48.7|-278.4|194|el lado oeste se corre donde nace la jardinera; Bing z19
-quiebre|46.2|-268.6|194|el lado oeste se corre donde nace la jardinera; Bing z19
+quiebre|48.7|-278.4|194|el lado oeste se corre unos 7 m; se ve igual en Bing z19 y Esri z17
+quiebre|46.2|-268.6|194|el lado oeste se corre unos 7 m; se ve igual en Bing z19 y Esri z17
 quiebre|516.1|312.4|285|la Villarroel estrecha al este de Tacna (fuentes-anchos.md)
 quiebre|507.3|340.4|104|la Villarroel estrecha al este de Tacna (fuentes-anchos.md)
 quiebre|-781.6|-496.7|174|retranqueo del regimiento (fuentes-anchos.md)
-quiebre|-733.9|-214|356|La Paz en Sargento Flores; Bing z19
+quiebre|-733.9|-214|356|La Paz se corre al cruzar Sargento Flores; se ve igual en Bing z19 y Esri z17
 quiebre|-695.5|380.8|175|La Paz se corre unos 4 m; se ve igual en Bing z19 y Esri z17, sin costura
-quiebre|18.2|564.8|285|se corre el muro sur, el norte no; Bing z19
 quiebre|-385.1|29.1|91|Oblitas es más ancha al este de Potosí; ejes OSM 3,2 m; Bing z19
 quiebre|218.8|-217.6|194|Pasaje Brasil; Bing z19
 quiebre|-432.3|378.6|186|Potosí se corre; se ve igual en Bing z19 y Esri z17
 quiebre|-415.7|380.3|8|Potosí se corre; se ve igual en Bing z19 y Esri z17
-quiebre|168.5|-167.1|11|la acera del descampado se corre, 3 m en la foto; Bing z19
 quiebre|-752.7|384.7|262|se corre el muro sur, 2,9 m en la foto; Bing z19
-quiebre|175.2|222.9|284|dos edificios de la terminal; Bing z19
 quiebre|306.9|146.6|16|se corre el muro este, 3 m en la foto; Bing z19
-quiebre|295.8|194.6|13|se corre unos 2,4 m; Bing z19
 quiebre|-749.3|387.1|352|Soria Galvarro se corre; se ve igual en Bing z19 y Esri z17
 quiebre|-757.5|391.2|175|Soria Galvarro se corre; se ve igual en Bing z19 y Esri z17
-quiebre|65.7|1473.2|197|la manzana del mercado va retranqueada, 4 m en la foto; Bing z19
-quiebre|39.6|1563.4|196|la manzana del mercado va retranqueada, 3,4 m en la foto; Bing z19
+quiebre|65.7|1473.2|197|la manzana del mercado va retranqueada, 4 m en la foto; se ve igual en Bing z19 y Esri z17
+quiebre|39.6|1563.4|196|la manzana del mercado va retranqueada, 3,4 m en la foto; se ve igual en Bing z19 y Esri z17
 quiebre|311.1|511.6|14|Tarapacá 1 se corre; ejes OSM 8,9 m; Bing z19
 quiebre|72.3|1097.6|17|Tejerina estrecha al sur de Ejército; Bing z19
 quiebre|-28.1|1445.1|16|la manzana del mercado va retranqueada, 2,5 m en la foto; Bing z19
@@ -41,7 +37,6 @@ quiebre|-22.3|-355.5|194|los pasajes no son el mismo; Bing z19
 quiebre|231.4|6|280|las dos aceras se corren unos 4 m; Bing z19
 quiebre|-198.2|27.5|191|la calle se corre unos 7 m; ejes OSM 6,2 m; Bing z19
 quiebre|-189|27.7|13|la calle se corre unos 7 m; ejes OSM 6,2 m; Bing z19
-quiebre|199.4|124.2|105|se corre el muro sur, 2,1 m en la foto; Bing z19
 quiebre|-162|142.7|277|Villarroel, ancho aprobado; Bing z19
 quiebre|218.2|485.8|193|el pasaje del sur no es continuación de Tejerina; ejes OSM 11,9 m; Bing z19
 quiebre|298.9|506.8|195|Tarapacá 1 se corre; ejes OSM 9,1 m; Bing z19
@@ -49,9 +44,7 @@ quiebre|233.8|771.1|105|plazuela; ejes OSM 12,8 m; Bing z19
 quiebre|318.2|794.2|106|cancha; ejes OSM 5,8 m; Bing z19
 
 # Hay quiebre, pero menor que el del plano: salto que debe quedar, en metros.
-salto|12.2|-274.8|105|-1.6|la calle se corre 1,6 m, no 3,5; Bing z19
 salto|226.5|616.9|285|3.3|León se corre 3,3 m, no 4,8; Bing z19
-salto|-734.1|-113.8|92|-1.9|se corre 1,9 m, no 3,6; Bing z19
 salto|-459.5|-115|90|-2.4|se corre 2,4 m, no 3,6; Bing z19
 salto|122.1|848.2|195|-2.4|el pasaje al norte de Herrera va unos 5 m más al este; el estadio no se mueve; Bing z19
 salto|-562.9|-496.1|3|3|Vásquez se corre unos 3 m, no 5,3; Bing z19
@@ -77,6 +70,7 @@ alinear|-87.1|798.9|105|la calle sigue recta; Bing z19
 alinear|249.3|888.7|105|la calle sigue recta; Bing z19
 alinear|294.2|884.3|285|la calle sigue recta; Bing z19
 alinear|64.3|575.9|284|la calle sigue recta; Bing z19
+alinear|-734.1|-113.8|92|dudoso: quizá quede un quiebre de 1,9 m, sin segunda prueba; Bing z19
 alinear|-840.2|-116.9|93|la calle sigue recta; Bing z19
 alinear|-723.6|12.2|270|la calle sigue recta; Bing z19
 alinear|-94.6|788.9|195|la calle sigue recta; Bing z19
@@ -112,6 +106,14 @@ falso|456.4|68.3|16|ninguna calle sigue enfrente
 falso|428.1|180|15|astilla de recorte
 falso|182.1|746.7|194|borde de cancha contra pasaje
 falso|-420.2|1891.9|194|solar vacío
+
+# Dudosos: la foto sugiere un quiebre de unos 2 m, sin segunda prueba. Se alinean.
+# 12.2|-274.8|105|1,6 m
+# 18.2|564.8|285|2,1 m; Street View no lo aclara
+# 168.5|-167.1|11|3 m; Street View no lo aclara
+# 175.2|222.9|284|Esri z17 no lo muestra
+# 295.8|194.6|13|2,4 m; sin Street View
+# 199.4|124.2|105|2,1 m; sin Street View
 
 # Muros que no se mueven.
 fijo|-745|-310|75|acera este de La Paz frente a Economía: en obra en otro hilo y coincide con la foto
