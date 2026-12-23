@@ -22,15 +22,6 @@ function aulasSaracho(g,detalle){
       }
     }
   }
-  if(detalle)for(let j=0;j<W/2.317-1;j++) {
-    const x=.793+j*2.312
-    for(let k=0;k<9;k++){
-      const a=x+k*.233,y=.635+g.r()*.427
-      g.line(a,y,a+.109,1.623-g.r()*.378,.064,.023,0x635e56)
-      g.line(a+.109,1.623-g.r()*.378,a+.213,y+.103,.064,.023,0x777067)
-      if(k%4===0)g.ring(a+.18,.937,.067,.118,.212,.022,0x564c47,7)
-    }
-  }
   if(!n)return
   const w=frente?W/n:W*.447
   for(let i=0;i<n;i++){

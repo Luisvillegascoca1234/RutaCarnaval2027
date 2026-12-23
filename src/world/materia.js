@@ -74,11 +74,18 @@ export function coloresConMateria(geometria, c, conMuestra = false) {
 
 // `grainMap` es la muestra de `patina.js`: rojo, árido suelto; verde,
 // churretes; azul, nubes; alfa, placas. Un nudo de ruido cuesta una lectura.
+const cara = 'flat varying vec4 fCara;\nvarying vec3 vSitio;\n'
 const comun = `
-flat varying float vMateria;
-flat varying vec3 vCaraM;
-varying vec3 vSitioM;
-varying vec4 vTrama;
+#define vMateria fCara.w
+#define vCaraM fCara.xyz
+#define vSitioM vSitio
+// Metros sobre la cara (xy) y sin saltar entre las caras de un fuste (zw).
+vec4 tramaM(){
+  vec3 n=vCaraM, p=vSitioM;
+  if(abs(n.y)>.85) return vec4(dot(p.xz,vec2(.963,.27)),dot(p.xz,vec2(-.27,.963)),dot(p.xz,vec2(.963,.27)),dot(p.xz,vec2(-.27,.963)));
+  vec2 rumbo=n.xz/max(length(n.xz),1e-4);
+  return vec4(dot(p.xz,vec2(rumbo.y,-rumbo.x)),p.y,dot(p.xz,vec2(.774,.944)),p.y);
+}
 float azarM(vec3 p){
   p=fract(mod(p,289.)*.3183099+vec3(.71,.113,.419)); p*=17.;
   return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
@@ -100,7 +107,7 @@ if(DE_MATERIA){
   int k=int(vMateria+.5);
   vec3 p=vSitioM, c=limpioM;
   // t: metros sobre la cara. s: lo mismo sin saltar entre las caras de un fuste.
-  vec2 t=vTrama.xy, s=vTrama.zw;
+  vec4 trama=tramaM(); vec2 t=trama.xy, s=trama.zw;
   float paso=max(length(dFdx(p)),length(dFdy(p)));
   float fino=1.-smoothstep(.0035,.009,paso), medio=1.-smoothstep(.012,.03,paso), ancho=1.-smoothstep(.05,.12,paso);
   float tumbada=smoothstep(.55,.85,abs(vCaraM.y));
@@ -140,9 +147,9 @@ if(DE_MATERIA){
   } else if(k==5){
     // Lona: trama cruzada, polvo arriba, arrugas y el sol que la come.
     vec2 h=t*190.;
-    float trama=(sin(h.x*3.1416)*sin(h.y*3.1416))*(1.-smoothstep(.0016,.0036,paso));
+    float tejido=(sin(h.x*3.1416)*sin(h.y*3.1416))*(1.-smoothstep(.0016,.0036,paso));
     float arruga=ruidoM(vec2(t.x*7.+1.7*ruidoM(t*2.3+2.),t.y*1.6));
-    c*=1.+.15*trama+.14*granoM(t*vec2(260.,70.),fino)+.34*(arruga-.5);
+    c*=1.+.15*tejido+.14*granoM(t*vec2(260.,70.),fino)+.34*(arruga-.5);
     float sol=smoothstep(.35,.8,mancha)*.5+tumbada*.35;
     c=mix(c,c*.72+dot(c,vec3(.33))*.24+.018,sol*.6);
     c=mix(c,vec3(.33,.28,.22),(.1*tumbada+.2*pie)*(.5+mancha));
@@ -239,7 +246,7 @@ const cuerpoCorto = `
 if(DE_MATERIA){
   int k=int(vMateria+.5);
   vec3 p=vSitioM, c=limpioM;
-  vec2 t=vTrama.xy, s=vTrama.zw;
+  vec4 trama=tramaM(); vec2 t=trama.xy, s=trama.zw;
   float pie=1.-smoothstep(.12,.65,p.y), tumbada=step(.7,abs(vCaraM.y)), w=max(length(dFdx(p)),length(dFdy(p)));
   vec4 b=texture2D(grainMap,s*.171);
   vec4 a4=texture2D(grainMap,k==2?t*vec2(.31,.02):k==10?t.yx*vec2(.31,.02):t*.31);
@@ -291,31 +298,22 @@ export function conMateria(mat, muestra) {
   mat.onBeforeCompile = (shader, renderer) => {
     previo.call(mat, shader, renderer)
     shader.uniforms.grainMap = { value: muestra }
+    // `patina.js`, si va delante, ya manda la cara y el sitio.
+    const mandado = shader.vertexShader.includes('fCara')
     shader.vertexShader =
-      `attribute float materia;
-      flat varying float vMateria;
-      flat varying vec3 vCaraM;
-      varying vec3 vSitioM;
-      varying vec4 vTrama;
-      ` +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        vMateria=materia; vCaraM=normal; vSitioM=position;
-        vec2 rumboM=normal.xz/max(length(normal.xz),1e-4);
-        vTrama.xy=abs(normal.y)>.85?vec2(dot(position.xz,vec2(.963,.27)),dot(position.xz,vec2(-.27,.963)))
-          :vec2(dot(position.xz,vec2(rumboM.y,-rumboM.x)),position.y);
-        vTrama.zw=abs(normal.y)>.85?vTrama.xy:vec2(dot(position.xz,vec2(.774,.944)),position.y);`,
-      )
+      'attribute float materia;\n' + (mandado ? '' : cara) +
+      (mandado ? shader.vertexShader : shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfCara=vec4(normal,materia); vSitio=position;'))
     const fragmento = shader.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 limpioM=diffuseColor.rgb;')
       .replace('#include <alphamap_fragment>', corto ? cuerpoCorto : cuerpo)
       .replace('#include <lights_fragment_end>', corto ? '#include <lights_fragment_end>' : reflejo)
+    const muestreo = 'uniform sampler2D grainMap;'
     shader.fragmentShader =
       `#define DE_MATERIA ${DE_MATERIA}\n` +
-      (fragmento.includes('uniform sampler2D grainMap') ? '' : 'uniform sampler2D grainMap;\n') +
-      (fragmento.includes('uniform sampler2D grainMap') ? fragmento.replace(/uniform sampler2D grainMap;/, (d) => d + comun) : comun + fragmento)
+      (mandado
+        ? fragmento.replace('varying vec3 vSitio;', (d) => d + comun)
+        : muestreo + '\n' + cara + comun + fragmento)
   }
-  mat.customProgramCacheKey = () => clave.call(mat) + (corto ? '-materia-corta' : '-materia-2')
+  mat.customProgramCacheKey = () => clave.call(mat) + (corto ? '-materia-corta-3' : '-materia-3')
   return mat
 }

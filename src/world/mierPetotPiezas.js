@@ -4,6 +4,7 @@ import { Color } from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { garabato } from './potosiNorteCasas'
+import { desconches, parche } from './desconche'
 import { calaminas, jirones, pegada } from './cercosCalle'
 import { carpinteria, con } from './piezasBolivarEste'
 import { CARTEL, CHAPA, HIERRO, MADERA, MOLDURA, PIEDRA, de } from './materia'
@@ -399,19 +400,7 @@ export function tigoMural(g, x, y, r, { aro = true, burbujas = 'izq', d = .03, c
   }
 }
 
-// Desconchones: cuadriláteros irregulares que dejan ver el revoque.
-// Contorno roto alrededor de un punto, recortado a su paño: diez puntas, cinco caras.
-function mordida(quad, x, y, b, h, c, d, [a0, a1, y0, y1], semilla) {
-  const p = (i) => { const k = Math.sin((i % 10) * 7.13 + semilla) * 43758.5453, q = .55 + .5 * (k - Math.floor(k)), t = Math.PI * i / 5; return [Math.min(a1, Math.max(a0, x + Math.cos(t) * b * q)), Math.min(y1, Math.max(y0, y + Math.sin(t) * h * q)), d] }
-  for (let i = 0; i < 10; i += 2) quad([x, y, d], p(i), p(i + 1), p(i + 2), c)
-}
-export function roturas(g, a0, a1, y0, y1, n, c, d = .034) {
-  const { quad, r } = g
-  for (let k = 0; k < n; k++) {
-    const x = a0 + r() * (a1 - a0), y = y0 + r() * (y1 - y0), b = .08 + r() * .3, h = .05 + r() * .2
-    mordida(quad, x, y, b * 1.12, h * 1.2, c, d, [a0, a1, y0, y1], r() * 40 + r() + r() + r())
-  }
-}
+export const roturas = (g, a0, a1, y0, y1, n, c, d = .034) => desconches(g, a0, a1, y0, y1, n * .9, c, d)
 
 // Dibujos pintados junto a los rótulos: [nombre, f, y, escala].
 const dibujos = {
@@ -565,6 +554,4 @@ export function casaMierO(g, detalle) {
 }
 
 // Parche de revoque o de cal de contorno torcido.
-function roturasFijas({ quad }, x, y, b, h, c) {
-  mordida(quad, x, y, b * .66, h * .66, c, .009, [x - b * .6, x + b * .6, y - h * .55, y + h * .6], x * 3.1 + y)
-}
+const roturasFijas = (g, x, y, b, h, c) => parche(g, x, y, b * 1.3, h * 1.3, c, .009, x * 3.1 + y)

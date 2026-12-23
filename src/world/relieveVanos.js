@@ -7,7 +7,8 @@ import { surtido } from './surtidoTiendas'
 // Relieve de cerca para las fachadas singulares que sólo pintan sus puertas,
 // cortinas y vitrinas con una muestra. La fachada se recorre en mudo: se
 // anotan los paños de madera, chapa o género que llegan al suelo y lo que ya
-// lleva encima cada uno, y sólo se labra el vano que está pelado.
+// lleva encima cada uno, y sólo se labra el vano que está pelado. Con
+// `soloTiendas` las puertas y cortinas quedan como las pinta su fachada.
 const { abs, min, max, round } = Math
 const puertas = { madera: 1, porton: 1, cochera: 1, cortinaMetal: 1 }
 const generos = new Set(['libros', 'botica', 'telas', 'ropa', 'abarrotes', 'celulares', 'gastronomia', 'optica', 'frutas', 'zapatos', 'ferreteria', 'repuestos'])
@@ -43,7 +44,7 @@ function anotar(real, vanos, piezas) {
   return envolver(g, real)
 }
 
-export function relieveVanos(real, fachada) {
+export function relieveVanos(real, fachada, soloTiendas = false) {
   const vanos = [], piezas = []
   fachada(anotar(real, vanos, piezas), false)
   if (!vanos.length) return
@@ -58,7 +59,7 @@ export function relieveVanos(real, fachada) {
       u.n++
     } else juntos.push({ ...v })
   }
-  const bajos = juntos.filter(({ y, h, b, tile }) => y - h / 2 < (tile in puertas ? .9 : .4) && h > (tile in puertas ? 1.5 : 1.3) && b > (tile in puertas ? .5 : .85))
+  const bajos = juntos.filter(({ y, h, b, tile }) => !(soloTiendas && tile in puertas) && y - h / 2 < (tile in puertas ? .9 : .4) && h > (tile in puertas ? 1.5 : 1.3) && b > (tile in puertas ? .5 : .85))
   if (!bajos.length) return
   fachada(anotar(real, null, piezas), true)
   for (const { real: g, a, y, d, b, h, c, tile, n } of bajos) {

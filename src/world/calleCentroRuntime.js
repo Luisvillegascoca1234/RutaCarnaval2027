@@ -215,11 +215,17 @@ function accesorios(g) {
 }
 
 // Lo menudo de una fachada (tercer nivel de cityCore.js): el que trae su
-// estilo o, al sur de Bolívar, el relieve de los vanos que dejó pelados.
+// estilo o el relieve de los vanos que dejó pelados: el género de las tiendas en
+// toda la ciudad y además puertas y cortinas al sur de Bolívar.
 const otros = new Set(['noreste', 'este', 'oeste'])
 export function menudoCentro(g) {
   const { estilo } = g.p, propio = singulares[estilo]?.menudo
-  const comun = () => g.w.z > 1389 + (g.w.x + 581) * 0.29 && !otros.has(styleToChunk[estilo]) && (bocasTeja(g), relieveVanos(g, calleCentro))
+  const comun = () => {
+    if (otros.has(styleToChunk[estilo])) return
+    const sur = g.w.z > 1389 + (g.w.x + 581) * 0.29
+    if (sur) bocasTeja(g)
+    relieveVanos(g, calleCentro, !sur)
+  }
   if (propio) propio(g, comun)
   else comun()
 }
