@@ -33,6 +33,7 @@ import { tejasPotosi } from './tejasPotosi'
 import { copiasDeLaSeis } from './patioDeLasCopias'
 import { libreriasEnLaSeis } from './libreriasDeLaSeis'
 import { ingresoRectorado } from './rectoradoSeis'
+import { facultadArquitectura } from './facultadArquitectura'
 import { colegioAnglo } from './angloAmericano'
 import { pabellonAngloEstilos } from './pabellonAnglo'
 import { coliseoColegioAleman } from './coliseoAleman'
@@ -85,6 +86,7 @@ export const groups = [
   copiasDeLaSeis,
   libreriasEnLaSeis,
   ingresoRectorado,
+  facultadArquitectura,
   colegioAnglo,
   pabellonAngloEstilos,
   coliseoColegioAleman,

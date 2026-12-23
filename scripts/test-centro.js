@@ -560,7 +560,7 @@ async function checkCenter({ streets, crossings }) {
   check(city.blocked(...seguirMuro([-656.45, 958.26])), 'Se atraviesa el poste indicador de Cochabamba')
   bothWays('Del pasaje a Latina por la 6 de Octubre', [-675.38, 985.24], [-692.06, 1034.49])
   bothWays('Bajo el medallón del Rectorado', [-673.44, 1002.58], [-679.46, 1020.28])
-  check(city.blocked(...seguirMuro([-677.03, 1015.39])), 'Se atraviesa el cajero del Rectorado')
+  check(city.blocked(...seguirMuro([-677.44, 1016.6])), 'Se atraviesa el cajero del Rectorado')
   bothWays('Por el zócalo de Herrera y 6 de Octubre', [-595.48, 705.19], [-588.17, 715.41])
   bothWays('Potosí frente al garaje de Lira', [-375.1, -109.31], [-376.7, -96.07])
   bothWays('La acera de las recargas de Lira', [-363.4, -80.13], [-365.19, -67.82])
