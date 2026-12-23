@@ -88,13 +88,14 @@ function tonoJardin(sm, dm, pies, semilla, sesgoTierra = 0) {
 }
 
 // Luminaria doble alta de avenida, mástil rojo hasta media altura.
-function mastilDoble({ caja, tubo, viga }, s, d, alto = 9.2) {
+function mastilDoble({ caja, tubo, viga, paño }, s, d, alto = 9.2) {
   tubo(s, alto * 0.24, d, 0.1, alto * 0.48, 0xb3242c)
   tubo(s, alto * 0.72, d, 0.07, alto * 0.52, acero)
   for (const k of lados) {
     viga([s, alto - 0.16, d], [s, alto + 0.12, d + k * 1.45], 0.06, acero)
     caja(s, alto + 0.11, d + k * 1.65, 0.32, 0.13, 0.75, 0xdadbd6)
-    caja(s, alto + 0.04, d + k * 1.68, 0.26, 0.05, 0.54, 0xf6f0d2)
+    const y = alto + 0.04, z = d + k * 1.68
+    paño([s - 0.13, y, z - 0.27], [s + 0.13, y, z - 0.27], [s + 0.13, y, z + 0.27], [s - 0.13, y, z + 0.27], 0xf6f0d2)
   }
 }
 
@@ -111,10 +112,9 @@ function conJuntas(s0, s1, d, k, paso, junta = 0.028) {
 const tonoPano = (semilla, k) => (i) => ((k > 0 ? i % 2 : 1 - (i % 2)) ? juntaMuro : salmones[Math.floor(ruido(semilla + i * 7.3 + k) * salmones.length)])
 
 // Contorno de esquinas redondas, con el exterior a la izquierda del avance.
-function redondeado(c, l, f, r, partes = 1) {
+function redondeado(c, l, f, r, partes = 1, giros = isPhone() ? 2 : 4) {
   const x = l / 2 - r
   const z = f / 2 - r
-  const giros = isPhone() ? 2 : 4
   const pts = []
   const arco = (s, d, a) => {
     for (let i = 0; i <= giros; i++) pts.push([s + r * cos(a - (i * PI) / 2 / giros), d + r * sin(a - (i * PI) / 2 / giros)])
@@ -204,7 +204,7 @@ function tramoLaPaz(a, b, ancho, plantas, luces) {
       punta(hw * 0.92 + 0.25, -1)
       punta(L - hw * 0.92 - 0.25, 1)
       // Luminarias altas rojas de doble brazo
-      for (const s of luces) mastilDoble({ caja, tubo, viga }, s, 0, 9.3)
+      for (const s of luces) mastilDoble(g, s, 0, 9.3)
     }
   }
 }
@@ -588,16 +588,16 @@ function tramoPotosi(L, bahias, pinos = []) {
         const sem = L * 1.7 + i * 23
         prisma(c, 0, 0, len + 0.24, 0.1, hw * 2 + 0.24, M.losa, 0xb3a896, { abajo: 0.72 })
         // Cuerpo bajo de esquinas redondas, con la tapa salmón que vuela y se decolora
-        muro(redondeado(c, len - 0.2, hw * 2 - 0.2, 0.42, isPhone() ? 4 : 6), {
+        muro(redondeado(c, len - 0.2, hw * 2 - 0.2, 0.42, isPhone() ? 3 : 6), {
           h, f: 0.2, col: (j) => salmones[(j * 5 + i) % 6], pie: 0.8, s0: sem,
           tapa: { h: 0.075, vuelo: 0.045, col: (j) => tapasPotosi[Math.floor(ruido(sem + j * 3.1) * 5)] }, dentro: h,
         })
         caja(c, h - 0.005, 0, len - 0.34, 0.06, hw * 2 - 0.34, pasto)
         // Trazos de cal que marcan la tapa
-        for (const k of lados) for (const q of [-0.36, 0.02, 0.34]) prisma(c + q * len, h + 0.02, k * (hw - 0.1), 0.09, 0.06, 0.302, M.murete, 0xd8cfc1, { caras: 'fdt' })
+        for (const k of lados) for (const q of [-0.36, 0.02, 0.34]) prisma(c + q * len, h + 0.02, k * (hw - 0.1), 0.09, 0.06, 0.302, M.murete, 0xd8cfc1, { caras: isPhone() ? (k > 0 ? 'ft' : 'dt') : 'fdt' })
         // Cuerpo central escalonado, de tapa encalada
         const lenUp = Math.min(5.6, len * 0.28)
-        muro(redondeado(c, lenUp - 0.1, hw * 1.88 - 0.2, 0.4, isPhone() ? 1 : 2), {
+        muro(redondeado(c, lenUp - 0.1, hw * 1.88 - 0.2, 0.4, isPhone() ? 1 : 2, isPhone() ? 1 : 4), {
           y0: h, h: hAlto - h, f: 0.2, col: (j) => salmones[(j * 5 + i + 2) % 6], pie: 0.9, s0: sem + 9,
           tapa: { h: 0.08, vuelo: 0.035, col: (j) => (j % 3 ? 0xd9d1c3 : 0xcdc3b3) }, dentro: hAlto,
         })
@@ -614,7 +614,7 @@ function tramoPotosi(L, bahias, pinos = []) {
           globo(s - 0.15, y0 + 0.64, -0.1, 0.22, 0x455f27, 0.24)
         }
         // Luminaria roja de doble brazo en cada bahía
-        mastilDoble({ caja, tubo, viga }, a + paso * 0.26, 0, 8.5)
+        mastilDoble(g, a + paso * 0.26, 0, 8.5)
       }
     }
   }

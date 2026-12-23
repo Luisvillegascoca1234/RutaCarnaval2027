@@ -179,7 +179,7 @@ function hornear(n, canales) {
 }
 
 function cargar() {
-  const lado = isPhone() ? 160 : isCoarse() ? 256 : 512
+  const lado = isPhone() ? 128 : isCoarse() ? 256 : 512
   const canales = isPhone() ? 1 : 2
   const mapa = new T.DataArrayTexture(hornear(lado, canales), lado, lado, capas.length)
   mapa.format = canales > 1 ? T.RGFormat : T.RedFormat
