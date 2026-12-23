@@ -371,14 +371,9 @@ function plazuelaAvion(conjunto) {
   })
 }
 
-// Facultad Técnica: arboleda de Potosí y mediana ajardinada de la calle.
+// Facultad Técnica: arboleda de Potosí (la mediana se dibuja en medianasNorte.js).
 function facultad(conjunto) {
-  arbolar(conjunto, [[-254, -556, 9, 'pine'], [-252, -563, 10], [-249, -570, 9, 'pine'], [-262, -515, 9], [-264, -508, 10, 'pine'], [-258, -527, 9], [-259, -500, 10], [-262, -494, 9, 'pine'], [-257, -487, 9], [-246, -478, 8], [-240, -470, 7, 'pine']])
-  const u = [.2184, -.9759]
-  for (const a of [10, 40, 70, 100]) {
-    const X = [-281.2 + u[0] * (a + 13), -462 + u[1] * (a + 13)]
-    conjunto(...X, atan2(u[1], u[0]), () => (g) => { parterre(g, [[-13, -.9], [13, -.9], [13, .9], [-13, .9]], .45); mastil(g, 0, 0, PI / 2, 8.6) })
-  }
+  arbolar(conjunto, [[-250.5, -556, 9, 'pine'], [-248.5, -563, 10], [-245.5, -570, 9, 'pine'], [-258.5, -515, 9], [-260.5, -508, 10, 'pine'], [-254.5, -527, 9], [-255.5, -500, 10], [-258.5, -494, 9, 'pine'], [-253.5, -487, 9], [-242.5, -478, 8], [-236.5, -470, 7, 'pine']])
 }
 
 // Postes, luminarias y árboles de vereda de las primeras cuadras. Cada fila sigue
@@ -426,6 +421,6 @@ export function aparcadosRecintos(aparcado) {
   for (const [x, z, giro, tipo, color] of [
     [-893, -129.79, -1.625, 'hatch', 0xb9bcbe], [-934, -236.2, .13, 'sedan', 0xe4e4e0], [-921, -262.6, .14, 'jeep', 0xc9ccd0], [-928, -263.8, .14, 'hatch', 0x8e2f34], [-938, -265.2, .14, 'jeep', 0xb4b8bc],
     [-398.6, -536, 1.39, 'jeep', 0x3a4048], [-394.4, -561, 1.39, 'wagon', 0xe4e4e0], [-390.4, -583, 1.39, 'hatch', 0xb9bcbe], [-446.6, -520, 1.06, 'sedan', 0xe4e4e0], [-457.6, -539, 1.06, 'hatch', 0xb0b43a],
-    [-277.4, -478, 1.35, 'jeep', 0xa12c30], [-273.6, -494, 1.35, 'hatch', 0xdcdcd8],
+    [-268.0, -478, 1.35, 'jeep', 0xa12c30], [-264.4, -494, 1.35, 'hatch', 0xdcdcd8],
   ]) aparcado(x, z, giro, tipo, color, color, n++)
 }

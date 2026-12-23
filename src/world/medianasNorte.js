@@ -380,7 +380,84 @@ function medianasFlores(conjunto) {
   )
 }
 
+// Jardinera escalonada de Potosí norte (Barrientos a Facultad Técnica): murete rojo
+// con tapa blanca, cuerpo central elevado, arbustos bajos, pinos y luminarias dobles.
+function tramoPotosi(L, bahias, pinos = []) {
+  const paso = L / bahias
+  return (obstaculo, arbol) => {
+    for (let s = 0.2; s < L - 0.1; s += 0.65) obstaculo(s, 0, 0.92)
+    for (const s of pinos) arbol(s, 0, 6.8 + (s % 2.4), 'pine')
+    return ({ caja, tubo, globo, viga }) => {
+      const hw = 0.76
+      const h = 0.44
+      const hAlto = 0.74
+      for (let i = 0; i < bahias; i++) {
+        const a = paso * i
+        const b = a + paso
+        const c = (a + b) * 0.5
+        const len = paso - 1.15
+        // Solera baja
+        caja(c, 0.05, 0, len + 0.2, 0.1, hw * 2 + 0.22, 0xc4bcb0)
+        // Base roja y césped del cuerpo bajo (césped ligeramente por encima de la base para evitar z-fighting)
+        caja(c, h * 0.5, 0, len, h, hw * 2, rojo)
+        caja(c, h - 0.005, 0, len - 0.34, 0.06, hw * 2 - 0.34, pasto)
+        for (const k of lados) {
+          caja(c, h + 0.035, k * (hw - 0.08), len + 0.06, 0.07, 0.2, claro)
+        }
+        for (const sEnd of [a + 0.58, b - 0.58]) {
+          caja(sEnd, h + 0.035, 0, 0.22, 0.07, hw * 2 + 0.06, claro)
+        }
+        // Cuerpo central escalonado con doble ribete blanco (observado en fotos 2018–2024)
+        const lenUp = Math.min(5.6, len * 0.28)
+        caja(c, hAlto * 0.5, 0, lenUp, hAlto, hw * 1.88, rojo)
+        caja(c, hAlto - 0.005, 0, lenUp - 0.3, 0.06, hw * 1.88 - 0.3, pasto)
+        for (const k of lados) {
+          caja(c, hAlto + 0.04, k * (hw * 0.94 - 0.08), lenUp + 0.08, 0.08, 0.2, claro)
+        }
+        for (const sUp of [c - lenUp * 0.5, c + lenUp * 0.5]) {
+          caja(sUp, hAlto * 0.5, 0, 0.18, hAlto + 0.06, hw * 1.94, claro)
+        }
+        // Arbustos bajos ordenados (sin dodecaedros gigantes)
+        for (let j = 0; j < 6; j++) {
+          const s = a + 2.1 + j * ((paso - 4.2) / 5)
+          if (pinos.some((p) => Math.abs(p - s) < 1.5)) continue
+          const enAlto = Math.abs(s - c) < lenUp * 0.48
+          const y0 = enAlto ? hAlto : h
+          tubo(s, y0 + 0.22, 0, 0.04, 0.44, 0x6b523e)
+          globo(s, y0 + 0.54, 0, 0.34, j % 2 ? 0x4b6a2c : 0x587634, 0.36)
+          globo(s + 0.16, y0 + 0.68, 0.1, 0.24, 0x6a833c, 0.26)
+          globo(s - 0.15, y0 + 0.64, -0.1, 0.22, 0x455f27, 0.24)
+        }
+        // Luminaria roja de doble brazo en cada bahía
+        mastilDoble({ caja, tubo, viga }, a + paso * 0.26, 0, 8.5)
+      }
+    }
+  }
+}
+
+function medianasPotosiNorte(conjunto) {
+  // 1. Barrientos a Sotomayor: centrado exactamente entre los bordillos (114 y 206)
+  const p1a = [-328.5, -277.6]
+  const p1b = [-316.2, -321.0]
+  conjunto(...p1a, atan2(p1b[1] - p1a[1], p1b[0] - p1a[0]), tramoPotosi(hypot(p1b[0] - p1a[0], p1b[1] - p1a[1]), 2, []))
+
+  // 2. Sotomayor a Santa Cruz: centrado en la calzada ensanchada (18,6 m entre bordillos)
+  const p2a = [-312.39, -335.53]
+  const p2b = [-284.56, -448.13]
+  conjunto(
+    ...p2a,
+    atan2(p2b[1] - p2a[1], p2b[0] - p2a[0]),
+    tramoPotosi(hypot(p2b[0] - p2a[0], p2b[1] - p2a[1]), 5, [5.5, 8.5, 57.5, 60.5]),
+  )
+
+  // 3. Santa Cruz a Facultad Técnica: centrado en la calzada ensanchada (19,7 m entre bordillos)
+  const p3a = [-279.95, -465.28]
+  const p3b = [-253.64, -582.38]
+  conjunto(...p3a, atan2(p3b[1] - p3a[1], p3b[0] - p3a[0]), tramoPotosi(hypot(p3b[0] - p3a[0], p3b[1] - p3a[1]), 5, [14, 48, 86]))
+}
+
 export function medianasNorte(conjunto) {
   medianaLaPazNorte(conjunto)
   medianasFlores(conjunto)
+  medianasPotosiNorte(conjunto)
 }

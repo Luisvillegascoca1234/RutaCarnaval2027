@@ -77,6 +77,17 @@ fijarArista(1, [-442.18, -162.03], [-364.09, -153.02], lineaSF(11.4))
 fijarArista(0, [-436.78, -178.149], [-364.75, -169.09], lineaSF(-1.25))
 fijarArista(0, [-365.056, -166.697], [-437.07, -175.73], lineaSF(1.25))
 
+// --- 3. Potosí norte (Sotomayor a Facultad Técnica, z -330 a -590) ---
+// Sotomayor – Santa Cruz: antes 20,4 m entre muros (bloque este 2,5 m al oeste) -> real 22,9 m.
+fijarArista(0, [-306.08, -328.87], [-275.56, -451.774], lineaEntre([-304.1, -329.77], [-273.73, -452.08]))
+fijarArista(1, [-304.22, -330.15], [-274.426, -450.085], lineaEntre([-301.04, -332.54], [-272.0, -449.48]))
+
+// Norte de Santa Cruz (Facultad Técnica): antes 16,3 m entre muros -> real 22,8 m (dos calzadas de ~8,5 m).
+fijarArista(0, [-258.01, -591.8], [-287.21, -461.41], lineaEntre([-261.33, -592.54], [-290.53, -462.15]))
+fijarArista(1, [-259.41, -592.42], [-288.38, -463.06], lineaEntre([-263.21, -593.27], [-292.19, -463.91]))
+fijarArista(0, [-274.04, -459.3], [-245.03, -588.88], lineaEntre([-271.11, -458.64], [-242.1, -588.22]))
+fijarArista(1, [-272.23, -460.54], [-243.5, -588.84], lineaEntre([-268.81, -459.78], [-240.08, -588.08]))
+
 // Vértices auxiliares del quiebre corto en la esquina norte de Potosí y Sargento Flores
 // para que acompañen la línea de Potosí al bajar la fachada sur del bloque.
 const ajusteDirecto = [
