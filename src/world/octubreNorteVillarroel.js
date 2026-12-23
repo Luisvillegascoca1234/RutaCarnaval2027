@@ -1,3 +1,4 @@
+import { parche } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import {
@@ -281,8 +282,6 @@ function garajeEspana(g, detalle) {
       box(a, 0.186, 0.123, 1.329, 0.169, 0.281, gris)
     }
     panel(W * 0.54, 1.185, 0.117, 0.524, 2.011, 0x32312a)
-    panel(W * 0.24, 2.039, 0.038, 1.718, 0.183, 0x7d928a)
-    panel(W * 0.354, 1.713, 0.039, 1.55, 0.182, 0x8e998b)
     panel(W * 0.8, 3.775, 0.047, 0.936, 0.496, 0xd5d6c2, 'cristal')
     panel(W * 0.935, 1.281, 0.032, 1.238, 0.585, 0x946559, 'afiches')
   } else {
@@ -291,16 +290,7 @@ function garajeEspana(g, detalle) {
     label('24 Hrs.', W * 0.11, 1.255, 0.114, 1.208, 0.208, hierro)
     label('No estacionar', W * 0.11, 0.933, 0.117, 1.433, 0.169, hierro)
     for (const a of [0.477, 0.649]) g.lamp(W * a, 3.475, 0.175)
-    for (let i = 0; i < 7; i++)
-      g.line(
-        W * 0.316 + 0.148 * i,
-        1.262 + 0.11 * Math.sin(i),
-        W * 0.33 + 0.139 * i,
-        1.112 + 0.251 * Math.cos(i),
-        0.07,
-        0.046,
-        0x593c39,
-      )
+    parche(g, W * 0.3, 1.86, 1.5, 0.72, 0xa0533b, 0.038, 7)
     g.frame(W * 0.8, 3.775, 0.157, 0.981, 0.516, blanco, 0.078, 0.139)
     box(W * 0.644, 1.986, 0.139, 0.281, 0.427, 0.187, aluminio)
     g.label('15', W * 0.7, 0.394, 0.059, 0.361, 0.198, blanco)

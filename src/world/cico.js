@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { zocalo,garabato } from './potosiNorteCasas'
 import { puertaVieja, cal, hierro, lados } from './octubreNortePiezas'
 import { ventana } from './carpinteria'
@@ -62,7 +63,7 @@ function casaCico(g,detalle) {
     box(x,H-.735,.237,.091,1.387,.093,caoba)
     box(x-.218,H-1.389,.293,.447,.087,.181,caoba)
     garabato(g,.698*W,.795*W,1.411,0x766f5d)
-    for(let i=0;i<16;i++)panel(g.r()*W,3.23+g.r()*.738,.02,.143+g.r()*.283,.096,0xd2ba91)
+    desconches(g,.1,W-.1,3.19,4.02,16,0xd2ba91,.02)
   }
 }
 

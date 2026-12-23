@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, hierro, lados, rombo, vidrios, puertaVieja } from './octubreNortePiezas'
 import { vano,zocalo,garabato } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
@@ -18,10 +19,7 @@ function portadaVerdeRodriguez(g,detalle) {
     for(const [y,h,d,c] of [[4.619,.09,.134,0x8f8673],[4.745,.169,.223,cal],
       [4.947,.221,.231,0x649382],[5.161,.173,.384,cal],[5.283,.09,.529,nogal]])g.band(y,h,d,c)
   }else{
-    for(let j=0;j<W*1.73;j++) {
-      const x=.255+g.r()*(W-.51),y=1.21+g.r()*3.296
-      g.line(x-.119,y,x+.167,y+.04,.022,.098,0xc4b8a2)
-    }
+    desconches(g,.2,W-.2,1.2,4.55,W*1.73,0xc4b8a2,.022)
   }
   if(p.ochava) {
     vano(g,detalle,.483*W,.503*W,2.919,0x937a60,'telas',0xc9917f,.109)

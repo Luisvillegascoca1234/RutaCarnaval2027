@@ -20,6 +20,7 @@ import { LADRILLO, REVOQUE, REVOQUE_VIEJO, Tinta, coloresConMateria, conMateria,
 import { acabadoGenero } from './acabadoGenero'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
+import { abrirPiel, cerrarPiel, mallaObra } from './oeste/materia'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
 import { esVerticeContinuoLaPlata } from './muroLaPlata'
 import { streetSurface } from './ground'
@@ -327,7 +328,10 @@ function marcarRevoque(lisas, desdeLisas, muestras, desdeMuestras, color, cuidad
   const marcar = ({ p, c }, j) => {
     const [ancho, alto] = cuidada ? [0, 0] : medidas(p, j)
     const suma = ancho > 0.9 && alto > 1.5 ? 2 * (REVOQUE_VIEJO >>> 24) : 2 * (REVOQUE >>> 24)
-    for (let i = 0; i < 12; i += 3) c[j + i] += suma
+    // Un encalado de calle no refleja como el papel: lo más claro se modera para
+    // que a pleno sol no salga quemado y se lean las nubes del revoque.
+    const claro = 0.3 * c[j] + 0.6 * c[j + 1] + 0.1 * c[j + 2], k = claro > 0.42 ? (0.42 + 0.5 * (claro - 0.42)) / claro : 1
+    for (let i = 0; i < 12; i++) c[j + i] = c[j + i] * k + (i % 3 ? 0 : suma)
   }
   if (muestras)
     for (let k = desdeMuestras, u = muestras.u; k < muestras.p.length / 3; k += 4) {
@@ -371,7 +375,7 @@ function estructura(models, pt, a, b, c, d, h, seed) {
     z = (d - b) / L
   const p = (s, y, e) => pt(a + s * x - z * e, y, b + s * z + x * e)
   const franja = (l, r, lo, hi, d, color) =>
-    models.quad(p(l, lo, d), p(r, lo, d), p(r, hi, d), p(l, hi, d), color)
+    models.quad(p(r, lo, d), p(l, lo, d), p(l, hi, d), p(r, hi, d), color)
   const col = concrete.set([0xb4a494, 0xafa99d, 0xbda894, 0xa4988b][seed % 4])
   const n = Math.max(1, Math.round(L / 3.908)),
     pisos = Math.round(h / 3.37)
@@ -414,7 +418,11 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
       if (mierMod) mierMod.mierFacade(mier, models, w, pt, box)
     } else {
       const key = frontKey(w)
-      if (isZoneLoaded(key)) frontFace((fronts[key] ??= new Batch()), pt, w)
+      if (isZoneLoaded(key)) {
+        frontFace((fronts[key] ??= new Batch()), pt, w)
+        if (w.front.market && w.front.tile > 7) getPagador()?.marketBackdrop(market, w, pt)
+        if (w.front.feria) getPagador()?.marketFacade(null, models, w, pt, box)
+      }
     }
     if (w.front.customBlock) return
     const { dz, inicio: corteA, fin: corteB } = medianeras(w)
@@ -439,11 +447,13 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
         [c, d] = footprint[(i + 1) % 4]
       const face = i > 0 && raw ? sides : models
       if (i && visto && h > 10) estructura(models, pt, a, b, c, d, h, seed)
+      // La normal mira hacia fuera: al revés, el sesgo de la sombra hunde la
+      // pared en sí misma y a sol rasante sale un rayado.
       face.quad(
-        pt(a, 0, b),
         pt(c, 0, d),
-        pt(c, h, d),
+        pt(a, 0, b),
         pt(a, h, b),
+        pt(c, h, d),
         fill,
         w.front.tipo === 'L' ? undefined : 0,
         Math.hypot(a - c, b - d) / 6.8,
@@ -486,7 +496,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
     stone.set(wallPalette[style])
     planta.forEach(([a, b], i) => {
       const [c, d] = planta[(i + 1) % 4]
-      models.quad(pt(a, 0, b), pt(c, 0, d), pt(c, h, d), pt(a, h, b), stone)
+      models.quad(pt(c, 0, d), pt(a, 0, b), pt(a, h, b), pt(c, h, d), stone)
     })
     rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850, [ia * dz, ib * dz])
   } else {
@@ -600,6 +610,7 @@ function collectNeededChunks(c, centro) {
     } else if (f.feature) {
       if (!mierMod) needMier = true
     } else {
+      if (f.feria && !isZoneLoaded(1)) zones |= 1 << 1
       const z = zoneOfKey(frontKey(w))
       if (z > 0 && !isZoneLoaded(z)) zones |= 1 << z
     }
@@ -1257,6 +1268,7 @@ export function createCityCore(scene, options = {}) {
       c.details = null
       c.letters = null
       c.panels = null
+      c.piel = null
       c.detailsBuilt = false
       c.menudo = null
       c.dirty = false
@@ -1355,7 +1367,8 @@ export function createCityCore(scene, options = {}) {
       walls = new Batch(),
       center = new Batch(),
       b = new Batch(),
-      a = new Batch()
+      a = new Batch(),
+      obra = new Batch()
     centro?.abrirNorte(center)
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
@@ -1389,10 +1402,11 @@ export function createCityCore(scene, options = {}) {
     if (centro) {
       for (const item of c.equipo || []) centro.mobiliario(b, cylinder, item, leaves)
       const obras = b.p.length / 3
-      for (const construir of c.paseos || []) construir(b, cylinder, leaves)
+      for (const construir of c.paseos || []) construir(construir.materia ? obra : b, cylinder, leaves)
       marcarRevoque(b, obras)
     }
     c.group = new T.Group()
+    if (obra.p.length) c.group.add(ajustada(mallaObra(obra)))
     if (c.arboles && centro) {
       groveMaterials ??= centro.acquireTreeMaterials()
       const grove = centro.plazaTrees(c.group, {}, () => {}, () => {}, groveMaterials)
@@ -1454,9 +1468,10 @@ export function createCityCore(scene, options = {}) {
     const texto = getLettering().texto
     centro?.abrirNorte(close)
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
+    const piel = abrirPiel()
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     marcarRevoque(detail, 0)
-    const capas = [detail, close, signs]
+    const capas = [detail, close, signs, piel]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)
       const n = detail.p.length / 3, m = close.p.length / 3
@@ -1472,7 +1487,7 @@ export function createCityCore(scene, options = {}) {
             centro.calleCentro(g, true)
             revocar()
           }
-          if (w.front.nivelar) enLadera(w, [detail, close, signs], vestir)
+          if (w.front.nivelar) enLadera(w, capas, vestir)
           else vestir()
         }
       } else if (w.front) {
@@ -1490,6 +1505,8 @@ export function createCityCore(scene, options = {}) {
       if (marcas) asentarPredio(capas, marcas, w)
     }
     centro?.abrirNorte(null)
+    c.piel = cerrarPiel(piel)
+    if (c.piel) c.group.add(ajustada(c.piel))
     if (close.p.length && centro) {
       // Paños pegados al muro: su sombra sería la del propio muro.
       c.panels = ajustada(facadeMesh(close))
@@ -1510,7 +1527,7 @@ export function createCityCore(scene, options = {}) {
 
   function releaseDetails(c) {
     if (!c.group || !c.detailsBuilt) return
-    for (const key of ['details', 'panels', 'letters']) {
+    for (const key of ['details', 'panels', 'letters', 'piel']) {
       if (c[key]) {
         c.group.remove(c[key])
         c[key].geometry.dispose()
@@ -1550,8 +1567,14 @@ export function createCityCore(scene, options = {}) {
         const toca = (px, pz) => px >= c.x === !!este && pz >= c.z === !!sur
         for (const [px, pz, dibujar] of c.menudos || []) if (toca(px, pz)) dibujar(fino, cylinder, leaves)
         for (const w of c.items) {
-          if (!w.front?.calle || !toca(w.x, w.z)) continue
+          const mercado = (w.front?.pagador || w.front?.feria) && getPagador()
+          if (!(w.front?.calle || mercado) || !toca(w.x, w.z)) continue
           const marcas = seAsienta(w) && marcarCapas(capas), g = centro.alzado(w, fino)
+          if (mercado) {
+            mercado.marketGoods(w, g)
+            if (marcas) asentarPredio(capas, marcas, w)
+            continue
+          }
           if (w.front.nivelar) enLadera(w, capas, () => centro.menudoCentro(g))
           else centro.menudoCentro(g)
           if (marcas) asentarPredio(capas, marcas, w)
@@ -1574,6 +1597,7 @@ export function createCityCore(scene, options = {}) {
     }
     if (c.details) c.details.visible = d < detailVis
     if (c.panels) c.panels.visible = d < detailVis
+    if (c.piel) c.piel.visible = d < detailVis * 0.45
     if (c.letters) c.letters.visible = d < letterVis
   }
 

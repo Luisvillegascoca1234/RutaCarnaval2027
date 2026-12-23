@@ -1,7 +1,7 @@
 import { garabato, hierro, lados } from './potosiNorteCasas'
 import { losasOchava } from './losasOchava'
 import { rejas } from './edificiosPagador'
-import { desconches } from './desconche'
+import { desconches, parche } from './desconche'
 
 const nogal=0x44312a, marco=0x584238, yeso=0xe2d8c7, zocalo=0x9d8974
 const manchas=[0x938472,0xb6a698,0xe6ddc9,0xa89580,0xcfc3ae]
@@ -101,13 +101,7 @@ function postigosNoviembre(g,detalle){
     garabato(g,.619*W,.683*W,1.381,0x5c8493,.215)
     garabato(g,.783*W,.881*W,1.532,0x696764,.217)
     garabato(g,.028*W,.117*W,1.461,0xcfc6bb,.133)
-    for(let j=0;j<6;j++){
-      const y=1.358+j*.169
-      for(let k=0;k<4;k++){
-        const a=W*.289+k*.192
-        g.line(a,y,a+.078+g.r()*.102,y+.019,.216,.037,0x83796b)
-      }
-    }
+    parche(g,W*.289+.36,1.83,1.02,1.21,0xc9bfae,.216,W)
   }else{
     garabato(g,.703*W,.934*W,1.211,0x586d7e,.217)
     garabato(g,.25*W,.302*W,1.621,0x6b4f42,.216)

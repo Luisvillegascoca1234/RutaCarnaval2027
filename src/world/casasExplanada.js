@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { paredGastada } from './portadasLaPaz'
 import { calamina, lajas } from './rodriguezPiezas'
 import { ventana } from './carpinteria'
@@ -42,11 +43,7 @@ function casasDelEstanque(g,detalle){
       panel(x,1.279,.067,.429,.075,0x5284ad)
     }
   }
-  if(p.desgaste)for(let i=0;i<18;i++){
-    const x=p.desgaste*W+(g.r()-.5)*4.263,y=H-.236
-    g.quad([x-.178,y,.022],[x+.19,y,.022],[x+.137,y-.217,.022],[x-.041,y-.134-g.r()*.451,.022],
-      i%2?0xb3a795:0xc7b9a4)
-  }
+  if(p.desgaste)desconches(g,Math.max(.1,p.desgaste*W-2.2),Math.min(W-.1,p.desgaste*W+2.2),H-.84,H-.24,14,0xb3a795,.022)
 }
 
 // Casa de la azotea de chapa clara con dos paños de cortina y los

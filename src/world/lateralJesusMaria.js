@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { cal, hierro, lados, garabato, vano, nogal } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
@@ -108,10 +109,7 @@ function lateralAulas(g,detalle) {
     canteria(g,0,W)
     cajaLuz(g,W*.947,1.435)
     for(const f of [.015,.234,.414,.731])garabato(g,W*f,W*(f+.113),1.197,0x624338,.065)
-    for(let i=0;i<38;i++){
-      const x=W*(.286+(g.r()-.5)*.068), y=4.193+(g.r()-.5)*.639
-      panel(x,y,.045,.037+g.r()*.119,.066,0xbaae97)
-    }
+    desconches(g,W*.25,W*.32,3.85,4.53,8,0xbaae97,.045)
   }
   for(const [j,f] of [.596,.724,.913].entries()){
     aula(g,detalle,W*f,5.306,j===2?2.206:1.799,1.204,true)

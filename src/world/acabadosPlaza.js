@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isCoarse } from './gpuMemory'
 
 // Materia de las piezas de la plaza: hierro pintado, bronce, piedra, madera y
 // chapa. Se calcula en metros sobre cada pieza, sin texturas: no ocupa memoria,
@@ -19,6 +20,7 @@ export function fichaAcabado(color, i, caja) {
   return [materia.get(color) ?? LISO, (i * 97 + 31) % 256, caja ? 255 : 0, 0]
 }
 
+const corto = () => (isCoarse() ? '#define CORTO\n' : '')
 const comun = `
 varying vec3 vSitio, vPieza, vTalla;
 varying vec4 vFicha;
@@ -26,11 +28,22 @@ float azar(vec3 p){
   p = fract(p*.3183099+vec3(.71,.113,.419)); p *= 17.;
   return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
 }
+#ifdef CORTO
+// Teléfono: ruido en un plano inclinado, con la mitad de sorteos.
+float ruido(vec3 v){
+  vec2 p=v.xy+v.z*vec2(.57,.83), i=floor(p), f=p-i; f=f*f*(3.-2.*f);
+  vec4 h=vec4(i,i+1.); h=fract(h*.3183099+vec4(.71,.113,.71,.113))*17.;
+  vec4 a=h.xzxz, b=h.yyww;
+  a=fract(a*b*(a+b)*.731);
+  return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+}
+#else
 float ruido(vec3 p){
   vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(azar(i),azar(i+vec3(1,0,0)),f.x),mix(azar(i+vec3(0,1,0)),azar(i+vec3(1,1,0)),f.x),f.y),
              mix(mix(azar(i+vec3(0,0,1)),azar(i+vec3(1,0,1)),f.x),mix(azar(i+vec3(0,1,1)),azar(i+vec3(1,1,1)),f.x),f.y),f.z);
 }
+#endif
 // Se apaga antes de que el grano sea más fino que un punto de pantalla.
 float grano(vec3 p){
   vec3 d=fwidth(p);
@@ -73,15 +86,21 @@ float brillo=0., dureza=30.;
     brillo=.62*(1.-.72*verdin); dureza=21.;
   } else if(clase==3){
     float claro=dot(c,vec3(.333));
+    #ifdef CORTO
+    float mota=grano(p*62.), cristal=mota, veta=ruido(p*2.3);
+    #else
     float cristal=grano(p*168.), mota=grano(p*62.), veta=ruido(p*2.3+1.7*ruido(p*5.1));
+    #endif
     float roja=1.-smoothstep(.29,.42,claro); // granito rojizo; el resto es piedra clara
     c*=1.+(.13+.47*roja)*cristal+(.09+.35*roja)*mota+.15*(veta-.5);
     c=mix(c,c*vec3(.52,.5,.5),smoothstep(.27,.4,cristal+.35*mota)*(.08+.77*roja));
+    #ifndef CORTO
     // Vetas grises del mármol claro.
     vec3 m=p*mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vec3(3.4,.9,.9);
     float hilo=abs(ruido(m+.9*ruido(p*4.3)+.3*ruido(p*17.))-.5);
     float parte=smoothstep(.4,.75,ruido(p*1.9+11.));
     c*=1.-parte*(.2*(1.-smoothstep(.0,.02,hilo))+.09*(1.-smoothstep(.0,.13,hilo)))*smoothstep(.3,.6,claro);
+    #endif
     if(vFicha.z>.5){
       // Llagas entre losas y arista rozada.
       vec2 paso=vTalla.xz/max(vec2(1.),floor(vTalla.xz/vec2(.96)+.5));
@@ -97,11 +116,16 @@ float brillo=0., dureza=30.;
     // Chorreo por los paramentos y polvo en lo pisado.
     float muro=1.-smoothstep(.3,.8,abs(cara.y));
     // El agua baja en hilos desiguales y sólo por algunos tramos.
+    #ifdef CORTO
+    float tramo=smoothstep(.42,.7,veta), agua=ruido(vec3(p.x*13.,p.y*.8,p.z*13.)), polvo=veta, barro=agua;
+    #else
     float tramo=smoothstep(.42,.7,ruido(p*vec3(1.3,.35,1.3)+7.));
     float agua=ruido(vec3(p.x*13.+2.*ruido(p*3.),p.y*.8,p.z*13.));
+    float polvo=ruido(p*vec3(3.1,1.,3.1)), barro=ruido(p*vec3(6.,9.,6.));
+    #endif
     c*=1.-muro*tramo*(.12+.14*roja)*smoothstep(.45,.9,agua);
-    c*=1.-(1.-muro)*.15*smoothstep(.42,.75,ruido(p*vec3(3.1,1.,3.1)));
-    c=mix(c,vec3(.24,.19,.145)*(.7+.6*veta),muro*pie*(.1+.14*roja+.26*smoothstep(.35,.7,ruido(p*vec3(6.,9.,6.)))));
+    c*=1.-(1.-muro)*.15*smoothstep(.42,.75,polvo);
+    c=mix(c,vec3(.24,.19,.145)*(.7+.6*veta),muro*pie*(.1+.14*roja+.26*smoothstep(.35,.7,barro)));
     brillo=.13*roja; dureza=50.;
   } else if(clase==4){
     // La veta sigue el largo de la tabla y cada una trae la suya.
@@ -162,7 +186,7 @@ export function acabadoPlaza(mat, instancias) {
         #endif`,
       )
     shader.fragmentShader =
-      comun +
+      corto() + comun +
       shader.fragmentShader
         .replace('#include <color_fragment>', color)
         .replace(
@@ -177,7 +201,7 @@ export function acabadoPlaza(mat, instancias) {
           #endif`,
         )
   }
-  mat.customProgramCacheKey = () => 'plaza-acabados' + (instancias ? '-piezas' : '')
+  mat.customProgramCacheKey = () => 'plaza-acabados' + corto() + (instancias ? '-piezas' : '')
   return mat
 }
 
@@ -189,17 +213,20 @@ export function acabadoBaldosa(mat) {
       'varying vec3 vSitio;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSitio=position;')
     shader.fragmentShader =
-      comun.replace('varying vec3 vSitio, vPieza, vTalla;\nvarying vec4 vFicha;', 'varying vec3 vSitio;') +
+      corto() + comun.replace('varying vec3 vSitio, vPieza, vTalla;\nvarying vec4 vFicha;', 'varying vec3 vSitio;') +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
         {
           vec3 p=vec3(vSitio.xz,0.), c=diffuseColor.rgb;
           vec2 pieza=floor(vMapUv*8.);
-          float t=azar(vec3(pieza,1.)), u=azar(vec3(pieza,5.));
+          float t=azar(vec3(pieza,1.)), u=fract(t*37.);
           c*=1.+.13*(t-.5);
           c=mix(c,c*vec3(.8,.83,.87),step(.955,u));
           c=mix(c,c*vec3(1.06,.95,.9),step(u,.05));
+          #ifdef CORTO
+          c*=1.-.2*smoothstep(.42,.85,ruido(p*.8));
+          #else
           float mugre=ruido(p*.55)*.6+ruido(p*1.9)*.28+ruido(p*7.)*.12;
           c*=1.-.2*smoothstep(.46,.8,mugre);
           c*=1.+.16*grano(p*95.)+.1*grano(p*31.);
@@ -208,10 +235,11 @@ export function acabadoBaldosa(mat) {
           vec2 h=vec2(azar(vec3(i,2.)),azar(vec3(i,7.)));
           float d=length(q-i-.15-.7*h), r=.018+.05*h.x*h.x;
           c*=1.-.34*step(.52,azar(vec3(i,11.)))*(1.-smoothstep(r*.7,r,d));
+          #endif
           diffuseColor.rgb=c;
         }`,
       )
   }
-  mat.customProgramCacheKey = () => 'plaza-baldosa'
+  mat.customProgramCacheKey = () => 'plaza-baldosa' + corto()
   return mat
 }

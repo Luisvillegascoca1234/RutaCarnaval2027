@@ -1,9 +1,15 @@
-import { marketPaint, crossroads, velascoFront } from './velasco'
+import { crossroads, velascoFront } from './velasco'
+import { FRANJA, pintarMercado, recuadro } from './mercadoLamina'
+import { enPercha, sobreMesa } from './generoMercado'
+import { CHAPA, HIERRO, MADERA, TELA, Tinta } from './materia'
 import { cornerRoof, pharmacyReturn, iceCart } from './pagadorCorner'
 import * as T from 'three'
 import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
-import { marketUmbrella } from './bolivar'
+import { fondosMercado, marketUmbrella } from './bolivar'
+import { sobreMuro } from './surtidoTiendas'
+import { puestosFeria } from './bolivarFeria'
+import { alPie, frente, lonaCorta } from './generoMercado'
 
 // Looking east from Pagador (ltdBCEhQRvYilP1fJTSDvQ, 63°, 106°, 142°).
 // The market hall is a single low volume. The interior bays beyond the
@@ -51,155 +57,10 @@ export function marketAtlas() {
   const size = isPhone() ? 192 : isCoarse() ? 256 : 512
   return lazyCanvasTexture(
     () => {
-      const cv = document.createElement('canvas'),
-        ctx = cv.getContext('2d'),
-        r = random(1710)
+      const cv = document.createElement('canvas')
       cv.width = size * 4
       cv.height = size * 6
-  const rect = (x, y, w, h, c) => {
-    ctx.fillStyle = c
-    ctx.fillRect(x, y, w, h)
-  }
-  const type = (t, x, y, s, w, color, f = 'Arial') => {
-    ctx.fillStyle = color
-    ctx.font = 'bold ' + s + 'px ' + f
-    ctx.textAlign = 'center'
-    ctx.fillText(t, x, y, w)
-  }
-  const tile = (n, fn) => {
-    ctx.save()
-    ctx.translate((n % 4) * size, Math.floor(n / 4) * size)
-    ctx.scale(size / 512, size / 512)
-    ctx.beginPath()
-    ctx.rect(0, 0, 512, 512)
-    ctx.clip()
-    fn()
-    for (let j = 0; j < 6200; j++)
-      rect(r() * 512, r() * 512, r() * 6 + 1, r() * 3 + 1, j % 2 ? '#3924121a' : '#fff6de1f')
-    const shadow = ctx.createLinearGradient(0, 0, 0, 512)
-    shadow.addColorStop(0, '#2114177d')
-    shadow.addColorStop(0.14, '#25171600')
-    shadow.addColorStop(0.8, '#25171600')
-    shadow.addColorStop(1, '#261d2233')
-    rect(0, 0, 512, 512, shadow)
-    ctx.restore()
-  }
-  const items = [
-    '#8b2426',
-    '#d1bdb2',
-    '#b04f37',
-    '#1978ab',
-    '#f0d79a',
-    '#4b3a23',
-    '#5ba294',
-    '#dad6bf',
-    '#353544',
-    '#f8f3e9',
-  ]
-  for (let i = 0; i < 4; i++)
-    tile(i, () => {
-      rect(0, 0, 512, 512, '#1e181b')
-      for (let k = 0; k < 4; k++) {
-        let x = 5
-        while (x < 503) {
-          const w = 10 + r() * 42,
-            h = 24 + r() * 77
-          rect(x, 118 + k * 120 - h, w, h, items[Math.floor(r() * items.length)])
-          rect(x + 2, 129 + k * 120 - h, w * 0.75, h * 0.27, '#efe5d581')
-          rect(x + w * 0.75, 118 + k * 120 - h, w * 0.25, h, '#13152157')
-          x += w + 2
-        }
-        rect(0, k * 120 + 118, 512, 6, '#bda586')
-      }
-      rect(0, 0, 512, 512, i === 1 ? '#17141f50' : '#1b273689')
-      for (let x = 0; x < 512; x += 124) {
-        rect(x, 0, 7, 512, '#b2ada2')
-        rect(x + 7, 0, 3, 512, '#464845')
-        rect(x + 14, 5, 4, 495, '#b7ddf641')
-        rect(x + 8, r() * 80, 112, 180 + r() * 120, '#a1b3ac21')
-      }
-      rect(0, 176, 512, 6, '#bbb8ad')
-      rect(0, 374, 512, 6, '#c6c2ba')
-    })
-  tile(4, () => {
-    rect(0, 0, 512, 512, '#c9bca9')
-    for (let y = 0; y < 512; y += 10) {
-      rect(0, y, 512, 2, '#8e806f')
-      rect(0, y + 2, 512, 2, '#e4dbcc')
-    }
-    for (let j = 0; j < 80; j++) rect(r() * 512, 512, 1 + r() * 7, -r() * 150, '#4f2c2114')
-  })
-  tile(5, () => {
-    rect(0, 0, 512, 512, '#32675f')
-    for (let i = 0; i < 10; i++) {
-      const x = i * 51
-      rect(x, 0, 50, 512, i % 2 ? '#90bead36' : '#0519141f')
-      rect(x, 0, 2, 512, '#203737')
-      rect(x + 2, 0, 1, 512, '#babbb3')
-      rect(x, 230 + r() * 35, 50, 245, '#35373636')
-    }
-    for (let y of [56, 102, 395, 490]) rect(0, y, 512, 5, '#284445')
-  })
-  tile(6, () => {
-    rect(0, 0, 512, 512, '#ceb697')
-    for (let y = 0; y < 512; y += 24)
-      for (let x = y % 48 ? -32 : 0; x < 512; x += 64) {
-        rect(x, y, 62, 22, ['#c87759', '#bf7156', '#ce8665', '#b76a51'][Math.floor(r() * 4)])
-        for (let k = 0; k < 4; k++) rect(x + 1, y + 1 + k * 5, 59, 2, '#86472e36')
-      }
-  })
-  tile(7, () => {
-    rect(0, 0, 512, 512, '#aea894')
-    for (let i = 0; i < 5800; i++)
-      rect(r() * 512, r() * 512, 1 + r() * 14, 1 + r() * 7, i % 2 ? '#6a5d4e22' : '#eee8d824')
-    for (let x = 0; x < 512; x += 8) rect(x, 0, r() * 7, r() ** 2 * 410, '#251c121b')
-  })
-  tile(8, () => {
-    rect(0, 0, 512, 512, '#fffdf2')
-    ctx.scale(6.4, 1)
-    for (const [i, letter] of [...'FARMACIA'].entries())
-      type(letter, 40, 61 + i * 61, 68, 59, '#c12740', 'Georgia')
-    ctx.scale(1 / 6.4, 1)
-  })
-  tile(9, () => {
-    rect(0, 0, 512, 512, '#f0e7dc')
-    rect(6, 8, 500, 60, '#c74035')
-    rect(6, 444, 500, 60, '#9c2725')
-    type('NUEVO !!!', 140, 179, 87, 208, '#5a902a')
-    type('PAN MOLDE', 148, 288, 109, 252, '#2a2722')
-    type('PRECIO DE', 388, 148, 79, 195, '#922326')
-    type('PROMOCIÓN', 388, 212, 78, 208, '#922326')
-    rect(305, 230, 180, 196, '#b4302c')
-    type('5⁵⁰', 393, 390, 176, 152, '#fff3de')
-    for (let i = 0; i < 12; i++) rect(24 + i * 20, 317 + r() * 16, 19, 80, '#bd8056')
-  })
-  tile(10, () => {
-    rect(0, 0, 512, 512, '#24674f')
-    type('ORUMIX', 256, 218, 166, 450, '#ffe78a')
-    type('DISTRIBUIDORA', 256, 356, 76, 429, '#f7efe1')
-  })
-  tile(11, () => {
-    rect(0, 0, 512, 512, '#913737')
-    type('FARMACIA', 256, 348, 249, 466, '#fff4ee')
-  })
-  for (let i = 0; i < 4; i++)
-    tile(12 + i, () => {
-      rect(0, 0, 512, 512, '#1b171a')
-      for (let j = 0; j < 2; j++)
-        for (let k = 0; k < 11; k++) {
-          const x = k * 47,
-            y = j * 239 + 21 + r() * 58,
-            c = items[Math.floor(r() * 10)]
-          rect(x, y, 41, 151, c)
-          rect(x + 2, y + 52, 17, 128, c)
-          rect(x + 23, y + 52, 18, 128, c)
-          rect(x + 5, y, 7, 151, '#31242666')
-          rect(x + 25, y, 8, 160, '#efe6df28')
-          rect(x + 4, y + 22, 29, 12, '#dbdcc264')
-        }
-      rect(0, 0, 512, 512, '#14151b68')
-    })
-  marketPaint(tile, rect, type, ctx, r)
+      pintarMercado(cv.getContext('2d'), size)
       return cv
     },
     (tex) => {
@@ -208,33 +69,56 @@ export function marketAtlas() {
     },
   )
 }
-export function marketFacade(batch, models, w, p, b) {
+// Qué se vende delante de cada cuadro de la lámina, para que la mesa y el
+// fondo sean de la misma tienda.
+export const rubroDe = {
+  0: 'juguetes', 1: 'ferreteria', 2: 'gorras', 3: 'perfumeria', 9: 'telas', 10: 'plasticos',
+  11: 'golosinas', 12: 'ropa', 13: 'telas', 14: 'jeans', 15: 'zapatos', 21: 'especias',
+}
+const orden = [12, 0, 10, 13, 2, 3, 15, 1, 14, 11, 9]
+export const fondoDe = (w, j) => orden[((w.seed % 11) + j * 4) % 11]
+const pinturas = [0x29588e, 0xbb5246, 0x44766b, 0x8a6a49, 0xa9855a]
+
+// Segunda pasada, sólo de cerca: el género suelto de las mismas mesas.
+export function marketGoods(w, g) {
+  const e = ([x, y, d]) => [w.width / 2 - x, y, d]
+  marketFacade(null, null, w, null, () => {}, sobreMuro({
+    box: (x, y, d, ...r) => g.box(w.width / 2 - x, y, d, ...r),
+    quad: (a, b, c, d, col) => g.quad(e(a), e(b), e(c), e(d), col),
+  }))
+}
+
+// Fondo de los puestos de zinc entre la Velasco y la 6 de Agosto.
+export function marketBackdrop(batch, w, p) {
+  const blanco = new T.Color(), alto = (w.h ?? w.front.h) - 0.5
+  for (const [x, ancho, id] of fondosMercado(w)) {
+    const [izq, der, bajo, arriba] = recuadro(id), a = x + ancho / 2 - 0.05, c = x - ancho / 2 + 0.05
+    batch.quad(p(a, 0.2, 0.03), p(c, 0.2, 0.03), p(c, alto, 0.03), p(a, alto, 0.03), blanco, izq, der, bajo, arriba)
+  }
+}
+
+export function marketFacade(batch, models, w, p, b, genero = null) {
+  if (w.front.feria) {
+    const tono = new Tinta()
+    return puestosFeria(w, b, (a, c, d, e, col) => models.quad(p(...a), p(...c), p(...d), p(...e), tono.set(col)), genero)
+  }
   const { h, seed, width: W } = w,
     k = w.front.pagador,
     s = W / 2,
     r = random(seed),
     white = new T.Color()
   const surface = (id, x, y, z, width, height, reach = 0) => {
-    const u = (id % 4) / 4,
-      v = 1 - (1 + Math.floor(id / 4)) / 6
+    if (genero) return
+    const [izq, der, bajo, alto] = recuadro(id)
     const a = x + width / 2,
       c = x - width / 2
     const vert = (t, Y) => (reach ? p(x, Y, z + t) : p(t, Y, z))
     const lo = reach ? 0 : a,
       hi = reach ? reach : c
-    batch.quad(
-      vert(lo, y),
-      vert(hi, y),
-      vert(hi, y + height),
-      vert(lo, y + height),
-      white,
-      u + 0.001,
-      u + 0.249,
-      v + 0.001,
-      v + 1 / 6 - 0.001,
-    )
+    batch.quad(vert(lo, y), vert(hi, y), vert(hi, y + height), vert(lo, y + height), white, izq, der, bajo, alto)
   }
   const beam = (a, c, dy, dz, color) => {
+    if (genero) return
     const A = new T.Vector3(...p(...a)),
       B = new T.Vector3(...p(...c))
     const v = B.clone().sub(A),
@@ -256,11 +140,11 @@ export function marketFacade(batch, models, w, p, b) {
     for (let x = -s + 0.03; x < s; x += 0.125)
       b(x, height + 0.06, project - depth / 2, 0.03, 0.03, depth, color, -0.09)
     const edge = height - depth * 0.045
-    b(0, edge, project, W + 0.03, 0.125, 0.08, 0x726b62)
-    b(0, edge - 0.075, project - 0.1, W, 0.068, 0.08, 0xa7a6a0)
+    b(0, edge, project, W + 0.03, 0.125, 0.08, CHAPA | 0x726b62)
+    b(0, edge - 0.075, project - 0.1, W, 0.068, 0.08, CHAPA | 0xa7a6a0)
     for (let x = -s + 0.06; x < s; x += 1.62) {
-      b(x, edge - 0.03, project / 2, 0.07, 0.083, project, 0x6b533e, -0.09)
-      beam([x, edge - 0.67, 0.02], [x, edge - 0.07, project * 0.77], 0.05, 0.05, 0x5d564d)
+      b(x, edge - 0.03, project / 2, 0.07, 0.083, project, MADERA | 0x6b533e, -0.09)
+      beam([x, edge - 0.67, 0.02], [x, edge - 0.07, project * 0.77], 0.05, 0.05, HIERRO | 0x5d564d)
     }
     b(0, height - lip, -3.72, W, 0.16, 7.46, 0x7b6c5d)
   }
@@ -272,10 +156,21 @@ export function marketFacade(batch, models, w, p, b) {
     b(x, high, 0.108, span, 0.12, 0.136, 0xd9d5c8)
     b(x, 0.172, 0.108, span, 0.055, 0.13, 0x969288)
   }
-  const tint = new T.Color()
+  const tint = new Tinta()
   const detailQuad = (a, c, d, e, col) =>
-    models.quad(p(...a), p(...c), p(...d), p(...e), tint.set(col))
-  if (k === 'velasco') return crossroads({ w, b, beam, surface, display, quad: detailQuad, r })
+    genero || models.quad(p(...a), p(...c), p(...d), p(...e), tint.set(col))
+  const toldo = (x, ancho, y, fuera, cae, col) =>
+    genero || lonaCorta(detailQuad, x - ancho / 2, x + ancho / 2, y, y - cae, 0.09, fuera, TELA | col, seed + x)
+  // Mesa del puesto: el cajón va siempre; su frente y el género, de cerca.
+  const mesa = (rubro, x, ancho, j, d = 0.38, f = 0.64) => {
+    const c = pinturas[(seed + j) % 5], n = seed + j * 13
+    b(x, 0.55, d, ancho, 0.84, f, MADERA | c)
+    b(x, 1, d, ancho + 0.03, 0.07, f + 0.03, MADERA | 0xcdb594)
+    if (!genero) return
+    frente(genero, x - ancho / 2, x + ancho / 2, 0.14, 0.96, d + f / 2 + 0.012, n % 3, n % 3 ? TELA | [0x8f2b46, 0x2f4c78, 0x33716f, 0xc5492f][n % 4] : MADERA | c, random(n))
+    sobreMesa(genero, rubro, x - ancho / 2, x + ancho / 2, 1.037, d, f, n)
+  }
+  if (k === 'velasco') return crossroads({ w, b, beam, surface, display, quad: detailQuad, mesa, genero })
   if (k === 'hall') {
     const cross = Math.abs(w.u) < 0.5,
       n = Math.max(2, Math.round(W / 2.78)),
@@ -285,48 +180,40 @@ export function marketFacade(batch, models, w, p, b) {
     for (let j = 0; j < n; j++) {
       const x = -s + (j + 0.5) * span
       const closed = r() < 0.29 && !corner
-      const id = closed ? 4 : corner || r() < 0.54 ? j % 4 : 12 + (j % 4)
+      const conMesa = closed || corner || r() >= 0.54
+      const id = closed ? 4 : corner ? [11, 3, 1, 10][j % 4] : fondoDe(w, j)
       if (corner && cross && (j === 1 || j === 3)) {
         b(x, 1.354, 0.029, span * 0.721, 2.512, 0.052, 0x171413)
-        surface(0, x - 0.545, 0.122, 0.083, 0.91, 2.39)
+        surface(11, x - 0.545, 0.122, 0.083, 0.91, 2.39)
         b(x + 0.626, 0.132, 0.157, 0.842, 0.097, 0.231, 0x645b52)
       } else display(x, span * (corner ? 0.714 : 0.9), id, corner ? 2.49 : 2.85)
       if (closed) b(x, 1.05, 0.148, 0.27, 0.05, 0.045, 0x55504c)
-      if (id > 11) {
-        b(x, 0.55, 0.38, span - 0.38, 0.84, 0.64, [0x29588e, 0xbb5246, 0x44766b][j % 3])
-        b(x, 1, 0.38, span - 0.35, 0.07, 0.67, 0xcdb594)
-        for (let a = 0; a < 5; a++)
-          for (let l = 0; l < 2 + r() * 3; l++)
-            b(
-              x + ((a - 2) * (span - 0.36)) / 5,
-              1.07 + l * 0.075,
-              0.41,
-              (span - 0.42) / 5,
-              0.07,
-              0.45,
-              [0xd5aa61, 0xb8b7a0, 0x707b91, 0x755a45, 0xcb6b67][Math.floor(r() * 5)],
-            )
+      if (!closed && !corner) {
+        if (conMesa) mesa(rubroDe[id], x, span - 0.38, j)
+        if (genero) {
+          enPercha(genero, rubroDe[id], x - span / 2 + 0.2, x + span / 2 - 0.2, 2.3, 0.5, seed + j)
+          if (!conMesa) for (const k of [-1, 1]) if ((seed + j + k) % 3) alPie(genero, x + k * (span / 2 - 0.42), 0.36, seed + j * 5 + k)
+        }
       }
       if (!corner && !closed && j % 2 === 0) {
-        b(x, 2.63, 0.65, span - 0.22, 0.054, 1.46, seed % 3 === 1 ? 0x266055 : 0x344885, -0.23)
-        b(x, 2.39, 1.36, span - 0.22, 0.16, 0.05, 0x414861)
+        toldo(x, span - 0.22, 2.8, 1.38, 0.34, [0x266055, 0x344885, 0xe5dcc6, 0xb4552f, 0x3f77a6][(seed + j) % 5])
       }
     }
     if (corner) {
       b(0, 2.779, 0.08, W, 0.346, 0.166, 0xc9bcaa)
       for (let j = 0; j < 5; j++) b(0, 2.659 + j * 0.067, 0.178, W, 0.019, 0.025, 0x8e806f)
       if (!cross) cornerRoof(s, b, beam, detailQuad)
-    } else zinc(3.58, 1.05, 4.2, cross || w.m > 1639 ? 0xb54d49 : 0x9c9990, 0.17)
+    } else zinc(3.58, 1.05, 4.2, CHAPA | (cross || w.m > 1639 ? 0xb54d49 : 0x9c9990), 0.17)
     return
   }
   if (k === 'bread' || k === 'shutter') {
     surface(7, 0, 0.13, 0.005, W, h - 0.13)
-    zinc(4.88, 0.98, 5.76, 0x978e7b)
+    zinc(4.88, 0.98, 5.76, CHAPA | 0x978e7b)
     b(0, 4.33, 0.07, W, 0.082, 0.15, 0x68594e)
     for (let i = 0; i < 5; i++) b(0, 4.13 + i * 0.044, 0.16 + i * 0.013, W, 0.017, 0.017, 0x312d29)
     for (let j = 0; j < 3; j++) {
       const x = ((j - 1) * W) / 3
-      display(x, W * 0.247, j === 0 && k === 'shutter' ? 4 : j % 2 ? 12 : 1)
+      display(x, W * 0.247, j === 0 && k === 'shutter' ? 4 : j % 2 ? 11 : 21)
       if (k === 'shutter') {
         b(x, 3.53, 0.056, 1.21, 0.58, 0.115, 0x635644)
         b(x, 3.53, 0.107, 1.07, 0.47, 0.04, 0x271e19)
@@ -353,10 +240,9 @@ export function marketFacade(batch, models, w, p, b) {
         )
       }
       b(x, 3.34, 0.11, 3.25, 0.96, 0.09, 0x675851)
-      surface(9, x, 2.88, 0.17, 3.2, 0.92)
-      surface(10, x + 4.43, 2.81, 0.18, 2.45, 0.79)
-      b(x, 2.59, 0.643, 3.19, 0.05, 1.23, 0xe49379, -0.437)
-      b(x, 2.27, 1.18, 3.2, 0.156, 0.04, 0xc97861)
+      surface(FRANJA + 6, x, 2.88, 0.17, 3.2, 0.92)
+      surface(FRANJA + 4, x + 4.43, 2.81, 0.18, 2.45, 0.79)
+      toldo(x, 3.19, 2.86, 1.2, 0.54, 0xe08a6e)
       for (let j = 0; j < 9; j++)
         for (let t = 0; t < 3; t++)
           for (let sign of [-1, 1]) {
@@ -380,7 +266,7 @@ export function marketFacade(batch, models, w, p, b) {
   b(0, h, -3.73, W, 0.19, 7.54, 0xbdb2a2)
   for (let j = 0; j < bays; j++) {
     const x = -s + (j + 0.5) * span
-    display(x, span - 0.08, j === 2 && !brick ? 3 : 12 + j)
+    display(x, span - 0.08, k === 'pharmacy' ? 3 : fondoDe(w, j))
   }
   for (let floor = 0; floor < n; floor++) {
     const y = 3.35 + floor * dy
@@ -409,9 +295,9 @@ export function marketFacade(batch, models, w, p, b) {
     }
   }
   if (k === 'brick' || k === 'pharmacy') {
-    const col = new T.Color()
+    const col = new Tinta()
     const quad = (a, c, d, e, color) =>
-      models.quad(p(...a), p(...c), p(...d), p(...e), col.set(color))
+      genero || models.quad(p(...a), p(...c), p(...d), p(...e), col.set(TELA | color))
     for (const [x, i] of brick
       ? [
           [3.4, 0],
@@ -420,19 +306,7 @@ export function marketFacade(batch, models, w, p, b) {
         ]
       : [[0.53, 1]]) {
       marketUmbrella(b, quad, x, 1.43, 2.89, 0.99, i)
-      b(x, 0.592, 1.33, 1.49, 0.84, 0.63, [0x274c73, 0x853737, 0x418575][i])
-      b(x, 1.034, 1.33, 1.58, 0.065, 0.69, 0xbca276)
-      for (let j = 0; j < 7; j++)
-        for (let l = 0; l < 3; l++)
-          b(
-            x + (j - 3) * 0.2,
-            1.115 + l * 0.1,
-            1.41,
-            0.19,
-            0.099,
-            0.37,
-            [0xe4b87e, 0xb5372a, 0x2d6a98, 0x737776, 0x808ca3, 0xe5dac2][Math.floor(r() * 6)],
-          )
+      mesa(['golosinas', 'gorras', 'juguetes'][i], x, 1.49, i, 1.33, 0.63)
     }
   }
   if (k === 'pharmacy') {
@@ -441,7 +315,7 @@ export function marketFacade(batch, models, w, p, b) {
     for (let y of [4.3, 8.52]) b(-s + 0.29, y, 0.4, 0.07, 0.061, 0.77, 0x42413d)
     for (let dx of [-0.059, 0.059])
       surface(8, -s + 0.29 + dx, 4.04, dx < 0 ? 1.553 : 0.693, 0.86, 4.69, dx < 0 ? -0.86 : 0.86)
-    surface(11, 0, 2.82, 0.42, 4.5, 0.78)
-    b(0, 2.69, 0.66, W, 0.046, 1.4, 0xa9373d, -0.26)
+    surface(FRANJA + 5, 0, 2.82, 0.42, 4.5, 0.78)
+    toldo(0, W, 2.79, 1.34, 0.36, 0xa9373d)
   }
 }

@@ -6,6 +6,25 @@ import * as T from 'three'
 import { stencil } from './bolivar.js'
 import { random } from './path.js'
 import { altitude, floorAtDatum, levelObject } from './grade.js'
+import * as M from './oeste/materia'
+
+const MATERIA = M.tabla(
+  [M.CAL, [0xe8dbc4, 0xe7e2db, 0xe4e2de, 0xeae6df, 0xdfdcd8, 0xdedbd7, 0xdddcd6, 0xd6d6cc, 0xe6ddc8, 0xe4d8bb]],
+  [M.PIEDRA, [0xf2efe9]],
+  [M.MORTERO, [0xa59e91, 0xd8c5af, 0xaf8b69]],
+  [
+    M.HORMIGON,
+    [
+      0xb9a294, 0xb9a599, 0xb19988, 0xb49e8f, 0xbda69a, 0xb6a195, 0xa57970, 0xd7bba8, 0xb4a494, 0xc6b7ac, 0xb18f75,
+      0xc9b49f, 0x995348, 0xb49a81, 0x9e9489, 0xb2a598, 0x93887e, 0xd3c3a8, 0xab9f8c,
+    ],
+  ],
+  [M.ESTUCO, [0xa44336, 0xb1c4b9, 0xdab990, 0xe8decc, 0xa6b2a2, 0x953c32, 0x2b9284, 0x758c8d, 0x914332, 0x75281d, 0xb59176, 0xf5dbc4]],
+  [M.LADRILLO, [0xaa6750]],
+  [M.CALAMINA, [0x774740]],
+  [M.MADERA, [0x685748, 0x6d624f, 0x453d35, 0x725047, 0x4a3a30, 0x612d24]],
+  [M.CHAPA, [0x38363a, 0x706759, 0x1a3356, 0x17394a]],
+)
 
 const { cos, sin, atan2, hypot, max, min } = Math
 const az = atan2(8.24, 7.78)
@@ -196,7 +215,7 @@ function makeWorkshop() {
     g.computeVertexNormals()
     const mesh = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
     mesh.castShadow = mesh.receiveShadow = true
-    return mesh
+    return M.materializar(mesh, MATERIA, { cota: 'nivel' })
   }
   return { box, beam, quad, wall, finish }
 }
@@ -214,7 +233,7 @@ export function juninCorner() {
   const iron = 0x38363a
   const cream = 0xe7e2db
   const mortar = 0xa59e91
-  const colors = [0xe4e2de, 0xeae6df, 0xdfdcd8, 0xdedbd7, 0xdddcd6, 0xd6d6cc]
+  const encalada = 0xf2efe9
   const sand = [0xb9a294, 0xb9a599, 0xb19988, 0xb49e8f, 0xbda69a, 0xb6a195]
 
   // --- SECTOR OESTE (muro blanco, escalera curva, abanico rosado y Baño Público) ---
@@ -224,23 +243,8 @@ export function juninCorner() {
     function slab(x, w, y = 1.425, z = 0) {
       // Zócalo enterrado -1.8 m para absorber la pendiente sin flotar
       box(mortar, x + w / 2, (y - 1.8) / 2, z - 0.19, w, y + 1.8, 0.368)
-      for (let i = 0; i < 6; i++) {
-        let a = x
-        while (a < x + w - 0.002) {
-          const width = min(x + w - a, (a === x && i % 2 ? 0.2 : 0.418) + rnd() * 0.059)
-          const dark = i === 1 && rnd() < 0.047
-          box(
-            dark ? 0x575048 : colors[Math.floor(rnd() * colors.length)],
-            a + width / 2,
-            ((i + 0.5) * y) / 6,
-            z - 0.067 + rnd() * 0.009,
-            width - 0.009,
-            y / 6 - 0.009,
-            0.158,
-          )
-          a += width
-        }
-      }
+      // Piedra irregular encalada, como en la foto de 2015.
+      box(encalada, x + w / 2, y / 2, z - 0.067, w, y, 0.158)
       box(cream, x + w / 2, y, z - 0.11, w, 0.069, 0.325)
     }
     slab(0.375, 10.94)

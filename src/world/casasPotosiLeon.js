@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import {alero,ventana} from './carpinteria'
 import {banderola} from './localesCentro'
 import {rejas} from './edificiosPagador'
@@ -151,11 +152,7 @@ function conjuntoTeja(g,detalle) {
     g.frame(W*.518,4.87,.159,W*.837,1.242,marfil,.063,.135)
     box(W*.502,4.169,.136,W*.864,.121,.259,marfil)
   }else{
-    for(let j=0;j<48;j++){
-      const a=.22+r()*(W-.44),y=3.136+r()*3.204
-      if(y>4.066&&y<5.533)continue
-      panel(a,y,.031,.038+r()*.179,.046+r()*.151,0xc8a08a)
-    }
+    for(const y of [3.1,5.5])desconches(g,.2,W-.2,y,y+.9,13,0xc8a08a,.031)
   }
   empotrada(g,detalle,.169,2.436,.14,1.189)
   for(const a of [.189,.438,.769])ventana(g,detalle,a*W,4.847,(a>.6?.202:.137)*W,.943,madera,'cortina',.049,a>.6?3:2)

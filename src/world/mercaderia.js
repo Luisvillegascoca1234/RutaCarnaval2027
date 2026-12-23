@@ -1,11 +1,12 @@
 import { random } from './path'
+import { CHAPA, HIERRO, MADERA } from './materia'
 // A subset of the tin stalls between the two recorded corners. Their contents
 // are illustrative, using categories described in the market study (pp.150–154).
 export function mercaderia({ box, q, key, x, d, y, span, h, side }) {
   const r = random(key * 173)
   const depth = side > 0 ? 0.465 : 1.18,
     front = side > 0 ? 0.681 : 2.113
-  const metal = 0x726c61,
+  const metal = HIERRO | 0x726c61,
     cream = 0xf7e3b4,
     black = 0x252933
   const run = span * 0.849
@@ -15,7 +16,7 @@ export function mercaderia({ box, q, key, x, d, y, span, h, side }) {
     q(p(-1, -1), p(1, -1), p(1, 1), p(-1, 1), col)
   }
   // Corrugated partitions and header. Weathered pale steel between bays.
-  const col = [0x52827e, 0x724a3e, 0x515972, 0x595e61, 0x764c54][key % 5]
+  const col = CHAPA | [0x52827e, 0x724a3e, 0x515972, 0x595e61, 0x764c54][key % 5]
   box(x, 1.34, 0.106, run, 2.42, 0.155, col)
   for (let i = 0; i < 32; i++)
     face(x + run * ((i + 0.5) / 32 - 0.5), 1.278, 0.197, 0.019, 2.17, 0x514d4d)
@@ -23,17 +24,17 @@ export function mercaderia({ box, q, key, x, d, y, span, h, side }) {
     box(x + s * run * 0.483, 1.334, 0.133 + d * 0.216, 0.09, 2.424, d * 0.497, metal)
     box(x + s * run * 0.473, y - 0.08, d * 0.49, 0.056, 0.062, d * 0.813, 0xb9ac91)
   }
-  box(x, h * 0.5 + 0.065, front - depth * 0.55, run * 0.946, h - 0.14, depth, 0x694330)
-  box(x, h, front - depth * 0.47, run, 0.082, depth * 1.1, 0xbaa481)
+  box(x, h * 0.5 + 0.065, front - depth * 0.55, run * 0.946, h - 0.14, depth, MADERA | 0x694330)
+  box(x, h, front - depth * 0.47, run, 0.082, depth * 1.1, MADERA | 0xbaa481)
   for (let i = 0; i < 5; i++)
-    face(x, h - 0.137 - 0.129 * i, front - depth * 0.05 + 0.012, run * 0.909, 0.083, 0x956347)
+    face(x, h - 0.137 - 0.129 * i, front - depth * 0.05 + 0.012, run * 0.909, 0.083, MADERA | 0x956347)
   const household = key % 2 === 0
   const accents = [0x36a5be, 0x21629d, 0xf7e29d, 0xfb8223, 0xa73c37, 0x287764, 0xdfc639]
   // Rows of boxed appliances or cleaning supplies on a shallow display rack.
   for (let row = 0; row < 3; row++) {
     const level = h + 0.07 + row * 0.422
     const count = household ? 13 : 6
-    box(x, level - 0.025, rack + 0.081, run * 0.932, 0.042, 0.336, 0xb59f7a)
+    box(x, level - 0.025, rack + 0.081, run * 0.932, 0.042, 0.336, MADERA | 0xb59f7a)
     const width = (run * 0.899) / count
     for (let j = 0; j < count; j++) {
       const a = x + width * (j - (count - 1) / 2)

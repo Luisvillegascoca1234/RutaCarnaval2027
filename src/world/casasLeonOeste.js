@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import {cal,nogal,hierro,garabato,vano,zocalo} from './potosiNorteCasas'
@@ -72,10 +73,7 @@ function aleroHundido(g,detalle){
       box(x,y+.112,.348,.159,.117,.352,i%7?0xb77248:0x87583e,-.236)
       if(i%3===2)box(x,y-.023,.193,.143,.144,.543,0x714832,-.159)
     }
-    for(let i=0;i<12;i++){
-      const x=r()*W,y=1.352+r()*2.537
-      panel(x,y,.04,.277+r()*.47,.162+r()*.132,0xa8805c,'piedra')
-    }
+    desconches(g,.1,W-.1,1.3,3.95,22,0xa8805c,.04)
     garabato(g,.067*W,.178*W,1.423,0xa75632,.079)
     for(const k of [.845,.89,.955]){
       const x=k*W
@@ -104,11 +102,8 @@ function enrejadaLeon(g,detalle){
     band(H-.179,.174,.47,alta?0x785847:0xbcb39d)
     band(1.115,.063,.069,0xb0987c)
     if(alta)band(3.701,.231,.078,0xb4a18a)
-    for(const k of [.072,.216,.369,.634,.879,.964]){
-      const x=W*k
-      panel(x,H-.556-g.r()*1.193,.031,.279+g.r()*.43,.775,0xac947a,'piedra')
-    }
   }else{
+    desconches(g,.1,W-.1,H-1.95,H-.3,26,0xac947a,.031)
     for(const x of [.259,.739]){
       box(x*W,2.522,.069,.29,.482,.156,0x7d756b)
       box(x*W,2.583,.152,.188,.176,.036,0x494335)
