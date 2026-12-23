@@ -20,7 +20,6 @@ const cuadras = [
   [-707, 200, { raya: [0] }],
   [-697, 325, { raya: [0] }],
   [-683, 445, { raya: [0] }],
-  [-767, -398, { paso: [[-0.2, -1]], tenue: true }],
   // Soria Galvarro
   [-774, 975, { raya: [0.2], linea: [1.95], rombo: [[62, 0.3, 1]], cebra: [83] }],
   [-808, 1066, { raya: [0.2], linea: [1.95], cebra: [88] }],
@@ -102,7 +101,6 @@ const cuadras = [
   [173, 283, { piel: 0.5, parches: [[12, 3.6, 1.7, 3.4], [16, 2.4, 1.1, 1.6]] }],
   // Héroes del Chaco
   [67, -252, { piel: 1 }],
-  [91, -356, { piel: 0.7 }],
   [4, -17, { piel: 0.4, grieta: 0.5 }],
   // Rodríguez, San Felipe y pasajes
   [161, 470, { parches: [[90, 1.4, 1.5, 3], [94, -0.6, 0.8, 1.7]] }],
