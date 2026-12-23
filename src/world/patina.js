@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { random } from './path'
 
 const LADO = 512
@@ -73,9 +74,12 @@ export function surfaceFinish() {
   texture.magFilter = T.LinearFilter
   texture.minFilter = T.LinearMipmapLinearFilter
   texture.generateMipmaps = true
-  texture.anisotropy = 4
   texture.needsUpdate = true
-  // atlas 'centro': las celdas de vidrio y mercadería no son pared.
+  // La pintura sólo salta donde consta que hay revoque: las celdas de estuco y
+  // cemento del atlas 'centro'. En las demás mallas un letrero, una puerta o un
+  // toldo comparten material con el muro y no se distinguen. En el teléfono se
+  // omite lo que apenas se ve: churretes, canto, fisuras, remiendos y gotas.
+  const ligero = isPhone()
   function finish(mat, atlas) {
     const centro = atlas === 'centro'
     mat.onBeforeCompile = (shader) => {
@@ -87,7 +91,8 @@ export function surfaceFinish() {
           '#include <begin_vertex>\nmasonryXYZ=position;',
         )
       shader.fragmentShader =
-        (centro ? '#define CELDAS_CENTRO\n' : '') +
+        (centro ? '#define REVOQUE_CENTRO\n' : '') +
+        (ligero ? '#define LIGERO\n' : '') +
         `
       uniform sampler2D grainMap;
       varying vec3 masonryXYZ;
@@ -129,67 +134,96 @@ export function surfaceFinish() {
       float tramo=velo(vec2(s*.11+40.,w.y*.05));
       float edad=clamp(h.z*h.z*.75+1.25*(tramo-.36),0.,1.);
       float claro=smoothstep(.1,.34,max(paint.r,paint.b));
-      float revoque=claro,obra=1.;
-      #ifdef CELDAS_CENTRO
+      float revoque=0.,obra=1.;
+      #ifdef REVOQUE_CENTRO
         vec2 celda=floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,4.));
         obra=celda.y==2.&&celda.x>3.5?1.:.12;
-        revoque*=celda.y==2.&&celda.x>5.5?1.:0.;
+        revoque=celda.y==2.&&celda.x>5.5?claro*vertical:0.;
       #endif
       vec4 fino=texture2D(grainMap,m*.43);
       vec4 medio=texture2D(grainMap,m*.171);
-      vec4 sobre=texture2D(grainMap,m*.171+vec2(.0009,.0027));
-      float nube=.6*velo(m*.31)+.4*velo(m*1.13+9.);
+      float arido=fino.r-.5,relieve=0.;
+      #ifdef LIGERO
+        float nube=.5+.7*(.65*medio.b+.35*fino.b-.5);
+      #else
+        float nube=.6*velo(m*.31)+.4*velo(m*1.13+9.);
+        vec4 sobre=texture2D(grainMap,m*.171+vec2(.0009,.0027));
+        relieve=(medio.r-sobre.r)*(1.-smoothstep(7.,18.,lejos))*mix(.4,1.,vertical);
+      #endif
 
       // Árido y paletada: se ven a tres metros y se funden al alejarse.
-      float arido=fino.r-.5,relieve=(medio.r-sobre.r)*(1.-smoothstep(7.,18.,lejos))*mix(.4,1.,vertical);
       vec3 plaster=paint*(1.+obra*(.17*arido+.15*relieve+.11*(fino.b-.5)+.17*(nube-.5)+.08*(medio.b-.5)));
 
+      #if defined(REVOQUE_CENTRO) && !defined(LIGERO)
       // Remiendos de otra mano de pintura.
       vec2 g=vec2(m.x/4.7,m.y/2.9),gi=floor(g),gf=abs(fract(g)-.5);
       float k=azar(gi);
       vec2 lado=.1+.24*fract(k*vec2(17.3,31.7));
       float borde=max((gf.x-lado.x)*4.7,(gf.y-lado.y)*2.9)+.16*(medio.b-.5);
-      float remiendo=step(.8-.12*edad,k)*(1.-smoothstep(-.02,.035,borde))*revoque*vertical;
+      float remiendo=step(.8-.12*edad,k)*(1.-smoothstep(-.02,.035,borde))*revoque;
       plaster*=1.+remiendo*(fract(k*53.)-.56)*.24;
+      #endif
 
       // Churretes bajo aleros y repisas, en unas columnas sí y en otras no.
-      float columna=floor(m.x/1.37),suerte=azar(vec2(columna,h.y*97.));
-      vec2 uvAgua=vec2((floor(suerte*4.)+fract(m.x/1.37))*.25,w.y*.171+fract(suerte*29.));
-      float agua=textureGrad(grainMap,uvAgua,dFdx(m)*vec2(.182,.171),dFdy(m)*vec2(.182,.171)).g;
-      agua*=smoothstep(.62-.3*edad,1.,fract(suerte*7.7))*smoothstep(.7,2.3,w.y)*(.25+.75*edad);
-      plaster*=1.-agua*vertical*obra*claro*vec3(.36,.39,.42);
+      #ifndef LIGERO
+        float columna=floor(m.x/1.37),suerte=azar(vec2(columna,h.y*97.));
+        vec2 uvAgua=vec2((floor(suerte*4.)+fract(m.x/1.37))*.25,w.y*.171+fract(suerte*29.));
+        float agua=texture2D(grainMap,uvAgua).g;
+        agua*=smoothstep(.62-.3*edad,1.,fract(suerte*7.7))*smoothstep(.7,2.3,w.y)*(.25+.75*edad);
+        plaster*=1.-agua*vertical*obra*claro*vec3(.36,.39,.42);
+      #endif
 
       // Salpicadura y salitre en el zócalo, con el borde a distinta altura.
-      float cota=.16+.5*velo(vec2(s*.9,3.))*(.5+edad)+.2*(medio.b-.5);
+      #ifdef LIGERO
+        float cota=.16+.25*(.5+edad)+.3*(medio.b-.5);
+      #else
+        float cota=.16+.5*velo(vec2(s*.9,3.))*(.5+edad)+.2*(medio.b-.5);
+      #endif
       float bajo=1.-smoothstep(cota*.35,cota+.12,w.y);
-      float gotas=step(.86,fino.r)*(1.-smoothstep(cota,cota*2.1+.2,w.y))*(1.-smoothstep(4.,13.,lejos));
+      float gotas=0.;
+      #ifndef LIGERO
+        gotas=step(.86,fino.r)*(1.-smoothstep(cota,cota*2.1+.2,w.y))*(1.-smoothstep(4.,13.,lejos));
+      #endif
       float polvo=clamp(bajo*(.45+.45*nube)+.35*gotas,0.,1.)*vertical*obra;
       plaster=mix(plaster,plaster*vec3(.7,.635,.55)+vec3(.02,.015,.01),polvo);
 
-      // La pintura salta en placas, sobre todo abajo: enseña el revoque y su canto.
-      float falta=clamp((.17*edad*edad+.2*(nube-.6))*(1.-.6*smoothstep(3.5,8.,w.y))-.035+.26*edad*(1.-smoothstep(.25,1.7,w.y)),0.,.4);
-      float corte=1.-falta,filo=.012+fwidth(medio.a);
-      float placa=smoothstep(corte,corte+filo,medio.a)*step(.004,falta);
-      float canto=placa-smoothstep(corte,corte+filo,sobre.a)*step(.004,falta);
-      vec3 debajo=mix(vec3(.41,.39,.355),vec3(.44,.335,.235),step(.6,h.y))*(.8+.34*fino.r+.2*(fino.b-.5));
-      float pelado=revoque*vertical;
-      plaster=mix(plaster,debajo,placa*pelado*.82);
-      plaster*=1.-pelado*clamp(canto,-.5,1.)*.32;
-
-      // Fisuras cortas que salen de las placas, sólo de cerca.
-      float fisura=1.-smoothstep(.0,.006+fwidth(medio.a)*.7,abs(medio.a-.71));
-      fisura*=smoothstep(.55,.7,velo(m*1.7+71.))*smoothstep(.25,.7,edad)*(1.-smoothstep(7.,18.,lejos));
-      plaster*=1.-.26*fisura*pelado*(1.-placa);
+      #ifdef REVOQUE_CENTRO
+      // La pintura salta en placas y enseña el revoque y su canto. Manda el
+      // zócalo; más arriba quedan pocos focos, cada uno de un tamaño.
+      #ifdef LIGERO
+        float falta=edad*(.42*clamp(1.2-w.y,0.,1.)*tramo+.25*clamp(1.1-4.*nube,0.,1.));
+        plaster=mix(plaster,vec3(.38,.34,.29)*(.8+.4*fino.r),clamp((medio.a-1.+falta)*30.,0.,.82)*revoque);
+      #else
+        float detalle=fwidth(medio.a);
+        if(revoque>.01){
+        float foco=smoothstep(.62,.93,velo(m*vec2(.23,.31)+53.));
+        float pie=smoothstep(.3,.75,velo(vec2(s*.43,7.)))*(1.-smoothstep(.2,1.25,w.y));
+        float falta=clamp(edad*(.42*pie+.3*foco*foco*(1.-.65*smoothstep(1.6,4.5,w.y)))+.05*(nube-.62),0.,.45);
+        float corte=1.-falta,filo=.012+detalle,hay=step(.008,falta);
+        float placa=smoothstep(corte,corte+filo,medio.a)*hay;
+        vec3 debajo=mix(vec3(.41,.39,.355),vec3(.44,.335,.235),step(.6,h.y))*(.8+.34*fino.r+.2*(fino.b-.5));
+        plaster=mix(plaster,debajo,placa*revoque*.82);
+        float canto=placa-smoothstep(corte,corte+filo,sobre.a)*hay;
+        plaster*=1.-revoque*clamp(canto,-.5,1.)*.32;
+        // Fisuras cortas que salen de las placas, sólo de cerca.
+        float fisura=1.-smoothstep(.0,.006+detalle*.7,abs(medio.a-.71));
+        fisura*=smoothstep(.55,.7,velo(m*1.7+71.))*smoothstep(.25,.7,edad)*(1.-smoothstep(7.,18.,lejos));
+        plaster*=1.-.26*fisura*revoque*(1.-placa);
+        }
+      #endif
+      #endif
 
       // Veta de la madera barnizada.
-      float wood=smoothstep(.009,.039,paint.r-paint.g)*(1.-smoothstep(.14,.22,paint.r))*vertical;
-      plaster*=1.+wood*(texture2D(grainMap,vec2(s*.37,w.y*.012)).b-.5)*.42;
+      #ifndef LIGERO
+        float wood=smoothstep(.009,.039,paint.r-paint.g)*(1.-smoothstep(.14,.22,paint.r))*vertical;
+        plaster*=1.+wood*(texture2D(grainMap,vec2(s*.37,w.y*.012)).b-.5)*.42;
+      #endif
       diffuseColor.rgb=plaster*(1.-.34*exp(-max(.0,w.y-.11)*5.));
       }
       `,
         )
     }
-    mat.customProgramCacheKey = () => (centro ? 'revoque-casas-centro-v2' : 'revoque-casas-v2')
+    mat.customProgramCacheKey = () => (ligero ? 'ligero-' : '') + (centro ? 'revoque-casas-centro-v3' : 'revoque-casas-v3')
     return mat
   }
   return { finish, texture, dispose: () => texture.dispose() }
