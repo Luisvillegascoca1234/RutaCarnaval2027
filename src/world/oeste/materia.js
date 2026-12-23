@@ -125,7 +125,7 @@ function soltarGrano() {
 
 const vertice = /* glsl */ `
 varying vec3 vSitio;
-flat varying vec3 fCara;
+varying vec3 vCara;
 #ifdef MATERIA_TRAMA
 varying vec2 vTrama;
 #endif
@@ -141,10 +141,10 @@ const situar = /* glsl */ `
 #include <begin_vertex>
 #ifdef USE_INSTANCING
   vSitio = (instanceMatrix * vec4(transformed, 1.)).xyz;
-  fCara = mat3(instanceMatrix) * normal;
+  vCara = mat3(instanceMatrix) * normal;
 #else
   vSitio = transformed;
-  fCara = normal;
+  vCara = normal;
 #endif
 #ifdef MATERIA_TRAMA
   vTrama = uv;
@@ -163,7 +163,7 @@ const situar = /* glsl */ `
 
 const comun = /* glsl */ `
 varying vec3 vSitio;
-flat varying vec3 fCara;
+varying vec3 vCara;
 #ifdef MATERIA_TRAMA
 varying vec2 vTrama;
 #endif
@@ -208,7 +208,7 @@ const materia = /* glsl */ `
 #endif
   if (clase > 0 && clase < 40) {
     vec3 c = diffuseColor.rgb;
-    vec3 cara = normalize(fCara);
+    vec3 cara = normalize(vCara);
     // Se despliega cada cara sobre su propio plano, girando a saltos de 22,5°.
     bool llano = abs(cara.y) > .72;
     vec2 tg = vec2(1., 0.);
@@ -640,7 +640,7 @@ const mampuesto = /* glsl */ `
   diffuseColor.rgb *= vColor.rgb;
 #endif
   vec3 c = diffuseColor.rgb;
-  vec2 p = abs(fCara.y) > .8 ? vSitio.xz : vec2(vSitio.x + vSitio.z, vSitio.y);
+  vec2 p = abs(vCara.y) > .8 ? vSitio.xz : vec2(vSitio.x + vSitio.z, vSitio.y);
   vec2 dx = dFdx(p), dy = dFdy(p);
   float px = max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y));
   float cerca = 1. - smoothstep(.005, .025, px);
