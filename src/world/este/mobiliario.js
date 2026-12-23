@@ -21,8 +21,6 @@ export function conjuntosEste(conjunto, piezas) {
   conjunto(...centroObra, obraRaika)
   for (const [centro, pieza] of [[centroMediana, medianaAgua], [centroLeon, medianaLeon], [centroTerrazas, plazaTerrazas], [centroReloj, plazaReloj], [centroCanchas, parqueCanchas], [centroAceraNorte, aceraNorte]])
     conjunto(...centro, pieza(piezas.banco))
-  conjunto(189.6, 242.75, .2425, jardineras(73, 14.6))
-  conjunto(282, 265.15, .2597, jardineras(100, 14.3))
   conjunto(185.43, 258.55, .2419, explanada(94.69, 11.8, [[91.4, 5, 2.4, 0], [76.4, 5, 2, 5.4], [58, 5.4, 2.4, 4.8], [34.6, 5, 3, 6], [15.6, 5.4, 3.2, 0]]))
   conjunto(287.59, 284.02, .266, explanada(100.1, 11.8, [[94, 5, 2.6, 5.2], [72, 5.4, 2.6, 6.2], [53.4, 5, 2.4, 5], [32, 5.4, 2.8, 6.4], [12, 5, 2.4, 5.6]]))
   const [x0, z0, radio] = rotondaTerminal

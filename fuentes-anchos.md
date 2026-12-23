@@ -111,3 +111,32 @@ Medianas de cada calle; una misma calle puede tener cuadras más anchas y más e
 - **Muy poca:** avenidas Brasil, Sargento Flores y Villarroel, Baptista, Santa Bárbara, Tejerina, Tarija y Murguía al este.
 - **Calles sin nombre en el mapa:** sólo una cuarta parte tiene foto cercana, casi todas al este.
 - **Tapadas por puestos o coches:** Bolívar y Adolfo Mier junto al mercado, Junín, Ayacucho y la Brasil. La calzada se ve; los muros, a menudo no.
+
+## Av. Villarroel
+
+Revisión completa de la Av. Villarroel desde la pasarela Belzu (6 de Octubre, `x = -495`) hasta el límite oriental del cinturón 3D (`x = 650`; en `streets.json` la vía sigue hasta Circunvalación en `x = 1326`, fuera del casco construido). Se aplica mediante una capa independiente (`src/world/anchosVillarroel.js` y `src/world/medianasVillarroel.js`), sin tocar `src/world/anchosMedidos.json`.
+
+### Fuentes y fechas
+
+- **Ortofoto aérea principal:** Bing Aerial nivel 19 (`~0,284 m/px` en Oruro), calibrada contra las huellas edificadas del juego (corrimiento uniforme de ~2,2 m al sur respecto a OSM; los anchos relativos muro–bordillo–mediana–bordillo–muro son invariantes al corrimiento, precisión ~±0,4 m). Muestra el Distribuidor Villarroel–Sargento Flores terminado y abierto al tráfico.
+- **Contraste aéreo reciente:** Esri World Imagery nivel 17, fecha de captura verificada **2025-06-21** (Vivid 0,34 m), que confirma la vigencia de la geometría del distribuidor, los jardines centrales y el estrechamiento al este de la Av. Tacna. Al este del cinturón (`x = 650…1326`) se revisó Bing nivel 18 (`~0,57 m/px`).
+- **Vistas de calle:** 16 panorámicas de Google Street View a lo largo de la avenida (capturas 2015–2024 desde 6 de Octubre hasta el este de Av. Tacna) y contraste con las fotos de referencia de obra y estado actual.
+- **Dato medido vs. estimado:** los anchos entre muros, entre bordillos, de calzadas y de mediana están **medidos** sobre la aérea z19 y contrastados con Street View. Donde un muro queda tras sombra de bloque alto (edificio de 8 plantas al este de Av. Tacna) o tras terraza/explanada abierta (plaza Terrazas y explanada sur Brasil–Borde Este), la línea de fachada se contrastó con las cuadras adyacentes de 1–2 plantas y se anota como *estimada* cuando hay retranqueo abierto.
+
+### Medidas por tramo (oeste → este)
+
+Valores en metros: `Ac. N` (acera norte), `Calz. N` (calzada norte), `Mediana` (paseo/alameda/distribuidor/jardín central), `Calz. S` (calzada sur), `Ac. S` (acera sur), `M-M` (entre muros) y `B-B` (entre bordillos exteriores).
+
+| Tramo (aprox. `x`) | Antes juego `M-M` / `B-B` | Medido real `M-M` / `B-B` | `Ac. N` | `Calz. N` | `Mediana` | `Calz. S` | `Ac. S` | Tipo de mediana y notas |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 6 de Octubre – Potosí (`-495…-396`) | 33,4–34,3 / 26,5–27,4 | 30,5 / 24,5 | 3,0 | 6,0–6,5 | 11,5–12,0 | 6,5 | 3,0 | Paseo peatonal (`paseoVillarroel`), desembarcos pasarela Belzu en `-485…-480`. |
+| Potosí – Pagador (`-396…-269`) | 35,5–35,6 / 30,9 | 33,5 / 27,5 | 3,0 | 6,0 | 15,0 | 6,5 | 3,0 | Alameda central arbolada con fuente y plataforma (`alamedaVillarroel`). |
+| Pagador – Velasco Galvarro (`-269…-168`) | 34,2–35,9 / 29,9–31,4 | 33,0–33,5 / 27,0–27,5 | 3,0 | 6,0 | 14,5–15,0 | 6,5 | 3,0 | Alameda central con glorieta octogonal (`alameda`). |
+| Velasco – Sgto. Flores (`-165…-95`) | 34,3–35,8 / 30,0–31,3 | 34,5–35,0 / 28,5–29,0 | 3,0 | 6,0 | 15,5 | 7,0–7,5 | 3,0 | Rampa oeste del distribuidor (estado 2025); cruce con ramal norte a Sargento Flores (`x -130…-90, z 60…165`). |
+| 6 de Agosto – Raika Bakovic (`-40…+55`) | 32,8–35,0 / 28,2–30,4 | 33,0–35,0 / 27,5–29,0 | 2,5–3,0 | 6,5 | 15,5 | 5,5–7,0 | 3,0 | Tablero y rampa este del distribuidor sobre la ruta de la 6 de Agosto. |
+| Raika Bakovic – Av. Brasil (`+60…+175`) | 49,1* / 44,6* | ~43* / ~37* | 2,5–3,0 | 8,0 | 7,5–8,0 | 13,5–14,0 | *(explanada)* | Mediana del Grifo Gigante (`medianaAgua`) y dársena ancha ante la Ex-Terminal hasta la rotonda (`170, 236`). *Sin fachada sur alineada por la explanada de la terminal. |
+| Av. Brasil – Tejerina (`+178…+266`) | 33,1* / 29,8 | 29* / 26,0 | 2,5 *(est. en plaza)* | 8,0 | 10,0–10,5 | 8,0 | *(explanada)* | Mediana ajardinada en dos hileras de arriates trapeciales de ladrillo rojo, paseo adoquinado, bancos, farolas dobles y faroles rojos de copa. En el juego medía 4,5 m (jardineras 2,2 m). Corte en Tejerina (`x 266…278`). |
+| Tejerina – Borde Este (`+278…+386`) | 40,1–41,5* / 35,5–37,0* | ~38* / 26,5 | *(acera ancha)* | 8,0 | 10,5 | 8,0 | *(explanada)* | Misma mediana ajardinada de 10,5 m (en el juego 5,6–6,4 m); acera norte ancha (`aceraNorte`) con arriates hexagonales; explanada de servicio al sur. Corte en borde este (`x 386…400`). |
+| Borde Este – Av. Tacna (`+400…+506`) | 33,6–33,9 / 29,8–30,9 | 32,0 / 26,0 | 2,5–3,0 | 7,5 | 10,5 | 8,0 | 3,0–3,5 | Misma mediana ajardinada de 10,5 m en dos tramos (`400…445` y `458…506`), con corte transversal en `x 445…458`. Cruce de Av. Tacna (`x 506…536`) completamente abierto con pórtico metálico al este. |
+| Este de Av. Tacna (`+536…+650`, cinturón) | 31,4–33,1 / 28,4–30,1 | 25,0 / 19,0 | 3,0 *(est. en torre)* | 8,0 | 3,0 | 8,0 | 3,0 | La avenida se estrecha ~7–9 m respecto al mapa y la mediana pasa a un parterre central angosto de 3,0 m con césped, árboles jóvenes y farolas dobles centrales. |
+| Continuación fuera del cinturón (`+650…+1326`, hasta Circunvalación) | *(sólo `streets.json`)* | ~24–25 / ~19 *(Bing z18)* | ~3,0 *(est.)* | ~8,0 | ~2,5–3,0 | ~8,0 | ~3,0 *(est.)* | Misma sección angosta con mediana fina hasta la rotonda de Circunvalación; fuera del área edificada en 3D. |

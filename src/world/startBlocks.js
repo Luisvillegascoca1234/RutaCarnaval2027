@@ -10,6 +10,7 @@ import { manzanasNoreste } from './noreste/trazado'
 import { desplazar } from './anchosMedidos'
 import { ajustarPostel } from './colegiosTrazado'
 import { desplazarSeisAgosto } from './anchosSeisAgosto'
+import { desplazarVillarroel } from './anchosVillarroel'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
 // Keep the raw polygons intact and adjust the pavement and building together.
@@ -88,7 +89,11 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
     const fuente = fuenteDe(prev)
     const recorte = anteriores.get(prev)
     trazo.push([type, r, fuente])
-    const desplazado = desplazarSeisAgosto(ajustarPostel(desplazar(r, fuente, type), fuente, type), fuente, type)
+    const desplazado = desplazarVillarroel(
+      desplazarSeisAgosto(ajustarPostel(desplazar(r, fuente, type), fuente, type), fuente, type),
+      fuente,
+      type,
+    )
     const final = aplicarOchavas(desplazado, fuente)
     registrarOriginal(final, originalRing(final) === final ? fuente : originalRing(final))
     if (desplazado !== r) sinAnchos.set(final, () => aplicarOchavas(r, fuente))
@@ -100,7 +105,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
 const medir = (ring, type) => {
   const base = ajustarBase(ring, type)
   trazo.push([type, base, ring])
-  const final = desplazar(base, ring, type)
+  const final = desplazarVillarroel(desplazar(base, ring, type), ring, type)
   if (final !== base) {
     registrarOriginal(final, ring)
     sinAnchos.set(final, () => base)
