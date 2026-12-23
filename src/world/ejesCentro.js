@@ -132,7 +132,10 @@ function corteCalzada(t, s) {
     }
   }
   const ancho = lejos - pie, mapa = 2 * t.semicalzada
-  return ancho < 18 && (ancho < 11 || ancho < mapa * 1.35 + 2 || t.calle === 'BRASIL') ? { s, centro: (lejos + pie) / 2, semi: ancho / 2 } : null
+  // Hasta 12,5 m es una sola calzada, aunque el eje del mapa vaya pegado a un lado.
+  // En Héroes del Chaco la vía del tren ocupa la mitad.
+  const una = t.calle === 'HÉROES DEL CHACO' ? 11 : 12.5
+  return ancho < 18 && (ancho < una || ancho < mapa * 1.35 + 2 || t.calle === 'BRASIL') ? { s, centro: (lejos + pie) / 2, semi: ancho / 2 } : null
 }
 const cortes = new WeakMap()
 export function calzada(t, s) {
