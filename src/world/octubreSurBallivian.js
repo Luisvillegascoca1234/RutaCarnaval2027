@@ -1,4 +1,5 @@
 import { ventana } from './carpinteria'
+import { CHAPA } from './materia'
 import { medido } from './piezasSanFelipe'
 import { vano, garabato } from './potosiNorteCasas'
 import { cal, blanco, pino, lados, puertaVieja, revestir } from './octubreNortePiezas'
@@ -139,8 +140,7 @@ function celestePotosiSur(g, detalle) {
     revestir(g, 0.618, 0xb9b5aa)
     band(3.409, 0.139, 0.092, 0xedded3)
     band(H - 0.184, 0.16, 0.203, 0xa56953)
-    box(0.499 * W, 1.681, 0.078, 0.279 * W, 3.117, 0.127, 0x8cb9c9)
-    panel(0.501 * W, 1.679, 0.16, 0.011, 3.058, 0x517781)
+    box(0.499 * W, 1.681, 0.078, 0.279 * W, 3.117, 0.127, CHAPA | 0x7fadbd)
   }
   for (const s of lados) {
     const x = (0.5 + s * 0.333) * W
@@ -156,6 +156,22 @@ function celestePotosiSur(g, detalle) {
   ventana(g, detalle, W / 2, 5.08, 0.177 * W, 1.563, 0x894b3c, 'visillo', 0.042, 4)
   puerta(g, detalle, 0.049 * W, 0.792, 2.718, c, 0x958c83, 0.048)
   if (detalle) {
+    // Portón de plancha lisa: dos hojas, postigo recortado en la derecha y la
+    // pintura más viva donde la repasaron.
+    const x = 0.499 * W, b = 0.279 * W, z = 0.147, viva = CHAPA | 0x5f9fbe, junta = 0x3f5f6c
+    const liso = (a0, a1, y0, y1, q, col) => panel((a0 + a1) / 2, (y0 + y1) / 2, z + q, a1 - a0, y1 - y0, col)
+    liso(x - b / 2 + 0.03, x - 0.02, 0.16, 1.36, 0, viva)
+    liso(x + 0.03, x + 0.62, 0.2, 2.02, 0.001, viva)
+    liso(x - 0.01, x + 0.01, 0.13, 3.23, 0.005, junta)
+    for (const a of [x + 0.02, x + 0.62]) liso(a - 0.007, a + 0.007, 0.18, 2.04, 0.006, junta)
+    liso(x + 0.02, x + 0.62, 2.03, 2.045, 0.006, junta)
+    for (const y of [1.37, 2.36]) liso(x - b / 2 + 0.02, x + b / 2 - 0.02, y, y + 0.009, 0.004, junta)
+    for (const y of [0.42, 1.7]) box(x + 0.63, y, z + 0.012, 0.03, 0.12, 0.024, 0x55707b)
+    box(x + 0.09, 1.08, z + 0.014, 0.06, 0.14, 0.02, 0x8b8f8c)
+    for (let i = 0; i < 9; i++) {
+      const a = x + b * (i / 9 - 0.5), h = 0.05 + 0.11 * ((i * 5) % 7) / 6
+      g.quad([a, 0.13, z + 0.008], [a + b / 9, 0.13, z + 0.008], [a + b / 9, 0.13 + h * 0.6, z + 0.008], [a, 0.13 + h, z + 0.008], 0x7a5a44)
+    }
     garabato(g, 0.84 * W, 0.961 * W, 1.112, 0x8e5750)
     panel(W * 0.516, 3.817, 0.028, 0.261, 0.134, 0x624736)
   }

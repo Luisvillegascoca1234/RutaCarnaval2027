@@ -2,6 +2,7 @@ import { garabato,hierro,lados } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
 import { letrasVerticales } from './potosiCasas'
 import { losasOchava } from './losasOchava'
+import { laguna } from './desconche'
 
 const ocre=0xbca479,ceniza=0x887e6c,caliza=0xc5b89c,marfil=0xe7dec3
 const verde=0x729d8a,cobre=0x7c6a4d,azul=0x3d5361,oxido=0xb3493e
@@ -9,21 +10,10 @@ const verde=0x729d8a,cobre=0x7c6a4d,azul=0x3d5361,oxido=0xb3493e
 // El taller de letreros conserva la cal verde sólo en los paños.
 // Las marcas mayores de humedad quedan en los bordes de los sillares.
 function manchas(g,base,h){
-  const {W,r,quad}=g
-  for(let i=0;i<W*2.78;i++){
-    const x=.411+(W-.821)*r(),y=base+r()*h
-    const n=9,b=.164+.298*r(),a=.139+.291*r(),d=.031+.009*r()
-    let ult
-    const color=i%4===1?0x90816f:i%3===0?0xa39578:0x8a9875
-    for(let j=0;j<=n;j++){
-      const t=j/n*2*Math.PI,q=j%n?.57+r()*.424:1
-      const p=[x+Math.cos(t)*b*q,y+Math.sin(t)*a*q,d]
-      if(ult){
-        quad([x,y,d],ult,p,[x,y,d],color)
-        if(p[1]>ult[1])quad(ult,p,[p[0]+.012,p[1]-.014,d],[ult[0]+.012,ult[1]-.014,d],cobre)
-      }
-      ult=p
-    }
+  const {W,r}=g
+  for(let i=0;i<W*1.7;i++){
+    const b=.25+.75*r()*r(),a=b*(.5+.5*r())
+    laguna(g,r,.411+(W-.821)*r(),base+r()*h,b,a,i%4===1?0x90816f:i%3===0?0xa39578:0x8a9875,.031+.005*(i%2))
   }
 }
 

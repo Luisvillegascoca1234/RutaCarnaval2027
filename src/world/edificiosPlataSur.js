@@ -118,8 +118,8 @@ function torreSucreOeste(g,detalle) {
 function artesanos(g,detalle) {
   const {W,H,box,band,panel,label}=g, n=11, b=W/n
   if(!detalle) {
-    band(1.739,3.369,.067,0x977764)
-    band(.468,.847,.086,0x8b8174)
+    band(1.739,3.369,.067,0x9a9088)
+    band(.468,.847,.086,0x857d75)
     band(H-.075,.134,.274,marfil)
     band(H-.976,.113,.124,marfil)
     box(.213*W,1.761,.089,.123*W,3.182,.077,0x2a5189)
@@ -137,10 +137,15 @@ function artesanos(g,detalle) {
     const x=b*(i+.5)
     if(!detalle) {
       const puerta=i===5||i===8||i===2||i===1
-      panel(x,puerta?1.59:1.949,.156,i===5?2.141:1.479,puerta?2.781:1.908,i===2||i===7?0xf0e7df:0x996f61,i===2?'libros':i===7?'abarrotes':puerta?'madera':'visillo')
-      if(i!==1&&i!==2)panel(x,2.687,.183,i===5?2.121:1.424,.38,0x79695e,'oficina')
+      panel(x,puerta?1.59:1.949,.156,i===5?2.141:1.479,puerta?2.781:1.908,i===2||i===7?0xf0e7df:puerta?0x7d564d:0xffffff,i===2?'libros':i===7?'abarrotes':i===5?'cochera':puerta?'madera':'cristal')
+      if(puerta&&i!==1&&i!==2)panel(x,2.687,.183,i===5?2.121:1.424,.38,0x79695e,'oficina')
     }
-    ventana(g,detalle,x,6.259,i===5?2.611:1.372,1.933,0x654b3c,'visillo')
+    else if(i!==1&&i!==2&&i!==5&&i!==8){
+      // Vidriera de cuadrícula: tres hojas y cuatro alturas de perfil pintado.
+      for(let k=0;k<4;k++)panel(x+1.44*(k/3-.5),1.949,.172,.045,1.908,0xb3aea4)
+      for(let k=0;k<=4;k++)panel(x,.995+1.908*k/4,.176,1.479,k%4?.035:.06,0xb3aea4)
+    }
+    ventana(g,detalle,x,6.259,i===5?2.611:1.372,1.933,0x654b3c,'cristal')
     if(detalle)for(const f of lados)box(x+f*(i===5?1.063:.753),1.614,.136,.054,2.973,.132,cal)
   }
 }

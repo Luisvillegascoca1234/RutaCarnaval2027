@@ -1,5 +1,6 @@
 import { ventana } from './carpinteria'
 import { garabato } from './potosiNorteCasas'
+import { calaminas, jirones, pegada } from './cercosCalle'
 import { volumen, cuatroAguas, dosAguas, arbolLote, suelo } from './colegiosPiezas'
 import { lados, cal, hierro, tinte, pano, caja, zocalo, vano, hoja, recuadro, faldon, canales } from './piezasBolivarEste'
 
@@ -135,7 +136,7 @@ function ruinaSuc(g, detalle) {
 // de ladrillo con cantos redondos, vigas crema y tejado a cuatro aguas.
 function chaletSuc(g, detalle) {
   const { W, box, panel, mosaico, round } = g, rojo = 0x9d6354, viga = 0xe7dcc0, piedra = 0x9fa39a, pino = 0x9a6a35
-  const paños = (a0, a1, y0, y1, d) => mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, 0xdcb3a6, 'ladrillo', 1.9, .92)
+  const paños = (a0, a1, y0, y1, d) => mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, 0xdcb3a6, 'ladrillo', 2.3, 2.1)
   if (!detalle) {
     volumen(g, .3, W - 1.2, -2.4, -10, 0, 5.9, 0xd9c9a8)
     volumen(g, .3, W - 1.2, -.6, -2.4, 3.1, 3.4, viga)
@@ -176,7 +177,7 @@ function ladrilloAltoSuc(g, detalle) {
   if (!detalle) {
     volumen(g, 0, W, 0, -10, 2.9, H, ladrillo)
     volumen(g, 0, W, -1.1, -10, 0, 2.95, 0x8d6350)
-    mosaico(W / 2, (H + 2.9) / 2, .012, W, H - 2.9, 0xe8c3ad, 'ladrillo', 1.9, .92)
+    mosaico(W / 2, (H + 2.9) / 2, .012, W, H - 2.9, 0xe8c3ad, 'ladrillo', 2.3, 2.1)
     for (const y of [2.95, 4.75, 6.95, 9.3, 11.55, 13.75]) pano(g, 0, W, y - .09, y + .09, junta, .02)
     for (const x of [.08, 2.95, 7, W - .08]) pano(g, x - .1, x + .1, 2.9, H, tinte(ladrillo, .86), .022)
     // Hueco rehundido del portón y su losa.
@@ -417,7 +418,7 @@ function esquinaPetotSuc(g, detalle) {
       quad([x - 1.7, H + .1, .7], [x, H + 1.35, .7], [x, H + 1.35, -2.6], [x - 1.7, H + .1, -2.6], tejas)
       quad([x, H + 1.35, .7], [x + 1.7, H + .1, .7], [x + 1.7, H + .1, -2.6], [x, H + 1.35, -2.6], tejas)
     }
-    for (const x of lateral ? [5.4] : [7, 12.9]) { mosaico(x, 4.4, .02, .5, 2.3, 0xc98570, 'ladrillo', 1.2, .8) }
+    for (const x of lateral ? [5.4] : [7, 12.9]) { mosaico(x, 4.4, .02, .5, 2.3, 0xc98570, 'ladrillo', 2.3, 2.1) }
     if (!lateral) {
       // Cochera de alero propio y portada de la esquina.
       volumen(g, 0, gar, 0, -.35, 0, 2.7, muro)
@@ -431,7 +432,7 @@ function esquinaPetotSuc(g, detalle) {
       panel(17.1, 1.25, -.1, 1.3, 2.4, 0x2a2b2e)
       // Chaflán de la esquina, con el balcón entre las dos alas.
       const e = g.plano(15.2, -.7, 17.7, -3.2), L = 3.54
-      e.panel(L / 2, H / 2, 0, L, H, muro); e.mosaico(L / 2, 1.5, .01, .7, 2.9, 0xe2c0b2, 'ladrillo', 1.2, .8); e.mosaico(L / 2, 4.4, .01, .8, 2.7, 0xe2c0b2, 'ladrillo', 1.2, .8)
+      e.panel(L / 2, H / 2, 0, L, H, muro); e.mosaico(L / 2, 1.5, .01, .7, 2.9, 0xe2c0b2, 'ladrillo', 2.3, 2.1); e.mosaico(L / 2, 4.4, .01, .8, 2.7, 0xe2c0b2, 'ladrillo', 2.3, 2.1)
       for (const [x, c] of [[.75, 0x2f2824], [2.75, 0x5a3a30]]) { e.panel(x, 4.15, .02, .95, 2.2, c); e.panel(x, 1.3, .02, .95, 2.4, c) }
       prisma(g, [[15.2, 0], [18.4, -3.2], [17.7, -3.2], [15.2, -.7]], 2.78, 2.98, cal)
       quad([15, H, .5], [18.9, H, -3.4], [17.2, H + 1.5, -5], [13.4, H + 1.5, -2.6], tejas)
@@ -494,7 +495,7 @@ function cristalSuc(g, detalle) {
     // Muro cortina en dos planos y machón de ladrillo.
     volumen(g, .1, 3, .35, 0, 2.95, H, ahumado); volumen(g, 3, 4.6, .7, 0, 2.95, H + .5, ahumado)
     volumen(g, 4.6, 5.9, .85, 0, 2.95, H + .5, 0x9c6455)
-    mosaico(5.25, (H + 3.4) / 2, .86, 1.3, H - 2.4, 0xdcae9f, 'ladrillo', 1.9, .92)
+    mosaico(5.25, (H + 3.4) / 2, .86, 1.3, H - 2.4, 0xdcae9f, 'ladrillo', 2.3, 2.1)
     volumen(g, 0, 6, .95, -2, H + .5, H + .75, pardo); volumen(g, 5.9, W, .4, -2, H - .6, H - .2, pardo)
     for (let k = 0; k < 8; k++) {
       const y = 3.35 + k * 1.72
@@ -732,8 +733,8 @@ function pergolaMur(g, detalle) {
     volumen(g, 0, 2, -.6, -8, 0, 8.6, salmon); volumen(g, 0, 3.6, -1.6, -8, 5, 8.6, salmon)
     volumen(g, 1.6, W, 0, -8, 0, 2.55, crema2)
     volumen(g, 1.6, 4, .6, -8, 2.55, 6.4, tiza); volumen(g, 4, 5.9, 0, -8, 2.55, 5.9, crema2); volumen(g, 5.9, W, .6, -8, 2.55, 6.35, tiza)
-    mosaico((1.6 + W) / 2, .55, .012, W - 1.6, 1.1, 0xb39a90, 'ladrillo', 1.9, .92); mosaico(8.7, 1.35, .014, 2.8, 2.6, 0xb39a90, 'ladrillo', 1.9, .92)
-    mosaico(.8, 1.35, -.58, 1.6, 2.7, 0xb39a90, 'ladrillo', 1.9, .92)
+    mosaico((1.6 + W) / 2, .55, .012, W - 1.6, 1.1, 0xb39a90, 'ladrillo', 2.3, 2.1); mosaico(8.7, 1.35, .014, 2.8, 2.6, 0xb39a90, 'ladrillo', 2.3, 2.1)
+    mosaico(.8, 1.35, -.58, 1.6, 2.7, 0xb39a90, 'ladrillo', 2.3, 2.1)
     // Aleta alta y casetones del remate.
     volumen(g, 2.2, 2.5, .75, -1.4, 5.9, 8.3, crema2); volumen(g, 2.5, 3.6, .1, -1.4, 6.4, 6.55, tiza)
     for (const x of [2.8, 3.4]) { panel(x, 6.1, .61, .36, .32, 0x4b433c) }
@@ -751,15 +752,20 @@ function pergolaMur(g, detalle) {
 // Cierre de chapa de un solar: tableros pardos y planchas grises con restos
 // de carteles. El portón amarillo queda en el chaflán (fachadasPetotSur.js).
 function chapasMur(g, detalle) {
-  const { W, panel, box } = g, r = [.3, .8, .1, .6, .45, .9, .2, .7]
+  const { W, box } = g
+  for (const [i, [a0, a1, h, c, c2]] of [[0, 7.4, 2.35, 0x5e423d, 0x9c8674], [7.4, 9.9, 2.2, 0x6d4f47, 0xa08c7c], [9.9, 10.7, 1.9, 0x4d3a36, 0x54403b], [10.7, 13.3, 2.8, 0x9a8f84, 0x8b9196], [13.3, W, 2.9, 0x7f8a93, 0x948b82]].entries()) {
+    if (!detalle) volumen(g, a0, a1, .02, -.03, 0, h - .06, c)
+    calaminas(g, detalle, a0, a1, h, .026, { semilla: 60 + i, tonos: [c, tinte(c, .92), c2], desnivel: .07, rojas: .2 })
+  }
   if (!detalle) {
     suelo(g, 0, W, -.2, -9, .04, 0xa0967f)
-    for (const [a0, a1, h, c] of [[0, 7.4, 2.35, 0x6f5a50], [7.4, 9.9, 2.2, 0x8a7060], [9.9, 10.7, 1.9, 0x4d3a36], [10.7, 13.3, 2.8, 0x8d9aa5], [13.3, W, 2.9, 0x83909b]]) volumen(g, a0, a1, .03, -.03, 0, h, c)
     for (const x of [0, 3.3, 6.6, 9.9, 13.3]) box(x, 1.35, -.1, .12, 2.7, .12, 0x5d5148)
-    for (let k = 0; k < 17; k++) panel(4 + k * .34, 1.1 + .35 * r[k % 8], .04 + .001 * (k % 3), .42, .55, [0xcfd8e2, 0x6f9cc6, 0xe9e5dc, 0xb9c9d8][k % 4])
-    // Afiches pegados en dos hileras sobre las planchas de la esquina.
-    for (let k = 0; k < 16; k++) { const x = 11 + (k % 8) * .6, y = .55 + Math.floor(k / 8) * .68; panel(x, y, .045, .54, .6 - .1 * r[k % 7], k % 5 ? 0xe6ebee : 0x8fbbd8); panel(x, y - .16, .05, .46, .13, 0x3f8abf); panel(x + .1, y + .09, .05, .22, .2, [0x9fb6c6, 0x5a93b8, 0xc9d3d8][k % 3]); panel(x - .13, y + .12, .05, .12, .05, 0x2f6f9c) }
-  } else for (let x = .2; x < W; x += .2) panel(x, 1.12, .034, .03, x < 10.7 ? 1.7 : 2.1, x < 7.4 ? 0x574740 : x < 10.7 ? 0x6d5648 : 0x6d7985)
+  } else {
+    // Dos hileras de campañas azules y rosadas, más enteras en las planchas de la esquina.
+    pegada(g, 2.2, 9.8, .62, 2, .07, [[0xd3a3b6, 0xf2ecee, 0x6d5a7c], [0x5f8fbb, 0xeceae2, 0xb9c9d8], [0xd9d3c4, 0x4d5a66]], { semilla: 51, b: .44, h: .56, falta: .24, mezcla: true })
+    jirones(g, 1.8, 9.9, 1.15, .95, .088, { semilla: 52, densidad: 24 })
+    pegada(g, 10.8, W - .1, .3, 3, .07, [[0x3f8abf, 0xf0efe8, 0xb9cbd6], [0xd98fb0, 0xf4eef0, 0x7a5a86], [0xdfe5e8, 0x3f8abf, 0x9fb6c6]], { semilla: 53, b: .5, h: .62, falta: .08, mezcla: true })
+  }
 }
 
 // Petot y Camacho al sur de Sucre ─────────────────────────────────────

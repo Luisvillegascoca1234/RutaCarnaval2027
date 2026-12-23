@@ -1,5 +1,6 @@
 import { isPhone } from './gpuMemory'
-import { tinte } from './piezasBolivarEste'
+import { con, tinte } from './piezasBolivarEste'
+import { CHAPA, TELA } from './materia'
 
 // Género de los puestos de acera, armado con caras sueltas: sólo se dibuja lo
 // que da a la calle, así una bolsa cuesta lo mismo que un cubo liso. s corre a
@@ -106,7 +107,8 @@ export function java(g, s, y, d, w, h, f, c) {
 
 // Lona tensada entre cuatro puntas: cae por su peso, hace arrugas hacia los
 // amarres y lleva el ruedo cosido. Orden: frente izq., frente der., fondo der., fondo izq.
-export function lona(g, [a, b, c, d], col, { cae = .14, nu = 14, nv = 4, ruedo = .11, costuras = 2, seed = 1, polvo = .06 } = {}) {
+export function lona(g, [a, b, c, d], color, { cae = .14, nu = 14, nv = 4, ruedo = .11, costuras = 2, seed = 1, polvo = .06 } = {}) {
+  const col = con(TELA, color)
   const p = (u, v) => {
     const q = [0, 1, 2].map((i) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (d[i] * (1 - u) + c[i] * u) * v)
     q[1] -= cae * 4 * u * (1 - u) * (1 - v * .55) * (.75 + .25 * sin(PI * v)) + .016 * sin(u * 13 + seed + v * 4) * (1 - v) + .01 * sin(u * 8 + v * 9 + seed * 2)
@@ -127,7 +129,8 @@ export function lona(g, [a, b, c, d], col, { cae = .14, nu = 14, nv = 4, ruedo =
 }
 
 // Plancha de puesto: pliegues trapeciales, marco de ángulo y óxido abajo.
-export function plancha(g, a, b, y0, y1, c, { paso = .17, marco = true, fuera = 1 } = {}) {
+export function plancha(g, a, b, y0, y1, color, { paso = .17, marco = true, fuera = 1 } = {}) {
+  const c = con(CHAPA, color)
   const u = b[0] - a[0], v = b[1] - a[1], L = Math.hypot(u, v), n = max(1, Math.round(L / paso)), nx = -v / L * fuera, nz = u / L * fuera
   const p = (t, y, e) => [a[0] + u * t + nx * e, y, a[1] + v * t + nz * e], oxido = 0x6e4a33
   for (let i = 0; i < n; i++) {
