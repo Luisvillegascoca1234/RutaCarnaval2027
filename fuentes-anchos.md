@@ -49,6 +49,8 @@ Los saltos que son así en la realidad se apuntan, con su prueba, en `scripts/qu
 
 Orden de trabajo tras tocar la traza o un quiebre: `node scripts/continuidad.mjs`, `node scripts/test-cuadras.js`, `scripts/relieve-calles.py` y `node scripts/anclas.mjs --fija`. `node scripts/desfases.mjs` lista los saltos con el valor de antes y el de ahora.
 
+`node scripts/fachadas.mjs [x0,z0,x1,z1]` busca las fachadas que no siguieron a su muro. Levanta la ciudad con la capa y sin ella, la mira desde arriba y avisa donde detrás de una fachada quedó un hueco, donde la fachada se cayó, donde algo salió a la acera y donde el sorteo dio otra casa. Da también una cámara para mirarlo de pie. No todo aviso es un fallo: un puesto o un portón que se corrió con su muro también sale.
+
 ## Medidas por calle
 
 Medianas de cada calle; una misma calle puede tener cuadras más anchas y más estrechas. La última columna es la parte de la calle con una medida útil a menos de 60 m. El resto conserva el ancho anterior.
