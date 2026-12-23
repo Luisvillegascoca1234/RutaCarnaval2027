@@ -200,6 +200,8 @@ class Batch {
   semillero = null
   apuntar(que, puntos, resto) {
     const s = this.semillero
+    // Al repetir la fachada para su nivel menudo las plantas ya están sembradas.
+    if (!s) return
     ;(s.lista ||= []).push([que, s.p.length, puntos.length, resto])
     for (const p of puntos) s.quad(p, p, p, p)
   }
@@ -795,6 +797,7 @@ export function createCityCore(scene, options = {}) {
   const detailVis = phone ? 96 : 178
   const letterVis = phone ? 94 : 168
   const detailReleaseDist = 135
+  const hojasDist = phone ? 78 : 122
   // Género de tiendas y puestos, molduras de puertas: sólo a unos pasos.
   const menudoDist = phone ? 42 : 60
   // Una arista larga puede empezar en un cruce por el que se pasa y tener el medio
@@ -1304,7 +1307,9 @@ export function createCityCore(scene, options = {}) {
       c.letters = null
       c.panels = null
       c.brotes = null
+      c.hojas = null
       c.hierba = null
+      c.semillas = null
       c.piel = null
       c.detailsBuilt = false
       c.menudo = null
@@ -1567,13 +1572,12 @@ export function createCityCore(scene, options = {}) {
       c.letters.castShadow = false
       c.group.add(c.letters)
     }
-    if (c.hierba?.length || detail.jardin) {
+    if (detail.jardin?.p.length) {
       verde ??= tomarVerde()
-      for (const sembrar of c.hierba || []) sembrar(detail.verde)
-      for (const sembrar of detail.verde.cerca) sembrar(detail.verde)
       c.brotes = ajustada(detail.jardin.mesh(verde))
       c.group.add(c.brotes)
     }
+    c.semillas = (c.hierba || []).concat(detail.jardin?.cerca || [])
     if (detail.p.length) {
       c.details = ajustada(detail.mesh(material))
       c.group.add(c.details)
@@ -1581,9 +1585,27 @@ export function createCityCore(scene, options = {}) {
     c.detailsBuilt = true
   }
 
+  // La hierba suelta y las hojas menudas pesan más que la propia mata: sólo se
+  // siembran en las celdas de alrededor y se retiran al alejarse.
+  function brotar(c, d) {
+    if (!c.semillas?.length) return
+    if (!c.hojas && d < hojasDist) {
+      const cerca = new Batch()
+      for (const sembrar of c.semillas) sembrar(cerca.verde)
+      verde ??= tomarVerde()
+      c.hojas = ajustada(cerca.jardin.mesh(verde))
+      c.group.add(c.hojas)
+    } else if (c.hojas && d > hojasDist + 22) {
+      c.group.remove(c.hojas)
+      c.hojas.geometry.dispose()
+      c.hojas = null
+    }
+  }
+
   function releaseDetails(c) {
     if (!c.group || !c.detailsBuilt) return
-    for (const key of ['details', 'panels', 'letters', 'brotes', 'piel']) {
+    c.semillas = null
+    for (const key of ['details', 'panels', 'letters', 'brotes', 'hojas', 'piel']) {
       if (c[key]) {
         c.group.remove(c[key])
         c[key].geometry.dispose()
@@ -1654,6 +1676,7 @@ export function createCityCore(scene, options = {}) {
     if (c.details) c.details.visible = d < detailVis
     if (c.panels) c.panels.visible = d < detailVis
     if (c.brotes) c.brotes.visible = d < detailVis
+    brotar(c, d)
     if (c.piel) c.piel.visible = d < detailVis * 0.45
     if (c.letters) c.letters.visible = d < letterVis
   }
