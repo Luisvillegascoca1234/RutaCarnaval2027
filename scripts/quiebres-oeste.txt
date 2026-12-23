@@ -3,23 +3,24 @@
 # Lo que no está aquí y salta entre 0,7 y 3,5 m se alinea solo.
 
 # Quiebres que existen en la calle.
+quiebre|-1188|1867|99|Arce se desplaza unos 6 m al cruzar La Plata; satélite Google z20
+quiebre|-1524|1410|13|Linares gira 10 grados al cruzar Aldana; satélite Google z20
+quiebre|-1681|1150|15|la Panamericana es unos 5 m más ancha junto a la cancha Anglo Americano; satélite Google z20
+quiebre|-1747|1138|95|Sucre se reduce a un pasaje de 2,8 m; satélite Google z20
+quiebre|-1007|2020|11|la 6 de Octubre se corre al oeste y se estrecha al sur de Santa Bárbara; satélite Google z20
 quiebre|-1796|1184|83|callejones de la ladera a distinta altura, 4 a 7 m; satélite Google z20
 quiebre|-1793|1179|346|callejones de la ladera a distinta altura, 4 a 7 m; satélite Google z20
 quiebre|-1799|1183|160|callejones de la ladera a distinta altura, 4 a 7 m; satélite Google z20
 quiebre|-1803|1178|264|callejones de la ladera a distinta altura, 4 a 7 m; satélite Google z20
-quiebre|-1327|1562|62|el callejón desemboca en la cancha, en cuña; satélite Google z20
 quiebre|-1334|1564|249|el callejón desemboca en la cancha, en cuña; satélite Google z20
-quiebre|-1423|795|6|el callejón gira 8,5 grados; satélite Google z20
 quiebre|-1403|800|183|la casa de la horquilla del Minero sobresale; satélite Google z20
 quiebre|-1429|801|285|callejones a distinta altura en Francisco Morales, unos 4 m; satélite Google z20
 quiebre|-1428|805|108|callejones a distinta altura en Francisco Morales, unos 4 m; satélite Google z20
-quiebre|-1431|792|177|el callejón gira 8,5 grados; satélite Google z20
-quiebre|-1373|718|8|Baptista gira 11 grados; satélite Google z20
 quiebre|-1846|1101|327|callejones de la ladera a distinta altura; satélite Google z20
 quiebre|-1030|2091|195|la 6 de Octubre hace zigzag en la plazuela; satélite Google z20
 quiebre|-1184|1859|280|Arce se desplaza unos 6 m al cruzar La Plata; satélite Google z20
-quiebre|-983|683|14|Washington gira al llegar a las gradas; satélite Google z20
-quiebre|-991|675|203|Washington gira al llegar a las gradas; satélite Google z20
+quiebre|-983|683|14|Washington gira al llegar a las gradas; Street View ago-2015 -985,680 r14
+quiebre|-991|675|203|Washington gira al llegar a las gradas; Street View ago-2015 -985,680 r14
 quiebre|-1068|1244|108|el banco de la esquina oeste está retirado tras unas gradas y el Edén sobresale; Street View ago-2015 -1085,1234 r108 y -1066,1240 r198
 quiebre|-1075|1238|199|es el muro de fondo de la recova de la Gobernación, el arco está 3,6 m más afuera; Street View ago-2015 -1082,1268 r19 y -1062,1228 r198
 quiebre|-1073|1884|21|Soria Galvarro gira 8 grados al cruzar Arce; satélite Google z20
@@ -32,16 +33,16 @@ quiebre|-1748|1133|282|Sucre se reduce a un pasaje de 2,8 m; satélite Google z2
 quiebre|-1135|1424|108|Murguía se ensancha junto al colegio Simón Bolívar; Street View ago-2015 -1132,1418 r108 y r288
 quiebre|-1131|1413|287|Murguía se ensancha junto al colegio Simón Bolívar; Street View ago-2015 -1132,1418 r108 y r288
 quiebre|-1237|1737|282|San Felipe se estrecha en pasaje al oeste de Montes; satélite Google z20
-quiebre|-1238|1746|101|San Felipe se estrecha en pasaje al oeste de Montes; satélite Google z20
 quiebre|-1065|924|290|el muro norte de la cuadra de Camacho sobresale hacia la calzada; Street View ago-2015 -1045,928 r288 y -1065,921 r288
 quiebre|-1496|1312|280|Murguía es un callejón de 5,3 m al este de Linares; Street View ago-2015 -1497,1314 r107 y r287 y pano BnkEZShwJm8In1bop-MNEQ
 quiebre|-1474|786|288|callejones de 2 y 3 m a distinta altura; satélite Google z20
-quiebre|-1474|789|107|callejones de 2 y 3 m a distinta altura; satélite Google z20
 quiebre|-1151|894|289|el muro norte al este de Camacho sobresale hacia la calzada; Street View ago-2015 -1165,892 r108
-quiebre|-1212|1562|293|el frente oeste de Aldana sobresale unos 3 m hacia el sur; satélite Google z20
+quiebre|-1212|1562|293|el muro norte de Aldana al oeste de Montes sobresale unos 2 m; Street View ago-2015 -1175,1581 r293
 quiebre|-1033|2117|177|la 6 de Octubre hace zigzag en la plazuela; satélite Google z20
 
 # Emparejamientos que no son dos cuadras de la misma acera.
+falso|-1398|1323|283|enfrente está el parque Postel, no una cuadra
+falso|-1487|697|1|manzanas de la ladera sin calle común
 falso|-1393|767|188|horquilla de la avenida del Minero con Baptista, son calles distintas
 falso|-1057|579|312|retales de 2 m en la avenida Panorámica, no son cuadras enfrentadas
 falso|-1064|572|311|retales de 2 m en la avenida Panorámica, no son cuadras enfrentadas
@@ -107,10 +108,23 @@ alinear|-961|1784|280|San Felipe es continua; satélite Google z20
 alinear|-976|1562|20|Soria Galvarro es continua; Street View ago-2015 -978,1553 r198 y -985,1578 r18
 alinear|-1470|1523|292|el ancho se aplicó sólo al muro norte y lo corrió 3,6 m; satélite Google z20
 
+# Quiebres pequeños sin segunda prueba: se alinean.
+alinear|-1327|1562|62|dudoso: el callejón desemboca en la cancha, en cuña, según el satélite, sin segunda foto
+alinear|-1423|795|6|dudoso: el callejón gira 8,5 grados, según el satélite, sin segunda foto
+alinear|-1431|792|177|dudoso: el callejón gira 8,5 grados, según el satélite, sin segunda foto
+alinear|-1373|718|8|dudoso: Baptista gira 11 grados, según el satélite, sin segunda foto
+alinear|-1238|1746|101|dudoso: San Felipe se estrecha en pasaje al oeste de Montes, según el satélite, sin segunda foto
+alinear|-1474|789|107|dudoso: callejones de 2 y 3 m a distinta altura, según el satélite, sin segunda foto
+
 # Anchos de muro a muro corregidos.
-ancho|-1425|1085|9.3|Linares entre Bolívar y Mier tenía ancho tipo de 15,8; sigue el de la cuadra sur; Street View ago-2015 -1424,1124 r18
-ancho|-1415|605|11.2|Caro entre los dos cruces de Baptista, la cuesta lo había inflado a 14,1; dos medidas de 11,2 y 12,3 en anchos-medidas.txt
+ancho|-1425|1085|11.8|Linares entre Bolívar y Mier, medido de fachada a fachada en Street View ago-2015 -1424,1124 r18 con la escala de la cuadra sur (10,2 en anchos-medidas.txt): https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-17.968858,-67.118603&heading=18
+ancho|-1415|605|11.6|Caro entre los dos cruces de Baptista, medida propia en anchos-medidas.txt: 11,2 (XSAqc8tIo400Imns4Nwtlg) y 12,3 (Y3_sPFhxgJacv9_tjjEIDA); la cuesta lo había inflado a 14,1
+ancho|-997|1322|9.1|La Plata entre Bolívar y Sucre, mediana de cinco medidas en anchos-medidas.txt (8,7 a 9,9)
+ancho|-1018|1382|8.8|La Plata entre Sucre y Murguía, medida 8,7 en anchos-medidas.txt
 
 # Muros que no se mueven.
 fijo|-1008|1204|62|plaza 10 de Febrero y su frente sur, dibujados con su propia base en bordePlaza.js y frentePlaza.js
 fijo|-1061|1190|47|muro de fondo de la Gobernación, la recova y su acera cuelgan de él
+fijo|-1410|1590|12|isleta de la Panamericana con Camacho, su bordillo roza el de la cuadra
+fijo|-1763|1339|4|cuña de la ladera, tres bordillos se juntan en un punto
+fijo|-1041|649|6|boca del pasaje de 2,3 m en Washington
