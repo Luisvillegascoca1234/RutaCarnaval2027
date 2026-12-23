@@ -125,7 +125,7 @@ const revoqueHojasAyaM = medido(38.6, 50.2, (e) => {
     for (let i = 0; i < 4; i++) {
       const a = 38.6 + i * tramo + .16
       e.ventana(a, a + tramo - .3, y0, y1, 0x4a3328, { tile: 'cortina', hojas: 4, d: v + .02 })
-      e.base(() => e.pano(a, a + tramo - .3, y0, y1 - .2, 0xc48f8a, v + .034, 'visillo'))
+      e.base(() => e.pano(a, a + tramo - .3, y0, y1 - .2, 0xc48f8a, v + .04, 'visillo'))
       e.caja(a - .14, a + .05, y1 + .02, y1 + .3, v, v + .16, tinte(muro, .9))
     }
   }

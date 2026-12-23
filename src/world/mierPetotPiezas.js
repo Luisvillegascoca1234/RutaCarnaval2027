@@ -1,4 +1,5 @@
 import { medianeras } from './medianeras'
+import { escalonar } from './escalonar'
 import { Color } from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
@@ -291,7 +292,10 @@ export function zocalo(g, detalle, a0, a1, h, c, tipo, junta = 0xf0efea) {
 // ---------------------------------------------------------------------
 export function tejado(g, detalle, t, y = g.H, a0 = 0, a1 = g.W) {
   const { p, box, quad, r } = g
-  const { tipo = 'chapa', sube = 1.6, vuelo = .45, fondo = p.fondo ?? Math.min(7.5, g.W * .8) } = t
+  const { tipo = 'chapa', sube = 1.6, vuelo = .45 } = t
+  const m0 = g.w && !p.customBlock ? medianeras(g.w) : null
+  // Nunca más hondo que el volumen: lo que sobra es una lámina en el aire.
+  const fondo = Math.min(t.fondo ?? p.fondo ?? Math.min(7.5, g.W * .8), m0?.dz ?? Infinity)
   const c = t.color ?? (tipo === 'teja' ? 0xa9775f : 0x9a8a80), oscuro = tinte(c, .7)
   const L = a1 - a0, m = (a0 + a1) / 2, y0 = y - .03, y1 = y + sube, dr = -fondo / 2, db = -fondo - .15
   const izq = t.agua === 'izq' || t.agua === 'ambas' ? Math.min(L * .45, -dr) : 0
@@ -299,7 +303,6 @@ export function tejado(g, detalle, t, y = g.H, a0 = 0, a1 = g.W) {
   const e0 = izq ? a0 - vuelo : a0, e1 = der ? a1 + vuelo : a1
   // En una esquina la medianera va a inglete y el faldón se corta con ella:
   // entero, asomaría en voladizo sobre la casa de la otra calle.
-  const m0 = g.w && !p.customBlock ? medianeras(g.w) : null
   const k0 = m0 && !izq && a0 < .05 ? m0.fin / m0.dz : 0, k1 = m0 && !der && a1 > g.W - .05 ? m0.inicio / m0.dz : 0
   const i0 = (d) => k0 * Math.max(0, -d), i1 = (d) => k1 * Math.max(0, -d)
   if (!detalle) {
@@ -477,9 +480,10 @@ const dibujos = {
 export function casaMierO(g, detalle) {
   const { W, H, p, panel, mosaico, box, label, lamp, round, frame, line } = g
   if (!detalle) {
-    for (const [f0, f1, y0, y1, c, t, sw = 2.1, sh = 1.05] of p.pinta || []) {
+    const fondos = escalonar((p.pinta || []).map(([f0, f1, y0, y1]) => [f0 * W, f1 * W, y0, y1]), .01)
+    for (const [i, [f0, f1, y0, y1, c, t, sw = 2.1, sh = 1.05]] of (p.pinta || []).entries()) {
       const x = (f0 + f1) / 2 * W, b = (f1 - f0) * W
-      t ? mosaico(x, (y0 + y1) / 2, .007, b, y1 - y0, c, t, sw, sh) : panel(x, (y0 + y1) / 2, .007, b, y1 - y0, c)
+      t ? mosaico(x, (y0 + y1) / 2, fondos[i], b, y1 - y0, c, t, sw, sh) : panel(x, (y0 + y1) / 2, fondos[i], b, y1 - y0, c)
     }
     for (const [f, ancho, c, sale = .14] of p.pilastras || []) box(f * W, H / 2, sale / 2, ancho, H, sale, c)
     for (const [y, h, c, sale = .14] of p.bandas || []) g.band(y, h, sale, c)

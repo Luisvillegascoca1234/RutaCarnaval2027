@@ -94,7 +94,7 @@ const costadoAltoBalS = medido(10, 18, (e) => {
 const curvaSalmonBalS = medido(18, 29, (e) => {
   const salmon = 0xcf9478, V = .9, centro = 25.4
   for (const y of [3.2, 6.1]) { e.caja(18, centro, y, y + 1.15, 0, V, salmon); e.curva(centro, 0, V, 0, 90, 6, y, y + 1.15, salmon, 1.6); e.tapa(centro, 0, V, 0, 90, 6, y, tinte(salmon, .75), 1.6); e.tapa(centro, 0, V, 0, 90, 6, y + 1.15, tinte(salmon, 1.05), 1.6); e.caja(18, centro, y + 1.12, y + 1.2, V - .12, V + .04, tinte(salmon, 1.1)); for (const [a, b] of [[18.6, 20.6], [21.4, 23.2], [23.9, 25.6]]) e.ventana(a, b, y + 1.25, y + 2.55, 0x4a4442, { hojas: 3, cuadros: 2, tile: 'visillo' }) }
-  ladrillo(e, 27.2, 29, .05, 9.2, .014); e.caja(17.9, 29.1, 9.15, 9.3, -.35, .5, 0x9a4f3e); e.pano(18, 27.2, .05, 3.2, tinte(salmon, 1.12), .012); e.puerta(18.8, 19.9, 2.5, 0xd9c6a8, { hojas: 1 }); e.puerta(24.2, 25.4, 2.5, 0x7a4a34, { hojas: 2 }); e.ventana(21.2, 23, 1.1, 2.4, 0x5a3f34, { hojas: 3, reja: 0x3d3634 }); e.zocalo(.6, 0x9c6a58, 'piedra', 18, 27.2)
+  ladrillo(e, 27.2, 29, .05, 9.2, .014); e.caja(17.9, 29.1, 9.15, 9.3, -.35, .5, 0x9a4f3e); e.pano(18, 27.2, .05, 3.2, tinte(salmon, 1.12), .006); e.puerta(18.8, 19.9, 2.5, 0xd9c6a8, { hojas: 1 }); e.puerta(24.2, 25.4, 2.5, 0x7a4a34, { hojas: 2 }); e.ventana(21.2, 23, 1.1, 2.4, 0x5a3f34, { hojas: 3, reja: 0x3d3634 }); e.zocalo(.6, 0x9c6a58, 'piedra', 18, 27.2)
 })
 
 // --- Soria Galvarro, acera este --------------------------------------------------------

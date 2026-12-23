@@ -244,8 +244,20 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west, cortes) {
     }
   } else {
     plane(edgeA, edgeB, base + 0.012, base + 0.012)
-    if (w.plainRoof || cortes) return
+    if (w.plainRoof || (cortes && w.front?.calle)) return
     const trim = pick(walls, r)
+    if (cortes) {
+      // Pretil sobre el mismo trapecio que las paredes.
+      const planta = [[-s, 0.24], [s, 0.24], [s, edgeB + 0.09], [-s, edgeB + 0.09]], alto = base + 0.495
+      dark.set(trim)
+      planta.forEach((a, i) => {
+        const b = planta[(i + 1) % 4], q = (p, k, y) => esquina(p[0] * (1 - k / s), y, p[1] + (p[1] > 0 ? -k : k))
+        models.quad(q(a, 0, base), q(b, 0, base), q(b, 0, alto), q(a, 0, alto), dark)
+        models.quad(q(a, 0, alto), q(b, 0, alto), q(b, 0.22, alto), q(a, 0.22, alto), dark)
+        models.quad(q(a, 0.22, base), q(b, 0.22, base), q(b, 0.22, alto), q(a, 0.22, alto), dark)
+      })
+      return
+    }
     for (const side of [-1, 1]) {
       box(side * (s - 0.12), base + 0.24, -dz * 0.5, 0.24, 0.51, dz + 0.46, trim)
       box(0, base + 0.24, -dz * 0.5 + side * (dz * 0.5 + 0.14), width, 0.51, 0.21, trim)

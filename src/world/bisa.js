@@ -372,6 +372,13 @@ export function bisaDetails({
         [0, 11.936, -5.953],
       ]
   quad(...roof, tile)
+  if (side) {
+    // El faldón que da al patio y, donde acaba la casa, el hastial. Sin ellos
+    // la cubierta de La Plata era una lámina suelta sobre las casas vecinas.
+    const inicio = lateralEnd ? 0 : 6.196
+    quad([roofEnd, 11.954, -5.945], [inicio, 11.954, -5.945], [inicio, 9.95, -7.45], [roofEnd, 9.95, -7.45], 0x884631)
+    if (lateralEnd) quad([roofEnd, 9.9, 1.2], [roofEnd, 9.9, -7.45], [roofEnd, 11.94, -5.945], [roofEnd, 11.94, -5.945], cream)
+  }
   if (!side) {
     for (let k = 0.054; k < width + 1.47; k += 0.182) {
       const v = Math.min(1, (width + 1.47 - k) / 7.48)

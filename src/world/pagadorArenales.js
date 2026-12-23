@@ -222,7 +222,7 @@ function prismaPagador(g,detalle){
     box(W/2,5.117,.382,W,3.327,.773,g.p.color)
     for(const y of [3.529,6.773,10.094,H-.119])band(y,.169,.894,0xb8ae98)
     for(const s of lados)if(!balcon||s>0)box(W*(.5+s*.25),10.159,.372,W*.496,6.651,.76,cal)
-    if(balcon)panel(W*.752,1.734,.041,W*.426,3.091,0x4d4440,'malla')
+    if(balcon)panel(W*.752,1.734,.049,W*.426,3.091,0x4d4440,'malla')
     else panel(W*.75,4.026,.828,W*.284,.613,cal)
   }else{
     if(!balcon)g.label('ODONTOLOGÍA',W*.752,4.048,.853,W*.236,.171,rojo)

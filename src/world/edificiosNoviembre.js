@@ -30,7 +30,7 @@ function monopol(g,detalle){
         const a=x+s*b*.46
         box(a,(H+3.452)/2,vuelo+.086,.132,H-3.452,.245,cielo)
         box(a,(y+3.443)/2,vuelo+.098,.148,y-3.443,.263,menta)
-        box(x+s*(b/2-.094),(y+3.432)/2,vuelo/2,.189,y-3.432,vuelo+.035,verde)
+        box(x+s*(b/2-.079),(y+3.432)/2,vuelo/2,.189,y-3.432,vuelo+.035,verde)
       }
       if(!p.ochava){
         const puerta=i===0 && pag

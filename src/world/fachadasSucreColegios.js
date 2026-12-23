@@ -82,7 +82,7 @@ function rosadoSuc(g, detalle) {
       prisma(g, P, y + 2.42, y + 2.7, k ? tiza : i ? rosa : tiza)
     }
     // Ático: losa volada con el plafón granate.
-    volumen(g, 0, W, 1.05, -9, H - 1.75, H, tiza)
+    volumen(g, -.02, W + .02, 1.05, -9, H - 1.75, H, tiza)
     pano(g, .1, W - .1, H - 1.74, H - 1.7, 0x9a4a44, 1.0)
     g.quad([0, H - 1.76, 1.05], [0, H - 1.76, -.02], [W, H - 1.76, -.02], [W, H - 1.76, 1.05], 0x9a4a44)
     for (const y of [3.5, 3.85, 6.45, 6.8]) panel(5.9, y, .02, 2.8, .06, tiza)

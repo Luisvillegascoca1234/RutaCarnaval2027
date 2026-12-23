@@ -592,7 +592,7 @@ function segaPadilla(g,detalle){
     }else{
       // W=0 es la esquina este (Plazuela Castro y Padilla); W=1 es la esquina oeste (La Plata).
       box(W*.115,1.98,.09,W*.23,3.96,.14,lima)
-      panel(W*.115,1.95,.16,W*.14,1.95,0x2a4526,'cristal')
+      panel(W*.115,1.95,.175,W*.14,1.95,0x2a4526,'cristal')
       box(W*.29,3.34,.22,W*.12,.86,.16,0xc9302c)
       panel(W*.29,1.6,.14,W*.1,2.75,0x2e2a29,'cristal')
       box(W*.52,1.98,.07,W*.34,3.96,.1,0xf4f2ec)

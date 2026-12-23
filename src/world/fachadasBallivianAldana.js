@@ -105,6 +105,9 @@ const cornisaCurvaBalS = medido(74.7, 83, (e) => {
   e.caja(74.7, b + .7, 5.7, 5.86, -6, .7, 0xb9b8b2); e.caja(74.7, b, 4.4, 4.55, 0, .09, tinte(blanco, .93))
   e.fino(() => { for (const s of [80.6, 81.5, 82.4]) e.cara([[s, 4.6, .05], [s + .07, 4.6, .05], [s + .07, 5.68, .64], [s, 5.68, .64]], tinte(blanco, .8)) })
   e.cara([[74.7, 5.86, .3], [b + .3, 5.86, .3], [80, 7.2, -4], [74.7, 7.2, -4]], 0xb98a80); e.cara([[b + .3, 5.86, .3], [b + .3, 5.86, -7.5], [80, 7.2, -4], [80, 7.2, -4]], 0xae8076)
+  // Faldón trasero, hastial de la medianera y trasdós de la cornisa: desde La Plata se ve por detrás.
+  e.cara([[80, 7.2, -4], [74.7, 7.2, -4], [74.7, 5.86, -7.5], [b + .3, 5.86, -7.5]], 0xa67a70); e.cara([[74.7, 5.86, .3], [74.7, 5.86, -7.5], [74.7, 7.2, -4], [74.7, 7.2, -4]], blanco)
+  e.cara([[74.7, 4.4, -6], [b, 4.4, -6], [b, 5.7, -6], [74.7, 5.7, -6]], tinte(blanco, .9)); e.cara([[b, 4.55, -6], [b + .1, 4.95, -6], [b + .62, 5.7, -6], [b, 5.7, -6]], tinte(blanco, .9))
   ventanaMarco(e, 75.6, 76.7, 3.2, 4.45, 0x5a4a40, 0xf1f0ea, { hojas: 2, tile: 'cortina' }); e.fino(() => { for (let s = 75.65; s < 76.7; s += .15) e.pano(s, s + .028, 3.15, 4.5, 0xf0efe8, .17); for (const y of [3.4, 4.2]) e.pano(75.55, 76.75, y, y + .03, 0xf0efe8, .172) })
   e.laja(77.1, 83, .05, 1.35, 0x9c8b73, 0xd2c8b2, .04); e.caja(77.1, 83, 1.35, 1.5, 0, .1, 0xa79a84); e.tubo(74.85, .1, 2.9, 0xa0443c, .11); e.tubo(74.85, 2.9, 5.6, 0xd4d4ce, .11); e.garabato(75.5, 77.4, 1.9, 0x7a7f86); e.garabato(79, 79.7, 1.95, 0x5a7f98)
 })

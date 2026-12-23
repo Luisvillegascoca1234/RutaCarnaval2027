@@ -1,5 +1,7 @@
 import { sillares } from '../aldanaPiedra'
 import { tinte, lados } from '../mierPetotPiezas'
+import { medianeras } from '../medianeras'
+import { escalonar } from '../escalonar'
 
 // Alzado por datos de la zona sureste. Cada predio trae sus piezas en una
 // cadena de fichas separadas por espacios, en metros medidos desde el extremo
@@ -318,8 +320,12 @@ export function casaSe(g, detalle) {
   const { W, p, box, panel, mosaico, quad, line, railing, r } = g, [s0, s1] = p.s, f = W / (s1 - s0), X = (s) => (s - s0) * f
   const piezas = leer(p), vuelos = piezas.filter((t) => t[0] === 'U')
   const Z = (s, y) => { let z = 0; for (const [, [a, b, y0, y1, d]] of vuelos) if (s > a - .05 && s < b + .05 && y > y0 - .06 && y < y1) z = Math.max(z, d); return z }
+  // Un cerco de ladrillo sólo cuenta si lleva un paño encima; suelto queda en su sitio.
+  const lleva = (q, i) => piezas.some(([u, e], k) => k > i && u === '#' && Math.min(q[1], e[1]) > Math.max(q[0], e[0]) && Math.min(q[3], e[3]) > Math.max(q[2], e[2]))
+  const fondos = escalonar(piezas.map(([t, q], i) => (t === '#' || (t === 'L' && lleva(q, i)) ? q : null)), .012)
   let i = 0
   for (const [t, q, c, o] of piezas) {
+    const hundido = Math.max(0, (t === 'L' ? .008 : .012) - fondos[i])
     i++
     if (vanos[t]) {
       const [s, b, h, y0 = base(t)] = q
@@ -328,15 +334,16 @@ export function casaSe(g, detalle) {
     }
     const a = X(q[0]), b = X(q[1]), m = (a + b) / 2, L = b - a
     if (t === '=') { if (!detalle) { const [, , y0, y1, d = .06] = q, z = Z((q[0] + q[1]) / 2, (y0 + y1) / 2); box(m, (y0 + y1) / 2, z + d / 2, L, y1 - y0, d, c ?? hueso) } }
-    else if (t === '#') pano(g, detalle, a, b, q[2], q[3], c, o, q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2))
+    else if (t === '#') pano(g, detalle, a, b, q[2], q[3], c, o, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - hundido)
     else if (t === 'U') {
       if (detalle) continue
       const [, , y0, y1, d] = q, k = c ?? p.color, y = (y0 + y1) / 2, h = y1 - y0
-      box(m, y, d / 2, L, h, d, k)
-      if (o.includes('l')) mosaico(m, y, d + .006, L, h, obra, 'ladrillo', 1.9, 1.9)
-      else panel(m, y, d + .004, L, h, k, 'cemento')
+      // El volumen queda detrás de su revestimiento y éste, detrás de los paños: con milímetros parpadean de lejos.
+      box(m, y, (d - .02) / 2, L, h, d - .02, k)
+      if (o.includes('l')) mosaico(m, y, d - .006, L, h, obra, 'ladrillo', 1.9, 1.9)
+      else panel(m, y, d - .006, L, h, k, 'cemento')
       if (!o.includes('s')) box(m, y0 + .06, d / 2 + .02, L + .04, .12, d + .04, tinte(k, .86))
-    } else if (t === 'L') { if (!detalle) estructura(g, a, b, q[2], q[3], q[4] ?? 1, q[5] ?? 2, c, o, Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) }
+    } else if (t === 'L') { if (!detalle) estructura(g, a, b, q[2], q[3], q[4] ?? 1, q[5] ?? 2, c, o, Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2) - hundido) }
     else if (t === 'X') { if (!detalle) esperas(g, a, b, q[2] ?? g.H, q[3] ?? 3) }
     else if (t === '~') toldo(g, detalle, a, b, q[2], q[3] ?? .9, c, o)
     else if (t === '|') { if (detalle) railing(m, q[2], q[4] ?? Z((q[0] + q[1]) / 2, q[2] + .3) + .05, L, q[3], c ?? hierro) }
@@ -345,10 +352,20 @@ export function casaSe(g, detalle) {
       if (detalle) continue
       const z = q[4] ?? .01, k = o.includes('i') ? a : o.includes('d') ? b : m
       quad([a, q[2], z], [b, q[2], z], [k, q[3], z], [k, q[3], z], c ?? p.color)
+      // Un hastial que rebasa la casa lleva detrás sus dos aguas: solo, es un cartón en la cornisa.
+      if (z > -.5 && q[2] > g.H - .5 && q[3] - g.H > .8) {
+        const f = -medianeras(g.w).dz * (b - a < 4 ? .6 : 1), agua = tinte(c ?? p.color, .82)
+        if (f < -1) {
+          for (const e of [a, b]) quad([e, q[2], z], [e, q[2], f], [k, q[3], f], [k, q[3], z], agua)
+          quad([b, q[2], f], [a, q[2], f], [k, q[3], f], [k, q[3], f], c ?? p.color)
+        }
+      }
     } else if (t === 'W') {
       // Cuerpo que asoma detrás: s0, s1, alto, profundidad inicial y final; con !v, ventanas en sus cuatro caras.
       if (detalle) continue
-      const [, , h, d0, d1] = q, k = c ?? 0xb5714f
+      // En una manzana estrecha acaba antes de la fachada que mira a la calle de atrás.
+      const tope = 1.5 - (g.w.limites?.manzana ?? 99), [, , h, d0] = q, d1 = Math.max(q[4], tope), k = c ?? 0xb5714f
+      if (d0 - d1 < 2) continue
       for (const [x0, e0, x1, e1] of [[a, d0, b, d0], [b, d0, b, d1], [b, d1, a, d1], [a, d1, a, d0]]) {
         const w = Math.hypot(x1 - x0, e1 - e0), l = g.plano(x0, e0, x1, e1)
         if (o.includes('l')) l.mosaico(w / 2, h / 2, 0, w, h, obra, 'ladrillo', 2.4, 2.4)

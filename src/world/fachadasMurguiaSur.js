@@ -334,7 +334,7 @@ const ocreMgS = medido(0, 8.2, (e) => {
   e.caja(2.75, 8.1, 0, 4.6, 0, v, ocre); e.curva(3.1, 0, .5, 90, 180, 5, 0, 4.6, ocre, .7); e.en(v, (m) => {
     m.trama(2.95, 8.1, 2.3, 4.6, 0xe0aa6c, 'estuco', 1.8, 1.8, .012); m.pano(2.75, 8.1, 0, 2.35, tinte(laja, .8), .014); m.fino(() => { for (let j = 0; j < 9; j++) for (let s = 2.78; s < 8; s += .42) { const alto = (Math.floor((s + 1) / .42) + j) % 3 === 0; for (let k = 0; k < (alto ? 3 : 1); k++) m.pano(s + (alto ? k * .135 : 0), s + (alto ? .12 + k * .135 : .38), .04 + j * .255, .27 + j * .255, tinte([0xb98f50, 0xa57a48, 0x9b8a62][(j + k + Math.floor(s * 3)) % 3], .85 + .3 * g01(j, s)), .024) } })
     for (const [a, b] of [[3.75, 5.45], [5.95, 7.6]]) { m.ventana(a, b, .75, 2.1, 0x33302c, { hojas: 3, d: .05 }); horizontales(m, a, b, .75, 2.1, 0xc9c5ba, .17); m.caja(a - .1, b + .1, .64, .74, 0, .16, 0xc9b98f) }
-  }); e.caja(2.7, 8.2, 4.55, 4.7, -.3, v + .08, 0xe2ddd0); e.tubo(8.1, .2, 3, 0x5a3f38, .2); e.cara([[7.6, 4.7, -.1], [8.2, 4.7, -.1], [8.2, 5.4, -.1], [8.2, 5.4, -.1]], ocre)
+  }); e.caja(2.7, 8.2, 4.55, 4.7, -.3, v + .08, 0xe2ddd0); e.tubo(8.1, .2, 3, 0x5a3f38, .2); for (const d of [-.1, -.5]) e.cara([[7.6, 4.7, d], [8.2, 4.7, d], [8.2, 5.4, d], [8, 5.4, d]], ocre); e.cara([[7.6, 4.7, -.1], [8, 5.4, -.1], [8, 5.4, -.5], [7.6, 4.7, -.5]], tinte(ocre, 1.05)); e.cara([[8.2, 4.7, -.1], [8.2, 4.7, -.5], [8.2, 5.4, -.5], [8.2, 5.4, -.1]], tinte(ocre, .9)); e.cara([[8, 5.4, -.1], [8.2, 5.4, -.1], [8.2, 5.4, -.5], [8, 5.4, -.5]], ocre)
 })
 // Tapia terracota con portada de tejadillo.
 const tapiaRojaMgS = medido(8.2, 22.3, (e) => {

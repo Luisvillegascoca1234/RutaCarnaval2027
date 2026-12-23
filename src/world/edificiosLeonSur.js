@@ -81,7 +81,7 @@ function popularLeon(g,detalle){
   entrepisos(g,detalle,3.396,0xfff0e5)
   if(!detalle) {
     band(1.746,3.391,.013,0xe4d7cb)
-    band(.476,.735,.041,0xa6958a)
+    band(.476,.735,.034,0xa6958a)
     band(3.409,.283,.497,0xc4b8a2)
   }
   const x=W/2

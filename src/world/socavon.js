@@ -1027,7 +1027,8 @@ function chapelShell(b, art) {
     box(white, u - 0.225 * sin(yaw), 5.78, v - 0.225 * cos(yaw), len + 0.07, 8.13, 0.064, 0, yaw)
     // Zone A South Curving Apse Wing (facets i = 5..8): exterior pilasters & 3 semicircular arched barred windows
     if (i >= 5) {
-      box(trimSand, a, 5.4, d, 0.42, 9.4, 0.46, 0, yaw)
+      // Hasta la cimentación: la calle cae hacia el ábside y la pilastra colgaría.
+      box(trimSand, a, 3.35, d, 0.42, 13.5, 0.57, 0, yaw)
       const ox = sin(yaw),
         oz = cos(yaw),
         tx = cos(yaw),
@@ -1390,10 +1391,22 @@ function vault(b, art, lit) {
   for (const s of sides) {
     const x = s === 1 ? 9 : -7.616,
       w = s === 1 ? 8.72 : 5.893
-    box(0x98613b, x, 9.494, -0.909, w, 0.8, 47.98)
-    for (let i = 0; i <= 6; i++) box(oak, x - w / 2 + (i * w) / 6, 8.997, -0.721, 0.098, 0.248, 47.694)
-    for (let j = 0; j <= 34; j++)
-      box(j % 5 ? wood : brass, x, 8.958, -24.53 + 1.394 * j, w, 0.254, 0.139)
+    const a = x - w / 2,
+      cerro = s === 1,
+      fondo = cerro ? -22.235 : -24.899
+    box(0x98613b, x, 9.494, (23.081 + fondo) / 2, w, 0.8, 23.081 - fondo)
+    if (cerro)
+      quad(0x98613b, [a, 9.094, fondo], [a + w, 9.094, fondo], [chaflan(-24.899), 9.094, -24.899], [a, 9.094, -24.899])
+    for (let i = 0; i <= 6; i++) {
+      const u = a + (i * w) / 6,
+        z = cerro ? max(-24.568, -22.67 + (u - 13.1) / 1.653) : -24.568
+      box(oak, u, 8.997, (23.126 + z) / 2, 0.098, 0.248, 23.126 - z)
+    }
+    for (let j = 0; j <= 34; j++) {
+      const z = -24.53 + 1.394 * j,
+        l = cerro ? min(w, chaflan(z) - a) : w
+      box(j % 5 ? wood : brass, a + l / 2, 8.958, z, l, 0.254, 0.139)
+    }
   }
   for (let j = 0; j < 4; j++) {
     const z = -13.721 + j * 9.048
@@ -1429,9 +1442,14 @@ function chandelier(b, lit, x, y, z, h, k) {
   lit.orb(0xffffed, x, y - 0.398 * k, z, 0.316 * k, 0.264 * k, 0.316 * k)
 }
 
+// El muro del ábside corta en chaflán la esquina del cerro: hasta dónde llega
+// el interior en x a la altura z.
+const chaflan = (z) => min(13.25, 13.1 + (z + 22.67) * 1.653)
+
 function naveFloor(b) {
   const { box, quad } = b
-  box(0xae9580, 1.442, 0.471, -0.786, 23.61, 0.692, 47.802)
+  box(0xae9580, 1.442, 0.471, 0.44, 23.61, 0.692, 45.35)
+  quad(0xae9580, [-10.36, 0.817, -22.235], [13.25, 0.817, -22.235], [chaflan(-24.687), 0.817, -24.687], [-10.36, 0.817, -24.687])
   const stone = [0xcdac97, 0xdec1a1, 0xd9b492, 0xd3b599, 0xd7bda6]
   for (let j = 0; j < 47; j++) {
     for (let i = -10; i < 13; i++) {
@@ -1440,10 +1458,10 @@ function naveFloor(b) {
       const c = stone[(7 * j + 13 * i + 200) % 5]
       quad(
         c,
-        [x - 0.495, level, z + 0.495],
-        [x + 0.495, level, z + 0.495],
-        [x + 0.495, level, z - 0.495],
-        [x - 0.495, level, z - 0.495],
+        [min(x - 0.495, chaflan(z + 0.495)), level, z + 0.495],
+        [min(x + 0.495, chaflan(z + 0.495)), level, z + 0.495],
+        [min(x + 0.495, chaflan(z - 0.495)), level, z - 0.495],
+        [min(x - 0.495, chaflan(z - 0.495)), level, z - 0.495],
       )
     }
   }
@@ -1498,7 +1516,7 @@ function naveFloor(b) {
     quad(
       0xc59c84,
       [s * 9.92, 0.839, -23.83],
-      [s * 7.107, 0.839, -25.3],
+      [s * 6.2, 0.839, -24.8],
       [0, 0.839, -30.435],
       [0, 0.839, -23.83],
     )

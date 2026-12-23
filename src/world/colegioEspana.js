@@ -153,7 +153,7 @@ function anexoEspana(g,detalle){
   const {W,H,box,band}=g
   if(!detalle){
     zocalo(g,.68,0x958779)
-    box(W/2,H/2,-.216,W,H,.43,crema)
+    box(W/2,H/2,-.23,W,H,.43,crema)
     band(H-.037,.134,.313,terracota)
     box(W/2,.082,-5.182,W,.15,10.264,0xb6afa3)
     box(W/2,3.258,-9.318,W,6.447,5.293,crema)

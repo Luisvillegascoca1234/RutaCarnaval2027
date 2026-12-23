@@ -634,7 +634,7 @@ function ladrilloCaroBor(g, detalle) {
     for (const y of [...plantas, H]) for (const [x0, x1, d] of vuelos) box((x0 + x1) / 2, y, (d - 5.4) / 2, x1 - x0, .28, d + 5.4, losa)
     for (const y of [3.95, 3.1, 1.15]) panel(W / 2, y, .012, W, .09, 0x7a4a40)
     for (const [x0, x1, d] of vuelos) for (const y of plantas) volumen(g, x0, x1, d - .05, d - .2, y + .14, y + 1.2, ladr)
-    for (const a of ochava ? [.25, W - .25] : [.25, corte, W - .25]) for (const y of plantas) box(a, y + 1.5, -.15, .34, 3.0, .34, losa)
+    for (const a of ochava ? [.25, W - .25] : [.25, corte, W - .25]) for (const y of plantas) box(a, y + 1.5, -.12, .34, 3.0, .34, losa)
     // Fondo en sombra de las plantas sin cerrar, con machones de ladrillo. La
     // ochava sólo queda diáfana en la primera; arriba el hueco va entre machones.
     for (const [k, y] of plantas.entries()) {

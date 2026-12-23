@@ -1,4 +1,5 @@
 import { remate, roturas, tejado, tigoMural, tinte, vano, zocalo } from '../mierPetotPiezas'
+import { escalonar } from '../escalonar'
 import { ventana } from '../carpinteria'
 import { rejas } from '../edificiosPagador'
 
@@ -57,7 +58,7 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
           // Mirador: cuerpo saliente con antepecho, losa y cristal también en los costados.
           const sale = .62, y0 = y - .62, y1 = y + h + .22, col = p.mira ?? p.ca ?? (p.lad ? LAD : p.f ?? p.color)
           if (!detalle) {
-            box(x, (y0 + y1) / 2, sale / 2, b, y1 - y0, sale, col === LAD ? 0xa9664f : col)
+            box(x, (y0 + y1) / 2, sale / 2 - .008, b, y1 - y0, sale - .016, col === LAD ? 0xa9664f : col)
             if (col === LAD) g.mosaico(x, (y0 + y1) / 2, sale + .004, b, y1 - y0, 0xf3e3d8, 'ladrillo', 2.3, 2.34)
             for (const e of [y0, y1]) box(x, e, sale / 2 + .04, b + .12, .14, sale + .1, p.losas ?? 0xc9c2b4)
             for (const s of lados) box(x + s * b / 2, y + h / 2, sale / 2, .05, h, sale - .2, 0x3a444c)
@@ -150,22 +151,25 @@ export function casaEs(g, detalle) {
   const base = plantas.length ? p.base ?? 2.9 : H, pret = p.pret ?? (p.cub ? .1 : .3)
   const hp = plantas.length ? (H - base - pret) / plantas.length : 0, vu = p.vu ?? 0, d = vu
   const arriba = vu ? g.plano(0, vu, W, vu) : g, niveles = plantas.map((_, i) => base + i * hp)
+  // El volumen volado queda 1,5 cm detrás de su revestimiento: con milímetros parpadean de lejos.
+  const cuerpo = vu - .015
   if (!detalle) {
     if (p.lad === 1) {
       obra(g, false, 0, vu ? base : H, vu ? [] : [...niveles, H], 0)
-      if (vu) { box(W / 2, (base + H) / 2, vu / 2, W, H - base, vu, 0xa9664f); obra(g, false, base, H, [base + .22, ...niveles.slice(1), H], vu) }
+      if (vu) { box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, 0xa9664f); obra(g, false, base, H, [base + .22, ...niveles.slice(1), H], vu) }
     }
     else {
       paño(g, 0, 0, vu ? base + .02 : p.lad ? base : H, W, f)
-      if (vu) box(W / 2, (base + H) / 2, vu / 2, W, H - base, vu, p.ca ?? f)
+      if (vu) box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, p.ca ?? f)
       if (p.lad) obra(g, false, base, H, [...niveles.slice(1), H], vu)
-      else if (plantas.length && (p.ca || vu)) paño(g, 0, base, H, W, p.ca ?? f, vu + .004)
+      else if (plantas.length && (p.ca || vu)) paño(g, 0, base, H, W, p.ca ?? f, vu)
     }
     if (p.losas != null) for (const y of niveles) band(y, .16, .1, p.losas, d)
     if (p.pilas) for (const [s, a, c, sale = .1] of p.pilas) box(X(s), H / 2, sale / 2 + d, a, H, sale, c)
-    for (const [a, b, y0, y1, c, t] of p.pinta || []) {
-      const x = (X(a) + X(b)) / 2, w = X(b) - X(a), q = y0 >= base ? d : 0
-      t ? g.mosaico(x, (y0 + y1) / 2, q + .008, w, y1 - y0, c, t, 2.3, 2.34) : panel(x, (y0 + y1) / 2, q + .008, w, y1 - y0, c)
+    const fondos = escalonar(p.pinta || [], .007, .001)
+    for (const [i, [a, b, y0, y1, c, t]] of (p.pinta || []).entries()) {
+      const x = (X(a) + X(b)) / 2, w = X(b) - X(a), q = (y0 >= base ? d : 0) + fondos[i]
+      t ? g.mosaico(x, (y0 + y1) / 2, q, w, y1 - y0, c, t, 2.3, 2.34) : panel(x, (y0 + y1) / 2, q, w, y1 - y0, c)
     }
     for (const [y, a, c, sale = .1] of p.bandas || []) band(y, a, sale, c, y >= base ? d : 0)
     // Tierra de la franja abierta: hasta el fondo indicado.
@@ -212,7 +216,7 @@ export function casaEs(g, detalle) {
     // Verja sobre el murete del antejardín, entre pilares.
     const [alto, c] = p.verja, n = Math.max(1, Math.round(W / 3.2)), t = tinte(f, 1.12)
     if (!detalle) {
-      g.mosaico(W / 2, H / 2, .012, W, H, t, 'piedra', 1.9, 1.9)
+      g.mosaico(W / 2, H / 2, .006, W, H, t, 'piedra', 1.9, 1.9)
       for (let i = 0; i <= n; i++) box(Math.min(W - .17, Math.max(.17, i * W / n)), (alto + .12) / 2, -.12, .34, alto + .12, .34, t)
     } else for (let i = 0; i < n; i++) railing((i + .5) * W / n, H + .04, -.12, W / n - .34, alto - H - .04, c)
   }

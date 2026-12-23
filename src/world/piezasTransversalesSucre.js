@@ -1,4 +1,5 @@
 import { volumen } from './colegiosPiezas'
+import { escalonar } from './escalonar'
 
 // Piezas de alzado de Camacho, Petot y Linares entre Bolívar y Sucre.
 // Los predios se anotan con las abscisas medidas en las panorámicas:
@@ -274,10 +275,11 @@ export function medidaTsu(g,detalle){
       const [t,c,sw,sh,y0=0,y1=g.H]=p.textura
       mosaico(W/2,(y0+y1)/2,.006,W,y1-y0,c,t,sw,sh)
     }
-    for(const [s0,s1,y0,y1,c,t] of p.panos||[]){
+    const fondos=escalonar((p.panos||[]).map(([s0,s1,y0,y1])=>{ const [a,b]=tramo(s0,s1); return [a-b/2,a+b/2,y0,y1] }),.014,p.textura?.006:0)
+    for(const [i,[s0,s1,y0,y1,c,t]] of (p.panos||[]).entries()){
       const [a,b]=tramo(s0,s1)
-      if(t)mosaico(a,(y0+y1)/2,.012,b,y1-y0,c,t,...(tramas[t]||[2,2]))
-      else panel(a,(y0+y1)/2,.012,b,y1-y0,c)
+      if(t)mosaico(a,(y0+y1)/2,fondos[i],b,y1-y0,c,t,...(tramas[t]||[2,2]))
+      else panel(a,(y0+y1)/2,fondos[i],b,y1-y0,c)
     }
     if(p.zocalo){
       const [h,c,t]=p.zocalo

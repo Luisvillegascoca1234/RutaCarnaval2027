@@ -311,7 +311,7 @@ function mutualPotosi(g,detalle){
     box(W*.5,1.895,-1.778,W,3.717,3.521,0xb9ad9c)
     box(W*.5,3.882,-1.724,W,.626,3.497,0xbe4444)
     box(frente/2,(H+3.656)/2,-6.518,frente,H-3.656,12.924,0xf4ecd6)
-    box(frente/2,5.721,-6.451,frente,3.837,12.882,0xd38f90)
+    box(frente/2,5.721,-6.451,frente+.04,3.837,12.882,0xd38f90)
     box((W+frente)/2,4.249,-1.425,W-frente,.163,3.497,vino)
     panel((W+frente)*.5,1.902,.112,W-frente-.658,3.074,0xf6e8c4,'oficina')
   }else{

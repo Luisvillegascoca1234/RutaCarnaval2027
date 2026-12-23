@@ -18,6 +18,13 @@ export const medido = (s0, s1, dibuja) => (g, detalle) => dibuja(equipo(g, detal
 function equipo(g, detalle, s0, s1) {
   const k = g.W / (s1 - s0), X = (s) => (s - s0) * k, medio = (a, b) => (X(a) + X(b)) / 2
   let pinta = !detalle
+  // Los paños sin profundidad propia suben un escalón por cada uno que tapan: a la misma distancia parpadean.
+  const puestos = []
+  const capa = (a, b, y0, y1) => {
+    const n = puestos.reduce((m, q) => (Math.min(b, q[1]) - Math.max(a, q[0]) > .02 && Math.min(y1, q[3]) - Math.max(y0, q[2]) > .02 ? Math.max(m, q[4] + 1) : m), 0)
+    puestos.push([a, b, y0, y1, n])
+    return .008 + .004 * Math.min(n, 2)
+  }
   const e = {
     g, detalle, X, k, s0, s1, H: g.H,
     fino(dibuja) { if (detalle) { pinta = true; dibuja(); pinta = false } },
@@ -29,8 +36,8 @@ function equipo(g, detalle, s0, s1) {
     // Medianeras vistas desde fuera; en ellas s es la distancia al fondo.
     izquierda(s, fondo, frente, dibuja) { dibuja(equipo(g.plano(X(s), -fondo, X(s), frente), detalle, 0, fondo + frente)) },
     derecha(s, fondo, frente, dibuja) { dibuja(equipo(g.plano(X(s), frente, X(s), -fondo), detalle, 0, fondo + frente)) },
-    pano(a, b, y0, y1, c, d = .012, tile) { if (pinta) pano(g, X(a), X(b), y0, y1, c, d, tile) },
-    trama(a, b, y0, y1, c, tile, sw, sh, d = .012) { if (pinta) g.mosaico(medio(a, b), (y0 + y1) / 2, d, X(b) - X(a), y1 - y0, c, tile, sw, sh) },
+    pano(a, b, y0, y1, c, d, tile) { if (pinta) pano(g, X(a), X(b), y0, y1, c, d ?? capa(a, b, y0, y1), tile) },
+    trama(a, b, y0, y1, c, tile, sw, sh, d) { if (pinta) g.mosaico(medio(a, b), (y0 + y1) / 2, d ?? capa(a, b, y0, y1), X(b) - X(a), y1 - y0, c, tile, sw, sh) },
     caja(a, b, y0, y1, d0, d1, c) { if (pinta) caja(g, X(a), X(b), y0, y1, d0, d1, c) },
     linea(a, y, b, z, grosor, c, d = .03) { if (pinta) g.line(X(a), y, X(b), z, d, grosor, c) },
     cara(p, c) { if (pinta) g.quad(...p.map(([s, y, d]) => [X(s), y, d]), c) },
