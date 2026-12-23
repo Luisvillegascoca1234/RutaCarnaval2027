@@ -18,6 +18,7 @@ import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
+import { abrirPiel, cerrarPiel } from './oeste/materia'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
 import { esVerticeContinuoLaPlata } from './muroLaPlata'
 import { streetSurface } from './ground'
@@ -1393,7 +1394,8 @@ export function createCityCore(scene, options = {}) {
     const texto = getLettering().texto
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
-    const capas = [detail, close, signs]
+    const piel = abrirPiel()
+    const capas = [detail, close, signs, piel]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)
       if (w.front?.plaza) {
@@ -1402,7 +1404,7 @@ export function createCityCore(scene, options = {}) {
       } else if (w.front?.calle) {
         if (centro) {
           const g = centro.alzado(w, detail, close, signs, texto)
-          if (w.front.nivelar) enLadera(w, [detail, close, signs], () => centro.calleCentro(g, true))
+          if (w.front.nivelar) enLadera(w, capas, () => centro.calleCentro(g, true))
           else centro.calleCentro(g, true)
         }
       } else if (w.front) {
@@ -1417,6 +1419,8 @@ export function createCityCore(scene, options = {}) {
       }
       if (marcas) asentarPredio(capas, marcas, w)
     }
+    c.piel = cerrarPiel(piel)
+    if (c.piel) c.group.add(ajustada(c.piel))
     if (close.p.length && centro) {
       c.panels = ajustada(facadeMesh(close))
       c.group.add(c.panels)
@@ -1435,7 +1439,7 @@ export function createCityCore(scene, options = {}) {
 
   function releaseDetails(c) {
     if (!c.group || !c.detailsBuilt) return
-    for (const key of ['details', 'panels', 'letters']) {
+    for (const key of ['details', 'panels', 'letters', 'piel']) {
       if (c[key]) {
         c.group.remove(c[key])
         c[key].geometry.dispose()
@@ -1452,6 +1456,7 @@ export function createCityCore(scene, options = {}) {
     }
     if (c.details) c.details.visible = d < detailVis
     if (c.panels) c.panels.visible = d < detailVis
+    if (c.piel) c.piel.visible = d < detailVis
     if (c.letters) c.letters.visible = d < letterVis
   }
 

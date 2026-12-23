@@ -22,7 +22,12 @@ export const CAL = 1,
   OCTAVO = 15,
   LADRILLO = 16,
   TIERRA = 17,
-  ESTUCO = 18
+  ESTUCO = 18,
+  PIEDRA = 19,
+  ADOBE = 20,
+  MORTERO = 21,
+  CALAMINA = 22,
+  TEJA = 23
 
 const { floor, abs, min, max, sqrt, round } = Math
 const suave = (t) => t * t * (3 - 2 * t)
@@ -120,6 +125,10 @@ varying vec2 vTrama;
 attribute float clase;
 varying float vClase;
 #endif
+#ifdef MATERIA_COTA
+attribute float cota;
+varying float vAlto;
+#endif
 `
 const situar = /* glsl */ `
 #include <begin_vertex>
@@ -136,6 +145,11 @@ const situar = /* glsl */ `
 #ifdef MATERIA_INSTANCIA
   vClase = clase;
 #endif
+#ifdef MATERIA_COTA
+  // En cuesta la malla guarda alturas sobre el terreno; las hiladas van a nivel.
+  vAlto = transformed.y;
+  vSitio.y = cota;
+#endif
 `
 
 const comun = /* glsl */ `
@@ -146,6 +160,10 @@ varying vec2 vTrama;
 #endif
 #ifdef MATERIA_INSTANCIA
 varying float vClase;
+#endif
+#ifdef MATERIA_COTA
+varying float vAlto;
+uniform sampler2D uPiedra;
 #endif
 uniform sampler2D uGrano;
 uniform vec4 uAltos; // pie, cornisa alta, cornisa baja, fuerza del desgaste
@@ -208,12 +226,16 @@ const materia = /* glsl */ `
     vec4 medio = ruidoM(p + 3.1, dx, dy, vec2(.31));
     vec4 lejos = ruidoM(p.yx + 7.7, dx.yx, dy.yx, vec2(.071));
     float nube = medio.g - .5, mancha = lejos.a - .5, grano = fino.r - .5, poro = fino.g - .5;
+#ifdef MATERIA_COTA
+    float alto = vAlto;
+#else
     float alto = vSitio.y - uAltos.x;
+#endif
     float uso = uAltos.w;
 
     if (clase == ${CAL}) {
-      c *= 1. + nube * .13 + mancha * .16 + poro * .08 + grano * .05 * cerca;
-      c = mix(c, c * vec3(.84, .77, .64), clamp(smoothstep(.02, .34, mancha + nube * .5) * .42 * uso, 0., 1.));
+      c *= 1. + nube * .085 + mancha * .1 + poro * .07 + grano * .05 * cerca;
+      c = mix(c, c * vec3(.84, .77, .64), clamp(smoothstep(.02, .34, mancha + nube * .5) * .24 * uso, 0., 1.));
       // Fisuras sólo donde el revoque trabaja.
       float fis = medio.b * smoothstep(.0, .22, lejos.g - .5) * smoothstep(.02, .004, px);
       c *= 1. - fis * .3 * uso;
@@ -245,14 +267,14 @@ const materia = /* glsl */ `
       float tono = azarM(vec2(bloque * 3.7 + 11., floor(p.x / 2.6) + 5.)) - .5;
       c *= 1. + tono * (rosa ? .2 : .17);
       c *= mix(vec3(1.), rosa ? vec3(1.06, .97, .92) : vec3(1.05, .98, .88), tono + .5);
-      c *= 1. + nube * .26 + mancha * .22 + poro * .2 + grano * .16 * cerca;
+      c *= 1. + nube * .18 + mancha * .15 + poro * .2 + grano * .16 * cerca;
       // Coqueras y descamación de la arenisca.
       float hoyo = smoothstep(.1, .5, poro + grano * .2 * cerca) * smoothstep(-.2, .3, nube);
-      c *= 1. - hoyo * (rosa ? .42 : .24);
+      c *= 1. - hoyo * (rosa ? .3 : .2);
       if (rosa) {
         c = mix(c, vec3(dot(c, vec3(.3, .5, .2))) * vec3(1.1, .98, .9), .42);
-        c *= 1. + smoothstep(-.1, .45, nube + mancha * .7) * .22;
-        c = mix(c, c * vec3(.62, .58, .56), smoothstep(-.05, .4, lejos.g - .5) * .42);
+        c *= 1. + smoothstep(-.1, .45, nube + mancha * .7) * .14;
+        c = mix(c, c * vec3(.62, .58, .56), smoothstep(-.05, .4, lejos.g - .5) * .2);
       }
       // Polvo sobre las repisas, hollín bajo ellas.
       c = mix(c, c * vec3(.5, .47, .45), smoothstep(-.35, -.8, cara.y) * .6 * uso);
@@ -320,20 +342,31 @@ const materia = /* glsl */ `
       alturaM = nube * .004 + poro * .002;
     } else if (clase == ${ROCA}) {
       // Peña partida: diaclasas, lajas y polvo en los planos altos.
-      vec3 s3 = vSitio;
-      float laja = ruidoM(vec2(p.x * .5, p.y + nube * .3), dx, dy, vec2(.8, 3.1)).g - .5;
-      vec4 mol = ruidoM(p + 1.7, dx, dy, vec2(.62));
-      float corte = mol.b * .7 + medio.b;
-      c *= 1. + laja * .4 + nube * .5 + mancha * .4 + poro * .3 + grano * .2 * cerca;
-      c = mix(c, c * vec3(1.32, 1.12, .86), smoothstep(.05, .3, mancha + laja * .4) * .5);
-      c *= 1. - clamp(corte, 0., 1.) * .42;
-      c = mix(c, vec3(.33, .265, .19), smoothstep(.35, .85, cara.y + nube * .4) * .42);
-      alturaM = laja * .03 + nube * .05 + (mol.g - .5) * .03 + poro * .008 - corte * .012;
-    } else if (clase == ${HORMIGON}) {
-      float tabla = llano ? 0. : rayaM((.5 - abs(fract(vSitio.y / .62) - .5)) * .62, .003, px);
+      vec4 laja4 = ruidoM(vec2(p.x + p.y * .35, p.y - p.x * .18), dx, dy, vec2(.21, .74));
+      float laja = laja4.g - .5;
+      vec4 mol = ruidoM(p + 1.7, dx, dy, vec2(.52));
+      float cuarteo = max(laja4.b, mol.b * .8) * smoothstep(-.3, .1, nube + mancha);
+      float salto = smoothstep(-.03, .03, laja);
+      c *= 1. + laja * .5 + (salto - .5) * .16 + nube * .34 + mancha * .44 + (poro * .3 + grano * .22) * cerca;
+      c = mix(c, c * vec3(1.28, 1.08, .84), smoothstep(-.1, .3, mancha + laja * .4) * .55);
+      c = mix(c, c * vec3(.74, .76, .8), smoothstep(.1, .4, -mancha + laja * .3) * .5);
+      c *= 1. - clamp(cuarteo, 0., 1.) * .5 * smoothstep(.06, .012, px);
+      c = mix(c, vec3(.33, .265, .19), smoothstep(.3, .85, cara.y + nube * .4) * .5);
+      alturaM = laja * .05 + salto * .02 + nube * .06 + (mol.g - .5) * .02 + poro * .006 * cerca - cuarteo * .012 * cerca;
+      alturaM *= 1. - smoothstep(.012, .05, px) * .7;
+    } else if (clase == ${HORMIGON} || clase == ${MORTERO}) {
+      bool bruto = clase == ${MORTERO};
+      float tabla = llano || bruto ? 0. : rayaM((.5 - abs(fract(vSitio.y / .62) - .5)) * .62, .003, px);
       // El hormigón claro al sol se quemaba: el piso baja a su tono real.
-      c *= llano ? .66 : .86;
+      c *= llano ? .66 : bruto ? .9 : .86;
       c *= 1. + nube * .28 + mancha * .3 + poro * .16 + grano * .16 * cerca;
+      if (bruto) {
+        // Mortero lanzado: grumo, paletada y remate más liso por paños.
+        vec4 grumo = ruidoM(p + 8.3, dx, dy, vec2(.77));
+        c *= 1. + (grumo.g - .5) * .34 + poro * .26 * cerca;
+        c = mix(c, c * vec3(1.12, 1., .84), smoothstep(-.1, .35, mancha) * .5);
+        alturaM += (grumo.g - .5) * .012 + poro * .004 * cerca;
+      }
       if (llano) {
         // Paños de 2,4 m con junta serrada.
         vec2 b = (.5 - abs(fract(p / 2.4) - .5)) * 2.4;
@@ -347,28 +380,38 @@ const materia = /* glsl */ `
         float roce = 1. - smoothstep(0., .7 + nube, alto);
         c = mix(c, c * vec3(.66, .58, .48), clamp(roce, 0., 1.) * .5 * uso);
       }
-      alturaM = nube * .004 + poro * .003 + grano * .001 * cerca - tabla * .002;
+      alturaM += nube * .004 + poro * .003 + grano * .001 * cerca - tabla * .002;
     } else if (clase == ${PINTURA}) {
       // Pintura de tránsito sobre hormigón: salta en cantos y pisadas.
       vec4 lasca = ruidoM(p + 6.1, dx, dy, vec2(.9));
-      float salta = smoothstep(.2, .36, (lasca.g - .5) * .7 + poro * .5 + mancha * .6 + (llano ? .03 : -.02));
+      float salta = smoothstep(.3, .42, (lasca.g - .5) * .5 + poro * .4 + mancha * .9 + (llano ? .03 : -.02));
       c *= 1. + nube * .22 + mancha * .2 + grano * .1 * cerca;
-      c = mix(c, vec3(.3, .28, .25) * (1. + poro * .5 + grano * .3 * cerca), salta * .7);
+      c = mix(c, vec3(.2, .185, .165) * (1. + poro * .5 + grano * .3 * cerca), salta * .7);
       float junta = rayaM((.5 - abs(fract(p.x / 1.05) - .5)) * 1.05, .005, px);
       c *= 1. - junta * .6;
       alturaM = -salta * .0022 + poro * .002 - junta * .005;
     } else if (clase == ${ASFALTO}) {
-      // Árido visto, betún gastado por zonas, grietas selladas y goteo de aceite.
+      // Árido visto, grietas, remiendos de bacheo y goteo de aceite.
       vec4 arido = ruidoM(p, dx, dy, vec2(2.3));
       vec4 red = ruidoM(p + 1.3, dx, dy, vec2(.19));
-      c *= 1. + mancha * .26 + nube * .15 + poro * .26;
-      c = mix(c, vec3(.36, .345, .32), smoothstep(.62, .95, arido.r) * (.36 + mancha * .3) * cerca);
+      c *= 1. + mancha * .14 + nube * .09 + poro * .26;
+      c = mix(c, vec3(.36, .345, .32), smoothstep(.62, .95, arido.r) * .36 * cerca);
       c *= 1. - smoothstep(.34, .05, arido.r) * .42 * cerca;
-      float fis = max(red.b * smoothstep(-.06, .12, mancha), medio.b * smoothstep(.1, .3, mancha));
+      // Un bache tapado de cada nueve cuadros, con su borde de brea.
+      vec2 g = p / vec2(3.7, 2.9), gi = floor(g), gf = abs(fract(g) - .5);
+      float suerte = azarM(gi + 21.);
+      vec2 lado = .14 + .22 * vec2(azarM(gi + 4.), azarM(gi.yx + 9.));
+      float bd = max((gf.x - lado.x) * 3.7, (gf.y - lado.y) * 2.9) + (poro + nube) * .1;
+      float bache = step(.89, suerte) * (1. - smoothstep(-.01, .02 + px, bd));
+      float brea = step(.89, suerte) * rayaM(abs(bd), .022, px);
+      c *= 1. - bache * .26;
+      c = mix(c, vec3(.035, .035, .038), brea * .7);
+      float fis = max(red.b * smoothstep(-.02, .14, mancha), medio.b * smoothstep(.12, .3, mancha)) * (1. - bache);
       c *= 1. - clamp(fis, 0., 1.) * .62 * smoothstep(.05, .008, px);
-      c = mix(c, vec3(.06, .06, .064), smoothstep(.36, .47, -nube - mancha * .3) * .4);
-      c = mix(c, vec3(.34, .285, .22), smoothstep(.0, .5, mancha + nube * .3) * .2 * uso);
-      alturaM = (arido.g * .004 + arido.r * .0016) * cerca + nube * .004 - fis * .004;
+      vec2 o = p / 2.3, oi = floor(o);
+      float gota = length(fract(o) - .3 - .4 * vec2(azarM(oi + 2.), azarM(oi.yx + 6.))) * 2.3 + poro * .12;
+      c = mix(c, c * .45, step(.8, azarM(oi + 31.)) * (1. - smoothstep(.05, .2, gota)) * .7);
+      alturaM = (arido.g * .004 + arido.r * .0016) * cerca - fis * .004 + bache * .004;
     } else if (clase == ${DAMERO}) {
       // Losetas de .45 en damero de .90, con cuatro tacos por pieza.
       vec2 q = p / .45, cel = floor(q), f = abs(fract(q) - .5) * .45;
@@ -438,7 +481,88 @@ const materia = /* glsl */ `
       float fis = medio.b * smoothstep(.02, .2, lejos.g - .5) * smoothstep(.02, .004, px);
       c *= 1. - fis * .28;
       alturaM = nube * .005 + poro * .0014 + grano * .0005 * cerca;
+    } else if (clase == ${ADOBE}) {
+      // Embarrado que se cae y deja ver los adobes, más abajo que arriba.
+      const vec2 pieza = vec2(.39, .128);
+      vec2 q = (p + vec2(medio.g - .5, fino.a - .5) * .035) / pieza;
+      float fila = floor(q.y);
+      q.x += .5 * mod(fila, 2.) + (azarM(vec2(fila, 8.)) - .5) * .3;
+      vec2 cel = vec2(floor(q.x), fila), b = (.5 - abs(fract(q) - .5)) * pieza;
+      float t1 = azarM(cel + 5.), t2 = azarM(cel.yx + 13.);
+      vec4 paja = ruidoM(p, dx, dy, vec2(1.1, 4.3));
+      float junta = 1. - smoothstep(.004, .017, min(b.x, b.y) + poro * .016);
+      vec3 tierra = vec3(.30, .205, .13) * (.74 + t1 * .5) * (1. + poro * .5 + grano * .2 * cerca);
+      tierra = mix(tierra, tierra * vec3(1.1, .94, .8), t2 * .6);
+      tierra = mix(tierra, vec3(.215, .152, .1), junta * .75);
+      tierra = mix(tierra, vec3(.5, .4, .24), smoothstep(.36, .46, paja.g - .5) * .5 * cerca);
+      float falta = nube * .62 + mancha * 1.05 + poro * .12 + .27 - .36 * (1. - smoothstep(.1, 1.3, alto));
+      float capa = smoothstep(-.012, .012 + px * .6, falta);
+      float canto = capa * (1. - smoothstep(.0, .05, falta));
+      vec4 mano = ruidoM(p + 4.4, dx, dy, vec2(.7));
+      vec3 lisa = c * (1. + nube * .2 + mancha * .26 + (mano.g - .5) * .2 + poro * .16 + grano * .1 * cerca);
+      float fis = medio.b * smoothstep(.3, .05, falta) * smoothstep(.03, .006, px);
+      lisa *= 1. - fis * .45;
+      c = mix(tierra, lisa, capa);
+      c *= 1. - (1. - capa) * smoothstep(-.06, 0., falta) * .4;
+      c = mix(c, c * 1.16, canto * .5);
+      c = mix(c, vec3(.3, .22, .15) * (.8 + nube), (1. - smoothstep(0., .4 + nube * .7, alto)) * .5);
+      alturaM = capa * .016 + (1. - capa) * (-junta * .012 + t1 * .006 + poro * .005) + nube * .008 + poro * .002 * cerca;
+    } else if (clase == ${CALAMINA}) {
+      float s = p.x, l = p.y;
+      if (abs(cara.y) > .3 && length(cara.xz) > .03) {
+        vec2 b = normalize(cara.xz);
+        s = dot(vSitio.xz, vec2(b.y, -b.x));
+        l = dot(vSitio.xz, b) / max(.25, abs(cara.y));
+      }
+      vec2 h = vec2(s, l), hx = dFdx(h), hy = dFdy(h);
+      float ph = max(abs(hx.x) + abs(hy.x), .0001);
+      float vista = 1. - smoothstep(.014, .036, ph);
+      float onda = cos(s * 82.6735);
+      float plancha = floor(s / .78);
+      float t1 = azarM(vec2(plancha, 3.)), corte = (l + t1 * 1.9) / 2.3;
+      float t2 = azarM(vec2(plancha, floor(corte)));
+      float solape = fract(corte) * 2.3;
+      vec4 chorro = ruidoM(h, hx, hy, vec2(1.9, .16));
+      vec4 picado = ruidoM(h, hx, hy, vec2(1.3, .9));
+      c *= .84 + t2 * .32 + mancha * .3 + (chorro.g - .5) * .3;
+      c *= 1. + onda * .13 * vista;
+      float oxido = smoothstep(.12, .42, (chorro.g - .5) * .8 + (picado.g - .5) * .6 + mancha * .8 + (t2 - .62) * .5);
+      oxido = max(oxido, (1. - smoothstep(.0, .16 + .3 * chorro.g, solape)) * .55 * step(.35, t2));
+      c = mix(c, vec3(.235, .1, .045) * (.7 + picado.g * .7), oxido * .72);
+      c *= 1. - rayaM(min(fract(s / .78), 1. - fract(s / .78)) * .78, .006, ph) * .45;
+      c *= 1. - rayaM(solape, .008, max(abs(hx.y) + abs(hy.y), .0001)) * .5;
+      alturaM = onda * .0085 * vista + smoothstep(.0, .02, solape) * .004;
+    } else if (clase == ${TEJA}) {
+      vec2 b = length(cara.xz) > .03 ? normalize(cara.xz) : vec2(0., 1.);
+      vec2 h = vec2(dot(vSitio.xz, vec2(b.y, -b.x)), dot(vSitio.xz, b) / max(.25, abs(cara.y)));
+      float ph = max(abs(dFdx(h.x)) + abs(dFdy(h.x)), .0001);
+      vec2 q = h / vec2(.2, .34);
+      vec2 cel = floor(q), f = fract(q);
+      float t1 = azarM(cel + 2.), t2 = azarM(cel.yx + 6.), vista = 1. - smoothstep(.03, .09, ph);
+      float lomo = sqrt(max(0., 1. - pow(abs(f.x - .5) * 2., 2.)));
+      c *= (.72 + t1 * .5) * (1. + mancha * .4 + nube * .3 + poro * .26 * cerca);
+      c = mix(c, vec3(.2, .19, .13), smoothstep(.1, .4, nube + t2 * .3 - .15) * .5);
+      c *= mix(1., .42 + .68 * lomo, vista);
+      c *= 1. - rayaM(min(f.y, 1. - f.y) * .34, .012, ph) * .4 * vista;
+      alturaM = (lomo * .045 + f.y * .012) * vista + poro * .003 * cerca;
     }
+#ifdef MATERIA_COTA
+    else if (clase == ${PIEDRA}) {
+      // Dos lecturas de la misma muestra, casadas por la llaga, para no repetir.
+      vec2 k = vec2(1. / 4.1);
+      vec4 m1 = textureGrad(uPiedra, p * k, dx * k, dy * k);
+      vec4 m2 = textureGrad(uPiedra, p * k + vec2(.413, .271), dx * k, dy * k);
+      float cual = smoothstep(-.05, .05, (ruidoM(p + 9.2, dx, dy, vec2(.13)).a - .5) * 1.7 + (m1.a - m2.a) * .55);
+      vec4 m = mix(m2, m1, cual);
+      float hondo = smoothstep(.2, .5, m.a);
+      vec3 pieza = mix(vec3(dot(m.rgb, vec3(.33))), m.rgb, .8);
+      c = pieza * mix(vec3(dot(c, vec3(.4))), c, .55) * 2.9 * mix(.36, 1.05, hondo);
+      c *= 1. + mancha * .5 + nube * .26 + (poro * .4 + grano * .26) * cerca;
+      c = mix(c, c * vec3(.62, .55, .47), clamp(1. - smoothstep(0., .5 + nube, alto), 0., 1.) * .55);
+      c = mix(c, vec3(.17, .165, .11), smoothstep(.2, .44, mancha + nube * .5 - hondo * .1) * .35);
+      alturaM = m.a * .075 + poro * .007 * cerca + grano * .0012 * cerca;
+    }
+#endif
     diffuseColor.rgb = clamp(c, 0., 1.);
   }
 }
@@ -514,7 +638,7 @@ const cuerpos = { materia, mampuesto, suelo }
 // arranque del muro; `cornisa` y `faja`, de dónde escurre el agua.
 export function acabar(
   mat,
-  { modo = 'materia', clase = 0, trama = false, instancia = false, pie = -99, cornisa = -99, faja = -99, uso = 1 } = {},
+  { modo = 'materia', clase = 0, trama = false, instancia = false, cota = false, pie = -99, cornisa = -99, faja = -99, uso = 1 } = {},
 ) {
   const grano = granoCompartido()
   const altos = { value: new T.Vector4(pie, cornisa, faja, uso) }
@@ -522,12 +646,14 @@ export function acabar(
   const define =
     (clase ? '#define MATERIA_FIJA ' + clase + '\n' : '') +
     (trama ? '#define MATERIA_TRAMA\n' : '') +
-    (instancia ? '#define MATERIA_INSTANCIA\n' : '')
+    (instancia ? '#define MATERIA_INSTANCIA\n' : '') +
+    (cota ? '#define MATERIA_COTA\n' : '')
   const antes = mat.onBeforeCompile
   mat.onBeforeCompile = function (shader, renderer) {
     antes.call(this, shader, renderer)
     shader.uniforms.uGrano = { value: grano }
     shader.uniforms.uAltos = altos
+    if (cota) shader.uniforms.uPiedra = { value: mampuestoMap() }
     shader.vertexShader = define + vertice + shader.vertexShader.replace('#include <begin_vertex>', situar)
     shader.fragmentShader =
       define +
@@ -536,7 +662,7 @@ export function acabar(
         .replace('#include <color_fragment>', cuerpos[modo])
         .replace('#include <normal_fragment_maps>', relieve)
   }
-  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia
+  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia + cota
   mat.addEventListener('dispose', soltarGrano)
   return mat
 }
@@ -719,4 +845,46 @@ export function soltarMampuesto() {
   if (--piedraUsos > 0 || !piedra) return
   piedra.dispose()
   piedra = null
+}
+
+// Piel cercana de las casas de ladera: las celdas próximas cubren el volumen
+// liso con caras que llevan materia. Una malla por celda, un solo material.
+let abierta = null,
+  matPiel = null
+export function abrirPiel() {
+  return (abierta = { p: [], c: [], u: [], i: [] })
+}
+export function cara(a, b, c, d, color, clase) {
+  if (!abierta) return
+  const n = abierta.p.length / 3
+  tono.set(color)
+  for (const q of [a, b, c, d]) {
+    abierta.p.push(q[0], q[1], q[2])
+    abierta.u.push(clase, q[1])
+    abierta.c.push(tono.r, tono.g, tono.b)
+  }
+  abierta.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
+}
+export function cerrarPiel(capa) {
+  abierta = null
+  const n = capa.p.length / 3
+  if (!n) return null
+  const g = new T.BufferGeometry(),
+    rgba = new Uint8Array(n * 4),
+    cota = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) rgba[i * 4 + k] = max(0, min(255, round(capa.c[i * 3 + k] * 255)))
+    rgba[i * 4 + 3] = round(capa.u[i * 2])
+    cota[i] = capa.u[i * 2 + 1]
+  }
+  g.setIndex(capa.i)
+  g.setAttribute('position', new T.Float32BufferAttribute(capa.p, 3))
+  g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
+  g.setAttribute('cota', new T.BufferAttribute(cota, 1))
+  g.computeVertexNormals()
+  matPiel ??= acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { cota: true })
+  const m = new T.Mesh(g, matPiel)
+  m.name = 'Piel de ladera'
+  m.receiveShadow = true
+  return m
 }
