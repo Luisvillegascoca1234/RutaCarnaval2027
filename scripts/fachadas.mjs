@@ -142,7 +142,9 @@ for (const m of muros) {
     const huecos = (o) => o.fondo.filter((h) => h < 1.5).length
     cuenta('hueco', d.frente > 2 && huecos(d) - huecos(a) >= 2, s, d)
     cuenta('cae', a.frente > 2 && d.frente < 1.2, s, d)
-    cuenta('cambia', a.frente > 2 && d.frente > 2 && abs(max(...a.fondo) - max(...d.fondo)) > 1.2, s, d)
+    // Solo el primer 1,8 m: más adentro ya asoman las casas del patio, que no se corren con el muro.
+    const alta = (o) => max(...o.fondo.slice(0, 3))
+    cuenta('cambia', a.frente > 2 && d.frente > 2 && abs(alta(a) - alta(d)) > 1.2, s, d)
     cuenta('estorba', d.acera.filter((h) => h > 0.45).length - a.acera.filter((h) => h > 0.45).length >= 3, s, d)
   }
   for (const [tipo, l] of Object.entries(tramos)) for (const t of l) {
