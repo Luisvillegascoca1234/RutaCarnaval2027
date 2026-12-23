@@ -167,8 +167,10 @@ function patioAldana(g,detalle){
     band(H-.051,.126,.183,0xab7957)
     box(W/2,H-.088,-.296,W,.152,.663,0xb8a389)
     if(aldana){
-      for(const s of lados)g.line(x+1.425*s,2.712,x,3.593,.246,.231,cal)
-      box(x,3.026,.373,2.79,.121,.969,0xb9654e)
+      // Tejadillo rojo inclinado sobre su dintel claro.
+      box(x,2.86,.3,2.79,.13,.6,cal)
+      g.quad([x-1.45,2.9,.86],[x+1.45,2.9,.86],[x+1.45,3.42,.02],[x-1.45,3.42,.02],0xa8483c)
+      for(const s of lados)g.quad([x+1.45*s,2.9,.86],[x+1.45*s,2.9,.02],[x+1.45*s,3.42,.02],[x+1.45*s,3.42,.02],0x8f3d33)
     }
   }else{
     for(let i=1;i<W;i+=1.166)panel(i,2.041,.027,.023,3.131,0xf6e0c6)
