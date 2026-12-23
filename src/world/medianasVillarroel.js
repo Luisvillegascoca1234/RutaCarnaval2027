@@ -139,7 +139,7 @@ function remateContorno({ paño }, pts, h, cerrado = true, desfase = 0) {
   }
 }
 
-// Revoque caído al pie de las dos caras largas de un arriate: patadas, riego y
+// Revoque caído al pie de las caras vistas de un arriate: patadas, riego y
 // salitre. El muro ocupa los 20 cm a la izquierda del contorno.
 function revoqueCaido({ paño }, contorno, h, semilla) {
   if (isPhone()) return

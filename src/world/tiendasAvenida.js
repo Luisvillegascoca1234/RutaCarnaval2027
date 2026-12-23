@@ -2,8 +2,9 @@ import { random } from './path'
 import { isPhone } from './gpuMemory'
 import { Tinta, MADERA, CHAPA } from './materia'
 import { tinte } from './piezasBolivarEste'
-import { balde, bolsa, botella, estuche, golosinas, java, lata, panes, refrescos, ristra } from './generoCalle'
-import { cajon, frutas, perchero, rollo, sobreMuro } from './surtidoTiendas'
+import * as bulto3 from './generoCalle'
+import { golosinas, java, panes, refrescos } from './generoCalle'
+import { cajon as cajonFino, frutas, perchero, rollo, sobreMuro } from './surtidoTiendas'
 import { quioscosDe, tiendasDe } from './norteSkins'
 
 // Lo que se ve dentro de las tiendas de la 6 de Agosto cuando se pasa por la
@@ -23,12 +24,36 @@ const TAPAS = [0xb8433f, 0x2d6f9f, 0xcf9a3a, 0x3d7d57, 0xe4dfd0, 0xc06a35, 0xc66
 // Bulto apoyado contra el fondo: sólo las caras que se ven desde la calle.
 function bulto({ paño }, s, y, d, w, h, f, c) {
   const a = s - w / 2, b = s + w / 2, e = d + f
+  if (!fino) return paño([a, y, e], [b, y, e], [b, y + h, e], [a, y + h, e], c)
   paño([a, y, e], [b, y, e], [b, y + h, e], [a, y + h, e], c)
   paño([a, y + h, e], [b, y + h, e], [b, y + h, d], [a, y + h, d], tinte(c, 1.16))
   paño([b, y, e], [b, y, d], [b, y + h, d], [b, y + h, e], tinte(c, 0.7))
-  if (fino) paño([a, y, d], [a, y, e], [a, y + h, e], [a, y + h, d], tinte(c, 0.8))
+  paño([a, y, d], [a, y, e], [a, y + h, e], [a, y + h, d], tinte(c, 0.8))
 }
 const cara = ({ paño }, s, y, w, h, d, c) => paño([s - w / 2, y, d], [s + w / 2, y, d], [s + w / 2, y + h, d], [s - w / 2, y + h, d], c)
+
+// En la pantalla del teléfono el bulto no se distingue de su frente: cada
+// artículo se queda en silueta y etiqueta, con la cuarta parte de vértices.
+const silueta = (g, s, y, d, w, h, [c, c2], cuello = 1) => {
+  const { paño } = g, a = w / 2, k = a * cuello, m = cuello < 1 ? 0.66 : 1
+  paño([s - a, y, d], [s + a, y, d], [s + a, y + h * m, d], [s - a, y + h * m, d], c)
+  if (m < 1) paño([s - a * 0.8, y + h * m, d], [s + a * 0.8, y + h * m, d], [s + k, y + h, d], [s - k, y + h, d], tinte(c, 0.85))
+  cara(g, s, y + h * 0.26 * m, w * 0.92, h * 0.42 * m, d + 0.005, c2)
+}
+const { bolsa, botella, lata, balde, estuche, ristra } = fino ? bulto3 : {
+  bolsa: (g, s, y, d, w, h, c) => silueta(g, s, y, d, w, h, c),
+  botella: (g, s, y, d, R, h, c) => silueta(g, s, y, d + R, R * 2, h, c, 0.36),
+  lata: (g, s, y, d, R, h, c) => silueta(g, s, y, d + R, R * 2, h, c),
+  balde: (g, s, y, d, R, h, c) => g.paño([s - R * 0.8, y, d + R], [s + R * 0.8, y, d + R], [s + R, y + h, d + R], [s - R, y + h, d + R], c),
+  estuche: (g, s, y, d, w, f, [c, c2]) => { cara(g, s, y, w, 0.05, d, c); cara(g, s, y + 0.05, w, 0.12, d - f, c2) },
+  ristra: (g, s, y, d, n, w, h, gama, r) => { for (let i = 0; i < n; i++) silueta(g, s, y - h - i * h * 0.8, d, w, h * 0.92, Array.isArray(gama[0]) ? una(r, gama) : gama) },
+}
+// Cajón de fruta: la tabla del frente y la fruta en pendiente.
+const cajon = fino ? cajonFino : (g, s, y, d, w, f, frutos, r) => {
+  cara(g, s, y + 0.02, w, 0.12, d + f / 2, 0xb98e5b)
+  g.paño([s - w / 2, y + 0.13, d + f / 2], [s + w / 2, y + 0.13, d + f / 2], [s + w / 2, y + 0.2, d - f / 2], [s - w / 2, y + 0.2, d - f / 2], tinte(frutos[0], 0.8))
+  for (let i = 0; i < 5; i++) cara(g, s + (i / 4 - 0.5) * w * 0.8, y + 0.13, frutos[1] * 1.5, frutos[1] * 1.3, d + f / 2 - 0.02, tinte(frutos[0], 0.94 + r() * 0.16))
+}
 
 // Cada artículo da su ancho y cómo se dibuja; `alto` es la luz de la balda.
 const paquete = (gama, w0 = 0.12, w1 = 0.17) => (r, alto) => {
