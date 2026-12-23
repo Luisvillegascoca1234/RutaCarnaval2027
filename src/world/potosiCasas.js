@@ -1,3 +1,5 @@
+import { perfil } from './carpinteria'
+import { CHAPA } from './materia'
 import { cal, hierro, lados, nogal } from './potosiNorteCasas'
 
 // Calamina de reposición sobre los primeros centímetros de teja, canes
@@ -5,12 +7,13 @@ import { cal, hierro, lados, nogal } from './potosiNorteCasas'
 export function tejado(g,detalle,{metal=0,d=.558,fondo=4.196,y=g.H,alto=1.273,tono=0xb77d5f,cano=0x695345}={}){
   const {W,box,quad}=g
   const p=(x,t,r=0)=>[x,y+t*alto+r,d-t*fondo]
+  cano=perfil(cano)
   if(!detalle){
     quad(p(0,0),p(W,0),p(W,1),p(0,1),0x956d54)
     quad(p(0,1),p(W,1),p(W,1.81,-alto*1.81),p(0,1.81,-alto*1.81),0x8b6452)
     for(const a of [0,W])quad(p(a,0),p(a,1),p(a,1.81,-alto*1.81),p(a,0),g.p.color)
-    if(metal)quad(p(0,0,.015),p(W,0,.015),p(W,metal,.015),p(0,metal,.015),0xb2b6b6)
-    box(W/2,y-.066,d-.026,W,.142,.094,metal?0xb5b4ab:cano)
+    if(metal)quad(p(0,0,.015),p(W,0,.015),p(W,metal,.015),p(0,metal,.015),CHAPA|0xb2b6b6)
+    box(W/2,y-.066,d-.026,W,.142,.094,metal?CHAPA|0xb5b4ab:cano)
     return
   }
   for(let x=.079;x<W;x+=.624)box(x,y-.093,d*.5,.076,.133,d+.223,cano,-.165)
@@ -18,7 +21,7 @@ export function tejado(g,detalle,{metal=0,d=.558,fondo=4.196,y=g.H,alto=1.273,to
     const n=Math.round(W/.092)
     for(let i=0;i<n;i++){
       const x=(i+.5)*W/n
-      quad(p(x-.014,0,.024),p(x+.014,0,.052),p(x+.014,metal,.052),p(x-.014,metal,.024),i%2?0x929fa7:0xd0ccc1)
+      quad(p(x-.014,0,.024),p(x+.014,0,.052),p(x+.014,metal,.052),p(x-.014,metal,.024),CHAPA|(i%2?0x929fa7:0xd0ccc1))
     }
   }
   if(metal===1)return
@@ -64,6 +67,7 @@ export function chapas(g,detalle,a,b,h,d=.125,pegatinas=false){
 export function localHundido(g,detalle,x,b,h,material,marco,d=.259){
   const {panel,box}=g
   const base=.154,centro=base+h/2
+  marco=perfil(marco)
   if(!detalle){
     panel(x,centro,.037,b,h,0x302526)
     panel(x,centro-.038,.052,b*.913,h-.101,0xdebbaa,material)
@@ -78,6 +82,7 @@ export function localHundido(g,detalle,x,b,h,material,marco,d=.259){
 }
 
 export function contraventana(g,detalle,x,y,b,h,marco=nogal,d=.077,color=0xb29785){
+  marco=perfil(marco)
   if(!detalle){
     g.panel(x,y,d,b+.053,h+.061,0x45382e)
     g.panel(x,y,d+.014,b,h,color,'madera')
