@@ -41,7 +41,7 @@ export function prenda({ paño, viga }, s, y, d, w, h, c, { tipo = 'polera', fra
     const a = abs(k), x = (k * tramo(t, p.ancho) * w) / 2, r = (1 - t) ** 3
     const hombro = 0.1 * max(0, (a - cuello) / (1 - cuello)) ** 1.25 * r
     const boca = p.escote * max(0, 1 - (a / cuello) ** 2) * (1 - t) ** 9
-    const f = cos(pliegue(k, t)), amp = p.onda * (w / 0.42) * t ** 1.4
+    const f = cos(pliegue(k, t)), amp = p.onda * (w / 0.42) * max(0, t) ** 1.4
     return pon(x, h * (t + hombro + boca) + t ** 5 * f * amp * 0.75, e + 0.075 * w * (1 - a ** 3) - 0.012 * a + f * amp)
   }
   // Las caras se ordenan solas para mirar siempre hacia fuera.
