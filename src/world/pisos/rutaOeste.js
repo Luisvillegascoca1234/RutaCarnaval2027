@@ -26,13 +26,13 @@ export const aceras = [
   // Montes al sur de Bolívar: cemento a un lado, losas con franja de mosaico al otro.
   plaza(LOSETA, CLARO, -40.7, 137.8, -37.4, 57), plaza(CEMENTO, null, -42.1, 56.5, -45.3, 139.4),
   // Mier de Montes a Petot, las dos aceras de cemento.
-  [CEMENTO, null, -1040.9, 1140.6, -1290.7, 1064.1], [CEMENTO, CLARO, -1047, 1152, -1293, 1071],
+  [CEMENTO, null, -1040.9, 1140.6, -1290.7, 1064.1], [CEMENTO, CLARO, -1043.3, 1148.7, -1126.5, 1120, -1224, 1090.8, -1306.9, 1064],
   // Mier de Petot a la Cívica: losas grandes al norte y cemento basto al sur.
-  [CEMENTO, CLARO, -1312.9, 1049.4, -1353.4, 1036], [CEMENTO, 0x99938a, -1318.6, 1062.9, -1369, 1045.4],
+  [CEMENTO, CLARO, -1312.5, 1055.3, -1352.8, 1041.8], [CEMENTO, 0x99938a, -1320.2, 1059.8, -1370.6, 1042.1],
   // Petot de Bolívar a Mier.
-  [CEMENTO, CLARO, -1331.6, 1148, -1306.4, 1059.6], [CEMENTO, CLARO, -1341, 1144.5, -1316.8, 1064.2],
+  [CEMENTO, CLARO, -1335.2, 1149.8, -1309.7, 1065.4], [CEMENTO, CLARO, -1343.8, 1146.5, -1318.8, 1062.5],
   // Junín hasta el pie del Santuario.
-  [CEMENTO, null, -1332.7, 938.4, -1257, 963], [CEMENTO, null, -1373.8, 929.6, -1395.7, 929],
+  [CEMENTO, null, -1366.2, 920.7, -1338.3, 932.5, -1286.2, 952.3], [CEMENTO, null, -1390.3, 918.4, -1377.5, 918.7],
 ]
 
 // Metros de la Cívica: x hacia la gradería, z de Mier a Junín.
@@ -77,8 +77,10 @@ function esquinasDePlaza(e) {
   // Estacionamiento en fila frente a la recova y en la acera norte de Mier.
   for (let v = -29; v < 30; v += 5.6) e.poner(3, ...punto(-43.1, v), -0.3, 0.1, 2.4, BLANCO)
   // Desde Montes hasta la Petot, la fila va pegada al norte.
-  const mier = tramo(-1052, 1146.6, -1288, 1071.4, 3)
-  for (let s = 9; s < mier.L - 8; s += 5.6) if (s < 76 || (s > 92 && s < 160) || s > 178) e.poner(Math.round(s) % 4, ...mier.punto(s, 1.05), mier.giro, 0.1, 2.2, BLANCO)
+  for (const p of [[-1047, 1144.8, -1125, 1118.4], [-1134, 1115.6, -1212, 1090.8], [-1224, 1088, -1306.9, 1060.6]]) {
+    const mier = tramo(...p, 2.7)
+    for (let s = 9; s < mier.L - 7; s += 5.6) e.poner(Math.round(s) % 4, ...mier.punto(s, 0.7), mier.giro, 0.1, 2.2, BLANCO)
+  }
 }
 
 // Flecha de giro a la izquierda: el asta se curva y acaba en punta. punto(avance, izquierda)
@@ -101,12 +103,12 @@ function flecha(e, punto) {
 
 // Asfalto de los más viejos: lo parte una grieta por el eje y las de frío lo cuadriculan.
 function petot(e) {
-  const p = tramo(-1337.6, 1141, -1311.6, 1059.8, 4.6)
+  const p = tramo(-1337.4, 1141, -1313.2, 1060, 4.6)
   grietaLarga(e, p, 0.3, 2, p.L - 6)
   for (const [s, d, a, l] of [[13, -2.4, 3, 3.4], [37, 2.2, 2.6, 3.8], [58, -1.9, 3.2, 2.8], [71, 2.6, 2.4, 3]]) e.poner(PIEL, ...p.punto(s, d), p.giro + s, a, l)
   pasoPeatonal(e, { ...p, s: p.L - 2, alto: -1, semilla: 5 })
   // Mier de Petot a la Cívica, con las tapas de la red antes de la avenida.
-  const m = tramo(-1318, 1056, -1362, 1040.6, 3.2)
+  const m = tramo(-1318, 1057, -1362, 1042, 3.2)
   grietaLarga(e, m, -0.4, 3, m.L - 4)
   for (const [s, d] of [[27, 0.9], [38, -1.2]]) e.poner(TAPA, ...m.punto(s, d), m.giro, 1.02, 1.02)
 }
@@ -125,7 +127,7 @@ function avenidaCivica(e) {
   for (const [x, z, giro, largo] of [[-3, 10.5, 0.2, 9], [4, 13.6, 0.1, 8], [-5, 94.5, -0.2, 8], [3, 98.5, 0.12, 9], [-13, 41, 0.1, 8], [-12, 72, -0.16, 8.6]])
     e.poner(GRIETA, ...civica(x, z), RUMBO + giro, largo, 0.8)
   for (const [x, z, a, l] of [[-14.6, 33, 1.5, 2.6], [-15, 39.5, 1.2, 1.9], [-14.4, 58, 1.7, 2.8], [2, 92.6, 1.6, 2.4], [-7, 12.4, 1.5, 2.2]]) e.poner(ACEITE, ...civica(x, z), RUMBO, a, l)
-  e.poner(PARCHE_VIEJO, ...civica(3.4, 95.4), RUMBO, 2.1, 3.2, tonoDeParche(0.7), [0.3, -0.2])
+  e.poner(PARCHE_VIEJO, ...civica(4.6, 93.4), RUMBO + 0.04, 1.3, 2.3, tonoDeParche(0.7))
   e.poner(REGISTRO, ...civica(-16.4, 49), RUMBO, 0.62, 0.62)
 }
 

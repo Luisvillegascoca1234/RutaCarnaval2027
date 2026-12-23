@@ -388,6 +388,7 @@ function gastar(c, rnd) {
   }
   c.fillStyle = c.createPattern(grano, 'repeat')
   c.fillRect(0, 0, 3072, 640)
+  grano.width = grano.height = 0
   // Vueltas de rueda de las motos y rayones.
   c.strokeStyle = '#0005'
   for (let k = 0; k < 16; k++) {
