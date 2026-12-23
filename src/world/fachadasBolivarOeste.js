@@ -563,14 +563,14 @@ function abopaneBolO(g,detalle){
 // Hueco sin hoja: jambas, suelo y techo se cierran hacia un fondo en sombra
 // con otra puerta al final (x, su sitio de -.5 a .5).
 function hondura({panel,quad},a,b,h,x){
-  const y=.1, d=.032, l=a-b/2, r=a+b/2, L=l+b*.17, R=r-b*.12, lo=y+h*.17, hi=y+h*.84, t=y+h
+  const y=.1, d=.032, l=a-b/2, r=a+b/2, L=l+b*.12, R=r-b*.08, lo=y+h*.12, hi=y+h*.9, t=y+h
   panel(a,y+h/2,.026,b+.1,h+.1,0xc9c4ba)
-  quad([l,y,d],[L,lo,d],[L,hi,d],[l,t,d],0x807a72)
-  quad([R,lo,d],[r,y,d],[r,t,d],[R,hi,d],0x45403c)
-  quad([l,y,d],[r,y,d],[R,lo,d],[L,lo,d],0x7b6d5f)
-  quad([L,hi,d],[R,hi,d],[r,t,d],[l,t,d],0x24211f)
-  panel((L+R)/2,(lo+hi)/2,d,R-L,hi-lo,0x3a3632)
-  panel(a+x*b,lo+(hi-lo)*.42,d+.005,b*.26,(hi-lo)*.84,0x5f564b)
+  quad([l,y,d],[L,lo,d],[L,hi,d],[l,t,d],0x5d5852)
+  quad([R,lo,d],[r,y,d],[r,t,d],[R,hi,d],0x302c2a)
+  quad([l,y,d],[r,y,d],[R,lo,d],[L,lo,d],0x5c5147)
+  quad([L,hi,d],[R,hi,d],[r,t,d],[l,t,d],0x1b1918)
+  panel((L+R)/2,(lo+hi)/2,d,R-L,hi-lo,0x2a2725)
+  panel(a+x*b,lo+(hi-lo)*.42,d+.005,b*.26,(hi-lo)*.84,0x40392f)
   panel(a+x*b,lo+(hi-lo)*.42,d+.01,b*.2,(hi-lo)*.8,0x1d1b1a)
 }
 
