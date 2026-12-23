@@ -41,6 +41,7 @@ const unidad = (a) => {
 }
 
 export class Vivero {
+  movil = isPhone()
   p = []
   n = []
   c = []
@@ -67,6 +68,14 @@ export class Vivero {
     const lado = unidad(cruz(dir, abs(dir[1]) > 0.96 ? [1, 0, 0] : [0, 1, 0]))
     const otro = cruz(dir, lado), cg = cos(giro), sg = sin(giro)
     const w = [0, 1, 2].map((k) => (traves ? traves[k] : lado[k] * cg + otro[k] * sg) * ancho * 0.5)
+    // En el teléfono una ramilla son tres vértices: el dibujo se abre desde el pie.
+    if (this.movil && tramos === 1 && !traves) {
+      const a = this.punto(pie, normal, tono[0] * abajo, tono[1] * abajo, tono[2] * abajo, u0 + l / 2, v0)
+      const q = [0, 1, 2].map((k) => pie[k] + dir[k] * largo - (k === 1 ? caida * largo : 0))
+      for (const s of [-1, 1]) this.punto(q.map((x, k) => x + s * w[k] * punta), normal, tono[0] * 1.12, tono[1] * 1.12, tono[2] * 1.12, u0 + (l * (1 + s)) / 2, v0 + l)
+      this.hojas.push(a, a + 2, a + 1)
+      return
+    }
     let previo = -1
     for (let k = 0; k <= tramos; k++) {
       const t = k / tramos, s = largo * t, baja = caida * largo * t * t, f = abajo + (1.12 - abajo) * t
@@ -184,8 +193,8 @@ export class Vivero {
     if (pie > 0.02) this.tallo([x, y - 0.03, z], [x, y + pie + alto * 0.3, z], 0.035 + rx * 0.05, 0.03, tinte(0x9a8468))
     this.cuerpo(centro, medio.map((m) => max(m * esp.hueco, m - esp.fondo)), forma, giro, casilla(LAMINA[esp.cuerpo]), matiz(base, 0.95), { semilla: r() * 9, rugoso: forma > 3 ? 0.025 : 0.045, paso: esp.paso, n: max(rx, alto / 2, rz) < 0.36 ? 3 : forma < 5 && max(rx, alto / 2, rz) > 0.62 ? 6 : 4 })
     const s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
-    this.pelo(centro, medio, forma, giro, esp, tonos, esp.lejos, random(s1), talla)
-    this.alAcercarse((v) => v.pelo(centro, medio, forma, giro, esp, tonos, esp.cerca * (isPhone() ? 0.35 : 1), random(s2), talla))
+    this.pelo(centro, medio, forma, giro, esp, tonos, esp.lejos * (this.movil ? 0.5 : 1), random(s1), talla * (this.movil ? 1.3 : 1))
+    this.alAcercarse((v) => v.pelo(centro, medio, forma, giro, esp, tonos, esp.cerca * (v.movil ? 0.25 : 1), random(s2), talla * (v.movil ? 1.2 : 1)))
   }
 
   // Seto entre dos puntos, con la tijera algo floja: ni la arista ni el
@@ -207,7 +216,7 @@ export class Vivero {
       const a = giro + (k * TAU) / pies + (r() - 0.5) * 0.7, abre = ancho * (0.2 + 0.2 * r())
       const f = [x + cos(a) * 0.05 * alto, y - 0.02, z + sin(a) * 0.05 * alto]
       const h = [x + cos(a) * abre, y + alto * (0.5 + 0.2 * r()), z + sin(a) * abre]
-      this.tallo(f, h, 0.02 * esc, 0.008, corteza, 3)
+      if (!this.movil || k % 2 === 0) this.tallo(f, h, 0.02 * esc, 0.008, corteza, 3)
       tallos.push([f, h, a])
     }
     for (let k = 0; k < 3; k++) {
@@ -226,14 +235,14 @@ export class Vivero {
         const n1 = unidad([e[0] * 1.7 + (r() - 0.5) * 0.4, e[1] + 0.5, e[2] * 1.7 + (r() - 0.5) * 0.4])
         const claro = (0.58 + 0.5 * min(1, (P[1] - y) / alto)) * (0.84 + 0.32 * r()), tono = tonos[floor(r() * 4)]
         const sube = min(1, (y + alto * 1.02 - P[1]) / (alto * 0.3))
-        const largo = esp.largo * esc * (1.15 + 0.6 * r()) * max(0.45, sube)
-        v.lamina(P, dir, largo, esp.ancho * esc * (1 + 0.4 * r()), r() * PI, n1, casilla(LAMINA[esp.ramas[floor(r() * esp.ramas.length)]]),
+        const largo = esp.largo * esc * (1.15 + 0.6 * r()) * max(0.45, sube) * (v.movil ? 1.25 : 1)
+        v.lamina(P, dir, largo, esp.ancho * esc * (1 + 0.4 * r()) * (v.movil ? 1.3 : 1), r() * PI, n1, casilla(LAMINA[esp.ramas[floor(r() * esp.ramas.length)]]),
           tono.map((q) => q * claro), { caida: 0.08 * r(), abajo: 0.55 })
       }
     }
     const cuantos = (1 - ralo) * (54 + 46 * ancho * alto) * (alto > 1.8 ? 1.2 : 1), s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
-    brotes(this, random(s1), round(cuantos * 0.6))
-    this.alAcercarse((v) => brotes(v, random(s2), round(cuantos * (isPhone() ? 0.6 : 1.5))))
+    brotes(this, random(s1), round(cuantos * (this.movil ? 0.32 : 0.6)))
+    this.alAcercarse((v) => brotes(v, random(s2), round(cuantos * (v.movil ? 0.35 : 1.5))))
   }
 
   // Mata que se descuelga de un muro. `mira` apunta hacia la calle.
@@ -258,7 +267,7 @@ export class Vivero {
     }
     const cuantas = pies * (7 + 11 * largo), s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
     hojas(this, random(s1), round(cuantas))
-    this.alAcercarse((v) => hojas(v, random(s2), round(cuantas * (isPhone() ? 0.5 : 1.2))))
+    this.alAcercarse((v) => hojas(v, random(s2), round(cuantas * (v.movil ? 0.3 : 1.2))))
   }
 
   // Mata de hierba o de paja brava: láminas en abanico desde el mismo pie.
@@ -284,7 +293,7 @@ export class Vivero {
   // De lejos basta el cuerpo con una de cada tres láminas; el resto se añade
   // al acercarse con el mismo sorteo.
   floresDe(lejos, x, y, z, radio, alto, tono, { semilla = x * 3 + z * 7, rosas = false, densidad = 1 } = {}) {
-    const poner = (k) => (k % 3 === 0) === lejos
+    const poner = (k) => (this.movil ? k % 3 === (lejos ? 0 : 1) && (lejos || k % 2) : (k % 3 === 0) === lejos)
     const r = random(abs(round(semilla * 97)) + 5), esp = ESPECIES.boj, vivo = tinte(tono), gris = (vivo[0] + vivo[1] + vivo[2]) / 3
     const flor = vivo.map((c) => c * 0.8 + gris * 0.16), matas = radio < 0.2 ? 2 : 3 + floor(r() * 2), giro = r() * TAU
     for (let m = 0; m < matas; m++) {
@@ -392,7 +401,7 @@ export class Vivero {
     this.alAcercarse((v) => {
       const total = caras.reduce((q, [a, b, c]) => q + abs((puntos[b][0] - puntos[a][0]) * (puntos[c][2] - puntos[a][2]) - (puntos[b][2] - puntos[a][2]) * (puntos[c][0] - puntos[a][0])) / 2, 0)
       // En un prado grande la lámina basta: allí la hierba suelta se reparte más.
-      const factor = (isPhone() ? 0.3 : 1) * min(1, 1300 / (total * densidad))
+      const factor = (this.movil ? 0.3 : 1) * min(1, 1300 / (total * densidad))
       for (const [a, b, c] of caras) {
         const [A, B, C] = [puntos[a], puntos[b], puntos[c]]
         const area = abs((B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0])) / 2
@@ -424,7 +433,7 @@ export class Vivero {
     this.alAcercarse((v) => {
       const r = random(abs(round((orilla[0][0] * 11 + orilla[0][2] * 5) * 10)) + 3)
       for (let q = 1; q < orilla.length; q++) {
-        const A = orilla[q - 1], B = orilla[q], l = hypot(B[0] - A[0], B[2] - A[2]), n = floor(l * porMetro * (isPhone() ? 0.35 : 1) + r())
+        const A = orilla[q - 1], B = orilla[q], l = hypot(B[0] - A[0], B[2] - A[2]), n = floor(l * porMetro * (this.movil ? 0.3 : 1) + r())
         for (let k = 0; k < n; k++) {
           const t = r(), P = [0, 1, 2].map((j) => A[j] + (B[j] - A[j]) * t)
           const tapa = pisado(desgaste * 0.8, P[0], P[2])
@@ -478,15 +487,19 @@ export class Vivero {
     }), { desgaste, seco, alto, porMetro })
   }
 
-  // El mismo suelo dentro de un contorno cualquiera, sin agujeros.
-  parche(anillo, { desgaste = 0.3, seco = 0.4, orilla = 0.26, bombeo = 0.03, hunde = 0.018, troncos = [], densidad, alto, maleza, porMetro, fleco = true, paso = 2 } = {}) {
+  // El mismo suelo dentro de un contorno cualquiera, sin agujeros. En una
+  // cuesta que no es plana, `anillos` da los contornos interiores con su cota.
+  parche(anillo, { desgaste = 0.3, seco = 0.4, orilla = 0.26, bombeo = 0.03, hunde = 0.018, troncos = [], densidad, alto, maleza, porMetro, fleco = true, paso = 2, anillos } = {}) {
     let borde = []
     anillo.forEach((p, k) => {
       const q = anillo[(k + 1) % anillo.length], n = max(1, ceil(hypot(q[0] - p[0], q[2] - p[2]) / paso))
       for (let j = 0; j < n; j++) borde.push(medio3(p, q, j / n))
     })
     const plano = (l) => l.map((p) => new T.Vector2(p[0], p[2]))
-    if (T.ShapeUtils.area(plano(borde)) < 0) borde = borde.reverse()
+    if (T.ShapeUtils.area(plano(borde)) < 0) {
+      borde = borde.reverse()
+      anillos = anillos?.map((a) => a.slice().reverse())
+    }
     const n = borde.length, area = T.ShapeUtils.area(plano(borde)), dentro = min(orilla, area / n / 1.2)
     const interior = borde.map((p, k) => {
       const a = borde[(k + n - 1) % n], b = borde[(k + 1) % n], x = b[0] - a[0], z = b[2] - a[2], l = hypot(x, z) || 1
@@ -497,8 +510,18 @@ export class Vivero {
       const j = (k + 1) % n
       caras.push([k, j, n + j], [k, n + j, n + k])
     }
-    const base = mal ? 0 : n
-    for (const f of T.ShapeUtils.triangulateShape(plano(mal ? borde : interior), [])) caras.push(f.map((q) => q + base))
+    let base = mal ? 0 : n
+    for (const a of anillos || []) {
+      const sig = puntos.length
+      puntos.push(...a)
+      for (let k = 0; k < n; k++) {
+        const j = (k + 1) % n
+        caras.push([base + k, base + j, sig + j], [base + k, sig + j, sig + k])
+      }
+      base = sig
+    }
+    if (anillos) for (let k = 1; k < n - 1; k++) caras.push([base, base + k, base + k + 1])
+    else for (const f of T.ShapeUtils.triangulateShape(plano(mal ? borde : interior), [])) caras.push(f.map((q) => q + base))
     const w = [], luz = []
     puntos.forEach((p, k) => {
       const canto = k < n, onda = manchaSuelo(p[0] * 0.031 + 0.2, p[2] * 0.031)
@@ -578,7 +601,7 @@ export function jardinEn(vivero, pt, angulo = 0) {
     seto: (a, b, ...resto) => vivero.seto(p3(a), p3(b), ...resto),
     ...Object.fromEntries(['vaso', 'mata', 'flores', 'cactus', 'agave'].map((k) => [k, (s, y, d, ...resto) => vivero[k](...pt(s, y, d), ...resto)])),
     lecho: (a, b, op) => vivero.lecho(a.map(p3), b.map(p3), troncos(op)),
-    parche: (anillo, op) => vivero.parche(anillo.map(p3), troncos(op)),
+    parche: (anillo, op) => vivero.parche(anillo.map(p3), { ...troncos(op), ...(op?.anillos && { anillos: op.anillos.map((a) => a.map(p3)) }) }),
     // Suelo de malla propia, con su hierba suelta.
     suelo: (puntos, caras, op) => {
       const p = puntos.map(p3)

@@ -160,8 +160,15 @@ function enrejado(g,a,b,suelo,h,luz=.507){
   }
 }
 
-function jardin(g,{anillo,color},orden){
-  g.verde.parche(anillo.map(p=>arriba(p,.135)),{...mezclaDe(color),desgaste:.18+orden*7%5*.07,troncos:filas.map(([x,z])=>[x,z,1.3]),densidad:2.6})
+function jardin(g,{centro,anillo,color},orden){
+  // La plaza cae hacia la calzada en curva: el suelo la sigue por anillos.
+  const filo=anillo.flatMap((a,j)=>{
+    const b=anillo[(j+1)%anillo.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2)
+    return Array.from({length:n},(_,i)=>esquina(a,b,i/n))
+  })
+  const vueltas=Math.ceil(Math.max(...filo.map(p=>Math.hypot(p[0]-centro[0],p[1]-centro[1])))/2.2)
+  const anillos=Array.from({length:vueltas},(_,k)=>filo.map(p=>arriba(esquina(p,centro,Math.min(.985,(k+1)/vueltas)),.135)))
+  g.verde.parche(filo.map(p=>arriba(p,.135)),{...mezclaDe(color),anillos,paso:9,desgaste:.18+orden*7%5*.07,troncos:filas.map(([x,z])=>[x,z,1.3]),densidad:2.6})
   for(let j=0;j<anillo.length;j++){
     const a=anillo[j],b=anillo[(j+1)%anillo.length]
     pretil(g,arriba(a,.169),arriba(b,.169),.207,.258,rojo)
