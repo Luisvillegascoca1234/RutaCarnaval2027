@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, lados, puertaVieja } from './octubreNortePiezas'
@@ -25,10 +26,7 @@ function zaguanesMontesinos(g,detalle){
     if(!detalle)continue
     for(const s of lados)panel(x,5.117+.237*s,.163,1.576,.041,nogal)
     if(i%2)continue
-    for(let j=0;j<9;j++){
-      const h=.061+r()*.179
-      panel(x+.736*(r()-.5),4.297-h*.5,.037,.099,h,0xb4a283)
-    }
+    desconches(g,x-.4,x+.4,4,4.32,5,0xb4a283,.037)
   }
   vano(g,detalle,W*.102,2.233,2.861,0x887665,'cortinaMetal',plata,.052)
   for(const f of [.327,.511])puertaVieja(g,detalle,W*f,1.511,2.927,0x4b302a,.069,3)
@@ -45,10 +43,7 @@ function zaguanesMontesinos(g,detalle){
     garabato(g,W*.908,W*.984,1.047,0x5f6e83,.054)
     cajaLuz(g,W*.424,2.129,.109)
     box(W*.424,4.534,.088,.063,5.791,.076,gris)
-    for(let i=0;i<21;i++){
-      const x=.103+r()*(W-.193),y=i%2?3.373:6.362
-      g.quad([x-.127,y,.027],[x+.078,y-.231*r(),.027],[x+.16,y-.037,.027],[x+.218,y+.056,.027],0xb8997a)
-    }
+    for(const y of [3.06,6.06])desconches(g,.1,W-.1,y,y+.4,8,0xb8997a,.027)
   }
 }
 
@@ -141,14 +136,12 @@ function solarEntreTapias(g,detalle){
     panel(x,1.511,.069,.053,2.463,oeste?0xb3af9e:0xd6cbb7)
     if(i%7===0)box(x,1.69,.027,.064,3.219,.101,0x6f6457)
     if(i%2===0){
-      panel(x,.771+r()*1.792,.093,.062+r()*.111,.072+r()*.156,0xcfc9ba)
       if(oeste)box(x,.169+r()*.038,.159,.126+r()*.183,.105+r()*.193,.277,0x9b836c,r()*.39)
     }
   }
   if(oeste)for(let k=1;k<8;k++){
     const x=k*W/8,y=2.046+r()*.435
     panel(x,y,.096,.681,.55,0x999a8e,'afiches')
-    for(let j=0;j<11;j++)panel(x+(r()-.5)*.71,y+(r()-.5)*.533,.103,r()*.211,.023+r()*.137,0xbab7ab)
   }
   else panel(W*.674,1.71,.11,1.327,.888,0xe3d2be,'afiches')
 }

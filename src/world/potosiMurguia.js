@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { cal, hierro, lados, vino, nogal, vano, zocalo, garabato } from './potosiNorteCasas'
 import { desconchon } from './potosiNorteLiraOeste'
@@ -295,7 +296,7 @@ function amarilla6570(g,detalle){
       const t=i/17
       desconchon(g,W*(.037+t*.944),H-(.363+.613*Math.pow(t,2)+.124*g.r()),1.059,.37+t*t*.632,.038+.0004*i,i%3?0xc69171:0xbd866b,true)
     }
-    for(let i=0;i<23;i++)panel(W*(i+.5)/23,3.092+.245*g.r(),.019,.094+.126*g.r(),.658+.411*g.r(),0xc8ad90)
+    desconches(g,.12,W-.12,2.72,3.55,24,0xc8ad90,.019)
     cajaLuz(g,.303*W,.873)
     garabato(g,.552*W,.62*W,1.043,0x765541)
   }

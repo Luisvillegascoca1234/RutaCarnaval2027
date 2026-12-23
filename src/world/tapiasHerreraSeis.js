@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { hierro, lados, puertaVieja } from './octubreNortePiezas'
@@ -17,10 +18,7 @@ function muroChorreado(g,detalle){
     box(.331*W,H+1.061,-.448,W*.713,.081,.98,gris)
     box(W*.09,5.917,.066,.144,1.974,.178,arena)
   }else{
-    for(let j=0;j<34;j++){
-      const a=.101+r()*(W-.217),y=H-.117,h=y-r()*.849
-      g.quad([a-.093,y,.03],[a+.121,y,.03],[a+.023,h+.133,.03],[a-.047,h,.03],0xab9580)
-    }
+    desconches(g,.1,W-.1,H-.97,H-.12,16,0xab9580,.03)
     garabato(g,.028*W,.674*W,1.037,0x517e85,.074)
     garabato(g,.266*W,.817*W,1.672,0x58888a,.072)
     g.ring(W*.463,2.104,.059,.401,.377,.053,0x5e5548)
@@ -42,10 +40,7 @@ function adobeConArco(g,detalle){
     g.band(H-.061,.146,.294,arco?0xbfb69e:tierra)
     g.band(H-.216,.117,.174,arco?0x9b997e:0x94795b)
   }else{
-    for(let i=0;i<48;i++){
-      const a=.072+r()*(W-.146),y=.136+r()*3.226,h=y+.048+r()*.224
-      g.quad([a-.227,y,.026],[a-.081,h,.026],[a+.13,h-.066,.026],[a+.17,y+.036,.026],i%3?0xab8d70:0xb59b7d)
-    }
+    desconches(g,.1,W-.1,.14,3.6,26,0xab8d70,.026)
   }
   if(!arco){
     const x=W*.477
@@ -103,10 +98,7 @@ function portonColorTeja(g,detalle){
       box(x+s*.026,1.513,.139,.043,2.841,.053,nogal)
       box(x+s*.095,1.293,.217,.121,.124,.054,gris)
     }
-    for(let i=0;i<13;i++){
-      const a=.031+r()*(W-.061)
-      if(Math.abs(a-x)>b/2)panel(a,.429+r()*2.461,.063,.205,.109,0x8a7965)
-    }
+    for(const [a,e] of [[.06,x-b/2-.1],[x+b/2+.1,W-.06]])desconches(g,a,e,.4,2.9,8,0x8a7965,.063)
     for(const [l,u] of [[0,x-b/2-.37],[x+b/2+.37,W]]){
       for(let i=0;i<10;i++)panel((l+u)/2,.437+.284*i,.037,u-l,.024,tierra)
     }

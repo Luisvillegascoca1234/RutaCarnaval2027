@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { sillar } from './octubreSurOficios'
 import { cal, hierro, lados, puertaVieja } from './octubreNortePiezas'
@@ -94,10 +95,7 @@ function balconAzafran(g,detalle){
     for(const [y,h,d,c] of [[3.19,.263,.726,0xe4b354],[3.386,.148,.766,vino],[6.444,.098,.695,siena],[7.067,.191,.781,siena]])
       g.band(y,h,d,c)
     for(const x of [.064,.634,.927])box(x*W,5.179,.674,.388,3.513,.107,0xe2c896)
-    for(let i=0;i<31;i++){
-      const a=.62+r()*(W-1.29)
-      panel(a,3.733+r()*.267,.646,.072+r()*.14,.029+r()*.082,i%3?0xbaa787:0xc9b796)
-    }
+    desconches(g,.6,W-.6,3.7,4.04,14,0xbaa787,.646)
   }else garabato(g,W*.718,W*.952,.893,0x7e5a49,.063)
   ventanal(g,detalle,.314*W,W*.529,5.377,.695)
   ventanal(g,detalle,.811*W,W*.281,5.377,.714)
@@ -146,11 +144,7 @@ function sastreriaDiagonal(g,detalle){
       const x=(j+.5)*W/37
       g.line(x,3.534,x+.131*Math.sin(8*Math.PI*x/W),3.153,.09,.027,nogal)
     }
-    for(let i=0;i<58;i++){
-      const x=.066+r()*(W-.132),y=3.662+r()*.691
-      const color=i%7===0?0x476660:0xb29d85
-      g.quad([x-.089,y,.598],[x+.036,y-.049,.598],[x+.089,y+r()*.082,.598],[x+.022,y+.096,.598],color)
-    }
+    desconches(g,.07,W-.07,3.62,4.4,20,0xb29d85,.598)
     g.frame(a,1.529,.137,1.928,1.987,nogal,.097,.1)
     g.frame(b,1.579,.137,1.654,1.981,nogal,.097,.1)
     for(let i=0;i<3;i++){

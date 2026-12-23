@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, garabato, hierro, lados, zocalo } from './potosiNorteCasas'
 import { puertaVieja } from './octubreNortePiezas'
 import { ventana } from './carpinteria'
@@ -77,10 +78,7 @@ function ardentia(g,detalle){
     perfil.losa(H,.183,.123,0x927e64,0)
   }else{
     const {r}=g
-    for(let j=0;j<W*4.1;j++){
-      const a=W*r(), y=6.665+r()*.811
-      panel(a,y,.027,.04+r()*.167,.03+r()*.057,j%3?pardo:0xb99871)
-    }
+    desconches(g,.12,W-.12,6.62,7.5,W*3,pardo,.027)
     for(let j=0;j<5;j++)g.line(j*.338,H-.113-j*.142,(j+1)*.338,H-.312-j*.125,.039,.024,pardo)
   }
   const ejes=giro?[[.5,2.041]]:seis?[[.142,1.811],[.482,1.653],[.828,1.832]]:[[.079,.767],[.344,1.638],[.749,1.799]]

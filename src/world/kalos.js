@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { puertaVieja } from './octubreNortePiezas'
 import { cal, garabato, hierro, lados, vano, zocalo } from './potosiNorteCasas'
 import { colgante } from './potosiCasas'
@@ -16,11 +17,7 @@ function paredAntigua(g,detalle){
     band(H-.072,.128,.141,0xb5a086)
     return
   }
-  for(let j=0;j<42;j++){
-    const x=W*r(), y=H-.604-r()*.512
-    g.quad([x-.097,H-.63,.02],[x+.057,H-.63,.02],[x+.094,y,.02],[x-.046,y-.021,.02],
-      j%3?0xb9a995:0xd3bc9b)
-  }
+  desconches(g,.1,W-.1,H-1.14,H-.6,18,0xb9a995,.02)
   for(const f of [.13,.49,.784]){
     let x=W*f
     for(let i=0;i<12;i++){

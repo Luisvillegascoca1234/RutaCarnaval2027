@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, garabato, hierro, lados, vano, zocalo } from './potosiNorteCasas'
@@ -27,11 +28,7 @@ function casa5214(g,detalle){
       box(W-.112+j*.035,H+.386,-.721,.023,.857,.023,acero)
     }
     for(const z of [-.162,-1.439,-2.939])box(b+.114,H+.318,z,.061,.678,.061,hierro)
-    for(let j=0;j<17;j++){
-      const u=b*(.216+.742*g.r()),y=H-.171+g.r()*.253
-      line(u,y,u-.058-g.r()*.192,y-.019,.029,.052,0x746659)
-      line(u,y-.076,u-.106,y-.061,.028,.086,0xdad1c6)
-    }
+    desconches(g,b*.2,b*.96,H-.3,H-.02,9,0x746659,.029)
     for(const y of [1.937,3.71,5.465])box(a,y,.171,.131,.059,.14,zinc)
     line(a,6.166,a-.097,6.361,.171,.101,0xb4aa93)
     cajaLuz(g,a+.093,1.867,.232)
@@ -144,10 +141,7 @@ function verjaPotosi(g,detalle){
     box(W/2,H-.057,.27,W,.143,.582,0xc7c2ba)
     for(let i=0;i<2;i++)box(u,.211+i*.132,.316-i*.125,b-.211,.174,.622-.25*i,gris)
   }else{
-    for(let j=0;j<21;j++){
-      const y=.048+g.r()*.669
-      panel(W*.463*g.r(),H-.474-y/2,.018,.029+g.r()*.094,y,0xcac1b1)
-    }
+    desconches(g,.06,W*.463,H-1.1,H-.47,14,0xcac1b1,.018)
     cajaLuz(g,.457*W,2.041)
     garabato(g,W*.747,W*.879,2.003,0xb9ae9e,.203)
     garabato(g,.086,.628,1.479,acero)

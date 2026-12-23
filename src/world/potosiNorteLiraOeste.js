@@ -1,4 +1,5 @@
 import { ventana } from './carpinteria'
+import { laguna } from './desconche'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, nogal, lados, garabato, vano, zocalo } from './potosiNorteCasas'
 import { corazon } from './potosiNorteOrtu'
@@ -8,19 +9,13 @@ const tiza=0xe4ddd0, madera=0x583927, moldura=0xece4d2
 // Bordes irregulares de los revoques desprendidos. En algunos tramos
 // se distingue la junta del adobe en el interior de las lagunas.
 export function desconchon(g,x,y,b,h,d,c,juntas=false){
+  laguna(g,g.r,x,y+h/2,b*1.5,h*1.35,c,d)
+  if(!juntas)return
   const n=Math.ceil(h/.13)
-  let a=x-b*.21, u=x+b*.21
-  for(let j=1;j<=n;j++){
-    const r=Math.sin(j/n*Math.PI)*.35+.15
-    const l=x-b*(r+.122*g.r()),v=x+b*(r+.189*g.r())
-    const t=y+h*j/n
-    g.quad([a,t-h/n,d],[u,t-h/n,d],[v,t,d],[l,t,d],c)
-    if(juntas&&j%2){
-      g.line(l,t,v,t+.009,d+.005,.022,0x8c7159)
-      for(let e=l+.191+g.r()*.388;e<v-.173;e+=.489)g.line(e,t,e,t-h/n,d+.006,.019,0x8c7159)
-    }
-    a=l
-    u=v
+  for(let j=2;j<n;j+=2){
+    const t=y+h*j/n,m=b*.44*Math.sin(j/n*Math.PI)
+    g.line(x-m,t,x+m*.9,t+.009,d+.008,.022,0x8c7159)
+    for(let e=x-m+.1+g.r()*.3;e<x+m*.8;e+=.489)g.line(e,t,e,t-h/n,d+.008,.019,0x8c7159)
   }
 }
 

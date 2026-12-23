@@ -4,7 +4,7 @@ import { cubiertaOchava } from './cubiertaOchava'
 import { sillares } from './aldanaPiedra'
 import { cajaLuz } from './potosiCasas'
 import { rejas } from './edificiosPagador'
-import { desconches } from './desconche'
+import { desconches, parche } from './desconche'
 
 const hueso=0xe0d4bc, barro=0xb59878, tostado=0x9c785b, laja=0xa99b83
 const gris=0x928577, oscuro=0x49342d, madera=0x684738, azul=0x3c5f79
@@ -31,11 +31,8 @@ function tapiaCaro(g,detalle){
   if(giro){
     puertaVieja(g,detalle,W*.5,1.616,3.047,oscuro,.154,3)
     if(detalle){
-      for(const s of lados)for(let j=0;j<2;j++){
-        const x=W*.5+s*.389,y=1.674+.602*j+.018*s
-        panel(x,y,.318,.448,.418,0xc07189,'afiches')
-        panel(x,y+.127,.323,.337,.058,cal)
-      }
+      for(const [x,y,b,h,c] of [[-.402,1.713,.31,.43,0xd9b9bd],[-.371,2.262,.36,.27,0xe6dfcf],[.382,2.184,.33,.46,0xcf9aa8]])
+        panel(W*.5+x,y,.318,b,h,c,'afiches')
       g.ring(W/2,3.439,.196,0,0,.108,hierro,12)
       g.line(.077,3.943,W-.022,3.811,.121,.018,0x655f54)
     }
@@ -56,10 +53,8 @@ function tapiaCaro(g,detalle){
     panel(W*.914,2.838,.099,1.096,1.539,0xbdbaa6,'afiches')
     const x=.751*W
     g.ring(x,2.296,.072,.771,.771,.098,azul,21)
-    for(let i=0;i<8;i++){
-      const t=(g.r()-.5)*1.51
-      g.line(x-.762,2.291+t,x+.838,2.246+t,.084,.163,0xded5c2)
-    }
+    // La insignia quedó tapada a brocha, con la pintura del propio paño.
+    parche(g,x+.04,2.33,2.35,1.95,0xd6cab4,.078,W+1)
     garabato(g,W*.926,W*.988,1.897,gris,.069)
   }
 }
@@ -79,20 +74,17 @@ function tapiaDesgranada(g,detalle){
     }
   }else{
     for(const a of [.169,.923])rejas(g,W*a,2.339,.215,.943,2.091,hierro)
-    for(let j=0;j<49;j++){
-      const a=W*r(),h=.267+r()*.631
-      g.quad([a-.142,.112,.052],[a+.117,.112,.052],
-        [a+.204,h,.052],[a-.068,h+.251*r(),.052],j%4?hueso:barro)
-    }
+    desconches(g,.12,W-.12,.1,1.02,W*3.4,0xa08a70,.052)
+    desconches(g,.3,W-.3,.95,1.9,W,0xb09a80,.052)
     let a=.52*W
     for(let i=0;i<8;i++){
       const b=a+.312*(r()-.5)
       g.line(a,H-.417*i,b,H-.417*(i+1),.053,.028,0x655844)
       a=b
     }
-    for(let i=0;i<47;i++){
-      const x=.161+r()*(W-.337)
-      box(x,.123+r()*.074,.12+r()*.089,.136+r()*.177,.079+r()*.184,.206,i%2?tostado:gris)
+    for(let i=0;i<14;i++){
+      const x=.161+r()*(W-.337),t=.05+.1*r()
+      box(x,t*.5,.1+r()*.07,t*(1.2+r()),t,.13,i%2?tostado:gris,r()*.5)
     }
     garabato(g,W*.092,W*.365,.806,0x777360,.071)
   }
