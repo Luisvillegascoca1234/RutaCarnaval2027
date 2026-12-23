@@ -131,6 +131,20 @@ export class Vivero {
     }
   }
 
+  // Bulto bajo y redondo que sólo da fondo a una mata: trece vértices.
+  cupula([x, y, z], radio, alto, giro, [u0, v0, l], tono, semilla = 0) {
+    const inicio = this.p.length / 3, m = 6
+    for (const [h, q, f] of [[0, 0.72, 0.45], [0.5, 1, 0.8]]) for (let k = 0; k < m; k++) {
+      const a = giro + (k * TAU) / m, R = radio * q * (1 + 0.16 * sin(semilla + k * 2.3)), n = unidad([cos(a), h * 1.2 - 0.1, sin(a)])
+      this.punto([x + cos(a) * R, y + alto * h, z + sin(a) * R], n, tono[0] * f, tono[1] * f, tono[2] * f, u0 + l * (0.5 + 0.48 * q * cos(a)), v0 + l * (0.5 + 0.48 * q * sin(a)))
+    }
+    const cima = this.punto([x, y + alto, z], [0, 1, 0], ...tono, u0 + l / 2, v0 + l / 2)
+    for (let k = 0; k < m; k++) {
+      const a = inicio + k, b = inicio + ((k + 1) % m)
+      this.i.push(a, a + m, b + m, a, b + m, b, a + m, cima, b + m)
+    }
+  }
+
   // Hojas que asoman por toda la superficie de un cuerpo y rompen su silueta.
   // `parte` dice cuántas por metro cuadrado; las de cerca completan el follaje.
   pelo(centro, medio, forma, giro, esp, tonos, densidad, r, talla = 1) {
@@ -302,7 +316,7 @@ export class Vivero {
       const a0 = giro + (m * TAU) / matas + r() * 0.8, d0 = radio * (0.4 + 0.22 * r()), R = radio * (0.42 + 0.26 * r()), H = alto * (0.62 + 0.5 * r())
       const X = x + cos(a0) * d0, Z = z + sin(a0) * d0, base = tinte(0xa3b37a, 0.85 + 0.3 * r()), tonos = [base, matiz(base, 1.15, 0.9), matiz(base, 0.8, 1.05)]
       const vuelta = r() * 6, bulto = r() * 9
-      if (lejos && (!this.movil || m % 2 === 0)) this.cuerpo([X, y + H * 0.1, Z], [R * 0.5, H * 0.3, R * 0.5], 2, vuelta, casilla(LAMINA.hojaMata), matiz(base, 0.42), { rugoso: 0.16, semilla: bulto, oscuro: 0.4, n: 1 })
+      if (lejos && (!this.movil || m % 2 === 0)) this.cupula([X, y - 0.02, Z], R * 0.5, H * 0.42, vuelta, casilla(LAMINA.hojaMata), matiz(base, 0.42), bulto)
       const hojas = round(16 + R * R * 180)
       for (let k = 0; k < hojas; k++) {
         const h = 1 - (k + r()) / hojas, a = k * 2.39996 + r(), q = sqrt(1 - h * h), abre = 0.2 + 1.3 * q * (0.4 + 0.6 * r())
