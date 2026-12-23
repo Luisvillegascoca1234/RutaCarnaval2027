@@ -144,10 +144,10 @@ export function conjuntosBorde(conjunto) {
 
 // Coches parados junto al bordillo, con la numeración de grupo que sigue a la de mobiliario.js.
 export function aparcadosBorde(aparcado, n) {
-  for (const [a, b, s, d, tipo, color, paralelo] of [
-    [[438.63, 325.52], [400.76, 315.74], 12, 5.0, 'wagon', 0xe9e8e2, true],
-    [[498.96, 341.11], [448.89, 328.18], 14, 5.0, 'wagon', 0xeceae2, true],
-    [[498.96, 341.11], [448.89, 328.18], 30, 5.0, 'sedan', 0xe6e5df, true],
+  for (const [a, b, s, d, tipo, color] of [
+    [[438.63, 325.52], [400.76, 315.74], 12, 5.0, 'wagon', 0xe9e8e2],
+    [[498.96, 341.11], [448.89, 328.18], 14, 5.0, 'wagon', 0xeceae2],
+    [[498.96, 341.11], [448.89, 328.18], 30, 5.0, 'sedan', 0xe6e5df],
     [[386.07, 370.97], [376.01, 413.7], 24, 3, 'sedan', 0x4a5a6c],
     [[256.42, 876.69], [288.48, 885.14], 19.4, 3, 'sedan', 0xa8323a],
     [[395.61, 526.2], [446.57, 539.38], 28.6, 3.2, 'wagon', 0xa8323a],
@@ -156,6 +156,6 @@ export function aparcadosBorde(aparcado, n) {
     [[223.53, 993.42], [185.41, 1122.29], 45, 1.2, 'wagon', 0xe6e5df],
   ]) {
     const { x, z, giro } = frente(a, b)
-    aparcado(x + s * Math.cos(giro) - d * Math.sin(giro), z + s * Math.sin(giro) + d * Math.cos(giro), paralelo ? Math.PI / 2 - giro : -giro, tipo, color, 0x4c6f9e, n++)
+    aparcado(x + s * Math.cos(giro) - d * Math.sin(giro), z + s * Math.sin(giro) + d * Math.cos(giro), Math.PI / 2 - giro, tipo, color, 0x4c6f9e, n++)
   }
 }
