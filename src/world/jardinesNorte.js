@@ -148,7 +148,7 @@ function registrarPaseo(cell,disco) {
       }
       const arbol=(s,y,d,h,especie,o)=>{
         const [a,,b]=pt(s,y,d)
-        batch.arboleda?.plantar(a,cotaAbsoluta?y-altitude(a,b):y,b,h,especie,o)
+        batch.arboleda?.plantar(a,cotaAbsoluta?y-altitude(a,b):sinAlza?y-alzaOeste(a,b):y,b,h,especie,o)
       }
       // Las plantas ya nacen con su cota corregida en el pie.
       const plantado=()=>jardinEn(batch.verde,(s,y,d)=>{

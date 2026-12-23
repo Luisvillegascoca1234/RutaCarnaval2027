@@ -41,38 +41,54 @@ export function arboladoPetotSur(conjunto) {
   })
 }
 
+// La escalinata se dibujó en un pasaje de 7,6 m, con los muros en d = -3,8 y 3,8.
+// `lado` la lleva al de ahora: los bancales llegan a los muros y la escalera, entre
+// d = 0 y 2, conserva su ancho.
+const pie = [-1432.6, 1430.9], rumbo = Math.atan2(.944, -.3298)
+const cabo = (s, d) => {
+  const c = Math.cos(rumbo), n = Math.sin(rumbo), [x, z] = seguirTrazado(pie[0] + s * c - d * n, pie[1] + s * n + d * c)
+  return (z - pie[1]) * c - (x - pie[0]) * n
+}
+const lado = (s, d) => {
+  const m = cabo(s, 1)
+  if (d >= 0 && d <= 2) return m + d - 1
+  const [w, v, t] = d < 0 ? [cabo(s, -3.8), m - 1, d / 3.8 + 1] : [m + 1, cabo(s, 3.8), (d - 2) / 1.8]
+  return w + (v - w) * t
+}
+
 export function escalinataPetot(conjunto) {
-  conjunto(-1432.6, 1430.9, Math.atan2(.944, -.3298), (disco) => {
-    for (let d = -3.8; d <= 3.8; d += .7) disco(17.4, d, .5)
+  conjunto(...pie, rumbo, (disco) => {
+    for (let d = lado(17.4, -3.8); d <= lado(17.4, 3.8); d += .7) disco(17.4, d, .5)
     return ({ arbol, caja, globo, paño, viga, tubo, verde: plantas }) => {
       // Losa que sube del último tramo de calzada al pie del muro.
-      const pie = [[8, .02, .02], [12, .12, .75], [16, .7, 1.2], [17.7, 1.1, 1.7]]
-      for (let k = 1; k < 4; k++) { const [a, e, o] = pie[k - 1], [b, f, p] = pie[k]; paño([a, e, -3.8], [a, o, 3.8], [b, p, 3.8], [b, f, -3.8], 0x96938c) }
+      const losa = [[8, .02, .02], [12, .12, .75], [16, .7, 1.2], [17.7, 1.1, 1.7]]
+      for (let k = 1; k < 4; k++) { const [a, e, o] = losa[k - 1], [b, f, p] = losa[k]; paño([a, e, lado(a, -3.8)], [a, o, lado(a, 3.8)], [b, p, lado(b, 3.8)], [b, f, lado(b, -3.8)], 0x96938c) }
       // Muro blanco de contención a los lados del arranque.
-      for (const [d0, d1, h] of [[-3.8, .1, 3.3], [1.9, 3.8, 3.4]]) { caja(17.6, h / 2, (d0 + d1) / 2, .3, h, d1 - d0, blanca); caja(17.6, h + .05, (d0 + d1) / 2, .4, .1, d1 - d0 + .05, 0xdcdbd3) }
-      for (let k = 0; k < 5; k++) caja(17.43, 1.7 + k * .2, -1.6 - k * .16, .04, .16, 1.1, 0x7fa083)
+      for (const [a, b, h] of [[-3.8, .1, 3.3], [1.9, 3.8, 3.4]]) { const d0 = lado(17.6, a), d1 = lado(17.6, b); caja(17.6, h / 2, (d0 + d1) / 2, .3, h, d1 - d0, blanca); caja(17.6, h + .05, (d0 + d1) / 2, .4, .1, d1 - d0 + .05, 0xdcdbd3) }
+      for (let k = 0; k < 5; k++) caja(17.43, 1.7 + k * .2, lado(17.43, -1.6 - k * .16), .04, .16, 1.1, 0x7fa083)
       // Peldaños verdes entre zancas blancas, con un descanso cada cinco metros.
       const alto = (s) => cota(s) + .4, n = 130, s0 = 17, paso = .42
-      for (let k = 0; k < n; k++) { const s = s0 + k * paso, y = s < 20.8 ? 1.4 + (s - s0) * .35 : alto(s); caja(s + paso / 2, y - .4, 1, paso, .8, 1.6, k % 12 > 9 ? 0xb9c9b6 : k % 2 ? verde : verdeB) }
-      for (let s = 20.8; s < 68; s += 4) for (const d of [.12, 1.88]) {
-        viga([s, alto(s) + .1, d], [s + 4, alto(s + 4) + .1, d], .2, blanca); viga([s, alto(s) + .95, d], [s + 4, alto(s + 4) + .95, d], .06, blanca)
-        for (const t of [0, 2]) tubo(s + t, alto(s + t) + .5, d, .035, .95, blanca)
+      for (let k = 0; k < n; k++) { const s = s0 + k * paso, y = s < 20.8 ? 1.4 + (s - s0) * .35 : alto(s); caja(s + paso / 2, y - .4, lado(s, 1), paso, .8, 1.6, k % 12 > 9 ? 0xb9c9b6 : k % 2 ? verde : verdeB) }
+      for (let s = 20.8; s < 68; s += 4) for (const q of [.12, 1.88]) {
+        const d = lado(s, q), e = lado(s + 4, q)
+        viga([s, alto(s) + .1, d], [s + 4, alto(s + 4) + .1, e], .2, blanca); viga([s, alto(s) + .95, d], [s + 4, alto(s + 4) + .95, e], .06, blanca)
+        for (const t of [0, 2]) tubo(s + t, alto(s + t) + .5, d + (e - d) * t / 4, .035, .95, blanca)
       }
       // Bancales: murete blanco, césped y matas a cada lado.
       for (let k = 0; k < 13; k++) {
         const s = 18 + k * 4, y = cota(s + 4) + .25, b = cota(s) - .3
-        for (const [d0, d1] of [[-3.8, 0], [2, 3.8]]) {
-          const m = (d0 + d1) / 2, l = d1 - d0
-          plantas.lecho([[s + .1, y + .02, d0 + .02], [s + 4.05, y + .02, d0 + .02]], [[s + .1, y + .02, d1 - .02], [s + 4.05, y + .02, d1 - .02]], { desgaste: k % 3 === 2 ? .72 : .26 + .1 * (k % 4), seco: k % 3 === 2 ? .8 : .45, maleza: .04 })
+        for (const [i0, i1] of [[-3.8, 0], [2, 3.8]]) {
+          const d0 = lado(s, i0), d1 = lado(s, i1), e0 = lado(s + 4, i0), e1 = lado(s + 4, i1), m = (d0 + d1) / 2, l = d1 - d0
+          plantas.lecho([[s + .1, y + .02, d0 + .02], [s + 4.05, y + .02, e0 + .02]], [[s + .1, y + .02, d1 - .02], [s + 4.05, y + .02, e1 - .02]], { desgaste: k % 3 === 2 ? .72 : .26 + .1 * (k % 4), seco: k % 3 === 2 ? .8 : .45, maleza: .04 })
           caja(s, (y + b) / 2, m, .22, y - b + .1, l, k % 4 === 1 ? 0x9fbf9f : blanca)
           viga([s, y + .75, d0], [s, y + .75, d1], .06, blanca); for (let d = d0 + .3; d < d1; d += .9) tubo(s, y + .4, d, .03, .75, blanca)
-          for (let i = 0; i < 3; i++) { const q = k * 5 + i + d0; const p = [s + .9 + 2.4 * azar(q), y, d0 + .4 + (l - .8) * azar(q + 7)], h = .55 + .8 * azar(q + 9); i === 1 ? plantas.mata(...p, h * .8, { paja: 'verde' }) : plantas.vaso(...p, h) }
+          for (let i = 0; i < 3; i++) { const q = k * 5 + i + i0; const p = [s + .9 + 2.4 * azar(q), y, d0 + .4 + (l - .8) * azar(q + 7)], h = .55 + .8 * azar(q + 9); i === 1 ? plantas.mata(...p, h * .8, { paja: 'verde' }) : plantas.vaso(...p, h) }
         }
       }
       // Dos árboles de copa oscura que dan sombra a los primeros bancales.
-      for (const [s, d, r] of [[24.4, -2, 1.7], [33.5, 2.9, 1.3], [37.4, -2.2, 1.5]]) arbol(s, cota(s + 2), d, 2.6 + r * 1.3, 'frondoso', { radio: r })
+      for (const [s, d, r] of [[24.4, -2, 1.7], [33.5, 2.9, 1.3], [37.4, -2.2, 1.5]]) arbol(s, cota(s + 2), lado(s, d), 2.6 + r * 1.3, 'frondoso', { radio: r })
     }
-  }, { sinAlza: true })
+  }, { sinAlza: true, entero: true })
 }
 
 // Coches junto a las dos aceras, como en agosto de 2015, y el que asoma
