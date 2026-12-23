@@ -1,0 +1,182 @@
+# Cruces del norte, este y sur que se apartan de la regla de continuidad.
+# x, z y rumbo son los del detector. Lo que no está aquí y salta entre 0,7 y 3,5 m se alinea.
+# Las distancias sobre la foto tienen un error de 1,5 m por la inclinación de los tejados.
+
+# La calle se corre de verdad.
+quiebre|19.9|-447.9|291|la calle se corre 2-3 m; se ve igual en Bing z19 y Esri z17
+quiebre|34.9|-431.8|104|la calle se corre 2-3 m; se ve igual en Bing z19 y Esri z17
+quiebre|-31.4|-281.7|103|la calle se corre unos 8 m; ejes OSM 12 m; Bing z19
+quiebre|246.7|880.7|195|el pasaje se abre a calle ancha; ejes OSM 2,3 m; Bing z19
+quiebre|256.6|880.4|17|el pasaje se abre a calle ancha; ejes OSM 2,3 m; Bing z19
+quiebre|-56.9|671.3|284|1 de Noviembre estrecha de 18 a 13 m; Bing z19
+quiebre|-31.7|1447.7|107|la manzana del mercado va retranqueada por todos sus lados; Bing z19
+quiebre|67.4|1477.4|107|la manzana del mercado va retranqueada, 2,9 m en la foto; Bing z19
+quiebre|-5.5|813|195|la Av. Brasil se abre al sur, unos 4,9 m; Bing z19
+quiebre|48.7|-278.4|194|el lado oeste se corre unos 7 m; se ve igual en Bing z19 y Esri z17
+quiebre|46.2|-268.6|194|el lado oeste se corre unos 7 m; se ve igual en Bing z19 y Esri z17
+quiebre|516.1|312.4|285|la Villarroel estrecha al este de Tacna (fuentes-anchos.md)
+quiebre|507.3|340.4|104|la Villarroel estrecha al este de Tacna (fuentes-anchos.md)
+quiebre|-781.6|-496.7|174|retranqueo del regimiento (fuentes-anchos.md)
+quiebre|-733.9|-214|356|La Paz se corre al cruzar Sargento Flores; se ve igual en Bing z19 y Esri z17
+quiebre|-695.5|380.8|175|La Paz se corre unos 4 m; se ve igual en Bing z19 y Esri z17, sin costura
+quiebre|-385.1|29.1|91|Oblitas es más ancha al este de Potosí; ejes OSM 3,2 m; Bing z19
+quiebre|218.8|-217.6|194|Pasaje Brasil; Bing z19
+quiebre|-432.3|378.6|186|Potosí se corre; se ve igual en Bing z19 y Esri z17
+quiebre|-415.7|380.3|8|Potosí se corre; se ve igual en Bing z19 y Esri z17
+quiebre|-752.7|384.7|262|se corre el muro sur, 2,9 m en la foto; Bing z19
+quiebre|306.9|146.6|16|se corre el muro este, 3 m en la foto; Bing z19
+quiebre|-749.3|387.1|352|Soria Galvarro se corre; se ve igual en Bing z19 y Esri z17
+quiebre|-757.5|391.2|175|Soria Galvarro se corre; se ve igual en Bing z19 y Esri z17
+quiebre|65.7|1473.2|197|la manzana del mercado va retranqueada, 4 m en la foto; se ve igual en Bing z19 y Esri z17
+quiebre|39.6|1563.4|196|la manzana del mercado va retranqueada, 3,4 m en la foto; se ve igual en Bing z19 y Esri z17
+quiebre|311.1|511.6|14|Tarapacá 1 se corre; ejes OSM 8,9 m; Bing z19
+quiebre|72.3|1097.6|17|Tejerina estrecha al sur de Ejército; Bing z19
+quiebre|-28.1|1445.1|16|la manzana del mercado va retranqueada, 2,5 m en la foto; Bing z19
+quiebre|-54.1|1535.2|18|la manzana del mercado va retranqueada; Bing z19
+quiebre|-22.3|-355.5|194|los pasajes no son el mismo; Bing z19
+quiebre|231.4|6|280|las dos aceras se corren unos 4 m; Bing z19
+quiebre|-198.2|27.5|191|la calle se corre unos 7 m; ejes OSM 6,2 m; Bing z19
+quiebre|-189|27.7|13|la calle se corre unos 7 m; ejes OSM 6,2 m; Bing z19
+quiebre|-162|142.7|277|Villarroel, ancho aprobado; Bing z19
+quiebre|218.2|485.8|193|el pasaje del sur no es continuación de Tejerina; ejes OSM 11,9 m; Bing z19
+quiebre|298.9|506.8|195|Tarapacá 1 se corre; ejes OSM 9,1 m; Bing z19
+quiebre|233.8|771.1|105|plazuela; ejes OSM 12,8 m; Bing z19
+quiebre|318.2|794.2|106|cancha; ejes OSM 5,8 m; Bing z19
+quiebre|216|621|194|el pasaje es más estrecho que la calle de enfrente; ejes OSM 8 m; Bing z19
+quiebre|-490|120|272|Belzu se abre en plazuela al este de 6 de Octubre, unos 7 m; Bing z19 y Street View
+quiebre|-346|-168|10|Potosí se abre al norte de Sargento Flores, unos 7 m; Bing z19
+quiebre|-36|-282|195|la calle se corre unos 8 m; ejes OSM 12 m; Bing z19
+quiebre|-147|529|281|la acera norte de León se corre 3-4 m al cruzar 6 de Agosto; Bing z19
+quiebre|-841|2045|283|Santa Bárbara gana unos 5 m por el norte al este de Potosí; Bing z19
+quiebre|-933|1789|281|la cuña entre 6 de Octubre y Tarija va retranqueada; Street View d0TgncJBdu0wlbfzBq0F8w y Bing z19
+quiebre|-859|1819|100|al este de Tarija la acera sur se retira; Street View nSBXMyx6OPnHRlMSNN70tg y AAMo5-2l-YoBErI7od-QBw, y Bing z19
+quiebre|-806|1829|100|la acera sur vuelve a salir en Potosí; Street View AAMo5-2l-YoBErI7od-QBw y RzxTimIYyHxx3WfTDi5ufw
+quiebre|-797|389|183|La Plata se abre por el oeste al sur de Rodríguez; Bing z19 y Street View mZL2FZVblWubrLrm7LyaJg
+quiebre|112|933|282|la acera norte de Montesinos se corre 2 m en Tarapacá; Bing z19
+quiebre|-26|551|293|León gira 12 grados en Raika Bakovic y los dos muros caen sobre la foto; Bing z19
+
+# Hay quiebre, pero menor que el del plano: salto que debe quedar, en metros.
+salto|226.5|616.9|285|3.3|León se corre 3,3 m, no 4,8; Bing z19
+salto|-459.5|-115|90|-2.4|se corre 2,4 m, no 3,6; Bing z19
+salto|122.1|848.2|195|-2.4|el pasaje al norte de Herrera va unos 5 m más al este; el estadio no se mueve; Bing z19
+salto|-562.9|-496.1|3|3|Vásquez se corre unos 3 m, no 5,3; Bing z19
+salto|228.7|16.5|106|3.5|las dos aceras se corren unos 4 m; aquí el plano sólo corre la otra; Bing z19
+salto|-117|904|102|4.7|Montesinos se abre al este de Raika Bakovic 4,7 m, no 9; Bing z19
+salto|-424|386|91|1.8|Rodríguez es más ancha al este de Potosí; ancho aprobado
+salto|-424|374|272|-1.8|Rodríguez es más ancha al este de Potosí; ancho aprobado
+salto|93|458|104|1.5|Rodríguez cambia 1,5 m entre las dos cuadras; ancho aprobado
+salto|-727|-124|356|-1.2|La Paz cambia 2,4 m entre las dos cuadras; ancho aprobado
+salto|-746|-124|174|1.2|La Paz cambia 2,4 m entre las dos cuadras; ancho aprobado
+salto|-791|384|269|-1.7|Rodríguez guarda el ancho aprobado y la cuadra de las gradas no se mueve
+salto|-842|393|88|-1|Rodríguez guarda el ancho aprobado y la cuadra de las gradas no se mueve
+salto|-835|390|1|1.1|Rodríguez guarda el ancho aprobado y la cuadra de las gradas no se mueve
+salto|-398|-472|11|-1.5|la glorieta deja las dos cuadras 1,5 m desplazadas, no 3; Bing z19
+salto|419|177|196|1.2|resto entre la cerca y el ancho medido del pasaje (7,5 m); Bing z19
+
+# Error del plano de 3,5 m o más: la calle real sigue recta.
+alinear|-24.2|-447.1|195|la calle sigue recta; Bing z19
+alinear|-63.3|-284.7|104|la calle sigue recta; Bing z19
+alinear|-603.2|21.1|182|el muro del Liceo va pegado a la acera, Street View Oblitas 600; Bing z19
+alinear|-882|40.6|160|la calle sigue recta; Bing z19
+alinear|365.2|910.5|17|la calle sigue recta; Bing z19
+alinear|-645.5|1963|194|la calle sigue recta; Bing z19
+alinear|-15.9|699.9|104|la calle sigue recta; Bing z19
+alinear|-11.7|682.9|284|la calle sigue recta; Bing z19
+alinear|-763.8|268.3|269|la calle sigue recta; Bing z19
+alinear|-194.9|285.4|95|la calle sigue recta; Bing z19
+alinear|174.3|317.9|14|la calle sigue recta; Bing z19
+alinear|69.1|-426.9|181|la calle sigue recta; Bing z19
+alinear|30.1|-81.3|13|la calle sigue recta; Bing z19
+alinear|-4.6|51.8|15|la calle sigue recta; Bing z19
+alinear|-742.5|-201.4|98|se mueve el lado del Hospital Obrero; Bing z19
+alinear|-87.1|798.9|105|la calle sigue recta; Bing z19
+alinear|249.3|888.7|105|la calle sigue recta; Bing z19
+alinear|294.2|884.3|285|la calle sigue recta; Bing z19
+alinear|64.3|575.9|284|la calle sigue recta; Bing z19
+alinear|-840.2|-116.9|93|la calle sigue recta; Bing z19
+alinear|-723.6|12.2|270|la calle sigue recta; Bing z19
+alinear|-94.6|788.9|195|la calle sigue recta; Bing z19
+alinear|-754.1|393.6|90|Rodríguez al oeste de Soria Galvarro, el ancho no cambia; Bing z19
+alinear|-840.7|385.3|267|la calle sigue recta; Bing z19
+alinear|-693.7|1829.5|286|la calle sigue recta; Bing z19
+alinear|426.2|178.1|15|la calle sigue recta; Bing z19
+alinear|261|634|190|la calle sigue recta; Bing z19
+alinear|279|625|16|la calle sigue recta; Bing z19
+alinear|-366|-170|192|la calle sigue recta; Bing z19
+alinear|-787|388|3|la calle sigue recta, el plano salta 3,5 m; Bing z19
+alinear|-39|183|15|cruce bajo el distribuidor, la calle sigue recta; Bing z19
+alinear|415|176|196|la cerca y la casa rosada están en línea; Bing z19
+alinear|-898|2041|10|la calle sigue recta, el plano salta 3,6 m; Bing z19
+alinear|-175|1101|105|la avenida sigue recta bajo el paso a desnivel, el plano salta 3,6 m; Bing z19
+
+# No hay calle que continúe enfrente.
+falso|-686.5|-705.2|98|ninguna calle sigue enfrente
+falso|-84.6|-623.1|103|ninguna calle sigue enfrente
+falso|-16.8|-452.8|285|plaza de la rotonda, no hay fachada enfrente
+falso|-9.4|-441.3|105|plaza de la rotonda, no hay fachada enfrente
+falso|-66.8|-297.3|195|pasaje contra solar vacío
+falso|460.9|16|6|ninguna calle sigue enfrente
+falso|-815.8|22.1|1|ninguna calle sigue enfrente
+falso|-818.2|24.5|172|ninguna calle sigue enfrente
+falso|-854.1|83.1|327|lindero entre dos manzanas pegadas, no es cruce
+falso|122.5|263.3|106|andenes de la terminal, no es cruce
+falso|-421.8|1899.7|98|ninguna calle sigue enfrente
+falso|-391|1911.4|104|ninguna calle sigue enfrente
+falso|-558.4|1982|171|bifurcación en Y
+falso|-378|1911.4|15|astilla del cinturón, no hay cuadra
+falso|282.4|191|196|plaza
+falso|-760.3|-381.9|97|interior del regimiento
+falso|-161.9|1840.1|197|anillo interior duplicado
+falso|-18|-359.4|286|mediana y plaza, no es fachada
+falso|32.2|-348.6|106|mediana y plaza, no es fachada
+falso|31.1|-345|282|mediana y plaza, no es fachada
+falso|450.3|66.7|185|ninguna calle sigue enfrente
+falso|456.4|68.3|16|ninguna calle sigue enfrente
+falso|428.1|180|15|astilla de recorte
+falso|182.1|746.7|194|borde de cancha contra pasaje
+falso|-420.2|1891.9|194|solar vacío
+falso|-766|-533|355|isla triangular pavimentada, no es fachada
+falso|-826|128|331|bifurcación en Y
+falso|314|648|14|la cancha queda en medio, no es la misma calle
+
+# Dudosos: la foto sugiere un quiebre de unos 2 m, sin segunda prueba. Se alinean.
+dudoso|12.2|-274.8|105|1,6 m; Bing z19
+dudoso|-734.1|-113.8|92|1,9 m; Street View no lo aclara; Bing z19
+dudoso|18.2|564.8|285|2,1 m; Street View no lo aclara; Bing z19
+dudoso|168.5|-167.1|11|3 m; Street View no lo aclara; Bing z19
+dudoso|175.2|222.9|284|Esri z17 no lo muestra; Bing z19
+dudoso|295.8|194.6|13|2,4 m; sin Street View; Bing z19
+dudoso|199.4|124.2|105|2,1 m; sin Street View; Bing z19
+
+# Muros que no se mueven.
+fijo|-745|-310|75|acera este de La Paz frente a Economía: en obra en otro hilo y coincide con la foto
+fijo|-44.5|568|5|casa de adobe ochavada de León y Raika Bakovic, medida a pie de calle
+fijo|-528|300|14|costado del parque de la Unión Nacional, levantado aparte
+fijo|-532|328|14|costado del parque de la Unión Nacional, levantado aparte
+fijo|-536|356|14|costado del parque de la Unión Nacional, levantado aparte
+fijo|-8|-177|13|paso estrecho entre la punta del Barrio Jardín y el muro de la vía, ya casa con la foto; Bing z19
+fijo|-941|1795|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-929|1797|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-917|1799|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-906|1801|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-894|1803|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-882|1805|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-871|1808|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-859|1810|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-847|1812|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-836|1814|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-824|1816|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-812|1818|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-800|1820|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-789|1822|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-777|1824|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-765|1826|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-754|1828|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-742|1830|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-730|1831|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-719|1833|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-707|1835|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+fijo|-695|1837|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
+
+# Anchos medidos de nuevo, de muro a muro.
+ancho|426|158|7.5|13,4 m en el plano; Bing z19
