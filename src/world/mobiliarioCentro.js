@@ -126,7 +126,7 @@ export function equiparCentro(cell,lots) {
     }
     for(const [i,s] of (t.sombrillas||[]).entries()){
       const puesto={...ocupar(s,alBorde(s,1.117),.398,{tipo:'puesto',color:(i+semilla)%4}),color:(i+semilla)%4}
-      ;(cell(puesto.x,puesto.z).cercanos??=[]).push((...lote)=>carritoGenero(...lote,puesto))
+      ;(cell(puesto.x,puesto.z).menudos??=[]).push([puesto.x,puesto.z,(...lote)=>carritoGenero(...lote,puesto)])
       for(const a of lados)disco(...punto(s+a*.362,alBorde(s,1.117)),.399)
     }
     if(mercado)continue

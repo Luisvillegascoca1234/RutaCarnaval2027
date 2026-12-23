@@ -18,6 +18,7 @@ const liso = ({ quad }, x0, x1, y0, y1, z, c) => quad([x0, y0, z], [x1, y0, z], 
 // machihembradas, chapa con refuerzos y media hoja de vidrio enrejado.
 export function hojaRelieve(g, x, y0, b, h, c, z, n, suerte, metal = false) {
   const { box } = g, r = random(suerte), modelo = metal ? 2 : [0, 0, 1, 3, 0, 2][suerte % 6], q = b / n, osc = tinte(c, .58), cla = tinte(c, 1.32)
+  liso(g, x - b / 2, x + b / 2, y0, y0 + h, z, c)
   for (let i = 0; i < n; i++) {
     const a = x - b / 2 + i * q, e = min(.09, q * .13), l = a + e, d = a + q - e
     if (modelo === 0) for (const [t0, t1] of n > 1 || h > 2.4 ? [[.05, .3], [.34, .62], [.66, .95]] : [[.06, .42], [.48, .94]]) {
@@ -47,6 +48,7 @@ export function hojaRelieve(g, x, y0, b, h, c, z, n, suerte, metal = false) {
 // Portón de garaje: bastidor de ángulo y plancha plegada, con pasador y candado.
 export function portonRelieve(g, x, y0, b, h, c, z, suerte, { cruz = false, reja = false } = {}) {
   const { quad, box, line } = g, r = random(suerte), n = max(2, round(b / 1.25)), q = b / n, modelo = reja ? 3 : suerte % 4, osc = tinte(c, .55), cla = tinte(c, 1.25)
+  liso(g, x - b / 2, x + b / 2, y0, y0 + h, z, tinte(c, .9))
   for (let i = 0; i < n; i++) {
     const a = x - b / 2 + i * q, l = a + .05, d = a + q - .05
     if (modelo === 1) { const m = max(2, round(h / .34)); for (let k = 0; k < m; k++) { const u = y0 + .06 + k * (h - .12) / m, v = u + (h - .12) / m; liso(g, l, d, u + .02, v - .02, z + .008, tinte(c, .94 + .12 * r())); liso(g, l, d, v - .02, v - .004, z + .012, cla); liso(g, l, d, u + .002, u + .02, z + .012, osc) } }
@@ -55,7 +57,7 @@ export function portonRelieve(g, x, y0, b, h, c, z, suerte, { cruz = false, reja
     for (const t of modelo === 1 ? [] : [.5]) { liso(g, l, d, y0 + h * t - .03, y0 + h * t + .03, z + .032, tinte(c, .98)); liso(g, l, d, y0 + h * t - .042, y0 + h * t - .03, z + .033, osc) }
     if (cruz) line(l, y0 + h * .06, d, y0 + h * .47, z + .034, .045, tinte(c, .96))
     // Óxido que sube desde el suelo, más donde se junta el agua.
-    for (let k = 0; k < 5; k++) { const s = a + k * q / 5, u = .04 + .16 * r() ** 2, v = .04 + .16 * r() ** 2; quad([s, y0 + .005, z + .036], [s + q / 5, y0 + .005, z + .036], [s + q / 5, y0 + v, z + .036], [s, y0 + u, z + .036], k % 2 ? 0x6e4a33 : 0x7d563a) }
+    for (let k = 0, u = .05; k < 9; k++) { const s = a + k * q / 9, v = .025 + .09 * r() ** 2; quad([s, y0 + .005, z + .036], [s + q / 9, y0 + .005, z + .036], [s + q / 9, y0 + v, z + .036], [s, y0 + u, z + .036], tinte(c, .5)); quad([s, y0 + .005, z + .04], [s + q / 9, y0 + .005, z + .04], [s + q / 9, y0 + v * .55, z + .04], [s, y0 + u * .55, z + .04], 0x6a4a36); u = v }
   }
   const s = x - b / 2 + max(1, floor(n / 2)) * q; liso(g, s - .01, s + .01, y0, y0 + h, z + .038, 0x1c1a18)
   box(s, y0 + 1.05, z + .05, .3, .03, .025, 0x55585a); box(s, y0 + .98, z + .07, .065, .075, .03, 0xa08a4a); box(s, y0 + 1.035, z + .07, .045, .04, .012, 0x9a9d9c)
@@ -74,7 +76,7 @@ export function cortinaRelieve(g, x, y0, b, h, c, z, suerte) {
 // Toldo de tela sobre brazos: cae en curva, la cenefa va festoneada y el sol
 // aclara el lomo. rayas = segundo color, o nulo si es liso.
 export function toldoTela({ quad }, a0, a1, y, vuelo, cae, c, rayas, suerte = 1, z = .05) {
-  const L = a1 - a0, n = max(3, min(14, round(L / .42))), gasto = .94 + .1 * ((suerte * 7) % 5) / 4
+  const L = a1 - a0, n = rayas == null ? max(2, min(6, round(L / 1.1))) : max(3, min(12, round(L / .5))), gasto = .94 + .1 * ((suerte * 7) % 5) / 4
   const p = (i, v) => { const u = i / n; return [a0 + L * u, y - cae * (v * .75 + .25 * v * v) - .045 * sin(PI * v) - .03 * v * Math.abs(sin(PI * u * max(1, round(L / 2.2)))), z + (vuelo - z) * v] }
   for (let i = 0; i < n; i++) {
     const k = tinte(rayas != null && i % 2 ? rayas : c, gasto * (rayas != null ? 1 : i % 2 ? .97 : 1.02))
@@ -89,11 +91,19 @@ export function brazosToldo({ quad, box, line }, a0, a1, y, vuelo, cae) {
   box((a0 + a1) / 2, y - cae - .03, vuelo - .02, a1 - a0 - .06, .026, .026, barra); void line
 }
 
-// Paño caído: mancha de contorno mordido con el canto del revoque en sombra y,
-// si deja ver el adobe, sus hiladas.
-export function desconche({ quad }, x, y, w, h, c, z, suerte, { hiladas = true, borde = 0xd9d2c2 } = {}) {
-  const r = random(suerte), n = 12, R = Array.from({ length: n }, (_, i) => .72 + .34 * r() + (i % 3 === 0 ? .1 : 0)), p = (i, k, e = 0, sube = 0) => { const a = 2 * PI * (i % n) / n, t = R[i % n] * k; return [x + w / 2 * t * cos(a), y + h / 2 * t * sin(a) + sube, z + e] }
-  for (let i = 0; i < n; i++) { quad(p(i, 1.09, 0, .008), p(i + 1, 1.09, 0, .008), p(i + 1, .97, 0), p(i, .97, 0), i < n / 2 ? tinte(c, .5) : tinte(borde, 1.02)); quad([x, y, z + .004], p(i, 1, .004), p(i + 1, 1, .004), [x, y, z + .004], tinte(c, i % 2 ? .96 : 1.03)) }
+// Paño caído: dos o tres lóbulos de contorno roto que se montan, sin filo
+// dibujado. Lo fino añade la sombra del canto por arriba y las hiladas.
+export function desconche({ quad }, x, y, w, h, c, z, suerte, { hiladas = true, fino = true, tope = [-1e9, 1e9, -1e9, 1e9] } = {}) {
+  const r = random(suerte), n = 14, lob = Array.from({ length: 3 }, (_, k) => {
+    const a = k * 2.1 + r() * 2, R = Array.from({ length: n }, () => .7 + .45 * r()), rx = w * (k ? .16 + .16 * r() : .34), ry = h * (k ? .2 + .16 * r() : .36), cx = x + (k ? cos(a) * w * .24 : 0), cy = y + (k ? sin(a) * h * .22 : 0)
+    return { cx, cy, rx, ry, p: (i, e = 0, sube = 0) => { const t = 2 * PI * i / n, q = R[i % n]; return [min(tope[1], max(tope[0], cx + rx * q * cos(t))), min(tope[3], max(tope[2], cy + ry * q * sin(t) + sube)), z + e] } }
+  })
+  if (!fino) { lob.forEach(({ cx, cy, p }, k) => { for (let i = 0; i < n; i += 2) quad([cx, cy, z + k * .004], p(i, k * .004), p(i + 1, k * .004), p(i + 2, k * .004), tinte(c, k ? .96 : 1)) }); return }
+  for (const { p } of lob) for (let i = 0; i < n / 2; i++) quad(p(i, .013, -.012), p(i + 1, .013, -.012), p(i + 1, .013), p(i, .013), tinte(c, .62))
   if (!hiladas) return
-  for (let v = -h * .3; v < h * .34; v += .13) { const k = Math.sqrt(max(0, 1 - (2 * v / h) ** 2)) * .68; liso({ quad }, x - w / 2 * k, x + w / 2 * k, y + v, y + v + .018, z + .008, tinte(c, .74)); for (let s = -w / 2 * k + .1 + .15 * r(); s < w / 2 * k - .05; s += .3) liso({ quad }, x + s, x + s + .016, y + v, min(y + h * .34, y + v + .13), z + .008, tinte(c, .78)) }
+  for (const { cx, cy, rx, ry } of lob) for (let v = Math.ceil((cy - ry * .6) / .14) * .14; v < cy + ry * .6; v += .14) {
+    const k = rx * .66 * Math.sqrt(max(0, 1 - ((v - cy) / ry) ** 2)), l = max(tope[0], cx - k), d = min(tope[1], cx + k); if (d - l < .1) continue
+    quad([l, v, z + .014], [d, v, z + .014], [d, v + .012, z + .014], [l, v + .016, z + .014], tinte(c, .82))
+    for (let s = Math.ceil(l / .32) * .32 + (round(v / .14) % 2) * .16; s < d - .02; s += .32) quad([s, v, z + .014], [s + .013, v, z + .014], [s + .013, v + .13, z + .014], [s, v + .13, z + .014], tinte(c, .85))
+  }
 }

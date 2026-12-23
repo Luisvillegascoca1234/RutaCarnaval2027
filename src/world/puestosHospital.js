@@ -14,7 +14,7 @@ export function puestosHospital(conjunto) {
   const puesto = (s, d, l, f, base, cercano, inscripciones) => conjunto(...P(s, d), giro, (bloqueo) => {
     for (let i = -l / 2; i <= l / 2; i += .35) bloqueo(i, 0, f / 2 + .1)
     return (g) => base(sobreAcera(g))
-  }, { cercano: cercano && ((g) => cercano(sobreAcera(g), random(Math.round(s * 7)))), inscripciones })
+  }, { menudo: cercano && ((g) => cercano(sobreAcera(g), random(Math.round(s * 7)))), inscripciones })
   puesto(75.1, 1, 3.3, .95, lonasBase, lonasGenero)
   puesto(81.4, 1.05, 2.4, .9, verdeBase, verdeGenero)
   puesto(86.6, 1.05, 2.1, .9, azulBase, azulGenero)

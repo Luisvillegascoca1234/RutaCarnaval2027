@@ -82,16 +82,19 @@ function hoja(g, detalle, x, y0, b, h, c = 0x5b4032, o, z, n) {
     box(x, y0 - .02, z + .12, b + .2, .09, .24, 0xa39b8e)
     return
   }
-  hojaRelieve(g, x, y0, b, alto, c, z + .036, n, suerte(g, x))
+  const q = b / n
+  for (let i = 0; i < n; i++) for (const [t, k] of [[.24, .36], [.7, .44]]) panel(x - b / 2 + (i + .5) * q, y0 + alto * t, z + .042, q - .18, alto * k, tinte(c, .74))
 }
 function portonChapa(g, detalle, x, y0, b, h, c = 0x5d6468, o, z) {
-  const { panel, line } = g, y = y0 + h / 2
+  const { panel } = g, y = y0 + h / 2
   if (!detalle) {
     panel(x, y, z + .02, b + .1, h + .05, sombra)
     panel(x, y, z + .03, b, h, c, o.includes('w') ? 'cochera' : undefined)
     return
   }
-  portonRelieve(g, x, y0, b, h, c, z + .034, suerte(g, x), { cruz: o.includes('d'), reja: o.includes('i') })
+  const n = Math.max(2, Math.round(b / 1.25)), k = tinte(c, .7)
+  for (let i = 0; i <= n; i++) panel(x - b / 2 + i * b / n, y, z + .042, .06, h, k)
+  panel(x, y, z + .043, b, .06, k)
 }
 const generos = { t: 'telas', r: 'ropa', a: 'abarrotes', f: 'ferreteria', z: 'zapatos', c: 'celulares', b: 'botica', l: 'libros', p: 'repuestos', u: 'frutas', g: 'gastronomia', o: 'oficina', k: 'optica' }
 const genero = (o) => generos[[...o].find((k) => k in generos)]
@@ -105,7 +108,8 @@ const vanos = {
       if (o.includes('j')) box(x, y0 + h + .16, z + .12, b + .1, .3, .24, tinte(c, .9))
       return
     }
-    cortinaRelieve(g, x, y0, b, h, c, z + .036, suerte(g, x))
+    for (const s of lados) panel(x + s * (b / 2 - .03), y, z + .042, .07, h, tinte(c, .6))
+    panel(x, y0 + .06, z + .043, b - .1, .09, tinte(c, .6))
   },
   G: portonChapa,
   P: (g, detalle, x, y0, b, h, c, o, z) => hoja(g, detalle, x, y0, b, h, c, o, z, 1),
@@ -118,7 +122,6 @@ const vanos = {
       return
     }
     frame(x, y0 + h / 2, z + .08, b, h, c, .06, .08)
-    surtido(g, o.includes('x') ? 'bazar' : genero(o) || 'abarrotes', x, y0, b, h, z, suerte(g, x))
   },
   M(g, detalle, x, y0, b, h, c = 0xb3b6b4, o, z) {
     const { panel } = g, y = y0 + h / 2, n = Math.max(1, Math.round(b / 1.1))
@@ -210,12 +213,16 @@ export function esperas({ line, box, r }, a0, a1, y, m, z = -.2) {
   }
 }
 
+const caida = (o, vuelo) => o.includes('p') ? .12 : Math.min(.55, vuelo * .42)
+function ondas(g, a0, a1, y, vuelo, c) {
+  const cae = .12
+  for (let a = a0 + .06; a < a1 - .04; a += .15) for (const [e, k] of [[0, .82], [.045, 1.14]]) g.quad([a + e, y + .012, .05], [a + e, y - cae + .012, vuelo], [a + e + .045, y - cae + .012, vuelo], [a + e + .045, y + .012, .05], tinte(c, k))
+}
 function toldo(g, detalle, a0, a1, y, vuelo, c = 0x3f6fae, o) {
-  const cae = o.includes('p') ? .12 : Math.min(.55, vuelo * .42)
+  const cae = caida(o, vuelo)
   if (!o.includes('p')) return detalle ? brazosToldo(g, a0, a1, y, vuelo, cae) : toldoTela(g, a0, a1, y, vuelo, cae, c, o.includes('r') ? 0xf1ece0 : null, suerte(g, a0))
   // Plancha: calamina plegada sobre dos tornapuntas.
   if (!detalle) return g.quad([a0, y, .05], [a0, y - cae, vuelo], [a1, y - cae, vuelo], [a1, y, .05], c)
-  for (let a = a0 + .06; a < a1 - .04; a += .15) for (const [e, k] of [[0, .82], [.045, 1.14]]) g.quad([a + e, y + .012, .05], [a + e, y - cae + .012, vuelo], [a + e + .045, y - cae + .012, vuelo], [a + e + .045, y + .012, .05], tinte(c, k))
   g.box((a0 + a1) / 2, y - cae - .02, vuelo - .02, a1 - a0, .05, .035, tinte(c, .6))
   for (const a of [a0 + .05, a1 - .05]) g.line(a, y - cae - .5, a, y - cae, .08, .04, 0x77736b)
 }
@@ -237,13 +244,40 @@ function rotulo(g, detalle, X, Z, [txt, s0, s1, y0, y1, fondo, tinta = 0xf6f3ea,
   lineas.forEach((t, i) => { const k = h * .84 * pesos[i] / S; if (t) label(t, m, y - k / 2, d, L * .92, k * .74, o.t?.[i] ?? tinta); y -= k })
 }
 
-export function casaSe(g, detalle) {
-  const { W, p, box, panel, mosaico, quad, line, railing, r } = g, [s0, s1] = p.s, f = W / (s1 - s0), X = (s) => (s - s0) * f
+// Escala, plano de cada punto y fondo de cada paño: lo mismo en los tres niveles.
+function trazado({ W, p }) {
+  const [s0, s1] = p.s, f = W / (s1 - s0), X = (s) => (s - s0) * f
   const piezas = leer(p), vuelos = piezas.filter((t) => t[0] === 'U')
   const Z = (s, y) => { let z = 0; for (const [, [a, b, y0, y1, d]] of vuelos) if (s > a - .05 && s < b + .05 && y > y0 - .06 && y < y1) z = Math.max(z, d); return z }
   // Un cerco de ladrillo sólo cuenta si lleva un paño encima; suelto queda en su sitio.
   const lleva = (q, i) => piezas.some(([u, e], k) => k > i && u === '#' && Math.min(q[1], e[1]) > Math.max(q[0], e[0]) && Math.min(q[3], e[3]) > Math.max(q[2], e[2]))
   const fondos = escalonar(piezas.map(([t, q], i) => (t === '#' || (t === 'L' && lleva(q, i)) ? q : null)), .012)
+  return { f, X, Z, piezas, fondos }
+}
+
+// Lo menudo: molduras de puertas y portones, candados, género y canto de los
+// desconchados. Sólo se dibuja a unos pasos (ver buildMenudo en cityCore.js).
+casaSe.menudo = (g) => {
+  const { f, X, Z, piezas, fondos } = trazado(g)
+  for (const [i, [t, q, c, o]] of piezas.entries()) {
+    const [s, b0, h, y0 = base(t)] = q, x = X(s), b = b0 * Math.min(1.04, f), k = suerte(g, x)
+    if ('PDGCT'.includes(t)) {
+      const z = Z(s, y0 + h / 2)
+      if (t === 'P' || t === 'D') hojaRelieve(g, x, y0, b, h - (o.includes('m') ? Math.min(.55, h * .2) : 0), c ?? 0x5b4032, z + .05, t === 'P' ? 1 : b > 2 ? 4 : 2, k)
+      else if (t === 'G') portonRelieve(g, x, y0, b, h, c ?? 0x5d6468, z + .05, k, { cruz: o.includes('d'), reja: o.includes('i') })
+      else if (t === 'C') cortinaRelieve(g, x, y0, b, h, c ?? 0x8f8f8a, z + .036, k)
+      else surtido(g, o.includes('x') ? 'bazar' : genero(o) || 'abarrotes', x, y0, b, h, z, k)
+      continue
+    }
+    const a = X(q[0]), e = X(q[1])
+    if (t === '%' && o[0] !== 'l') mercancias[o[0]]?.(g, true, a, e, q[2] ?? 1.7)
+    else if (t === '~' && o.includes('p')) ondas(g, a, e, q[2], q[3] ?? .9, c ?? 0x3f6fae)
+    else if (t === '#' && o.includes('d')) desconches(g, a, e, q[2], q[3], c ?? 0xa08b72, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - Math.max(0, .012 - fondos[i]), true)
+  }
+}
+
+export function casaSe(g, detalle) {
+  const { W, p, box, panel, mosaico, quad, line, railing, r } = g, { f, X, Z, piezas, fondos } = trazado(g)
   let i = 0
   for (const [t, q, c, o] of piezas) {
     const hundido = Math.max(0, (t === 'L' ? .008 : .012) - fondos[i])
@@ -300,7 +334,7 @@ export function casaSe(g, detalle) {
       quad([a, h, d0], [b, h, d0], [b, h, d1], [a, h, d1], tinte(0xb5aca0, .95))
     } else if (t === 'Q') {
       if (!detalle) { const [, R = .55, h = 1.3, d = -2.4, y = g.H] = q; g.round(a, y + .2, y + .2 + h, d, R, c ?? 0x2e3033, R, 10); g.round(a, y + .2 + h, y + .36 + h, d, R, c ?? 0x2e3033, .16, 10); box(a, y + .1, d, R * 1.8, .2, R * 1.8, hormigon) }
-    } else if (t === '%') mercancias[o[0]]?.(g, detalle, a, b, q[2] ?? 1.7)
+    } else if (t === '%') { if (!detalle || o[0] === 'l') mercancias[o[0]]?.(g, detalle, a, b, q[2] ?? 1.7) }
   }
   for (const x of p.t || []) rotulo(g, detalle, X, Z, x)
   if (!detalle && p.lad && g.H > 4) panel(W / 2, g.H - .04, .004, W, .08, hormigon)
@@ -322,18 +356,18 @@ function pano(g, detalle, a, b, y0, y1, c, o, z) {
   const k = tinte(c ?? hueso, .72)
   if (o.includes('c') || o.includes('h')) for (let t = .45; t < h - .1; t += .45) panel(m, y0 + t, z + .018, L, .022, k)
   if (o.includes('c') || o.includes('v')) for (let t = .6; t < L - .1; t += .6) panel(a + t, y, z + .018, .022, h, k)
-  if (o.includes('d')) desconches(g, a, b, y0, y1, c ?? 0xa08b72, z)
+  if (o.includes('d')) desconches(g, a, b, y0, y1, c ?? 0xa08b72, z, false)
 }
 
 // Revoque caído: pocas manchas grandes, casi todas al pie, bajo la cornisa o
 // en los extremos del paño, que es por donde entra el agua.
-function desconches(g, a, b, y0, y1, c, z) {
+function desconches(g, a, b, y0, y1, c, z, fino) {
   const L = b - a, h = y1 - y0, base = suerte(g, a) + Math.round(y0 * 7), n = Math.max(1, Math.min(9, Math.round(L * h * .17)))
   const al = (k) => { const t = Math.sin((base + k) * 12.9898) * 43758.5453; return t - Math.floor(t) }
   for (let i = 0; i < n; i++) {
-    const w = Math.min(L * .8, .45 + 1.5 * al(i * 5) ** 2), t = Math.min(h * .8, w * (.35 + .5 * al(i * 5 + 1))), pie = al(i * 5 + 2)
+    const w = Math.min(L * .9, .6 + 2.2 * al(i * 5) ** 2), t = Math.min(h * .85, w * (.4 + .6 * al(i * 5 + 1))), pie = al(i * 5 + 2)
     const x = a + w * .56 + (L - w * 1.12) * ((i + al(i * 5 + 3)) / n), v = pie < .5 ? y0 + t * .56 + (h - t * 1.12) * .3 * al(i * 5 + 4) : pie < .8 ? y1 - t * .56 - (h - t * 1.12) * .2 * al(i * 5 + 4) : y0 + t * .56 + (h - t * 1.12) * al(i * 5 + 4)
-    desconche(g, x, v, w, t, c, z + .018, base + i * 31, { hiladas: w > .6 })
+    desconche(g, x, v, w, t, c, z + .018, base + i * 31, { hiladas: w > .6, fino, tope: [a, b, y0, y1] })
   }
 }
 

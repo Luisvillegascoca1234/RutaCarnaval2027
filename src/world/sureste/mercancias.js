@@ -14,11 +14,12 @@ const bultos = [0xb98d5c, 0xe3dccb, 0x9a6f45, 0x5f86a8, 0xd0b48b, 0x8b3a35], pla
 export const mercancias = {
   // Colchones apoyados de canto, con sus listas y el ribete.
   c(g, detalle, a0, a1, h) {
-    const n = max(1, round((a1 - a0) / .95))
+    const n = max(1, round((a1 - a0) / .95)), r = suerte(g, a0)
     for (let i = 0; i < n; i++) {
-      const a = a0 + (i + .5) * (a1 - a0) / n, b = (a1 - a0) / n * .94, [c, k] = listas[floor(g.r() * 5)], t = h * (.86 + g.r() * .18)
+      const a = a0 + (i + .5) * (a1 - a0) / n, b = (a1 - a0) / n * .94, [c, k] = listas[floor(r() * 5)], t = h * (.86 + r() * .18)
       if (!detalle) { g.quad([a - b / 2, suelo, .52], [a + b / 2, suelo, .52], [a + b / 2, t, .16], [a - b / 2, t, .16], c); g.quad([a + b / 2, suelo, .52], [a + b / 2, suelo, .3], [a + b / 2, t, .02], [a + b / 2, t, .16], tinte(c, .7)); continue }
       const p = (x, v, e = 0) => [a + x * b / 2, suelo + (t - suelo) * v, .52 - .36 * v + .012 + e]
+      g.quad(p(-1, 0, -.005), p(1, 0, -.005), p(1, 1, -.005), p(-1, 1, -.005), c)
       for (let j = 0; j < 4; j++) { const x = -.8 + j * .5; g.quad(p(x, .02), p(x + .2, .02), p(x + .2, .98), p(x, .98), k) }
       for (let j = 1; j < 6; j++) g.quad(p(-.97, j / 6 - .006, .006), p(.97, j / 6 - .006, .006), p(.97, j / 6 + .006, .006), p(-.97, j / 6 + .006, .006), tinte(c, .62))
       for (const s of lados) g.quad(p(s - .03, 0, .01), p(s + .03, 0, .01), p(s + .03, 1, .01), p(s - .03, 1, .01), tinte(k, .92)); g.quad(p(-1, .975, .012), p(1, .975, .012), p(1, 1, .012), p(-1, 1, .012), tinte(k, .92))
@@ -28,7 +29,7 @@ export const mercancias = {
   },
   // Mesas, catres, repisas y roperos.
   m(g, detalle, a0, a1, h) {
-    const { box, quad, r } = g
+    const { box, quad } = g, r = suerte(g, a0)
     for (let a = a0; a < a1 - .5;) {
       const b = min(a1 - a, .8 + r() * .7), t = r(), c = [0xa8673c, 0xc08a56, 0x8a4a2f, 0xd9b98c, 0xefe6d6][floor(r() * 5)], x = a + b / 2, liso = (x0, x1, y0, y1, d, k) => quad([x0, y0, d], [x1, y0, d], [x1, y1, d], [x0, y1, d], k)
       if (t < .4) {
@@ -52,7 +53,7 @@ export const mercancias = {
   },
   // Colgadores de ropa: la barra, las prendas y su sombra al fondo.
   r(g, detalle, a0, a1, h) {
-    const { box, panel, r } = g, s = suerte(g, a0)
+    const { box, panel } = g, r = suerte(g, a0), s = suerte(g, a0 + 1)
     for (let a = a0; a < a1 - .4; a += .95) {
       const b = min(.9, a1 - a), x = a + b / 2, c = [0x7d2f44, 0x2f4c78, 0xb9a27e, 0x406a58, 0x8a5a86][floor(r() * 5)]
       if (!detalle) { panel(x, .3 + h / 2, .26, b, h - .1, tinte(c, .55), 'ropa'); continue }
@@ -74,17 +75,19 @@ export const mercancias = {
   // Puesto de fruta, verdura, jugos o bolsas: mesa con hule y género.
   v(g, detalle, a0, a1) {
     const { box, quad } = g, x = (a0 + a1) / 2, b = a1 - a0, r = suerte(g, a0), tela = una(r, [[0x3b6fa8, 0xe3dfd2], [0xb7473f, 0xe9dcc8], [0x4f8a6a, 0xe6e2d0], [0x8a6240, 0x8a6240]]), tipo = r()
+    const mantel = (z) => { const n = max(4, round(b / .16)); for (let i = 0; i < n; i++) { const s = a0 + i * b / n, e = .012 * sin(i * 1.8), f = .012 * sin(i * 1.8 + 1.8); quad([s, suelo + .14, .58 + e + z], [s + b / n, suelo + .14, .58 + f + z], [s + b / n, suelo + .73, .572 + z], [s, suelo + .73, .572 + z], tinte(tela[i >> 1 & 1], i % 2 ? .93 : 1)) } }
     if (!detalle) {
-      box(x, suelo + .7, .3, b, .04, .54, tinte(tela[0], .8)); const n = max(4, round(b / .16)); for (let i = 0; i < n; i++) { const s = a0 + i * b / n, e = .012 * sin(i * 1.8), f = .012 * sin(i * 1.8 + 1.8); quad([s, suelo + .14, .58 + e], [s + b / n, suelo + .14, .58 + f], [s + b / n, suelo + .73, .572], [s, suelo + .73, .572], tinte(tela[i >> 1 & 1], i % 2 ? .93 : 1)) }
+      box(x, suelo + .7, .3, b, .04, .54, tinte(tela[0], .8)); mantel(0)
       for (const s of lados) box(x + s * (b / 2 - .05), suelo + .35, .12, .05, .7, .05, 0x6d4429); box(x, suelo + .8, .28, b - .1, .12, .44, 0x8a6240); return
     }
+    mantel(.008)
     const k = sobreMuro(g, 0, suelo + .72, 0), n = max(1, round(b / .44)), w = b / n
     for (let i = 0; i < n; i++) {
       const s = a0 + (i + .5) * w
       if (tipo < .66) { cajon(k, s, .02, .43, w - .03, .26, una(r, frutas), r); cajon(k, s, .13, .18, w - .03, .24, una(r, frutas), r) }
       else for (let j = 0; j < 3; j++) { const m = max(2, floor((w - .02) / .15)); for (let q = 0; q < m; q++) bolsa(k, s - w / 2 + (q + .5) * w / m, .02 + j * .1, .52 - j * .14, .14, .2, una(r, tipo < .85 ? golosinas : panes), { vira: (r() - .5) * .3 }) }
     }
-    if (b > .9) { for (let i = 0; i < 3; i++) botella(k, a1 - .1 - i * .1, .25, .14, .042, .3, una(r, refrescos)); costal(sobreMuro(g, 0, suelo, 0), a0 + .22, 0, .3, .01, .01, 0xe3dccb, 0xb7884f) }
+    if (b > .9) { for (let i = 0; i < 3; i++) botella(k, a1 - .1 - i * .1, .25, .14, .042, .3, una(r, refrescos)) }
   },
   // Llantas y repuestos.
   l({ ring, r }, detalle, a0, a1, h) {
