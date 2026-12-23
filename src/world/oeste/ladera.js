@@ -8,11 +8,11 @@ import { acabar } from './materia'
 // misma niebla: la de la ciudad se cierra a 225 m, y a esa distancia las casas
 // quedaban grises sobre una roca que conserva el color.
 export function mallaLadera() {
-  const p = [], c = [], cota = [], tinte = new T.Color()
+  const p = [], c = [], tinte = new T.Color()
   const conjunto = (X, Z, giro, trazar) => trazar(() => {}, () => {})({
     paño: (a, b, q, d, color, clase = 0) => {
       tinte.set(color).multiplyScalar(.86)
-      for (const [x, y, z] of [a, b, q, a, q, d]) { p.push(x + X, y - altitude(x + X, z + Z), z + Z); c.push(tinte.r * 255, tinte.g * 255, tinte.b * 255, clase); cota.push(y) }
+      for (const [x, y, z] of [a, b, q, a, q, d]) { p.push(x + X, y - altitude(x + X, z + Z), z + Z); c.push(tinte.r * 255, tinte.g * 255, tinte.b * 255, clase) }
     },
   })
   caserioOeste(conjunto, true)
@@ -20,7 +20,6 @@ export function mallaLadera() {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
   g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c, Math.round), 4, true))
-  g.setAttribute('cota', new T.Float32BufferAttribute(cota, 1))
   g.computeVertexNormals()
   return new T.Mesh(g, acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { cota: true }))
 }

@@ -440,10 +440,24 @@ const quadTubo = (g, a, y, b, Y, d, c) => { for (const [e, f] of [[-.03, 0], [0,
 
 export function solarOe(g, detalle) {
   const { W, p } = g, o = p.oe, r = random(o.s), T = terreno(g), murete = r() < .55
+  // Murete y bolos salen iguales en las dos pasadas: la cercana los viste de piedra.
+  const bajos = murete ? tramos(W, 2.4).flatMap(([a0, a1]) => { if (r() >= .85) return []; const t = min(T(a0), T(a1)); return [[a0, a1, t - .3, t + .35 + .4 * r(), elige(r, [0x94866f, 0x877a66, 0xa09078])]] }) : []
+  const bolos = Array.from({ length: min(14, round(W * .7)) }, () => { const a = W * r(), d = -.6 - 4.5 * r(), s = .2 + .5 * r(); return [a, T(a, d), d, s, elige(r, [0x93826b, 0x7f715f, 0xa3957e])] })
   if (!detalle) {
-    if (murete) for (const [a0, a1] of tramos(W, 2.4)) if (r() < .85) { const t = min(T(a0), T(a1)), h = .35 + .4 * r(); caja(g, a0, a1, t - .3, t + h, -.4, 0, elige(r, [0x94866f, 0x877a66, 0xa09078])) }
-    for (let k = 0, n = min(14, round(W * .7)); k < n; k++) { const a = W * r(), d = -.6 - 4.5 * r(), s = .2 + .5 * r(); g.box(a, T(a, d) + s * .2, d, s, s * .6, s * .8, elige(r, [0x93826b, 0x7f715f, 0xa3957e])) }
+    for (const [a0, a1, y0, y1, c] of bajos) caja(g, a0, a1, y0, y1, -.4, 0, c)
+    for (const [a, y, d, s, c] of bolos) g.box(a, y + s * .2, d, s, s * .6, s * .8, c)
   } else {
+    for (const [a0, a1, y0, y1] of bajos) {
+      const l = a0 - .02, m = a1 + .02, y = y1 + .02, C = 0x9c8f7c
+      piel(g, l, m, y0, y, C, .02, PIEDRA)
+      pielQuad(g, [l, y, .02], [m, y, .02], [m, y, -.42], [l, y, -.42], tinte(C, 1.1), PIEDRA)
+      for (const q of [l, m]) pielQuad(g, [q, y0, .02], [q, y, .02], [q, y, -.42], [q, y0, -.42], C, PIEDRA)
+    }
+    // Cada bolo, un canto rodado de dos anillos por encima de su caja.
+    for (const [a, y, d, s, c] of bolos) {
+      const k = 7, n = Array.from({ length: k }, () => .8 + .4 * r()), en = (i, e, h) => { const t = 6.2832 * (i % k) / k; return [a + Math.cos(t) * s * e * n[i % k], y + s * h, d + Math.sin(t) * s * .85 * e * n[i % k]] }
+      for (let i = 0; i < k; i++) for (const [e, h, E, H] of [[.72, -.1, .78, .24], [.78, .24, .4, .58], [.4, .58, 0, .64]]) pielQuad(g, en(i, e, h), en(i + 1, e, h), en(i + 1, E, H), en(i, E, H), c, ROCA)
+    }
     // Tierra pisada con ripio sobre todo el fondo del lote.
     const L = g.w.limites ?? {}, { D, ci, cf } = planta(g, 0, W, min(L.fondo ?? 5, (L.manzana ?? 10) / 2)), m = max(1, round(W / 1.6)), n = max(1, round(D / 1.6)), tono = elige(r, suelos)
     const V = (i, j) => { const f = j / n, a = ci * f + (W - (ci + cf) * f) * i / m, d = -.04 - D * f; return [a, T(a, d) + .175, d] }

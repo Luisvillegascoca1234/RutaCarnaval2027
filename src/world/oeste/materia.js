@@ -134,7 +134,6 @@ attribute float clase;
 varying float vClase;
 #endif
 #ifdef MATERIA_COTA
-attribute float cota;
 varying float vAlto;
 #endif
 `
@@ -154,9 +153,11 @@ const situar = /* glsl */ `
   vClase = clase;
 #endif
 #ifdef MATERIA_COTA
-  // En cuesta la malla guarda alturas sobre el terreno; las hiladas van a nivel.
+  // En cuesta la malla guarda alturas sobre el terreno (grade.js); las hiladas van a nivel.
   vAlto = transformed.y;
-  vSitio.y = cota;
+#ifndef MATERIA_NIVEL
+  vSitio.y += westGradeAlt((modelMatrix * vec4(transformed, 1.)).xz);
+#endif
 #endif
 `
 
@@ -510,7 +511,9 @@ const materia = /* glsl */ `
       tierra = mix(tierra, tierra * vec3(1.1, .94, .8), t2 * .6);
       tierra = mix(tierra, vec3(.215, .152, .1), junta * .75);
       tierra = mix(tierra, vec3(.5, .4, .24), smoothstep(.36, .46, paja.g - .5) * .5 * cerca);
-      float falta = nube * .62 + mancha * 1.05 + poro * .12 + .27 - .36 * (1. - smoothstep(.1, 1.3, alto));
+      // Cada casa se descascara a su manera: unas casi enteras, otras en la tierra.
+      float edad = azarM(floor(c.rg * 511.) + 3.) - .5;
+      float falta = nube * .62 + mancha * 1.05 + poro * .12 + .3 + edad * .42 - (.3 + edad * .2) * (1. - smoothstep(.1, 1.3, alto));
       float capa = smoothstep(-.012, .012 + px * .6, falta);
       float canto = capa * (1. - smoothstep(.0, .05, falta));
       vec4 mano = ruidoM(p + 4.4, dx, dy, vec2(.7));
@@ -706,7 +709,8 @@ export function acabar(
     (clase ? '#define MATERIA_FIJA ' + clase + '\n' : '') +
     (trama ? '#define MATERIA_TRAMA\n' : '') +
     (instancia ? '#define MATERIA_INSTANCIA\n' : '') +
-    (cota ? '#define MATERIA_COTA\n' : '')
+    (cota ? '#define MATERIA_COTA\n' : '') +
+    (cota === 'nivel' ? '#define MATERIA_NIVEL\n' : '')
   const antes = mat.onBeforeCompile
   mat.onBeforeCompile = function (shader, renderer) {
     antes.call(this, shader, renderer)
@@ -767,13 +771,6 @@ export function materializar(mesh, mapa, opciones = {}) {
     rgba[i * 4 + 3] = claseDe(mapa, r, g, b, opciones.resto)
   }
   mesh.geometry.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
-  if (opciones.cota) {
-    // Hiladas a nivel en cuesta: la malla guarda alturas sobre el terreno.
-    const p = mesh.geometry.attributes.position,
-      cota = new Float32Array(n)
-    for (let i = 0; i < n; i++) cota[i] = p.getY(i) + (opciones.cota === 'nivel' ? 0 : altitude(p.getX(i), p.getZ(i)))
-    mesh.geometry.setAttribute('cota', new T.BufferAttribute(cota, 1))
-  }
   acabar(mesh.material, opciones)
   return mesh
 }
@@ -926,7 +923,7 @@ export function cara(a, b, c, d, color, clase) {
   tono.set(color)
   for (const q of [a, b, c, d]) {
     abierta.p.push(q[0], q[1], q[2])
-    abierta.u.push(clase, q[1])
+    abierta.u.push(clase, 0)
     abierta.c.push(tono.r, tono.g, tono.b)
   }
   abierta.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
@@ -948,17 +945,14 @@ export function cerrarPiel(capa) {
   const n = capa.p.length / 3
   if (!n) return null
   const g = new T.BufferGeometry(),
-    rgba = new Uint8Array(n * 4),
-    cota = new Float32Array(n)
+    rgba = new Uint8Array(n * 4)
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < 3; k++) rgba[i * 4 + k] = max(0, min(255, round(capa.c[i * 3 + k] * 255)))
     rgba[i * 4 + 3] = round(capa.u[i * 2])
-    cota[i] = capa.u[i * 2 + 1]
   }
   g.setIndex(capa.i)
   g.setAttribute('position', new T.Float32BufferAttribute(capa.p, 3))
   g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
-  g.setAttribute('cota', new T.BufferAttribute(cota, 1))
   g.computeVertexNormals()
   const m = new T.Mesh(g, comunPiel())
   m.name = 'Piel de ladera'
@@ -982,13 +976,11 @@ export function mallaObra(obra) {
     { p, c, clases } = obra,
     n = p.length / 3,
     rgba = new Uint8Array(n * 4),
-    cota = new Float32Array(n),
     peñas = new Map(),
     N = g.attributes.normal
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < 3; k++) rgba[i * 4 + k] = max(0, min(255, round(c[i * 3 + k] * 255)))
     rgba[i * 4 + 3] = clases[i] || 0
-    cota[i] = p[i * 3 + 1] + altitude(p[i * 3], p[i * 3 + 2])
     if (clases[i] !== ROCA) continue
     const donde = [0, 1, 2].map((k) => round(p[i * 3 + k] * 100)).join(),
       s = peñas.get(donde) || [0, 0, 0, []]
@@ -1008,7 +1000,6 @@ export function mallaObra(obra) {
     }
   }
   g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
-  g.setAttribute('cota', new T.BufferAttribute(cota, 1))
   m.name = 'Obra con materia'
   return m
 }
