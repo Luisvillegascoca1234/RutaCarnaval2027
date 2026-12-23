@@ -1,6 +1,6 @@
 import { altitude } from '../grade'
 import { M, piezas } from './acabados'
-import { HIERRO, CHAPA, TELA, MOLDURA } from '../materia'
+import { CARTEL, HIERRO, CHAPA, TELA, MOLDURA } from '../materia'
 
 // Hospital Obrero Nº 4 (Caja Nacional de Salud), entre Av. Sargento Flores,
 // Av. La Paz, calle Lira y la callejuela oeste. Planta, cubiertas y patios de
@@ -230,8 +230,11 @@ export function hospitalObrero(conjunto) {
       g.caja(fn - .06, y0 + h + 1.25, 0, .12, 1.15, 1.35, 0x343a3c)
       g.caja(fn - 1.4, y0 + 3.15, -1.6, 2.8, .22, 6.2, MOLDURA | verdeCns)
       for (const d of [-4.2, -1.6, 1.1]) g.caja(fn - 2.4, (base + y0 + 3.1) / 2, d, .24, y0 + 3.1 - base, .24, MOLDURA | verdeCns)
+      // Letrero de urgencias colgado del canto (Street View, Sargento Flores).
+      g.caja(fn - 2.86, y0 + 2.92, -1.6, .06, .62, 2.5, CARTEL | 0xb8323c)
     }, {
       cotaAbsoluta: true,
+      inscripciones: (escribir) => escribir('EMERGENCIAS', 2.1, .3, 0xf4f1ea, (u, v) => [-L / 2 - 2.9, y0 + 2.92 + v, -1.6 + u]),
       cercano: (g) => {
         // Barandillas metálicas en las galerías del hastial norte + extractores en la cumbrera.
         const fn = -L / 2
