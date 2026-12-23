@@ -33,7 +33,7 @@ if (vEsHoja > .5) {
   diffuseColor.rgb *= mix(1., vArbol.y, .5);
   // Pie encalado: el borde sube y baja con los surcos y abajo se ensucia.
   float surco = dot(texture2D(map, vMapUv).rgb, vec3(.33));
-  float borde = vArbol.z + .1 * sin(vMapUv.x * 171.) + .05 * sin(vMapUv.x * 402. + 2.) + .12 * (surco - .4);
+  float borde = vArbol.z + .022 * sin(vMapUv.x * 171.) + .014 * sin(vMapUv.x * 402. + 2.) + .2 * (surco - .4);
   float cal = step(.02, vArbol.z) * smoothstep(borde + .035, borde - .035, vAltura);
   cal *= .5 + .5 * smoothstep(.04, .42, vAltura + surco * .3);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.83, .81, .75) * (.58 + .62 * surco), cal * .93);

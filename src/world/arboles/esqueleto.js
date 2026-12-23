@@ -18,7 +18,7 @@ const perpendicular = (d) => unidad(cruz(d, Math.abs(d[1]) > 0.94 ? [1, 0, 0] : 
 // Fracción de piezas pequeñas que guarda cada nivel de detalle. Las de
 // aHoja.w mayor desaparecen antes; el sombreador ya las ha encogido a cero
 // cuando se cambia de nivel.
-export const NIVELES = [1, 0.46, 0.2, 0.075]
+export const NIVELES = [1, 0.3, 0.085]
 const PRIORIDAD_MAXIMA = 0.86
 // Las mallas se guardan en unidades de ESCALA metros para caber en 16 bits.
 export const ESCALA = 16
@@ -166,7 +166,7 @@ export class Modelo {
     for (let i = 0; i < 2; i++) caras.push(filas[i][0], filas[i][1], filas[i + 1][0], filas[i + 1][0], filas[i][1], filas[i + 1][1])
     this.grupo(caras, prioridad)
   }
-  // Atributos compactos (28 bytes por vértice) comunes a los cuatro niveles.
+  // Atributos compactos (28 bytes por vértice) comunes a todos los niveles.
   terminar(nombre) {
     const total = this.v.length / 15
     const i16 = new Int16Array(total * 10), i8 = new Int8Array(total * 4), u8 = new Uint8Array(total * 4)

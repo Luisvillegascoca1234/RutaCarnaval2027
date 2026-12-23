@@ -108,8 +108,7 @@ function preparar(a) {
     q.alto = q.h
     giro.setFromAxisAngle(eje, vuelta)
     // Lejos no se distinguen los ejemplares: comparten modelo y llamada de dibujo.
-    const comun = q.modelo % 2
-    q.formas = [q.modelo, comun, 0, 0].map((i) => {
+    q.formas = [q.modelo, 0, 0].map((i) => {
       const mod = modelo(q.especie, i, isPhone() ? 0.6 : 1), s = q.h / mod.alto
       // La altura se respeta. La copa engorda algo menos de lo que crece.
       const a0 = s ** 0.86 * grueso, a1 = a0 * oval
@@ -250,7 +249,7 @@ function repartir(escena, camara) {
     esfera.center.set(q.x, y + q.alto * 0.5, q.z)
     esfera.radius = q.radio + PASO + d * HOLGURA
     const visto = campo.intersectsSphere(esfera)
-    if (plano < SOMBRA) juego(q, 2).sombra.push(q)
+    if (plano < SOMBRA) juego(q, 1).sombra.push(q)
     if (!visto && plano > CERCA) continue
     const parte = q.parte = min(1, max(0.05, ((pleno * (q.alto / 6) ** 0.5) / max(d - q.radio * 0.5, 0.1)) ** 1.1))
     let n = NIVELES.length - 1
@@ -270,7 +269,7 @@ function repartir(escena, camara) {
     s.visible = j.sombra.length > 0
     if (s.visible) {
       s.userData.todos = j.sombra.length
-      llenar(s, 2, j.sombra, ninguno)
+      llenar(s, 1, j.sombra, ninguno)
     }
   }
 }
