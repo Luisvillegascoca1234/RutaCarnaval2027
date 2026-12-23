@@ -44,15 +44,10 @@ function maceta(g,x,z,oval=false){
       g.paño(p(i,lo),p(i,hi),p(i+1,hi),p(i+1,lo),c)
     g.paño(p(i,.745),p(i,.745,.175),p(i+1,.745,.175),p(i+1,.745),cal)
     g.paño(p(i,.745,.175),p(i,.602,.175),p(i+1,.602,.175),p(i+1,.745,.175),rojo)
-    g.paño(p(i,.602,.175),p(i+1,.602,.175),[x,h+.62,z],[x,h+.62,z],0x6f5643)
   }
+  g.verde.parche(Array.from({length:12},(_,i)=>p(i*2,.625,.18)),{desgaste:.8,seco:.8,maleza:.05,orilla:.16})
   if(!oval){
-    g.tubo(x,h+.884,z,.044,.605,tronco)
-    g.globo(x,h+1.41,z,.619,verde,.712)
-    for(let i=0;i<5;i++){
-      const [s,k,d]=p(i*4.8,1.35+.21*Math.sin(i*3.1+x),.506)
-      g.globo(s,k,d,.296,[0x6d7942,0x5c703e,0x566335][i%3],.333)
-    }
+    g.verde.recortado(x,h+.6,z,[.66,1.12+.12*Math.sin(x),.64],{especie:'ligustro',pie:.24,giro:x})
     return
   }
   g.tubo(x,h+1.139,z,.119,1.153,tronco)

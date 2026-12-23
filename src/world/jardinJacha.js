@@ -8,13 +8,17 @@ import {
   porticoJachaCartel,
 } from './plazuelaJacha'
 
-const { PI, sin, cos } = Math
+const { PI, sin, cos, abs } = Math
 const terracotta = 0xb85e4b,
-  stone = 0xefe4cb,
-  leaf = 0x627342
+  stone = 0xefe4cb
 
 // Mural curvo al norte de la pileta, abierto hacia el sur (theta ≈ π en CylinderGeometry).
 const arc = { x: 4.5, z: -21.4, r: 6.2, start: 2.22, length: 1.88 }
+
+// Pies de los arbolitos y cardones: ahí la hierba no cierra.
+const CEPAS = [
+  [-36.5, 0.81], [-19.5, 0.81], [-9.2, 0.81], [8.5, 0.8], [12.5, 0.8], [24, 0.72], [-13, 0.85],
+].map(([v, d]) => [uBordeEste(v) - d, v, 0.8]).concat([[-3.35, -24, 0.8], [-3.35, -13, 0.8], [-3.4, 12.5, 0.8]])
 
 function paint() {
   const el = document.createElement('canvas')
@@ -218,7 +222,7 @@ export function muralJacha(parent) {
 }
 
 export function jardin(b, block, lamp) {
-  const { box, orb, beam, round } = b
+  const { box, orb, beam, round, verde } = b
   const { x, z, r, start, length } = arc
   const y0 = 0.14
 
@@ -235,7 +239,6 @@ export function jardin(b, block, lamp) {
     band(r, 2.38, 0.28, 4.14, 0x564948)
     band(r, 4.5, 0.36, 0.1, stone)
     band(r, 0.25, 0.42, 0.28, terracotta)
-    band(r + 0.72, y0 + 0.18, 1.15, 0.3, leaf)
     band(r + 1.25, y0 + 0.2, 0.18, 0.36, terracotta)
     band(r + 1.25, y0 + 0.4, 0.24, 0.06, stone)
     for (let j = 0; j < 2; j++) {
@@ -250,6 +253,15 @@ export function jardin(b, block, lamp) {
       beam(stone, p(0, y0 + 0.94), p(0.5, y0 + 0.84), 0.014, 4)
     }
     if (i % 2 === 0) block(x + (r + 0.55) * sin(a), z + (r + 0.55) * cos(a), 0.95)
+  }
+
+  // Arriate al pie del mural, con matas sueltas contra el muro.
+  const pie = (d) => Array.from({ length: 13 }, (_, i) => start + (length * i) / 12).map((a) => [x + d * sin(a), y0 + 0.32, z + d * cos(a)])
+  verde.lecho(pie(r + 0.16), pie(r + 1.17), { desgaste: 0.42, seco: 0.5, maleza: 0.05 })
+  for (let i = 0; i < 9; i++) {
+    const a = start + length * (0.07 + i * 0.108 + 0.03 * sin(i * 5.1)), d = r + 0.5 + 0.16 * sin(i * 3.7)
+    if (i % 3 === 1) verde.flores(x + d * sin(a), y0 + 0.33, z + d * cos(a), 0.36, 0.42, i % 2 ? 0xd9b23f : 0xc4584f)
+    else verde.vaso(x + d * sin(a), y0 + 0.31, z + d * cos(a), 0.7 + 0.35 * abs(sin(i * 2.3)))
   }
 
   // Pileta circular y pirámide truncada frente al mural curvo.
@@ -302,7 +314,9 @@ export function jardin(b, block, lamp) {
     ]
     box(terracotta, cx, y0 + 0.2, cz, width, 0.38, len, 0, yaw)
     box(stone, cx, y0 + 0.41, cz, width + 0.08, 0.065, len + 0.08, 0, yaw)
-    box(leaf, cx, y0 + 0.45, cz, width - 0.2, 0.03, len - 0.14, 0, yaw)
+    // Cada jardinera lleva su riego: unas verdes, otras peladas.
+    const riego = abs(sin(cx * 3.1 + cz * 1.7)), orilla = (d) => [-0.5, -0.17, 0.17, 0.5].map((k) => p(k * (len - 0.1), y0 + 0.46, d * (width / 2 - 0.07)))
+    verde.lecho(orilla(-1), orilla(1), { desgaste: 0.16 + 0.3 * riego, seco: 0.25 + 0.5 * abs(sin(cz * 0.9)), troncos: CEPAS })
     const n = Math.max(4, Math.round(len / 0.42))
     const half = width * 0.44
     for (let i = 0; i < n; i++) {
@@ -363,43 +377,22 @@ export function jardin(b, block, lamp) {
     [uBordeEste(24.0) - 0.72, 24.0, 2.25, -0.5],
     [uBordeEste(-13.0) - 0.85, -13.0, 2.35, 0.9],
   ]) {
-    round(0x4a6536, cx, y0 + 0.42 + h * 0.5, cz, 0.115, h, 0.095, 8)
-    orb(0x5b7843, cx, y0 + 0.42 + h, cz, 0.098, 0.12, 0.098)
-    for (const s of [-1, 1]) {
-      const bh = y0 + 0.42 + h * (s > 0 ? 0.48 : 0.62)
-      const a = ang + (s > 0 ? 0 : PI * 0.85)
-      const rx = cx + sin(a) * 0.24,
-        rz = cz + cos(a) * 0.24
-      beam(0x4a6536, [cx, bh, cz], [rx, bh + 0.16, rz], 0.072, 6)
-      round(0x53703d, rx, bh + 0.52, rz, 0.075, 0.72, 0.064, 7)
-      orb(0x5e7c46, rx, bh + 0.88, rz, 0.068, 0.085, 0.068)
-    }
+    verde.cactus(cx, y0 + 0.42, cz, h, { giro: ang, radio: 0.12 })
   }
 
-  // Setos recortados bajos en el sector norte junto al mural.
+  // Setos recortados bajos en el sector norte junto al mural: paños de tijera
+  // de largo y altura desiguales, con algún hueco.
   for (const [a, d, len, angle] of [
     [9.4, -45.2, 6.0, 1.38],
     [-0.5, -47.2, 4.6, 1.38],
     [13.2, -35.5, 6.2, YAW_BORDE_ESTE],
     [-3.35, -39.5, 6.0, 0],
   ]) {
-    for (let i = 0; i < len * 3; i++) {
-      const u = i / 3 - len / 2,
-        sx = a + sin(angle) * u,
-        sz = d + cos(angle) * u
-      box(0x5b5336, sx, y0 + 0.52, sz, 0.07, 0.72, 0.07)
-      for (let j = 0; j < 3; j++)
-        orb(
-          [0x4b5c2e, 0x667338, 0x778240][(j + i) % 3],
-          sx + 0.18 * sin(i * 3 + j),
-          y0 + 0.92 + j * 0.1,
-          sz + 0.2 * cos(i + j * 5),
-          0.38,
-          0.36 + 0.08 * cos(i * 63),
-          0.36,
-          0,
-          i,
-        )
+    for (let u = -len / 2, i = 0; u < len / 2 - 0.5; i++) {
+      const l = Math.min(1.15 + 0.7 * abs(sin(i * 2.7 + a)), len / 2 - u), h = 0.82 + 0.2 * sin(i * 4.1 + d)
+      const q = (t) => [a + sin(angle) * t, y0 + 0.44, d + cos(angle) * t]
+      verde.seto(q(u), q(u + l), 0.74 + 0.08 * sin(i * 3.3), h, { especie: 'ligustro' })
+      u += l + (i % 3 === 1 ? 0.34 : -0.05)
     }
   }
 
@@ -477,35 +470,31 @@ export function jardin(b, block, lamp) {
     lamp(lx, lz)
 }
 
-export function medianVillarroel({ box, round, orb }, block) {
+export function medianVillarroel({ box, round, verde }, block) {
   for (const s of [-1, 1]) {
     const z = s * 8.6
     round(0xb3a697, 0, 0.09, z, 4.78, 0.15, 4.78, 32)
     round(terracotta, 0, 0.216, z, 3.22, 0.168, 3.22, 32)
     round(stone, 0, 0.326, z, 3.24, 0.064, 3.24, 32)
-    round(leaf, 0, 0.372, z, 3.048, 0.081, 3.048, 32)
   }
   for (const [col, y, w, h] of [
     [0xb3a697, 0.092, 9.56, 0.15],
     [terracotta, 0.217, 6.44, 0.168],
     [stone, 0.329, 6.48, 0.064],
-    [leaf, 0.38, 6.123, 0.066],
   ])
     box(col, 0, y, 0, w, h, 17.21)
-  for (let i = 0; i < 80; i++) {
-    const z = 8.9 * sin(84.6 * i),
-      x = 1.06 * cos(4.69 * i)
-    orb(
-      [0x536430, 0x747c46, 0x727344, 0x626637][i % 4],
-      x,
-      0.372,
-      z,
-      1.79,
-      0.913 - 0.347 * Math.abs(x),
-      1.96,
-      0,
-      sin(i) * 0.34,
-    )
+  // Césped con la forma del murete y macizos de arbusto que no se repiten.
+  const perfil = [-1, 1].map((k) => {
+    const vuelta = (z, d) => [0.2, 0.55, 0.9, 1.25, PI / 2].map((t) => [k * 3.02 * sin(t), 0.385, z + d * 3.02 * cos(t)])
+    return [...vuelta(-8.6, -1), ...vuelta(8.6, 1).reverse()]
+  })
+  verde.lecho(...perfil, { desgaste: 0.24, seco: 0.42, maleza: 0.05 })
+  for (let i = 0; i < 26; i++) {
+    const z = -10.4 + 0.82 * i + 0.3 * sin(i * 5.3), ancho = 1.9 * Math.sqrt(Math.max(0.2, 1 - Math.max(0, abs(z) - 8.6) / 3)), x = ancho * sin(i * 2.4)
+    if (i % 4 === 0) verde.recortado(x, 0.36, z, [0.62, 0.85, 0.6], { especie: 'ligustro' })
+    else if (i % 4 === 2) verde.flores(x, 0.37, z, 0.5, 0.45, [0xd9b23f, 0xc4584f, 0xe3dccb][i % 3])
+    else if (i % 5 === 1) verde.mata(x, 0.37, z, 0.62, { paja: 'verde' })
+    else verde.vaso(x, 0.36, z, 0.8 + 0.45 * abs(sin(i * 1.9)))
   }
   for (let j = -8; j <= 8; j += 2) block(0, j, 3.071)
 }

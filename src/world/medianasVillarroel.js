@@ -12,7 +12,6 @@
 import { arriate, suelo } from './este/plazas'
 import { lienzo } from './este/piezas'
 import { parquesVillarroel } from './anchosVillarroel'
-import { random } from './path'
 
 const rojo = 0xb23a36
 const muroRojo = 0xa94a40
@@ -24,19 +23,6 @@ const madera = 0x7a5b44
 const hierro = 0x2f3133
 const cordon = 0xb26256
 const juntaPiso = 0xb49c92
-const tierraBase = 0x8e795e
-const tierraOscura = 0x7e6a52
-const tierraClara = 0x9b866a
-const hierbaA = 0x6b7c43
-const hierbaB = 0x748248
-const hierbaSeca = 0x84824e
-
-function tinte(col, f) {
-  const r = Math.min(255, Math.max(0, Math.round(((col >> 16) & 255) * f)))
-  const g = Math.min(255, Math.max(0, Math.round(((col >> 8) & 255) * f)))
-  const b = Math.min(255, Math.max(0, Math.round((col & 255) * f)))
-  return (r << 16) | (g << 8) | b
-}
 
 // Contornos achaflanados de las cuatro medianas ajardinadas del este para que
 // cityCore.js pinte su suelo con walkMat (adoquín pequeño, cero texturas nuevas).
@@ -101,12 +87,12 @@ function bancoMediana({ caja }, s, d, lado) {
   for (const k of [-0.68, 0.68]) caja(s + k, 0.28, d, 0.07, 0.42, 0.42, hierro)
 }
 
-// Mata orgánica de tres brotes bajos para evitar volúmenes geométricos sueltos.
-function mataCompuesta({ globo }, s, y, d, k = 0) {
-  const tonos = [0x546c38, 0x607740, 0x6b7f46]
-  globo(s, y + 0.11, d, 0.25, tonos[k % 3], 0.14)
-  globo(s + 0.2, y + 0.08, d + 0.13, 0.2, tonos[(k + 1) % 3], 0.11)
-  globo(s - 0.18, y + 0.09, d - 0.11, 0.19, tonos[(k + 2) % 3], 0.1)
+// Colores de flor de cada arriate.
+const macizo = (k) => [[0xd9b23f, 0xe2dccb], [0xc4494a, 0xd9b23f], [0xe2dccb, 0xd98a94], [0xc4584f, 0xe2dccb]][k % 4]
+
+// Tres matas de pasto juntas, algo más altas que el césped que las rodea.
+function mataCompuesta({ verde }, s, y, d, k = 0) {
+  for (const [u, v, h] of [[0, 0, 0.27], [0.2, 0.13, 0.2], [-0.18, -0.11, 0.23]]) verde.mata(s + u, y - 0.02, d + v, h + (k % 3) * 0.03, { hojas: 5, tono: k % 3 ? 0xa1b172 : 0xb2b777 })
 }
 
 // Remate superior fino (~5,5 cm de espesor y 25 cm de ancho) sobre un contorno de murete.
@@ -199,44 +185,6 @@ function bloquearArriate(obstaculo, fuera, dentro) {
   for (let s = sMin; s <= sMax; s += 1.4) obstaculo(s, dMid, 1.15)
 }
 
-// Pequeña mancha orgánica irregular pegada a la superficie yFn(s, d) sin flotar ni proyectar bordes.
-function brizna(paño, s, d, yFn, w, a, col) {
-  const x = Math.cos(a) * w
-  const z = Math.sin(a) * w
-  const pts = [
-    [s - z * 0.58, d + x * 0.58],
-    [s + x, d + z],
-    [s + z * 0.65, d - x * 0.65],
-    [s - x * 0.88, d - z * 0.88],
-  ]
-  paño(
-    [pts[0][0], yFn(pts[0][0], pts[0][1]), pts[0][1]],
-    [pts[1][0], yFn(pts[1][0], pts[1][1]), pts[1][1]],
-    [pts[2][0], yFn(pts[2][0], pts[2][1]), pts[2][1]],
-    [pts[3][0], yFn(pts[3][0], pts[3][1]), pts[3][1]],
-    col,
-  )
-}
-
-// Textura orgánica de césped altiplánico y calvas de tierra pisada sobre un arriate amurallado.
-function texturaTierraEnArriate({ paño, tubo }, a, b, dFuera, dDentro, y, seed, conArbol = false) {
-  const r = random(seed)
-  const dir = Math.sign(dFuera - dDentro)
-  const ancho = Math.abs(dFuera - dDentro)
-  // Motas bajas y pegadas al suelo (2-5 mm) rompiendo el relleno plano del arriate.
-  let j = 0
-  for (let s = a + 1.0; s < b - 1.0; s += 0.36 + r() * 0.34, j++) {
-    const borde = s < a + 2.1 || s > b - 2.1 ? 0.45 : 0.24
-    const d = dDentro + dir * (borde + r() * Math.max(0.4, ancho - borde - 0.3))
-    const w = 0.1 + r() * 0.15
-    const p = r()
-    const col = p < 0.2 ? tinte(tierraBase, 0.94 + 0.1 * r()) : p < 0.5 ? tinte(hierbaSeca, 0.92 + 0.14 * r()) : tinte(hierbaA, 0.9 + 0.18 * r())
-    const y0 = y + 0.002 + (j % 3) * 0.001
-    brizna(paño, s, d, () => y0, w, r() * Math.PI, col)
-  }
-  if (conArbol) tubo((a + b) * 0.5, y + 0.012, dFuera - dir * 1.43, 0.62, 0.025, tierraOscura)
-}
-
 // Talud abierto de césped irregular con borde de tierra pisada junto al cordón
 // y murete rojo interior separando el paseo adoquinado (panorámica Av. Brasil).
 function geometriaTalud(a, b, m, lado) {
@@ -253,14 +201,9 @@ function geometriaTalud(a, b, m, lado) {
 }
 
 function dibujarTaludIrregular(g, a, b, m, lado, seed, conArbol = false) {
-  const { paño, tubo, globo } = g
-  const r = random(seed)
   const { dExt, dInt, muretePts } = geometriaTalud(a, b, m, lado)
   mureteAbierto(g, muretePts, 0.42)
 
-  const L = b - a
-  const segs = Math.max(18, Math.round(L / 0.45))
-  const sPts = Array.from({ length: segs + 1 }, (_, i) => a + (L * i) / segs)
   const dMuro = (s) => {
     if (s < a + 1.35) {
       const t = Math.max(0, (s - a - 0.2) / 1.15)
@@ -273,132 +216,13 @@ function dibujarTaludIrregular(g, a, b, m, lado, seed, conArbol = false) {
     return dInt
   }
 
-  // Perfil ondulado y natural del borde de césped (tierra pisada en esquinas y orilla del cordón).
-  const f1 = 1.8 + r() * 1.2
-  const f2 = 4.5 + r() * 2.4
-  const f3 = 8.5 + r() * 3.0
-  const ph1 = r() * 6.28
-  const ph2 = r() * 6.28
-  const ph3 = r() * 6.28
-  const dCespedExt = sPts.map((s, i) => {
-    const u = i / segs
-    const esquina = Math.exp(-u * 8.5) + Math.exp(-(1 - u) * 8.5)
-    const onda =
-      0.26 * Math.sin(u * Math.PI * f1 + ph1) +
-      0.16 * Math.sin(u * Math.PI * f2 + ph2) +
-      0.09 * Math.sin(u * Math.PI * f3 + ph3)
-    const retiro = Math.max(0.16, 0.48 + esquina * 0.85 + onda)
-    return dExt - lado * retiro
+  // Lomo suave desde el cordón hasta el pie del murete, pelado en la orilla
+  // por donde se pisa. Cada talud lleva su propia mezcla.
+  const cortes = [a, a + 0.2, a + 1.35, b - 1.35, b - 0.2, b]
+  g.verde.lecho(cortes.map((s) => [s, 0.18, dExt]), cortes.map((s) => [s, 0.272, dMuro(s)]), {
+    desgaste: 0.24 + (seed % 7) * 0.035, seco: 0.3 + (seed % 5) * 0.09, orilla: 0.55, bombeo: 0.05, borde: [0.42, 0.16], maleza: 0.05, flor: seed % 2 ? macizo(seed) : undefined,
+    troncos: conArbol ? [[(a + b) * 0.5, lado * (m - 1.65), 1.1]] : [],
   })
-  const dCespedInt = sPts.map((s, i) => {
-    const u = i / segs
-    const m0 = dMuro(s)
-    const retiro = (u < 0.08 || u > 0.92 ? 0.34 : 0.1) + 0.07 * (0.5 + 0.5 * Math.sin(u * Math.PI * 5 + ph2))
-    return m0 + lado * retiro
-  })
-
-  // Altura continua del talud (suave lomo desde el cordón hacia el pie del murete).
-  const yTalud = (s, d) => {
-    const m0 = dMuro(s)
-    const denom = m0 - dExt
-    const frac = Math.abs(denom) > 0.05 ? Math.max(0, Math.min(1, (d - dExt) / denom)) : 0.5
-    return 0.162 + 0.118 * Math.sin(frac * Math.PI * 0.72)
-  }
-
-  for (let i = 0; i < segs; i++) {
-    const s0 = sPts[i]
-    const s1 = sPts[i + 1]
-    const m0 = dMuro(s0)
-    const m1 = dMuro(s1)
-    // Base continua de tierra pisada (tono cálido uniforme con suave variación orgánica).
-    suelo(
-      paño,
-      [
-        [s0, dExt, 0.162],
-        [s1, dExt, 0.162],
-        [s1, m1, yTalud(s1, m1)],
-        [s0, m0, yTalud(s0, m0)],
-      ],
-      0.2,
-      tinte(tierraBase, 0.96 + 0.06 * r()),
-    )
-    // Manto irregular de césped encima, dejando a la vista la tierra pisada en orilla y cabeceras.
-    const c0 = dCespedExt[i]
-    const c1 = dCespedExt[i + 1]
-    const n0 = dCespedInt[i]
-    const n1 = dCespedInt[i + 1]
-    if (lado * (c0 - n0) > 0.16 && lado * (c1 - n1) > 0.16) {
-      const colH = tinte(hierbaA, 0.97 + 0.05 * r())
-      suelo(
-        paño,
-        [
-          [s0, c0, yTalud(s0, c0) + 0.005],
-          [s1, c1, yTalud(s1, c1) + 0.005],
-          [s1, n1, yTalud(s1, n1) + 0.006],
-          [s0, n0, yTalud(s0, n0) + 0.006],
-        ],
-        0.24,
-        colH,
-      )
-    }
-  }
-
-  // Dos calvas orgánicas de tierra pisada pegadas a la rasante del talud (sin flotar).
-  for (let c = 0; c < 2; c++) {
-    const sc = a + L * (0.27 + c * 0.44 + (r() - 0.5) * 0.08)
-    const dc = lado * (m - 1.5 - r() * 0.65)
-    const rx = 0.42 + r() * 0.34
-    const rz = 0.24 + r() * 0.2
-    const pts = Array.from({ length: 6 }, (_, i) => {
-      const ang = (i * Math.PI * 2) / 6 + r() * 0.35
-      const rad = 0.78 + r() * 0.35
-      const sx = sc + Math.cos(ang) * rx * rad
-      const dz = dc + Math.sin(ang) * rz * rad
-      return [sx, dz, yTalud(sx, dz) + 0.009]
-    })
-    suelo(paño, pts, 0.24, c % 2 ? tierraBase : tierraClara)
-  }
-
-  // Motas finas y matas bajas rasantes al talud rompiendo la línea entre hierba y tierra pisada.
-  let k = 0
-  for (let s = a + 0.6; s < b - 0.6; s += 0.32 + r() * 0.28, k++) {
-    const u = (s - a) / L
-    const idx = Math.min(segs - 1, Math.floor(u * segs))
-    const f = u * segs - idx
-    const cEdge = dCespedExt[idx] * (1 - f) + dCespedExt[idx + 1] * f
-    const nEdge = dCespedInt[idx] * (1 - f) + dCespedInt[idx + 1] * f
-    // Pequeños mechones y briznas rasantes pegados exactamente a yTalud (3-5 mm).
-    const dBorde = cEdge + lado * ((r() - 0.5) * 0.28)
-    const dy = 0.008 + (k % 3) * 0.001
-    const colB =
-      r() < 0.38
-        ? tinte(tierraBase, 0.94 + 0.1 * r())
-        : tinte(r() < 0.45 ? hierbaSeca : hierbaB, 0.9 + 0.16 * r())
-    brizna(paño, s, dBorde, (sx, dz) => yTalud(sx, dz) + dy, 0.09 + r() * 0.12, r() * Math.PI, colB)
-
-    // Algún manojo bajo 3D de pasto altiplánico en el borde irregular (sin sombras flotantes).
-    if (k % 5 === 0) {
-      const dm = cEdge - lado * (0.1 + r() * 0.25)
-      globo(s, yTalud(s, dm) + 0.02, dm, 0.14 + r() * 0.06, r() < 0.4 ? hierbaSeca : hierbaA, 0.055)
-    }
-
-    if (lado * (cEdge - nEdge) > 0.45 && r() < 0.55) {
-      const dMid = nEdge + (cEdge - nEdge) * (0.18 + r() * 0.64)
-      const p = r()
-      const colM =
-        p < 0.25
-          ? tinte(tierraBase, 0.94 + 0.1 * r())
-          : p < 0.6
-            ? tinte(hierbaSeca, 0.92 + 0.14 * r())
-            : tinte(hierbaA, 0.9 + 0.18 * r())
-      brizna(paño, s, dMid, (sx, dz) => yTalud(sx, dz) + 0.009 + (k % 3) * 0.001, 0.1 + r() * 0.14, r() * Math.PI, colM)
-    }
-  }
-  if (conArbol) {
-    const sc = (a + b) * 0.5
-    const dc = lado * (m - 1.65)
-    tubo(sc, yTalud(sc, dc) + 0.012, dc, 0.65, 0.025, tierraOscura)
-  }
 }
 
 // Juntas finas de expansión enmarcando el paseo central y cabeceras del adoquín rosado.
@@ -515,19 +339,16 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
       for (let i = 0; i < n; i++) {
         const a = margen + i * paso + 0.6
         const b = a + paso - 3.6
-        const verdeS = i % 2 ? hierbaA : hierbaB
-        const verdeN = i % 2 ? hierbaB : hierbaA
         const fueraS = [[a, m - 0.22], [b, m - 0.22]]
         const dentroS = [[a + 1.5, 1.75], [b - 1.5, 1.75]]
         arriate(g, fueraS, dentroS, {
           h: 0.44,
           muro: muroRojo,
           junta: muroRojo,
-          relleno: verdeS,
           llagas: juntaBlanca,
+          siembra: { desgaste: 0.2 + ((i * 5 + semillas * 3) % 7) * 0.045, seco: 0.3 + ((i * 3 + semillas) % 5) * 0.1, flor: macizo(i + semillas), troncos: (i + semillas) % 2 ? [] : [[(a + b) / 2, m - 1.65, 1.1]] },
         })
         remateContorno(g, [...fueraS, ...[...dentroS].reverse()], 0.44, true, 0.1)
-        texturaTierraEnArriate(g, a, b, m - 0.22, 1.75, 0.38, 9101 + semillas * 97 + i * 13, (i + semillas) % 2 === 0)
         mataCompuesta(g, a + (b - a) * 0.24, 0.39, m - 1.55, i)
         mataCompuesta(g, a + (b - a) * 0.76, 0.39, m - 1.65, i + 1)
 
@@ -548,11 +369,10 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
               h: 0.44,
               muro: muroRojo,
               junta: muroRojo,
-              relleno: verdeN,
               llagas: juntaBlanca,
+              siembra: { desgaste: 0.24 + ((i * 4 + semillas * 5) % 7) * 0.045, seco: 0.35 + ((i + semillas * 2) % 5) * 0.09, flor: macizo(i * 2 + semillas), troncos: arbolN ? [[(aN + bN) / 2, -m + 1.65, 1.1]] : [] },
             })
             remateContorno(g, [...fueraN, ...[...dentroN].reverse()], 0.44, true, 0.1)
-            texturaTierraEnArriate(g, aN, bN, -m + 0.22, -1.75, 0.38, 7207 + semillas * 83 + i * 17, arbolN)
             mataCompuesta(g, aN + (bN - aN) * 0.26, 0.39, -m + 1.55, i + 2)
             mataCompuesta(g, aN + (bN - aN) * 0.74, 0.39, -m + 1.45, i)
           }
@@ -591,15 +411,10 @@ function medianaAngosta(largo, ancho = 3.0) {
         lienzo(paño, q, p, 0, 0.22, 0xa89f96)
       })
       for (const d of [-m + 0.08, m - 0.08]) caja(largo / 2, 0.22, d, largo - ch * 2, 0.06, 0.16, 0xb8aca0)
-      const segs = Math.max(4, Math.round(largo / 12))
-      for (let i = 0; i < segs; i++) {
-        const s0 = ch + (i * (largo - ch * 2)) / segs
-        const s1 = ch + ((i + 1) * (largo - ch * 2)) / segs
-        const col = i % 3 === 0 ? hierbaSeca : i % 2 ? hierbaA : hierbaB
-        paño([s0, 0.22, -m + 0.16], [s1, 0.22, -m + 0.16], [s1, 0.3, 0], [s0, 0.3, 0], col)
-        paño([s0, 0.3, 0], [s1, 0.3, 0], [s1, 0.22, m - 0.16], [s0, 0.22, m - 0.16], col)
-        if (i % 2 === 0) mataCompuesta(g, (s0 + s1) * 0.5, 0.26, 0, i)
-      }
+      const troncos = Array.from({ length: nArboles }, (_, i) => [9 + (i * (largo - 18)) / Math.max(1, nArboles - 1), 0, 1.1])
+      g.verde.lecho([[ch, 0.238, -m + 0.16], [largo - ch, 0.238, -m + 0.16]], [[ch, 0.238, m - 0.16], [largo - ch, 0.238, m - 0.16]],
+        { desgaste: 0.36, seco: 0.55, bombeo: 0.08, troncos, maleza: 0.05 })
+      for (let s = 6; s < largo - 4; s += 13) mataCompuesta(g, s, 0.29, (s % 3) * 0.2 - 0.2, Math.round(s))
       suelo(paño, [[0, 0], [ch, -m], [ch, m]], 0.22, 0x9e958a)
       suelo(paño, [[largo, 0], [largo - ch, m], [largo - ch, -m]], 0.22, 0x9e958a)
       for (let i = 0; i < nFarolas; i++) {
@@ -715,6 +530,7 @@ function tramoMediana(conjunto, { p0, p1, ancho, colision, semillas, norteAbiert
           globo: (s, y, d, ...rest) => g.globo(sh(s), y, d, ...rest),
           paño: (a, b, c, d, col) => g.paño(pt(a), pt(b), pt(c), pt(d), col),
           viga: (a, b, ...rest) => g.viga(pt(a), pt(b), ...rest),
+          verde: g.verde.desde(-mitad, 0, 0),
         })
       }
     },

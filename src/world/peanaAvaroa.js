@@ -43,16 +43,16 @@ function jardin(g){
     const [s,,d]=p(a(i),radio,0)
     return [s,nivel(s,d)+terrenoAvaroa(s,d)+h,d]
   }
+  g.verde.parche(Array.from({length:18},(_,i)=>punto(i*2,.13)),{desgaste:.14,seco:.28})
   for(let i=0;i<36;i++){
-    g.paño(punto(i,.12),[x,y+.12,z],[x,y+.12,z],punto(i+1,.12),0x788849)
     pretil(g,punto(i,.181),punto(i+1,.181),.176,.226,rojo)
     const q=t=>p(a(i+t),radio,.168+1.47*t*(1-t))
     for(let j=0;j<4;j++)g.viga(q(j/4),q((j+1)/4),.019,0x697335)
     if(i%6<3)continue
     for(const v of lados){
       const m=a(i+v*.205),r=2.095+v*.316
-      g.globo(...p(m,r,.344),.279,i%2?0x61732f:0x50622b,.32)
-      g.globo(...p(m,r,.637),.079,i%2?0xe3b855:0xad493d,.067)
+      if(v>0)g.verde.recortado(...p(m,r,.1),[.3,.5,.29],{especie:'ligustro'})
+      else g.verde.flores(...p(m,r,.12),.29,.4,i%2?0xd9b23f:0xc4494a)
     }
   }
 }

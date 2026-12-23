@@ -1,4 +1,5 @@
 import { ventana } from './carpinteria'
+import { cespedVivo, setoVivo } from './jardinFachada'
 
 const cal=0xf6f5ef, gris=0xc6cdd0, sombra=0x90999f, zocalo=0x80868a
 const reja=0x373c3b, cobre=0xa57f4f, teja=0xc77b60, oscuro=0x9b4d3f
@@ -194,8 +195,12 @@ function colegioBolivar(g,detalle){
  if(!detalle) {
    box(m,.157,-6.942,W-.367,.051,14.033,0xa6a792)
    for(const k of lados){
-     box(m+k*22.923,.202,-7.366,35.704,.077,14.117,0x849063)
-     box(m+k*22.816,.271,-.824,35.964,.096,.843,0x5a703d)
+     // La esquina de la primera ala no es a escuadra: el jardín se recoge.
+     const r=k<0?1:0
+     box(m+k*22.923+.85*r,.202,-7.366,35.704-1.7*r,.077,14.117,0x849063)
+     box(m+k*22.816+.45*r,.271,-.824,35.964-.9*r,.096,.843,0x5a703d)
+     cespedVivo(g,m+k*22.9-17.8+r,m+k*22.9+17.8,-1.26,-14.3,.24,0x849063,.24,-.7*r)
+     setoVivo(g,m+k*22.816-17.9+.9*r,m+k*22.816+17.9,.24,-.824,.7,.42,{especie:'boj'})
    }
    box(m,.186,-1.191,8.833,.046,2.891,0xb8afa4)
  }

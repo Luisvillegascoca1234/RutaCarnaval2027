@@ -2,6 +2,7 @@ import {banderola} from './localesCentro'
 import {ventana} from './carpinteria'
 import {rejas} from './edificiosPagador'
 import {abierto} from './centroObstaculos'
+import { cespedVivo } from './jardinFachada'
 export {abierto}
 
 const cal=0xf3eee2, blanco=0xe8e7df, gris=0x8d8982, metal=0x464441, nogal=0x653e32
@@ -274,6 +275,7 @@ function ferrocarril(g,detalle){
       if(!alto||i===centro)continue
       const color=0x526047
       box(x,.236,2.206,b,.194,1.985,0x758248)
+      cespedVivo(g,x-b/2,x+b/2,3.17,1.22,.333,0x758248)
       for(const d of [1.147,3.242]){
         box(x,.224,d,b,.19,.149,gris)
         for(const h of [.516,.844])box(x,h,d,b,.043,.037,color)
@@ -284,8 +286,8 @@ function ferrocarril(g,detalle){
         }
       }
       if(i===1||i===5){
-        g.round(x,.326,1.53,2.26,.092,nogal)
-        for(let j=0;j<4;j++)g.round(x,.786+j*.301,1.124+j*.304,2.26,[.322,.752,.858,.647][j],j>1?0x52674c:0x4a5940,[.755,.844,.671,.247][j])
+        // Bola podada sobre un pie corto.
+        g.planta('recortado',[[x,.33,2.26]],[.82,1.55,.8],{especie:'ligustro',pie:.5})
       }
     }
   }

@@ -1,6 +1,7 @@
 import { garabato } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
 import { tinte } from './piezasBolivarEste'
+import { cespedVivo } from './jardinFachada'
 import { lados, volumen, cuatroAguas, dosAguas, verja, contencion, ventanaReja, arbolLote, cipresViejo, suelo,
   teja, cal } from './colegiosPiezas'
 
@@ -262,6 +263,7 @@ function muroTejaSucre(g,detalle){
     volumen(g,0,33,0,-.28,0,h,0xefe4cc)
     dosAguas(g,0,33,.12,-.4,h,.24,teja,{paralela:true,vuelo:.05})
     for(let k=0;k<4;k++)suelo(g,33,W,-.3-3.4*k,-3.7-3.4*k,.2,0x8a9466)
+    cespedVivo(g,33,W,-.32,-13.9,.2,0x8a9466)
     cipresViejo(g,39.6,-6.2,12,3.4,.45,6)
     arbolLote(g,6,-5,10,1.8,0x5c7444)
     g.box(16.5,.12,.015,33,.24,.04,0x9c8d78)
@@ -315,6 +317,7 @@ function jardinPabellon(g,detalle){
   if(!detalle){
     // Césped en paños cortos para que siga la cuesta de Baptista.
     for(let a=0;a<W-.1;a+=W/6)for(let k=0;k<4;k++)suelo(g,a,a+W/6,-.35-3.6*k,-3.95-3.6*k,.2,(a/W*6+k)%2<1?0x8c9668:0x828e60)
+    cespedVivo(g,.05,W-3.2,-.4,-14.6,.2,0x878f64)
     g.quad([W-2.9,.23,-.35],[W-.6,.23,-.35],[16.4,.23,-12.6],[13.6,.23,-12.6],0xb9ad97)
     for(const [x0,x1] of cercas)for(const y of [.5,.9])g.quad([x0,y,-.6],[x1,y,-12.4],[x1,y+.07,-12.4],[x0,y+.07,-.6],blanca)
     cipresViejo(g,19.4,-2.4,17,5.6,.95,9); cipresViejo(g,12.3,-3.2,12.5,3.8,.42,6); cipresViejo(g,3.4,-5.4,14,4.2,.5,7)

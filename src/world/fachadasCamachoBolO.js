@@ -2,6 +2,7 @@ import { ventana } from './carpinteria'
 import { vano } from './potosiNorteCasas'
 import { volumen, dosAguas, ventanaReja, suelo, hierro } from './colegiosPiezas'
 import { barrotes, arbolPodado, mata, verjaArcos } from './piezasBolivarOeste'
+import { cespedVivo } from './jardinFachada'
 
 // Acera oeste de Camacho entre Adolfo Mier y Bolívar. Sin panorámicas
 // propias: se ve desde las dos bocacalles (agosto de 2015) y en satélite.
@@ -20,6 +21,7 @@ function beiCamachoBolO(g,detalle){
     dosAguas(g,0,W,f,fondo,H,1.5,0xc08a7c,{vuelo:.55,hastial:crema})
     box(W/2,H-.05,f+.3,W+.8,.16,.7,0x5e4636)
     suelo(g,0,W,-.2,f,.15,0x6b8048)
+    cespedVivo(g,0,W,-.22,f,.15,0x6b8048)
     box(W/2,.14,-.1,W,.28,.2,0x9a3b2e)
     s.panel(W/2,.5,.012,W,1,0xe7dcc6)
     s.box(W/2,3.05,.05,W,.8,.1,faja)
@@ -67,6 +69,7 @@ function jardinCipresBolO(g,detalle){
   const s=plano(0,f,W,f)
   if(!detalle){
     suelo(g,0,W,-.2,f-9,.15,0x6b8048)
+    for(const [a,b] of [[0,8.55],[10.05,W-.2]])cespedVivo(g,a,b,-.22,f,.15,0x6b8048)
     box(W/2,.14,-.1,W,.28,.2,0x9a3b2e)
     volumen(g,a0,a1,f,f-9,0,H,0xdcc59a)
     dosAguas(g,a0,a1,f,f-9,H,2.3,0xb08860,{vuelo:.5,hastial:0xd9bf90})

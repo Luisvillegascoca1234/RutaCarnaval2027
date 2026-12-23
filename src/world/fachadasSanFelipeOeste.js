@@ -1,5 +1,6 @@
 import { calaminas, jirones, pegada } from './cercosCalle'
 import { achaflanada, C, calvas, hacia, juntas, medianera, medido, tinte, tono, punto, V, vidriera } from './piezasSanFelipe'
+import { mataViva } from './jardinFachada'
 
 // San Felipe entre Soria Galvarro y Tarija, con las vueltas a Soria, a 6 de
 // Octubre y a Tarija. s=0 es siempre el extremo izquierdo mirando desde la
@@ -206,7 +207,7 @@ const torreMalvaSfeS = medido(8.2, 18.3, (e) => {
   // Remate: antepecho, cubierta anaranjada y casetas de ladrillo.
   e.base(() => { e.caja(9.5, 13.5, HT, HT + 1.9, -8.2, -3.4, tono(0xb8684c, 'ladrillo')); e.caja(9.3, 13.7, HT + 1.9, HT + 2.05, -8.4, -3.2, horm); for (const [s, h] of [[14.6, 1.1], [15.6, .8], [16.5, 1.2]]) e.caja(s, s + .3, HT, HT + h, -4.4, -4.1, tono(0xb8684c, 'ladrillo')) }); e.fino(() => { for (const s of [14.7, 15.7, 16.6]) e.linea(s, HT + .8, s + .1, HT + 2, .04, 0x7a5a48, -4.2) })
   // Jardineras de la acera, a la altura de la rodilla.
-  for (const [a, b] of [[9.2, 11.6], [12.8, 14.6]]) { e.caja(a, b, 0, .42, .1, .55, 0xa9a090); e.caja(a + .1, b - .1, .36, .44, .18, .47, 0x6f5f48); e.fino(() => { for (let s = a + .25; s < b - .15; s += .28) e.caja(s, s + .16, .42, .6 + .14 * azar(s), .22, .42, 0x5f7a45) }) }
+  for (const [a, b] of [[9.2, 11.6], [12.8, 14.6]]) { e.caja(a, b, 0, .42, .1, .55, 0xa9a090); e.caja(a + .1, b - .1, .36, .44, .18, .47, 0x6f5f48); e.base(() => { for (let s = a + .3; s < b - .15; s += .42) mataViva(e.g, e.X(s), .43, .325, .2, .36 + .14 * azar(s)) }) }
 })
 const torreMalvaTarSfeS = medido(0, 15.5, (e) => {
   const ini = corteT / e.k

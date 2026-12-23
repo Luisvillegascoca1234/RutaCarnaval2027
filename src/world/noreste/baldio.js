@@ -3,7 +3,6 @@
 // la planta y las matas se midieron sobre el satélite y las alturas son estimadas.
 const { sin, cos } = Math
 const lados = [-1, 1]
-const pardos = [0x74683f, 0x837447, 0x646238, 0x8a7750]
 
 // Matas por tamaño: radio, altura y posiciones. Cada una ocupa cuatro signos en
 // base 64, dos por coordenada, en medios metros desde (326, -372).
@@ -49,14 +48,15 @@ export function baldioNoreste(conjunto) {
   }
   for (const grupo of celdas.values()) {
     const [X, Z] = grupo[0]
-    conjunto(X, Z, 0, () => ({ globo }) => {
+    conjunto(X, Z, 0, () => ({ verde }) => {
       for (const [x, z, r, h] of grupo) {
-        const t = Math.abs(sin(x * 7.1 + z * 3.3) * 9731) % 1, color = pardos[Math.floor(t * 4)], a = x - X, b = z - Z, alto = h * (.75 + t * .5)
+        const t = Math.abs(sin(x * 7.1 + z * 3.3) * 9731) % 1, a = x - X, b = z - Z, alto = h * (.75 + t * .5)
         // Las mayores son varias matas juntas; las menores, un penacho de paja.
-        if (r < 1) globo(a, alto * .3, b, r, color, alto * .7)
+        if (r < 1) verde.mata(a, .14, b, alto * .8, { paja: true, hojas: 7 })
         else for (let k = 0; k < 3; k++) {
-          const g = t * 6 + k * 2.1, q = 1 - k * .17
-          globo(a + r * .42 * sin(g), alto * .35 * q, b + r * .42 * cos(g), r * .66 * q, pardos[(Math.floor(t * 4) + k) % 4], alto * .72 * q)
+          const g = t * 6 + k * 2.1, q = 1 - k * .17, s = a + r * .5 * sin(g), d = b + r * .5 * cos(g)
+          if (k || t < .5) verde.mata(s, .14, d, Math.max(.45, alto * .9 * q), { paja: true, hojas: 9 })
+          else verde.vaso(s, .12, d, Math.max(.6, alto), { ancho: r * 1.3, especie: 'tola', ralo: .2 })
         }
       }
     })

@@ -1,6 +1,7 @@
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cipres, cal, hierro, nogal, lados, garabato, vano, zocalo } from './potosiNorteCasas'
+import { mataViva } from './jardinFachada'
 
 // El portón grande abre hacia la casa del folklorista. El ingreso a la
 // planta alta se distingue por seis aletas en la caja de escalera.
@@ -154,7 +155,7 @@ function chaletAroma(g,detalle){
         quad([b,6.6,-2.125],[b,6.6,-5.863],[x,7.962,-5.863],[x,7.962,-2.125],0xb76144)
       }
     }
-    for(let i=0;i<13;i++)box(W*(i+.5)/13,3.155,-.701,W/13,.426,.826,i%2?0x7c8b46:0x8b9859)
+    for(let i=0;i<16;i++)mataViva(g,W*(i+.5)/16,2.94,-.68,.36,.5+.16*g.r())
   }else{
     for(let x=.283;x<W;x+=.149)box(x,3.639,.017,.022,1.856,.022,0x463f39)
     for(const y of [3.03,4.066,4.373])box(W/2,y,.029,W,.04,.045,0x312e2d)

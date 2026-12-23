@@ -4,6 +4,7 @@ import { tejadillo } from './piezasCamachoMercado'
 import { cuatroAguas } from './colegiosPiezas'
 import { cipresRedondo } from './piezasHospital'
 import { mata } from './fachadasArceSur'
+import { cespedVivo, colgante } from './jardinFachada'
 
 // Calle curva al sur de Murguía, de julio y agosto de 2015 (ver murguiaSur.js
 // y fuentes-centro.md). s son metros de izquierda a derecha en el alzado de
@@ -98,7 +99,7 @@ const chaletMgS = medido(10.5, 23, (e) => {
     m.pano(a, b, h + .08, h + 2.2, 0x234f9a, 0); m.fino(() => { const w = b - a; m.pano(a, b, h + 1.85, h + 2.2, 0x2f7fb5, .006); for (let k = 0; k < 9; k++) m.pano(a + w * .08, a + w * (.34 + .16 * ((k * 5) % 3) / 2), h + .35 + k * .15, h + .4 + k * .15, 0xe8d25a, .008); m.pano(a + w * .62, a + w * .82, h + .25, h + 1.15, 0x24384f, .008); m.pano(a + w * .58, a + w * .86, h + 1.1, h + 1.55, 0x5f9f5c, .009); g.ring(m.X(a + w * .72), h + 1.68, .012, 0, 0, .1, 0xb98464, 10) })
   })
   e.fino(() => { e.texto('NIVEL TÉCNICO', 20.15, 21.2, h + 2.02, .15, 0xf0e27a, .32) })
-  mata(g, e.detalle, e.X(18.2), h - .55, .28, .62, 1.05, 0x5d6350); gabinete(e, 21.1, 1.75)
+  e.base(() => colgante(g, e.X(18.2), h + .12, .02, .7, 1.1)); gabinete(e, 21.1, 1.75)
   // Pilar blanco, puerta granate y óvalo del instituto al fondo.
   e.caja(21.7, 22.1, 0, 4.2, -.4, .04, 0xeeece6); e.caja(21.6, 22.2, 4.2, 4.32, -.5, .12, 0xd9cdb8); e.caja(22.1, 23, 3.1, 3.3, -.3, 0, 0xe2dcc8); e.pano(22.15, 22.95, .1, 1.1, 0x9a2f34, -.1); barrotes(e, 22.15, 22.95, 1.1, 2.6, granate, -.1, .13); e.caja(22.1, 23, 0, 7.2, fondo, -6, 0xb59c7c)
   e.en(-3.2, (m) => { m.fino(() => { const x = m.X(22.3); for (const [r, c, q] of [[.92, 0x2f7f5c, 0], [.84, 0xf0efe8, .01], [.5, 0xe0a23c, .02]]) g.ring(x, 4.4, -3.2 + q, 0, 0, r, c, 24); m.texto('INSTITUTO', 21.6, 23, 4.98, .16, 0x2f5f4c, .04); m.texto('COMERCIAL', 21.6, 23, 3.8, .16, 0x2f5f4c, .04) }) })
@@ -219,12 +220,14 @@ function cercaIglesia(e, a, b, { puerta } = {}) {
   }
   for (let i = 0; i <= n; i++) { const s = a + i * w; if (puerta && s > puerta[0] + .3 && s < puerta[1] - .3) continue; e.caja(s - .24, s + .24, 0, 2.65, -.38, .05, blancoIgl); e.pano(s - .05, s + .05, .1, 2.6, rosado, .06); e.caja(s - .36, s + .36, 2.65, 2.78, -.5, .14, blancoIgl) }
 }
+// Césped en cuesta desde la verja hasta la fachada.
+const cespedIgl = (e, a, b, y, d) => { e.cara([[a, .1, -.3], [b, .1, -.3], [b, y, d], [a, y, d]], 0x6f8a4a); e.base(() => cespedVivo(e.g, e.X(a), e.X(b), -.42, d, .1, 0x7a8a50, y)) }
 const iglesiaMgS = medido(12.86, 26.13, (e) => {
   const F = -5.5, sube = .9
   cercaIglesia(e, 12.86, 20); cercaIglesia(e, 22.6, 26.13)
   for (const s of [20.1, 22.5]) e.caja(s - .22, s + .22, 0, 3.1, -.38, .05, blancoIgl); e.cara([[19.6, 3.35, .15], [20.2, 3.05, .15], [22.4, 3.05, .15], [23, 3.35, .15]], blancoIgl); e.caja(20, 22.6, 3.05, 3.2, -.35, .12, blancoIgl); for (const [p, q] of [[20.35, 20.85], [21.15, 21.4], [21.75, 22.25]]) e.pano(p, q, .1, 2.45, rosado, -.1); barrotes(e, 20.35, 22.25, .1, 2.5, 0xf4f2ec, -.12, .16, .03)
   // Jardín con peldaños hasta la entrada.
-  e.cara([[12.86, .1, -.3], [20, .1, -.3], [20, sube, F], [12.86, sube, F]], 0x6f8a4a); e.cara([[22.4, .1, -.3], [26.13, .1, -.3], [26.13, sube, F], [22.4, sube, F]], 0x6f8a4a); for (let k = 0; k < 6; k++) e.caja(20.1, 22.4, .1 + k * .13, .23 + k * .13, F, -.6 - k * .8, k % 2 ? 0xc9beb0 : 0xd8cfc2)
+  cespedIgl(e, 12.86, 20, sube, F); cespedIgl(e, 22.4, 26.13, sube, F); for (let k = 0; k < 6; k++) e.caja(20.1, 22.4, .1 + k * .13, .23 + k * .13, F, -.6 - k * .8, k % 2 ? 0xc9beb0 : 0xd8cfc2)
   const nave = (a, b, y0, alto, d0, d1, cumbre) => {
     e.caja(a, b, 0, y0, d1, d0, blancoIgl); const m = cumbre ?? (a + b) / 2
     for (const d of [d0, d1]) e.cara([[a, y0, d], [b, y0, d], [m, y0 + alto, d], [m, y0 + alto, d]], blancoIgl)
@@ -241,11 +244,11 @@ const iglesiaMgS = medido(12.86, 26.13, (e) => {
   for (const s of [22.7, 23.3]) e.caja(s - .04, s + .04, 0, 6.4, -2.1, -2.02, 0xe9e7e0)
 })
 // Arranque de la verja, junto a la casa amarilla.
-const vergelMgS = medido(10.4, 12.86, (e) => { cercaIglesia(e, 10.5, 12.86); e.cara([[10.4, .1, -.3], [12.86, .1, -.3], [12.86, .9, -5.5], [10.4, .9, -5.5]], 0x6f8a4a) })
+const vergelMgS = medido(10.4, 12.86, (e) => { cercaIglesia(e, 10.5, 12.86); cespedIgl(e, 10.4, 12.86, .9, -5.5) })
 // Extremo norte del jardín: ciprés recortado, portón de barrotes y medianera.
 const iglesiaNorteMgS = medido(0, 12.8, (e) => {
   const { g } = e
-  cercaIglesia(e, 0, 7.6); e.cara([[0, .1, -.3], [7.6, .1, -.3], [7.6, .5, -12], [0, .5, -12]], 0x6f8a4a); e.cara([[7.6, .06, 0], [12.8, .06, 0], [12.8, .3, -16], [7.6, .3, -16]], 0xb9b4a8); e.base(() => cipresRedondo(g, e.X(5.2), -4.2, 4.3, 1.5))
+  cercaIglesia(e, 0, 7.6); cespedIgl(e, 0, 7.6, .5, -12); e.cara([[7.6, .06, 0], [12.8, .06, 0], [12.8, .3, -16], [7.6, .3, -16]], 0xb9b4a8); e.base(() => cipresRedondo(g, e.X(5.2), -4.2, 4.3, 1.5))
   for (const [p, q] of [[7.95, 9], [10, 10.35], [11.4, 12.4]]) e.pano(p, q, .1, 2.35, rosado, -.1); barrotes(e, 7.95, 12.4, .1, 2.45, 0xf4f2ec, -.12, .2, .03); e.caja(12.4, 12.8, 0, 2.9, -.4, .05, blancoIgl); e.caja(12.5, 12.8, 0, 2.6, -16, -.4, blancoIgl); e.pano(6.1, 7, .1, .85, 0x2f2b24, .06); e.fino(() => { for (let k = 0; k < 5; k++) e.pano(6.14 + k * .175, 6.27 + k * .175, .14, .81, 0xd9a92f, .07) })
 })
 

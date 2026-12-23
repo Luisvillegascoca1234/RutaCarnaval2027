@@ -3,6 +3,7 @@ import { rejas } from './edificiosPagador'
 import { rotonda } from './esquinaCircular'
 import { toldo } from './localesCentro'
 import { cal, lados, nogal, vano, garabato, zocalo } from './potosiNorteCasas'
+import { colgante } from './jardinFachada'
 
 const azul=0x24548a, hierro=0x663c34, cubierta=0x9d4335
 
@@ -20,22 +21,6 @@ export function sillares(g,x0,x1,y,h,tonos,fondo=.024,alto=.423) {
       if(w>.032)panel(t,y+paso*(k+.5),d,w-.021,paso-.022,tonos[Math.floor(r()*tonos.length)],'estuco')
       if(w>.176)panel(t,y+paso*(k+.067),d+.003,w-.045,.031,0x837961)
       a=b
-    }
-  }
-}
-
-// Mata que se descuelga sobre el muro, con ramas y hojas sueltas.
-export function mata(g,x,y,d,radio,largo){
-  const {r,quad,line}=g
-  const colores=[0x44572e,0x667044,0x555e37,0x77743e,0x8e9051,0x969058]
-  for(let j=0;j<14;j++){
-    const dx=radio*(r()*2-1), dy=largo*(r()-.799)
-    const z=d+.22*r()
-    line(x,y,x+dx,y+dy,z,.028,0x65563a)
-    for(let i=0;i<8;i++){
-      const t=.25+.75*r(),a=x+dx*t,b=y+dy*t
-      const s=(.116+.154*r())*Math.min(1,radio),p=z+r()*.188
-      quad([a-s,b,p],[a,b-s,p+.078],[a+s,b+.064,p],[a,b+s,p-.056],colores[Math.floor(r()*colores.length)])
     }
   }
 }
@@ -73,7 +58,7 @@ function muroAldana(g,detalle){
     panel(7.387,1.268,.089,4.235,1.564,0xb6b59d,'cemento')
   }else{
     for(const i of [.133,.356,.412,.472,.517,.556,.57,.607,.678,.747,.878])
-      mata(g,W*i,i<.346?5.84:i<.53?5.37:4.81,.094,i<.6?1.82:.85,i<.65?3.78:2.147)
+      colgante(g,W*i,i<.346?5.84:i<.53?5.37:4.81,.094,i<.6?1.82:.85,i<.65?3.78:2.147)
     garabato(g,W*.784,W-.625,1.167,0x5a5a55,.083)
     garabato(g,10.637,23.12,1.421,0x465b70,.084)
     label('F U B',2.719,2.342,.095,2.41,.579,0xbebdad)
@@ -235,7 +220,7 @@ function retornoPiedraAldana(g,detalle){
     box(W*.583,H+2.1,-2.938,W*.837,.156,4.65,0x755339,.059)
   }else{
     garabato(g,.15,W*.6,1.291,0x5b584c,.084)
-    mata(g,W*.227,3.441,.147,.91,2.728)
+    colgante(g,W*.227,3.441,.147,.91,2.728)
   }
   for(const f of [.384,.707])ventana(g,detalle,W*f,7.291,.901,1.188,nogal,'cortina',-.697)
 }
@@ -265,7 +250,7 @@ function patioNaveAldana(g,detalle){
     box(W*.697,6.203,-6.289,W*.548,2.831,6.826,0xa25749)
     box(W*.697,7.697,-6.339,W*.562,.192,7.114,0x874c3d,-.063)
     for(const f of [.543,.813])panel(W*f,6.272,-2.828,1.492,1.427,cal,'cortina')
-  }else for(const f of [.181,.621,.794])mata(g,W*f,5.217,-.044,1.26,1.302)
+  }else for(const f of [.181,.621,.794])colgante(g,W*f,5.217,-.044,1.26,1.302)
 }
 
 export const retornosAldana={retornoPiedraAldana,escaleraAldana,patioNaveAldana}

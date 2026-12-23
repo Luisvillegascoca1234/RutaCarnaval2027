@@ -3,6 +3,7 @@ import { volumen, suelo } from './colegiosPiezas'
 import { lados, hierro, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { prisma, vidriera, cierro, ventanas } from './fachadasSucreColegios'
 import { juntas, mata } from './fachadasMurguiaColegios'
+import { cespedVivo } from './jardinFachada'
 
 // Murguía entre Camacho y Washington, y las bocacalles que cruza, según las panorámicas de
 // agosto de 2015 (ver fuentes-centro.md). `a` va de izquierda a derecha
@@ -117,7 +118,7 @@ function duraznoMge(g, detalle) {
 function setoMge(g, detalle) {
   const { W, panel } = g, f = -2.6, durazno = 0xefb27c
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); volumen(g, 0, W - 1.2, f, -9, 0, 5.4, durazno); g.quad([-.1, 5.4, f + .6], [W - .6, 5.4, f + .6], [W - .6, 6.3, -9.2], [-.1, 6.3, -9.2], 0xb07d66); g.line(-.1, 5.36, W - .6, 5.36, f + .61, .16, blanco)
+    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); cespedVivo(g, 0, W, -.3, f, .1, 0x7f8a55); volumen(g, 0, W - 1.2, f, -9, 0, 5.4, durazno); g.quad([-.1, 5.4, f + .6], [W - .6, 5.4, f + .6], [W - .6, 6.3, -9.2], [-.1, 6.3, -9.2], 0xb07d66); g.line(-.1, 5.36, W - .6, 5.36, f + .61, .16, blanco)
     volumen(g, 0, W, .05, -.3, 0, 1, 0xb0a48e); pano(g, 0, W, .05, .98, 0xbfb49e, .062, 'piedra'); for (const x of [2.4, 4.6, W - .15]) volumen(g, x - .2, x + .2, .12, -.36, 0, 2.1, blanco)
     for (let k = 0; k < 9; k++) { const x = (k + .5) * W / 9; volumen(g, x - W / 18 - .02, x + W / 18 + .02, -.35, -1.15, .9, 3.2 + .35 * azar(k), tinte(0x7d6c4c, .9 + .2 * azar(k + 3))) }
   } else {
@@ -178,12 +179,12 @@ function porcheMge(g, detalle) {
 function rosaJardinMge(g, detalle) {
   const { W, quad, round, box } = g, rosa = 0xdb8088, f = -5.4, verja = 0xa8625c
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .25, 0x7f8a55); volumen(g, 0, W, .05, -.25, 0, .55, 0xd9d3c4)
+    quad([0, .25, -.2], [W, .25, -.2], [W, .25, f], [1, .25, f], 0x7f8a55); cespedVivo(g, 0, W, -.26, f, .25, 0x7f8a55, .25, -1); volumen(g, 0, W, .05, -.25, 0, .55, 0xd9d3c4)
     volumen(g, 3.4, 9.5, f - 1, -13, 0, 5.4, rosa); volumen(g, 9.5, 13.2, f, -13, 0, 5, rosa); volumen(g, 13.2, 17.4, f + .6, -13, 0, 5.5, rosa)
     quad([13.2, 5.5, f + .6], [17.4, 5.5, f + .6], [17.4, 7, f + .6], [13.2, 5.9, f + .6], rosa); quad([13, 5.9, f + .9], [17.7, 7.1, f + .9], [17.7, 7.1, -13.2], [13, 5.9, -13.2], 0xb9a596)
     for (const [a0, a1, d, y] of [[3.2, 9.7, f - 1, 5.4], [9.4, 13.2, f, 5]]) { const m = (a0 + a1) / 2; quad([a0, y, d], [a1, y, d], [m, y + .9, d], [m, y + .9, d], rosa); quad([a0 - .2, y - .05, d + .35], [m, y + .98, d + .35], [m, y + .98, -13.2], [a0 - .2, y - .05, -13.2], 0xd9cfc4); quad([m, y + .98, d + .35], [a1 + .2, y - .05, d + .35], [a1 + .2, y - .05, -13.2], [m, y + .98, -13.2], 0xd9cfc4) }
     for (const x of [6.4, W - .2]) box(x, 1.1, 0, .2, 2.2, .2, 0xd9d3c4)
-    for (const [x, h] of [[16.6, 3.6], [17, 3.1], [9.3, 2.6]]) { round(x, .3, h, -1.2, .12, 0x6d8a5c, .09, 6); round(x + .3, 1.2, h - .7, -1.2, .09, 0x6d8a5c, .08, 6) }
+    for (const [x, h] of [[16.6, 3.6], [17, 3.1], [9.3, 2.6]]) g.planta('cactus', [[x, .3, -1.2]], h - .3, { brazos: 1 })
   }
   if (detalle) for (const [m, y, d] of [[6.45, 5.75, f - .97], [11.3, 5.35, f + .03]]) g.panel(m, y, d, .4, .5, 0x4a3c38)
   cierro(g, detalle, .1, W - .3, .55, 1.95, -.05, verja, { paso: .16 })
@@ -196,7 +197,7 @@ function rosaJardinMge(g, detalle) {
 function palmerasMge(g, detalle) {
   const { W, panel, round, line, box, quad } = g, cal = 0xe9e6de, f = -3.6, verde = 0x3f6a58
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .2, 0x8a8a60); volumen(g, 1, W, f, -12, 0, 4, cal); volumen(g, .9, W + .05, f + .25, f, 3.55, 3.75, 0xf4f1e9); volumen(g, 1, W, f + .05, f - .3, 4, 4.65, cal); volumen(g, .9, W, f + .2, f - .4, 4.65, 4.78, 0xf4f1e9)
+    suelo(g, 0, W, -.2, f, .2, 0x8a8a60); cespedVivo(g, 0, W, -.2, f, .2, 0x8a8a60); volumen(g, 1, W, f, -12, 0, 4, cal); volumen(g, .9, W + .05, f + .25, f, 3.55, 3.75, 0xf4f1e9); volumen(g, 1, W, f + .05, f - .3, 4, 4.65, cal); volumen(g, .9, W, f + .2, f - .4, 4.65, 4.78, 0xf4f1e9)
     for (let x = 1.4; x < W; x += 3) volumen(g, x - .22, x + .22, f + .24, f - .44, 4, 4.98, 0xf4f1e9)
     volumen(g, 0, W, .05, -.28, 0, .62, 0xa89c88); for (const x of [.25, 2.7, 5.2, 6.7, 9.2, 11.8, 14, W - .25]) { volumen(g, x - .25, x + .25, .12, -.38, 0, 1.85, 0xb5a892); volumen(g, x - .3, x + .3, .17, -.43, 1.85, 1.97, 0xc9beaa) }
     for (const x of [1.7, 5.1]) round(x, .2, 2.6, -1.7, .2, 0x8a735a, .16, 8)
@@ -297,7 +298,7 @@ function retamasWas(g, detalle) {
 function rojoWas(g, detalle) {
   const { W, panel, round, railing } = g, rosa = 0xdb8088, rojo = 0xb23c42, f = -2.4, j = W - 11, verja = 0xa8625c
   if (!detalle) {
-    suelo(g, 0, W, -.2, -9, .15, 0x7f8a55); volumen(g, j, W, .05, -.25, 0, .55, 0xd9d3c4); volumen(g, j + 1, W - 3.4, -6.4, -13, 0, 4.7, rosa); volumen(g, j + .6, W - 3, -6, -13.2, 4.7, 4.9, 0xd9cfc4)
+    suelo(g, 0, W - 1.2, -.2, -9, .15, 0x7f8a55); cespedVivo(g, j, W, -.26, -6.4, .15, 0x7f8a55, .15, 1); volumen(g, j, W, .05, -.25, 0, .55, 0xd9d3c4); volumen(g, j + 1, W - 3.4, -6.4, -13, 0, 4.7, rosa); volumen(g, j + .6, W - 3, -6, -13.2, 4.7, 4.9, 0xd9cfc4)
     volumen(g, 0, j, .05, -.2, 0, .4, 0xb0a48e); volumen(g, 0, j, f - 1, -10, 0, 3.6, rojo); volumen(g, 0, j, f, f - 1, 3.3, 3.75, blanco); volumen(g, 1, j - 1, f - 2, -9, 3.75, 6.6, rojo); volumen(g, .8, j - .8, f - 1.8, -9.2, 6.6, 6.8, blanco); volumen(g, 0, j, f + .05, f - .1, 0, .9, rojo)
     for (let k = 0; k <= 4; k++) round(.2 + k * (j - .4) / 4, 0, 3.3, f - .1, .17, blanco, .17, 10); panel(j / 2, 2.05, f - .98, j - .3, 2.3, 0x4a3a34, 'cristal')
   } else { railing(j / 2, 3.75, f - .05, j - .3, .85, 0xe4e2da); for (const [k, c] of [0xc22f2c, 0xe3bd2e, 0x2f7d42].entries()) for (let i = 0; i < 6; i++) { const b = j / 6, y = 4.75 - .16 * k, z = .14 * Math.sin(Math.PI * (i % 2)); g.quad([i * b, y - z, f], [(i + 1) * b, y - .1, f], [(i + 1) * b, y + .06, f], [i * b, y + .16 - z, f], c) } for (let x = .5; x < j; x += .7) panel(x, 2.05, f - .95, .06, 2.3, 0x3a2a26) }
@@ -309,7 +310,7 @@ function rojoWas(g, detalle) {
 function grisWas(g, detalle) {
   const { W, quad, line } = g, gris = 0xb5a995, f = -3, techo = 0x8f4a40, m = W - 4.2
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); volumen(g, 0, W, .05, -.2, 0, .35, 0xb0a48e); volumen(g, 2.6, W, f, -11, 0, 4, gris); quad([2.6, 4, f], [W, 4, f], [m, 6.6, f], [m, 6.6, f], gris)
+    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); cespedVivo(g, 0, W, -.2, f, .1, 0x7f8a55); volumen(g, 0, W, .05, -.2, 0, .35, 0xb0a48e); volumen(g, 2.6, W, f, -11, 0, 4, gris); quad([2.6, 4, f], [W, 4, f], [m, 6.6, f], [m, 6.6, f], gris)
     quad([2.2, 3.8, f + .5], [m, 6.75, f + .5], [m, 6.75, -11.2], [2.2, 3.8, -11.2], techo); quad([m, 6.75, f + .5], [W + .4, 3.8, f + .5], [W + .4, 3.8, -11.2], [m, 6.75, -11.2], techo); volumen(g, 0, 2.6, f - 3, f - 3.3, 0, 2.6, gris); for (const x of [.6, 1.7]) g.panel(x, 1.15, f - 2.98, .8, 2.1, 0x4a2f28)
     for (let k = 0; k < 8; k++) volumen(g, 3 + k * .42, 3.45 + k * .42, f + .9, f + .1, k * .4 + .3, k * .4 + .4, 0x4a4643)
   } else { line(3, 1.2, 6.4, 4.2, f + .9, .05, 0x3a3735); line(3, .3, 6.4, 3.3, f + .92, .08, 0x3a3735) }

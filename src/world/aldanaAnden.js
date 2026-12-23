@@ -1,5 +1,6 @@
 import { cal, lados } from './potosiNorteCasas'
-import { mata, sillares } from './aldanaPiedra'
+import { sillares } from './aldanaPiedra'
+import { mataViva } from './jardinFachada'
 
 const hierro=0x254974, piedra=0xac8c78, crema=0xd8cdb5, azul=0x376885
 const paños=[0xa28575,0xba9d8b,0xb99888,0xb99480,0xad8c7e,0x967869,0xbc9d85]
@@ -57,8 +58,9 @@ function verjaNorteAldana(g,detalle){
       for(const s of lados)box(x+s*b*.254,h/2+.122,-.492,.043,h+.182,1.148,0x453f37)
       for(let j=0;j<3;j++)panel(x,.26+j*h*.27,.037,b,.018,0x3d3b38)
     }
-    box(2.471,1.424,-9.311,3.272,2.842,5.641,0x526338)
-  }else for(let k=0;k<6;k++)mata(g,1.182+k*.671,3.481,-8.83,2.118,2.541)
+    // Matas altas del patio, que asoman sobre el muro.
+    for(const [x,d,q,h] of [[1.6,-7.6,1.1,3.7],[3.4,-7.9,1,3.3],[2.5,-9.9,1.3,4.2],[3.6,-11.2,1,3.6]])mataViva(g,x,.1,d,q,h)
+  }
 }
 
 function verjaSurAldana(g,detalle){

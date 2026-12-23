@@ -2,6 +2,7 @@ import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cipres, garabato, vano,zocalo } from './potosiNorteCasas'
 import { arcoFni } from './pagadorEstacionFni'
+import { cespedVivo } from './jardinFachada'
 
 const ladrillo=0xf5dacb, hormigon=0xb3aa9c, guindo=0x853536
 const madera=0x6b4538, cal=0xefe4d3, metal=0x5c6869,ocre=0xba9056
@@ -129,6 +130,7 @@ function patios(g,detalle){
   }
   for(const [x,z]of [[8,-22],[34,-26],[7,-47],[27,-44],[53,-39]]){
     box(x,.209,z,5.11,.212,4.183,0x798054)
+    cespedVivo(g,x-2.55,x+2.55,z+2.09,z-2.09,.315,0x798054)
     cipres(g,x,z,5.631+g.r()*3.17,1.411)
   }
 }

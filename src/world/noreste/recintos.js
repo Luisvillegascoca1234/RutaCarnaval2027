@@ -8,7 +8,7 @@ import { M, piezas } from './acabados'
 // las panorámicas de julio y agosto de 2015. Se ven desde el paseo, pero no se pisan.
 const { sin, cos, PI, hypot, atan2, max, min, round, abs } = Math
 const lados = [-1, 1]
-const rojo = 0xa3473a, tapa = 0xc99184, claro = 0xe8e2d6, pasto = 0x6f8a48, losa = 0xcdc3b8, acero = 0x9a9d9c
+const rojo = 0xa3473a, tapa = 0xc99184, claro = 0xe8e2d6, losa = 0xcdc3b8, acero = 0x9a9d9c
 const blanco = 0xe9e7e0
 
 const arco = (x, z, r, a = 0, b = 2 * PI, n = 18, q = r) => Array.from({ length: n + 1 }, (_, i) => [x + r * cos(a + (b - a) * i / n), z + q * sin(a + (b - a) * i / n)])
@@ -35,7 +35,11 @@ function murete(g, pts, h = .5, paso = 2) {
   })
   corrido(q, { h: h - .02, f: .3, col: (i) => sal[i * 5 % 4], pie: .82, dentro: h - .14, tapa: { h: .06, vuelo: .03, col: (i) => [0xc79a8b, 0xbb7f70, 0xcfa99a][i % 3] } })
 }
-const parterre = (g, pts, h = .5) => { murete(g, cerrar(pts), h); suelo(g, pts, h - .08, pasto) }
+// El césped de cada parterre tiene su propio desgaste, según dónde cae.
+const parterre = (g, pts, h = .5, op) => {
+  const k = abs(sin(pts[0][0] * 3.7 + pts[1][1] * 1.9 + pts.length))
+  murete(g, cerrar(pts), h); g.verde.parche(pts.map(([a, b]) => [a, h - .07, b]), { desgaste: .16 + .24 * k, seco: .3 + .35 * (1 - k), maleza: .03, ...op })
+}
 function disco(g, s, y, d, r, giro, color, n = 10) {
   // Rueda o escudo en un plano vertical.
   const p = (i) => { const a = i * 2 * PI / n; return [s + r * cos(a) * cos(giro), y + r * sin(a), d - r * cos(a) * sin(giro)] }
@@ -96,7 +100,7 @@ function parqueFlores(conjunto) {
   enMundo(conjunto, -857, -231.4, ({ P, bloqueo, plantar }) => {
     for (const x of [-8, -4, 0, 4, 8]) bloqueo(x, 0, 2.6)
     for (const [s, d, h] of [[-3, .6, 5.6], [4, -1.4, 4.6], [7, 1.6, 4.2]]) plantar(s, d, h, 'bare')
-    return (g) => { parterre(g, P([[-865, -228.4], [-856, -227.5], [-848, -227], [-846.6, -230.6], [-848, -234.2], [-857, -234.9], [-865, -235.2], [-866.6, -232]])); mastil(g, -.6, 1.8, .12); for (const [s, d] of [[-6, -2], [1.4, -2.2], [5.6, 0]]) { g.globo(s, .7, d, .42, 0x5f7a3c, .5); g.tubo(s, .9, d, .3, .8, 0xb59a6a) } }
+    return (g) => { parterre(g, P([[-865, -228.4], [-856, -227.5], [-848, -227], [-846.6, -230.6], [-848, -234.2], [-857, -234.9], [-865, -235.2], [-866.6, -232]])); mastil(g, -.6, 1.8, .12); for (const [s, d] of [[-6, -2], [1.4, -2.2], [5.6, 0]]) g.verde.mata(s, .42, d, .95, { paja: 'verde', hojas: 12 }) }
   })
   // Arenero de juegos dentro de un pretil oval.
   enMundo(conjunto, -882.4, -242.8, ({ plantar }) => {
@@ -124,7 +128,7 @@ function parqueFlores(conjunto) {
       const { caja, globo } = g
       parterre(g, P([[-919, -240.6], [-897, -237.8], [-895.4, -240.4], [-900, -241.8], [-906, -240.9], [-912, -242], [-918.4, -243.4]])); parterre(g, P([[-913, -249.4], [-899, -248], [-895.4, -251.8], [-913.6, -254.8]]))
       parterre(g, arco(4.6, 1.2, 2, 0, 2 * PI, 14).slice(0, -1), .55)
-      for (const s of [3.7, 5.6]) { globo(s, 1.35, 1.2, .8, 0x4a6530, .7); caja(s, .7, 1.2, .14, .6, .14, 0x6a5038) }
+      for (const s of [3.7, 5.6]) g.verde.recortado(s, .46, 1.2, [.78, 1.42, .76], { pie: .14 })
       mastil(g, 4.6, 1.2, .1); suelo(g, arco(4.6, 1.2, 4.6, 0, 2 * PI, 16).slice(0, -1), .17, 0xc79a90)
       for (const [s, d, giro] of [[-9.6, 1, .1], [-7.4, -5, .1], [-15.6, -3.4, .1]]) {
         const q = (a, b) => [s + a * cos(giro) - b * sin(giro), d + a * sin(giro) + b * cos(giro)]
@@ -143,7 +147,7 @@ function parqueFlores(conjunto) {
       for (const [r, h] of [[6.2, .3], [5.2, .55]]) { suelo(g, arco(0, 0, r).slice(0, -1), h, 0xb9a9a0); muro(g, arco(0, 0, r), .1, h, .16, rojo) }
       const p = arco(0, 0, 4, 0, 2 * PI, 22); muro(g, p, .5, 1.2, .34, rojo); muro(g, p, 1.2, 1.27, .42, claro)
       tramos(p, (x, z, L, giro, a) => g.caja(a[0], .88, a[1], .1, .8, .4, claro, giro))
-      suelo(g, p.slice(0, -1), .74, 0x6f9fb4); suelo(g, arco(0, 0, 3.7, PI * .1, PI * 1.15, 12), .8, pasto)
+      suelo(g, p.slice(0, -1), .74, 0x6f9fb4); g.verde.parche(arco(0, 0, 3.7, PI * .1, PI * 1.15, 12).map(([a, b]) => [a, .8, b]), { desgaste: .35, seco: .5, maleza: .06 })
       for (const a of [0, .8, 1.6, 2.4]) { const c = cos(a * 1.96), n = sin(a * 1.96); g.viga([c * 6.4, .17, n * 6.4], [c * 12, .17, n * 8], .07, 0xd8c49a) }
       parterre(g, P([[-962, -262.8], [-946, -260], [-946, -257.6], [-960, -259.8]]), .45); mastil(g, 9, 6.6, .1)
     }
@@ -153,7 +157,7 @@ function parqueFlores(conjunto) {
     return (g) => {
       parterre(g, P([[-953, -244.8], [-951.4, -246.8], [-956, -250.8], [-962, -251], [-968.6, -248.4], [-968.4, -246.6]]))
       parterre(g, arco(-4, -5, 2.6, 0, 2 * PI, 14).slice(0, -1))
-      for (const s of [-5.3, -2.7]) g.caja(s, 1.15, -5, 2, 1.2, 1.7, 0x46602e, .2)
+      for (const s of [-5.3, -2.7]) g.verde.recortado(s, .42, -5, [1, 1.34, .86], { forma: 5, giro: .2 })
       for (const [s, d] of [[-10, -1.6], [-11.6, -5.4]]) parterre(g, [[s - 1.5, d - .7], [s + 1.5, d - .9], [s + 1.5, d + .7], [s - 1.5, d + .8]], .45)
       mastil(g, -10, -1.6, .1)
     }
@@ -257,7 +261,7 @@ function plazuelaEsquinas(conjunto) {
     bloqueo(0, 0, 6)
     return (g) => {
       const { caja, tubo, globo, viga } = g, acera = arco(0, 0, 7.6, 0, 2 * PI, 26), pie = arco(0, 0, 5.6, 0, 2 * PI, 24)
-      suelo(g, acera.slice(0, -1), .16, 0xc8bfb0); muro(g, acera, 0, .2, .24, 0xc2ac5e); muro(g, pie, .1, .5, .26, rojo); suelo(g, pie.slice(0, -1), .42, pasto)
+      suelo(g, acera.slice(0, -1), .16, 0xc8bfb0); muro(g, acera, 0, .2, .24, 0xc2ac5e); muro(g, pie, .1, .5, .26, rojo); g.verde.parche(pie.slice(0, -1).map(([a, b]) => [a, .43, b]), { desgaste: .2, seco: .35 })
       for (let i = 0; i < 48; i++) { const a = i * PI / 24, b = a + PI / 24, c = (a + b) / 2, r = 5.5; viga([r * cos(a), .5, r * sin(a)], [r * cos(c), .95, r * sin(c)], .025, 0x4f9a5c); viga([r * cos(c), .95, r * sin(c)], [r * cos(b), .5, r * sin(b)], .025, 0x4f9a5c) }
       muro(g, arco(0, 0, 3.9, 0, 2 * PI, 20), .3, .8, .22, 0xc4877a)
       // Grada que baja hacia el noreste y el bloque del escudo en el otro extremo.
@@ -266,7 +270,7 @@ function plazuelaEsquinas(conjunto) {
       for (const k of lados) disco(g, -4.4, 3.55, k * .63, .5, 0, 0x9a8a5a, 7)
       for (const [s, y0, y1] of [[-1.9, 2.2, 4.9], [-.4, 1.8, 4.9], [1.5, 1.4, 5.8], [3.3, 1.05, 5.8]]) { tubo(s, (y0 + y1) / 2, 0, .22, y1 - y0, blanco); caja(s, y0 + .1, 0, .62, .24, .62, rojo); caja(s, y1 - .06, 0, .56, .16, .56, blanco) }
       caja(-1.15, 5.2, 0, 3, .62, .7, 0xb0503f); caja(2.4, 6.1, 0, 3, .62, .7, 0xb0503f)
-      for (const [s, d] of [[-3.4, 2.4], [3, 2.2], [-3, -2.4]]) globo(s, 1.1, d, .7, 0x5c7038, .8)
+      for (const [s, d] of [[-3.4, 2.4], [3, 2.2], [-3, -2.4]]) g.verde.vaso(s, .41, d, 1.5)
       for (const [s, d] of [[-4.6, 4.8], [6.4, -1.4], [.8, 6.4]]) { tubo(s, 2.6, d, .06, 5, 0xb09a5a); caja(s, 5.2, d, .5, .22, .3, 0x55585a) }
       tubo(-.6, 1.6, 6.9, .1, 3, 0xb3242c); tubo(-.6, 5.6, 6.9, .08, 5, blanco)
     }
@@ -336,15 +340,15 @@ function plazuelaAvion(conjunto) {
     const [a, b] = [eje[i], eje[i + 1]], L = hypot(b[0] - a[0], b[1] - a[1]) / 2, ancho = i ? 4.6 : 3.8
     conjunto((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, atan2(b[1] - a[1], b[0] - a[0]), () => (g) => {
       parterre(g, [[-L + 1.2, -ancho], [L - 1.2, -ancho], [L - 1.2, ancho], [-L + 1.2, ancho]], .4)
-      for (let s = -L + 3; s < L - 2; s += 5) for (const d of [-2.8, 2.8]) g.globo(s + d * .3, .75, d, .7, 0x4a6530, .55)
+      for (let s = -L + 3, k = 0; s < L - 2; s += 5) for (const d of [-2.8, 2.8]) k++ % 3 === i % 3 ? g.verde.vaso(s + d * .3, .31, d, 1.15) : g.verde.recortado(s + d * .3, .31, d, [.7, .95 + .1 * (k % 3), .68], { especie: 'ligustro' })
       mastil(g, 0, 0, PI / 2, 8.4)
     })
   }
   conjunto(-754.6, -557.4, -.95, () => (g) => {
     const { caja, viga, globo, paño, tubo } = g, o = arco(0, 0, 7.4, 0, 2 * PI, 22, 4.6), verde = 0x4c6a48, tierra = 0x7a6248, cobre = 0x2f4634
-    muro(g, o, 0, .5, .3, 0xcfc9bc); suelo(g, o.slice(0, -1), .44, 0xa58e6c)
+    muro(g, o, 0, .5, .3, 0xcfc9bc); g.verde.parche(o.slice(0, -1).map(([a, b]) => [a, .45, b]), { desgaste: .66, seco: .8, maleza: .06 })
     for (let i = 0; i < 22; i++) { const [a, b] = o[i], [c, e] = o[i + 1]; for (const y of [.6, 1]) viga([a, y, b], [c, y, e], .03, 0x4f8a5a) }
-    for (const [s, d] of [[-5.6, 1.4], [-4, -2.6], [-2.4, 3.2], [2, 3.4], [4.6, -2], [5.6, 1], [0, -3.4]]) globo(s, .9, d, .7, 0x4a6530, .6)
+    for (const [s, d] of [[-5.6, 1.4], [-4, -2.6], [-2.4, 3.2], [2, 3.4], [4.6, -2], [5.6, 1], [0, -3.4]]) g.verde.recortado(s, .42, d, [.68, 1.02, .66], { especie: 'ligustro', giro: s })
     for (const s of [-1.6, 1.8]) caja(s, 1.2, 0, .8, 1.7, 1.8, 0xd8d2c4); caja(0, 1.95, 0, 4.6, .3, 1.9, 0xd8d2c4)
     // Fuselaje en tramos, con morro, cabina, alas, deriva y estabilizadores.
     const T = [[-6, .34, 3.3], [-4.4, .56, 3.15], [-2, .72, 3.05], [.4, .78, 3], [2.8, .7, 3], [4.6, .46, 3], [5.6, .2, 2.98]], n = 10

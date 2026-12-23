@@ -82,18 +82,13 @@ function megaRico(g,detalle){
 // Flores contenidas dentro del antepecho. Se ven desde el acceso a
 // 1 de Noviembre y acompañan a la baranda de hierro forjado.
 export function macetas(g,a,b,y,d,n) {
-  const {r,round,box}=g
+  const {r,round}=g
   for(let i=0;i<n;i++) {
     const x=a+(i+.5)*(b-a)/n, h=.207+r()*.153, radio=Math.min(.157,(b-a)/n*.33)
     const flor=[0xf2c247,rojo,0xec9767,cal][i%4]
     round(x,y,y+h,d,radio*.687,[0xac5235,0xd5a458,0x865544][i%3],radio,7)
     round(x,y+h-.032,y+h+.014,d,radio+.013,0x99512e,radio+.013,7)
-    for(let j=0;j<4;j++){
-      const u=x+(r()-.5)*.281,v=y+h+.132+r()*.347
-      g.line(x,y+h,u,v,d,.021,0x545931)
-      box(u,v-.106,d,.099,.079,.151,j%2?0x455e32:0x698144,r()-.5)
-      if(j<3)box(u,v,d+.03,.091,.088,.113,flor)
-    }
+    g.planta('flores',[[x,y+h-.01,d]],.14,.42,flor)
   }
 }
 

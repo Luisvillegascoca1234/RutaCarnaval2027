@@ -84,20 +84,21 @@ export const jardineras = (largo, tramo, ancho = 1.1) => (obstaculo, arbol) => {
   centros.forEach((s, i) => arbol(s + (i % 2 ? 2.6 : -2.2), 0, 2.6 + (i * 7 % 5) * .32, 'copa'))
   const faroles = centros.slice(1).map((s) => s - largo / n / 2)
   for (const s of faroles) obstaculo(s, 0, .28)
-  return ({ caja, globo, tubo }) => centros.forEach((s, i) => {
+  return ({ caja, tubo, verde }) => centros.forEach((s, i) => {
     const l = largo / n - 3.4
     if (i) farolRojo(tubo, faroles[i - 1], 0)
     caja(s, .3, 0, l, .34, ancho * 2, 0xb0564a)
-    caja(s, .31, 0, l - .3, .37, ancho * 2 - .3, 0x74904f)
+    const q = l / 2 - .15, m = ancho - .15
+    verde.lecho([[s - q, .492, -m], [s + q, .492, -m]], [[s - q, .492, m], [s + q, .492, m]], { desgaste: .22 + i % 4 * .07, seco: .3 + i % 3 * .15 })
     caja(s, .5, 0, l, .06, .12, 0x9c4a40)
-    for (const k of [-.3, .12, .34]) globo(s + k * l, .72, (i % 2 ? .3 : -.3), .42, 0x5f7f45, .34)
+    for (const k of [-.3, .12, .34]) verde.recortado(s + k * l, .48, (i % 2 ? .3 : -.3), [.4, .62, .4], { especie: 'ligustro', giro: s + k })
   })
 }
 // Explanada de servicio al sur de Villarroel: pavimento abierto a la calle, topes
 // rojos en media esfera y jardineras redondas. parterres: [abscisa, fondo, radio, árbol].
 export const explanada = (largo, fondo, parterres) => (obstaculo, arbol) => {
   for (const [s, d, , h] of parterres) if (h) arbol(s, d, h, 'bare')
-  return ({ paño, globo, caja }) => {
+  return ({ paño, globo, caja, verde }) => {
     const n = Math.ceil(largo / 9)
     for (let i = 0; i < n; i++) {
       const a = i * largo / n, b = (i + 1) * largo / n
@@ -114,9 +115,9 @@ export const explanada = (largo, fondo, parterres) => (obstaculo, arbol) => {
         paño(p(j, r, .1), p(i, r, .1), p(i, r, a), p(j, r, b), 0xb0564a)
         paño(p(i, r - .28, a), p(j, r - .28, b), p(j, r, b), p(i, r, a), 0xc26a5c)
         paño(p(i, r - .28, .4), p(j, r - .28, .4), p(j, r - .28, b), p(i, r - .28, a), 0x9c4a42)
-        if (i % 2) paño([s, .44, d], p(i + 1, r - .28, .44), p(i, r - .28, .44), p(i - 1, r - .28, .44), 0x74904f)
       }
-      for (const [u, v] of [[-.45, -.2], [.5, .1], [.1, -.55]]) globo(s + u * r, .68, d + v * r, .4, 0x5f7f45, .34)
+      verde.parche(Array.from({ length: m }, (_, i) => p(i, r - .28, .44)), { desgaste: .2 + s % 1 * .3, seco: .3 + s % .7, troncos: parterres.filter((q) => q[0] === s && q[3]).map(() => [s, d, 1.1]) })
+      for (const [u, v] of [[-.45, -.2], [.5, .1], [.1, -.55]]) verde.recortado(s + u * r, .43, d + v * r, [.4, .62, .38], { especie: 'ligustro', giro: s + u })
     }
   }
 }
@@ -124,20 +125,20 @@ export const explanada = (largo, fondo, parterres) => (obstaculo, arbol) => {
 // de tierra con hierba rala. s y d desde el centro.
 export const rotonda = (radio) => (obstaculo) => {
   obstaculo(0, 0, radio + .1)
-  return ({ paño, globo }) => {
+  return ({ paño, verde }) => {
     const n = 24, p = (i, r, y) => [Math.cos(i * Math.PI * 2 / n) * r, y, Math.sin(i * Math.PI * 2 / n) * r]
     const banda = (i, r, y, q, h, color) => paño(p(i + 1, r, y), p(i, r, y), p(i, q, h), p(i + 1, q, h), color)
-    const tierra = [0x8c7657, 0x84704f, 0x927d5e], hierba = [0x7f8552, 0x8a8a58, 0x757d4a, 0x908a60]
     for (let i = 0; i < n; i++) {
       banda(i, radio, 0, radio - .1, .34, i % 4 ? 0xa9645a : 0xb58a7e)
       banda(i, radio - .1, .34, radio - .42, .36, i % 5 ? 0xb8786c : 0xc3a99c)
-      banda(i, radio - .42, .3, 2.5, .72 + .05 * Math.sin(i * 2.1), tierra[i % 3])
-      banda(i, 2.5, .72 + .05 * Math.sin(i * 2.1), 1.3, 1.02, hierba[i % 4])
-      if (i % 2) paño(p(i + 1, 1.3, 1.02), p(i - 1, 1.3, 1.02), [0, 1.12, 0], [0, 1.12, 0], hierba[(i >> 1) % 4])
     }
+    // Montículo: anillos de tierra que se cierran en una cima con hierba rala.
+    const anillos = [[radio - .42, .3, .95], [2.5, .74, .62], [1.3, 1.03, .4], [.05, 1.12, .35]], pts = anillos.flatMap(([r, y]) => Array.from({ length: n }, (_, i) => p(i, r, y + (r > 1 && r < 3 ? .05 * Math.sin(i * 2.1) : 0)))), caras = []
+    for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; caras.push([a, b, b + n], [a, b + n, a + n]) }
+    verde.suelo(pts, caras, { desgaste: pts.map((_, i) => anillos[Math.floor(i / n)][2]), seco: .75, maleza: .08 })
     for (let i = 0; i < 16; i++) {
       const a = i * 2.4, r = .5 + (i * 7 % 16) / 16 * 2.1
-      globo(Math.cos(a) * r, 1.08 - r * r * .055, Math.sin(a) * r, .24, i % 3 ? 0x7a8048 : 0x949064, .13)
+      verde.mata(Math.cos(a) * r, 1.06 - r * r * .055, Math.sin(a) * r, .24 + i % 4 * .05, { paja: i % 3 === 0 && 'verde', hojas: 6 })
     }
   }
 }
@@ -147,8 +148,9 @@ export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) =
   const L = Math.hypot(a - x, b - z)
   for (const f of farolas) obstaculo(f * L, 0, .3)
   for (const [c, l] of camas) for (let s = -l / 2 + .8; s < l / 2 - .7; s += .8) obstaculo(c * L + s, 0, ancho * .26 * (1 - Math.abs(s) / l))
-  return ({ paño, caja, tubo, sinSombra }) => {
+  return ({ paño, caja, tubo, verde, sinSombra }) => {
     for (const [c, l] of camas) {
+      verde.lecho(...[-1, 1].map((k) => Array.from({ length: 11 }, (_, i) => [c * L - l / 2 + i * l / 10, .48, k * ancho * .29 * Math.sin(Math.PI * (.06 + .088 * i))])), { desgaste: .3 + c * .25, seco: .35 + c * .4 })
       const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
       // Testeros del huso.
       for (const [i, k] of [[0, 1], [n, -1]]) paño([s(i), .11, -k * w(i)], [s(i), .11, k * w(i)], [s(i), .52, k * w(i)], [s(i), .52, -k * w(i)], 0xa04c47)
@@ -161,8 +163,6 @@ export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) =
         }
         lado(.11, .27, 0xc9bba4); lado(.27, .52, (i + (k > 0)) % 2 ? 0xa8564f : 0xa04c47)
         lado(.27, .52, 0xe3dacb, .47, .53, .006)
-        const suelo = [[u, .46, 0], [v, .46, 0], [v, .5, r], [u, .5, q]]
-        paño(...(k < 0 ? suelo : suelo.reverse()), i % 3 ? 0x7b8450 : 0x8a7757)
       }
     }
     sinSombra(() => { for (let s = 1.6; s < L - 2.4; s += 1.45) paño([s, .18, -ancho / 2 + .28], [s + .95, .18, -ancho / 2 + .28], [s + .95, .18, -ancho * .31], [s, .18, -ancho * .31], 0xa4544c) })
@@ -224,7 +224,7 @@ export const centroRecinto = [67.5, 590.2, .2478]
 export function recinto(obstaculo, arbol) {
   arbol(65, 2.2, 5, 'pine')
   return (g) => {
-    const { paño, globo, caja, tubo } = g, S = 147.2, D = 113.6
+    const { paño, caja, tubo, verde } = g, S = 147.2, D = 113.6
     // Hormigón en paños; la plaza abierta al este lleva fajas rojizas.
     for (let i = 0; i < 12; i++) for (let j = 0; j < 9; j++)
       losa(paño, i * S / 12, (i + 1) * S / 12, j * D / 9, (j + 1) * D / 9, .16, (i + j) % 2 ? 0xb1aba0 : 0xada79c)
@@ -233,7 +233,7 @@ export function recinto(obstaculo, arbol) {
     // Arriates de León: bordillo claro con reja baja o rojo y blanco.
     for (const [a, b, rojo] of [[1, 27.6], [32, 44], [49, 68], [77.4, 97.4], [99.6, 118.4], [121.4, 146]].map(([a, b], i) => [a, b, i < 3])) {
       const c = rojo ? 0xb0564a : 0xc2bdb1
-      caja((a + b) / 2, .24, 2, b - a, .2, 2.9, 0x74904f)
+      verde.lecho([[a + .08, .35, .58], [b - .08, .35, .58]], [[a + .08, .35, 3.42], [b - .08, .35, 3.42]], { desgaste: .2 + a % 4 * .07, seco: .3 + a % 3 * .15 })
       caja((a + b) / 2, .25, .5, b - a, .3, .16, c); caja((a + b) / 2, .25, 3.5, b - a, .3, .16, c)
       for (const s of [a, b]) caja(s, .25, 2, .16, .3, 3.1, c)
       if (!rojo) {
@@ -241,8 +241,9 @@ export function recinto(obstaculo, arbol) {
         for (let s = a; s <= b; s += 1.6) caja(s, .6, .5, .04, .5, .04, 0xd9d6cd)
       }
       for (let s = a + 2.4, i = 0; s < b - 1; s += 5.4 + i++ % 3 * 1.7) {
-        const c = i % 2 ? 0x6f8440 : 0x55743f, r = .46 + i % 3 * .1, d = 1.9 + i % 2 * .5
-        globo(s, .4 + r, d, r, c, r * .9); globo(s + r * .55, .36 + r * .8, d + .2, r * .75, c, r * .7); globo(s - r * .6, .36 + r * .75, d - .15, r * .7, c, r * .66)
+        const r = .5 + i % 3 * .1, d = 1.9 + i % 2 * .5
+        if (i % 3) verde.recortado(s, .33, d, [r + .16, r * 1.7, r], { especie: 'ligustro', forma: 2.6, giro: i })
+        else verde.vaso(s, .33, d, 1 + r * .5)
       }
     }
     // Tótem oval del Banco de Sangre.
@@ -290,7 +291,7 @@ export function recinto(obstaculo, arbol) {
 export const centroPlacita = [273.4, 629.9, .29]
 export function placita() {
   return (g) => {
-    const { paño, globo, caja } = g, verde = 0x7fae96, oscuro = 0x5f8f78, blanco = 0xe6e2d8, rojo = 0xb0564a
+    const { paño, caja, verde: jardin } = g, verde = 0x7fae96, oscuro = 0x5f8f78, blanco = 0xe6e2d8, rojo = 0xb0564a
     for (let i = 0; i < 6; i++) losa(paño, .2 + i * 4.4, 4.6 + i * 4.4, .1, 13.4, .16, i % 2 ? 0xb3ada2 : 0xaaa499)
     // Las caras largas llevan un paño rehundido con ventanas estrechas.
     pabellon(g, [[5.4, 10.6], [17, 10.6], [17, 3.6], [5.4, 3.6]], 3.6, verde, 0x8fbca4, [
@@ -305,8 +306,9 @@ export function placita() {
     for (const [s, d, r] of [[20.6, 3.8, 2.6], [22, 9.8, 2.8], [2.8, 5.4, 1.5], [4.2, 11.8, 1.1]]) {
       const c = arco(s, d, r, 0, Math.PI * 2, 16)
       murete(paño, c, .42, .22, rojo, blanco)
-      c.slice(1).forEach((p, i) => { paño([c[i][0], .4, c[i][1]], [s, .42, d], [s, .42, d], [p[0], .4, p[1]], 0x74904f); caja(p[0], .72, p[1], .05, .62, .05, blanco); lienzo(paño, c[i], p, .92, .98, blanco); lienzo(paño, p, c[i], .92, .98, blanco) })
-      globo(s + .2, .8, d - .2, r * .3, 0x5f7f45); globo(s - r * .4, .7, d + r * .3, r * .22, 0x6f8440)
+      c.slice(1).forEach((p, i) => { caja(p[0], .72, p[1], .05, .62, .05, blanco); lienzo(paño, c[i], p, .92, .98, blanco); lienzo(paño, p, c[i], .92, .98, blanco) })
+      jardin.parche(c.slice(1).map(([u, v]) => [s + (u - s) * .92, .39, d + (v - d) * .92]), { desgaste: .22 + s % 2 * .1, seco: .4 })
+      jardin.recortado(s + .2, .38, d - .2, [r * .32, r * .5, r * .3], { especie: 'ligustro' }); jardin.vaso(s - r * .4, .38, d + r * .3, r * .42)
     }
   }
 }

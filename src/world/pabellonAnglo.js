@@ -1,5 +1,6 @@
 import { ventana } from './carpinteria'
 import { volumen, cuatroAguas, dosAguas, verja, cipresViejo, suelo, teja, cal, hierro } from './colegiosPiezas'
+import { cespedVivo, mataViva } from './jardinFachada'
 
 // Pabellón histórico y jardín del Colegio Anglo Americano en la acera oeste
 // de Baptista (esquina Sucre), y su frente de tapia y reja sobre Sucre hacia
@@ -9,7 +10,7 @@ const lados = [-1, 1]
 const blanco = 0xf5f3ec, blancoSombra = 0xe7e4da, zocaloGris = 0x8d887d, zocaloOsc = 0x747067
 const tejaRosada = 0xd6847b, tejaClara = 0xe2978d, tejaOscura = 0xba6960, caballete = 0xc97369
 const maderaOsc = 0x3b241e, maderaClara = 0x52342b, rejaNegra = 0x1d1f22, piedraLosa = 0xc9c2b6
-const cespedA = 0x597d3b, cespedB = 0x547737, cespedC = 0x5e823f, tierra = 0x6d5c48
+const cespedA = 0x597d3b, tierra = 0x6d5c48
 
 // Faldones a cuatro aguas con caballete, limatesas, alero blanco y, de cerca,
 // hiladas de teja rosada y bocas de canal bajo el borde.
@@ -335,54 +336,15 @@ function cuerpoPabellon(g, detalle, eje) {
 }
 
 // Grupo de cactus columnares andinos (Trichocereus) sobre un montículo de
-// tierra, con cúpula roma y sutiles costillas verticales.
+// tierra.
 function cactusColumnares(g, detalle, x, d, columnas) {
-  const { round, box } = g
-  if (!detalle) {
-    round(x, .16, .31, d, .54, tierra, .36, 7)
-    for (const [dx, dz, h, r, c] of columnas) {
-      const yTop = .24 + h
-      round(x + dx, .24, yTop - .06, d + dz, r, c, r * .94, 8)
-      round(x + dx, yTop - .06, yTop - .015, d + dz, r * .94, 0x4b6b3b, r * .7, 8)
-      round(x + dx, yTop - .015, yTop + .018, d + dz, r * .7, 0x567743, r * .25, 8)
-    }
-    return
-  }
-  // Costillas finas de espinas sólo de cerca, en tono verde oliva suave.
-  for (const [dx, dz, h, r] of columnas) {
-    if (h < .75) continue
-    for (let k = 0; k < 5; k++) {
-      const ang = k * Math.PI * 2 / 5 + .25
-      box(x + dx + Math.cos(ang) * r * .93, .24 + h * .48, d + dz + Math.sin(ang) * r * .93, .01, h * .84, .01, 0x6c8256)
-    }
-  }
+  if (detalle) return
+  g.round(x, .16, .31, d, .54, tierra, .36, 7)
+  for (const [dx, dz, h, r] of columnas) g.planta('cactus', [[x + dx, .24, d + dz]], h, { radio: r, brazos: 0 })
 }
 
-// Arbusto frondoso de ramaje ligero y orgánico con hojas en abanico (sin
-// conos ni bloques poliédricos).
-function arbusto(g, x, d, h, r, tono = 0x355829) {
-  const { round, line, quad } = g
-  const paleta = [tono, 0x456e34, 0x2f4f24, 0x527c3b, 0x3c612d]
-  // Tallos ramificados desde la base.
-  for (let k = 0; k < 4; k++) {
-    const t = k * 1.65 + .3
-    line(x, .18, x + Math.cos(t) * r * .45, .18 + h * (.5 + .15 * (k % 2)), d + Math.sin(t) * r * .45, .06, 0x564433)
-  }
-  // Núcleos internos discretos y nube ligera de hojas sueltas.
-  for (let j = 0; j < 5; j++) {
-    const ang = j * 2.4 + .5, rad = j ? r * .42 : 0
-    const cx = x + Math.cos(ang) * rad, cy = .18 + h * (.42 + .14 * (j % 3)), cz = d + Math.sin(ang) * rad
-    const cr = r * (.34 + .06 * (j % 2))
-    round(cx, cy - cr * .6, cy + cr * .5, cz, cr * .45, 0x2c4a22, cr * .5, 6)
-    for (let q = 0; q < 14; q++) {
-      const w = q * 2.399 + j * 1.1, v = (q / 13) * 1.7 - .8, c = Math.sqrt(Math.max(.05, 1 - v * v))
-      const R = cr * (.85 + .65 * ((q * 7 + j) % 5) / 4), l = .16 + .09 * (q % 3), a = .07 + .04 * (q % 2)
-      const gx = Math.cos(w), gd = Math.sin(w), O = [cx + gx * R * c, cy + cr * v * 1.1, cz + gd * R * c]
-      const P = (e, m) => [O[0] - gd * e - gx * v * m, O[1] + c * m, O[2] + gx * e - gd * v * m]
-      quad(P(0, l), P(-a, 0), P(0, -l * .7), P(a, 0), paleta[(q + j) % paleta.length])
-    }
-  }
-}
+// Arbusto sin podar del jardín.
+const arbusto = (g, x, d, h, r) => mataViva(g, x, .18, d, r, h)
 
 // Árbol caducifolio podado de ramas finas y copa rala (como en la foto 12).
 function arbolPodado(g, x, d, h, copa) {
@@ -480,11 +442,7 @@ function angloPabellon(g, detalle) {
 
   if (!detalle) {
     // Prados de césped verde vivo en paños que se adaptan al terreno.
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
-      const x0 = .3 + (W - .6) * i / 6, x1 = .3 + (W - .6) * (i + 1) / 6
-      const z0 = -.35 - 3.8 * j, z1 = -.35 - 3.8 * (j + 1)
-      suelo(g, x0, x1, z0, z1, .18, [cespedA, cespedB, cespedC][(i + j) % 3])
-    }
+    cespedVivo(g, .3, W - .3, -.35, -15.55, .125, 0x74824c)
     // Sendero de losas desde el portón abierto hasta el eje central y recto a la escalinata.
     suelo(g, g0 - .1, g1 + .1, -.25, -3.5, .215, piedraLosa)
     suelo(g, eje - 1.4, g1 + .1, -1.2, -3.5, .215, piedraLosa)
@@ -527,11 +485,11 @@ function angloPabellon(g, detalle) {
     cipresViejo(g, 1.8, -15.8, 11.2, 2.4, .32, 5)
 
     // Arbustos naturales flanqueando la escalinata y tras la valla derecha (foto 11).
-    arbusto(g, eje - 3.1, -16.9, 2.45, 1.0, 0x365b2b)
-    arbusto(g, eje + 3.0, -17.1, 2.5, .95, 0x3e6631)
-    arbusto(g, eje + 3.6, -8.8, 1.55, 1.15, 0x315427)
-    arbusto(g, eje + 3.3, -5.0, 1.05, .75, 0x3e6631)
-    arbusto(g, eje - 3.5, -15.4, .9, .45, 0x467236)
+    arbusto(g, eje - 3.1, -16.9, 2.45, 1.0)
+    arbusto(g, eje + 3.0, -17.1, 2.5, .95)
+    arbusto(g, eje + 3.6, -8.8, 1.55, 1.15)
+    arbusto(g, eje + 3.3, -5.0, 1.05, .75)
+    arbusto(g, eje - 3.5, -15.4, .9, .45)
   } else {
     // Juntas de las losas del sendero central.
     for (let z = -3.8; z > -15.2; z -= 1.15) box(eje, .225, z, 2.75, .01, .035, 0x989185)
@@ -587,7 +545,7 @@ function angloSucreOeste(g, detalle) {
     // Pilastra blanca donde termina la tapia y nace la reja de la esquina.
     box(corte, (h + .45) / 2, -.16, .48, h + .45, .48, blanco)
     // Franja verde de borde tras la verja de la esquina.
-    suelo(g, corte, W, -.3, -3.8, .18, cespedA)
+    suelo(g, corte, W, -.3, -3.8, .18, cespedA); cespedVivo(g, corte, W, -.3, -3.8, .18, 0x74824c)
   } else {
     // Canales de teja sobre la tapia de Sucre.
     for (let x = .25; x < corte - .1; x += .36) box(x, h + .08, .12, .12, .1, .08, teja)

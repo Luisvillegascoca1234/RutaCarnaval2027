@@ -3,6 +3,7 @@ import { volumen, dosAguas, suelo } from './colegiosPiezas'
 import { tinte, pano, caja, hoja } from './piezasBolivarEste'
 import { ventanas } from './fachadasSucreColegios'
 import { mata, remiendo } from './fachadasMurguiaColegios'
+import { cespedVivo } from './jardinFachada'
 
 // Petot al sur de Murguía. `a` va de izquierda a derecha mirando desde la
 // calle y d es positivo hacia ella; los lotes medidos desde el cruce usan p,
@@ -51,7 +52,7 @@ function muroOchavaPetS(g, detalle) {
 function saucesMgu(g, detalle) {
   const { W, box, panel } = g
   if (!detalle) {
-    suelo(g, 0, W, -.2, -6.8, .24, 0x8b8a5c); muroPardo(g, 0, W)
+    suelo(g, 0, W, -.2, -6.8, .24, 0x8b8a5c); cespedVivo(g, 0, W, -.3, -6.8, .24, 0x8b8a5c); muroPardo(g, 0, W)
     panel(.75, 2.62, .03, .62, .3, 0x3a2c25); panel(.75, 2.62, .035, .5, .05, 0xb9913a)
     box(2.05, .62, .62, 1.1, 1.18, .46, 0xe6e6e1); box(2.05, 1.24, .62, 1.18, .07, .54, 0xcfcfc9)
   } else { garabato(g, 1.55, 2.1, .7, 0x26282c, .87); garabato(g, 2.1, 2.55, .75, 0x3f7fb0, .87); for (const [a, y, c] of [[5.4, .9, 0xb0383c], [8.6, 1.9, 0x2c2c2f]]) garabato(g, a, a + 1.1, y, c, .03) }

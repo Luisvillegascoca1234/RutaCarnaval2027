@@ -3,6 +3,7 @@ import { vano } from './potosiNorteCasas'
 import { laguna } from './desconche'
 import { random } from './path'
 import { volumen, dosAguas } from './colegiosPiezas'
+import { mataViva } from './jardinFachada'
 
 // Piezas compartidas por las fachadas de la Bolívar entre Camacho y
 // Baptista. Coordenadas de alzado: a de izquierda a derecha mirando desde
@@ -178,18 +179,8 @@ export function hojaPintada(g,detalle,a,b,h,c,marco,d=.03,hojas=2){
   for(let i=1;i<hojas;i++)box(a-b/2+i*b/hojas,h/2+.1,d+.03,.035,h,.04,0xbdb8ad)
 }
 
-// Mata de jardín: varios lóbulos de alturas distintas, sin contorno regular.
-export function mata(g,x,d,r,h,c=0x3f5a33){
-  const claro=c+0x0c0c06, n=Math.min(5,Math.max(3,Math.round(r*4)))
-  for(let i=0;i<n;i++){
-    const t=i*2.4, q=i?r*.55:0, R=r*(i?.5:.72), H=h*(i?.62+.33*((i*5)%7)/7:1), y0=i%2?h*.05:0
-    const a=x+Math.cos(t)*q, b=d+Math.sin(t)*q*.8, col=i%2?claro:c
-    g.round(a,y0,H*.4,b,R*.7,col,R,7)
-    if(i){ g.round(a,H*.4,H,b,R,col,R*.25,7); continue }
-    g.round(a,H*.4,H*.78,b,R,col,R*.72,7)
-    g.round(a,H*.78,H,b,R*.72,claro,R*.12,7)
-  }
-}
+// Mata de jardín, al nivel del antejardín.
+export const mata=(g,x,d,r,h,c)=>mataViva(g,x,.1,d,r,h,c)
 
 // Verja verde baja de arquillos sobre el bordillo del jardín.
 export function verjaArcos({line},a0,a1,d,c=0x4c8a55){

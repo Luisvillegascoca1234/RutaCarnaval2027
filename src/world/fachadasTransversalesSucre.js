@@ -1,5 +1,6 @@
 import { dosAguas } from './colegiosPiezas'
 import { medidaTsu, hueco, techo, mata, canales, setoTsu, escala, lajas, pintada, volumen, tono, lados, cal, tejaRoja } from './piezasTransversalesSucre'
+import { cespedVivo } from './jardinFachada'
 
 // Fachadas singulares de Camacho, Petot y Linares entre Bolívar y Sucre.
 // Panorámicas de agosto de 2015 (fuentes-centro.md). Las abscisas `s` son
@@ -233,6 +234,7 @@ function setoPetotTsu(g,detalle){
     volumen(g,X(41),X(51.6),-5.2,-11,0,3.35,0xe7dfd0)
     techo(g,false,{t:'zinc',a0:X(41),a1:X(51.6),d0:-5.2,fondo:11,y:3.35,alto:1.25,vuelo:.45,c:0xbfc5c5,hastial:0xe7dfd0})
     box(W/2,.03,-2.8,W,.06,5.2,0x6f7a4a)
+    cespedVivo(g,X(41),X(51.6),-1,-5.2,.06,0x6f7a4a)
     panel(X(53.5),.42,-.02,2.3,.62,0x7d3f33)
     volumen(g,X(52.2),W,-6,-6.3,0,3.4,0xf1eee7)
     volumen(g,W-.2,W,-.4,-6.2,0,3.6,0xf3f0ea)
@@ -541,6 +543,7 @@ function jardinBlancoTsu(g,detalle){
     box(W/2,.12,f/2,W,.24,-f,0xb5ad9f)
     volumen(g,W-.22,W,-.3,f,0,3.5,blanco)
     volumen(g,X(42.6),X(46.3),-.6,-2.6,.2,.5,0x6a7f45)
+    cespedVivo(g,X(42.6),X(46.3),-.6,-2.6,.49,0x7a8450)
     // Casa del fondo.
     volumen(g,h0,h1,f,-12,0,H,blanco)
     box((h0+h1)/2,H+.1,-8.1,h1-h0+.9,.12,8.4,0x5f5752)

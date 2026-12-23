@@ -15,6 +15,7 @@ import { createStands } from './stands'
 import { createCrossings, track } from './bridges'
 import { createNorthPaint } from './norteSkins'
 import { muralJacha, medianVillarroel } from './jardinJacha'
+import { huerto, sinJardin } from './jardineria'
 import { JACHA_POS, JACHA_YAW } from './plazuelaJacha'
 import { arbolesSeis } from './arbolesSeis'
 import { ubicarPuestoMier } from './montes'
@@ -72,7 +73,7 @@ const { sin, cos, abs, hypot, PI } = Math
 const TOBOGAN_DOWN_X = 0.06942
 const TOBOGAN_DOWN_Z = 0.99759
 const INTEREST_STREETS = new Set(['El Socavón', 'El Tobogán', 'Avenida Cívica'])
-const noopMasonry = { box() {}, orb() {}, round() {}, beam() {} }
+const noopMasonry = { box() {}, orb() {}, round() {}, beam() {}, verde: sinJardin }
 const noopBlock = () => {}
 
 function landmarkMasonry() {
@@ -419,13 +420,17 @@ function createProgressiveLandmarks(scene, proj, festival) {
         if (visible && !item.built) {
           item.built = true
           const b = landmarkMasonry()
+          const plantado = (item.huerto = huerto(g))
+          b.verde = plantado.verde
           item.build(b, noopBlock)
+          plantado.montar()
           const built = b.mesh(material)
           built.receiveShadow = built.castShadow = true
           g.add(built)
           item.onBuild?.(g)
           item.build = item.onBuild = null
         }
+        if (visible) item.huerto.acercar(Math.hypot(g.position.x - x, g.position.z - z))
         g.visible = visible
       }
       const perSide = TELEFERICO_CABIN_COUNT / 2
@@ -449,6 +454,7 @@ function createProgressiveLandmarks(scene, proj, festival) {
     },
     dispose() {
       for (const fn of cleanups) fn()
+      for (const item of clusters) item.huerto?.soltar()
       northPaint.dispose()
       bolivarMod?.dispose()
       cloisterMod?.dispose()

@@ -3,6 +3,7 @@ import { cal,lados,nogal,vano,garabato,zocalo } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
 import { rejas } from './edificiosPagador'
 import { puertaVieja } from './octubreNortePiezas'
+import { setoVivo } from './jardinFachada'
 
 const crema=0xe7d9c0, piedra=0xa5947c, vino=0x8d3733
 
@@ -25,14 +26,9 @@ function frenteJardin(g,detalle,a,b) {
   for(let i=0;i<n;i++){
     const x=a+paso*(i+.5)
     if(!detalle) {
-      box(x,1.919,-.859,paso+.019,1.422,1.071,0x41482e)
-      for(let j=0;j<5;j++)box(x+paso*(j-2)/5,2.582+g.r()*.183,-.891,paso*.214,.373,.875,j%2?0x485233:0x5c603d)
+      setoVivo(g,a+paso*i,a+paso*(i+1),.366,-.87,1,2.36,{especie:'ligustro'})
     }else{
       rejas(g,x,2.231,.08,paso-.243,.947,0x8f4938)
-      for(let j=0;j<44;j++){
-        const u=x+(g.r()-.5)*paso,y=1.842+g.r()*.974,d=-.231-g.r()*.034
-        g.line(u-.076,y-.146,u+.092,y,d,.057,j%3?0x666439:0x858151)
-      }
     }
   }
   if(detalle){

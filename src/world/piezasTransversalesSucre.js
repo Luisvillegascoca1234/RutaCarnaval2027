@@ -1,5 +1,6 @@
 import { volumen } from './colegiosPiezas'
 import { escalonar } from './escalonar'
+import { mataViva, setoVivo } from './jardinFachada'
 
 // Piezas de alzado de Camacho, Petot y Linares entre Bolívar y Sucre.
 // Los predios se anotan con las abscisas medidas en las panorámicas:
@@ -28,6 +29,7 @@ export const aFondo=(g,d0)=>d0?{...g,
   line:(a,y,b,top,d,...r)=>g.line(a,y,b,top,d+d0,...r),
   quad:(...q)=>g.quad(...q.slice(0,4).map(([a,y,d])=>[a,y,d+d0]),q[4]),
   grille:(a,y,d,...r)=>g.grille(a,y,d+d0,...r),
+  planta:(que,p,...r)=>g.planta(que,p.map(([a,y,d])=>[a,y,d+d0]),...r),
 }:g
 
 // Hojas de puerta o de portón: cuarterones, tablas, rombos, espiga o
@@ -320,38 +322,9 @@ export function medidaTsu(g,detalle){
   for(const v of p.vanos||[])hueco(g,detalle,v,X,p.comun)
 }
 
-// Mata de jardín: un núcleo oscuro y hojas sueltas alrededor.
-export function mata(g,detalle,a,y0,d,rx,h,c=0x55703a){
-  const az=k=>((Math.sin(k*78.233)*43758.5453)%1+1)%1
-  if(!detalle){
-    g.box(a,y0+h*.42,d,rx*1.15,h*.8,rx*1.15,tono(c,.72))
-    g.box(a,y0+h*.6,d,rx*.8,h*.7,rx*.8,tono(c,.84))
-    return
-  }
-  for(let i=0;i<46;i++){
-    const y=az(i+1), w=Math.sin(Math.PI*(.15+.8*y))*rx, x=a+(az(i+5)*2-1)*w, e=d+w*(.45+.5*az(i+9)), q=.05+.06*az(i+3), Y=y0+h*y
-    g.quad([x-q,Y-q*.6,e],[x+q*.4,Y-q,e+.03],[x+q,Y+q*.5,e],[x-q*.2,Y+q,e+.04],tono(c,.75+.6*az(i+13)))
-  }
-}
-
-// Seto recortado: masa verde con hojarasca menuda y el lomo ondulado.
-export function setoTsu(g,detalle,a0,a1,d,alto){
-  const {box,quad}=g, base=0x586d3a, e=d+.42
-  const az=k=>((Math.sin(k*78.233)*43758.5453)%1+1)%1
-  const lomo=a=>alto-.12+.07*Math.sin(a*1.9)+.05*Math.sin(a*4.7+1)
-  if(!detalle){
-    for(let a=a0,i=0;a<a1-.05;a+=.9,i++){
-      const b=Math.min(.9,a1-a), h=lomo(a+b/2)
-      box(a+b/2,h/2,d,b+.02,h,.82,tono(base,.94+.1*az(i)))
-    }
-    return
-  }
-  let k=0
-  for(let a=a0+.08;a<a1-.08;a+=.14)for(let y=.6+.2*az(a);y<alto+.02;y+=.17+.12*az(k)){
-    const x=a+.16*(az(++k)-.5), q=.05+.045*az(k+3), Y=Math.min(y,lomo(x)), v=e+.05*az(k+9), c=k%11?tono(base,.74+.46*az(k+1)):0x75683a
-    quad([x-q,Y-q*.5,v],[x+q*.3,Y-q,v+.02],[x+q,Y+q*.4,v],[x-q*.2,Y+q,v+.03],c)
-  }
-}
+// Mata y seto recortado del jardín, con su propio detalle de cerca.
+export const mata=(g,detalle,...resto)=>detalle||mataViva(g,...resto)
+export const setoTsu=(g,detalle,a0,a1,d,alto)=>detalle||setoVivo(g,a0,a1,.04,d,.86,alto)
 
 // Canales de teja de un hastial: los faldones bajan de la cumbrera, en
 // am, a los aleros a0 y a1, a lo largo de la profundidad d1..d0.
