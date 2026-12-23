@@ -1,5 +1,6 @@
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+import { CARTEL, CHAPA, MADERA, MOLDURA } from './materia'
 
 // Piezas compartidas por las fachadas de Bolívar (Presidente Montes–Camacho),
 // Washington (Bolívar–Sucre) y Camacho (Adolfo Mier–Bolívar). Los vanos se
@@ -10,17 +11,24 @@ export const cal = 0xf4f0e4, blanco = 0xf3f2ec, hierro = 0x333435, sombra = 0x2b
 export const nogal = 0x5c3626
 const tricolor = [0xc22b32, 0xf2c230, 0x1e7d4b]
 
-// Oscurecer o aclarar un tono sin cambiar su matiz.
+// Oscurecer o aclarar un tono sin cambiar su matiz ni su materia (materia.js).
 export function tinte(c, f) {
-  let r = 0
+  let r = c & ~0xffffff
   for (const s of [16, 8, 0]) r |= Math.min(255, Math.round(((c >> s) & 255) * f)) << s
   return r
 }
 
+// Pone materia a un color que aún no la trae. La carpintería parda es de
+// madera; la blanca, la gris o la de color, de chapa pintada.
+export const con = (materia, c) => typeof c !== 'number' || c >>> 24 ? c : materia | c
+export const carpinteria = (c) => con((c >> 16 & 255) > 1.3 * (c & 255) ? MADERA : CHAPA, c)
+
 // Tablero pintado con sus cuarterones: hojas de ancho igual y tres recuadros
 // por hoja. Conserva el color de la carpintería, que las muestras de madera
 // oscurecen. paneles permite vidrios claros o traslúcidos.
-export function tablero(g, a0, a1, y0, y1, c, d, { hojas = 1, paneles = tinte(c, 0.8), filas = [0.3, 0.27, 0.27] } = {}) {
+export function tablero(g, a0, a1, y0, y1, color, d, { hojas = 1, paneles, filas = [0.3, 0.27, 0.27] } = {}) {
+  const c = carpinteria(color)
+  paneles ??= tinte(c, 0.8)
   const b = (a1 - a0) / hojas, h = y1 - y0, m = Math.min(0.12, b * 0.16)
   g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, h, c)
   for (let i = 0; i < hojas; i++) {
@@ -69,16 +77,18 @@ export function hoja(g, detalle, a0, a1, y1, color, o = {}) {
     if (montante) panel(x, y1 - montante / 2, d, b, montante, 0xffffff, 'cristal')
     return
   }
-  frame(x, y0 + h / 2, d + 0.07, b, h, marco, 0.06, 0.1)
-  for (let i = 1; i < hojas; i++) box(a0 + (b * i) / hojas, y0 + alto / 2, d + 0.03, 0.045, alto, 0.04, marco)
-  if (montante) box(x, y1 - montante, d + 0.03, b, 0.06, 0.05, marco)
+  const cerco = carpinteria(marco)
+  frame(x, y0 + h / 2, d + 0.07, b, h, cerco, 0.06, 0.1)
+  for (let i = 1; i < hojas; i++) box(a0 + (b * i) / hojas, y0 + alto / 2, d + 0.03, 0.045, alto, 0.04, cerco)
+  if (montante) box(x, y1 - montante, d + 0.03, b, 0.06, 0.05, cerco)
   box(x + b * 0.2, 1.1, d + 0.05, 0.04, 0.16, 0.05, 0xb89755)
   if (reja != null) rejas(g, x, y0 + h / 2, d + 0.09, b, h, reja)
 }
 
 // Recuadro saliente (jambas y dintel) alrededor de un vano que llega al suelo
 // o, con cerrado, por los cuatro lados.
-export function recuadro(g, a0, a1, y0, y1, t, c, d = 0.08, cerrado = false) {
+export function recuadro(g, a0, a1, y0, y1, t, color, d = 0.08, cerrado = false) {
+  const c = con(MOLDURA, color)
   caja(g, a0 - t, a0, y0, y1 + t, 0, d, c)
   caja(g, a1, a1 + t, y0, y1 + t, 0, d, c)
   caja(g, a0, a1, y1, y1 + t, 0, d, c)
@@ -111,7 +121,8 @@ export function medioPunto(g, detalle, a0, a1, y0, y1, o = {}) {
 }
 
 // Balcón de balaustres sobre losa moldurada entre a0 y a1.
-export function balaustrada(g, detalle, a0, a1, y, c, vuelo = 0.62, alto = 0.86) {
+export function balaustrada(g, detalle, a0, a1, y, color, vuelo = 0.62, alto = 0.86) {
+  const c = con(MOLDURA, color)
   const { box } = g, x = (a0 + a1) / 2, b = a1 - a0
   if (!detalle) {
     box(x, y, vuelo / 2, b, 0.18, vuelo, c)
@@ -133,7 +144,7 @@ export function balaustrada(g, detalle, a0, a1, y, c, vuelo = 0.62, alto = 0.86)
 export function letrero(g, detalle, a0, a1, y0, y1, fondo, lineas, d = 0.1) {
   const x = (a0 + a1) / 2, y = (y0 + y1) / 2
   if (!detalle) {
-    if (fondo != null) caja(g, a0, a1, y0, y1, 0, d, fondo)
+    if (fondo != null) caja(g, a0, a1, y0, y1, 0, d, con(CARTEL, fondo))
     return
   }
   for (const [texto, alto, color, dy = 0, dx = 0] of lineas) g.label(texto, x + dx, y + dy, d + 0.012, (a1 - a0) * 0.92, alto, color)
@@ -147,7 +158,7 @@ export function colgante(g, detalle, x, y0, y1, d0, d1, fondo, lineas, o = {}) {
   if (!detalle) {
     for (const k of lados) box(x, y + k * alto * 0.4, d0 / 2, 0.06, 0.06, d0, marco)
     box(x, y, d, grueso - 0.03, alto + 0.07, largo + 0.07, marco)
-    box(x, y, d, grueso, alto, largo, fondo)
+    box(x, y, d, grueso, alto, largo, con(CARTEL, fondo))
     return
   }
   for (const s of lados) {
@@ -168,7 +179,7 @@ export function banderaBolivia(g, detalle, x, y) {
 
 // Alero de calamina o teja: faldón corto entre a0 y a1 que cae hacia la calle.
 export function marquesina(g, a0, a1, y0, y1, vuelo, c, canto) {
-  g.quad([a0, y1, 0.02], [a1, y1, 0.02], [a1, y0, vuelo], [a0, y0, vuelo], c)
+  g.quad([a0, y1, 0.02], [a1, y1, 0.02], [a1, y0, vuelo], [a0, y0, vuelo], con(CHAPA, c))
   if (canto != null) caja(g, a0, a1, y0 - 0.1, y0 + 0.03, vuelo - 0.05, vuelo, canto)
 }
 

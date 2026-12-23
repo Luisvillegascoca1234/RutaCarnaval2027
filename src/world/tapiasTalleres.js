@@ -1,6 +1,7 @@
 import { cal, lados, garabato, zocalo } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
 import { calamina } from './rodriguezPiezas'
+import { desconches } from './desconche'
 
 const hierro=0x595552, tiza=0xe5e1d7, crema=0xd6c3a9, vino=0x874743
 
@@ -56,10 +57,8 @@ function muroGastado(g,detalle){
     return
   }
   for(const s of lados)box(x+s*.765,1.437,.086,.098,2.718,.166,0xc8b393)
-  for(let j=0;j<67;j++){
-    const a=.112+r()*(W-.224),y=j%3?3.834+(.159-r()*.287):.24+r()*.41
-    panel(a,y,.041,.042+.123*r(),.026+.187*r(),j%4?0xac926c:0x699589)
-  }
+  desconches(g,.112,W-.112,3.6,4,26,0xac926c,.041)
+  desconches(g,.112,W-.112,.24,.75,30,0xac926c,.041)
   garabato(g,.119,x-.892,1.409,0x974743,.056)
   garabato(g,x+1.018,W-.129,1.361,0xb55248,.056)
   panel(x+.944,2.362,.047,.264,.157,hierro)

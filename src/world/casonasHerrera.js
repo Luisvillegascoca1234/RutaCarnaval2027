@@ -5,6 +5,7 @@ import { rejas } from './edificiosPagador'
 import { cal, hierro, lados, puertaVieja } from './octubreNortePiezas'
 import { zocalo, garabato, vano } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
+import { desconches } from './desconche'
 
 const marfil=0xe7dac3, piedra=0xb39e81, sombra=0x9f8165, arena=0xc6b69e, acero=0x647477
 const grafito=0x484343, caoba=0x724132, verde=0x568277, nogal=0x5c3f35
@@ -143,12 +144,7 @@ function canteriaHerrera(g,detalle){
       [H-.281,.228,.299,caoba],[H-.143,.096,.389,0x88493d],[H-.044,.093,.533,caoba]])g.band(y,h,d,c)
   }else{
     for(let j=0;j<9;j++)panel(W/2,.863+j*.431,.029,W,.022,0xa48669)
-    for(let i=0;i<132;i++){
-      const x=.12+r()*(W-.26),y=.491+2.932*r()
-      const b=.014+r()*.266,h=.056+r()*.116
-      g.quad([x-b,y,.035],[x-.67*b,y+h,.035],[x+b,y+h*.27,.035],[x+.57*b,y-h*.188,.035],
-        i%7===0?verde:i%2?0xab9e84:0xb1b39d)
-    }
+    desconches(g,.12,W-.14,.5,3.4,58,0xab9e84,.035)
     g.line(.261,4.069,1.077,3.341,.043,.028,nogal)
   }
   for(const [i,f] of [.103,.298,.463,.636,.871].entries()){

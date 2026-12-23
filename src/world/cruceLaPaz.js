@@ -3,6 +3,7 @@ import { cal, hierro, lados, puertaVieja } from './octubreNortePiezas'
 import { vano, zocalo, garabato } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+import { desconches } from './desconche'
 
 const gris=0xada497,verdin=0x738376,roble=0x895038
 const caoba=0x623d33, pardo=0x63564c, sillar=0xb9a68a, blanco=0xe0dccc, carmin=0x924738
@@ -107,12 +108,7 @@ function adobeOchavado(g,detalle){
     g.mosaico(W/2,H/2,.009,W,H,0xe4d8bc,'estuco',3.872,3.185)
     g.band(H-.062,.126,.224,0x8c7c68)
   }else{
-    const n=Math.round(W*7.2)
-    for(let j=0;j<n;j++){
-      const a=g.r()*(W-.301),y=H-.184-g.r()*(p.ochava?3.104:.968)
-      const b=a+.218*g.r(),h=.065+.276*g.r()
-      g.quad([a,y,.024],[b,y-.041,.024],[b+.11,y+h*.62,.024],[a+.056,y+h,.024],j%2?0xc3b9aa:0xcfc3ae)
-    }
+    desconches(g,.05,W-.05,H-(p.ochava?3.2:1.15),H-.19,W*3.4,0xc3b9aa,.024)
   }
   if(p.ochava) {
     vano(g,detalle,.497*W,1.81,2.421,caoba,'porton',0x8f453d,.066)
