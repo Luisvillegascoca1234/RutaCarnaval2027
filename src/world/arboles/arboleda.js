@@ -202,7 +202,7 @@ function juego(q, nivel) {
 }
 
 const conjunto = new T.Matrix4(), campo = new T.Frustum(), esfera = new T.Sphere(), activas = [], ninguno = []
-const FIN = 330, CERCA = 130, SOMBRA = 50
+const FIN = 330, CERCA = 130, SOMBRA = 55
 // El reparto sólo se rehace al andar PASO metros o girar unos dos grados. La
 // holgura cubre lo que asoma por el borde de la pantalla entre dos repartos.
 const PASO = 0.4, GIRO = 0.99985, HOLGURA = 0.055

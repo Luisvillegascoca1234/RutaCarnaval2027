@@ -55,9 +55,17 @@ if (vEsHoja > .5) {
   if (diffuseColor.a < .06) discard;
 } else diffuseColor.a = 1.;`
 
+// Fuera del mapa de sombras no hay sombra que leer. Hacia su borde, la copa
+// pasa poco a poco de la sombra real a la media, y así no se aclara de golpe.
+const luces = `
+#if NUM_DIR_LIGHT_SHADOWS > 0 && defined(USE_SHADOWMAP)
+vec2 borde = abs(vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w - .5);
+float lejana = max(smoothstep(.33, .485, max(borde.x, borde.y)), smoothstep(36., 50., length(vViewPosition)));
+#endif
+` + T.ShaderChunk.lights_fragment_begin.replace('vDirectionalShadowCoord[ i ] )', '$& * (1. - lejana) + .6 * lejana')
 // La hoja deja pasar luz: brilla en amarillo al mirar hacia el sol.
 const trasluz = `
-#include <lights_fragment_begin>
+${luces}
 #if NUM_DIR_LIGHTS > 0
 if (vEsHoja > .5) {
   float contra = pow(saturate(dot(directLight.direction, -geometryViewDir)), 5.);
