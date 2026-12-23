@@ -177,6 +177,7 @@ export const poniente = [
     frente(-389.67, 1896.33, 'S', [c(0, 5.29, 6, 0xc9bfae, '=0,5.29,5.85,6.05,.15:9a8f7e #0,5.29,.1,.6:9c9284!p V2.7,1,1.2,3.9:5a4a40', { r: 'c' })], cerrada),
     // Remates ciegos de las calles que mueren en la manzana ferroviaria.
     muro(-315.31, 1582.38, 'E', 4.15), muro(-312.88, 1579.01, 'E', 4.21), muro(-317.98, 1466.71, 'N', 4.15), muro(-321.26, 1464.16, 'N', 4.15),
+    muro(-370.34, 1454.13, 'N', 2.65), muro(-370.72, 1451.51, 'N', 2.96), muro(-373.1, 1449.75, 'N', 2.97), muro(-376.04, 1450.18, 'N', 2.64),
     muro(-404.77, 1553.48, 'O', 4.15), muro(-405.73, 1663.86, 'O', 4.16), muro(-408.23, 1667.18, 'O', 4.15)),
 
   // Andén de la estación. El lado de las vías queda abierto (ver mobiliario.js).
