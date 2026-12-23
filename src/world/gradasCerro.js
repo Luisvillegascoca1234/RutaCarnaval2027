@@ -1,8 +1,10 @@
 import { altitude } from './grade'
 import { gradasCerro } from './pisoGradas'
+import { CHAPA, HORMIGON, tabla } from './oeste/materia'
 
 const huella = 0xb3a99b, huellaB = 0xa99e90, canto = 0xd2c7b4, frente = 0x90867a
 const zanca = 0x9b9184, hierro = 0x4c5250
+const materia = { mapa: tabla([HORMIGON, [huella, huellaB, canto, frente, zanca]], [CHAPA, [hierro]]) }
 
 // Peldaños de hormigón de bordillo a bordillo y pasamanos en el eje. Las
 // aceras quedan a los lados como rampas al pie de las puertas.
@@ -45,6 +47,6 @@ export function subidasDelCerro(conjunto) {
           }
         }
       }
-    }, { cotaAbsoluta: true })
+    }, { cotaAbsoluta: true, materia })
   }
 }

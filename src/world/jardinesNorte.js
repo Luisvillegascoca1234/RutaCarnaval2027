@@ -30,6 +30,7 @@ import { conjuntosNoreste } from './noreste/mobiliario'
 import { conjuntosEste } from './este/mobiliario'
 import { conjuntosSureste } from './sureste/mobiliario'
 import { conjuntosOeste } from './oeste/mobiliario'
+import { marcarObra } from './oeste/materia'
 import { castroPadilla } from './plazuelaPadilla'
 import * as T from 'three'
 import {random} from './path'
@@ -64,7 +65,7 @@ const color=new T.Color()
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
 function registrarPaseo(cell,disco) {
-  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,inscripciones,cercano,menudo}={}) {
+  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,inscripciones,cercano,menudo,materia}={}) {
     const c=cell(x,z)
     // Lo que tiene cotas propias (gradas, pasarelas) no se mueve: su piso tampoco.
     // Lo que va entero ya viene trasladado de una pieza (moverEntero.js).
@@ -106,8 +107,9 @@ function registrarPaseo(cell,disco) {
         return alto<1.3 && alto-Math.min(...y)<.12 &&
           p.reduce((s,[x,,z],i)=>s+x*p[(i+1)%4][2]-p[(i+1)%4][0]*z,0)>.02
       }
-      const paño=(a,b,c,d,col)=>{
+      const paño=(a,b,c,d,col,clase)=>{
         if(!cotaAbsoluta&&bocaAbajo(a,b,c,d))[a,b,c,d]=[b,a,d,c]
+        if(clase&&materia)forzadas.push(batch.p.length/3,clase)
         batch.quad(pt(...a),pt(...b),pt(...c),pt(...d),color.set(col))
       }
       const viga=(a,b,grosor,col)=>{
@@ -126,8 +128,8 @@ function registrarPaseo(cell,disco) {
       const muestra=(material,puntos,col,s0,y0)=>norte
         ? cara(norte,...puntos.map(p=>pt(...p)),material,col,s0,y0)
         : paño(...puntos,Array.isArray(col)?col[2]:col)
-      const capas=norte?[batch,norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length])
-      dibujar({caja,tubo,globo,paño,viga,muestra,sinSombra:f=>batch.sinSombra(f),get verde(){return plantado()}})
+      const capas=norte?[batch,norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length]),forzadas=[]
+      dibujar({caja,tubo,globo,paño,viga,muestra,materia:!!materia,sinSombra:f=>batch.sinSombra(f),get verde(){return plantado()}})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.
       capas.forEach(({p,i:orden,u,c:tono},k)=>{
@@ -137,9 +139,12 @@ function registrarPaseo(cell,disco) {
         // Alturas medidas sobre la rasante anterior a relieveOeste.js.
         if(sinAlza)for(let i=desde;i<p.length;i+=3)p[i+1]-=alzaOeste(p[i],p[i+2])
       })
+      if(materia)marcarObra(batch,marcas[0][0],materia,forzadas)
     }
     const trazo=trazar(obstaculo,arbol)
-    ;(c.paseos??=[]).push(envolver(trazo))
+    const obra=envolver(trazo)
+    obra.materia=!!materia
+    ;(c.paseos??=[]).push(obra)
     if(cercano){
       c.hasFront=true
       ;(c.cercanos??=[]).push(envolver(cercano))

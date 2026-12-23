@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { altitude, floorAtDatum, levelObject } from './grade'
-import { sacredArt, fieldstoneMap, atrioTileMap } from './socavonArt'
+import { sacredArt } from './socavonArt'
+import * as M from './oeste/materia'
 import { atrioBlocked, buildPlazaEnsemble } from './atrio'
 
 // Coordinates in metres. The facade is parallel to the long axis of the nave.
@@ -49,6 +50,55 @@ const sides = [-1, 1],
   gray = 0x9b9080,
   plaster = 0xe6dfd0
 const blocks = [0xb5a398, 0xb9ad98, 0x9d8979, 0xafa496, 0xcbbb9e, 0xb5a894, 0xc3b6a4]
+// Qué materia es cada color; lo que falta aquí queda liso.
+const MATERIA = new Map([
+  ...[stucco, white, 0xd8dcd8].map((c) => [c, M.CAL]),
+  ...[trimSand, trimLight, stone, ivory, plaster, 0xd8ccb8, 0xe8e0d0, 0xa89b8a, 0x887e74, ...blocks].map((c) => [
+    c,
+    M.CANTERA,
+  ]),
+  ...[rose, roseLight, roseDark, 0xd8b8a4, 0xdcb9a6].map((c) => [c, M.ROSA]),
+  ...[dadoStone, skirtStone].map((c) => [c, M.SILLAR]),
+  ...[graniteDark, graniteTread, graniteTreadAlt, graniteNos, graniteGroove, 0x3d3d42].map((c) => [c, M.GRANITO]),
+  ...[walnut, oak, wood, dark, 0x7c4627, 0x6d3b20].map((c) => [c, M.MADERA]),
+  ...[0x943b45, 0xb85560, 0xa84852, 0xa44550, 0xb95a65, 0xa94a54, 0xb4b8b8, 0xa4a9ab, 0x8c939a].map((c) => [
+    c,
+    M.CHAPA,
+  ]),
+  ...[0x78603b, 0x493b25, 0x524536, 0x6d5d48, 0x3f372e, 0x4a4035, 0x574c3e, 0x2e2a26].map((c) => [c, M.BRONCE]),
+])
+const MATERIA_PLAZA = new Map([
+  ...[0x8b4e42, 0x764136, 0x9c5b4b, 0x693a31, 0x915344, 0x7e483c, 0x73443a, 0x5d352c, 0x633930].map((c) => [c, M.ROCA]),
+  ...[0xd6bd95, 0xc5ab84, 0xe0ca9f, 0xc6ac85, 0xd5c8b2, 0xe5dac4, 0xdcd0b8, 0xcbbba0, 0xe8dec9, 0xe6dbc4, 0xc9b694].map(
+    (c) => [c, M.CANTERA],
+  ),
+  ...[0x584e40, 0x726450, 0x635b4c].map((c) => [c, M.BRONCE]),
+  ...[0x9a9288, 0x9e978e, 0x8e867c, 0x7c746d, 0x88847c].map((c) => [c, M.HORMIGON]),
+  ...[0xcfb485, 0x7a5636, 0x47332a].map((c) => [c, M.MADERA]),
+  ...[0x8f2c34, 0x1e4c8a, 0x8a2835].map((c) => [c, M.ESTUCO]),
+  // Colegio de la plaza.
+  ...[0xe3cf9a, 0xe9d8a8, 0xcbb988, 0xd2bf8e, 0xb65f4a, 0xbd6751, 0x9a523a, 0x8c4632].map((c) => [c, M.ESTUCO]),
+  ...[0x9c9a94, 0xc4c3be, 0xb9b8b2, 0xa6a29a, 0xa09c94, 0x9a958b, 0x8d8a82, 0x8d877c, 0x8b8780, 0x8a857b, 0x77736a, 0x77726a, 0x6a655e, 0x8f8579, 0xb9a88c].map(
+    (c) => [c, M.HORMIGON],
+  ),
+  ...[0x5c4a40, 0x55463e, 0x4a3c36, 0x3f3230].map((c) => [c, M.MADERA]),
+  ...[0x4c2220, 0x5c2a27, 0x5a3a34, 0x6b3a30, 0xb4babb, 0xa9b0b2].map((c) => [c, M.CHAPA]),
+  [0x8f4d3a, M.TEJA],
+])
+// Dentro, los blancos son yeso pintado y no cantera. Pilares y arcos de ladrillo
+// visto y zócalo granate, como en la panorámica interior de la basílica.
+const ladrillo = 0x7f6152,
+  zocalo = 0x6b2f2c
+const MATERIA_NAVE = new Map([
+  ...MATERIA,
+  ...[ivory, plaster, white, 0xf6e8ca, 0xf4ead5, 0xba9a82, 0xc9b99e].map((c) => [c, M.CAL]),
+  ...[0x94332a, 0x902f21, zocalo].map((c) => [c, M.ESTUCO]),
+  ...[brick, ladrillo, 0x76594a, 0x86695a].map((c) => [c, M.LADRILLO]),
+  ...[0xcfc2ae, 0xdccfba, 0xd6c7b0, 0xd2c3ae, 0xd8cbb6, 0xc69c80, 0xa97760, 0x976448, 0xd4b19b, 0xdcbfa6, 0xae9580, 0xd1bfa1].map(
+    (c) => [c, M.LABRADA],
+  ),
+  ...[0x835038, 0xa1633a, 0x9e5c31, 0x98613b, 0xb8773e, 0xb87135, 0xad6c37].map((c) => [c, M.MADERA]),
+])
 const level = 0.84,
   centre = 10.4,
   portal = 12.8,
@@ -111,7 +161,8 @@ function rampWorldHeight(lx, lz, o = defaultOrigin) {
 }
 
 // Bake repeated detail into indexed layers rather than issuing a draw call per ornament.
-function layer(group, material, name) {
+function layer(group, material, name, materias = MATERIA) {
+  const clases = material.userData.clases ? [] : null
   const p = [],
     rgb = [],
     n = [],
@@ -139,7 +190,15 @@ function layer(group, material, name) {
     const { position: a, normal: b } = g.attributes
     tint.set(color)
     const base = p.length / 3
+    let clase = 0
+    if (clases) {
+      clase = materias.get(color) || 0
+      // Una pieza tendida se parte a tizones; una en pie, a hiladas.
+      if (clase === M.CANTERA && (abs(az) > 0.05 || w > h * 1.6 || d > h * 1.6)) clase = M.MOLDURA
+      if (clase === M.MADERA && max(w, d) > h * 1.25) clase = w > d ? M.TABLA_X : M.TABLA_Z
+    }
     for (let i = 0; i < a.count; i++) {
+      clases?.push(clase)
       vertex.fromBufferAttribute(a, i).applyMatrix4(mat)
       p.push(vertex.x, vertex.y, vertex.z)
       vertex.fromBufferAttribute(b, i).applyNormalMatrix(normal)
@@ -156,7 +215,9 @@ function layer(group, material, name) {
     v.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
     vertex.cross(v).normalize()
     tint.set(col)
+    const clase = clases && (materias.get(col) || 0)
     for (const pt of [a, b, c, d]) {
+      clases?.push(clase)
       p.push(...pt)
       n.push(vertex.x, vertex.y, vertex.z)
       rgb.push(tint.r, tint.g, tint.b)
@@ -178,6 +239,7 @@ function layer(group, material, name) {
       p.push(...pt)
       n.push(vertex.x, vertex.y, vertex.z)
       rgb.push(1, 1, 1)
+      clases?.push(0)
     }
     uv.push(...uvs)
     ix.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3)
@@ -259,6 +321,14 @@ function layer(group, material, name) {
       ['uv', uv, 2],
     ])
       if (arr.length) g.setAttribute(id, new T.Float32BufferAttribute(arr, size))
+    if (clases) {
+      const rgba = new Uint8Array(clases.length * 4)
+      for (let i = 0; i < clases.length; i++) {
+        for (let k = 0; k < 3; k++) rgba[i * 4 + k] = max(0, min(255, Math.round(rgb[i * 3 + k] * 255)))
+        rgba[i * 4 + 3] = clases[i]
+      }
+      g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
+    }
     g.setIndex(ix)
     const m = new T.Mesh(g, material)
     m.name = name
@@ -484,12 +554,13 @@ function belfry(b, fieldstone, starLayer) {
     fz1 = z + 2.13
   const fy0 = level,
     fy1 = 9.52
-  const fu = (fx1 - fx0) / 3.8,
-    fv = (fy1 - fy0) / 2.6
-  fieldstone.uvQuad([fx0, fy0, fz1], [fx1, fy0, fz1], [fx1, fy1, fz1], [fx0, fy1, fz1], [0, 0, fu, 0, fu, fv, 0, fv])
-  fieldstone.uvQuad([fx1, fy0, fz0], [fx0, fy0, fz0], [fx0, fy1, fz0], [fx1, fy1, fz0], [0, 0, fu, 0, fu, fv, 0, fv])
-  fieldstone.uvQuad([fx1, fy0, fz1], [fx1, fy0, fz0], [fx1, fy1, fz0], [fx1, fy1, fz1], [0, 0, fu, 0, fu, fv, 0, fv])
-  fieldstone.uvQuad([fx0, fy0, fz0], [fx0, fy0, fz1], [fx0, fy1, fz1], [fx0, fy1, fz0], [0, 0, fu, 0, fu, fv, 0, fv])
+  const fu = (fx1 - fx0) / M.PIEDRA_M,
+    fv = (fy1 - fy0) / M.PIEDRA_M,
+    deLado = (k) => [k, k, k + fu, k, k + fu, k + fv, k, k + fv]
+  fieldstone.uvQuad([fx0, fy0, fz1], [fx1, fy0, fz1], [fx1, fy1, fz1], [fx0, fy1, fz1], deLado(.37))
+  fieldstone.uvQuad([fx1, fy0, fz0], [fx0, fy0, fz0], [fx0, fy1, fz0], [fx1, fy1, fz0], deLado(1.41))
+  fieldstone.uvQuad([fx1, fy0, fz1], [fx1, fy0, fz0], [fx1, fy1, fz0], [fx1, fy1, fz1], deLado(2.83))
+  fieldstone.uvQuad([fx0, fy0, fz0], [fx0, fy0, fz1], [fx0, fy1, fz1], [fx0, fy1, fz0], deLado(4.19))
   // Subtle cut-stone corner quoins on fieldstone tower shaft
   for (const sx of sides)
     for (const sz of sides)
@@ -664,7 +735,7 @@ function buildCurvedAtrio(b, tileLayer, o) {
       [p0.x, level, p0.z],
       [p0.bx, level, p0.bz],
       [p1.bx, level, p1.bz],
-      [p1.x / 3.2, p1.z / 3.2, p0.x / 3.2, p0.z / 3.2, p0.bx / 3.2, p0.bz / 3.2, p1.bx / 3.2, p1.bz / 3.2],
+      [p1.x, p1.z, p0.x, p0.z, p0.bx, p0.bz, p1.bx, p1.bz],
     )
   }
   // North terrace landing feeding the accessibility ramp (x in [RAMP_X0, RAMP_X1], z in [0, zTop(RAMP_X0)])
@@ -674,16 +745,7 @@ function buildCurvedAtrio(b, tileLayer, o) {
     [RAMP_X1, level, 0],
     [RAMP_X1, level, zRamp0],
     [RAMP_X0, level, zRamp0],
-    [
-      RAMP_X0 / 3.2,
-      0,
-      RAMP_X1 / 3.2,
-      0,
-      RAMP_X1 / 3.2,
-      zRamp0 / 3.2,
-      RAMP_X0 / 3.2,
-      zRamp0 / 3.2,
-    ],
+    [RAMP_X0, 0, RAMP_X1, 0, RAMP_X1, zRamp0, RAMP_X0, zRamp0],
   )
   // Solid plinth skirt strictly inside the terrace walls so no underside or corner ever protrudes
   box(graniteDark, -1.4, level - 1.75, 2.85, 45.8, 3.45, 5.5)
@@ -822,7 +884,7 @@ function buildCurvedAtrio(b, tileLayer, o) {
       [RAMP_X1, y1a, za],
       [RAMP_X1, y1b, zb],
       [RAMP_X0, y0b, zb],
-      [RAMP_X0 / 3.2, za / 3.2, RAMP_X1 / 3.2, za / 3.2, RAMP_X1 / 3.2, zb / 3.2, RAMP_X0 / 3.2, zb / 3.2],
+      [RAMP_X0, za, RAMP_X1, za, RAMP_X1, zb, RAMP_X0, zb],
     )
     // Dark granite side cheek walls extending well below sloped Plaza paving
     quad(graniteDark, [RAMP_X0, -1.8, za], [RAMP_X0, -1.8, zb], [RAMP_X0, y0b + 0.12, zb], [RAMP_X0, y0a + 0.12, za])
@@ -949,8 +1011,8 @@ function forecourt(b, art, fieldstone, tileLayer, starLayer, o) {
   // Zone C central wall (x = -11.0..+3.35): textured irregular multicolored Andean fieldstone (0.84..5.65 m)
   // topped by cut-stone belt cornice and crisp white stucco above (5.65..10.2 m)
   box(0x887e74, -3.82, 3.25, 0.58, 14.35, 4.82, 0.18)
-  const cwU = 14.35 / 4.2,
-    cwV = (5.65 - level) / 2.6
+  const cwU = 14.35 / M.PIEDRA_M,
+    cwV = (5.65 - level) / M.PIEDRA_M
   fieldstone.uvQuad(
     [-11.0, level, 0.69],
     [3.35, level, 0.69],
@@ -997,7 +1059,7 @@ function forecourt(b, art, fieldstone, tileLayer, starLayer, o) {
   belfry(b, fieldstone, starLayer)
 }
 
-function chapelShell(b, art) {
+function chapelShell(b, art, calle) {
   const { box, column, quad, rod, orb } = b
   // Converted to nave axes, +x towards the hillside and -z towards the apse.
   // The last five facets wrap the sanctuary behind the retablo.
@@ -1020,15 +1082,16 @@ function chapelShell(b, art) {
     const u = (a + x) * 0.5,
       v = (d + z) * 0.5
     // Modern crisp off-white exterior walls, stone dado & deep buried foundation skirt (-3.4 m)
-    box(skirtStone, u, -1.7, v, len + 0.28, 3.4, 0.52, 0, yaw)
-    box(stucco, u, 5.13, v, len + 0.164, 10.26, 0.416, 0, yaw)
-    box(dadoStone, u, 1.01, v, len + 0.23, 2.04, 0.48, 0, yaw)
-    box(trimLight, u, 9.944, v, len + 0.31, 0.285, 0.55, 0, yaw)
+    calle.box(skirtStone, u, -1.7, v, len + 0.28, 3.4, 0.52, 0, yaw)
+    calle.box(stucco, u, 5.13, v, len + 0.164, 10.26, 0.416, 0, yaw)
+    calle.box(dadoStone, u, 1.01, v, len + 0.23, 2.04, 0.48, 0, yaw)
+    calle.box(trimLight, u, 9.944, v, len + 0.31, 0.285, 0.55, 0, yaw)
     box(white, u - 0.225 * sin(yaw), 5.78, v - 0.225 * cos(yaw), len + 0.07, 8.13, 0.064, 0, yaw)
+    box(dadoStone, u - 0.21 * sin(yaw), 1.01, v - 0.21 * cos(yaw), len + 0.07, 2.04, 0.08, 0, yaw)
     // Zone A South Curving Apse Wing (facets i = 5..8): exterior pilasters & 3 semicircular arched barred windows
     if (i >= 5) {
       // Hasta la cimentación: la calle cae hacia el ábside y la pilastra colgaría.
-      box(trimSand, a, 3.35, d, 0.42, 13.5, 0.57, 0, yaw)
+      calle.box(trimSand, a, 3.35, d, 0.42, 13.5, 0.57, 0, yaw)
       const ox = sin(yaw),
         oz = cos(yaw),
         tx = cos(yaw),
@@ -1040,17 +1103,17 @@ function chapelShell(b, art) {
         const wy = 4.6,
           r = 0.68,
           hRect = 2.0
-        box(0x283038, wx, wy + hRect * 0.5, wz, r * 2, hRect, 0.12, 0, yaw)
-        rod(0x283038, [wx - ox * 0.05, wy + hRect, wz - oz * 0.05], [wx + ox * 0.05, wy + hRect, wz + oz * 0.05], r, 18)
-        b.arch(trimLight, wx + ox * 0.05, wy + hRect, wz + oz * 0.05, r + 0.08, r + 0.08, 0.14, 0.16, 14, yaw)
+        calle.box(0x283038, wx, wy + hRect * 0.5, wz, r * 2, hRect, 0.12, 0, yaw)
+        calle.rod(0x283038, [wx - ox * 0.05, wy + hRect, wz - oz * 0.05], [wx + ox * 0.05, wy + hRect, wz + oz * 0.05], r, 18)
+        calle.arch(trimLight, wx + ox * 0.05, wy + hRect, wz + oz * 0.05, r + 0.08, r + 0.08, 0.14, 0.16, 14, yaw)
         for (const s of sides)
-          box(trimLight, wx + tx * s * (r + 0.07) + ox * 0.05, wy + hRect * 0.5, wz + tz * s * (r + 0.07) + oz * 0.05, 0.14, hRect, 0.16, 0, yaw)
-        box(trimSand, wx + ox * 0.08, wy - 0.06, wz + oz * 0.08, r * 2 + 0.42, 0.15, 0.28, 0, yaw)
+          calle.box(trimLight, wx + tx * s * (r + 0.07) + ox * 0.05, wy + hRect * 0.5, wz + tz * s * (r + 0.07) + oz * 0.05, 0.14, hRect, 0.16, 0, yaw)
+        calle.box(trimSand, wx + ox * 0.08, wy - 0.06, wz + oz * 0.08, r * 2 + 0.42, 0.15, 0.28, 0, yaw)
         // Wrought-iron window grille bars
         for (let g = -2; g <= 2; g++)
-          box(iron, wx + tx * g * 0.24 + ox * 0.08, wy + hRect * 0.55, wz + tz * g * 0.24 + oz * 0.08, 0.032, hRect + r * 0.65, 0.04, 0, yaw)
+          calle.box(iron, wx + tx * g * 0.24 + ox * 0.08, wy + hRect * 0.55, wz + tz * g * 0.24 + oz * 0.08, 0.032, hRect + r * 0.65, 0.04, 0, yaw)
         for (let row = 0; row < 4; row++)
-          box(iron, wx + ox * 0.08, wy + 0.45 + row * 0.54, wz + oz * 0.08, r * 1.9, 0.032, 0.04, 0, yaw)
+          calle.box(iron, wx + ox * 0.08, wy + 0.45 + row * 0.54, wz + oz * 0.08, r * 1.9, 0.032, 0.04, 0, yaw)
       }
     }
   }
@@ -1237,13 +1300,9 @@ function colonnade(b) {
   for (const s of sides) {
     const x = s * 4.82
     for (const z of piers) {
-      box(0x8e5942, x, 3.323, z, 0.91, 5.03, 1.044)
-      for (let i = 0; i < 23; i++) {
-        const a = i % 2 ? -0.024 : 0.024
-        box(i % 3 ? 0x945443 : 0x834a39, x, 2.048 + i * 0.172, z + a, 0.954, 0.158, 1.004)
-      }
-      box(0xc5b69f, x, 1.442, z, 1.43, 1.226, 1.45)
-      box(0x93735d, x, 0.986, z, 1.553, 0.295, 1.561)
+      box(ladrillo, x, 3.36, z, 0.954, 5.103, 1.044)
+      box(zocalo, x, 1.442, z, 1.43, 1.226, 1.45)
+      box(zocalo, x, 0.986, z, 1.553, 0.295, 1.561)
       box(0xe4d6b9, x, 2.051, z, 1.541, 0.182, 1.555)
       box(0xf3eee0, x - s * 0.432, 5.371, z, 0.261, 6.647, 0.673)
       for (let k = -1; k <= 1; k++)
@@ -1275,7 +1334,7 @@ function colonnade(b) {
         const yaw = PI / 2
         const m = (a + d) * 0.5
         box(
-          j % 3 ? 0x8f4836 : 0xa46242,
+          j % 3 ? 0x76594a : 0x86695a,
           x,
           base + (r + 0.076) * sin(m),
           z - (r + 0.076) * cos(m),
@@ -1450,7 +1509,7 @@ function naveFloor(b) {
   const { box, quad } = b
   box(0xae9580, 1.442, 0.471, 0.44, 23.61, 0.692, 45.35)
   quad(0xae9580, [-10.36, 0.817, -22.235], [13.25, 0.817, -22.235], [chaflan(-24.687), 0.817, -24.687], [-10.36, 0.817, -24.687])
-  const stone = [0xcdac97, 0xdec1a1, 0xd9b492, 0xd3b599, 0xd7bda6]
+  const stone = [0xcfc2ae, 0xdccfba, 0xd6c7b0, 0xd2c3ae, 0xd8cbb6]
   for (let j = 0; j < 47; j++) {
     for (let i = -10; i < 13; i++) {
       const x = i + 0.494,
@@ -2006,7 +2065,6 @@ export function createSocavon(scene, project) {
     exteriorGlass = null,
     fieldstoneTex = null,
     fieldstoneMat = null,
-    atrioTileTex = null,
     atrioTileMat = null,
     starMat = null,
     lamps = null,
@@ -2026,13 +2084,20 @@ export function createSocavon(scene, project) {
     nave.rotation.y = PI / 2
     nave.position.z = -centre
     root.add(nave)
-    outside = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-    insideMat = chapelMaterial()
+    outside = M.acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), {
+      pie: level,
+      cornisa: 9.93,
+      faja: 4.4,
+    })
+    insideMat = M.acabar(chapelMaterial(), { pie: level, uso: 0.3 })
     exteriorGlass = new T.MeshBasicMaterial({ color: 0x3a3e48, side: T.DoubleSide })
-    fieldstoneTex = fieldstoneMap()
-    fieldstoneMat = new T.MeshLambertMaterial({ map: fieldstoneTex, side: T.DoubleSide })
-    atrioTileTex = atrioTileMap()
-    atrioTileMat = new T.MeshLambertMaterial({ map: atrioTileTex, side: T.DoubleSide })
+    fieldstoneTex = M.mampuestoMap()
+    fieldstoneMat = M.acabar(new T.MeshLambertMaterial({ map: fieldstoneTex, side: T.DoubleSide }), {
+      modo: 'mampuesto',
+      pie: level,
+      faja: 5.5,
+    })
+    atrioTileMat = M.acabar(new T.MeshLambertMaterial({ side: T.DoubleSide }), { clase: M.OCTAVO, trama: true })
     starMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
 
     const front = layer(root, outside, 'Portadas, campanario y gradas')
@@ -2040,7 +2105,7 @@ export function createSocavon(scene, project) {
     const atrioTiles = layer(root, atrioTileMat, 'Atrio y rampa norte')
     const towerStar = layer(root, starMat, 'Estrella luminosa campanario')
     const windows = layer(root, exteriorGlass, 'Vitrales del atrio')
-    const shell = layer(nave, insideMat, 'Muros del templo')
+    const shell = layer(nave, insideMat, 'Muros del templo', MATERIA_NAVE)
     const cover = layer(nave, outside, 'Cubierta y linterna')
     const captureDecor = {
       panel(...args) {
@@ -2048,7 +2113,7 @@ export function createSocavon(scene, project) {
       },
     }
     forecourt(front, windows, fieldstone, atrioTiles, towerStar, o)
-    chapelShell(shell, captureDecor)
+    chapelShell(shell, captureDecor, cover)
     roof(cover)
     facade = [front.finish(), fieldstone.finish(), atrioTiles.finish(), towerStar.finish(), windows.finish()]
     const attrs = facade[0].geometry.attributes
@@ -2074,7 +2139,7 @@ export function createSocavon(scene, project) {
     plazaEnsemble = buildPlazaEnsemble(T, scene, o, az, {
       zTop,
       stepRunAt: (lx) => stepRunAt(lx, o),
-      layer,
+      layer: (group, material, name) => layer(group, material, name, MATERIA_PLAZA),
     })
     plazaEnsemble.holder.visible = root.visible
 
@@ -2096,12 +2161,12 @@ export function createSocavon(scene, project) {
     const decor = layer(nave, art, 'Vitrales y cuadros')
     for (const args of pendingDecor) decor.panel(...args)
     pendingDecor = []
-    const furniture = layer(nave, insideMat, 'Pisos y bancos')
-    const columns = layer(nave, insideMat, 'Arcadas')
-    const gilding = layer(nave, insideMat, 'Presbiterio')
+    const furniture = layer(nave, insideMat, 'Pisos y bancos', MATERIA_NAVE)
+    const columns = layer(nave, insideMat, 'Arcadas', MATERIA_NAVE)
+    const gilding = layer(nave, insideMat, 'Presbiterio', MATERIA_NAVE)
     const icon = layer(nave, art, 'Imagen de la Candelaria')
     const rays = layer(nave, lit, 'Dorado y velas')
-    const ceiling = layer(nave, insideMat, 'Bóveda')
+    const ceiling = layer(nave, insideMat, 'Bóveda', MATERIA_NAVE)
     const fresco = layer(nave, art, 'Pinturas del cielo raso')
     const stars = layer(nave, lit, 'Estrellas y lámparas')
     sideAltars(gilding, icon, rays)
@@ -2212,8 +2277,7 @@ export function createSocavon(scene, project) {
       lamps?.dispose()
       root.traverse((m) => m.geometry?.dispose())
       artMap?.dispose()
-      fieldstoneTex?.dispose()
-      atrioTileTex?.dispose()
+      if (fieldstoneTex) M.soltarMampuesto()
       for (const m of [art, exteriorGlass, lit, insideMat, outside, fieldstoneMat, atrioTileMat, starMat])
         m?.dispose()
     },
