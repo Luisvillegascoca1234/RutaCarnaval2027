@@ -205,7 +205,7 @@ function juego(q, nivel) {
 }
 
 const conjunto = new T.Matrix4(), campo = new T.Frustum(), esfera = new T.Sphere(), activas = [], ninguno = []
-const FIN = 330, CERCA = 130, SOMBRA = 55
+const FIN = 330, CERCA = 130, SOMBRA = 48
 // El reparto sólo se rehace al andar PASO metros o girar unos dos grados. La
 // holgura cubre lo que asoma por el borde de la pantalla entre dos repartos.
 const PASO = 0.4, GIRO = 0.99985, HOLGURA = 0.055
@@ -239,7 +239,7 @@ function repartir(escena, camara) {
   bosque.hacia.copy(camara.quaternion)
   camara.updateMatrixWorld()
   campo.setFromProjectionMatrix(conjunto.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse))
-  const { x: cx, y: cy, z: cz } = camara.position, nivelCamara = altitude(cx, cz), pleno = isPhone() ? 9 : 14
+  const { x: cx, y: cy, z: cz } = camara.position, nivelCamara = altitude(cx, cz), pleno = isPhone() ? 9 : 12
   for (const j of bosque.claves.values()) {
     for (const l of j.listas) l[0].length = l[1].length = 0
     j.sombra.length = 0

@@ -3,6 +3,8 @@ import { cruz, mezcla, Modelo, punto, resta, rumbo, suma, unidad } from './esque
 
 const { sin, cos, PI, hypot, min, max, sqrt } = Math
 const TAU = 2 * PI, AUREO = 2.39996
+// Parte de los ramilletes de cada masa: de cerca, cada uno de más se paga caro.
+const TUPIDO = 0.9
 
 // Distancia desde o hasta la envolvente elíptica de la copa en la dirección d.
 function hasta(o, d, c, radios) {
@@ -15,7 +17,7 @@ function hasta(o, d, c, radios) {
 // afuera y lo arriba que quede: masa oscura por dentro y borde claro.
 function masa(m, c, radios, n, talla, { teselas, tono, copa, piso = -0.55, luz = 1, salida = 0.5, dentro = 0.62, prioridad = 0, claros = 0.12, escama = 0 }) {
   const giro = m.r() * TAU
-  n = Math.round(n * m.calidad)
+  n = Math.round(n * m.calidad * TUPIDO)
   for (let i = 0; i < n; i++) {
     const y = piso + (1 - piso) * ((i + 0.5) / n), a = giro + i * AUREO + m.r() * 0.6, q = sqrt(max(0, 1 - y * y))
     const d = [q * cos(a), y, q * sin(a)], k = dentro + (1 - dentro) * sqrt(m.r())
@@ -56,7 +58,7 @@ function olmo(m, o = {}) {
   const cruce = 0.72
   m.tubo(tronco, (t) => radio * (t < cruce ? 1.14 - 0.2 * min(1, t * 2.4) + 0.12 * max(0, t - 0.5) : 1.02 - 0.6 * min(1, (t - cruce) / 0.24) + 0.14 * max(0, t - 0.88) / 0.12), { lados: 11, tono: madera, raiz: 0.42, tapa: 0x9a8a76 })
   const punta = eje(1), centro = [punta[0] * 0.8, alto * 0.63, punta[2] * 0.8], radios = [ancho, alto * 0.37, ancho * 0.96]
-  const cabezas = [[guia[4], guia.fin]], laterales = porte ? [[guia[1], rumbo(giro, 0.5)], [guia[2], rumbo(giro + 2.4, 0.5)], [guia[3], rumbo(giro + 4.4, 0.6)]] : []
+  const cabezas = [[guia[4], guia.fin, radio * 0.5]], laterales = porte ? [[guia[1], rumbo(giro, 0.5)], [guia[2], rumbo(giro + 2.4, 0.5)], [guia[3], rumbo(giro + 4.4, 0.6)]] : []
   const nudo = (pts, r0, r1, dir) => {
     const punta = pts[pts.length - 1]
     if (corte) {
@@ -69,8 +71,8 @@ function olmo(m, o = {}) {
       cabezas.push([suma(punta, pts.fin, r1), dir])
       return
     }
-    m.tubo(pts, (t) => (t < 0.8 ? r0 + (r1 - r0) * (t / 0.8) : r1 * (1 + 0.55 * sin(((t - 0.8) / 0.2) * PI * 0.8))), { lados: 8, tono: madera, tapa: 0x8a7762 })
-    cabezas.push([punta, dir])
+    m.tubo(pts, (t) => (t < 0.8 ? r0 + (r1 - r0) * (t / 0.8) : r1 * (1.8 - t)), { lados: 8, tono: madera })
+    cabezas.push([punta, dir, r1 * 0.8])
   }
   for (let i = 0; i < brazos; i++) {
     const a = giro + (i * TAU) / brazos + m.entre(-0.3, 0.3), alza = PI / 2 - abre * m.entre(0.72, 1.24)
@@ -97,7 +99,7 @@ function olmo(m, o = {}) {
     }
   }
 
-  for (const [k, [p, dir]] of [...cabezas, ...laterales].entries()) {
+  for (const [k, [p, dir, grueso]] of [...cabezas, ...laterales].entries()) {
     const lateral = k >= cabezas.length ? 0.42 : 1
     if (corte) {
       // De cada cabeza podada sale en unas semanas un penacho de brotes tiernos.
@@ -108,6 +110,12 @@ function olmo(m, o = {}) {
       const g = m.entre(0.5, 0.68), c = suma(suma(p, dir, 0.3), [0, 0.22, 0])
       masa(m, c, [g, g * 0.86, g], 34, 0.52, { escama: 0.15, teselas: HOJA.menuda, tono, copa: suma(centro, [0, -0.6, 0]), piso: -0.6, dentro: 0.25, luz: 1, salida: 1, claros: 0.3 })
       continue
+    }
+    // El brazo no acaba en un corte: sigue en una rama que se pierde en la
+    // copa. Más allá de unos treinta metros no se distingue y se retira.
+    if (grueso) {
+      const d = unidad(suma(suma(dir, m.azar(), 0.24), [0, 1, 0], 0.14)), l = max(0.8, min(2.6, hasta(p, d, centro, radios) * 0.8))
+      m.tubo(m.arco(suma(p, dir, -0.05), d, l, { n: 4, sube: 0.3, tuerce: 0.16 }), [grueso, grueso * 0.62, grueso * 0.3, 0.008], { lados: 5, tono: madera, prioridad: 0.32, sombra: 0.94 })
     }
     const tubos = Math.round(3 * lateral * m.calidad)
     for (let i = 0; i < tubos; i++) {
@@ -160,8 +168,8 @@ function pino(m, { alto = 10.6, ancho = 2.8, desde = 0.24, ralo = 0, vieja = 0 }
       if (vieja) {
         // Almohadas anchas y aplastadas que se tocan unas con otras.
         const g = m.entre(0.86, 1.2) * (0.72 + 0.3 * perfil)
-        masa(m, suma(r[5], [0, 0.1, 0]), [g, g * 0.5, g], 11, 1.02, { teselas: HOJA.aguja, tono, copa, piso: -0.6, dentro: 0.25, luz: 0.92, salida: 1, claros: 0.16 })
-        if (l > 1.5) masa(m, suma(r[3], [0, 0.16, 0]), [g * 0.9, g * 0.44, g * 0.9], 6, 0.98, { teselas: HOJA.aguja, tono, copa, piso: -0.5, dentro: 0.25, luz: 0.76, claros: 0.08 })
+        masa(m, suma(r[5], [0, 0.1, 0]), [g, g * 0.5, g], 10, 1.02, { teselas: HOJA.aguja, tono, copa, piso: -0.6, dentro: 0.25, luz: 0.92, salida: 1, claros: 0.16 })
+        if (l > 1.5) masa(m, suma(r[3], [0, 0.16, 0]), [g * 0.9, g * 0.44, g * 0.9], 4, 0.98, { teselas: HOJA.aguja, tono, copa, piso: -0.5, dentro: 0.25, luz: 0.76, claros: 0.08 })
         continue
       }
       // Ramillas sólo en la mitad de fuera: el arranque queda desnudo.
