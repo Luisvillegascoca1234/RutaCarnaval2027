@@ -1,6 +1,7 @@
 import { ventana } from './carpinteria'
 import { cal, hierro, lados, nogal, garabato, vano, zocalo, cipres } from './potosiNorteCasas'
 import { grafiti } from './potosiNorteCancha'
+import { setoVivo } from './jardinFachada'
 
 const granito = 0xaa9983, teja = 0x9d5341, ocre = 0xb69b75, marco = 0xc5ae84
 const carbon = 0x282936, azul = 0x334e72, carmin = 0xa23d41
@@ -256,10 +257,7 @@ function cercaPiedraVillarroel(g,detalle) {
     box(W*.623,5.657,d+.497,W*.239,3.065,1.201,0xe8e6d8)
     box(W*.461,3.011,d+.731,W*.803,.196,1.893,marco)
     for(const f of [.111,.353,.779])box(W*f,1.671,d+1.415,.288,3.019,.344,granito)
-    for(let j=0;j<6;j++){
-      const x=W*(j+.506)/7
-      box(x,1.064,-1.024,W*.143,1.746,1.162,j%2?0x5e6848:0x596844)
-    }
+    setoVivo(g,0,W*.858,.16,-1.024,1.1,1.78,{especie:'ligustro'})
     for(const [f,h] of [[.108,6.338],[.174,4.52],[.478,3.518],[.829,3.301]])cipres(g,W*f,-2.114,h,1.554)
   }
   for(const f of [.137,.288,.413,.612,.816]) {

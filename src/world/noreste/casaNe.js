@@ -1,6 +1,7 @@
 import { Color } from 'three'
 import { altitude } from '../grade'
 import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
+import { setoVivo } from '../jardinFachada'
 
 // Alzado de las casas corrientes de la zona a partir de la línea que las
 // describe (ver lotes.js). Elementos, separados por espacios:
@@ -197,12 +198,8 @@ function solar(g, detalle, H) {
   }
 }
 
-function seto(g, detalle, H) {
-  // Seto vivo recortado: bloques de follaje de alto y tono desiguales.
-  const { W, r, box, p } = g
-  if (detalle) return
-  for (let a = 0; a < W; a += 1.1) { const b = Math.min(1.1, W - a), h = H * (.9 + .16 * r()); box(a + b / 2, h / 2, -.35, b + .06, h, .75 + .2 * r(), tinte(p.color, .8 + .45 * r())) }
-}
+// Seto vivo recortado.
+const seto = (g, detalle, H) => detalle || setoVivo(g, 0, g.W, 0, -.35, .85, H)
 
 // Piñón a la calle: el triángulo del muro y los dos faldones hacia el fondo.
 function hastial(g, detalle, sube, vuelo, fondo, c) {

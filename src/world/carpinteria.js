@@ -167,7 +167,7 @@ export function cintas(g,detalle,base) {
         panel(x-b*.246,y+h*.282,d+.073,b*.418,h*.334,0x273236,'cristal')
       if(detalle && vuelo && i===n-1 && j===0) {
         box(x,piso+.37,saliente+.194,b*.81,.249,.374,0xaa6045)
-        for(let k=-2;k<=2;k++)box(x+k*b*.155,piso+.594,saliente+.19,.255,.29,.241,k%2?0x667245:0x545f38)
+        for(let k=-2;k<=2;k++)g.planta('flores',[[x+k*b*.155,piso+.47,saliente+.2]],.17,.3,[0xc8504a,0xe0a03c,0xd9879a][(w.seed+k+2)%3])
       }
     }
   }

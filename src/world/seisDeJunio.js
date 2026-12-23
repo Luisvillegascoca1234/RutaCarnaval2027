@@ -2,6 +2,7 @@ import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, lados, nogal, vano, garabato } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
+import { mataViva } from './jardinFachada'
 
 const revoque=0xdac7aa, paño=0xe4cead, losa=0xb9ad9c, chapa=0x5b5652, vidrio=0x433532
 
@@ -97,29 +98,20 @@ function balconCentral(g,detalle,a,b) {
 }
 
 function jardin(g,detalle,a,b) {
-  const {box,quad,r}=g
+  const {box,r}=g
   const w=b-a,x=(a+b)/2
   if(!detalle) {
     box(x,.119,-.582,w,.217,1.253,0x7e6c51)
     box(x,.237,.057,w,.372,.159,0x8b8075)
     box(x,.996,.078,w,.044,.046,0x8e8478)
-    for(let i=0;i<22;i++) {
-      const v=a+w*(i+.5)/22
-      box(v,.501,-.52,.298+r()*.16,.443+r()*.352,.407,i%3?0x576139:0x64562f)
-    }
+    const n=Math.round(w/.42)
+    for(let i=0;i<n;i++)mataViva(g,a+w*(i+.5)/n,.22,-.55+.16*(i%2),.28,.45+.35*r(),i%4===2?0x76703f:0x576139)
     return
   }
   for(let i=0;i<38;i++){
     const u=a+w*i/38
     g.line(u,.394,u+.083,.99,.081,.031,losa)
     g.line(u+.083,.99,u+w/38,.394,.081,.031,losa)
-  }
-  for(let i=0;i<76;i++){
-    const v=a+r()*w,m=-.191-.651*r()
-    for(const s of lados){
-      const u=v+s*(.12+.049*r()),h=.581+r()*.62
-      quad([v-.063,.404,m],[v+.06,.404,m],[u+.027,h,m-.162],[u-.026,h+.109,m-.15],i%3?0x7d8037:0x986139)
-    }
   }
 }
 

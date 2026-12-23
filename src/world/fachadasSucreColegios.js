@@ -2,6 +2,7 @@ import { ventana } from './carpinteria'
 import { garabato } from './potosiNorteCasas'
 import { volumen, cuatroAguas, dosAguas, arbolLote, suelo } from './colegiosPiezas'
 import { lados, cal, hierro, tinte, pano, caja, zocalo, vano, hoja, recuadro, faldon, canales } from './piezasBolivarEste'
+import { cespedVivo, mataViva, setoVivo } from './jardinFachada'
 
 // Edificios singulares de Sucre entre Linares y Camacho, de Baptista al
 // norte de Sucre, de Murguía frente al parque Postel y del arranque de
@@ -104,7 +105,7 @@ function ruinaSuc(g, detalle) {
   const { W, box, panel } = g, turquesa = 0x7fb3b0, muro = 0xcdc3b0, adobe = 0xb59a74
   const fondo = -3.1
   if (!detalle) {
-    suelo(g, 0, W, -.1, fondo, .32, 0x6f7a4a)
+    suelo(g, 0, W, -.1, fondo, .32, 0x6f7a4a); cespedVivo(g, 0, W, -.13, fondo, .32, 0x6f7a4a)
     volumen(g, 0, W, fondo, -8.5, 0, 3.55, muro)
     // Hiladas de adobe descarnadas, cada vez más cortas.
     for (const [y, a0, a1] of [[3.55, 0, W], [3.87, .3, W], [4.19, .3, W - 1.6], [4.51, 1.4, W - 2.9]]) volumen(g, a0, a1, fondo, fondo - .5, y, y + .33, adobe)
@@ -119,7 +120,7 @@ function ruinaSuc(g, detalle) {
       g.quad([x - .24, h, .24], [x + .24, h, .24], [x, h + .34, 0], [x, h + .34, 0], 0xb7a88f)
       g.quad([x + .24, h, -.24], [x - .24, h, -.24], [x, h + .34, 0], [x, h + .34, 0], 0xb7a88f)
     }
-    for (const x of [1.3, 3.2, 5.5, 7.4]) box(x, .72, -1.2, 1.1, .5, .7, 0x74804c)
+    for (const x of [1.3, 3.2, 5.5, 7.4]) setoVivo(g, x - .5, x + .5, .33, -1.2, .7, .66)
   }
   for (const [x, b, y0, y1, t] of [[.75, .75, 1.7, 3], [2.05, .85, 1.05, 3, 1], [3.35, .8, 1.5, 3], [4.7, .8, 1.5, 3], [6, .85, 1.05, 3, 1], [7.5, .85, 1.5, 3]]) {
     if (!detalle) panel(x, (y0 + y1) / 2, fondo + .02, b + .16, y1 - y0 + .14, 0xe7e0d2)
@@ -367,6 +368,7 @@ function miradoresSuc(g, detalle) {
   const alas = [[1.9, 7.2], [7.4, 13.8], [14, 19]]
   if (!detalle) {
     suelo(g, 0, W, -.1, fondo, .3, 0x71824a)
+    for (const [a, b] of [[0, 1.2], [15.8, W]]) cespedVivo(g, a, b, -.1, fondo, .3, 0x71824a)
     volumen(g, 1.2, 15.8, 0, fondo, 0, .3, 0x857b70)
     volumen(g, 0, W, fondo, -11, 0, H - .5, tiza)
     for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) {
@@ -382,8 +384,8 @@ function miradoresSuc(g, detalle) {
     volumen(g, 16.8, 18.4, 0, fondo, 0, .32, 0x8d4038)
     for (const x of [.55, W - .9]) for (const y of [3.6, 6.7, 9.8]) for (const t of [0, .38, .76]) panel(x, y + t, fondo + .02, .24, .24, 0x4b5258)
     // Cactos y matas del antejardín.
-    for (const [x, h] of [[5.1, 2.6], [6.2, 1.9]]) { g.round(x, .3, h, -.9, .14, 0x7a8a4e, .12, 8); g.round(x, h, h + .14, -.9, .12, 0x8d9a5c, .02, 8) }
-    for (const x of [2.6, 3.8, 8.4, 10, 11.6, 13.2, 15.1]) box(x, .46, -.9, .55, .34, .45, x % 2 > 1 ? 0x5e7440 : 0x74863f)
+    for (const [x, h] of [[5.1, 2.6], [6.2, 1.9]]) g.planta('cactus', [[x, .3, -.9]], h - .2)
+    for (const [k, x] of [2.6, 3.8, 8.4, 10, 11.6, 13.2, 15.1].entries()) mataViva(g, x, .3, -.9, .28, .42 + .07 * (k % 3))
   } else {
     for (const [a0, a1] of [[2, 7], [7.5, 13.6], [14.2, 16.4]]) { for (let x = a0; x <= a1 + .01; x += .21) panel(x, base + 1.05, fondo + .03, .025, .85, tiza); for (let y = base + .63; y < base + 1.5; y += .21) panel((a0 + a1) / 2, y, fondo + .031, a1 - a0, .025, tiza) }
     for (let y = 1.95; y < H - 3; y += .5) { panel(.95, y, fondo + .012, 1.9, .02, junta); panel(W - .95, y, fondo + .012, 1.9, .02, junta) }
@@ -507,7 +509,7 @@ function cristalSuc(g, detalle) {
     panel(5.1, 1.55, -.32, .7, 1.4, 0xd9d2c0)
     panel(6.5, 1.35, -.32, .85, 2.3, 0x2f2523); panel(7.5, 1.35, -.32, .9, 2.4, 0x3f1f1a)
     for (let k = 0; k < 3; k++) volumen(g, 5.9, 8, .45 - k * .22, -.35, k * .14, .14 + k * .14, 0xa5392f)
-    box(8.5, .5, .05, .8, .5, .5, 0xb79a6c); box(8.5, .85, .05, .7, .3, .4, 0x4f7a3a)
+    box(8.5, .5, .05, .8, .5, .5, 0xb79a6c); mataViva(g, 8.5, .73, .05, .32, .5)
   } else {
     for (let k = 0; k <= 8; k++) for (const [a0, a1, d] of [[.1, 3, .38], [3, 4.6, .73]]) { const y = 2.98 + k * 1.72; if (y < H) panel((a0 + a1) / 2, y, d, a1 - a0, .3, 0x232b33) }
     for (const [a, d] of [[.15, .38], [.85, .38], [1.55, .38], [2.25, .38], [2.93, .38], [3.05, .73], [3.55, .73], [4.05, .73], [4.55, .73]]) panel(a, (H + 2.95) / 2, d + .004, .05, H - 2.95, 0x1d242b)
@@ -651,7 +653,7 @@ function jardinMur(g, detalle) {
   const { W, box, panel } = g, verde = 0x2f8a55, piedra = 0xa58a78, claro = 0xe9ece4
   const machones = [3.55, 6.9, 9.15, 11.4, 13.7, W - .25]
   if (!detalle) {
-    suelo(g, 3.5, W, -.3, -7, .05, 0x7c8a54); suelo(g, 0, 3.4, -.2, -14, .05, 0x9b917e)
+    suelo(g, 3.5, W, -.3, -7, .05, 0x7c8a54); cespedVivo(g, 3.5, W, -.3, -5.2, .05, 0x7c8a54); suelo(g, 0, 3.4, -.2, -14, .05, 0x9b917e)
     volumen(g, 4.8, W, -5.2, -12, 0, 3.1, claro)
     cuatroAguas(g, 4.8, W, -5.2, -12, 3.1, 1.7, 0xaab9c0, .5)
     volumen(g, .1, 4.6, -11, -15, 0, 3, 0xb5584a); dosAguas(g, .1, 4.6, -11, -15, 3, 1.1, 0xb06a5c)

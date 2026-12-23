@@ -1,6 +1,7 @@
 import { tigo } from './octubreNortePiezas'
 import { garabato, vano } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
+import { cespedVivo } from './jardinFachada'
 import { volumen, cuatroAguas, dosAguas, verja, plantas, ventanaReja, cipresViejo, suelo,
   teja, chapa, crema, cal } from './colegiosPiezas'
 
@@ -266,7 +267,7 @@ function torreDecoBolivar(g, detalle) {
   if (!detalle) {
     volumen(g, 3.1, 5.6, -.02, -.3, 0, 2.42, 0xeeebe3)
     box(4.35, 2.47, -.16, 2.6, .1, .4, 0xdcd8ce)
-    suelo(g, .2, ruina - .2, -.3, -3.2, .045, 0x7d8f5c)
+    suelo(g, .2, ruina - .2, -.3, -3.2, .045, 0x7d8f5c); cespedVivo(g, .2, ruina - .2, -.32, -3.1, .045, 0x7d8a5c)
     volumen(g, .3 + R, 6, -3, -11, 0, 6.62, 0xf2efe6)
     volumen(g, .3, .3 + R, -3 - R, -11, 0, 6.62, 0xf2efe6)
     round(.3 + R, 0, 6.62, -3 - R, R, 0xf2efe6, R, 14)

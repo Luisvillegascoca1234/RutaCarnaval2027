@@ -3,6 +3,7 @@ import {ventana} from './carpinteria'
 import {rejas,seto} from './edificiosPagador'
 import {plantaBaja} from './localesCentro'
 import {piedraNoviembre} from './esquinaPotosiNoviembre'
+import { cespedVivo } from './jardinFachada'
 
 const cal=0xf3f0e9, crema=0xe1cfae, nogal=0x784b31,rojo=0x914637,laton=0xc1a263,
    hierro=0x414449, piedra=0xa0937d, esmeralda=0x338268, cemento=0xa7a197
@@ -17,6 +18,7 @@ function chaletPotosi(g,detalle) {
   if(!detalle){
     quad([0,.118,0],[W,.118,0],[W,.118,d],[0,.118,d],0xbba996)
     box(W*.5,.156,d*.491,W,.055,d*.972,0x848755)
+    for(const [p,q] of [[.02,W*.535-.7],[W*.535+.7,W-.02]])cespedVivo(g,p,q,d*.97,.06,.19,0x848755)
     box(W*.535,.192,d*.496,1.338,.052,d*.977,0xbfb1a4)
     panel(W*.572,1.571,.029,1.277,2.588,0xd89f68,'madera')
     box(W*.568,.232,.293,1.813,.207,.714,piedra)
@@ -64,7 +66,6 @@ function chaletPotosi(g,detalle) {
       rejas(g,x,1.633,d,paso-.167,.851,cal)
       for(let j=1;j<Math.ceil(paso/.156);j++)box(x+paso/2-j*.156,2.146,d+.031,.021,.23,.03,cal,-.382)
     }
-    for(let i=0;i<3;i++)g.box(W*.071,.988+i*.779,d-.805,.273,1.187,.251,0x586633)
   }
 }
 

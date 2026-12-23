@@ -137,10 +137,9 @@ export function parqueBolivar(conjunto,banco,farol) {
      for(const [s,d] of bancos)banco(g,s,d,d< -5?-1:1)
      for(const [s,d] of arcos)farol(g,s,d,.15)
      for(const k of lados){
-       for(const s of [12.217,27.627])caja(centro+k*s,.896,1.469,14.544,1.308,1.481,0x57603c)
-       for(let j=0,u=4.75;j<21;j++){
-         const l=1.15+.35*Math.sin(j*2.3+k)
-         if(j%6!==4)verde.seto([centro+k*u,1.52,1.472],[centro+k*(u+l),1.52,1.472],1.12+.1*Math.sin(j*1.7),.3+.1*Math.sin(j*3.1),{especie:'ligustro'})
+       for(let j=0,u=4.95;u<34.7;j++){
+         const l=1.45+.35*Math.sin(j*2.3+k)
+         verde.seto([centro+k*(u-.05),.2,1.469],[centro+k*Math.min(34.9,u+l+.05),.2,1.469],1.42+.08*Math.sin(j*1.7),1.52+.09*Math.sin(j*3.1),{especie:'ligustro'})
          u+=l
        }
        tubo(centro+3.864*k,3.566,-1.23,.052,7.158,0x595747)

@@ -1,5 +1,6 @@
 import { altitude } from './grade'
-import { sillares, mata } from './aldanaPiedra'
+import { sillares } from './aldanaPiedra'
+import { colgante } from './jardinFachada'
 import { medido, tinte } from './piezasAyacuchoMercado'
 import { bloques } from './piezasCocW'
 import { crema, granate } from './fachadasBallivianPlata'
@@ -143,7 +144,7 @@ const cierreMuroLaPlata = medido(0, 10.87, (e) => {
     pretilFestoneado(e, 2.75, 5.05, 4.25, -1.45, 0.68)
     e.caja(2.75, 5.05, 4.25, 4.35, -4.6, -1.7, 0x8a8268)
   })
-  e.fino(() => mata(g, e.X(3.85), 4.55, -2.5, 0.65, 1.15))
+  e.fino(() => colgante(g, e.X(3.85), 4.55, -2.5, 0.65, 1.15))
   // 4) Reja metálica gris cerrando la escalera privada (5.05..7.05 m) y gradas detrás.
   e.base(() => {
     // Muros laterales del pasaje interior detrás de la reja.
@@ -162,8 +163,8 @@ const cierreMuroLaPlata = medido(0, 10.87, (e) => {
   })
   e.fino(() => {
     for (let s = 5.22; s < 6.95; s += 0.14) e.pano(s, s + 0.032, 1.72, 4.06, rejaGris, -1.61)
-    mata(g, e.X(5.02), 2.55, -1.35, 0.45, 1.65)
-    mata(g, e.X(6.1), 6.2, -7.2, 0.75, 1.45)
+    colgante(g, e.X(5.02), 2.55, -1.35, 0.45, 1.65)
+    colgante(g, e.X(6.1), 6.2, -7.2, 0.75, 1.45)
   })
   // 5) Muro de piedra irregular derecho (7.05..10.87 m) empalmando con guijarroEscaleraBalS.
   //    Va en línea continua junto a la calzada, con pretil crema y remate de ladrillo.
@@ -186,7 +187,7 @@ const cierreMuroLaPlata = medido(0, 10.87, (e) => {
     bloques(m, 7.8, 10.87, 2.75 + dy, 3.55 + dy, 0xa8a294, 0xcfc9ba, 0.4, 0.8)
     m.puerta(8.9, 9.85, 5.4 + dy, granate, { y0: 3.55 + dy, hojas: 1 })
   })
-  e.fino(() => mata(g, e.X(7.45), 4.25, -2.0, 0.5, 0.95))
+  e.fino(() => colgante(g, e.X(7.45), 4.25, -2.0, 0.5, 0.95))
 })
 
 export const fachadasMuroLaPlata = { cierreMuroLaPlata }

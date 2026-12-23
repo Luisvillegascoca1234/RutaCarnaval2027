@@ -212,8 +212,8 @@ export class Vivero {
     }
     for (let k = 0; k < 3; k++) {
       const a = giro + k * 2.1 + r(), d = ancho * 0.12, s = ancho * (0.16 + 0.03 * r())
-      this.cuerpo([x + cos(a) * d, y + alto * (0.47 + 0.06 * k), z + sin(a) * d], [s, alto * (0.17 + 0.03 * r()), s], 2, r() * 6, casilla(LAMINA[esp.cuerpo]),
-        matiz(base, 0.7), { rugoso: 0.13, semilla: r() * 9, oscuro: 0.42, n: alto > 1.3 ? 3 : 2 })
+      this.cuerpo([x + cos(a) * d, y + alto * (0.47 + (alto > 1.8 ? 0.11 : 0.06) * k), z + sin(a) * d], [s, min(alto * (0.17 + 0.03 * r()), alto > 1.8 ? ancho * 0.26 : 9), s], 2, r() * 6, casilla(LAMINA[esp.cuerpo]),
+        matiz(base, alto > 1.8 ? 0.92 : 0.7), { rugoso: 0.13, semilla: r() * 9, oscuro: alto > 1.8 ? 0.6 : 0.42, n: alto > 1.3 ? 3 : 2 })
     }
     const brotes = (v, r, n) => {
       for (let k = 0; k < n; k++) {
@@ -231,9 +231,34 @@ export class Vivero {
           tono.map((q) => q * claro), { caida: 0.08 * r(), abajo: 0.55 })
       }
     }
-    const cuantos = (1 - ralo) * (54 + 46 * ancho * alto), s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
+    const cuantos = (1 - ralo) * (54 + 46 * ancho * alto) * (alto > 1.8 ? 1.2 : 1), s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
     brotes(this, random(s1), round(cuantos * 0.6))
     this.alAcercarse((v) => brotes(v, random(s2), round(cuantos * (isPhone() ? 0.6 : 1.5))))
+  }
+
+  // Mata que se descuelga de un muro. `mira` apunta hacia la calle.
+  colgante(x, y, z, radio, largo, [mx, mz], { semilla = x * 4.7 + z * 8.3 } = {}) {
+    const esp = ESPECIES.ligustro, r = random(abs(round(semilla * 101)) + 11), pies = 5 + floor(r() * 3)
+    const ramas = Array.from({ length: pies }, (_, k) => {
+      const t = ((k + r()) / pies) * 2 - 1, cae = largo * (0.55 + 0.45 * r()) * (1 - 0.35 * t * t)
+      return [radio * t, cae, 0.1 + 0.16 * r(), 0.04 + 0.12 * r()]
+    })
+    const punto = ([s, cae, fuera, sube], t) => {
+      const e = fuera * Math.sin(min(1, t * 2.2) * PI * 0.62), l = s * (0.55 + 0.45 * t)
+      return [x - mz * l + mx * e, y + sube * (1 - (2.4 * t - 0.5) ** 2) - cae * t * t ** 0.3, z + mx * l + mz * e]
+    }
+    for (const q of ramas) for (let k = 0; k < 3; k++) this.tallo(punto(q, k / 3), punto(q, (k + 1) / 3), 0.012 - 0.003 * k, 0.009 - 0.003 * k, tinte(0xa58f6e), 3)
+    const hojas = (v, r, n) => {
+      for (let k = 0; k < n; k++) {
+        const q = ramas[k % pies], t = 0.04 + 0.96 * r(), P = punto(q, t), a = (r() - 0.5) * 2.2, sale = 0.25 + 0.6 * r()
+        const dir = unidad([mx * sale - mz * a, 0.45 - 1.5 * t * r() - 0.35 * t, mz * sale + mx * a])
+        const e = tinte(esp.tonos[k % 4], (0.6 + 0.45 * r()) * (1.02 - 0.2 * t))
+        v.lamina(P, dir, 0.17 + 0.15 * r(), 0.15 + 0.06 * r(), r() * PI, unidad([mx + a * 0.3 * -mz, 0.7, mz + a * 0.3 * mx]), casilla(LAMINA[esp.ramas[k % 3]]), r() < 0.14 ? matiz(e, 1.05, 0.72) : e, { caida: 0.2 * r(), abajo: 0.6 })
+      }
+    }
+    const cuantas = pies * (7 + 11 * largo), s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
+    hojas(this, random(s1), round(cuantas))
+    this.alAcercarse((v) => hojas(v, random(s2), round(cuantas * (isPhone() ? 0.5 : 1.2))))
   }
 
   // Mata de hierba o de paja brava: láminas en abanico desde el mismo pie.

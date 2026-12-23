@@ -2,6 +2,7 @@ import { garabato } from './potosiNorteCasas'
 import { volumen, cuatroAguas, suelo } from './colegiosPiezas'
 import { lados, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { vidriera, cierro, ventanas } from './fachadasSucreColegios'
+import { cespedVivo, mataViva } from './jardinFachada'
 
 // Murguía entre Linares y Petot, frente al parque Postel: tapias de adobe y
 // chalés al norte, muros de jardín al sur. Al final, las bocacalles de
@@ -30,22 +31,8 @@ export function pizarra(g, detalle, a0, a1, y0, y1, d) {
   }
 }
 
-// Arbusto o ciprés recortado: lóbulos lisos de lejos y hojas sueltas que
-// siguen el contorno de cerca. y0 es la cota de arranque del follaje.
-export function mata(g, detalle, x, y0, d, r, h, c = 0x55703a) {
-  const perfil = (v) => r * Math.sin(Math.PI * (.2 + .72 * v)) ** .7
-  if (!detalle) {
-    for (const [v0, v1, k] of [[0, .3, .68], [.3, .62, .78], [.62, .86, .88], [.86, 1, .96]]) g.round(x, y0 + v0 * h, y0 + v1 * h, d, perfil(v0) * .9, tinte(c, k), v1 === 1 ? r * .12 : perfil(v1) * .9, 9)
-    for (const s of lados) g.round(x + s * r * .42, y0 + h * .18, y0 + h * .66, d + r * .3, r * .5, tinte(c, .74), r * .3, 7)
-    return
-  }
-  const n = Math.min(240, Math.max(60, Math.round(r * h * 62)))
-  for (let k = 0; k < n; k++) {
-    const t = -.25 + azar(k + x) * (Math.PI + .5), v = azar(k * 3 + 7 + x), w = perfil(v) * (.93 + .13 * azar(k + 5)), q = .035 + .05 * azar(k + 9), b = azar(k + 21) * 6.3
-    const X = x + Math.cos(t) * w, Y = y0 + v * h, D = d + Math.sin(t) * w, p = (e, l) => [X + Math.cos(b + e) * q * l, Y + Math.sin(b + e) * q * l * 1.3, D + .02 * Math.sin(e)]
-    g.quad(p(0, 1.9), p(1.57, .8), p(3.14, 1.6), p(4.71, .8), tinte(c, .7 + .45 * v + .2 * azar(k + 13)))
-  }
-}
+// Las plantas llevan su propio detalle de cerca.
+export const mata = (g, detalle, ...resto) => detalle || mataViva(g, ...resto)
 
 // Coronación de tejas sobre una tapia, con las bocas a la vista.
 function albardilla({ box, quad }, detalle, a0, a1, y, c = teja) {
@@ -280,7 +267,7 @@ function oxidoMgu(g, detalle) {
 function salmonMgu(g, detalle) {
   const { W, panel } = g, salmon = 0xcd9079, f = -2.4
   if (!detalle) {
-    suelo(g, 0, W, -.1, f, .06, 0x8b8a5c); volumen(g, .1, 6.4, f, -11, 0, 5.6, salmon); volumen(g, -.2, 6.8, f + .5, -11.2, 5.6, 5.78, 0xdadcd6); volumen(g, .1, 6.4, f + .06, f, 2.75, 2.9, tinte(salmon, .85))
+    suelo(g, 0, W, -.1, f, .06, 0x8b8a5c); cespedVivo(g, 0, W, -.2, f, .06, 0x8b8a5c); volumen(g, .1, 6.4, f, -11, 0, 5.6, salmon); volumen(g, -.2, 6.8, f + .5, -11.2, 5.6, 5.78, 0xdadcd6); volumen(g, .1, 6.4, f + .06, f, 2.75, 2.9, tinte(salmon, .85))
     volumen(g, 0, W, .05, -.15, 0, .35, blanco); for (const x of [.15, 3.2, 6.1, W - .15]) volumen(g, x - .15, x + .15, .08, -.25, 0, 2.15, blanco)
     volumen(g, 3.05, 3.6, .1, -.9, 0, 2.2, blanco); volumen(g, 5.7, 6.25, .1, -.9, 0, 2.2, blanco); marquesina(g, 2.8, 6.5, 2.2, 2.6, .5, 0xa8654e); g.quad([6.5, 2.6, 0], [2.8, 2.6, 0], [2.8, 2.2, -1.1], [6.5, 2.2, -1.1], 0xa8654e)
     panel(1.6, 1.5, -.3, 1.7, .75, 0x8fb0b8)
@@ -294,7 +281,7 @@ function salmonMgu(g, detalle) {
 function pizarraMgu(g, detalle) {
   const { W, panel, box, line, ring, label } = g, amarillo = 0xdfc896, f = -3.6
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .06, 0x7f8a55)
+    suelo(g, 0, W, -.2, f, .06, 0x7f8a55); cespedVivo(g, 0, W, -.2, f, .06, 0x7f8a55)
     volumen(g, 1.6, 11.4, f, -12, 0, 5.8, amarillo); volumen(g, 1.1, 11.8, f + .7, -12.3, 5.8, 5.98, 0x55705c); volumen(g, 9.6, 14.6, f + 1.1, f - 6, 0, 5.4, amarillo); volumen(g, 9.2, 15, f + 1.7, f - 6.2, 5.4, 5.56, 0x55705c)
     volumen(g, 9.6, 14.6, f + 1.5, f + 1.1, 2.75, 2.95, 0x55705c); box(1.7, 2.9, f + .1, .12, 5.8, .12, 0x55705c)
     volumen(g, 1.2, 12.8, 0, -.25, 0, .95, 0x30363a); caja(g, 1.2, 12.8, .92, 1.02, -.28, .06, 0xb9b3a5)
@@ -328,7 +315,7 @@ function pizarraMgu(g, detalle) {
 function rosaMgu(g, detalle) {
   const { W, panel, box, line } = g, rosa = 0xbb7370, blanca = 0xf1eee6, granate = 0x7d4642
   if (!detalle) {
-    suelo(g, 0, W, -.2, -13, .06, 0x8b8a5c); volumen(g, 0, 3.1, 0, -.25, 0, 3.3, rosa); volumen(g, 3.1, 3.95, .12, -.35, 0, 3.15, rosa); volumen(g, 7.1, 7.95, .12, -.35, 0, 3.15, rosa); volumen(g, 7.95, 14.7, 0, -.25, 0, 3.3, rosa); volumen(g, 14.7, W, .05, -.3, 0, 3.4, rosa)
+    suelo(g, 0, W, -.2, -13, .06, 0x8b8a5c); cespedVivo(g, 0, W, -.35, -8, .06, 0x8b8a5c); volumen(g, 0, 3.1, 0, -.25, 0, 3.3, rosa); volumen(g, 3.1, 3.95, .12, -.35, 0, 3.15, rosa); volumen(g, 7.1, 7.95, .12, -.35, 0, 3.15, rosa); volumen(g, 7.95, 14.7, 0, -.25, 0, 3.3, rosa); volumen(g, 14.7, W, .05, -.3, 0, 3.4, rosa)
     volumen(g, -.05, 3.1, .08, -.32, 3.3, 3.48, blanca); volumen(g, 2.9, 8.1, .35, -.6, 3.15, 3.4, 0xd9d6cc); volumen(g, 7.95, 14.7, .08, -.32, 3.3, 3.48, blanca); volumen(g, 14.6, W + .05, .14, -.38, 3.4, 3.6, blanca)
     for (const [a0, a1] of [[0, 3.1], [7.95, 14.7]]) pano(g, a0, a1, .05, .95, 0xb0a792, .012)
     volumen(g, 3.95, 7.1, -.05, -.12, .06, 2.35, granate)
@@ -499,7 +486,7 @@ function flancoPostelPet(g, detalle) {
     volumen(g, 0, a0, 0, -.32, 0, 3.35, 0xd8ccb4)
     caja(g, -.02, a0 + .02, 3.35, 3.48, -.38, .06, 0xb8ac96)
     // Césped sobre el suelo del bloque (0,145 > 0,13) enlazando con el parque Postel.
-    suelo(g, a0, W, -.05, -2.5, .145, 0x6f9150)
+    suelo(g, a0, W, -.05, -2.5, .145, 0x6f9150); cespedVivo(g, a0, W, -.16, -2.5, .145, 0x6f8150)
     caja(g, a0, W, .13, .24, -.16, -.02, 0xb7b1a5)
     caja(g, a0, W, .29, .34, -.08, -.03, reja)
   } else {

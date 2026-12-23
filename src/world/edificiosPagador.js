@@ -19,6 +19,7 @@ import { balcon, ventana, alero } from './carpinteria'
 import { plantaBaja, banderola } from './localesCentro'
 import { miradorCurvo } from './edificiosOctubre'
 import { local } from './predios'
+import { setoVivo } from './jardinFachada'
 
 const cal=0xf1ede3, hierro=0x373937, nogal=0x5d4130, rojo=0xad3d2a
 const lados=[-1,1]
@@ -83,20 +84,8 @@ function cercaColegio(g,detalle){
   }
 }
 
-export function seto(g,a,b,d,alto){
-  const {r,quad}=g
-  // Ramas y hojas agrupadas en pequeños mechones entre dos planos de reja.
-  for(let x=a+.117;x<b-.08;x+=.231+r()*.24){
-    const y=alto*(.484+r()*.53)
-    const c=[0x4c642e,0x45542d,0x6c7032,0x3b502d][Math.floor(r()*4)]
-    const h=d+.081*r()
-    quad([x-.195,.294,h],[x+.234,.392,h],[x+.184,y-.254,h+.122],[x-.143,y,h-.048],c)
-    for(const t of lados){
-      const color=t<0?0x7e833c:0x47632d
-      quad([x,y-.395,h],[x+.24*t,y-.27,h+.083],[x+.31*t,y+.023,h+.146],[x,y-.153,h+.023],color)
-    }
-  }
-}
+// Seto sin tijera que asoma entre las dos rejas.
+export const seto=(g,a,b,d,alto)=>setoVivo(g,a,b,.24,d,.36,alto-.16,{especie:'ligustro',forma:4})
 
 function jardin(g,detalle) {
   const {H,W,p,panel,frame,box,r}=g

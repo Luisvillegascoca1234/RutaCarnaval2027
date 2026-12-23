@@ -190,6 +190,23 @@ class Batch {
   get verde() {
     return (this.jardin ??= new Vivero())
   }
+  // Las plantas de una fachada se apuntan al dibujarla. Su pie es un vértice
+  // más de la casa y baja o sube con ella; se siembran cuando está asentada.
+  semillero = null
+  apuntar(que, puntos, resto) {
+    const s = this.semillero
+    ;(s.lista ||= []).push([que, s.p.length, puntos.length, resto])
+    for (const p of puntos) s.quad(p, p, p, p)
+  }
+  sembrar() {
+    const { p, lista = [] } = this.semillero
+    for (const [que, k, n, resto] of lista) {
+      const pies = Array.from({ length: n }, (_, j) => p.slice(k + 12 * j, k + 12 * j + 3))
+      if (que === 'parche') this.verde.parche(pies, ...resto)
+      else if (que === 'seto') this.verde.seto(...pies, ...resto)
+      else this.verde[que](...pies[0], ...resto)
+    }
+  }
   p = []
   c = []
   u = []
@@ -1312,20 +1329,21 @@ export function createCityCore(scene, options = {}) {
       center = new Batch(),
       b = new Batch(),
       a = new Batch()
+    const plantas = (b.semillero = new Batch())
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
       if (seAsienta(w)) {
         for (let k = 0; k < 5; k++) fronts[k] ??= new Batch()
-        const capas = [b, a, walls, center, mier, shops, market, ...fronts]
+        const capas = [b, a, walls, center, mier, shops, market, ...fronts, plantas]
         const marcas = marcarCapas(capas)
         streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
         asentarPredio(capas, marcas, w)
       } else if (w.front?.nivelar)
-        enLadera(w, [b, a, walls, center], () =>
+        enLadera(w, [b, a, walls, center, plantas], () =>
           streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro))
       else if (enLaderaSocavon(w)) {
         const cota = altitude(w.x, w.z)
-        const baseBatches = [b, a, walls, shops, center]
+        const baseBatches = [b, a, walls, shops, center, plantas]
         const baseStart = baseBatches.map((m) => m.p.length)
         const frontStart = fronts.map((f) => (f ? f.p.length : 0))
         streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
@@ -1335,6 +1353,7 @@ export function createCityCore(scene, options = {}) {
         })
       } else streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
     }
+    b.sembrar()
     const patios = marcarCapas([b, a])
     for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
     divideGrade(b.p, b.i, b.u, b.c, patios[0][1])
@@ -1412,7 +1431,8 @@ export function createCityCore(scene, options = {}) {
     const texto = getLettering().texto
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
-    const capas = [detail, close, signs]
+    const plantas = (detail.semillero = new Batch())
+    const capas = [detail, close, signs, plantas]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)
       if (w.front?.plaza) {
@@ -1421,7 +1441,7 @@ export function createCityCore(scene, options = {}) {
       } else if (w.front?.calle) {
         if (centro) {
           const g = centro.alzado(w, detail, close, signs, texto)
-          if (w.front.nivelar) enLadera(w, [detail, close, signs], () => centro.calleCentro(g, true))
+          if (w.front.nivelar) enLadera(w, [detail, close, signs, plantas], () => centro.calleCentro(g, true))
           else centro.calleCentro(g, true)
         }
       } else if (w.front) {
@@ -1436,6 +1456,7 @@ export function createCityCore(scene, options = {}) {
       }
       if (marcas) asentarPredio(capas, marcas, w)
     }
+    detail.sembrar()
     if (close.p.length && centro) {
       c.panels = ajustada(facadeMesh(close))
       c.group.add(c.panels)
@@ -1448,7 +1469,7 @@ export function createCityCore(scene, options = {}) {
     if (c.hierba?.length || detail.jardin) {
       verde ??= tomarVerde()
       for (const sembrar of c.hierba || []) sembrar(detail.verde)
-      for (const sembrar of detail.jardin.cerca) sembrar(detail.jardin)
+      for (const sembrar of detail.verde.cerca) sembrar(detail.verde)
       c.brotes = ajustada(detail.jardin.mesh(verde))
       c.group.add(c.brotes)
     }

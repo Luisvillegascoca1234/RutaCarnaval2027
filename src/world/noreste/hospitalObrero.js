@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { altitude } from '../grade'
+import { mezclaDe } from '../jardineria'
 
 // Hospital Obrero Nº 4 (Caja Nacional de Salud), entre Av. Sargento Flores,
 // Av. La Paz, calle Lira y la callejuela oeste. Planta, cubiertas y patios de
@@ -24,6 +25,9 @@ function suelo({ paño }, pts, y, color) {
     paño(...(giro < 0 ? [q(a), q(b), q(c), q(c)] : [q(a), q(c), q(b), q(b)]), color)
   }
 }
+
+// Césped sobre un suelo verde del recinto.
+const prado = ({ verde }, pts, y) => verde.parche(pts.map(([s, d]) => [s, y + .02, d]), { ...mezclaDe(0x7d8a52), densidad: 1.6 })
 
 const tramos = (pts, hacer) => {
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -140,18 +144,18 @@ export function hospitalObrero(conjunto) {
       for (const z of [-195, -180, -165, -150, -138]) g.caja(-24, .152, z + 172, 32, .01, .14, 0xaba599)
       // Jardinera trapezoidal blanca del estacionamiento (muy visible desde el aire).
       const isla = P([[-829.5, -195.5], [-824, -195.5], [-819.5, -163], [-823, -160], [-828.5, -168]])
-      suelo(g, isla, .34, 0x708552)
+      suelo(g, isla, .34, 0x708552); prado(g, isla, .34)
       tramos([...isla, isla[0]], (s, d, L, giro) => {
         g.caja(s, .28, d, L + .18, .28, .48, 0xe8e5dc, giro)
         g.caja(s, .43, d, L + .22, .06, .54, 0xf2f0e8, giro)
       })
       // Patio jardín interior entre las alas norte.
-      suelo(g, P([[-788, -204], [-771, -201.5], [-771, -182], [-788, -182]]), .15, cesped)
+      suelo(g, P([[-788, -204], [-771, -201.5], [-771, -182], [-788, -182]]), .15, cesped); prado(g, P([[-788, -204], [-771, -201.5], [-771, -182], [-788, -182]]), .15)
       // Atrio de acceso frontal sobre Av. La Paz (adoquín/cemento claro + rampa ambulancias).
       suelo(g, P([[-761, -200], [-752.5, -199], [-748, -145], [-761, -145]]), .15, acera)
       // Jardineras verdes flanqueando la escalinata principal.
-      suelo(g, P([[-758.5, -196.5], [-753.2, -195.8], [-752.2, -182], [-758.5, -182]]), .22, cesped)
-      suelo(g, P([[-758.5, -169], [-751.5, -169], [-750.5, -152], [-758.5, -152]]), .22, cesped)
+      suelo(g, P([[-758.5, -196.5], [-753.2, -195.8], [-752.2, -182], [-758.5, -182]]), .22, cesped); prado(g, P([[-758.5, -196.5], [-753.2, -195.8], [-752.2, -182], [-758.5, -182]]), .22)
+      suelo(g, P([[-758.5, -169], [-751.5, -169], [-750.5, -152], [-758.5, -152]]), .22, cesped); prado(g, P([[-758.5, -169], [-751.5, -169], [-750.5, -152], [-758.5, -152]]), .22)
       // Calzada curva de acceso y salida de ambulancias (pavimento gris medio).
       suelo(g, P([[-759.5, -190], [-752.5, -197.5], [-752.2, -193], [-758.5, -185], [-758.5, -167], [-751, -161], [-751.5, -156], [-759.5, -164]]), .16, 0x9b9890)
     }

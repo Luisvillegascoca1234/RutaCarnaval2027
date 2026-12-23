@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+import { mataViva } from './jardinFachada'
 
 // Piezas del corredor de Sucre (Camacho–Presidente Montes) y Presidente
 // Montes (Bolívar–Sucre). Los vanos se anotan con la abscisa medida en la
@@ -232,11 +233,7 @@ function garabato(g, x, y, b, h, c, semilla, d) {
   if (r() < .55) g.line(x - b * .5, y - h * .68, x + b * .45, y - h * .56, d, .03, c)
 }
 // Arbusto de vereda.
-function mata(g, x, h, d) {
-  g.round(x, 0, h * .55, d, .24, 0x5d7a3f, .4, 8)
-  g.round(x, h * .55, h, d, .4, 0x7d9b4b, .14, 8)
-  g.round(x - .2, h * .3, h * .85, d + .02, .26, 0x6b8a44, .1, 7)
-}
+const mata = (g, x, h, d) => mataViva(g, x, 0, d, .45, h)
 
 // Azotea de losa detrás del pretil, para los volúmenes sin cubierta propia.
 export function losa(g, c = 0xaea79b) {

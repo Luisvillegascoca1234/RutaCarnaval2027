@@ -123,5 +123,6 @@ export function alzado(w, models, paint, signs, text) {
       }
     }
   }
-  return { W,H,w,p:w.front,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
+  const planta = (que, puntos, ...resto) => models.apuntar?.(que, puntos.map((p) => pt(...p)), resto)
+  return { W,H,w,planta,p:w.front,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
 }
