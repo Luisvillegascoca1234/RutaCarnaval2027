@@ -15,7 +15,8 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
   // Del borde norte del mapa a la calle Santa Bárbara, detrás del hospital.
   canvas.width = 2048 * scale
   canvas.height = 2304 * scale
-  const ctx = canvas.getContext('2d')
+  // En memoria: con miles de trazos en 'darken', Chrome paraba la gráfica casi 3 s.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   ctx.scale(scale, scale)
   ctx.translate(1750, 256)
   ctx.fillStyle = '#edffff'
@@ -87,6 +88,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
     b2 = -0.63 / 0.37
   const drawnLots = progressive ? new WeakSet() : null
   function drawLotBatch(list, onlyNear) {
+    // Sin closePath: `fill` ya cierra cada sombra, y con miles tardaba más de un segundo.
     const shadow1 = new Path2D()
     const shadow2 = new Path2D()
     ctx.fillStyle = wallAO
@@ -129,7 +131,6 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
         shadow1.lineTo(x1, z1)
         shadow1.lineTo(x1 + wx, z1 + wz)
         shadow1.lineTo(x0 + wx, z0 + wz)
-        shadow1.closePath()
       }
       if ((-a2 * w.v + b2 * w.u) * w.h <= 0) {
         const wx = a2 * w.h,
@@ -138,7 +139,6 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
         shadow2.lineTo(x1, z1)
         shadow2.lineTo(x1 + wx, z1 + wz)
         shadow2.lineTo(x0 + wx, z0 + wz)
-        shadow2.closePath()
       }
     }
     if (!any) return
