@@ -402,14 +402,16 @@ export function taludOe(g, detalle) {
   const { W, p, quad } = g, o = p.oe, r = random(o.s), T = terreno(g), alto = o.n || 2.5, roca = alto >= 3, n = max(2, round(W / (roca ? 1.15 : 1.7))), F = roca ? 6 : 4, cae = roca ? .15 : .42
   const P = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: F + 1 }, (_, j) => { const f = j / F, borde = i === 0 || i === n ? 0 : 1; return [W * i / n + borde * (r() - .5) * .7, f * alto * (.86 + .28 * r()), -.1 - f * alto * cae - (j ? borde * r() * (roca ? .5 : .55) : 0)] }))
   const q = P.map((l, i) => l.map(([a, y, d]) => [a, T(W * i / n) - .15 + y, d])), rocas = roca ? [0x96785c, 0x7d624b, 0xad8e6d, 0x6a5341, 0x8c7360, 0xb79a78] : [0x9a8265, 0x87715a, 0xab9070, 0x7a6752, 0xa28b71]
+  const trasera = (a, y, e) => [a, min(max(T(a, e) + .1, y - .5), y + (a < .1 || a > W - .1 ? 0 : .8)), e]
   if (!detalle) {
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < F; j++) quad(q[i][j], q[i + 1][j], q[i + 1][j + 1], q[i][j + 1], elige(r, rocas))
       // Coronación hasta el terreno de detrás.
       const [a, y, d] = q[i][F], [A, Y, D] = q[i + 1][F], e = d - 2.6, E = D - 2.6
-      quad(q[i][F], q[i + 1][F], [A, min(max(T(A, E) + .1, Y - .5), Y + .8), E], [a, min(max(T(a, e) + .1, y - .5), y + .8), e], elige(r, suelos))
+      quad(q[i][F], q[i + 1][F], trasera(A, Y, E), trasera(a, y, e), elige(r, suelos))
     }
-    for (const i of [0, n]) for (let j = 0; j < F; j++) quad(q[i][j], q[i][j + 1], [q[i][j + 1][0], q[i][j + 1][1], -alto * cae - 1], [q[i][j][0], q[i][j][1], -alto * cae - 1], rocas[1])
+    // El canto llega tan atrás como la repisa: si no, asoma en el aire.
+    for (const i of [0, n]) for (let j = 0; j < F; j++) quad(q[i][j], q[i][j + 1], [q[i][j + 1][0], q[i][j + 1][1], q[i][F][2] - 2.6], [q[i][j][0], q[i][j][1], q[i][F][2] - 2.6], rocas[1])
   }
   else {
     // La misma peña partida en lajas menores, siempre por delante de la lisa.
@@ -419,6 +421,8 @@ export function taludOe(g, detalle) {
       return [M[0] + libre * (z() - .5) * .16, M[1] + (j ? (z() - .5) * .14 : 0), M[2] + .05 + (S > 1 ? z() * z() * .24 : 0)] }
     const R = Array.from({ length: n * S + 1 }, (_, i) => Array.from({ length: F * S + 1 }, (_, j) => nudo(i, j)))
     for (let i = 0; i < n * S; i++) for (let j = 0; j < F * S; j++) pielQuad(g, R[i][j], R[i + 1][j], R[i + 1][j + 1], R[i][j + 1], tinte(tono, .86 + .26 * r()), ROCA)
+    for (let i = 0; i < n; i++) { const [a, y, d] = q[i][F], [A, Y, D] = q[i + 1][F]; pielQuad(g, [a, y, d + .1], [A, Y, D + .1], trasera(A, Y, D - 2.6), trasera(a, y, d - 2.6), elige(r, suelos), TIERRA, .05) }
+    for (const i of [0, n]) for (let j = 0; j < F; j++) { const a = q[i][0][0] + (i ? .03 : -.03), e = q[i][F][2] - 2.6, y0 = q[i][j][1], y1 = q[i][j + 1][1]; pielQuad(g, [a, y0, q[i][j][2] + .05], [a, y1, q[i][j + 1][2] + .05], [a, y1, e], [a, y0, e], tono, ROCA) }
   }
   for (let k = 0, m = round(W / 2.4); k < m; k++) { const i = floor(r() * n), j = 1 + floor(r() * (F - .01)), [a, y, d] = q[i][j], k1 = [a, y - .3, d - .1, .45 + .4 * r(), .8 + .6 * r(), elige(r, [0x66763f, 0x55703a, 0x7a7a45, 0x8a8450])]; if (!detalle) mata(g, false, ...k1) }
 }

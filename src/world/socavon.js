@@ -76,6 +76,28 @@ const MATERIA_PLAZA = new Map([
   ...[0x9a9288, 0x9e978e, 0x8e867c, 0x7c746d, 0x88847c].map((c) => [c, M.HORMIGON]),
   ...[0xcfb485, 0x7a5636, 0x47332a].map((c) => [c, M.MADERA]),
   ...[0x8f2c34, 0x1e4c8a, 0x8a2835].map((c) => [c, M.ESTUCO]),
+  // Colegio de la plaza.
+  ...[0xe3cf9a, 0xe9d8a8, 0xcbb988, 0xd2bf8e, 0xb65f4a, 0xbd6751, 0x9a523a, 0x8c4632].map((c) => [c, M.ESTUCO]),
+  ...[0x9c9a94, 0xc4c3be, 0xb9b8b2, 0xa6a29a, 0xa09c94, 0x9a958b, 0x8d8a82, 0x8d877c, 0x8b8780, 0x8a857b, 0x77736a, 0x77726a, 0x6a655e, 0x8f8579, 0xb9a88c].map(
+    (c) => [c, M.HORMIGON],
+  ),
+  ...[0x5c4a40, 0x55463e, 0x4a3c36, 0x3f3230].map((c) => [c, M.MADERA]),
+  ...[0x4c2220, 0x5c2a27, 0x5a3a34, 0x6b3a30, 0xb4babb, 0xa9b0b2].map((c) => [c, M.CHAPA]),
+  [0x8f4d3a, M.TEJA],
+])
+// Dentro, los blancos son yeso pintado y no cantera. Pilares y arcos de ladrillo
+// visto y zócalo granate, como en la panorámica interior de la basílica.
+const ladrillo = 0x7f6152,
+  zocalo = 0x6b2f2c
+const MATERIA_NAVE = new Map([
+  ...MATERIA,
+  ...[ivory, plaster, white, 0xf6e8ca, 0xf4ead5, 0xba9a82, 0xc9b99e].map((c) => [c, M.CAL]),
+  ...[0x94332a, 0x902f21, zocalo].map((c) => [c, M.ESTUCO]),
+  ...[brick, ladrillo, 0x76594a, 0x86695a].map((c) => [c, M.LADRILLO]),
+  ...[0xcfc2ae, 0xdccfba, 0xd6c7b0, 0xd2c3ae, 0xd8cbb6, 0xc69c80, 0xa97760, 0x976448, 0xd4b19b, 0xdcbfa6, 0xae9580, 0xd1bfa1].map(
+    (c) => [c, M.LABRADA],
+  ),
+  ...[0x835038, 0xa1633a, 0x9e5c31, 0x98613b, 0xb8773e, 0xb87135, 0xad6c37].map((c) => [c, M.MADERA]),
 ])
 const level = 0.84,
   centre = 10.4,
@@ -173,6 +195,7 @@ function layer(group, material, name, materias = MATERIA) {
       clase = materias.get(color) || 0
       // Una pieza tendida se parte a tizones; una en pie, a hiladas.
       if (clase === M.CANTERA && (abs(az) > 0.05 || w > h * 1.6 || d > h * 1.6)) clase = M.MOLDURA
+      if (clase === M.MADERA && max(w, d) > h * 1.25) clase = w > d ? M.TABLA_X : M.TABLA_Z
     }
     for (let i = 0; i < a.count; i++) {
       clases?.push(clase)
@@ -1036,7 +1059,7 @@ function forecourt(b, art, fieldstone, tileLayer, starLayer, o) {
   belfry(b, fieldstone, starLayer)
 }
 
-function chapelShell(b, art) {
+function chapelShell(b, art, calle) {
   const { box, column, quad, rod, orb } = b
   // Converted to nave axes, +x towards the hillside and -z towards the apse.
   // The last five facets wrap the sanctuary behind the retablo.
@@ -1059,15 +1082,16 @@ function chapelShell(b, art) {
     const u = (a + x) * 0.5,
       v = (d + z) * 0.5
     // Modern crisp off-white exterior walls, stone dado & deep buried foundation skirt (-3.4 m)
-    box(skirtStone, u, -1.7, v, len + 0.28, 3.4, 0.52, 0, yaw)
-    box(stucco, u, 5.13, v, len + 0.164, 10.26, 0.416, 0, yaw)
-    box(dadoStone, u, 1.01, v, len + 0.23, 2.04, 0.48, 0, yaw)
-    box(trimLight, u, 9.944, v, len + 0.31, 0.285, 0.55, 0, yaw)
+    calle.box(skirtStone, u, -1.7, v, len + 0.28, 3.4, 0.52, 0, yaw)
+    calle.box(stucco, u, 5.13, v, len + 0.164, 10.26, 0.416, 0, yaw)
+    calle.box(dadoStone, u, 1.01, v, len + 0.23, 2.04, 0.48, 0, yaw)
+    calle.box(trimLight, u, 9.944, v, len + 0.31, 0.285, 0.55, 0, yaw)
     box(white, u - 0.225 * sin(yaw), 5.78, v - 0.225 * cos(yaw), len + 0.07, 8.13, 0.064, 0, yaw)
+    box(dadoStone, u - 0.21 * sin(yaw), 1.01, v - 0.21 * cos(yaw), len + 0.07, 2.04, 0.08, 0, yaw)
     // Zone A South Curving Apse Wing (facets i = 5..8): exterior pilasters & 3 semicircular arched barred windows
     if (i >= 5) {
       // Hasta la cimentación: la calle cae hacia el ábside y la pilastra colgaría.
-      box(trimSand, a, 3.35, d, 0.42, 13.5, 0.57, 0, yaw)
+      calle.box(trimSand, a, 3.35, d, 0.42, 13.5, 0.57, 0, yaw)
       const ox = sin(yaw),
         oz = cos(yaw),
         tx = cos(yaw),
@@ -1079,17 +1103,17 @@ function chapelShell(b, art) {
         const wy = 4.6,
           r = 0.68,
           hRect = 2.0
-        box(0x283038, wx, wy + hRect * 0.5, wz, r * 2, hRect, 0.12, 0, yaw)
-        rod(0x283038, [wx - ox * 0.05, wy + hRect, wz - oz * 0.05], [wx + ox * 0.05, wy + hRect, wz + oz * 0.05], r, 18)
-        b.arch(trimLight, wx + ox * 0.05, wy + hRect, wz + oz * 0.05, r + 0.08, r + 0.08, 0.14, 0.16, 14, yaw)
+        calle.box(0x283038, wx, wy + hRect * 0.5, wz, r * 2, hRect, 0.12, 0, yaw)
+        calle.rod(0x283038, [wx - ox * 0.05, wy + hRect, wz - oz * 0.05], [wx + ox * 0.05, wy + hRect, wz + oz * 0.05], r, 18)
+        calle.arch(trimLight, wx + ox * 0.05, wy + hRect, wz + oz * 0.05, r + 0.08, r + 0.08, 0.14, 0.16, 14, yaw)
         for (const s of sides)
-          box(trimLight, wx + tx * s * (r + 0.07) + ox * 0.05, wy + hRect * 0.5, wz + tz * s * (r + 0.07) + oz * 0.05, 0.14, hRect, 0.16, 0, yaw)
-        box(trimSand, wx + ox * 0.08, wy - 0.06, wz + oz * 0.08, r * 2 + 0.42, 0.15, 0.28, 0, yaw)
+          calle.box(trimLight, wx + tx * s * (r + 0.07) + ox * 0.05, wy + hRect * 0.5, wz + tz * s * (r + 0.07) + oz * 0.05, 0.14, hRect, 0.16, 0, yaw)
+        calle.box(trimSand, wx + ox * 0.08, wy - 0.06, wz + oz * 0.08, r * 2 + 0.42, 0.15, 0.28, 0, yaw)
         // Wrought-iron window grille bars
         for (let g = -2; g <= 2; g++)
-          box(iron, wx + tx * g * 0.24 + ox * 0.08, wy + hRect * 0.55, wz + tz * g * 0.24 + oz * 0.08, 0.032, hRect + r * 0.65, 0.04, 0, yaw)
+          calle.box(iron, wx + tx * g * 0.24 + ox * 0.08, wy + hRect * 0.55, wz + tz * g * 0.24 + oz * 0.08, 0.032, hRect + r * 0.65, 0.04, 0, yaw)
         for (let row = 0; row < 4; row++)
-          box(iron, wx + ox * 0.08, wy + 0.45 + row * 0.54, wz + oz * 0.08, r * 1.9, 0.032, 0.04, 0, yaw)
+          calle.box(iron, wx + ox * 0.08, wy + 0.45 + row * 0.54, wz + oz * 0.08, r * 1.9, 0.032, 0.04, 0, yaw)
       }
     }
   }
@@ -1276,13 +1300,9 @@ function colonnade(b) {
   for (const s of sides) {
     const x = s * 4.82
     for (const z of piers) {
-      box(0x8e5942, x, 3.323, z, 0.91, 5.03, 1.044)
-      for (let i = 0; i < 23; i++) {
-        const a = i % 2 ? -0.024 : 0.024
-        box(i % 3 ? 0x945443 : 0x834a39, x, 2.048 + i * 0.172, z + a, 0.954, 0.158, 1.004)
-      }
-      box(0xc5b69f, x, 1.442, z, 1.43, 1.226, 1.45)
-      box(0x93735d, x, 0.986, z, 1.553, 0.295, 1.561)
+      box(ladrillo, x, 3.36, z, 0.954, 5.103, 1.044)
+      box(zocalo, x, 1.442, z, 1.43, 1.226, 1.45)
+      box(zocalo, x, 0.986, z, 1.553, 0.295, 1.561)
       box(0xe4d6b9, x, 2.051, z, 1.541, 0.182, 1.555)
       box(0xf3eee0, x - s * 0.432, 5.371, z, 0.261, 6.647, 0.673)
       for (let k = -1; k <= 1; k++)
@@ -1314,7 +1334,7 @@ function colonnade(b) {
         const yaw = PI / 2
         const m = (a + d) * 0.5
         box(
-          j % 3 ? 0x8f4836 : 0xa46242,
+          j % 3 ? 0x76594a : 0x86695a,
           x,
           base + (r + 0.076) * sin(m),
           z - (r + 0.076) * cos(m),
@@ -1489,7 +1509,7 @@ function naveFloor(b) {
   const { box, quad } = b
   box(0xae9580, 1.442, 0.471, 0.44, 23.61, 0.692, 45.35)
   quad(0xae9580, [-10.36, 0.817, -22.235], [13.25, 0.817, -22.235], [chaflan(-24.687), 0.817, -24.687], [-10.36, 0.817, -24.687])
-  const stone = [0xcdac97, 0xdec1a1, 0xd9b492, 0xd3b599, 0xd7bda6]
+  const stone = [0xcfc2ae, 0xdccfba, 0xd6c7b0, 0xd2c3ae, 0xd8cbb6]
   for (let j = 0; j < 47; j++) {
     for (let i = -10; i < 13; i++) {
       const x = i + 0.494,
@@ -2069,7 +2089,7 @@ export function createSocavon(scene, project) {
       cornisa: 9.93,
       faja: 4.4,
     })
-    insideMat = chapelMaterial()
+    insideMat = M.acabar(chapelMaterial(), { pie: level, uso: 0.3 })
     exteriorGlass = new T.MeshBasicMaterial({ color: 0x3a3e48, side: T.DoubleSide })
     fieldstoneTex = M.mampuestoMap()
     fieldstoneMat = M.acabar(new T.MeshLambertMaterial({ map: fieldstoneTex, side: T.DoubleSide }), {
@@ -2085,7 +2105,7 @@ export function createSocavon(scene, project) {
     const atrioTiles = layer(root, atrioTileMat, 'Atrio y rampa norte')
     const towerStar = layer(root, starMat, 'Estrella luminosa campanario')
     const windows = layer(root, exteriorGlass, 'Vitrales del atrio')
-    const shell = layer(nave, insideMat, 'Muros del templo')
+    const shell = layer(nave, insideMat, 'Muros del templo', MATERIA_NAVE)
     const cover = layer(nave, outside, 'Cubierta y linterna')
     const captureDecor = {
       panel(...args) {
@@ -2093,7 +2113,7 @@ export function createSocavon(scene, project) {
       },
     }
     forecourt(front, windows, fieldstone, atrioTiles, towerStar, o)
-    chapelShell(shell, captureDecor)
+    chapelShell(shell, captureDecor, cover)
     roof(cover)
     facade = [front.finish(), fieldstone.finish(), atrioTiles.finish(), towerStar.finish(), windows.finish()]
     const attrs = facade[0].geometry.attributes
@@ -2141,12 +2161,12 @@ export function createSocavon(scene, project) {
     const decor = layer(nave, art, 'Vitrales y cuadros')
     for (const args of pendingDecor) decor.panel(...args)
     pendingDecor = []
-    const furniture = layer(nave, insideMat, 'Pisos y bancos')
-    const columns = layer(nave, insideMat, 'Arcadas')
-    const gilding = layer(nave, insideMat, 'Presbiterio')
+    const furniture = layer(nave, insideMat, 'Pisos y bancos', MATERIA_NAVE)
+    const columns = layer(nave, insideMat, 'Arcadas', MATERIA_NAVE)
+    const gilding = layer(nave, insideMat, 'Presbiterio', MATERIA_NAVE)
     const icon = layer(nave, art, 'Imagen de la Candelaria')
     const rays = layer(nave, lit, 'Dorado y velas')
-    const ceiling = layer(nave, insideMat, 'Bóveda')
+    const ceiling = layer(nave, insideMat, 'Bóveda', MATERIA_NAVE)
     const fresco = layer(nave, art, 'Pinturas del cielo raso')
     const stars = layer(nave, lit, 'Estrellas y lámparas')
     sideAltars(gilding, icon, rays)

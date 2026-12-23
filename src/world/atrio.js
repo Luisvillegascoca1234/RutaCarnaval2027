@@ -757,7 +757,7 @@ export function buildPlazaEnsemble(T, root, origin, az, { zTop, stepRunAt, layer
   ueGroup.position.set(origin.x, 0, origin.z)
   ueGroup.rotation.y = az
   ueGroup.name = 'U.E. Nuestra Señora del Socavón'
-  const ueMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const ueMat = M.acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { pie: 0 })
   disposables.push(ueMat)
   const ug = layer(ueGroup, ueMat, 'Colegio Nuestra Señora del Socavón')
   buildColegioSocavon(ug)

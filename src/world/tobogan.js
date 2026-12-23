@@ -1,6 +1,18 @@
 import * as T from 'three'
 import { altitude, floorAtDatum, levelObject } from './grade.js'
 import { random } from './path.js'
+import * as M from './oeste/materia'
+
+// Materia de cada color de la obra y de la ermita.
+const MATERIA = M.tabla(
+  [M.HORMIGON, [0xa9aba8, 0x848688, 0x8e867c, 0xc3bab0, 0xbab1a6, 0xc9bfb2, 0xbdb4a9, 0xcfc4b2, 0xc5b8a4, 0xc7bba9, 0xbdb09d]],
+  [M.LABRADA, [0xd2cec5, 0xb5a898, 0xd5cab9, 0xcab699, 0xc8b494, 0xd8cec0, 0xd4c3ab]],
+  [M.MORTERO, [0xc2a27d]],
+  [M.CAL, [0xf4f2eb, 0xf3f0e6, 0xf4f1e8, 0xf7f5ee]],
+  [M.CHAPA, [0x2d3138, 0x30363e]],
+  [M.PIEDRA, [0x9b8f80]],
+  [M.ESTUCO, [0x1f5fa8, 0x3b82cf]],
+)
 
 // El Tobogán del Socavón (OSM way/513200934), escalinata paralela oeste
 // (way/513200928 → 932 → 933), Mirador / Calvario con cruz iluminada y
@@ -527,7 +539,7 @@ function worldBuilder() {
       new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide }),
     )
     m.castShadow = m.receiveShadow = true
-    return m
+    return M.materializar(m, MATERIA, { cota: true, uso: 0.8 })
   }
 
   return { quadAbs, boxAbs, beamAbs, finish }
@@ -704,6 +716,7 @@ function buildHilltopShrine() {
   geom.computeVertexNormals()
   const mesh = new T.Mesh(geom, new T.MeshLambertMaterial({ vertexColors: true }))
   mesh.castShadow = mesh.receiveShadow = true
+  M.materializar(mesh, MATERIA, { pie: 0.3 })
   g.add(mesh)
   levelObject(g, cota)
   return g

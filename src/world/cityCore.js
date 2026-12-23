@@ -18,7 +18,7 @@ import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
-import { abrirPiel, cerrarPiel } from './oeste/materia'
+import { abrirPiel, cerrarPiel, mallaObra } from './oeste/materia'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
 import { esVerticeContinuoLaPlata } from './muroLaPlata'
 import { streetSurface } from './ground'
@@ -1299,7 +1299,8 @@ export function createCityCore(scene, options = {}) {
       walls = new Batch(),
       center = new Batch(),
       b = new Batch(),
-      a = new Batch()
+      a = new Batch(),
+      obra = new Batch()
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
       if (seAsienta(w)) {
@@ -1330,9 +1331,10 @@ export function createCityCore(scene, options = {}) {
     for (const t of c.trees) tree(b, ...t)
     if (centro) {
       for (const item of c.equipo || []) centro.mobiliario(b, cylinder, item, leaves)
-      for (const construir of c.paseos || []) construir(b, cylinder, leaves)
+      for (const construir of c.paseos || []) construir(construir.materia ? obra : b, cylinder, leaves)
     }
     c.group = new T.Group()
+    if (obra.p.length) c.group.add(ajustada(mallaObra(obra)))
     if (c.arboles && centro) {
       groveMaterials ??= centro.acquireTreeMaterials()
       const grove = centro.plazaTrees(c.group, {}, () => {}, () => {}, groveMaterials)
@@ -1393,8 +1395,8 @@ export function createCityCore(scene, options = {}) {
       close = new Batch()
     const texto = getLettering().texto
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
-    for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     const piel = abrirPiel()
+    for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     const capas = [detail, close, signs, piel]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)
@@ -1456,7 +1458,7 @@ export function createCityCore(scene, options = {}) {
     }
     if (c.details) c.details.visible = d < detailVis
     if (c.panels) c.panels.visible = d < detailVis
-    if (c.piel) c.piel.visible = d < detailVis
+    if (c.piel) c.piel.visible = d < detailVis * 0.65
     if (c.letters) c.letters.visible = d < letterVis
   }
 

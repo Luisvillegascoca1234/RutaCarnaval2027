@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { isCoarse, isPhone } from '../gpuMemory'
+import { altitude } from '../grade'
+import { arranque, centroFaro, giroFaro } from '../pisoConchupata'
 
 // Acabado por materia para las mallas de color liso del oeste: la clase viaja en
 // el alfa del color de vértice, que el empaquetado ya reservaba y no se usaba,
@@ -27,7 +29,13 @@ export const CAL = 1,
   ADOBE = 20,
   MORTERO = 21,
   CALAMINA = 22,
-  TEJA = 23
+  TEJA = 23,
+  LABRADA = 24,
+  ROMBO = 25,
+  AGUA = 26,
+  // Madera tendida: la veta corre a lo largo de x o de z.
+  TABLA_X = 27,
+  TABLA_Z = 28
 
 const { floor, abs, min, max, sqrt, round } = Math
 const suave = (t) => t * t * (3 - 2 * t)
@@ -237,7 +245,7 @@ const materia = /* glsl */ `
       c *= 1. + nube * .085 + mancha * .1 + poro * .07 + grano * .05 * cerca;
       c = mix(c, c * vec3(.84, .77, .64), clamp(smoothstep(.02, .34, mancha + nube * .5) * .24 * uso, 0., 1.));
       // Fisuras sólo donde el revoque trabaja.
-      float fis = medio.b * smoothstep(.0, .22, lejos.g - .5) * smoothstep(.02, .004, px);
+      float fis = smoothstep(.45, 1., medio.b) * smoothstep(.0, .22, lejos.g - .5) * smoothstep(.02, .004, px);
       c *= 1. - fis * .3 * uso;
       if (!llano) {
         // El agua escurre bajo cornisas; el polvo salta desde el suelo.
@@ -319,16 +327,18 @@ const materia = /* glsl */ `
       c = mix(c, vec3(.27, .235, .19), clamp((llano ? .1 : .05) + nube * .16 + mancha * .12, 0., .3) * uso);
       c = mix(c, vec3(.05, .05, .052), junta * .7);
       alturaM = sal.g * .0012 + sal.r * .0004 * cerca - junta * .003;
-    } else if (clase == ${MADERA}) {
-      vec4 veta = ruidoM(p, dx, dy, vec2(4.6, .26));
-      vec4 nudo = ruidoM(p + 5., dx, dy, vec2(1.7, .19));
+    } else if (clase == ${MADERA} || clase == ${TABLA_X} || clase == ${TABLA_Z}) {
+      bool gira = clase == ${TABLA_X} || (clase == ${TABLA_Z} && !llano);
+      vec2 h = gira ? p.yx : p, hx = gira ? dx.yx : dx, hy = gira ? dy.yx : dy;
+      vec4 veta = ruidoM(h, hx, hy, vec2(4.6, .26));
+      vec4 nudo = ruidoM(h + 5., hx, hy, vec2(1.7, .19));
       float v = (veta.g - .5) + (nudo.g - .5) * .8;
       c *= 1. + v * .62 + mancha * .3;
       c = mix(c, c * vec3(1.35, 1.24, 1.08), smoothstep(.16, .4, nube + mancha) * .5);
       c *= 1. - smoothstep(.3, .1, veta.r) * .16 * cerca;
       float pie = 1. - smoothstep(0., .7 + nube, alto);
       c = mix(c, c * vec3(.75, .68, .6), clamp(pie, 0., 1.) * .5 * uso);
-      alturaM = v * .0028;
+      alturaM = v * .0022;
     } else if (clase == ${CHAPA}) {
       vec4 baja = ruidoM(p, dx, dy, vec2(.9, .9));
       c *= 1. + mancha * .34 + nube * .2 + (baja.g - .5) * .14;
@@ -478,9 +488,14 @@ const materia = /* glsl */ `
         float roce = 1. - smoothstep(0., .8 + nube, alto);
         c = mix(c, c * vec3(.62, .55, .48), clamp(roce, 0., 1.) * .55 * uso);
       }
-      float fis = medio.b * smoothstep(.02, .2, lejos.g - .5) * smoothstep(.02, .004, px);
+      float fis = smoothstep(.45, 1., medio.b) * smoothstep(.02, .2, lejos.g - .5) * smoothstep(.02, .004, px);
       c *= 1. - fis * .28;
-      alturaM = nube * .005 + poro * .0014 + grano * .0005 * cerca;
+      // Salta la pintura en manchas sueltas, más cerca del suelo.
+      float falta = llano ? 0. : poro * .34 + nube * .4 + mancha * .5 - .42 + .14 * (1. - smoothstep(.1, 1.5, alto));
+      float salta = smoothstep(-.012, .012 + px, falta);
+      c = mix(c, vec3(.40, .36, .30) * (1. + poro * .4 + grano * .2 * cerca), salta * .85);
+      c *= 1. - smoothstep(-.03, -.01, falta) * (1. - salta) * .12;
+      alturaM = nube * .005 + poro * .0014 + grano * .0005 * cerca - salta * .003;
     } else if (clase == ${ADOBE}) {
       // Embarrado que se cae y deja ver los adobes, más abajo que arriba.
       const vec2 pieza = vec2(.39, .128);
@@ -546,6 +561,46 @@ const materia = /* glsl */ `
       c *= 1. - rayaM(min(f.y, 1. - f.y) * .34, .012, ph) * .4 * vista;
       alturaM = (lomo * .045 + f.y * .012) * vista + poro * .003 * cerca;
     }
+    else if (clase == ${LABRADA} || (clase == ${ROMBO} && !llano)) {
+      // Pieza suelta de piedra picada: sin junta propia, la pone la forma.
+      vec4 pico = ruidoM(p + 2.2, dx, dy, vec2(2.7, 1.3));
+      c *= 1. + nube * .26 + mancha * .24 + ((pico.g - .5) * .3 + poro * .2 + grano * .2) * cerca;
+      c = mix(c, c * vec3(1.12, 1., .84), smoothstep(-.1, .35, mancha) * .45);
+      c = mix(c, c * vec3(.66, .62, .56), smoothstep(.04, .4, lejos.g - .5 + nube * .3) * .5 * uso);
+      if (llano) c *= .84;
+      alturaM = nube * .007 + ((pico.g - .5) * .006 + grano * .001) * cerca;
+    } else if (clase == ${ROMBO}) {
+      // Loseta del Faro: aspas rehundidas y un trazo de molinete por cuarto.
+      vec2 q = vSitio.xz - vec2(${centroFaro[0].toFixed(3)}, ${centroFaro[1].toFixed(3)});
+      q = vec2(${Math.cos(giroFaro).toFixed(6)} * q.x + ${Math.sin(giroFaro).toFixed(6)} * q.y,
+               ${Math.cos(giroFaro).toFixed(6)} * q.y - ${Math.sin(giroFaro).toFixed(6)} * q.x - ${arranque.toFixed(3)}) / .376;
+      vec2 cel = floor(q), f = fract(q) - .5, a = abs(f);
+      vec2 t = a.x > a.y ? f * sign(f.x) : vec2(f.y, -f.x) * sign(f.y);
+      float t1 = azarM(cel + 5.), t2 = azarM(cel.yx + 29.);
+      float d = (.5 - max(a.x, a.y)) * .376;
+      float aspa = rayaM(abs(a.x - a.y) * .266, .0052, px);
+      float trazo = rayaM(abs(t.x - t.y - .4) * .266, .0046, px);
+      float surco = max(aspa, trazo) * (.65 + .35 * t2);
+      float junta = rayaM(d, .0045, px);
+      c *= .8 * (.88 + t1 * .2);
+      c = mix(c, c * vec3(1.05, .98, .86), t2 * .6);
+      c *= 1. + mancha * .26 + nube * .2 + (poro * .24 + grano * .24) * cerca;
+      c = mix(c, vec3(.24, .2, .155), surco * .5);
+      c = mix(c, vec3(.17, .145, .11), junta * .7);
+      c = mix(c, c * vec3(.6, .55, .48), clamp(smoothstep(.02, .4, mancha + nube * .6) * .5, 0., 1.) * uso);
+      float fis = medio.b * step(.86, t2);
+      c *= 1. - fis * .4 * smoothstep(.02, .005, px);
+      alturaM = smoothstep(.0, .01, d) * .003 - surco * .003 + (t1 - .5) * .0015 + (poro * .0018 + grano * .0007) * cerca;
+    } else if (clase == ${AGUA}) {
+      // Lámina quieta sobre vaso pintado; al ras devuelve el cielo.
+      vec3 cv = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+      float ras = pow(1. - abs(dot(cv, normalize(vViewPosition))), 3.);
+      vec4 onda = ruidoM(p + 1.1, dx, dy, vec2(.47, .81));
+      float red = smoothstep(.12, .0, abs(onda.g - .5)) * (1. - ras) * smoothstep(.05, .01, px);
+      c *= vec3(.5, .68, .72) * (1. + mancha * .3 + nube * .2 + red * .28);
+      c = mix(c, vec3(.4, .52, .62) * (1. + (onda.g - .5) * .3), clamp(ras, 0., .75));
+      alturaM = (onda.g - .5) * .012 + nube * .01;
+    }
 #ifdef MATERIA_COTA
     else if (clase == ${PIEDRA}) {
       // Dos lecturas de la misma muestra, casadas por la llaga, para no repetir.
@@ -556,7 +611,11 @@ const materia = /* glsl */ `
       vec4 m = mix(m2, m1, cual);
       float hondo = smoothstep(.2, .5, m.a);
       vec3 pieza = mix(vec3(dot(m.rgb, vec3(.33))), m.rgb, .8);
+      // Un color casi blanco es encalado: la piedra se adivina y la llaga queda sucia.
+      float encala = smoothstep(.62, .8, min(c.r, min(c.g, c.b)));
+      float pelada = smoothstep(.12, .3, nube * .5 + mancha * .6 + poro * .3);
       c = pieza * mix(vec3(dot(c, vec3(.4))), c, .55) * 2.9 * mix(.36, 1.05, hondo);
+      c = mix(c, vec3(.60, .575, .53) * mix(.62, 1.02, hondo) * (.94 + pieza.r * .2), encala * (1. - pelada * .75));
       c *= 1. + mancha * .5 + nube * .26 + (poro * .4 + grano * .26) * cerca;
       c = mix(c, c * vec3(.62, .55, .47), clamp(1. - smoothstep(0., .5 + nube, alto), 0., 1.) * .55);
       c = mix(c, vec3(.17, .165, .11), smoothstep(.2, .44, mancha + nube * .5 - hondo * .1) * .35);
@@ -708,6 +767,13 @@ export function materializar(mesh, mapa, opciones = {}) {
     rgba[i * 4 + 3] = claseDe(mapa, r, g, b, opciones.resto)
   }
   mesh.geometry.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
+  if (opciones.cota) {
+    // Hiladas a nivel en cuesta: la malla guarda alturas sobre el terreno.
+    const p = mesh.geometry.attributes.position,
+      cota = new Float32Array(n)
+    for (let i = 0; i < n; i++) cota[i] = p.getY(i) + (opciones.cota === 'nivel' ? 0 : altitude(p.getX(i), p.getZ(i)))
+    mesh.geometry.setAttribute('cota', new T.BufferAttribute(cota, 1))
+  }
   acabar(mesh.material, opciones)
   return mesh
 }
@@ -865,6 +931,18 @@ export function cara(a, b, c, d, color, clase) {
   }
   abierta.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
 }
+// La misma cara con la altura en cota absoluta, para lo que se levanta en el cerro.
+export function caraEnCota(a, b, c, d, color, clase) {
+  if (!abierta) return
+  const n = abierta.u.length
+  cara(a, b, c, d, color, clase)
+  for (let i = n + 1; i < abierta.u.length; i += 2) {
+    const k = ((i - 1) / 2) * 3
+    abierta.p[k + 1] -= altitude(abierta.p[k], abierta.p[k + 2])
+  }
+}
+const comunPiel = () =>
+  (matPiel ??= acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { cota: true }))
 export function cerrarPiel(capa) {
   abierta = null
   const n = capa.p.length / 3
@@ -882,9 +960,55 @@ export function cerrarPiel(capa) {
   g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
   g.setAttribute('cota', new T.BufferAttribute(cota, 1))
   g.computeVertexNormals()
-  matPiel ??= acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { cota: true })
-  const m = new T.Mesh(g, matPiel)
+  const m = new T.Mesh(g, comunPiel())
   m.name = 'Piel de ladera'
   m.receiveShadow = true
+  return m
+}
+
+// Obras enteras del paseo (el Faro y su plaza): la celda las cose en una malla
+// con la misma materia, sin duplicar caras. `forzadas` trae [vértice, clase] de
+// los paños que la dicen; el resto sale de la tabla de colores.
+export function marcarObra(obra, desde, { mapa, resto = 0 }, forzadas = []) {
+  const { p, c } = obra,
+    clases = (obra.clases ??= []),
+    n = p.length / 3
+  for (let i = desde / 3; i < n; i++) clases[i] = claseDe(mapa, c[i * 3], c[i * 3 + 1], c[i * 3 + 2], resto)
+  for (let k = 0; k < forzadas.length; k += 2) clases.fill(forzadas[k + 1], forzadas[k], forzadas[k] + 4)
+}
+export function mallaObra(obra) {
+  const m = obra.mesh(comunPiel()),
+    g = m.geometry,
+    { p, c, clases } = obra,
+    n = p.length / 3,
+    rgba = new Uint8Array(n * 4),
+    cota = new Float32Array(n),
+    peñas = new Map(),
+    N = g.attributes.normal
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) rgba[i * 4 + k] = max(0, min(255, round(c[i * 3 + k] * 255)))
+    rgba[i * 4 + 3] = clases[i] || 0
+    cota[i] = p[i * 3 + 1] + altitude(p[i * 3], p[i * 3 + 2])
+    if (clases[i] !== ROCA) continue
+    const donde = [0, 1, 2].map((k) => round(p[i * 3 + k] * 100)).join(),
+      s = peñas.get(donde) || [0, 0, 0, []]
+    s[0] += N.getX(i)
+    s[1] += N.getY(i)
+    s[2] += N.getZ(i)
+    s[3].push(i)
+    peñas.set(donde, s)
+  }
+  // La peña se redondea a medias: conserva la arista y pierde la faceta de cartón.
+  for (const [x, y, z, juntos] of peñas.values()) {
+    const l = Math.hypot(x, y, z) || 1
+    for (const i of juntos) {
+      const q = [N.getX(i) + x / l, N.getY(i) + y / l, N.getZ(i) + z / l],
+        r = Math.hypot(...q) || 1
+      N.setXYZ(i, q[0] / r, q[1] / r, q[2] / r)
+    }
+  }
+  g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
+  g.setAttribute('cota', new T.BufferAttribute(cota, 1))
+  m.name = 'Obra con materia'
   return m
 }
