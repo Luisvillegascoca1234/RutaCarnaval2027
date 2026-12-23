@@ -2,6 +2,7 @@ import { medido, tinte } from './piezasAyacuchoMercado'
 import { calvas } from './piezasPetotMercado'
 import { mata } from './fachadasArceSur'
 import { baldosas, barrotes, chapa, gabinete, gradas, poyo, tableros } from './piezasCaroOeste'
+import { cespedVivo } from './jardinFachada'
 
 // Caro al oeste de Petot y arranque de Petot hacia Washington, de julio de
 // 2015 (ver caroOeste.js y fuentes-centro.md). s son metros de izquierda a
@@ -95,7 +96,7 @@ const adobeCaO = medido(82.7, 88.5, (e) => {
 // tambor acristalado, terraza de calamina y tanque en su torre.
 const sermefCaO = medido(88.5, 100, (e) => {
   const c = 0xe5cf98, bl = 0xf1efe8, d0 = -2.5, cs = 93.4, cd = -7.5, r = 5, fondo = 21
-  e.caja(88.5, 100, 0, .12, -fondo, 0, 0x5e7a42); e.caja(93.7, 96.4, .1, .16, -4, 0, cemento)
+  e.caja(88.5, 100, 0, .12, -fondo, 0, 0x5e7a42); e.base(() => { for (const [a, b, p, q] of [[88.7, 93.6, -.25, -2.5], [96.5, 99.7, -.25, -7.5]]) cespedVivo(e.g, e.X(a), e.X(b), p, q, .12, 0x6b7a48) }); e.caja(93.7, 96.4, .1, .16, -4, 0, cemento)
   // Cuerpo recto: el paño del laboratorio y el retranqueado de la escalera.
   e.caja(88.5, 90.2, 0, 5.4, -14, d0 - .7, c); e.caja(90.2, 96, 0, 5.5, -14, d0, c); e.caja(96, 98.2, 0, 5.5, -fondo, cd, c)
   e.caja(90, 96.2, 5.35, 5.62, -14.2, d0 + .35, bl)
@@ -132,7 +133,7 @@ const sermefCaO = medido(88.5, 100, (e) => {
       for (const y of [.3, .88]) e.cara([[a, y, p + .01], [b, y, q + .01], [b, y + .04, q + .01], [a, y + .04, p + .01]], 0x2c3b33); for (const y of [.3, .88]) e.cara([[b, y, q - .01], [a, y, p - .01], [a, y + .04, p - .01], [b, y + .04, q - .01]], 0x2c3b33)
     }
   })
-  for (const [s, d] of [[89, -1.6], [90.2, -1.8], [91.6, -1.7], [97, -1.5], [98.6, -3], [99.2, -6], [99.2, -10], [99.1, -14]]) { e.caja(s - .5, s + .5, .1, .3, d - .15, d + .15, 0xa55a44); mata(e.g, e.detalle, e.X(s), .25, d, .3, .5, 0x4f6b3c, 0xc86a72) }
+  for (const [s, d] of [[89, -1.6], [90.2, -1.8], [91.6, -1.7], [97, -1.5], [98.6, -3], [99.2, -6], [99.2, -10], [99.1, -14]]) { e.caja(s - .5, s + .5, .1, .3, d - .15, d + .15, 0xa55a44); mata(e.g, e.detalle, e.X(s), .22, d, .36, .5, 0x4f6b3c, 0xc86a72) }
 })
 
 // --- Acera sur, de Petot a Linares -----------------------------------------------

@@ -11,6 +11,7 @@ import { createPlaza } from './plaza'
 import { createNorthPaint } from './norteSkins'
 import { createBolivarPaint } from './bolivarPintura'
 import { muralJacha, medianVillarroel } from './jardinJacha'
+import { huerto, sinJardin } from './jardineria'
 import { JACHA_POS, JACHA_YAW } from './plazuelaJacha'
 import { carritosSeis } from './carritosSeis'
 import { ubicarPuestoMier } from './montes'
@@ -22,7 +23,7 @@ const PI = Math.PI
 const { sin, cos } = Math
 const sides = [-1, 1]
 const iron = 0x26413e
-const noopMasonry = { box() {}, orb() {}, round() {}, beam() {} }
+const noopMasonry = { box() {}, orb() {}, round() {}, beam() {}, verde: sinJardin }
 const noopBlock = () => {}
 
 // Bake each architectural ensemble into one indexed vertex-colour mesh.
@@ -555,7 +556,10 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
       if (visible && !item.built) {
         item.built = true
         const b = masonry()
+        const plantado = (item.huerto = huerto(g))
+        b.verde = plantado.verde
         item.build(b, noopBlock)
+        plantado.montar()
         const built = b.mesh(material)
         built.receiveShadow = true
         built.castShadow = true
@@ -563,6 +567,7 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
         item.onBuild?.(g)
         item.build = item.onBuild = null
       }
+      if (visible) item.huerto.acercar(Math.hypot(g.position.x - x, g.position.z - z))
       g.visible = visible
     }
     const perSide = TELEFERICO_CABIN_COUNT / 2
@@ -580,6 +585,7 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
 
   function disposeCore() {
     for (const fn of cleanups) fn()
+    for (const item of clusters) item.huerto?.soltar()
     northPaint.dispose()
     hill.dispose()
     crossings.dispose()

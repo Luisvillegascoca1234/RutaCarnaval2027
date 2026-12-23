@@ -1,4 +1,5 @@
 import { pabellonesPlaya } from './aldanaPlaya'
+import { cocaCola } from './murales'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { rotonda } from './esquinaCircular'
@@ -134,7 +135,7 @@ function cafeAldana(g,detalle){
           label('GUARDA',x,3.127,.283,1.597,.173,0x254563)
           label('EQUIPAJE',x,2.912,.285,1.892,.186,0x254563)
         }else if(i===2&&p.izquierda)label('punto',x,3.006,.287,1.376,.238,cal)
-        else if(!i)label(p.izquierda?'PASAJES':'Coca-Cola',x,3.006,.287,1.675,.244,cal)
+        else if(!i)p.izquierda?label('PASAJES',x,3.006,.287,1.675,.244,cal):cocaCola(g,x-.62,x+.62,2.8,3.2,.287,cal)
       }
     }else if(i===1||i===n-1)vano(g,detalle,x,1.855,2.726,0x894231,'cortinaMetal',0xa18f86)
     else if(i===0)vano(g,detalle,x,1.224,2.816,0x763734)

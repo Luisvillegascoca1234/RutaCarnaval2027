@@ -118,7 +118,7 @@ export function parqueBolivar(conjunto,banco,farol) {
    for(let s=0;s<=82.325;s+=.227)bloqueo(s,.029,.138)
    for(const k of lados)bloqueo(centro,-13.914+k*.566,1.152)
    return g=>{
-     const {caja,globo,tubo}=g
+     const {caja,globo,tubo,verde}=g
      // El patio de juegos al oeste no está incluido en el área verde
      // de origen. La plataforma se prolonga a lo largo de la cuadra.
      caja(40.992,.103,-24.821,81.184,.074,31.104,0xc6b9ac)
@@ -128,7 +128,8 @@ export function parqueBolivar(conjunto,banco,farol) {
        caja(x,.169,-11.038-2.883*j,1.938,.012,.496,cal)
        caja(x-k*.718,.169,-12.107-2.883*j,.502,.012,1.662,cal)
      }
-     for(const [a,b,z] of patios)caja((a+b)/2,.181,(z-11.766)/2,b-a,.068,-z-11.766,0x7d9661)
+     // Bajo los columpios el césped está pisado.
+     for(const [a,b,z] of patios)verde.lecho([[a,.215,z],[b,.215,z]],[[a,.215,-11.766],[b,.215,-11.766]],{desgaste:.3,seco:.45,paso:2.4,troncos:columpios.map(([s,d])=>[s,d,2.3])})
      for(const p of bordes)malla(g,...p)
      equino(g,centro,-13.921)
      for(const p of puestos)puesto(g,...p)
@@ -136,8 +137,11 @@ export function parqueBolivar(conjunto,banco,farol) {
      for(const [s,d] of bancos)banco(g,s,d,d< -5?-1:1)
      for(const [s,d] of arcos)farol(g,s,d,.15)
      for(const k of lados){
-       for(const s of [12.217,27.627])caja(centro+k*s,.896,1.469,14.544,1.308,1.481,0x57603c)
-       for(let j=0;j<48;j++)globo(centro+k*(5.23+j*.601),1.427,1.472,.671,j%4?0x626b40:0x717344,.347)
+       for(let j=0,u=4.95;u<34.7;j++){
+         const l=1.45+.35*Math.sin(j*2.3+k)
+         verde.seto([centro+k*(u-.05),.2,1.469],[centro+k*Math.min(34.9,u+l+.05),.2,1.469],1.42+.08*Math.sin(j*1.7),1.52+.09*Math.sin(j*3.1),{especie:'ligustro'})
+         u+=l
+       }
        tubo(centro+3.864*k,3.566,-1.23,.052,7.158,0x595747)
        globo(centro+3.864*k,7.181,-1.236,.154,cal,.211)
      }

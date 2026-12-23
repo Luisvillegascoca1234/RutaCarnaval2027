@@ -1,10 +1,10 @@
 // Plazuela y canchas de la zona oeste, leídas en la imagen de satélite de 2026.
 // Las piezas siguen el terreno: y se mide desde el suelo de cada punto.
 const { sin, cos, PI, hypot, atan2, max, round } = Math
-const cal = 0xdcd5c6, hormigon = 0xb6afa2, tierra = 0xa58d68, seto = 0x6d7347, hoja = 0x5e6b3c
+const cal = 0xdcd5c6, hormigon = 0xb6afa2
 
 // Útiles con el origen en (X, Z) y coordenadas de mapa.
-const situar = (X, Z, { paño, caja, globo, tubo }) => {
+const situar = (X, Z, { paño, caja, tubo, verde }) => {
   const p = ([x, z], y) => [x - X, y, z - Z]
   const suelo = (a, b, c, d, col, y = .15, n = 4) => {
     // La malla del suelo se parte para no despegarse de la cuesta.
@@ -21,7 +21,7 @@ const situar = (X, Z, { paño, caja, globo, tubo }) => {
   const aro = ([x, z], r, alto, col, desde = 0, hasta = 2 * PI, n = 12) => {
     for (let k = 0; k < n; k++) { const q = (i) => { const t = desde + (hasta - desde) * i / n; return [x + r * cos(t), z + r * sin(t)] }; murete(q(k), q(k + 1), alto, .22, col) }
   }
-  return { suelo, murete, disco, aro, mata: ([x, z], r, y, col) => globo(x - X, y, z - Z, r, col, r * .8), poste: ([x, z], y, r, h, col) => tubo(x - X, y, z - Z, r, h, col) }
+  return { suelo, murete, disco, aro, mata: ([x, z], r, y, seco) => seco ? verde.mata(x - X, .13, z - Z, r * 1.3, { paja: true }) : verde.vaso(x - X, y - r * .7, z - Z, r * 1.6, { ancho: r * 1.9 }), lecho: (pts, y, op) => verde.parche(pts.map((q) => p(q, y)), op), ronda: ([x, z], r, y, op, n = 14) => verde.parche(Array.from({ length: n }, (_, k) => p([x + r * cos(k * 2 * PI / n), z + r * sin(k * 2 * PI / n)], y)), op), poste: ([x, z], y, r, h, col) => tubo(x - X, y, z - Z, r, h, col) }
 }
 
 // Plazuela de Baptista: muretes claros, jardineras y juegos entre dos calles.
@@ -30,16 +30,16 @@ function plazuelaBaptista(conjunto) {
   conjunto(X, Z, 0, (obstaculo, plantar) => {
     plantar(-1683.5 - X, 1426 - Z, 5.5, 'pine'); plantar(-1691.3 - X, 1422.4 - Z, 4, 'copa'); plantar(-1699 - X, 1431.6 - Z, 3, 'copa')
     return (lienzo) => {
-      const { suelo, murete, disco, aro, mata, poste } = situar(X, Z, lienzo)
+      const { suelo, murete, disco, aro, mata, poste, lecho, ronda } = situar(X, Z, lienzo)
       // La cuña del norte es monte bajo; el pavimento empieza tras el muro.
-      suelo([-1678.6, 1405.8], [-1686, 1407.4], [-1690, 1412.2], [-1677.8, 1412.6], tierra)
-      for (const [x, z, r] of [[-1681, 1408, .6], [-1684, 1409.6, .75], [-1686.6, 1411.2, .55], [-1680, 1410.8, .8], [-1682.5, 1411.6, .45], [-1678.9, 1407.4, .5]]) mata([x, z], r, .35, x > -1682 ? seto : 0x87804f)
+      lecho([[-1678.6, 1405.8], [-1686, 1407.4], [-1690, 1412.2], [-1677.8, 1412.6]], .16, { desgaste: .74, seco: .9, maleza: .1, secano: true })
+      for (const [x, z, r] of [[-1681, 1408, .6], [-1684, 1409.6, .75], [-1686.6, 1411.2, .55], [-1680, 1410.8, .8], [-1682.5, 1411.6, .45], [-1678.9, 1407.4, .5]]) mata([x, z], r, .35 + r * .3, x < -1682)
       for (const [a, b, h] of [[[-1690.1, 1412.4], [-1677.6, 1412.7], .9], [[-1677.6, 1412.7], [-1674.8, 1430.6], 1.1], [[-1690.1, 1412.4], [-1703.1, 1428.2], .55], [[-1703.1, 1428.2], [-1703.2, 1430.8], .55], [[-1703.2, 1430.8], [-1701.4, 1433.3], .55], [[-1689.9, 1416.4], [-1687.9, 1422.6], .5], [[-1687.7, 1415.6], [-1685.6, 1423], .5], [[-1684.6, 1419.7], [-1683.5, 1422.4], .45], [[-1683.6, 1423.2], [-1679, 1423.2], .45], [[-1678.6, 1422.2], [-1676.7, 1421.6], .45]]) murete(a, b, h, .24, cal)
       murete([-1699.2, 1432.8], [-1675.2, 1430.6], .4, .3, cal)
       // Jardinera de tierra roja, jardinera redonda y la de seis lados.
       suelo([-1687.2, 1414.6], [-1683.4, 1414.7], [-1683.6, 1415.1], [-1687, 1417.2], 0x7d4a38, .2, 2)
-      aro([-1680.9, 1418.5], 1.75, .6, hormigon); disco([-1680.9, 1418.5], 1.7, .5, tierra); mata([-1680.9, 1418.5], 1, .95, hoja); mata([-1681.6, 1417.9], .6, .8, seto)
-      aro([-1687.7, 1426.2], 1.9, .5, cal, 0, 2 * PI, 6); disco([-1687.7, 1426.2], 1.8, .42, tierra, 0, 2 * PI, 6); mata([-1687.9, 1426], 1.35, 1.1, hoja); mata([-1687, 1426.9], .9, .8, seto)
+      aro([-1680.9, 1418.5], 1.75, .6, hormigon); ronda([-1680.9, 1418.5], 1.68, .51, { desgaste: .6, seco: .7 }); mata([-1680.7, 1418.7], .8, 1.05); mata([-1681.7, 1417.8], .5, .84)
+      aro([-1687.7, 1426.2], 1.9, .5, cal, 0, 2 * PI, 6); ronda([-1687.7, 1426.2], 1.76, .43, { desgaste: .6, seco: .75 }, 6); mata([-1688, 1425.9], .95, 1.08); mata([-1686.9, 1426.9], .6, .84)
       // Banco en media luna con el juego en medio.
       aro([-1692.2, 1429.6], 2.1, .45, hormigon, -.1, PI + .1, 9); disco([-1692.2, 1429.6], 1.95, .17, 0xc7b083, 0, PI)
       poste([-1692.2, 1430], .9, .05, 1.8, 0xb4483a); murete([-1693.2, 1430], [-1691.2, 1430], .08, .1, 0xd2a233, 1.75)
@@ -104,7 +104,7 @@ function muroPanamericana(conjunto, altitude) {
   // s metros desde la punta norte; e, hacia la calzada.
   const en = (s, e = 0) => { const t = s > tramos[0].L ? tramos[1] : tramos[0], q = t === tramos[0] ? s : s - tramos[0].L; return [t.a + t.u * q + t.v * e, t.b + t.v * q - t.u * e] }
   const L = tramos[0].L + tramos[1].L
-  conjunto(X, Z, 0, () => ({ paño, tubo, globo }) => {
+  conjunto(X, Z, 0, () => ({ paño, tubo, verde }) => {
     const S = (s) => altitude(...en(s)), p = (s, y, e) => { const [x, z] = en(s, e); return [x - X, S(s) + y, z - Z] }
     const cara = (s, y, S1, Y, c, e = .16) => { for (let k = 0, n = max(1, round((S1 - s) / 2.4)); k < n; k++) { const a = s + (S1 - s) * k / n, b = s + (S1 - s) * (k + 1) / n; paño(p(a, y, e), p(b, y, e), p(b, Y, e), p(a, Y, e), c) } }
     cara(0, -.6, 1.2, 2.2, crudo, .15); cara(1.2, .55, 7.4, 2.2, 0xdcdad3, .15); cara(1.2, -.6, 7.4, .55, azul, .15); cara(7.4, -.6, 11.4, 2.2, crudo, .15); cara(11.4, -.6, L, 2.2, azul, .15)
@@ -128,7 +128,7 @@ function muroPanamericana(conjunto, altitude) {
     for (let j = 0; j < n; j++) for (let i = 0; i < 3; i++) paño(pena[j + 1][i], pena[j][i], pena[j][i + 1], pena[j + 1][i + 1], [0x96785c, 0x7d624b, 0xad8e6d, 0x8c7360][(j * 2 + i * 3) % 4])
     const [ba, , , ta] = pena[0], pt = [ta[0], ba[1], ta[2]]
     for (const i of [0, 1, 2]) { paño(pena[0][i], pena[0][i + 1], pt, pt, 0x7d624b); paño(pena[0][i + 1], pena[0][i], pt, pt, 0x7d624b) }
-    for (const [s, f, r] of [[3, .35, .5], [6, .7, .7], [11, .3, .45], [16, .6, .6], [21, .25, .5], [.8, .6, .55]]) { const [x, y, z] = entre(s, f); globo(x, y + .2, z, r, [0x5f6238, 0x6d6840, 0x505d33][round(s) % 3], r * .7) }
+    for (const [s, f, r] of [[3, .35, .5], [6, .7, .7], [11, .3, .45], [16, .6, .6], [21, .25, .5], [.8, .6, .55]]) { const [x, y, z] = entre(s, f); round(s) % 2 ? verde.mata(x, y, z, r * 1.2, { paja: true }) : verde.vaso(x, y - .02, z, r * 1.7, { especie: 'tola', ralo: .2 }) }
     // Pilares de una obra parada, con sus esperas, al borde del barranco.
     for (const [x, z] of [[-1747.6, 1383], [-1748.9, 1389.5], [-1750.8, 1396]]) { const y = altitude(x, z); tubo(x - X, y + 1.2, z - Z, .17, 2.6, 0xaaa59a); for (const [e, f] of [[-.09, -.09], [.09, -.09], [.09, .09], [-.09, .09]]) tubo(x - X + e, y + 3.1, z - Z + f, .014, 1.3, 0x7a4736) }
   }, { cotaAbsoluta: true })

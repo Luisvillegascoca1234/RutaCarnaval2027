@@ -1,7 +1,8 @@
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, nogal, hierro, lados, vano } from './potosiNorteCasas'
-import { sillares, mata } from './aldanaPiedra'
+import { sillares } from './aldanaPiedra'
+import { mataViva } from './jardinFachada'
 import { faldon } from './pagadorSotomayorCubiertas'
 
 const ocre=0xe2b672, teja=0xb7664c, hueso=0xefe5cc
@@ -70,15 +71,7 @@ function ventanaBaja(g,detalle,x,b,c=nogal,d=.059) {
   if(detalle)rejas(g,x,1.869,d+.125,b+.031,1.336,hierro)
 }
 
-function seto(g,detalle,x,d,h,radio){
-  if(!detalle){
-    g.round(x,.106,h-.173,d,.071,0x766047,.041,6)
-    for(const s of [-1,0,1])g.round(x+s*radio*.556,h*.396,h-.198*Math.abs(s),d,radio*.696,s===0?0x69744f:0x78805e,.263,7)
-  }else{
-    mata(g,x,h*.78,d,radio,radio*1.134)
-    for(let j=0;j<16;j++)g.line(x,h*.477,x+(g.r()-.5)*2.342*radio,h*(.762+g.r()*.371),d+.418,.021,0x8c7853)
-  }
-}
+const seto=(g,detalle,x,d,h,radio)=>detalle||mataViva(g,x,.1,d,radio,h)
 
 function chalet(g,detalle,blanca){
   const {W,H,p,box}=g,d=p.retiro
@@ -104,7 +97,7 @@ function chalet(g,detalle,blanca){
       // Cactus columnar junto al muro de ladrillo de la obra.
       for(let i=0;i<7;i++){
         const u=W-.253-.106*i
-        g.round(u,.111,1.661+g.r()*.987,.891,.076,0x637743,.051,7)
+        if(i%2===0)g.planta('cactus',[[u,.111,.891]],1.6+.33*i/2)
       }
     }
   }
@@ -151,7 +144,7 @@ function casaLadrillo(g,detalle){
   if(detalle)for(let j=0;j<5;j++){
     const t=W*(.352+j*.121)
     g.round(t,.159,.659,.772,.162,0xb17555,.271,7)
-    mata(g,t,.859,.814,.412,.343)
+    mataViva(g,t,.62,.772,.27,.55)
   }
 }
 

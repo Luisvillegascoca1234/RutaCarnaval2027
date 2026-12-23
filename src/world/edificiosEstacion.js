@@ -2,6 +2,8 @@ import {banderola} from './localesCentro'
 import {ventana} from './carpinteria'
 import {rejas} from './edificiosPagador'
 import {abierto} from './centroObstaculos'
+import { cespedVivo } from './jardinFachada'
+import {ferbo,lanas} from './lanasVelasco'
 export {abierto}
 
 const cal=0xf3eee2, blanco=0xe8e7df, gris=0x8d8982, metal=0x464441, nogal=0x653e32
@@ -112,64 +114,6 @@ function transito(g,detalle){
   }
 }
 
-function lanas(g,detalle){
-  const {W,H,box,panel,label,band,quad}=g
-  const tinta=0xad785f
-  if(!detalle){
-    band(.728,1.187,.059,0x9d907d)
-    band(H-.167,.256,.258,0x92684d)
-    for(let i=0;i<4;i++){
-      const x=W*(i+.5)/4
-      panel(x,1.892,.117,1.476,2.681,0x5c8d73,'madera')
-      box(x,.625,.159,1.658,.18,.303,gris)
-    }
-    for(let j=0;j<40;j++){
-      const p=i=>[W*i/40,H-.635-.126*Math.cos(i*.91),.086]
-      quad([W*j/40,H-.24,.085],[W*(j+1)/40,H-.24,.085],p(j+1),p(j),0xab653c)
-    }
-  }else{
-    label('AGENCIA   BOLIVIA',W*.346,H-1.298,.092,W*.489,.444,0x9c8d72)
-    label('Duralit',W*.757,H-1.276,.095,W*.223,.61,tinta)
-    label('Para toda la vida',W*.757,H-1.816,.092,W*.259,.201,tinta)
-    const colores=[0xa94443,0xe8b541,0xd3df80,0x54a85c,0x66b0aa,0x2a509a,0xd92d81,0xec9aa4,0xf6e7dc,0x332d35]
-    for(let i=0;i<3;i++){
-      const x=W*(.216+.253*i)
-      box(x,.317,.526,1.665,.409,.812,azul)
-      for(const s of lados)box(x+s*.749,1.282,.429,.046,2.357,.056,metal)
-      for(let j=0;j<8;j++)for(let k=0;k<9;k++){
-        const X=x+(j-3.5)*.18
-        box(X,2.364-.204*k-.059*Math.sin(j),.533,.179,.206,.38,colores[(j%2?9-k:k+i)%10],.09*Math.cos(j+k))
-      }
-    }
-  }
-}
-
-function ferbo(g,detalle){
-  const {W,H,box,panel,label,band,arch}=g
-  const n=Math.max(1,Math.round(W/3.591)), b=W/n
-  const marco=0x35604e
-  if(!detalle){
-    band(.484,.753,.111,0x8c8271)
-    band(H-.22,.183,.226,0xc5b294)
-    for(let i=0;i<n;i++){
-      const x=(i+.5)*b
-      if(i===0&&g.p.ochava){
-        panel(x,1.639,.093,b*.694,3.038,0x558363,'porton')
-        arch(x,3.126,.21,b*.351,.692,.147,marco,cal)
-        box(x,3.127,.168,b*.683,.072,.127,marco)
-      }else{
-        panel(x,1.908,.069,b*.487,2.307,0x82b296,'madera')
-        g.frame(x,1.918,.173,b*.512,2.334,marco,.089)
-      }
-    }
-  }else{
-    if(!g.p.ochava)return
-    label('FERRETERÍA',b*.513,4.348,.211,b*.944,.439,0x90372c)
-    label('FERBO',b*.503,3.488,.224,b*.517,.239,0x99352a)
-    label('IMPORTACIONES Y REPRESENTACIONES',b*.499,3.229,.221,b*.695,.109,verde)
-  }
-}
-
 // Algunos quioscos están cerrados incluso en las vistas de día. Los
 // abiertos se alinean por número y dejan huecos frente a los árboles.
 function quioscos(g,detalle){
@@ -275,6 +219,7 @@ function ferrocarril(g,detalle){
       if(!alto||i===centro)continue
       const color=0x526047
       box(x,.236,2.206,b,.194,1.985,0x758248)
+      cespedVivo(g,x-b/2,x+b/2,3.17,1.22,.333,0x758248)
       for(const d of [1.147,3.242]){
         box(x,.224,d,b,.19,.149,gris)
         for(const h of [.516,.844])box(x,h,d,b,.043,.037,color)

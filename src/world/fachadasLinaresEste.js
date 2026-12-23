@@ -1,4 +1,5 @@
 import { medido } from './piezasAyacuchoMercado'
+import { capas } from './calvas'
 import { trapecio } from './piezasMontesMercado'
 import { barrotes, blanco, cartela, flanco, gradas, tinte, tono } from './piezasLinaresMercado'
 
@@ -229,8 +230,7 @@ const tapiaGrisLinM = medido(75.35, 86.13, (e) => {
   e.caja(75.35, 86.13, -.3, H, -.35, 0, gris); e.pano(75.35, 81.3, 2.55, 3.25, turq, .014); e.pano(81.3, 86.13, 2.62, 3.1, 0xe6e2d9, .014); e.pano(81.3, 86.13, 1.9, 2.55, 0xb9a48f, .012)
   e.caja(75.35, 81.2, 3.25, H + .04, -.4, .12, 0x7d766c); e.caja(81.2, 86.13, 3.2, H, -.4, .14, 0x8b7f72); e.caja(75.35, 86.13, 2.42, 2.52, 0, .05, 0x8f8b84); e.pano(81.15, 81.32, .1, 3.3, 0x7f7a72, .02)
   e.fino(() => {
-    const r = e.g.r, mancha = (n, a, b, y0, y1, cols, k) => { for (let i = 0; i < n; i++) { const s = a + (b - a) * r(), y = y0 + (y1 - y0) * r(), w = k * (.4 + r()), h = k * (.2 + .5 * r()); e.cara([[Math.max(a, s - w), y - h * .6, .02], [s + w * .3, y - h, .02], [Math.min(b, s + w), y + h * .3, .02], [s - w * .4, y + h, .02]], cols[i % cols.length]) } }
-    mancha(16, 75.5, 81, 2.7, 3.15, [0xd8d5cc, 0x93b5ad, 0xc4d2ca], .2); mancha(12, 81.5, 86, 2, 3, [0xc6b09a, 0xc4bdb0, 0xb9b2a6], .28); mancha(22, 75.5, 86, .5, 2.3, [0x9d9991, 0xaca8a0, 0x9f9c96], .4); mancha(8, 75.5, 80, 2.1, 2.5, [0xc8c4bb], .3)
+    capas(e, 75.5, 81, 2.7, 3.15, 16, [0xd8d5cc, 0x93b5ad, 0xc4d2ca], .02); capas(e, 81.5, 86, 2, 3, 12, [0xc6b09a, 0xc4bdb0, 0xb9b2a6], .02); capas(e, 75.5, 86, .5, 2.3, 22, [0x9d9991, 0xaca8a0, 0x9f9c96], .02); capas(e, 75.5, 80, 2.1, 2.5, 8, [0xc8c4bb], .02)
     for (const [a, b, y] of [[76.2, 77.4, 1.2], [78.3, 79.7, 1.25], [78.4, 79.6, .85]]) e.garabato(a, b, y, 0xe6e4dd, .03)
     e.pano(76.6, 77, 1.6, 2, 0xdedcd4, .02); for (let i = 0; i < 9; i++) e.pano(76.64 + .12 * (i % 3), 76.72 + .12 * (i % 3), 1.66 + .12 * Math.floor(i / 3), 1.74 + .12 * Math.floor(i / 3), 0x2c2b2a, .026)
   })

@@ -5,6 +5,8 @@ import { escalonar } from '../escalonar'
 import { brazosToldo, cortinaRelieve, desconche, hojaRelieve, portonRelieve, toldoTela } from '../carpinteriasSur'
 import { surtido } from '../surtidoTiendas'
 import { mercancias } from './mercancias'
+import { anunciosFabrica, cocaCola } from '../murales'
+import { bocasTeja } from '../bocasTeja'
 import { carpinteria, con } from '../piezasBolivarEste'
 import { CARTEL, CHAPA, HIERRO, MOLDURA, PIEDRA } from '../materia'
 
@@ -248,7 +250,7 @@ function rotulo(g, detalle, X, Z, [txt, s0, s1, y0, y1, fondo, tinta = 0xf6f3ea,
   if (!detalle) { if (fondo != null) grueso ? box(m, (y0 + y1) / 2, z + grueso / 2 + .02, L, h, grueso, con(CARTEL, fondo)) : panel(m, (y0 + y1) / 2, z + .03, L, h, fondo); return }
   const lineas = txt.split('|'), pesos = o.p ?? lineas.map(() => 1), S = pesos.reduce((a, b) => a + b, 0), d = z + (fondo == null || !grueso ? .038 : grueso + .03)
   let y = y1 - h * .08
-  lineas.forEach((t, i) => { const k = h * .84 * pesos[i] / S; if (t) label(t, m, y - k / 2, d, L * .92, k * .74, o.t?.[i] ?? tinta); y -= k })
+  lineas.forEach((t, i) => { const k = h * .84 * pesos[i] / S; if (t === 'COCA-COLA') { const w = Math.min(L * .9, k * 2.6); cocaCola({ quad: g.quad, label: g.label }, m - w / 2, m + w / 2, y - k, y, d, o.t?.[i] ?? tinta) } else if (t) label(t, m, y - k / 2, d, L * .92, k * .74, o.t?.[i] ?? tinta); y -= k })
 }
 
 // Escala, plano de cada punto y fondo de cada paño: lo mismo en los tres niveles.
@@ -267,6 +269,7 @@ function trazado({ W, p }) {
 // Lo menudo: molduras de puertas y portones, candados, género y canto de los
 // desconchados. Sólo se dibuja a unos pasos (ver buildMenudo en cityCore.js).
 casaSe.menudo = (g) => {
+  bocasTeja(g)
   const { f, X, Z, piezas, fondos, pintados } = trazado(g)
   for (const [i, [t, q, c, o]] of piezas.entries()) {
     const [s, b0, h, y0 = base(t)] = q, x = X(s), b = b0 * Math.min(1.04, f), k = suerte(g, x)
@@ -287,6 +290,7 @@ casaSe.menudo = (g) => {
 
 export function casaSe(g, detalle) {
   const { W, p, box, panel, mosaico, quad, line, railing, r } = g, { f, X, Z, piezas, fondos, pintados } = trazado(g)
+  if (detalle && p.avisos) anunciosFabrica(g, X(p.avisos[0]), p.avisos[1] * f, p.avisos[2])
   let i = 0
   for (const [t, q, c, o] of piezas) {
     const hundido = Math.max(0, (t === 'L' ? .008 : .012) - fondos[i])
@@ -308,6 +312,7 @@ export function casaSe(g, detalle) {
       else panel(m, y, d - .006, L, h, k, 'cemento')
       if (!o.includes('s')) box(m, y0 + .06, d / 2 + .02, L + .04, .12, d + .04, tinte(k, .86))
     } else if (t === 'L') { if (!detalle) estructura(g, a, b, q[2], q[3], q[4] ?? 1, q[5] ?? 2, c, o, Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2) - hundido) }
+    else if (t === 'N') { if (!detalle) cocaCola(g, a, b, q[2], q[3], Z((q[0] + q[1]) / 2, q[2]) - hundido + .024) }
     else if (t === 'X') { if (!detalle) esperas(g, a, b, q[2] ?? g.H, q[3] ?? 3) }
     else if (t === '~') toldo(g, detalle, a, b, q[2], q[3] ?? .9, c, o)
     else if (t === '|') { if (detalle) railing(m, q[2], q[4] ?? Z((q[0] + q[1]) / 2, q[2] + .3) + .05, L, q[3], c ?? hierro) }

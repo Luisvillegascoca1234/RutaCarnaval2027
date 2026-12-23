@@ -225,5 +225,6 @@ export function alzado(w, models, paint, signs, text) {
     const [x, , z] = pt(a, 0, d), [especie, alto, forma] = models.reparto?.(x, z, h, porte) ?? ['olmo', h]
     models.arboleda.plantar(x, y, z, alto, especie, { ...forma, ...o })
   }
-  return { arbol,W,H,w,p:w.front,paint,models,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
+  const planta = (que, puntos, ...resto) => models.apuntar?.(que, puntos.map((p) => pt(...p)), resto)
+  return { arbol,planta,W,H,w,p:w.front,paint,models,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
 }

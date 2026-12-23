@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+import { mataViva } from './jardinFachada'
 import { medias } from './mediasAtlas'
 import { carpinteria, con } from './piezasBolivarEste'
 import { CARTEL, HIERRO, MOLDURA } from './materia'
@@ -211,11 +212,7 @@ export function mastil(g, x, y, alto = 2, vuelo = .55) {
 }
 
 // Arbusto de vereda.
-function mata(g, x, h, d) {
-  g.round(x, 0, h * .55, d, .24, 0x5d7a3f, .4, 8)
-  g.round(x, h * .55, h, d, .4, 0x7d9b4b, .14, 8)
-  g.round(x - .2, h * .3, h * .85, d + .02, .26, 0x6b8a44, .1, 7)
-}
+const mata = (g, x, h, d) => mataViva(g, x, 0, d, .45, h)
 
 // Azotea de losa detrás del pretil, para los volúmenes sin cubierta propia.
 export function losa(g, c = 0xaea79b) {

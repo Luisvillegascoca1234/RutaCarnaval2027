@@ -67,7 +67,7 @@ export const sucre=[
       casa(21.7,'vecindad',7.83,'crema',[local('HANDICRAFTS','telas','blanco'),cortina(),local('','abarrotes'),puerta(),cortina(),local('','telas')],{marco:0x714335,ejes:6}),
       casa(10.8,'sillares',7.49,'marfil',[pasaje(),local('CONFECCIONES','telas','negro'),puerta()]),
       casa(11.3,'adobe',4.4,'maiz',[local('COLCHONES GUS MAR','telas','marino',{toldo:'liso'}),puerta(),local('CITEC','telas','blanco',{bandera:'COLCHONES'})]),
-      casa(14.6,'ferbo',5.24,'marfil',[],{roof:'zinc'}),
+      casa(14.6,'ferbo',5.24,0x9c9382,[],{roof:'zinc'}),
     ],{aparcar:[6.18,13,19.5,26.4,33.4,48,59.5,65.4]}),
     acera(-600.62,1480.35,[
       casa(12.8,'verdeSucrePagador',7.79,'blanco',[],{plainRoof:true,sinBajante:true}),

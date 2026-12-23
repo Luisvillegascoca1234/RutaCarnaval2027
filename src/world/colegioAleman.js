@@ -1,3 +1,4 @@
+import { cespedVivo } from './jardinFachada'
 // Colegio Alemán, Sucre entre Soria Galvarro y 6 de Octubre. Fachada
 // posterior a la reforma, según dos fotos nocturnas recientes: aplacado de
 // travertino, cuerpo central escalonado entre dos machones de laja,
@@ -79,11 +80,7 @@ function bandera(g, x, R, s, colores) {
       quad(punto(j / 3, i / 6), punto(j / 3, (i + 1) / 6), punto((j + 1) / 3, (i + 1) / 6), punto((j + 1) / 3, i / 6), colores[j])
 }
 
-function cipres(g, x, d, h) {
-  const { round } = g
-  round(x, suelo + 0.36, suelo + 0.36 + h * 0.5, d, 0.34, 0x3d5c38, 0.21, 8)
-  round(x, suelo + 0.3 + h * 0.42, suelo + 0.36 + h, d, 0.25, 0x47693e, 0.02, 8)
-}
+const cipres = (g, x, d, h) => g.planta('recortado', [[x, suelo + 0.34, d]], [0.33, h, 0.33], { forma: 1.8 })
 
 export function aleman(g, detalle) {
   const { W, H, p, box, panel, mosaico, quad, label, ring } = g
@@ -142,6 +139,7 @@ export function aleman(g, detalle) {
       box(x, suelo + 0.2, R + 0.66, largo, 0.4, 1.32, blanco)
       const l = Math.min(a, b) + 0.11, r = Math.max(a, b) - 0.11, y = suelo + 0.405
       quad([l, y, R + 0.1], [r, y, R + 0.1], [r, y, R + 1.21], [l, y, R + 1.21], cesped)
+      cespedVivo(g, l, r, R + 1.2, R + 0.12, y, 0x74824c)
       cipres(g, a + s * 0.42, R + 0.86, 1.72)
       cipres(g, a + s * 1.18, R + 0.9, 1.48)
     }

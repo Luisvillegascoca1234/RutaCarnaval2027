@@ -309,7 +309,9 @@ export function mobiliario(batch,cylinder,obj,hojas) {
     const {largo,n,alto,forma}=obj
     const r=random(t.semilla+Math.round(29*largo))
     const ancho=alto>1?.991:.868, hierro=0x714e3d
-    caja(0,.136,0,ancho,.044,largo,0x8c7960)
+    const verde=batch.verde, orilla=d=>[pt(d,.165,-largo*.49),pt(d,.165,largo*.49)]
+    // Alcorque corrido de tierra, con el riego de cada tramo.
+    verde.lecho(orilla(-ancho*.45),orilla(ancho*.45),{desgaste:.55+.3*r(),seco:.5+.35*r(),maleza:.04})
     for(const k of lados){
       caja(k*ancho/2,.149,0,.076,.062,largo+.051,0xad9984)
       caja(0,.159,k*largo/2,ancho,.079,.055,0x9d8f77)
@@ -327,58 +329,24 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       }
       for(let i=1;i<6;i++)caja((i-3)*ancho/6,.434,k*largo/2,.022,.576,.023,hierro)
     }
-    const tonos=[0x596334,0x666e3d,0x717941,0x567153,0x405932]
     for(let i=0;i<n;i++){
       const s=largo*((i+.5)/n-.5), h=alto*(.924+r()*.184)
-      const radio=Math.min(largo/n*.454,h*.368), y=h+.134-radio*.849
-      tubo(0,y*.5+.055,s,.047+h*.011,y-.087,0x614733)
-      const color=tonos[Math.floor(r()*tonos.length)]
+      const radio=Math.min(largo/n*.454,h*.368)
       if(forma==='corte'){
         // Arbustos podados con caras planas en la jardinera frente a Huari.
-        const z=radio*1.051,c=.281+h*.474
-        caja(0,c,s,.921,h*.749,1.812*z,0x435333)
-        for(const lado of lados)for(let k=0;k<5;k++){
-          const a=s+((k-2)*.412+r()*.062)*z
-          for(let j=0;j<4;j++){
-            const b=c+(j-1.5)*h*.219+(r()-.5)*.117
-            const d=lado*(.377+r()*.058),col=r()<.61?0x496236:0x537042
-            batch.model(hojas,...pt(d,b,a),.179,.251+r()*.067,.187+r()*.046,col,r()*6)
-          }
-          batch.model(hojas,...pt(.222*lado,c+h*.39,a),.261,.158,.252,0x557142,r()*6)
-        }
-        continue
-      }
-      if(forma==='pino'){
-        for(let j=0;j<4;j++){
-          const u=.496-.068*j
-          batch.model(hojas,...pt(0,.557+.421*j,s),u,.521,u,0x426140,r()*6)
-          for(let i=0;i<6;i++){
-            const a=(i+.47*j)*Math.PI/3
-            batch.model(hojas,...pt(u*.809*Math.cos(a),.493+j*.429+r()*.277,s+u*.763*Math.sin(a)),
-              .168,.411,.182,i%2?0x49643c:0x557241,a)
-          }
-        }
-        continue
-      }
-      batch.model(hojas,...pt(0,y,s),radio,radio*.97,radio*1.02,color,r()*6)
-      for(let j=0;j<8;j++){
-        const a=j*2.412
-        const parte=radio*(.421+r()*.218)
-        const u=radio*.531*Math.cos(a),v=radio*.575*Math.sin(a)
-        batch.model(hojas,...pt(u,y+radio*(r()-.452)*.632,s+v),parte,parte,parte,j%3?color:tonos[(i+j)%5],a)
-      }
-      if(alto>1.54&&i%3===0)batch.model(hojas,...pt(.016,y+radio*1.365,s),.766*radio,.842*radio,.754*radio,0x73753c,.331)
+        const z=radio*(.96+.1*r())
+        verde.seto(pt(0,.14,s-z),pt(0,.14,s+z),.84+.1*r(),.2+h*.8,{especie:'ligustro',semilla:x+z+s*3})
+      }else if(forma==='pino')verde.recortado(...pt(0,.14,s),[.5,1.95+.3*r(),.5],{forma:1.75,giro:s})
+      else if(r()<.3)verde.vaso(...pt(0,.13,s),h*1.05,{ancho:radio*2.1})
+      else verde.recortado(...pt(0,.13,s),[radio,Math.min(h*.86,radio*2.1),radio*(.94+.1*r())],{especie:'ligustro',pie:Math.max(0,h-.02-Math.min(h*.86,radio*2.1)),giro:r()*3})
     }
   }else if(tipo==='maceta'){
     caja(0,.269,0,.468,.281,.557,0xa39279)
     caja(0,.421,0,.495,.076,.593,0xc5bbab)
     caja(0,.463,0,.43,.028,.533,0x615237)
-    for(let j=0;j<13;j++){
-      const a=j*2.391+obj.semilla
-      const u=.154*Math.sin(a),v=.181*Math.cos(a),h=.58+.153*Math.sin(a*3)
-      tramo(pt(u*.771,.476,v*.74),pt(u,h,v),[0x738341,0x809553,0xa39058,0x6c7439][j%4],.064)
-      if(j%4===2)caja(u,h,v,.08,.052,.083,0xd7984c)
-    }
+    const florida=Math.round(obj.semilla*7)%3
+    if(florida)batch.verde.flores(...pt(0,.46,0),.2,.32,[0xd9b23f,0xc4494a,0xd98a94][florida])
+    else batch.verde.vaso(...pt(0,.45,0),.52,{ancho:.46})
   }else if(tipo==='baranda'){
     const colorPoste=t.barandaMetal?0x899791:t.barandaAzul?0x1f62aa:t.barandaAmarilla||t.barandaBicolor?0xe5b224:0xa8392d
     const colorRiel=t.barandaMetal?0x899791:t.barandaAzul?0xf0eee8:t.barandaAmarilla?0xe5b224:0xa8392d

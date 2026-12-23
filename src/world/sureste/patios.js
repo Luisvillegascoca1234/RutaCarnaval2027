@@ -12,7 +12,7 @@ const hormigon = 0xb9b2a2, metal = 0x5f666a
 // marco del conjunto, que nace en la celda de su origen.
 function marco(x0, z0, giro) {
   const c = cos(giro), s = sin(giro), L = (x, z) => [(x - x0) * c + (z - z0) * s, (z - z0) * c - (x - x0) * s]
-  return { L, dibujo: ({ caja, tubo, globo, paño, viga }) => {
+  return { L, dibujo: ({ caja, tubo, globo, paño, viga, verde }) => {
     const p = ([x, z, y]) => { const [a, d] = L(x, z); return [a, y, d] }
     // Cuadrilátero que siempre mira al cielo, con una cota por vértice o común.
     const alza = (q, col, y) => {
@@ -25,6 +25,8 @@ function marco(x0, z0, giro) {
     return {
       alza, cara, bloque,
       poste: (x, z, y, r, h, col) => { const [a, d] = L(x, z); tubo(a, y, d, r, h, col) },
+      planta: (que, x, z, y, ...op) => { const [a, d] = L(x, z); verde[que](a, y, d, ...op) },
+      lecho: (q, y, op) => verde.parche(q.map(([x, z]) => p([x, z, y])), op),
       bola: (x, z, y, r, col, ry = r) => { const [a, d] = L(x, z); globo(a, y, d, r, col, ry) },
       barra: (a, b, g, col) => viga(p(a), p(b), g, col),
       muro: (x, z, u, v, y0, y1, col, g = .16) => bloque((x + u) / 2, (z + v) / 2, (y0 + y1) / 2, hypot(u - x, v - z), y1 - y0, g, col, atan2(v - z, u - x)),
@@ -194,19 +196,19 @@ function plazuelaHerrera(conjunto) {
     bloqueo(...m.L(-178.5, 829.6), 1.2)
     for (const [x, z] of [[-176.4, 813.6], [-169.4, 826], [-180.4, 826.4]]) bloqueo(...m.L(x, z), .2)
     return (t) => {
-      const g = m.dibujo(t), { alza, muro, bloque, poste, bola, barra } = g, r = random(574)
-      const seto = [0x5f7540, 0x6a7d48, 0x556b3a], tierra = 0x8f8a5a, rosa = 0xc58f80
+      const g = m.dibujo(t), { muro, bloque, poste, bola, barra, planta, lecho } = g, r = random(574)
+      const rosa = 0xc58f80
       // Losas de hormigón de las sendas.
       for (let k = 1; k < 12; k++) barra([...entre([-175.2, 806.4], [-182.84, 835], k / 12), .118], [...entre([-163.55, 809.5], [-170.9, 838.2], k / 12), .118], .035, 0x9c9584)
-      const cuadro = (q, col = tierra) => { alza(q, col, .3); q.forEach((a, i) => { const b = q[(i + 1) % 4]; muro(...a, ...b, .1, .42, rosa, .16) }) }
+      const cuadro = (q, seco = .7) => { lecho(q, .33, { desgaste: .3 + .3 * r(), seco, maleza: .05, troncos: pinos.map(([x, z]) => [...m.L(x, z), 1]) }); q.forEach((a, i) => { const b = q[(i + 1) % 4]; muro(...a, ...b, .1, .42, rosa, .16) }) }
       cuadro([[-177, 815.4], [-169.4, 817.4], [-171, 823.2], [-176.6, 821.8]])
-      cuadro([[-174.6, 823], [-171, 823.9], [-174.1, 836.4], [-176.6, 835.7]], 0x7f8250)
+      cuadro([[-174.6, 823], [-171, 823.9], [-174.1, 836.4], [-176.6, 835.7]], .4)
       cuadro([[-172.6, 807.8], [-165, 809.9], [-166.2, 813.8], [-173.6, 811.8]])
       cuadro([[-182, 833.4], [-178.9, 834.2], [-179.5, 836], [-182.5, 835.2]])
       // Alcorque redondo del árbol grande.
       poste(-179.6, 820.9, .24, 1.5, .34, rosa); poste(-179.6, 820.9, .4, 1.32, .06, 0x7d6b52)
-      for (const [x, z] of bolas) { poste(x, z, .5, .06, .5, 0x5d4a3a); bola(x, z, 1.05, .62 + r() * .14, seto[(r() * 3) | 0], .6) }
-      for (let k = 0; k < 90; k++) { const p = k % 2 ? entre(entre([-176.7, 816], [-169.9, 817.8], r()), entre([-176.2, 821.4], [-171.3, 822.7], r()), r()) : entre(entre([-174.3, 823.6], [-171.4, 824.3], r()), entre([-176.2, 835.2], [-174.3, 835.8], r()), r()); bola(p[0], p[1], .34, .09 + r() * .12, seto[(r() * 3) | 0], .1 + r() * .14) }
+      for (const [x, z] of bolas) planta('recortado', x, z, .3, [.6 + r() * .12, 1.2 + r() * .15, .6], { pie: .16, giro: x })
+      for (let k = 0; k < 90; k++) { const p = k % 2 ? entre(entre([-176.7, 816], [-169.9, 817.8], r()), entre([-176.2, 821.4], [-171.3, 822.7], r()), r()) : entre(entre([-174.3, 823.6], [-171.4, 824.3], r()), entre([-176.2, 835.2], [-174.3, 835.8], r()), r()); k % 9 ? planta('mata', p[0], p[1], .33, .16 + r() * .22, { hojas: 4, paja: k % 4 === 0 }) : planta('flores', p[0], p[1], .33, .2 + .1 * r(), .3, [0xd9b23f, 0xc4494a][k % 2]) }
       // Busto de bronce sobre pedestal blanco.
       const [x, z] = [-178.5, 829.6]
       bloque(x, z, .22, 2.2, .24, 2.2, 0xcfc9bc); bloque(x, z, .46, 1.5, .26, 1.5, 0xdedad0); bloque(x, z, 1.35, .8, 1.6, .8, 0xe9e6de); bloque(x, z, 2.2, 1, .14, 1, 0xd9d4c8)

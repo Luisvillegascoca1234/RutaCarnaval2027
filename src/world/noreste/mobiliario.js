@@ -21,12 +21,12 @@ function terreno(conjunto, borde, color, matas) {
       if (previa && previa[2] === j && previa[1] === i) previa[1]++
       else filas.push([i, i + 1, j])
     }
-    if (filas.length) conjunto(X, Z, 0, () => ({ paño, globo }) => {
+    if (filas.length) conjunto(X, Z, 0, () => ({ paño, verde }) => {
       for (const [a, b, j] of filas) {
         if (color != null) paño([a * lado, .15, (j + 1) * lado], [b * lado, .15, (j + 1) * lado], [b * lado, .15, j * lado], [a * lado, .15, j * lado], color)
         for (let k = 0; k < matas * (b - a); k++) {
-          const t = Math.abs(Math.sin(X * 3.1 + Z * 1.7 + a * 5.3 + j * 9.7 + k * 12.9)), r = .5 + t * .9
-          globo((a + (b - a) * (t * 7.3 % 1)) * lado, .12, (j + t * 13.7 % 1) * lado, r, [0x8d8350, 0xa3955f, 0x77753f][k % 3], r * .3)
+          const t = Math.abs(Math.sin(X * 3.1 + Z * 1.7 + a * 5.3 + j * 9.7 + k * 12.9)), r = .5 + t * .9, s = (a + (b - a) * (t * 7.3 % 1)) * lado, d = (j + t * 13.7 % 1) * lado
+          for (let q = 0; q < 1 + k % 3; q++) verde.mata(s + r * .5 * Math.sin(q * 2.4 + t * 9), .14, d + r * .5 * Math.cos(q * 2.4 + t * 9), .32 + r * .22 - q * .05, { paja: true, hojas: 6 })
         }
       }
     })

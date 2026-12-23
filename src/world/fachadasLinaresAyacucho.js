@@ -1,5 +1,6 @@
 import { medido, sombra } from './piezasAyacuchoMercado'
 import { localesAyacucho, torreAyacucho } from './fachadasLinaresEste'
+import { calvas } from './calvas'
 import { mata } from './fachadasMurguiaColegios'
 import { barrotes, flanco, gradas, hormigon, tinte, tono } from './piezasLinaresMercado'
 
@@ -105,7 +106,7 @@ const vivaLinM = medido(66.5, 84.84, (e) => {
   for (const [a, b] of [[73.4, 75.6], [77.6, 79.2]]) { e.ventana(a, b, .85, 1.75, 0x6a3a2c, { hojas: 3, tile: 'visillo' }); e.fino(() => { for (let q = .9; q < 1.75; q += .13) e.pano(a - .05, b + .05, q, q + .03, 0xe6e1d6, .13); for (let s = a + .3; s < b; s += .5) e.pano(s, s + .03, .82, 1.78, 0xe6e1d6, .135) }) }
   e.tubo(80, .2, 5.3, 0x9a9a90, .14); e.fino(() => { e.linea(80, 5.3, 79.8, 5.65, .1, 0x9a9a90, .2); e.garabato(76.2, 77, .9, 0x24282a) })
   // La puerta 1296 está en la ochava de Petot, que dibuja ochavas.js.
-  e.fino(() => { const r = e.g.r; for (let i = 0; i < 26; i++) { const s = 80.4 + 4.2 * r(), y = 1.3 + 2.1 * r(), w = .05 + .12 * r(), h = .06 + .2 * r(); e.cara([[s - w, y, .022], [s, y - h, .022], [s + w, y, .022], [s, y + h, .022]], i % 5 ? 0xe2dccd : 0xc9b8a8) } })
+  calvas(e, 80.2, 84.7, 1.2, 3.6, 26, 0xded7c8, .022)
 })
 
 // --------------------------------------------------------------- acera sur

@@ -208,7 +208,7 @@ export function nazaria(g,detalle){
       box(x,2.401,d,.284,.106,.298,cal)
     }
     for(const x of [W*.112,W*.243,W*.384]){
-      for(const [y,r,t] of [[1.347,.711,.973],[2.091,.973,.63],[2.437,.63,.009]])g.round(x,y,y+.538,d-.528,r,0x365137,t,8)
+      g.planta('recortado',[[x,.68,d-.56]],[.86,2.25,.8],{especie:'ligustro',forma:2.4})
     }
     for(const x of [0,W]){
       const lado=plano(x,0,x,d)

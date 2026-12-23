@@ -39,8 +39,8 @@ function cerrar(disco,[x,z,u,v]){
 }
 
 function jardin(g,[x,z,u,v],grande) {
-  const {caja,globo,viga}=g
-  caja((x+u)/2,.182,(z+v)/2,u-x,.147,v-z,grande?0x8d914d:0x788448)
+  const {caja,viga,verde}=g
+  verde.parche([[x+.05,.3,z+.05],[u-.05,.3,z+.05],[u-.05,.3,v-.05],[x+.05,.3,v-.05]],{desgaste:grande?.42:.24,seco:grande?.62:.38,maleza:.03})
   // Barrotes y tramos de baranda tubular, sobre un pretil de hormigón.
   for(const [x1,z1,x2,z2] of [[x,z,u,z],[x,v,u,v],[x,z,x,v],[u,z,u,v]]){
     const dx=x2-x1,dz=z2-z1,n=Math.ceil((dx+dz)/.215)
@@ -55,9 +55,11 @@ function jardin(g,[x,z,u,v],grande) {
   const n=grande?16:7
   for(let j=0;j<n;j++){
     const s=z+.412+(v-z-.832)*j/(n-1)
-    globo(x+.43,.476,s,.393+.035*(j%4),[0x5e743b,0x6b7c46,0x6e7e39][j%3],.314+(j%3)*.058)
+    if(j%4===2)verde.vaso(x+.46,.28,s,.8+.1*(j%3))
+    else if(j%4===3)verde.flores(x+.46,.29,s,.34,.4,j%8<4?0xd9b23f:0xc4494a)
+    else verde.recortado(x+.45,.28,s,[.38,.55+.06*(j%3),.42+.03*(j%4)],{especie:'ligustro',forma:3})
   }
-  if(grande)for(let j=0;j<5;j++)globo(17.4+j*.722,.63,21,.604,j%2?0x96a255:0x738345,.55)
+  if(grande)for(let j=0;j<5;j++)verde.vaso(17.4+j*.722,.28,21,1.05+.12*(j%3))
 }
 
 function alumbrado({caja,tubo,viga},d,s){

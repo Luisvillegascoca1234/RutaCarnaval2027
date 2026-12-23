@@ -1,7 +1,8 @@
 import { alero, balcon, ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, nogal, lados, vano, zocalo, garabato } from './potosiNorteCasas'
-import { mata, sillares } from './aldanaPiedra'
+import { sillares } from './aldanaPiedra'
+import { colgante } from './jardinFachada'
 import { calaminas, jirones } from './cercosCalle'
 import { lienzo } from './piezasSucreMontes'
 
@@ -50,8 +51,8 @@ function naveSoriaAldana(g,detalle){
     panel(W*.867,4.445,.133,3.92,.696,0xf8f3de)
     for(let k=0;k<3;k++)panel(W*.867,4.692-.218*k,.174,3.855,.228,[0xcc3739,0xe6bc3d,0x29875a][k])
   }else{
-    for(const f of [.165,.355,.598,.703,.759,.967])mata(g,W*f,4.503,-.183,1.6,1.622)
-    for(const f of [.738,.765,.958])mata(g,W*f,5.148,-.709,1.287,1.862)
+    for(const f of [.165,.355,.598,.703,.759,.967])colgante(g,W*f,4.503,-.183,1.6,1.622)
+    for(const f of [.738,.765,.958])colgante(g,W*f,5.148,-.709,1.287,1.862)
     g.railing(W*.867,3.551,.076,3.642,.662,nogal,true)
     g.ring(W*.867,4.461,.215,.29,.283,.055,0xa03b2d)
     for(const s of lados) {
@@ -83,7 +84,7 @@ function solarAldana(g,detalle){
       calaminas(g,true,k*l+.24,(k+1)*l,2.95,.045,{semilla:p.o*7+k+31,rojas:.12,desnivel:.42})
       jirones(g,k*l+.34,(k+1)*l-.1,1.72,.75,.092,{semilla:k*5+3,densidad:44})
     }
-    for(const f of [.63,.782,.895])mata(g,W*f,3.826,-.551,1.823,1.625)
+    for(const f of [.63,.782,.895])colgante(g,W*f,3.9,-.5,1.5,1.7)
   }
 }
 

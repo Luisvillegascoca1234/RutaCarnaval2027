@@ -4,6 +4,7 @@ import { ventana } from '../carpinteria'
 import { garabato } from '../potosiNorteCasas'
 import { tinte } from '../piezasBolivarEste'
 import { mata } from '../fachadasMurguiaColegios'
+import { mataRoca } from '../jardinFachada'
 import { isPhone } from '../gpuMemory'
 import { CHAPA, HIERRO, MADERA } from '../materia'
 import { ADOBE, CALAMINA, HORMIGON, LADRILLO, MORTERO, PIEDRA, ROCA, TEJA, TIERRA, cara } from './materia'
@@ -436,7 +437,9 @@ export function taludOe(g, detalle) {
     for (let i = 0; i < n; i++) { const [a, y, d] = q[i][F], [A, Y, D] = q[i + 1][F]; pielQuad(g, [a, y, d + .1], [A, Y, D + .1], trasera(A, Y, D - 2.6), trasera(a, y, d - 2.6), elige(r, suelos), TIERRA, .05) }
     for (const i of [0, n]) for (let j = 0; j < F; j++) { const a = q[i][0][0] + (i ? .03 : -.03), e = q[i][F][2] - 2.6, y0 = q[i][j][1], y1 = q[i][j + 1][1]; pielQuad(g, [a, y0, q[i][j][2] + .05], [a, y1, q[i][j + 1][2] + .05], [a, y1, e], [a, y0, e], tono, ROCA) }
   }
-  for (let k = 0, m = round(W / 2.4); k < m; k++) { const i = floor(r() * n), j = 1 + floor(r() * (F - .01)), [a, y, d] = q[i][j], k1 = [a, y - .3, d - .1, .45 + .4 * r(), .8 + .6 * r(), elige(r, [0x66763f, 0x55703a, 0x7a7a45, 0x8a8450])]; if (!detalle) mata(g, false, ...k1) }
+  for (let k = 0, m = round(W / 2.4); k < m; k++) { const i = floor(r() * n), j = 1 + floor(r() * (F - .01)), [a, y, d] = q[i][j], radio = .26 + .2 * r(); r(); r(); if (!detalle) mataRoca(g, a, y, d + .08, radio, k) }
+  // Al pie se junta la tierra que cae y crece la paja.
+  if (!detalle) for (let k = 0, m = round(W / 1.1); k < m; k++) { const a = W * (k + .2 + .6 * r()) / m, i = min(n, round(a / W * n)); if (r() < .62) g.planta('mata', [[a, T(a) + .02, q[i][0][2] + .2]], .22 + .3 * r(), { paja: r() < .55 ? true : 'verde', hojas: 7 }) }
 }
 
 // Baranda metálica amarilla sobre el bordillo, abierta a la vista.

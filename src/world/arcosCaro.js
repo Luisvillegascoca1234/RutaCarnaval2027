@@ -1,8 +1,9 @@
 import { ventana } from './carpinteria'
 import { cal, lados, zocalo } from './potosiNorteCasas'
+import { mataViva } from './jardinFachada'
 
 const azul=0x223f4d, pizarra=0x485358, ladrillo=0xa84e33, ocre=0xbc8057
-const yeso=0xe6ddcc, marfil=0xe7d7b8, roble=0x704733, beige=0xc1ae8a, verde=0x54612e
+const yeso=0xe6ddcc, marfil=0xe7d7b8, roble=0x704733, beige=0xc1ae8a
 
 // Traba del ladrillo en dinteles de medio punto y en el festón
 // invertido del patio. El ancho de la junta se mantiene a cada radio.
@@ -68,19 +69,11 @@ function ventanaArco(g,detalle,x,y,r,d){
   for(let i=0;i<12;i++)panel(x+b*(i/12-.462),y-h-.084,d+.177,.016,.117,marfil)
 }
 
+// Arbustos del parterre, entre el zócalo y las ventanas.
 function jardin(g,detalle,x,w,h){
-  const {box,quad,r}=g
-  if(!detalle){
-    box(x,h*.551,-.633,w,h*.768,.644,0x424b2c)
-    for(let i=0;i<7;i++)g.round(x+w*(i-3)/7,.631,h*(.916+.276*r()),-.591,.307,i%2?verde:0x47502e,.145,7)
-  }else{
-    for(let i=0;i<85;i++){
-      const a=x+(r()-.5)*w,y=.445+r()*h*.847
-      const u=.094+.086*r(),d=-.297+r()*.136
-      quad([a-u,y,d],[a-.069,y-u,d+.038],[a+u,y+.047,d],[a,y+u,d+.059],
-        [0x617442,0x677c44,0x404c27,0x4c592d][i%4])
-    }
-  }
+  if(detalle)return
+  const n=Math.max(2,Math.round(w/.62))
+  for(let i=0;i<n;i++)mataViva(g,x+w*((i+.5)/n-.5),.14,-.6,.42,h*(.86+.2*g.r()))
 }
 
 function arcosCaro(g,detalle){
