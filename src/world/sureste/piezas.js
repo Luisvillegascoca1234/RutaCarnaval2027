@@ -377,6 +377,8 @@ function pano(g, detalle, a, b, y0, y1, c, o, z, pintados) {
 // Revoque caído: pocas manchas grandes, casi todas al pie, bajo la cornisa o
 // en los extremos del paño, que es por donde entra el agua.
 function desconches(g, a, b, y0, y1, c, z, fino, pintados = []) {
+  // Barro del mismo tono que la pared no se lee como hueco: baja un punto.
+  if ([16, 8, 0].every((q) => Math.abs((c >> q & 255) - ((g.p.color ?? 0) >> q & 255)) < 34)) c = tinte(c, .76)
   const L = b - a, h = y1 - y0, base = suerte(g, a) + Math.round(y0 * 7), n = Math.max(1, Math.min(9, Math.round(L * h * .17)))
   const al = (k) => { const t = Math.sin((base + k) * 12.9898) * 43758.5453; return t - Math.floor(t) }
   for (let i = 0; i < n; i++) {

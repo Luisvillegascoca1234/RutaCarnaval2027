@@ -263,7 +263,7 @@ export function casaEs(g, detalle) {
     else if (tipo === 'agua') agua(g, detalle, sube, color ?? 0x9a8a80, vuelo)
     else if (tipo !== 'plana') {
       // Las cubiertas bajas se ven desde la calle con toda su caída.
-      const t = { tipo, sube: H < 5.4 && sube >= .5 ? Math.max(sube, Math.min(1.75, (p.fondo ?? 7) * .21)) : sube, vuelo: vuelo + d, color: calamina(color), fondo: p.fondo, hastial: p.color }
+      const t = { tipo, sube: H < 5.4 && sube >= .5 ? Math.max(sube, Math.min(1.75, (p.fondo ?? 7) * .21)) : sube, vuelo: vuelo + d, color: tipo === 'teja' ? color : calamina(color), fondo: p.fondo, hastial: p.color }
       if (detalle && tipo !== 'teja') chapa(g, t)
       else tejado(g, detalle, t)
     }
