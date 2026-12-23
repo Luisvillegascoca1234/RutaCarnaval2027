@@ -603,8 +603,17 @@ function endBay(box, q, L, s) {
     [9.692, 0.163, 0.322],
     [9.821, 0.1, 0.378],
   ]) {
-    sidebox(0, y, d * 0.382, 3.52, h, d * 1.21, white)
+    const largo = ejePilar + d
+    sidebox(s * (1.752 - largo / 2), y, d * 0.382, largo, h, d * 1.21, white)
   }
+  // Retorno del balcón hasta el montante común de las dos barandas.
+  const canto = s * (L / 2 + 0.558)
+  box(canto, 5.625, ejePilar + 0.539, 0.058, 0.932, 0.058, white)
+  for (const y of [5.219, 6.063]) {
+    box(canto - s * 0.319, y, ejePilar + 0.539, 0.64, 0.038, 0.054, white)
+    box(canto, y, ejePilar + 0.18, 0.054, 0.038, 0.72, white)
+  }
+  box(canto - s * 0.288, 5.138, ejePilar + 0.223, 0.61, 0.123, 0.655, ivory)
   if (old) {
     traffic(sidebox, sidequad, 1.664, 3.196, 0.554, true)
     traffic(box, q, -L * 0.5 + 0.081, 3.028, 3.986)

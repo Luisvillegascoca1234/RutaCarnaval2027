@@ -370,7 +370,10 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
         h / 6.8,
       )
     }
-    const cortes = limites && (corteA > 0 || corteB > 0) ? [corteA, corteB] : undefined
+    // Recortar la cubierta de la recova en las dos esquinas, sin abrir
+    // una cuña entre los paños casi rectos de Presidente Montes.
+    const esquinaRecova = w.front.arcade && w.ingletes.some((t) => t > 0.5)
+    const cortes = (limites || esquinaRecova) && (corteA > 0 || corteB > 0) ? [corteA, corteB] : undefined
     rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850, cortes)
     return
   }
