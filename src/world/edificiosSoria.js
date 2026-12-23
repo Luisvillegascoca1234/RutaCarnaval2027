@@ -59,7 +59,8 @@ function multicentro(g,detalle){
       label('www.entel.bo',W*.18,8.781,.445,W*.3,.441,cal)
       box(W*.18,5.648,.425,W*.32,2.1,.111,0x0b8ae0)
       label('entel',W*.18,5.707,.495,W*.26,.92,cal)
-      for(const k of lados)box(W*.666+k*.278*W,.938,.569,.047,1.529,1.381,0x9c9b90,-.588)
+      // Zancas laterales: bajan hacia la acera con la misma pendiente que las gradas.
+      for(const k of lados)box(W*.663+k*.283*W,.44,.75,.07,.5,1.52,0x9c9b90,-.556)
     }
     return
   }
