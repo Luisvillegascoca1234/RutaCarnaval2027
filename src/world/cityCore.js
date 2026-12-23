@@ -44,7 +44,7 @@ import {
 } from './architecture'
 import { streetscape } from './streetscape'
 import { softenDistance } from './oruroHorizon'
-import { Vivero, soltarVerde, tomarVerde } from './jardineria'
+import { Vivero, mezclaDe, soltarVerde, tomarVerde } from './jardineria'
 import { createRetryTracker } from './chunkLoader'
 
 const cityRetries = createRetryTracker()
@@ -1021,6 +1021,11 @@ export function createCityCore(scene, options = {}) {
       if (!centro && !progressive) pendingKerbRings.push(borde)
     }
     if (jardin) floor([ring], 0.123, stone.set(jardin))
+    // Los que se midieron verdes son jardín: su suelo se planta.
+    if (((jardin >> 8) & 255) > jardin >> 16) {
+      const [x, z] = [0, 1].map((k) => ring.reduce((s, p) => s + p[k], 0) / ring.length)
+      ;(cell(x, z).paseos ||= []).push((b) => b.verde.parche(ring.map((p) => [p[0], 0.15, p[1]]), { ...mezclaDe(jardin), densidad: 2.4 }))
+    }
     else if (ring.every(([x, z]) => nearest(x, z).dist > 9))
       floor([ring], 0.06, stone.set(0xaede7e))
     if (Math.hypot(ring[0][0] + 80.71, ring[0][1] - 270.45) < 0.1) continue

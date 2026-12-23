@@ -10,7 +10,8 @@ import { laminaHojas, laminaSuelo, manchaSuelo } from './jardineriaLaminas'
 // primero los cuerpos opacos, que dan la sombra, y detrás las hojas sueltas.
 const { sin, cos, PI, hypot, max, min, abs, floor, ceil, round, sqrt } = Math
 const TAU = 2 * PI
-const SUELO = 100
+// La U del suelo cae fuera de las láminas: con ella el material sabe qué pintar.
+const SUELO = 1
 const color = new T.Color()
 
 // Columna y fila de cada dibujo en la lámina de cuatro por cuatro.
@@ -26,8 +27,8 @@ const madera = [0.753, 0.128, 0.119], penca = [0.878, 0.128, 0.119], seca = [0.7
 // Tonos medidos sobre las fotos: oliva y ciprés oscuro, nunca verde de selva.
 const ESPECIES = {
   cipres: { cuerpo: 'cipres', ramas: ['ramaCipres', 'ramaCipres2'], tonos: [0xa19f80, 0x979878, 0xa9a481, 0x92946f], largo: 0.085, ancho: 0.13, lejos: 30, cerca: 80, tumbado: 1, hueco: 0.95, fondo: 0.02, sale: 0.24, paso: 0.6, tijera: true },
-  ligustro: { cuerpo: 'hojaMata', ramas: ['brote', 'brote2', 'brote3'], tonos: [0xafae8e, 0xb7b38f, 0xa5a789, 0xb9b594], largo: 0.24, ancho: 0.19, lejos: 30, cerca: 56, tumbado: 1.05, hueco: 0.84, fondo: 0.07, sale: 0.5, paso: 0.9, tijera: true },
-  boj: { cuerpo: 'hojaMata', ramas: ['broteFino', 'brote3'], tonos: [0xa9ab8a, 0xb2b290, 0x9fa488], largo: 0.13, ancho: 0.13, lejos: 34, cerca: 60, tumbado: 1.1, hueco: 0.9, fondo: 0.04, sale: 0.42, paso: 0.75, tijera: true },
+  ligustro: { cuerpo: 'hojaMata', ramas: ['brote', 'brote2', 'brote3'], tonos: [0xafae8e, 0xb7b38f, 0xa5a789, 0xb9b594], largo: 0.24, ancho: 0.19, lejos: 22, cerca: 64, tumbado: 1.05, hueco: 0.84, fondo: 0.07, sale: 0.5, paso: 0.9, tijera: true },
+  boj: { cuerpo: 'hojaMata', ramas: ['broteFino', 'brote3'], tonos: [0xa9ab8a, 0xb2b290, 0x9fa488], largo: 0.13, ancho: 0.13, lejos: 22, cerca: 72, tumbado: 1.1, hueco: 0.9, fondo: 0.04, sale: 0.42, paso: 0.75, tijera: true },
   tola: { cuerpo: 'cipres', ramas: ['broteFino', 'ramaCipres'], tonos: [0xaea68a, 0xa39f86, 0xb9ae93], largo: 0.2, ancho: 0.16, lejos: 20, cerca: 16, tumbado: 0.7, hueco: 0.8, fondo: 0.08, paso: 0.8 },
 }
 
@@ -181,7 +182,7 @@ export class Vivero {
     const tonos = [base, matiz(base, 1.16, 0.96), matiz(base, 0.86, 1.02), matiz(base, 1.06, 0.8)]
     const medio = [rx, alto / 2, rz], centro = [x, y + pie + alto / 2, z]
     if (pie > 0.02) this.tallo([x, y - 0.03, z], [x, y + pie + alto * 0.3, z], 0.035 + rx * 0.05, 0.03, tinte(0x9a8468))
-    this.cuerpo(centro, medio.map((m) => max(m * esp.hueco, m - esp.fondo)), forma, giro, casilla(LAMINA[esp.cuerpo]), matiz(base, 0.95), { semilla: r() * 9, rugoso: forma > 3 ? 0.025 : 0.045, paso: esp.paso, n: forma < 5 && max(rx, alto / 2, rz) > 0.38 ? 6 : 4 })
+    this.cuerpo(centro, medio.map((m) => max(m * esp.hueco, m - esp.fondo)), forma, giro, casilla(LAMINA[esp.cuerpo]), matiz(base, 0.95), { semilla: r() * 9, rugoso: forma > 3 ? 0.025 : 0.045, paso: esp.paso, n: max(rx, alto / 2, rz) < 0.36 ? 3 : forma < 5 && max(rx, alto / 2, rz) > 0.62 ? 6 : 4 })
     const s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
     this.pelo(centro, medio, forma, giro, esp, tonos, esp.lejos, random(s1), talla)
     this.alAcercarse((v) => v.pelo(centro, medio, forma, giro, esp, tonos, esp.cerca * (isPhone() ? 0.35 : 1), random(s2), talla))
@@ -212,7 +213,7 @@ export class Vivero {
     for (let k = 0; k < 3; k++) {
       const a = giro + k * 2.1 + r(), d = ancho * 0.12, s = ancho * (0.16 + 0.03 * r())
       this.cuerpo([x + cos(a) * d, y + alto * (0.47 + 0.06 * k), z + sin(a) * d], [s, alto * (0.17 + 0.03 * r()), s], 2, r() * 6, casilla(LAMINA[esp.cuerpo]),
-        matiz(base, 0.7), { rugoso: 0.13, semilla: r() * 9, oscuro: 0.42, n: 3 })
+        matiz(base, 0.7), { rugoso: 0.13, semilla: r() * 9, oscuro: 0.42, n: alto > 1.3 ? 3 : 2 })
     }
     const brotes = (v, r, n) => {
       for (let k = 0; k < n; k++) {
@@ -231,8 +232,8 @@ export class Vivero {
       }
     }
     const cuantos = (1 - ralo) * (54 + 46 * ancho * alto), s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
-    brotes(this, random(s1), round(cuantos))
-    this.alAcercarse((v) => brotes(v, random(s2), round(cuantos * (isPhone() ? 0.35 : 1.1))))
+    brotes(this, random(s1), round(cuantos * 0.6))
+    this.alAcercarse((v) => brotes(v, random(s2), round(cuantos * (isPhone() ? 0.6 : 1.5))))
   }
 
   // Mata de hierba o de paja brava: láminas en abanico desde el mismo pie.
@@ -250,18 +251,28 @@ export class Vivero {
   // Macizo de flor: varias matas desiguales que se tocan, con la hoja hacia
   // arriba y corolas de distinto tamaño repartidas por toda la copa. Los
   // rosales llevan menos flores y más grandes.
-  flores(x, y, z, radio, alto, tono, { semilla = x * 3 + z * 7, rosas = false, densidad = 1 } = {}) {
+  flores(x, y, z, radio, alto, tono, op = {}) {
+    this.floresDe(true, x, y, z, radio, alto, tono, op)
+    this.alAcercarse((v) => v.floresDe(false, x, y, z, radio, alto, tono, op))
+  }
+
+  // De lejos basta el cuerpo con una de cada tres láminas; el resto se añade
+  // al acercarse con el mismo sorteo.
+  floresDe(lejos, x, y, z, radio, alto, tono, { semilla = x * 3 + z * 7, rosas = false, densidad = 1 } = {}) {
+    const poner = (k) => (k % 3 === 0) === lejos
     const r = random(abs(round(semilla * 97)) + 5), esp = ESPECIES.boj, vivo = tinte(tono), gris = (vivo[0] + vivo[1] + vivo[2]) / 3
     const flor = vivo.map((c) => c * 0.8 + gris * 0.16), matas = radio < 0.2 ? 2 : 3 + floor(r() * 2), giro = r() * TAU
     for (let m = 0; m < matas; m++) {
       const a0 = giro + (m * TAU) / matas + r() * 0.8, d0 = radio * (0.4 + 0.22 * r()), R = radio * (0.42 + 0.26 * r()), H = alto * (0.62 + 0.5 * r())
       const X = x + cos(a0) * d0, Z = z + sin(a0) * d0, base = tinte(0xb4b795, 0.85 + 0.3 * r()), tonos = [base, matiz(base, 1.15, 0.9), matiz(base, 0.8, 1.05)]
-      this.cuerpo([X, y + H * 0.1, Z], [R * 0.5, H * 0.3, R * 0.5], 2, r() * 6, casilla(LAMINA.hojaMata), matiz(base, 0.42), { rugoso: 0.16, semilla: r() * 9, oscuro: 0.4, n: 3 })
+      const vuelta = r() * 6, bulto = r() * 9
+      if (lejos) this.cuerpo([X, y + H * 0.1, Z], [R * 0.5, H * 0.3, R * 0.5], 2, vuelta, casilla(LAMINA.hojaMata), matiz(base, 0.42), { rugoso: 0.16, semilla: bulto, oscuro: 0.4, n: 2 })
       const hojas = round(18 + R * R * 230)
       for (let k = 0; k < hojas; k++) {
         const h = 1 - (k + r()) / hojas, a = k * 2.39996 + r(), q = sqrt(1 - h * h), abre = 0.2 + 1.3 * q * (0.4 + 0.6 * r())
         const P = [X + cos(a) * q * R * 0.5, y + H * (0.01 + 0.44 * h), Z + sin(a) * q * R * 0.5], e = tonos[k % 3], f = (0.62 + 0.4 * h) * (0.85 + 0.3 * r())
-        this.lamina(P, unidad([cos(a) * abre, 0.85, sin(a) * abre]), H * (0.4 + 0.26 * r()), H * 0.42 + 0.04, r() * PI, unidad([cos(a) * q * 0.8, h + 0.5, sin(a) * q * 0.8]),
+        const largo = H * (0.4 + 0.26 * r()), vuelta = r() * PI
+        if (poner(k)) this.lamina(P, unidad([cos(a) * abre, 0.85, sin(a) * abre]), largo, H * 0.42 + 0.04, vuelta, unidad([cos(a) * q * 0.8, h + 0.5, sin(a) * q * 0.8]),
           casilla(LAMINA[esp.ramas[k % 2]]), e.map((c) => c * f), { abajo: 0.55 })
       }
       const n = max(2, round(R * R * (rosas ? 75 : 135) * densidad))
@@ -270,7 +281,7 @@ export class Vivero {
         const N = unidad([cos(a) * q * 0.7 + (r() - 0.5) * 1.3, 0.35 + 0.35 * h, sin(a) * q * 0.7 + (r() - 0.5) * 1.3])
         const dir = unidad(cruz(N, [cos(k * 5), 0.2, sin(k * 5)])), s = (rosas ? 0.085 : 0.075) + 0.1 * r() ** 1.5, f = 0.6 + 0.36 * r()
         const P = [X + cos(a) * q * R * 0.95 - (dir[0] * s) / 2, y + H * (0.34 + 0.52 * h + 0.2 * r()) - (dir[1] * s) / 2, Z + sin(a) * q * R * 0.95 - (dir[2] * s) / 2]
-        this.lamina(P, dir, s, s, 0, unidad([N[0] * 0.6, N[1] + 0.5, N[2] * 0.6]), casilla(rosas ? LAMINA.rosas : LAMINA.flores), flor.map((c) => c * f), { abajo: 0.95, traves: cruz(N, dir) })
+        if (poner(k)) this.lamina(P, dir, s, s, 0, unidad([N[0] * 0.6, N[1] + 0.5, N[2] * 0.6]), casilla(rosas ? LAMINA.rosas : LAMINA.flores), flor.map((c) => c * f), { abajo: 0.95, traves: cruz(N, dir) })
       }
     }
   }
@@ -484,9 +495,20 @@ export class Vivero {
     const g = new T.BufferGeometry(), sombra = this.i.length
     g.setIndex(this.i.concat(this.hojas))
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
+    // Normal y color en un byte y lámina en dos: la mitad de memoria.
+    const n = this.p.length / 3, normal = new Int8Array(n * 4), tono = new Uint8Array(n * 4), uv = new Uint16Array(n * 2)
+    for (let k = 0; k < n; k++) {
+      for (let j = 0; j < 3; j++) {
+        normal[k * 4 + j] = round(this.n[k * 3 + j] * 127)
+        tono[k * 4 + j] = round(max(0, min(1, this.c[k * 3 + j])) * 255)
+      }
+      tono[k * 4 + 3] = 255
+      for (let j = 0; j < 2; j++) uv[k * 2 + j] = round(max(0, min(1, this.u[k * 2 + j])) * 65535)
+    }
+    g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
+    g.setAttribute('color', new T.BufferAttribute(tono, 4, true))
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2, true))
+    g.userData.sinCortes = true
     const mesh = new T.Mesh(g, material)
     mesh.name = 'Jardín'
     mesh.receiveShadow = true
@@ -566,7 +588,7 @@ export function tomarVerde() {
       .replace('#include <map_fragment>', `
       vec2 uvX=dFdx(vMapUv),uvY=dFdy(vMapUv);
       vec2 q=enMundo.xz,qX=dFdx(q),qY=dFdy(q);
-      if(vMapUv.x>50.){
+      if(vMapUv.x>.999){
         vec3 a=textureGrad(laminaSuelo,q*.61,qX*.61,qY*.61).rgb;
         vec3 b=textureGrad(laminaSuelo,vec2(q.y,-q.x)*.271+.37,qX.yx*.271,qY.yx*.271).rgb;
         float m1=textureGrad(laminaSuelo,q*.121,qX*.121,qY*.121).b,m2=textureGrad(laminaSuelo,q.yx*.41+vec2(3.1,0.),qX.yx*.41,qY.yx*.41).b;
@@ -604,5 +626,43 @@ export function soltarVerde(mat) {
   mat.dispose()
   compartido = null
 }
+
+// Lo plantado en un conjunto que no sale de las celdas de la ciudad. Se
+// siembra en coordenadas del mapa, para que el relieve parta bien los
+// triángulos, y se cuelga de su grupo deshaciendo el giro.
+export function huerto(grupo) {
+  const { x, z } = grupo.position, yaw = grupo.rotation.y, c = cos(yaw), s = sin(yaw)
+  const vivero = new Vivero(), alcance = isPhone() ? 78 : 158
+  let mat = null, raiz = null, brotes = null, cerca = []
+  return {
+    verde: jardinEn(vivero, (u, y, d) => [x + u * c + d * s, y, z - u * s + d * c], -yaw),
+    montar() {
+      cerca = vivero.cerca
+      if (!vivero.p.length && !cerca.length) return
+      mat = tomarVerde()
+      raiz = new T.Group()
+      raiz.rotation.y = -yaw
+      raiz.position.set(z * s - x * c, 0, -x * s - z * c)
+      raiz.add(vivero.mesh(mat))
+      grupo.add(raiz)
+    },
+    // La hierba suelta y las hojas menudas sólo existen de cerca.
+    acercar(distancia) {
+      if (!raiz || !cerca.length) return
+      if (!brotes && distancia < alcance) {
+        const v = new Vivero()
+        for (const sembrar of cerca) sembrar(v)
+        raiz.add((brotes = v.mesh(mat)))
+      } else if (brotes && distancia > alcance + 12) {
+        raiz.remove(brotes)
+        brotes.geometry.dispose()
+        brotes = null
+      }
+    },
+    soltar: () => soltarVerde(mat),
+  }
+}
+// Para las pasadas que sólo miden obstáculos.
+export const sinJardin = new Proxy({}, { get: () => () => {} })
 
 export { lisa }

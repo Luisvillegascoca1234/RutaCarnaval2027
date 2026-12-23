@@ -132,11 +132,13 @@ function recorrido(banco,farol,jardin) {
     return g=>{
       const {caja,viga,globo,tubo}=g
       for(const [a,b,d,radio] of parterres){
-        jardin(g,a,b,d,radio,.463,.123,true,0x677742)
+        jardin(g,a,b,d,radio,.463,.123,true,0x677742,{desgaste:.2+radio%1*.2,seco:.42,troncos:[[15.818,-.356,1.1],[28.275,-.498,1.1],[53.75,-.399,1.1]]})
         const rnd=random(Math.round(a*1301))
         for(let j=0;j<17;j++){
           const x=a+(b-a)*rnd(),z=d+(rnd()-.5)*radio
-          globo(x,.57,z,.153+rnd()*.392,j%2?0x7f8d4d:0x7e8240,.039)
+          if(j%3)g.verde.mata(x,.59,z,.22+rnd()*.25,{paja:j%2})
+          else if(j%2)g.verde.vaso(x,.58,z,.5+rnd()*.35)
+          else g.verde.flores(x,.59,z,.25+rnd()*.12,.34,[0xd9b23f,0xc4494a,0xe2dccb][j/6%3|0])
         }
         if(a===b) {
           for(const s of lados){

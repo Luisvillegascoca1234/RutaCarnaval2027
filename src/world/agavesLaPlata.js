@@ -4,23 +4,6 @@ import { nivelCuesta, seccionesCuesta } from './pisoCuesta'
 
 const {sin,cos,PI}=Math
 const tierra=0x816a4c, seco=0x896645, gris=0x938f7d
-const verdes=[0x505937,0x818552,0x9a9b62,0x697246,0x535f3c,0x748458]
-
-function agave(g,x,h,d,t,r){
-  for(let k=0;k<15;k++){
-    const a=k*2.401+r()*.336,b=(k+.72)/15
-    const u=t*(1.326-.768*b)*(.926+.212*r()),v=t*(.59+1.239*b)*(.883+.17*r())
-    const tono=verdes[Math.floor(r()*verdes.length)]
-    const p=(s,y,w)=>[x+u*s*cos(a)-w*sin(a),h+v*y,d+u*s*sin(a)+w*cos(a)]
-    const pie=p(0,-.084,0),c=p(.471,.744,.021)
-    const l=p(.459,.715,-.129),q=p(.459,.715,.124)
-    const punta=p(1,b<.281?-.441:b<.523?.434:1.089,0)
-    g.paño(pie,l,c,pie,tono)
-    g.paño(pie,c,q,pie,verdes[(k+1)%6])
-    g.paño(l,punta,c,l,tono)
-    g.paño(c,punta,q,c,0x899360)
-  }
-}
 
 function flor(g,x,y,d,h,r){
   const centro=t=>[x+.047*h*t,y+h*t,d+.094*h*t]
@@ -48,18 +31,18 @@ export function jardinPlata(g){
     const a=borde[i-1],b=borde[i],h=b[2]
     sillares(g,a,b,9.71,h,3557+i,false,.342)
     pretil(g,[a[0]-.137,h+.041,a[1]],[b[0]-.137,h+.041,b[1]],.298,.108,gris)
-    g.paño([a[0],h,a[1]],[a[0]-3.209,h,a[1]],[b[0]-3.209,h,b[1]],[b[0],h,b[1]],tierra)
+    g.verde.lecho([[a[0]-.28,h+.03,a[1]],[b[0]-.28,h+.03,b[1]]],[[a[0]-3.2,h+.03,a[1]],[b[0]-3.2,h+.03,b[1]]],{desgaste:.7,seco:.85,maleza:.1,hunde:.01})
     const n=Math.ceil((b[1]-a[1])/.956)
     if(i<=5)for(let j=0;j<n;j++){
       const t=(j+.533)/n
-      agave(g,a[0]+(b[0]-a[0])*t-.627,h,a[1]+(b[1]-a[1])*t,.761+.266*r(),r)
+      g.verde.agave(a[0]+(b[0]-a[0])*t-.627,h-.02,a[1]+(b[1]-a[1])*t,.76+.34*r())
     }
   }
   for(const [x,d,y] of matas){
     for(let i=0;i<8;i++){
       const a=i*PI/4,u=x+.954*cos(a),v=d+.981*sin(a)
-      g.viga([x,y-1,d],[u,y+1.321,v],.071,seco)
-      g.globo(u,y+.762+r(),v,.935,verdes[i%6],1.127)
+      if(i%2)g.verde.vaso(u,y-.05,v,1.5+.8*r())
+      else g.verde.mata(u,y,v,.8+.4*r(),{paja:i%4>0})
     }
   }
   flor(g,-12.713,12.36,-18.506,6.921,r)

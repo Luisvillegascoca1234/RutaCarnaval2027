@@ -3,7 +3,7 @@ import { seguirTrazado } from './seguirMuro'
 // Arbolado y postes de Petot al sur de Murguía y la escalinata verde que sale
 // al cerro en el eje de la calle. Se miran desde el cruce: el recorrido no
 // llega hasta aquí (ver fuentes-centro.md).
-const blanca = 0xf1f0ea, verde = 0x86a98a, verdeB = 0x95b699, cesped = 0x6d8f4a, tierra = 0x9c8a68, madera = 0x7d6a56
+const blanca = 0xf1f0ea, verde = 0x86a98a, verdeB = 0x95b699, madera = 0x7d6a56
 const azar = (n) => { const q = Math.sin(n * 12.9898) * 43758.5453; return q - Math.floor(q) }
 
 // Perfil del cerro en el eje, en metros desde la última manzana.
@@ -44,7 +44,7 @@ export function arboladoPetotSur(conjunto) {
 export function escalinataPetot(conjunto) {
   conjunto(-1432.6, 1430.9, Math.atan2(.944, -.3298), (disco) => {
     for (let d = -3.8; d <= 3.8; d += .7) disco(17.4, d, .5)
-    return ({ caja, globo, paño, viga, tubo }) => {
+    return ({ caja, globo, paño, viga, tubo, verde: plantas }) => {
       // Losa que sube del último tramo de calzada al pie del muro.
       const pie = [[8, .02, .02], [12, .12, .75], [16, .7, 1.2], [17.7, 1.1, 1.7]]
       for (let k = 1; k < 4; k++) { const [a, e, o] = pie[k - 1], [b, f, p] = pie[k]; paño([a, e, -3.8], [a, o, 3.8], [b, p, 3.8], [b, f, -3.8], 0x96938c) }
@@ -63,10 +63,10 @@ export function escalinataPetot(conjunto) {
         const s = 18 + k * 4, y = cota(s + 4) + .25, b = cota(s) - .3
         for (const [d0, d1] of [[-3.8, 0], [2, 3.8]]) {
           const m = (d0 + d1) / 2, l = d1 - d0
-          paño([s, y, d0], [s, y, d1], [s + 4.1, y, d1], [s + 4.1, y, d0], k % 3 === 2 ? tierra : cesped)
+          plantas.lecho([[s + .1, y + .02, d0 + .02], [s + 4.05, y + .02, d0 + .02]], [[s + .1, y + .02, d1 - .02], [s + 4.05, y + .02, d1 - .02]], { desgaste: k % 3 === 2 ? .72 : .26 + .1 * (k % 4), seco: k % 3 === 2 ? .8 : .45, maleza: .04 })
           caja(s, (y + b) / 2, m, .22, y - b + .1, l, k % 4 === 1 ? 0x9fbf9f : blanca)
           viga([s, y + .75, d0], [s, y + .75, d1], .06, blanca); for (let d = d0 + .3; d < d1; d += .9) tubo(s, y + .4, d, .03, .75, blanca)
-          for (let i = 0; i < 3; i++) { const q = k * 5 + i + d0; globo(s + .9 + 2.4 * azar(q), y + .3, d0 + .4 + (l - .8) * azar(q + 7), .3 + .35 * azar(q + 3), [0x5d7440, 0x7f8a4a, 0x4f6638][i], .3 + .4 * azar(q + 9)) }
+          for (let i = 0; i < 3; i++) { const q = k * 5 + i + d0; const p = [s + .9 + 2.4 * azar(q), y, d0 + .4 + (l - .8) * azar(q + 7)], h = .55 + .8 * azar(q + 9); i === 1 ? plantas.mata(...p, h * .8, { paja: true }) : plantas.vaso(...p, h) }
         }
       }
       // Dos árboles de copa oscura que dan sombra a los primeros bancales.

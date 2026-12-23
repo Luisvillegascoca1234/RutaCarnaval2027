@@ -164,27 +164,9 @@ export function estacionJacha(b, block) {
     orb(0xede7d5, x, y0 + 4.76, z, 0.257, 0.266, 0.261)
     block(x, z, 0.255)
   }
-  const greenery = (x, z, scale) => {
-    round(0x766b48, x, y0 + 0.446 * scale, z, 0.066 * scale, 0.782 * scale)
-    for (let i = 0; i < 11; i++) {
-      const a = i * 2.399
-      orb(
-        i % 3 ? 0x56663e : 0x647441,
-        x + cos(a) * 0.208 * scale,
-        y0 + 1.035 * scale,
-        z + sin(a) * 0.208 * scale,
-        0.141 * scale,
-        0.482 * scale,
-        0.115 * scale,
-        0,
-        -a,
-        0.799,
-      )
-    }
-  }
   for (const s of sides) lamp(s * 2.75, -2.65)
   jardin(b, block, lamp)
-  for (const s of sides) greenery(s * 2.75, 2.35, 1.15)
+  for (const s of sides) b.verde.vaso(s * 2.75, y0, 2.35, 1.6 + 0.15 * s)
 }
 
 export function panelVillarroel({ box, round, beam }, block) {

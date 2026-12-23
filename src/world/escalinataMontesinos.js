@@ -3,7 +3,7 @@ import {
 } from './pisoMontesinos'
 
 const crema=0xe2d2af, ocre=0xbc705d, terracota=0xc35946, grada=0xba483b
-const hierro=0x484a48, tierra=0x6d5642, piedra=0x807568
+const hierro=0x484a48, piedra=0x807568
 const lados=[-1,1]
 const blanco=0xeee2cc, bordes=[-3.754,-2.207,-1.29,1.29,2.207,3.754]
 const cantoSuperior=vuelos.at(-2)[1]
@@ -45,7 +45,7 @@ function huella({paño},a,b,lo,hi,descanso){
 }
 
 // Jardinera escalonada, con el borde exterior rojo y el canto de cal.
-function jardinera({paño,globo},a,b,cota,d,i){
+function jardinera({paño,verde},a,b,cota,d,i){
   function albardilla(x,z,l,r,y,h,c){
     const p=(s,t,alto)=>[s,cota-terreno(s)+alto,t]
     const u=p(x,l,y),v=p(x,r,y),w=p(z,r,y),q=p(z,l,y)
@@ -59,12 +59,15 @@ function jardinera({paño,globo},a,b,cota,d,i){
   albardilla(a,b,l,r,.397,.077,crema)
   for(const t of [a,b-.097])albardilla(t,t+.097,l,r,.57,.24,crema)
   for(const t of [l,r-.109])albardilla(a,b,t,t+.109,.57,.213,crema)
-  albardilla(a+.097,b-.097,l+.109,r-.109,.43,.042,tierra)
+  const filo=t=>[a+.1,(a+b)/2,b-.1].map(s=>[s,cota-terreno(s)+.44,t])
+  verde.lecho(filo(l+.112),filo(r-.112),{desgaste:.5+.1*(i%3),seco:.6,maleza:.06,orilla:.12})
   for(let k=0;k<(b-a)*1.131;k++){
     const s=a+.33+k*.751
     if(s>b-.27)break
-    globo(s,cota-terreno(s)+.51,d+.117*Math.cos(k+i),.239,
-      (i+k)%2?0x5b6a3f:0x7b7447,.202)
+    const y=cota-terreno(s)+.42,t=d+.117*Math.cos(k+i)
+    if((i+k)%3===0)verde.mata(s,y,t,.42,{paja:i%2>0})
+    else if((i+k)%3===1)verde.vaso(s,y,t,.5+.08*(k%3))
+    else verde.flores(s,y,t,.22,.32,i%2?0xd9b23f:0xc4494a)
   }
 }
 

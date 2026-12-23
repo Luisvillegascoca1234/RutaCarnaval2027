@@ -22,7 +22,7 @@ const cuadras = [
   [-263.2, 1832, -276.5, 1882, 22.7, 1],
 ]
 const { hypot, atan2, round, max } = Math
-const eje = -1.2, medio = .95, cesped = 0x66793f
+const eje = -1.2, medio = .95
 const ladrillo = 0xa85a47, junta = 0xc2a797, tierra = 0x8f826c, cemento = 0xb7ad9b, poste = 0xc48b69
 const lonas = [0xc94a45, 0xd98c88, 0xe08a48, 0xc94a45, 0xe6dfcd, 0xd97f86, 0x4b7fb0, 0xd8a24a]
 
@@ -33,18 +33,6 @@ function farola({ caja, tubo, viga }, s, y) {
     viga([s, y + 8.6, eje], [s, y + 9.15, eje + q * .75], .065, poste)
     viga([s, y + 9.15, eje + q * .75], [s, y + 9.3, eje + q * 1.8], .06, poste)
     caja(s, y + 9.28, eje + q * 2.1, .26, .13, .7, 0xd9d6cc)
-  }
-}
-// Mata de hoja menuda: ramas finas y hojas sueltas, sin contorno cerrado.
-function mata({ paño, viga }, s, y, d, R, h, n, color, r) {
-  for (let k = 0; k < 3 + n / 30; k++) {
-    const a = r() * 6.283, w = R * (.3 + .6 * r())
-    viga([s, y, d], [s + Math.cos(a) * w, y + h * (.6 + .45 * r()), d + Math.sin(a) * w], .018, 0x7a6a50)
-  }
-  for (let k = 0; k < n; k++) {
-    const a = r() * 6.283, v = r() ** .8, w = R * Math.sqrt(r()) * (.55 + .6 * Math.sin(Math.PI * (.15 + .7 * v))), q = .022 + R * (.035 + .05 * r()), b = r() * 6.283, c = r() * 1.6 - .8
-    const X = s + Math.cos(a) * w, Y = y + h * v, D = d + Math.sin(a) * w, e = (l, m) => [X + Math.cos(b) * l - Math.sin(b) * m * c, Y + m, D + Math.sin(b) * l + Math.cos(b) * m * c]
-    paño(e(-q, 0), e(0, -q * .7), e(q * 1.1, .02), e(0, q * .8), tinte(color, .68 + .4 * v + .25 * r()))
   }
 }
 // Jardinera en piezas de unos 15 m, de cabeza redonda, con tierra seca y maleza.
@@ -64,10 +52,11 @@ function jardinera(g, a, b, verde) {
       caja((p + f) / 2, .635, eje + q * medio, f - p, .05, .26, junta)
       for (let s = p + .4; s < f; s += 1.6) caja(s, .37, eje + q * (medio + .005), .06, .5, .21, junta)
     }
-    paño([p, .6, eje + medio], [f, .6, eje + medio], [f, .6, eje - medio], [p, .6, eje - medio], tierra)
+    // El fondo es tierra seca; lo verde aparece a rodales y nunca igual.
+    g.verde.lecho([[p, .61, eje - medio + .1], [f, .61, eje - medio + .1]], [[p, .61, eje + medio - .1], [f, .61, eje + medio - .1]], { desgaste: .86 - .42 * verde * (.6 + .8 * r()), seco: .6 + .3 * r(), maleza: .05 })
   }
-  for (let s = a + 1.2; s < b - 1; s += 1.1 + r() * 2.4) if (r() < verde) mata(g, s, .6, eje + (r() - .5) * 1.1, .12 + r() * .16, .12 + r() * .22, 14, r() < .6 ? 0x868a5c : 0x9a8f62, r)
-  for (let s = a + 4 + r() * 9; s < b - 3; s += 13 + r() * 14) mata(g, s, .6, eje, .65 + r() * .3, .8 + r() * .5, 420, r() < .5 ? 0x8c8a55 : 0x7f8650, r)
+  for (let s = a + 1.2; s < b - 1; s += 1.1 + r() * 2.4) if (r() < verde) g.verde.mata(s, .61, eje + (r() - .5) * 1.1, .2 + r() * .26, { paja: r() < .5, hojas: 5 })
+  for (let s = a + 4 + r() * 9; s < b - 3; s += 13 + r() * 14) g.verde.vaso(s, .59, eje, .95 + r() * .5, { ralo: .3 * r() })
 }
 function cordon({ caja, paño }, a, b) {
   for (const q of [-1, 1]) caja((a + b) / 2, .2, eje + q * .62, b - a, .2, .18, cemento)
@@ -173,15 +162,9 @@ export function bandejasAvenidas(conjunto) {
           for (let s = .8; s < D; s += 1.5) caja(s, .32, q * m, .05, .39, .38, 0xe6ddd2)
         }
         for (const [s, si] of [[0, !i], [D, i === k - 1]]) if (si) caja(s, .3, 0, .36, .38, m * 2, rojo)
-        paño([0, .42, m], [D, .42, m], [D, .42, -m], [0, .42, -m], cesped)
-        for (let s = .5, j = 0; s < D - .5; s += .16 + r() * .3, j++) {
-          const d = (r() * 2 - 1) * (m - .5), w = .12 + r() * .22, a = r() * 3.14, x = Math.cos(a) * w, z = Math.sin(a) * w, y = .424 + (j % 7) * .002
-          paño([s - z * .6, y, d + x * .6], [s + x, y, d + z], [s + z * .7, y, d - x * .7], [s - x, y, d - z], r() < .05 ? 0x7d7a4c : tinte(cesped, .88 + .26 * r()))
-        }
-        // Alcorque de tierra al pie de cada árbol.
-        for (const [s, d] of arboles) tubo(s, .43, d, .62, .03, 0x7d6b52)
+        g.verde.lecho([[0, .44, .16 - m], [D, .44, .16 - m]], [[0, .44, m - .16], [D, .44, m - .16]], { desgaste: .2 + .22 * r(), seco: .35 + .35 * r(), troncos: arboles.map(([s, d]) => [s, d, 1.2]), densidad: m > 2 ? 2.4 : undefined })
         if (jardin) {
-          for (let s = 2.4; s < D; s += 4.4) { tubo(s, .7, .5, .05, .7, 0x5d4a3a); mata(g, s, .85, .5, .62, 1.05, 330, r() < .5 ? 0x5f7540 : 0x6a7d48, r) }
+          for (let s = 2.4; s < D; s += 4.4) r() < .45 ? g.verde.recortado(s, .42, .5, [.56, 1.15 + .3 * r(), .55], { especie: 'ligustro', pie: .16 }) : g.verde.vaso(s, .42, .5, 1.25 + .4 * r())
           for (const q of [-1, 1]) { for (const y of [.62, .85]) caja(D / 2, y, q * (m - .3), D, .03, .03, 0x5f8f5a); for (let s = .5; s < D; s += 2.4) caja(s, .65, q * (m - .3), .03, .5, .03, 0x5f8f5a) }
           for (let s = 9; s < D; s += 24) { tubo(s, 2.6, -.4, .06, 4.5, 0xd9d9d2); globo(s, 5, -.4, .25, 0xf0eee4) }
         }

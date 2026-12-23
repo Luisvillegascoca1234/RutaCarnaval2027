@@ -8,7 +8,7 @@ import { plataformaTerminal } from './isletas'
 import { arco, lienzo, murete } from './piezas'
 import { mezclaDe } from '../jardineria'
 
-const granate = 0xb5665a, claro = 0xe2dccf, blanco = 0xeceae2, cemento = 0xb7b1a5, tierra = 0x7d6a53
+const granate = 0xb5665a, claro = 0xe2dccf, blanco = 0xeceae2, cemento = 0xb7b1a5
 const mezcla = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t)
 // Polígono convexo mirando arriba, sea cual sea el sentido en que se den los puntos.
 export const suelo = (paño, p, y, color) => {

@@ -44,10 +44,9 @@ function fila(a,b,paso,f) {
   for(let j=0;j<n;j++)f(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,j)
 }
 
-function parterre({paño,viga,caja,globo},p,r) {
+function parterre({viga,caja,verde},p,r) {
   const cx=p.reduce((s,a)=>s+a[0],0)/4,cz=p.reduce((s,a)=>s+a[1],0)/4
-  const hierba=r()>.52?0x899d5d:0x738c4c
-  paño(...p.map(([x,z])=>[x,.291,z]).reverse(),hierba)
+  verde.parche(p.map(([x,z])=>[x,.3,z]),{desgaste:.2+.22*r(),seco:.3+.4*r(),troncos:arboles.map(([x,z])=>[x,z,1.1])})
   for(const [i,a] of p.entries()){
     const b=p[(i+1)%4]
     viga([a[0],.213,a[1]],[b[0],.213,b[1]],.223,0xbfb29b)
@@ -59,14 +58,11 @@ function parterre({paño,viga,caja,globo},p,r) {
     // Setos y lechos de flores bajos. En las esquinas se alcanza a
     // ver la pileta por encima de las rejas desde ambas calles.
     const color=flores[Math.floor(r()*flores.length)]
-    fila(a,b,.712,(x,z,j)=>{
+    fila(a,b,i===1?1.5:1.05,(x,z,j)=>{
       const u=x+(cx-x)*.203,v=z+(cz-z)*.203
-      const tono=j%3===2?0x577534:0x6b863c
-      globo(u,.449,v,.423,tono,.198+.162*r())
-      if(i!==1 && j%3)for(let k=0;k<4;k++) {
-        const s=r()*6.28
-        caja(u+.228*cos(s),.719+r()*.094,v+.228*sin(s),.127,.094,.147,k?color:0xf4d274,s)
-      }
+      if(i!==1 && j%3)verde.flores(u,.29,v,.3+.1*r(),.34+.12*r(),color)
+      else if(j%2)verde.vaso(u,.28,v,.62+.3*r())
+      else verde.recortado(u,.28,v,[.5+.12*r(),.42+.16*r(),.4],{especie:'ligustro',forma:3.4,giro:Math.atan2(a[1]-b[1],b[0]-a[0])})
     })
   }
 }

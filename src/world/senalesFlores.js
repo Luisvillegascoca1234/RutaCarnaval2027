@@ -102,7 +102,7 @@ export function alamedasFlores(conjunto){
       a=e+1.541
     }
     for(const x of arboles)arbol(x,0,7.033+.827*Math.sin(x*.311),'bare')
-    return ({caja,tubo,globo,viga,paño})=>{
+    return ({caja,tubo,viga,paño,verde})=>{
       const claro=0xbcb19d, alambre=0x4b6444
       caja(L/2,.088,0,L,.146,2.476,0xc9bdab)
       // Remate redondo donde se apoya el semáforo.
@@ -116,7 +116,7 @@ export function alamedasFlores(conjunto){
       }
       for(const [a,b] of tramos){
         const c=(a+b)/2,f=b-a
-        caja(c,.191,0,f,.082,2.068,0x82814e)
+        verde.lecho([[a,.235,-.98],[b,.235,-.98]],[[a,.235,.98],[b,.235,.98]],{desgaste:.4+.12*(a%3),seco:.5+.1*(b%4),maleza:.05,troncos:arboles.map(s=>[s,0,1.1])})
         for(const k of lados){
           const d=k*1.021
           caja(c,.226,d,f,.177,.111,claro)
@@ -127,12 +127,7 @@ export function alamedasFlores(conjunto){
         }
       }
       for(const [i,x] of arbustos.entries()){
-        const d=i%2?.183:-.174,alto=i%3?1.119:1.417
-        tubo(x,.63,d,.079,.841,0x756248)
-        for(const k of lados){
-          globo(x+k*.259,alto,d-k*.152,.764,k===1?0x4b642a:0x586f31,.738)
-          globo(x-.046,alto+.354,d+k*.179,.571,0x637c37,.591)
-        }
+        verde.vaso(x,.21,i%2?.183:-.174,i%3?1.75:2.05,{ancho:1.6+.2*(i%2)})
       }
       for(const x of luces){
         tubo(x,4.511,0,.088,8.845,0xa6322c)

@@ -1,4 +1,5 @@
 import { random } from './path'
+import { mezclaDe } from './jardineria'
 import {
   accesosAvaroa, arranqueAvaroa as pie, aceraAvaroa as acera, norteAvaroa, surAvaroa,
   parqueAvaroa as nivel, retiroAvaroa as borde,
@@ -159,22 +160,21 @@ function enrejado(g,a,b,suelo,h,luz=.507){
   }
 }
 
-function jardin(g,{centro,anillo,color},orden){
+function jardin(g,{anillo,color},orden){
+  g.verde.parche(anillo.map(p=>arriba(p,.135)),{...mezclaDe(color),desgaste:.18+orden*7%5*.07,troncos:filas.map(([x,z])=>[x,z,1.3]),densidad:2.6})
   for(let j=0;j<anillo.length;j++){
     const a=anillo[j],b=anillo[(j+1)%anillo.length]
-    const n=Math.ceil(Math.hypot(centro[0]-a[0],centro[1]-a[1])/2.65)
-    const cama=(p,i)=>arriba(esquina(centro,p,i/n),.123)
-    for(let k=0;k<n;k++)g.paño(cama(a,k),cama(b,k),cama(b,k+1),cama(a,k+1),color)
     pretil(g,arriba(a,.169),arriba(b,.169),.207,.258,rojo)
     if(orden<6||orden===8)enrejado(g,a,b,arriba,.157,.617)
   }
 }
 
 function aceraEste(g,r){
-  for(const [a,b] of alcorques){
+  for(const [n,[a,b]] of alcorques.entries()){
+    const orilla=k=>Array.from({length:7},(_,i)=>{const p=esquina(a,b,i/6);return frente([p[0]+.68*k,p[1]],.165)})
+    g.verde.lecho(orilla(-1),orilla(1),{desgaste:.36+n%3*.1,seco:.55,troncos:alcorques[n][2].map(([t])=>[...esquina(a,b,t),1])})
     for(let i=0;i<12;i++){
       const p=esquina(a,b,i/12),q=esquina(a,b,(i+1)/12)
-      pretil(g,frente(p,.104),frente(q,.104),1.512,.134,0x7a824b)
       for(const lado of [-1,1]){
         const l=[p[0]+.724*lado,p[1]],t=[q[0]+.724*lado,q[1]]
         pretil(g,frente(l,.148),frente(t,.148),.104,.193,i===0?cal:gris)
@@ -183,20 +183,19 @@ function aceraEste(g,r){
     }
   }
   for(const [a,b] of [[-30.393,-19.626],[7.414,14.397],[18.986,27.961]]){
-    dividir([borde+.266,a],[borde+.266,b],.465,(s,d,i)=>{
-      g.globo(s,1.081,d,.594+r()*.198,i%2?0x4e652f:0x5c733a,.619+r()*.246)
+    // Seto alto contra el muro, con copas sueltas donde se dejó crecer.
+    dividir([borde+.266,a],[borde+.266,b],1.35,(s,d,i)=>{
+      if(i%4===2)g.verde.vaso(s,.42,d,1.35+.3*r())
+      else g.verde.seto([s,.42,d-.72],[s,.42,d+.72],1.02+.16*r(),1.05+.3*r(),{especie:'ligustro'})
     })
   }
   for(const [x,z] of [[-20.47,-19.71],[-6.123,-25.372],[9.515,-34.517],[15.156,-36.718],[9.639,-22.517],
     [-17.782,17.331],[-23.791,14.023],[-28.438,10.199],[-6.573,21.119],[11.467,19.395]]){
-    g.tubo(x,nivel(x,z)+.473,z,.079,.851,0x735139)
-    g.globo(x,nivel(x,z)+1.355,z,1.042+r()*.415,0x597433,1.067)
+    g.verde.vaso(x,nivel(x,z)+.1,z,1.75+r()*.5,{ancho:1.9+r()*.5})
   }
   for(const [s,d] of copasNorte){
     const h=nivel(s,d),ancho=.845+.213*r()
-    g.tubo(s,h+.59,d,.076,.826,0x685543)
-    g.globo(s,h+1.031,d,ancho,0x466029,.752)
-    g.globo(s-.211,h+1.327,d,ancho*.794,0x687b38,.613)
+    g.verde.vaso(s,h+.08,d,1.55+r()*.35,{ancho:ancho*1.75})
   }
   // Árboles encalados en la franja baja.
   for(const [a,b,plantas] of alcorques)for(const [t,h] of plantas){

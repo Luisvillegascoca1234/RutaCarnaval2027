@@ -1,11 +1,12 @@
 // Plazas del Barrio Jardín y de la Av. Héroes del Chaco, tal como se ven en las
 // panorámicas de 2015: la cancha techada, la de básquet, la plazuela de la fuente,
 // el parque longitudinal, el triángulo de juegos y la pasarela sobre la vía.
+import { mezclaDe } from '../jardineria'
 import { moverEntero } from '../moverEntero'
 
 const { sin, cos, PI, hypot, atan2 } = Math
 const lados = [-1, 1]
-const rojo = 0xb5403a, azul = 0x2b5f9f, naranja = 0xd2603a, ladrillo = 0xb8625a, claro = 0xe6dccb, hierro = 0x3f4447, pasto = 0x7f8c4e
+const rojo = 0xb5403a, azul = 0x2b5f9f, naranja = 0xd2603a, ladrillo = 0xb8625a, claro = 0xe6dccb, hierro = 0x3f4447
 
 // Punto del mundo a coordenadas de un conjunto sin giro nacido en (X, Z).
 const local = (X, Z) => (x, z) => [x - X, z - Z]
@@ -27,6 +28,8 @@ function cordon({ caja }, pts, h, paso = 1.6, grosor = .22, base = .13) {
   }
 }
 const arco = (x, z, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => [x + r * cos(a + (b - a) * i / n), z + r * sin(a + (b - a) * i / n)])
+// Lecho plantado sobre el contorno de un macizo.
+const sembrar = (g, pts, y, op) => g.verde.parche(pts.map(([a, b]) => [a, y, b]), op)
 const abanico = (g, pts, y, color) => { for (let i = 1; i + 1 < pts.length; i++) g.paño([pts[0][0], y, pts[0][1]], [pts[i + 1][0], y, pts[i + 1][1]], [pts[i][0], y, pts[i][1]], [pts[0][0], y, pts[0][1]], color) }
 const cerco = (bloqueo, pts, r = .6) => {
   for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [c, e] = pts[i + 1], n = Math.max(1, Math.ceil(hypot(c - a, e - b) / (r * 1.7))); for (let j = 0; j <= n; j++) bloqueo(a + (c - a) * j / n, b + (e - b) * j / n, r) }
@@ -77,7 +80,7 @@ function canchaTechada(conjunto) {
     return (g) => {
       const { caja, tubo, viga } = g, [a, b] = p(7, -322), [s, d] = p(8, -304)
       const aro = arco(a, b, 3, 0, 2 * PI, 16)
-      cordon(g, aro, .6, 3, .24); abanico(g, aro, .66, pasto)
+      cordon(g, aro, .6, 3, .24); sembrar(g, aro.slice(0, 16), .67, { desgaste: .34, seco: .5, maleza: .05 }); for (const [u, w, h] of [[-.9, .4, 1.1], [.8, -.6, 1.3], [.5, 1.1, .9]]) g.verde.vaso(a + u, .65, b + w, h)
       for (let i = 0; i < 16; i++) viga([aro[i][0], .75, aro[i][1]], [aro[i + 1][0], 1.25, aro[i + 1][1]], .025, 0xe6e4dc)
       for (const k of [-3, 0, 3]) for (const j of lados) viga([s + k * .24 + j * .9, .13, d - k * .97 + j * .22], [s + k * .24, 2.4, d - k * .97], .07, 0x5d6a72)
       viga([s - .72, 2.4, d + 2.9], [s + .72, 2.4, d - 2.9], .08, 0x5d6a72)
@@ -123,15 +126,14 @@ function suave(pts, n = 4) {
 // Parterre de la fuente: bordillo rosado con remate claro, césped y reja baja de
 // hierro forjado. El césped se teje entre los dos costados del contorno.
 function parterre(g, pts) {
-  const { caja, viga, paño } = g, N = pts.length, forja = 0x5b4a38
+  const { caja, viga } = g, N = pts.length, forja = 0x5b4a38
   for (let i = 0; i < N; i++) {
     const [a, b] = pts[i], [c, e] = pts[(i + 1) % N], L = hypot(c - a, e - b), giro = atan2(-(e - b), c - a), m = [(a + c) / 2, (b + e) / 2]
     caja(m[0], .32, m[1], L + .06, .4, .24, 0xc4847c, giro); caja(m[0], .54, m[1], L + .06, .07, .3, 0xe3cdc4, giro)
     for (const y of [.72, 1.12]) viga([a, y, b], [c, y, e], .028, forja)
     viga([a, .56, b], [a, 1.22, b], .035, forja); viga([a, .72, b], [c, 1.12, e], .02, forja); viga([a, 1.12, b], [c, .72, e], .02, forja)
   }
-  const area = pts.reduce((t, [a, b], i) => t + a * pts[(i + 1) % N][1] - b * pts[(i + 1) % N][0], 0), p = (k) => [pts[k][0], .46, pts[k][1]]
-  for (let i = 0; i < N / 2 - 1; i++) { const q = [p(N - 1 - i), p(N - 2 - i), p(i + 1), p(i)]; paño(...(area > 0 ? q : q.reverse()), pasto) }
+  sembrar(g, pts, .47, { desgaste: .18 + pts[0][0] % 1 * .12, seco: .4 })
 }
 
 // Losas de hormigón con sus juntas, sobre el suelo del parque.
@@ -191,8 +193,12 @@ function parqueLongitudinal(conjunto) {
       for (const k of lados) {
         const o = [[-16, k * 5.7], [16, k * 5.7], [16, k * 3.9], [10, k * 3.4], [2, k * 4], [-6, k * 3.4], [-16, k * 3.9], [-16, k * 5.7]]
         cordon(g, o, .55, 2, .26)
-        abanico(g, o.slice(0, 7), .6, 0x7d7a4c)
-        for (let s = -14.5; s < 15; s += 3.2) g.globo(s, .85, k * 4.7, .42, [0x5d7a45, 0x748a4c, 0x55703f][Math.round(s + 20) % 3], .4)
+        sembrar(g, o.slice(0, 7), .61, { desgaste: .4, seco: .6, maleza: .05 })
+        for (let s = -14.5, i = 0; s < 15; s += 2.7 + .9 * sin(i * 2.3 + k), i++) {
+          if (i % 4 === 1) g.verde.mata(s, .61, k * 4.6, .5, { paja: true })
+          else if (i % 3) g.verde.vaso(s, .59, k * (4.6 + .3 * sin(i * 3)), .75 + .4 * Math.abs(sin(i * 1.7 + k)))
+          else g.verde.recortado(s, .59, k * 4.7, [.5, .8, .48], { especie: 'ligustro' })
+        }
         for (let s = -16; s < 15.5; s += 2) g.viga([s, .95, k * 5.7], [s + 2, .95, k * 5.7], .03, 0xd6cfc0)
       }
       // Gradas del extremo sur.
@@ -208,7 +214,7 @@ function parqueLongitudinal(conjunto) {
     plantar(-4.2, -3.6, 4.6, 'pine'); plantar(-4.5, 4, 6.6, 'bare'); plantar(1.8, 5.8, 7.2, 'bare'); plantar(5.2, -2.6, 6, 'bare')
     return (g) => {
       const r = arco(0, 0, 4.25, 0, 2 * PI, 20)
-      cordon(g, r, .42, 2.6, .26); abanico(g, r.slice(0, 20), .46, 0x6f7f45)
+      cordon(g, r, .42, 2.6, .26); sembrar(g, r.slice(0, 20), .47, { desgaste: .26, seco: .45, troncos: [[-4.2, -3.6, 1.2], [-1.6, .4, .8]] }); for (const [s, d, h] of [[1.6, 1.2, .9], [-.4, -2.4, .75], [2.4, -1, 1.05]]) g.verde.vaso(s, .45, d, h)
       // Cerquillo de alambre blanco en arcos y farol de globo.
       const v = arco(0, 0, 4, 0, 2 * PI, 40)
       for (let i = 0; i < 40; i++) { const [a, b] = v[i], [c, d] = v[i + 1], m = [(a + c) / 2, 1.02, (b + d) / 2]; g.viga([a, .5, b], m, .026, 0xe4e2da); g.viga(m, [c, .5, d], .026, 0xe4e2da) }
@@ -223,19 +229,19 @@ function parqueLongitudinal(conjunto) {
     plantar(...P(3.6, 0), 6.4, 'bare')
     return (g) => {
       const r = borde(1.1), v = borde(.95, 4.95)
-      cordon(g, r, .36, 1.9, .2); abanico(g, r.slice(0, -1), .4, 0x8f7c5c)
+      cordon(g, r, .36, 1.9, .2); sembrar(g, r.slice(0, -1), .41, { desgaste: .7, seco: .85, maleza: .05 })
       for (let i = 0; i + 1 < v.length; i++) {
         const [a, b] = v[i], [c, e] = v[i + 1], n = Math.max(1, Math.round(hypot(c - a, e - b) / .55))
         for (let k = 0; k < n; k++) { const q = (t) => [a + (c - a) * t, b + (e - b) * t], [x, z] = q(k / n), [m, w] = q((k + .5) / n), [u, y] = q((k + 1) / n); g.viga([x, .42, z], [m, .95, w], .024, 0xe4e2da); g.viga([m, .95, w], [u, .42, y], .024, 0xe4e2da) }
       }
-      for (const [s, d, t, h, c] of [[-4.4, .1, .75, 1.3, 0x6f8a4a], [-3.4, -.2, .85, 1.7, 0x5f7a3e], [-2.2, .2, .8, 1.35, 0x7a8f50], [-.9, 0, .6, 1, 0x6b7f45], [.6, .1, .45, .8, 0x8a7a48]]) { const [x, z] = P(s, d); g.globo(x, h, z, t, c, t * .95) }
+      for (const [s, d, t, h, c] of [[-4.4, .1, .75, 1.3, 0x6f8a4a], [-3.4, -.2, .85, 1.7, 0x5f7a3e], [-2.2, .2, .8, 1.35, 0x7a8f50], [-.9, 0, .6, 1, 0x6b7f45], [.6, .1, .45, .8, 0x8a7a48]]) { const [x, z] = P(s, d); g.verde.vaso(x, .38, z, (h + t * .9 - .4) * .95, { ancho: t * 1.75, ralo: c === 0x8a7a48 ? .35 : 0 }) }
       const [x, z] = P(-3.9, .35), [m, w] = P(-3.2, -1.7)
       g.tubo(x, 4.2, z, .13, 7.7, 0xb5b0a4); g.viga([x, 7.7, z], [m, 8.1, w], .05, 0x8b9296); g.caja(m, 8.08, w, .5, .12, .24, 0xd8d8d2)
     }
   })
   conjunto(7.6, -352.2, .285, (bloqueo, plantar) => {
     for (const s of [-16, -9.6, -3, 3.4, 9.8, 16]) plantar(s, 0, 5.6 + (s * s % 4) * .5, 'bare')
-    return (g) => { for (const [a, b] of [[-18, -7.4], [-5.2, 6], [8.2, 18]]) { const o = [[a, 0], [a + 1.4, -2.4], [b - 1.4, -2.4], [b, 0], [b - 1.4, 2.4], [a + 1.4, 2.4], [a, 0]]; cordon(g, o, .3, 1.7, .22, .13); abanico(g, o.slice(0, 6), .36, 0x74893f) } }
+    return (g) => { for (const [a, b] of [[-18, -7.4], [-5.2, 6], [8.2, 18]]) { const o = [[a, 0], [a + 1.4, -2.4], [b - 1.4, -2.4], [b, 0], [b - 1.4, 2.4], [a + 1.4, 2.4], [a, 0]]; cordon(g, o, .3, 1.7, .22, .13); sembrar(g, o.slice(0, 6), .37, { desgaste: .2 + (a + 18) * .008, seco: .3 + (a + 18) * .012, troncos: [-16, -9.6, -3, 3.4, 9.8, 16].map((s) => [s, 0, 1.3]) }) } }
   })
 }
 
@@ -292,8 +298,7 @@ function macizo(g, pts, h, muro, tierra) {
     const [a, b] = o[i], [c, e] = o[i + 1], L = hypot(c - a, e - b), giro = atan2(-(e - b), c - a)
     g.caja((a + c) / 2, .13 + h / 2, (b + e) / 2, L + .12, h, .26, muro, giro); g.caja((a + c) / 2, .13 + h, (b + e) / 2, L + .12, .06, .3, 0xd9d2c4, giro)
   }
-  const area = pts.reduce((t, [a, b], i) => t + a * o[i + 1][1] - b * o[i + 1][0], 0)
-  abanico(g, area > 0 ? pts : [...pts].reverse(), .1 + h, tierra)
+  sembrar(g, pts, .12 + h, { ...mezclaDe(tierra), maleza: .04 })
 }
 const ovalo = (x, z, a, b, giro, n = 16) => arco(0, 0, 1, 0, 2 * PI, n).slice(0, n).map(([u, v]) => [x + a * u * cos(giro) - b * v * sin(giro), z + a * u * sin(giro) + b * v * cos(giro)])
 
@@ -317,7 +322,7 @@ function plazaFlores(conjunto) {
       for (const v of m) {
         macizo(g, v.pts, v.h, v.muro, v.tierra)
         const [u, w] = v.pts.reduce(([a, b], [c, e]) => [a + c / v.pts.length, b + e / v.pts.length], [0, 0])
-        v.pts.forEach(([a, b], i) => { if (i % 5 === 1) g.globo(u + (a - u) * .6, .3 + v.h, w + (b - w) * .6, .34, [0x5d7a45, 0x748a4c, 0x4f6a3c][i % 3], .42) })
+        v.pts.forEach(([a, b], i) => { if (i % 5 === 1) g.verde.vaso(u + (a - u) * .6, .1 + v.h, w + (b - w) * .6, .7 + .2 * (i % 3)) })
       }
       extra?.(g)
     }
@@ -377,13 +382,13 @@ function medianaJardin(conjunto) {
     for (const [s, d, h] of [[-8.7, -1.9, 3.6], [-3.2, -.7, 4.6], [1.1, .3, 5], [5.9, 1.9, 4.2]]) plantar(s, d, h, 'pine')
     return (g) => {
       const q = [[-10.8, -4], [-11.1, -2.2], [8.9, 4.3], [10.9, 2.4], [11.1, .7]], v = [...q, q[0]]
-      abanico(g, q, .2, 0x6b8a3c)
+      sembrar(g, q, .21, { desgaste: .14, seco: .26, troncos: [[-8.7, -1.9, 1.1], [-3.2, -.7, 1.1], [1.1, .3, 1.1], [5.9, 1.9, 1.1]] })
       for (let i = 0; i < 5; i++) {
         const [a, b] = v[i], [c, d] = v[i + 1], L = hypot(c - a, d - b), giro = atan2(-(d - b), c - a), n = Math.ceil(L / .45)
         g.caja((a + c) / 2, .14, (b + d) / 2, L + .1, .2, .14, 0xcfc8ba, giro); g.caja((a + c) / 2, .52, (b + d) / 2, L, .035, .03, 0xe9e7df, giro)
         for (let k = 0; k < n; k++) g.caja(a + (c - a) * k / n, .42, b + (d - b) * k / n, .035, .4, .03, k % 6 ? 0xe9e7df : 0xd9803a, giro)
       }
-      for (const [s, d, c] of [[8.7, 2.6, 0xb5a23c], [-6.2, -1.5, 0x7c8a3e]]) g.globo(s, .55, d, .45, c, .42)
+      g.verde.mata(8.7, .2, 2.6, .85, { paja: true }); g.verde.vaso(-6.2, .18, -1.5, .9)
     }
   })
 }
@@ -391,7 +396,7 @@ function medianaJardin(conjunto) {
 // Plazuela 5 Esquinas: rotonda del monumento al cuarto centenario. Situada por
 // cruce de seis panorámicas; las alturas salen de las mismas vistas.
 function cincoEsquinas(conjunto) {
-  const S = 3.15, grana = 0xb4463a, teja = 0xc0564a, cal = 0xe9e6dc, oro = 0xa38c52, verde = 0x63c46a, cesped = 0x64803c
+  const S = 3.15, grana = 0xb4463a, teja = 0xc0564a, cal = 0xe9e6dc, oro = 0xa38c52, verde = 0x63c46a
   conjunto(-417.5, -485.4, -.461, (bloqueo) => {
     bloqueo(0, 0, 5.4)
     return (g) => {
@@ -401,9 +406,9 @@ function cincoEsquinas(conjunto) {
       const disco = (r, y, color) => abanico(g, aro(r).slice(0, n), y, color)
       // Vereda con bordillo, arriate exterior, paso y arriate interior.
       disco(7.5, .15, 0xc6beb0); borde(7.4, .16, 0, .22, 0xcdbd8c)
-      disco(5.3, .3, cesped); borde(5.3, .34, 0, .24, grana)
+      sembrar(g, aro(5.2).slice(0, n), .31, { desgaste: .16, seco: .3 }); borde(5.3, .34, 0, .24, grana)
       disco(3.95, .5, 0xc8c2b5); borde(3.95, .52, 0, .2, grana)
-      disco(3.4, .53, cesped); borde(3.4, .56, 0, .14, 0xd6d1c5)
+      sembrar(g, aro(3.35).slice(0, n), .54, { desgaste: .22, seco: .35 }); borde(3.4, .56, 0, .14, 0xd6d1c5)
       // Cerquillo de arcos verdes.
       const v = arco(0, 0, 5.02, 0, 2 * PI, 60)
       for (let i = 0; i < 60; i++) {
@@ -425,7 +430,7 @@ function cincoEsquinas(conjunto) {
       caja(-S - .1, 3.06, .52, .82, 1, .06, 0x3a322c); caja(-S - .1, 3.1, -.52, .74, .95, .08, oro); caja(-S - .68, 3.1, 0, .08, .95, .7, oro)
       globo(-S - .1, 4.18, 0, .46, 0xb5604c, .46); globo(-S - .1, 4.18, .2, .3, 0x5a4a40, .3)
       // Retamas.
-      for (const [x, z, r] of [[-1.9, 1.7, .55], [-.9, 1.9, .5], [2.1, 1.9, .5], [1.2, -2, .62]]) { tubo(x, .8, z, .05, .6, 0x6b5a45); globo(x, 1.2, z, r, 0x6f7a3c, r * .95); globo(x + .2, 1.5, z - .1, r * .7, 0x828a48, r * .7) }
+      for (const [x, z, r] of [[-1.9, 1.7, .55], [-.9, 1.9, .5], [2.1, 1.9, .5], [1.2, -2, .62]]) { g.verde.vaso(x, .52, z, r * 2.5, { ancho: r * 2.2 }) }
     }
   }, { inscripciones(escribir) {
     const lado = (texto, x, y, w, k) => escribir(texto, w, .46, 0x2b2422, (u, v) => [x + k * u, y + v, k * .27])
