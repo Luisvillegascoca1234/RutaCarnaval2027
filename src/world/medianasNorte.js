@@ -456,8 +456,142 @@ function medianasPotosiNorte(conjunto) {
   conjunto(...p3a, atan2(p3b[1] - p3a[1], p3b[0] - p3a[0]), tramoPotosi(hypot(p3b[0] - p3a[0], p3b[1] - p3a[1]), 5, [14, 48, 86]))
 }
 
+// Franja de tierra y vía férrea en el costado oeste de Av. Héroes del Chaco
+// (z -318 a +154, deteniéndose antes del empalme de Villarroel). Reduce el
+// asfalto visible a los 8,4–8,6 m reales sin invadir la ruta del Carnaval.
+function medianaHeroesDelChaco(conjunto) {
+  // Pares [bordeOeste(junto a 549), bordeEste(límite calzada de ~8,4 m), tipo]
+  // tipo: 'alta' (bordillo 0,14 m y tierra compactada), 'cruce' (paso a nivel), 'baja' (borde rasante junto al depósito)
+  const nodos = [
+    [[77.0, -318.0], [83.6, -316.2], 'alta'],
+    [[61.6, -255.0], [67.0, -253.5], 'alta'],
+    [[45.3, -188.0], [50.4, -186.6], 'cruce'],
+    [[42.8, -176.0], [47.3, -174.8], 'alta'],
+    [[32.1, -124.0], [35.6, -123.0], 'alta'],
+    [[18.1, -87.0], [21.8, -86.0], 'alta'],
+    [[7.6, -50.0], [9.5, -49.5], 'baja'],
+    [[-6.2, -2.0], [-3.6, -1.3], 'baja'],
+    [[-15.2, 30.0], [-11.5, 31.0], 'baja'],
+    [[-31.8, 90.0], [-27.4, 91.2], 'baja'],
+    [[-49.6, 154.0], [-44.6, 155.3], 'baja'],
+  ]
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+  const tierra = 0xb9a68d
+  const tierraSur = 0xc1ae94
+  const grava = 0xa7947b
+  const riel = 0x5c4a3f
+  const durmiente = 0x826f5b
+  const bordillo = 0xc6beb1
+
+  let distLuz = 14
+  for (let idx = 0; idx + 1 < nodos.length; idx++) {
+    const [w0, e0, tipo] = nodos[idx]
+    const [w1, e1] = nodos[idx + 1]
+    const segLen = hypot((e1[0] + w1[0] - e0[0] - w0[0]) * 0.5, (e1[1] + w1[1] - e0[1] - w0[1]) * 0.5)
+    const subs = max(1, ceil(segLen / 24))
+    for (let k = 0; k < subs; k++) {
+      const t0 = k / subs
+      const t1 = (k + 1) / subs
+      const wa = lerp(w0, w1, t0)
+      const wb = lerp(w0, w1, t1)
+      const ea = lerp(e0, e1, t0)
+      const eb = lerp(e0, e1, t1)
+      const ca = lerp(wa, ea, 0.5)
+      const cb = lerp(wb, eb, 0.5)
+      const L = hypot(cb[0] - ca[0], cb[1] - ca[1])
+      const ang = atan2(cb[1] - ca[1], cb[0] - ca[0])
+      const cs = cos(ang)
+      const sn = sin(ang)
+      const loc = ([x, z]) => {
+        const dx = x - ca[0]
+        const dz = z - ca[1]
+        return [dx * cs + dz * sn, -dx * sn + dz * cs]
+      }
+      const lwa = loc(wa)
+      const lwb = loc(wb)
+      const lea = loc(ea)
+      const leb = loc(eb)
+      const anchoA = hypot(ea[0] - wa[0], ea[1] - wa[1])
+      const anchoB = hypot(eb[0] - wb[0], eb[1] - wb[1])
+      // La vía (trocha métrica 1,0 m) va centrada en la franja o a ~1,5 m del borde este.
+      const offsetVia = (w) => Math.min(w * 0.5, 1.55)
+      const va = [ea[0] + ((wa[0] - ea[0]) * offsetVia(anchoA)) / anchoA, ea[1] + ((wa[1] - ea[1]) * offsetVia(anchoA)) / anchoA]
+      const vb = [eb[0] + ((wb[0] - eb[0]) * offsetVia(anchoB)) / anchoB, eb[1] + ((wb[1] - eb[1]) * offsetVia(anchoB)) / anchoB]
+      const lva = loc(va)
+      const lvb = loc(vb)
+      const vLen = hypot(lvb[0] - lva[0], lvb[1] - lva[1])
+      const vGiro = atan2(-(lvb[1] - lva[1]), lvb[0] - lva[0])
+      const eLen = hypot(leb[0] - lea[0], leb[1] - lea[1])
+      const eGiro = atan2(-(leb[1] - lea[1]), leb[0] - lea[0])
+      const ponerLuz = tipo === 'alta' && distLuz >= 34
+      if (ponerLuz) distLuz = 0
+      else distLuz += L
+
+      conjunto(
+        ca[0],
+        ca[1],
+        ang,
+        (bloqueo) => {
+          // Sólo un disco pequeño para el mástil de luminaria dentro de la franja de tierra.
+          if (ponerLuz) {
+            const mx = (lea[0] + leb[0]) * 0.5
+            const mz = (lea[1] + leb[1]) * 0.5 + 0.35
+            bloqueo(mx, mz, 0.14)
+          }
+          return ({ caja, tubo, viga, paño }) => {
+            const ySuelo = tipo === 'alta' ? 0.085 : 0.055
+            const colSuelo = tipo === 'baja' ? tierraSur : tierra
+            if (tipo !== 'cruce') {
+              // Suelo de tierra apisonada que cubre de bordillo oeste a borde este
+              paño([lwa[0], ySuelo, lwa[1]], [lwb[0], ySuelo, lwb[1]], [leb[0], ySuelo, leb[1]], [lea[0], ySuelo, lea[1]], colSuelo)
+              // Franja de balasto/grava bajo los rieles
+              const gx = (lva[0] + lvb[0]) * 0.5
+              const gz = (lva[1] + lvb[1]) * 0.5
+              caja(gx, ySuelo + 0.005, gz, vLen + 0.08, 0.02, 1.55, grava, vGiro)
+              // Bordillo de hormigón en el límite este de la franja (separa del asfalto de 8,4 m)
+              const hBord = tipo === 'alta' ? 0.145 : 0.095
+              caja((lea[0] + leb[0]) * 0.5, hBord * 0.5, (lea[1] + leb[1]) * 0.5, eLen + 0.06, hBord, 0.24, bordillo, eGiro)
+            }
+            // Dos rieles metálicos de trocha métrica (1,0 m)
+            const yRiel = tipo === 'cruce' ? 0.03 : ySuelo + 0.035
+            const nxV = -(lvb[1] - lva[1]) / vLen
+            const nzV = (lvb[0] - lva[0]) / vLen
+            const rmx = (lva[0] + lvb[0]) * 0.5
+            const rmz = (lva[1] + lvb[1]) * 0.5
+            for (const sgn of lados) {
+              caja(rmx + nxV * sgn * 0.5, yRiel, rmz + nzV * sgn * 0.5, vLen + 0.06, 0.065, 0.075, riel, vGiro)
+            }
+            // Durmientes a ras de la tierra en el tramo norte (al sur quedan cubiertos por arena)
+            if (tipo === 'alta') {
+              const nDur = max(1, round(vLen / 1.8))
+              for (let j = 0; j < nDur; j++) {
+                const f = (j + 0.5) / nDur
+                const dx = lva[0] + (lvb[0] - lva[0]) * f
+                const dz = lva[1] + (lvb[1] - lva[1]) * f
+                caja(dx, ySuelo + 0.015, dz, 0.22, 0.03, 1.75, durmiente, vGiro)
+              }
+            }
+            // Luminaria roja de brazo simple hacia la calzada este (d < 0 apunta al este cuando +s va al sur)
+            if (ponerLuz) {
+              const lx = (lea[0] + leb[0]) * 0.5
+              const lz = (lea[1] + leb[1]) * 0.5 + 0.35
+              tubo(lx, 4.25, lz, 0.085, 8.5, 0xb3242c)
+              tubo(lx, 0.6, lz, 0.12, 1.2, 0x8d2d2e)
+              viga([lx, 8.3, lz], [lx, 8.65, lz - 1.65], 0.06, 0xb3242c)
+              caja(lx, 8.64, lz - 1.85, 0.32, 0.13, 0.72, 0xdadbd6)
+              caja(lx, 8.57, lz - 1.88, 0.26, 0.05, 0.5, 0xf6f0d2)
+            }
+          }
+        },
+        { entero: true },
+      )
+    }
+  }
+}
+
 export function medianasNorte(conjunto) {
   medianaLaPazNorte(conjunto)
   medianasFlores(conjunto)
   medianasPotosiNorte(conjunto)
+  medianaHeroesDelChaco(conjunto)
 }
