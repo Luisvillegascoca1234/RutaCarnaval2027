@@ -13,8 +13,8 @@ const { sin, cos, PI, hypot, atan2, max, min, round, abs } = Math
 const lados = [-1, 1]
 
 const ocre = 0xb5884c, crema = 0xdfd3b4, pardo = 0x5c3924, oscuro = 0x26211d
-const cal = 0xe4dfd1, ladrillo = 0xa86048, teja = 0xb95640, tejaClara = 0xc9684e
-const rojoCmd = 0xc63844, azulU = 0x2450be, naranja25 = 0xd96b38
+const cal = 0xe4dfd1, ladrillo = 0xa86048, teja = 0x965a52, tejaClara = 0xa2655b
+const rojoCmd = 0xc63844, azulU = 0x3f86cc, naranja25 = 0xd96b38
 const cemento = 0xc8c2b4, losaPatio = 0x8d8e8a, losaClara = 0xd2ccc0
 const cesped = 0x52753d, cespedVivo = 0x3b7c38, arcilla = 0xc47858, tierraClara = 0xc5ad8c
 

@@ -9,8 +9,8 @@ const { cos, sin, hypot, atan2, max, min, round, PI } = Math
 const lados = [-1, 1]
 
 const blanco = 0xe9ebe6, crema = 0xe3e0d3, zocGris = 0x979388
-const verdeCns = 0x26624d, verdeClaro = 0x3b8a64, techoVerde = 0x2e8c56
-const techoAzul = 0x2347b4, techoGris = 0xbac2c6, techoClaro = 0xcfd4d4, techoOxido = 0x7c4f40
+const verdeCns = 0x26624d, verdeClaro = 0x3b8a64, techoVerde = 0x25685a
+const techoAzul = 0x3a7cd0, techoGris = 0xbac2c6, techoClaro = 0xcfd4d4, techoOxido = 0x7c4f40
 const vidrio = 0x43535c, vidrioClaro = 0x5c727c, marcoOsc = 0x344842
 const cortinas = [0xc9a882, 0xb87a82, 0xd9d2be, 0x8ea49e, 0xd0c29a]
 const hormigon = 0xc6c1b5, acera = 0xd2cdc2, cesped = 0x56753f, piedra = 0x9c927d
@@ -261,8 +261,15 @@ export function hospitalObrero(conjunto) {
     const { y0, base } = cotasBloque(cx, cz, giro, L, W)
     conjunto(cx, cz, giro, () => (g) => {
       g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
-      cubiertaDosAguas(g, L, W, y0 + h, 1.15, techoVerde, { clara: 0x287c4b })
+      cubiertaDosAguas(g, L, W, y0 + h, 1.15, techoVerde, { clara: 0x215e51 })
       for (let p = 0; p < 2; p++) filaVentanas(g, -L / 2 + 1.8, L / 2 - 1.8, y0 + 1.8 + p * 3.0, -W / 2, -1, 5, { ancho: 1.7, alto: 1.35 })
+      // Testero norte hacia Sargento Flores: tapado por los cipreses en las fotos; vanos supuestos.
+      g.caja(-L / 2 - .05, y0 + 3.45, 0, .1, .2, W + .1, verdeCns)
+      for (let p = 0; p < 2; p++) for (const d of [-3.7, 0, 3.7]) {
+        g.caja(-L / 2 - .03, y0 + 1.8 + p * 3.0, d, .06, 1.51, 1.86, marcoOsc)
+        g.caja(-L / 2 - .06, y0 + 1.8 + p * 3.0, d, .06, 1.35, 1.7, p && !d ? cortinas[2] : vidrio)
+        g.caja(-L / 2 - .08, y0 + 1.05 + p * 3.0, d, .16, .09, 1.95, 0xd4d2c8)
+      }
     }, { cotaAbsoluta: true })
   }
 
@@ -274,7 +281,7 @@ export function hospitalObrero(conjunto) {
     conjunto(cx, cz, giro, () => (g) => {
       g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco)
       g.caja(0, y0 + 3.45, 0, L + .18, .22, W + .18, verdeCns)
-      cubiertaDosAguas(g, L, W, y0 + h, 1.5, 0x33935c, { clara: 0x2b804e })
+      cubiertaDosAguas(g, L, W, y0 + h, 1.5, 0x43896c, { clara: 0x3c7d62 })
       // Cara este hacia Av. La Paz (d = -W/2): ventanas altas y acceso vidriado de emergencias.
       filaVentanas(g, -L / 2 + 1.6, L / 2 - 1.6, y0 + 5.0, -W / 2, -1, 5, { ancho: 1.75, alto: 1.3, tono: 2 })
       filaVentanas(g, -L / 2 + 1.6, 2.5, y0 + 1.8, -W / 2, -1, 3, { ancho: 2.1, alto: 1.5, tono: 1 })
@@ -402,10 +409,10 @@ export function hospitalObrero(conjunto) {
       g.caja(0, (base + y0 + 1.0) / 2, 0, L + .1, y0 + 1.0 - base, W + .1, zocGris)
       // Ático corrido de media planta bajo el faldón azul (sv_hosp_lira_oeste.jpg).
       g.caja(0, y0 + h + .7, 0, L - .6, 1.4, W - .8, crema)
-      cubiertaDosAguas(g, L, W, y0 + h + 1.4, 2.2, techoAzul, { clara: 0x1b3a98, muro: crema })
+      cubiertaDosAguas(g, L, W, y0 + h + 1.4, 2.2, techoAzul, { clara: 0x3370c0, muro: crema })
       // Cuerpo escalonado anexo al este (d < 0, 3 plantas).
       g.caja(1.5, (base + y0 + 9.4) / 2, -W / 2 - 2.6, 22, y0 + 9.4 - base, 5.2, blanco)
-      g.paño([-9.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 10.3, -W / 2], [-9.8, y0 + 10.3, -W / 2], 0x2950c2)
+      g.paño([-9.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 10.3, -W / 2], [-9.8, y0 + 10.3, -W / 2], 0x4486d8)
       // Cornisa verde perimetral bajo el ático.
       for (const k of lados) g.caja(0, y0 + h - .08, k * (W / 2 + .08), L + .3, .22, .18, verdeCns)
       g.caja(L / 2 + .08, y0 + h - .08, 0, .18, .22, W + .3, verdeCns)
