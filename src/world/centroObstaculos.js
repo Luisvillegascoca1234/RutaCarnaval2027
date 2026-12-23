@@ -13,7 +13,7 @@ export function obstaculosSurtidor(disco) {
 
 export function abierto(p, i) {
   return (
-    p.feria ||
+    p.quiosco ||
     (p.instrumentos && i % 2 === 0) ||
     [
       1, 4, 5, 7, 8, 11, 12, 14, 18, 23, 32, 35, 40, 48, 49, 54, 56, 58, 59, 67, 68, 70, 76, 78,

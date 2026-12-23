@@ -203,8 +203,8 @@ export const transversalesNorte=[
     ],{retorno:'fin',conservar:3,postes:[16.5,39.5],sombrillas:[5.7,12.3,19.7,25.4,31.3,44.1,49.2],aparcar:[9.2,16.1,22.4]}),
     acera(-445.98,1244.99,[
       casa(9.2,'adobe',5.34,'cal',[puerta(),puerta(),puerta()],{roof:'zinc'}),
-      casa(17.5,'quioscos',3.04,'azul',[],{numero:7,inicio:1,feria:true,customRoof:true}),
-      casa(15.2,'quioscos',3.12,'azul',[],{numero:6,inicio:8,feria:true,customRoof:true}),
-      casa(15.4,'quioscos',3.09,'azul',[],{numero:6,inicio:14,feria:true,customRoof:true}),
+      casa(17.5,'quioscos',3.04,'azul',[],{numero:7,inicio:1,quiosco:true,customRoof:true}),
+      casa(15.2,'quioscos',3.12,'azul',[],{numero:6,inicio:8,quiosco:true,customRoof:true}),
+      casa(15.4,'quioscos',3.09,'azul',[],{numero:6,inicio:14,quiosco:true,customRoof:true}),
     ],{retorno:'fin',conservar:3,mercado:true,arboles:[36.7,50.1],aparcar:[]})),
 ]
