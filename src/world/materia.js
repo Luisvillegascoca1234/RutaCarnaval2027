@@ -6,7 +6,8 @@ import * as T from 'three'
 // marcada no recibe el desgaste de revoque de `patina.js`.
 export const PIEDRA = 1 << 24, MADERA = 2 << 24, HIERRO = 3 << 24, CHAPA = 4 << 24,
   TELA = 5 << 24, LADRILLO = 6 << 24, SILLAR = 7 << 24, MOLDURA = 8 << 24,
-  PULIDO = 9 << 24, TABLA = 10 << 24, CARTEL = 11 << 24, VIDRIO = 12 << 24, PERSIANA = 13 << 24
+  PULIDO = 9 << 24, TABLA = 10 << 24, CARTEL = 11 << 24, VIDRIO = 12 << 24, PERSIANA = 13 << 24,
+  REVOQUE = 14 << 24, REVOQUE_VIEJO = 15 << 24 // los pinta `patina.js`
 
 export const de = (materia, colores) => colores.map((c) => materia | c)
 
@@ -31,22 +32,39 @@ export const rojoMarcado = (c) => c.r + 2 * (c.materia || 0)
 function soltar() {
   this.array = null
 }
-export function coloresConMateria(geometria, c) {
-  if (!c.some((v, i) => i % 3 === 0 && v > 1.5)) {
+// Con textura el tinte puede pasar de 1 para aclarar la muestra: ahí sólo es
+// marca lo que supera 26 (REVOQUE), y si algún tinte se sale del octeto el
+// color sube en media precisión en vez de recortarse.
+export function coloresConMateria(geometria, c, conMuestra = false) {
+  const marca = conMuestra ? 26 : 1.5
+  let marcado = false, claro = false
+  for (let i = 0; i < c.length; i++) {
+    if (i % 3 === 0 && c[i] > marca) {
+      marcado = true
+      if (c[i] % 2 > 1.001) claro = true
+    } else if (c[i] > 1.001) claro = true
+  }
+  if (!marcado && !conMuestra) {
     geometria.setAttribute('color', new T.Float32BufferAttribute(c, 3))
     return
   }
-  const bytes = new Uint8Array((c.length / 3) * 4)
+  const n = (c.length / 3) * 4
+  const medio = conMuestra && claro
+  const datos = medio ? new Uint16Array(n) : new Uint8Array(n)
+  const canal = medio
+    ? T.DataUtils.toHalfFloat
+    : (v) => Math.round(Math.min(1, Math.max(0, v)) * 255)
   for (let i = 0, j = 0; i < c.length; j += 4) {
-    const k = Math.floor(c[i] / 2)
-    bytes[j] = Math.round(Math.min(1, Math.max(0, c[i++] - 2 * k)) * 255)
-    bytes[j + 1] = Math.round(Math.min(1, Math.max(0, c[i++])) * 255)
-    bytes[j + 2] = Math.round(Math.min(1, Math.max(0, c[i++])) * 255)
-    bytes[j + 3] = k
+    const k = c[i] > marca ? Math.floor(c[i] / 2) : 0
+    datos[j] = canal(c[i++] - 2 * k)
+    datos[j + 1] = canal(c[i++])
+    datos[j + 2] = canal(c[i++])
+    datos[j + 3] = medio ? canal(k) : k
   }
-  const lote = new T.InterleavedBuffer(bytes, 4)
+  const lote = new T.InterleavedBuffer(datos, 4)
+  if (medio) lote.isFloat16BufferAttribute = true
   lote.onUpload(soltar)
-  geometria.setAttribute('color', new T.InterleavedBufferAttribute(lote, 3, 0, true))
+  geometria.setAttribute('color', new T.InterleavedBufferAttribute(lote, 3, 0, !medio))
   geometria.setAttribute('materia', new T.InterleavedBufferAttribute(lote, 1, 3, false))
 }
 
@@ -73,7 +91,7 @@ float juntaM(float d,float ancho,float w){
 
 const cuerpo = `
 float brilloM=0., durezaM=30., cieloM=0.;
-if(vMateria>.5){
+if(vMateria>.5&&vMateria<13.5){
   int k=int(vMateria+.5);
   vec3 p=vSitioM, c=limpioM;
   vec2 t=vTrama;
