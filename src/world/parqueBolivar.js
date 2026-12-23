@@ -84,14 +84,6 @@ function puesto({caja,paño},x,d,c){
  }
  for(let i=0;i<7;i++)for(let j=0;j<3;j++)caja(x-.726+i*.242,1.416+j*.139,d+.535-j*.187,.213,.107,.211,[oro,azul,rojo,verde,cal][(i+j)%5])
 }
-function seto({caja,tubo,globo},x,d,h){
- tubo(x,1.184,d,.182,1.942,0x634f3d)
- const alto=h-1.649
- caja(x,1.649+alto/2,d,2.757,alto,2.57,0x46583b)
- for(const k of lados)for(const j of lados)globo(x+k*.94,h-alto/2,d+j*.85,.898,k===j?0x52613c:0x445934,alto*.535)
- globo(x,h-.362,d,1.369,0x61703d,.64)
-}
-
 export function parqueBolivar(conjunto,banco,farol) {
  conjunto(-1128.49,1425.61,.294979,(bloqueo,plantar)=>{
    // Los dos patios dejan libre un paseo que atraviesa el parque.
@@ -118,7 +110,9 @@ export function parqueBolivar(conjunto,banco,farol) {
    }
    for(const s of [36.197,46.212])plantar(s,-16.426,10.834,'bare')
    for(const s of [7.169,15.473,24.11])plantar(s,-10.173,5.973,'thin')
-   for(const [s,d] of [[53.758,-13.817],[63.16,-13.917],[72.06,-13.831]])bloqueo(s,d,.408)
+   // Árboles podados en redondo: los del parque y los del jardín del colegio.
+   for(const [s,d] of [[53.758,-13.817],[63.16,-13.917],[72.06,-13.831]])plantar(s,d,5.391,'copa')
+   for(const k of lados)for(const s of [7.573,13.467,20.132,26.237,33.686])plantar(centro+k*s,s<15?5.429:3.764,s<15?5.614:4.934,'copa')
    plantar(73.171,-26.271,11.617,'pine')
    plantar(4.582,-29.117,9.415,'pine')
    for(let s=0;s<=82.325;s+=.227)bloqueo(s,.029,.138)
@@ -141,9 +135,7 @@ export function parqueBolivar(conjunto,banco,farol) {
      for(const p of columpios)columpio(g,...p)
      for(const [s,d] of bancos)banco(g,s,d,d< -5?-1:1)
      for(const [s,d] of arcos)farol(g,s,d,.15)
-     for(const s of [53.758,63.16,72.06])seto(g,s,-13.81,5.123)
      for(const k of lados){
-       for(const s of [7.573,13.467,20.132,26.237,33.686])seto(g,centro+k*s,s<15?5.429:3.764,s<15?5.614:4.934)
        for(const s of [12.217,27.627])caja(centro+k*s,.896,1.469,14.544,1.308,1.481,0x57603c)
        for(let j=0;j<48;j++)globo(centro+k*(5.23+j*.601),1.427,1.472,.671,j%4?0x626b40:0x717344,.347)
        tubo(centro+3.864*k,3.566,-1.23,.052,7.158,0x595747)

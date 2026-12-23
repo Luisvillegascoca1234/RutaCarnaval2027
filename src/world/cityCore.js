@@ -188,6 +188,7 @@ class Batch {
   c = []
   u = []
   i = []
+  finos = []
   quad(a, b, c, d, color = white, left = 0, right = 1, bot = 0, top = 1) {
     const n = this.p.length / 3
     this.p.push(...a, ...b, ...c, ...d)
@@ -217,6 +218,8 @@ class Batch {
   }
   mesh(mat) {
     const g = new T.BufferGeometry()
+    const sombra = this.i.length
+    for (const i of this.finos) this.i.push(i)
     g.setIndex(this.i)
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
@@ -225,7 +228,18 @@ class Batch {
     const mesh = new T.Mesh(g, mat)
     mesh.receiveShadow = true
     mesh.castShadow = true
+    if (sombra < this.i.length) {
+      mesh.onBeforeShadow = () => g.setDrawRange(0, sombra)
+      mesh.onAfterShadow = () => g.setDrawRange(0, Infinity)
+    }
     return mesh
+  }
+  // Un cable es más fino que un punto del mapa de sombras y la suya saldría
+  // a trazos: sus caras van al final del índice y la pasada de sombra las omite.
+  sinSombra(dibuja) {
+    const desde = this.i.length
+    dibuja()
+    this.finos.push(...this.i.splice(desde))
   }
 }
 

@@ -112,7 +112,7 @@ function registrarPaseo(cell,disco) {
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
       }
       const desde=batch.p.length,caras=batch.i.length
-      dibujar({caja,tubo,globo,paño,viga})
+      dibujar({caja,tubo,globo,paño,viga,sinSombra:f=>batch.sinSombra(f)})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.
       if(cotaAbsoluta)for(let i=desde;i<batch.p.length;i+=3)

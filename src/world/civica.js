@@ -1123,9 +1123,8 @@ export function collectCivicaObstacles(start, yaw, cable, cableYaw) {
   for (const z of [7.24, 26, 35.36, 64.63, 75.571, 91.78]) block(-14.535, -14.25, z - 0.144, z + 0.144)
   block(-13.54, -12.348, 12.42, 14.16)
 
-  // 4. civicaDetalles (Junín north poles, newspaper rack, elevated rear promenade trees).
-  for (const dx of [-16, -6, 6, 18]) block(dx - 0.12, dx + 0.12, 109.501, 109.739)
-  block(4.474, 5.961, 111.372, 111.749)
+  // 4. civicaDetalles (Junín newspaper rack, elevated rear promenade trees).
+  block(4.474, 5.961, 112.422, 112.799)
   for (const [x, z] of [
     [33.8, 55.2],
     [34.6, 60.2],

@@ -1,13 +1,12 @@
 // Junín closes the northern end of the view up the Avenida Cívica. Its façades
 // and their billboards are in linaresMercado.js; the street furniture is here.
 import { plazaTrees } from './plazaTrees'
-const { sin, PI } = Math
-const iron = 0x494544
+const { PI } = Math
 
-function junin({ box, beam }) {
+function junin({ box }) {
   // Newspaper rack at the foot of the Hotel Virgen del Socavón.
   const x = 1.036,
-    z = 111.894,
+    z = 112.944,
     yaw = PI - 0.102
   const deck = (col, dx, y, d, w, h, l) =>
     box(col, x + dx * 0.9948 + d * 0.1018, y, z + dx * 0.1018 - d * 0.9948, w, h, l, 0, yaw)
@@ -36,24 +35,6 @@ function junin({ box, beam }) {
         )
     }
   }
-  for (const [a, b] of [
-    [-16, -6],
-    [-6, 6],
-    [6, 18],
-  ]) {
-    for (let j = 0; j < 3; j++) {
-      const point = (i) => [
-        a + ((b - a) * i) / 6,
-        6.917 + j * 0.243 - 0.402 * sin((i * PI) / 6),
-        109.307 + j * 0.268,
-      ]
-      for (let i = 0; i < 6; i++) beam(0x353332, point(i), point(i + 1), 0.026)
-    }
-  }
-  for (const dx of [-16, -6, 6, 18]) {
-    box(0x63584e, dx, 3.937, 109.619, 0.112, 7.351, 0.123)
-    box(iron, dx, 7.376, 109.619, 0.141, 0.091, 1.079)
-  }
 }
 
 function cable(g, x, y, from, to, sag) {
@@ -66,12 +47,11 @@ function cable(g, x, y, from, to, sag) {
   }
 }
 
-// Terrain-following avenue details (Junín rack and cables, obelisk plaque, elevated rear trees).
+// Terrain-following avenue details (Junín rack, obelisk plaque, elevated rear trees).
 export function civicaDetalles(g, block, texture, treeOffset = () => 0) {
   junin(g)
   const { box, beam } = g
-  for (const dx of [-16, -6, 6, 18]) block(dx - 0.12, dx + 0.12, 109.501, 109.739)
-  block(4.474, 5.961, 111.372, 111.749)
+  block(4.474, 5.961, 112.422, 112.799)
   // Obelisk east-side bronze plaque & frame on Av. Cívica east walk.
   for (const s of [-1, 1]) {
     const z = 50.17 + s * 0.478

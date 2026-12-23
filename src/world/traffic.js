@@ -1,5 +1,6 @@
 import { estacionarCentro } from './actividadCentro'
 import { arrimarCoches } from './arrimarCoches'
+import { sinEncimar } from './cochesEncimados'
 // Ordinary street view. Vehicle types and liveries interpreted from the panoramas.
 // Signs, fleet numbers and plates are illustrative. No registration data is used.
 import * as T from 'three'
@@ -2032,7 +2033,7 @@ function parking(city) {
     [1217.25, 8.97, 'wagon', 0x393c3b, PI],
     [1253.23, 8.94, 'wagon', 0x484646, PI],
     [1262.1, 4.8, 'sedan', white, PI],
-    [1317.97, 5.644, 'micro', white, 1.22, 0x278164],
+    [1317.97, 5.644, 'micro', white, 1.53, 0x278164],
     [1366.4, 5.925, 'micro', white, PI, 0x22499c],
     [1699.84, 2.115, 'micro', white, PI, 0x1b775a],
     [1706.61, 2.061, 'micro', white, PI, 0x1c5c92],
@@ -2140,7 +2141,7 @@ function parking(city) {
     plazaCar(u,49.64,PI*.5+.013*sin(u),kind,tone)
   estacionarCentro(city,cars,place)
   arrimarCoches(cars)
-  return cars
+  return sinEncimar(cars)
 }
 
 // The three sides of the square can contain more than sixty cars. Farther

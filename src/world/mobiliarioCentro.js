@@ -9,6 +9,8 @@ import { calzada, pieDeAcera, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
 import { vueloAleman } from './sucreTrazado'
 import { enAcera } from './enAcera'
+import { murosDe } from './acometidas'
+import { corrido, volado } from './tendidoVolados'
 
 const metal=0x534f4b, cable=0x2e2927, poste=0x8c8171, claro=0xe8e0d1
 const lados=[-1,1], tint=new T.Color()
@@ -51,9 +53,10 @@ export function equiparCentro(cell,lots) {
       doble:true,semaforo:s===1?'inicio':'fin',verde,rojo:!verde}})
   }
   obstaculosSurtidor(disco)
-  const extremos=[]
+  const extremos=[], muros=murosDe(lots)
   const conectar=(a,b,red)=>{
-    colocar((a.x+b.x)/2,(a.z+b.z)/2,{tipo:'cables',a,b,red})
+    const bajadas=a.t===b.t?muros.bajadas(a,b,red):null
+    colocar((a.x+b.x)/2,(a.z+b.z)/2,{tipo:'cables',a,b,red,bajadas})
   }
   for(const t of tramos){
     const {L,punto,semilla,arboles=[],mercado,principal,pagador,lado,semaforo}=t
@@ -132,10 +135,11 @@ export function equiparCentro(cell,lots) {
     for(let i=0;i<=cantidad;i++){
       let s=i===0?(fuerte?2.056:6.23)+2.625*r():i===cantidad?L-(fuerte?3.158:7.253)-r()*2.8:L*i/cantidad+3.2*(r()-.5)
       if(t.postes?.[i]!==undefined)s=t.postes[i]
+      s+=corrido(t,i)
       while(usados.some(d=>Math.abs(s-d)<1.713))s+=i===cantidad?-1.12:1.12
       if(s<.82 || s>L-.85 || anterior && s-anterior.s<9)continue
       const d=alPie(s,1.172+.098*r())
-      const mensula=t.mensulas?.[i]||0
+      const mensula=t.mensulas?.[i]??volado(t,i)
       const doble=t.doblePoste===i
       const a=ocupar(s,d,.314,{tipo:'poste',mensula,fuerte,doble,rojo:t.pintados?.includes(i),luz:fuerte||i%2===1,trafo:(fuerte&&i!==0&&r()<.27)||t.transformador===i,seed:semilla+i})
       if(doble)disco(...punto(s+1.68,d),.314)
@@ -247,7 +251,7 @@ export function equiparCentro(cell,lots) {
   return ocupado
 }
 
-function tendido(batch,a,b,red){
+function tendido(batch,a,b,red,bajadas){
   const {nx,nz}=a.t
   const punto=(p,y,d)=>[p.x+d*p.t.nx,y,p.z+d*p.t.nz]
   function unir(A,B,flecha,grosor) {
@@ -269,19 +273,15 @@ function tendido(batch,a,b,red){
     const sujecion=p=>punto(p,y+(p.t.elevarCable||0),d+p.mensula*.613)
     unir(sujecion(a),sujecion(b),.427+.117*Math.cos(i*8),i===2?.052:.028)
   }
-  if(a.t===b.t){
-    const X=a.t.punto(b.s-(b.s-a.s)*.638,-.053-(a.t.ensanche||0))
-    unir(punto(a,5.671,-.048),[X[0],3.516,X[1]],.445,.023)
-    if(red && a.t.principal){
-      const Q=a.t.punto(a.s+1.91,a.t.mitad*2+.213+(a.t.ensanche||0))
-      unir(punto(a,6.128,.09),[Q[0],4.108,Q[1]],.465,.023)
-    }
-  }
+  // Acometidas: cada una acaba en el muro de una casa (acometidas.js).
+  const {cerca,enfrente}=bajadas||{}
+  if(cerca)unir(punto(a,5.671,-.048+a.mensula*.613),cerca,.445,.023)
+  if(enfrente)unir(punto(a,6.128,.09+a.mensula*.613),enfrente,.465,.023)
 }
 
 export function mobiliario(batch,cylinder,obj,hojas) {
   const {x,z,t,tipo}=obj
-  if(tipo==='cables')return tendido(batch,obj.a,obj.b,obj.red)
+  if(tipo==='cables')return batch.sinSombra(()=>tendido(batch,obj.a,obj.b,obj.red,obj.bajadas))
   const {dx,dz,nx,nz,punto,L}=t
   const giro=Math.atan2(-nz,nx)
   const pt=(d,y,s=0)=>[x+nx*d+dx*s,y,z+nz*d+dz*s]
