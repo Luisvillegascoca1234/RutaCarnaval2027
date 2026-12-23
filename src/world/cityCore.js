@@ -281,6 +281,18 @@ function ajustada(mesh) {
   return mesh
 }
 
+function rumboLosas(ring) {
+  let largo = 0, rumbo = [1, 0]
+  ring.forEach(([x, z], i) => {
+    const [a, b] = ring[(i + 1) % ring.length], d = Math.hypot(a - x, b - z)
+    if (d > largo) {
+      largo = d
+      rumbo = [(a - x) / d, (b - z) / d]
+    }
+  })
+  return rumbo
+}
+
 // Cuánto se recorta la medianera por metro de fondo en el vértice i del
 // contorno. Es la tangente de medio giro. Cero en un rincón entrante.
 function inglete(ring, i) {
@@ -864,9 +876,11 @@ export function createCityCore(scene, options = {}) {
     const pts = rings.map((r) => r.map((p) => new T.Vector2(...p)))
     const triangles = T.ShapeUtils.triangulateShape(pts[0], pts.slice(1))
     const n = paving.p.length / 3
+    // Las losas van paralelas al lado más largo de su manzana.
+    const [cu, sv] = rumboLosas(rings[0])
     for (const p of pts.flat()) {
       paving.p.push(p.x, y, p.y)
-      paving.u.push(p.x / 9, p.y / 9)
+      paving.u.push((p.x * cu + p.y * sv) / 9, (p.y * cu - p.x * sv) / 9)
       paving.c.push(tint.r, tint.g, tint.b)
     }
     for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
