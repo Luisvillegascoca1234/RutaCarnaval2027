@@ -205,7 +205,8 @@ export function semaforosSeisAgosto(place) {
   }
 
   for (const [m, ambos, vSur, vNorte, cSur, cNorte] of crucesSemaforo) {
-    portico(m + 8.5, -1, vSur, cSur)
-    if (ambos) portico(m - 8.5, 1, vNorte, cNorte)
+    // En Ejército los pórticos van junto a las cebras, fuera del tablero.
+    portico(m === 1093 ? 1107.5 : m + 8.5, -1, vSur, cSur)
+    if (ambos) portico(m === 1093 ? 1081.5 : m - 8.5, 1, vNorte, cNorte)
   }
 }

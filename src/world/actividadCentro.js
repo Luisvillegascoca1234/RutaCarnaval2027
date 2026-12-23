@@ -69,6 +69,7 @@ function ocupa(a,b) {
   return !cabe(a,b)&&!cabe(b,a)
 }
 function plazas(t,r) {
+  if (t.calle === 'COCHABAMBA' && t.x0 > -395 && t.x0 < -290) return []
   if(t.principal&&t.aparcar&&(t.z0<955||t.desde==='ALDANA'||t.desde==='BALLIVIÁN'))return t.aparcar
   if(t.principal)return distribucion[t.calle][t.desde]?.[t.lado]||[]
   if(t.aparcar)return t.aparcar

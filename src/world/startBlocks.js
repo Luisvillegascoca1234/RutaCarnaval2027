@@ -1,3 +1,4 @@
+import { ajustarCochabamba } from './anchosCochabamba'
 import data from './trazaCentro'
 import {bordeOeste,manzanasOeste} from './bordeOeste'
 import { manzanasSur } from './bordeSur'
@@ -90,7 +91,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
     const recorte = anteriores.get(prev)
     if (!type) r = aceraRecova(r, fuente)
     trazo.push([type, r, fuente])
-    const desplazado = desplazarSeisAgosto(ajustarPostel(desplazar(r, fuente, type), fuente, type), fuente, type)
+    const desplazado = ajustarCochabamba(desplazarSeisAgosto(ajustarPostel(desplazar(r, fuente, type), fuente, type), fuente, type), fuente)
     const final = aplicarOchavas(desplazado, fuente)
     registrarOriginal(final, originalRing(final) === final ? fuente : originalRing(final))
     if (desplazado !== r) sinAnchos.set(final, () => aplicarOchavas(r, fuente))

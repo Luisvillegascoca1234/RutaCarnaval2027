@@ -2,6 +2,7 @@ import { calzadaCuesta } from './calzadaCuesta'
 import { enBordePagador } from './pagadorSurDetalle'
 import { medianeras } from './medianeras'
 import { suelosZonas } from './zonas'
+import { muroCochabamba } from './puenteCochabamba'
 import { muroVillarroel } from './distribuidorVillarroel'
 import { enJardinAnglo } from './predioAnglo'
 import { originalRing } from './lineaMunicipal'
@@ -1585,7 +1586,7 @@ export function createCityCore(scene, options = {}) {
   }
 
   function blocked(x, z) {
-    if (muroVillarroel(x, z) || ocupado(x, z)) return true
+    if (muroVillarroel(x, z) || muroCochabamba(x, z) || ocupado(x, z)) return true
     if (
       x < -1030 &&
       x > -1150 &&
