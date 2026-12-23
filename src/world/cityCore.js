@@ -362,7 +362,7 @@ function estructura(models, pt, a, b, c, d, h, seed) {
     z = (d - b) / L
   const p = (s, y, e) => pt(a + s * x - z * e, y, b + s * z + x * e)
   const franja = (l, r, lo, hi, d, color) =>
-    models.quad(p(l, lo, d), p(r, lo, d), p(r, hi, d), p(l, hi, d), color)
+    models.quad(p(r, lo, d), p(l, lo, d), p(l, hi, d), p(r, hi, d), color)
   const col = concrete.set([0xb4a494, 0xafa99d, 0xbda894, 0xa4988b][seed % 4])
   const n = Math.max(1, Math.round(L / 3.908)),
     pisos = Math.round(h / 3.37)
@@ -430,11 +430,13 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
         [c, d] = footprint[(i + 1) % 4]
       const face = i > 0 && raw ? sides : models
       if (i && visto && h > 10) estructura(models, pt, a, b, c, d, h, seed)
+      // La normal mira hacia fuera: al revés, el sesgo de la sombra hunde la
+      // pared en sí misma y a sol rasante sale un rayado.
       face.quad(
-        pt(a, 0, b),
         pt(c, 0, d),
-        pt(c, h, d),
+        pt(a, 0, b),
         pt(a, h, b),
+        pt(c, h, d),
         fill,
         w.front.tipo === 'L' ? undefined : 0,
         Math.hypot(a - c, b - d) / 6.8,
@@ -477,7 +479,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
     stone.set(wallPalette[style])
     planta.forEach(([a, b], i) => {
       const [c, d] = planta[(i + 1) % 4]
-      models.quad(pt(a, 0, b), pt(c, 0, d), pt(c, h, d), pt(a, h, b), stone)
+      models.quad(pt(c, 0, d), pt(a, 0, b), pt(a, h, b), pt(c, h, d), stone)
     })
     rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850, [ia * dz, ib * dz])
   } else {

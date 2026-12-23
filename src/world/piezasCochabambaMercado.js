@@ -120,12 +120,13 @@ export function calamina(g, detalle, a0, a1, alto, c = 0xa3aaab, d = .05, base =
 // Muro medianero de un solar, visto desde la calle: ladrillo con vigas y
 // pilares de hormigón o, con liso, el revoque del vecino. d0 > d1.
 export function medianera(g, detalle, a, d0, d1, y0, y1, { c = 0xa4b0b0, liso } = {}) {
-  const m = g.plano(a, d1, a, d0), L = d0 - d1, y = (y0 + y1) / 2, h = y1 - y0
+  // Se ve desde el solar: la cara buena mira hacia dentro del terreno.
+  const izq = a < g.W / 2, m = izq ? g.plano(a, d0, a, d1) : g.plano(a, d1, a, d0), L = d0 - d1, y = (y0 + y1) / 2, h = y1 - y0
   if (!detalle) return liso != null ? m.panel(L / 2, y, 0, L, h, liso) : m.mosaico(L / 2, y, 0, L, h, c, 'ladrillo', 1.8, 1.35)
   if (liso != null) return
   for (const d of [-.02, .02]) {
     for (let q = y0 + 2.7; q < y1 + .1; q += 2.7) m.panel(L / 2, q, d, L, .26, hormigon)
-    for (let k = .14; k < L; k += 3.6) m.panel(L - k, y, d, .26, h, hormigon)
+    for (let k = .14; k < L; k += 3.6) m.panel(izq ? k : L - k, y, d, .26, h, hormigon)
   }
 }
 
