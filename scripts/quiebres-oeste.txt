@@ -4,6 +4,7 @@
 
 # Quiebres que existen en la calle.
 quiebre|-1188|1867|99|Arce se desplaza unos 6 m al cruzar La Plata; satélite Google z20
+quiebre|-1749|1376|12|la avenida gira al suroeste y del lado este sólo hay ladera con escombros, sin muro; Street View en anchos-medidas.txt (qzC-BcX3CmuIjhu_Gn6LFQ y wDkH86Oq9CA4Q1QvxAfDKg)
 quiebre|-1524|1410|13|Linares gira 10 grados al cruzar Aldana; satélite Google z20
 quiebre|-1681|1150|15|la Panamericana es unos 5 m más ancha junto a la cancha Anglo Americano; satélite Google z20
 quiebre|-1747|1138|95|Sucre se reduce a un pasaje de 2,8 m; satélite Google z20
@@ -126,5 +127,4 @@ ancho|-1018|1382|8.8|La Plata entre Sucre y Murguía, medida 8,7 en anchos-medid
 fijo|-1008|1204|62|plaza 10 de Febrero y su frente sur, dibujados con su propia base en bordePlaza.js y frentePlaza.js
 fijo|-1061|1190|47|muro de fondo de la Gobernación, la recova y su acera cuelgan de él
 fijo|-1410|1590|12|isleta de la Panamericana con Camacho, su bordillo roza el de la cuadra
-fijo|-1763|1339|4|cuña de la ladera, tres bordillos se juntan en un punto
 fijo|-1041|649|6|boca del pasaje de 2,3 m en Washington
