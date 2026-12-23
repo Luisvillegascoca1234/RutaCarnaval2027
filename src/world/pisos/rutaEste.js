@@ -55,6 +55,7 @@ export const aceras = [
   orilla(RECUADRO, 3.4, -471, 1310, -555, 1286, 0x9d978c), // Adolfo Mier norte, muy lavado
   orilla(CEMENTO, 3.3, -555, 1286, -603, 1473), // Pagador oeste, hasta Sucre
   orilla(CEMENTO, 4.4, -471, 1310, -520, 1498), // Velasco Galvarro oeste
+  orilla(RECUADRO, 4, -512, 1117, -460, 1134.6), // Ayacucho sur, desde Pagador; cerca de Velasco ya es gris
 ]
 
 // Bordillo amarillo: en las fotos de esta zona sólo lo lleva la acera norte de la cuadra

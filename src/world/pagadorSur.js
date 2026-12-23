@@ -70,7 +70,7 @@ export const pagadorSur=[
       casa(8.438,'vidrieriaSocavon',11.25,0x849361,[],{plainRoof:true,sinBajante:true}),
       casa(6.364,'sanJosePagador',10.178,'rosa',[],{plainRoof:true}),
       casa(2.713,'lanaJunin',8.12,0xe9d2a6,[],{roof:'tile',plainRoof:true,sinBajante:true,sinPlaca:true}),
-    ],{...ventas,semaforo:'inicio',postes:[6.827,30.184,48.821,64.872]}),
+    ],{semaforo:'inicio',postes:[6.827,30.184,48.821,64.872]}),
     acera(-527.71,1208.11,[
       casa(8.72,'solarAyacucho',2.88,0xb29374,[],{customBlock:true,muroHasta:0,customRoof:true,sinBajante:true,sinPlaca:true}),
       casa(5.98,'medianeraPapiros',6.686,0xe0c9b2,[],{plainRoof:true,sinBajante:true,ocupacion:[[.682,.977,.478]]}),
@@ -80,7 +80,7 @@ export const pagadorSur=[
       casa(8.02,'prismaPagador',13.49,'crema',[ropa(''),local('','malla')],{terraza:true,plainRoof:true}),
       casa(7.49,'prismaPagador',13.49,'rosa',[imprenta('PRISMA','oro'),imprenta('IMPRENTA CENTRAL','blanco')],{plainRoof:true}),
       casa(19.1,'vidrieriaJhoana',8.56,0xe5decb,[],{plainRoof:true,sinBajante:true,ocupacion:[[.873,.987,.53]]}),
-    ],{...ventas,semaforo:'fin',postes:[18.941,49.248,72.682]})),
+    ],{semaforo:'fin',postes:[18.941,49.248,72.682]})),
   ...cuadra(calle,'JUNÍN','ADOLFO MIER',
     acera(-545.37,1213.41,[
       casa(16.93,'fotoJunin',4.12,'marfil',[],{roof:'zinc',ocupacion:[[.793,.934,.663]]}),
@@ -88,13 +88,13 @@ export const pagadorSur=[
       casa(9.92,'restaurantPagador',4.716,'crema',[],{roof:'tile'}),
       casa(5.83,'farmaciaCinthya',4.724,0xe8d9bc,[],{plainRoof:true,roof:'zinc',sinBajante:true}),
       casa(19.57,'snacksPagador',4.72,0xbf6550,[],{roof:'zinc',ocupacion:[[.314,.363,.398]]}),
-    ],ventas),
+    ],{}),
     acera(-546.82,1284.08,[
       casa(17.32,'cecbolPagador',5.18,'cal',[],{roof:'zinc',sinPlaca:true}),
       casa(11.74,'verdeJuninPagador',7.949,'menta',[],{roof:'zinc'}),
       casa(9.42,'galeriaCenterPagador',5.038,'cal',[],{roof:'zinc',ocupacion:[[.054,.142,.482]]}),
       casa(25.82,'luzPagador',8.34,'cal',[],{roof:'tile'}),
-    ],{...ventas,semaforo:'fin'})),
+    ],{semaforo:'fin'})),
   ...cuadra(calle,'ADOLFO MIER','BOLÍVAR',
     // El chaflán de La Moderna ya viene como arista en la cartografía.
     acera(-562.64,1289.88,[casa(1,'modernaMier',4.57,'cal',[],{ochava:true,customRoof:true,sinBajante:true,sinPlaca:true})],{ochava:true}),
@@ -112,7 +112,7 @@ export const pagadorSur=[
       casa(5.021,'alvarez',4.43,'arena',[],{roof:'zinc',ocupacion:[[.019,.162,.409],[.461,.626,.409],[.833,.983,.409]]}),
       casa(14.508,'galaxia',32.65,'crema',[],{plainRoof:true,ocupacion:[[.291,.368,.781]]}),
       casa(4.31,'rexcellPagador',3.48,0x263d7a,[],{customRoof:true,sinBajante:true,sinPlaca:true}),
-    ],{...ventas,semaforo:'fin',postes:[2.69,16.51,35.919,70.91]}),
+    ],{semaforo:'fin',postes:[2.69,16.51,35.919,70.91]}),
     acera(-574.79,1378.49,[
       campero(26.2,'rojas',['fruta','cerrado','paso','comida','cerrado','cerrado','fruta','fruta','fruta']),
       campero(25.2,'blancas',['fruta','despensa','despensa','despensa','ropa','fruta','paso','cerrado']),
@@ -123,13 +123,13 @@ export const pagadorSur=[
       casa(21.415,'coloniaPagador',4.08,'crema',[],{roof:'zinc'}),
       casa(7.785,'nuevaImagen',13.257,0xe3b78e,[],{plainRoof:true}),
       casa(42.451,'universo',8.77,0xd8a24f,[],{roof:'tile',plainRoof:true,sinBajante:true}),
-    ],{retorno:'inicio',...ventas,postes:[16.114,43.859,67.923,81.437]}),
+    ],{retorno:'inicio',postes:[16.114,43.859,67.923,81.437]}),
     acera(-598.03,1470.05,[
       casa(6.731,'urbanStop',19.174,'cal',[],{plainRoof:true,sinBajante:true}),
       casa(6.574,'pollosPagador',4.331,'cal',[],{roof:'zinc'}),
       casa(16.884,'occidente',11.971,'cal',[],{plainRoof:true,retiro:1.285,sinBajante:true}),
       casa(27.985,'casaVaqueros',7.59,'cal',[],{roof:'zinc',sinBajante:true}),
-    ],{retorno:'inicio',conservar:2,...ventas})),
+    ],{retorno:'inicio',conservar:2})),
   ...cuadra(calle,'SUCRE','MURGUÍA',
     acera(-610.8,1477.38,[
       casa(16.242,'persianasSucre',4.58,'crema',[],{roof:'zinc'}),

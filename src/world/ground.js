@@ -264,11 +264,13 @@ const ACERA = `
             rojo=clamp(dentro+.5,0.,1.);
             suelo*=1.-.3*max(0.,1.-abs(dentro))*min(1.,.012/aa.x);
             // Vecinos que rehicieron su tramo sin teñirlo, paños nuevos, desteñidos o a medio tapar.
-            if(vecino.y<.13||obra.x<.1){rojo=0.;suelo*=.86+.3*obra.y;}
+            // Los del mercado se conservan mejor.
+            float falta=tipo<6.5?.35:1.;
+            if(vecino.y<.13*falta||obra.x<.1*falta){rojo=0.;suelo*=.86+.3*obra.y;}
             else{
-              rojo*=mix(1.,.3+.4*obra.y,step(obra.x,.42));
-              if(obra.y>.84){
-                float tapa=smoothstep(-cana,cana,en.y-.5+(en.x-.5)*(obra.z-.5)*2.4+.05*(grit-.5));
+              rojo*=mix(1.,.3+.4*obra.y,step(obra.x,.42*falta));
+              if(obra.y>.86+.08*step(tipo,6.5)){
+                float tapa=smoothstep(-cana,cana,en.y-.35-.3*obra.x+(en.x-.5)*(obra.z-.5)*1.1+.05*(grit-.5));
                 rojo*=tapa;
                 suelo*=mix(.84+.3*obra.z,1.,tapa);
               }

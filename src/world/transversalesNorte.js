@@ -142,7 +142,7 @@ export const transversalesNorte=[
       casa(8.1,'taller',4.28,'cemento',[local('CERÁMICA','ferreteria','verde',{muestras:true,bandera:'CERÁMICA'}),puerta()]),
       casa(15.3,'balconCorrido',11.48,'rosa',[puerta(),local('CERABOL','ferreteria','azul',{muestras:true,parte:1.8}),puerta('porton')],{marco:0x925a3c}),
       casa(8.4,'adobe',4.19,'cal',[local('COPIA DE LLAVES','ferreteria','blanco',{bandera:'LLAVES'}),puerta()],{zocalo:0x2e7286}),
-    ],{baldosas:true,semaforo:'fin',aparcar:[]})),
+    ],{semaforo:'fin',aparcar:[]})),
   // Últimos retornos antes de la 6 de Agosto. Los tres paños de
   // la avenida siguen usando las fachadas y comercios de la ruta.
   ...cuadra('MONTESINOS',vel,'6 DE AGOSTO',

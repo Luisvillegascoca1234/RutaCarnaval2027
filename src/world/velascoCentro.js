@@ -128,7 +128,7 @@ export const velasco=[
       casa(5.24,'vivaVelasco',4.344,0xd5ded1,[],{customRoof:true,sinBajante:true}),
       casa(14.95,'puntoVelasco',5.442,0xe9d7ae,[],{plainRoof:true,sinBajante:true,ocupacion:[[.633,.752,.958],[.781,.946,.651]]}),
       casa(13.51,'comercialFortaleza',5.79,0xe2c89c,[],{plainRoof:true,sinBajante:true,ocupacion:[[.115,.506,.667]]}),
-    ],{baldosas:true,postes:[7.24,32.4,53.7],sombrillas:[36.72,45.22,56.6],aparcar:[17.2,25.6,32.2,49.3]})),
+    ],{postes:[7.24,32.4,53.7],sombrillas:[36.72,45.22,56.6],aparcar:[17.2,25.6,32.2,49.3]})),
   ...cuadra(calle,'JUNÍN','BOLÍVAR',
     acera(-487.21,1397.61,[
       casa(12.3,'casonaArcos',5.34,'cal',[],{ejes:3,roof:'zinc'}),
