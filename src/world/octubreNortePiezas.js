@@ -1,3 +1,6 @@
+import { marca } from './carpinteria'
+import { MADERA } from './materia'
+
 // Piezas de carpintería y albañilería de la avenida. Las molduras y
 // logotipos pequeños se añaden en el segundo pase de cada celda.
 export const cal = 0xf7f2e5,
@@ -20,6 +23,7 @@ export function revestir(g, h, c, tile = 'piedra', base = 0.13, d = 0.014, paso 
 export function puertaVieja(g, detalle, x, b, h, c = pino, d = 0.045, cuarterones = 3) {
   const { panel, box, frame } = g,
     y = 0.144 + h * 0.5
+  c = marca(MADERA, c)
   const vidrio = h > 2.451 ? 0.402 : 0.28
   if (!detalle) {
     panel(x, y, d, b + 0.15, h + 0.075, oscuro)
