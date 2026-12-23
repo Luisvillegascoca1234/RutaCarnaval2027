@@ -8,6 +8,16 @@ export { marcas } from './ciudadMarcas'
 // Tono del bloque: el de barrio lleva años de tierra y aceite.
 const sur = { tono: 0.62 }, viejo = { tono: 0.7 }, claro = { tono: 0.8 }
 
+// Las dos orillas de tierra de un camino sin aceras: d, del eje al centro de cada una.
+const orillas = (semi, d, ...p) => [1, -1].map(lado => {
+  const fila = [TIERRA, semi]
+  for (let i = 0; i < p.length; i += 2) {
+    const a = Math.max(0, i - 2), b = Math.min(p.length - 2, i + 2), dx = p[b] - p[a], dz = p[b + 1] - p[a + 1], l = Math.hypot(dx, dz)
+    fila.push(p[i] - dz / l * d * lado, p[i + 1] + dx / l * d * lado)
+  }
+  return fila
+})
+
 export const calzadas = [
   // Norte de la Villarroel.
   [HEXAGONAL, 5.8, -209.6, -100.6, -266.7, 137.6, claro],
@@ -20,10 +30,10 @@ export const calzadas = [
   [HEXAGONAL, 15.1, -158, 159.1, -94, 168.5, claro], // Costado del parque
   [HEXAGONAL, 7.4, -361, -153, -366.2, -119, claro], [HEXAGONAL, 5.4, -366.4, -119, -383.9, 24.47, -394.7, 120, claro], // Potosí
   [HEXAGONAL, 8.5, -313.6, -331, -331.1, -273, -353.4, -179.6, claro], // Alameda Potosí
-  [HEXAGONAL, 5, -580, -365.6, -427, -342.5, claro], [HEXAGONAL, 5, -327, -327.4, -319.3, -326.2, -153, -305.2, claro], // Sotomayor
+  [HEXAGONAL, 4.6, -580, -361.5, -427, -341, claro], [HEXAGONAL, 5, -327, -327.4, -319.3, -326.2, -153, -305.2, claro], // Sotomayor
   [HEXAGONAL, 4.9, -329, -270.1, -212, -257, claro], // Pasaje Barrientos
   // Noreste, según las panorámicas; las avenidas, Raika Bakovic y el resto del Barrio Jardín son de asfalto.
-  [HEXAGONAL, 8.7, -317.8, -330, -281.6, -464, claro], // Potosí, de Sotomayor a Santa Cruz
+  [HEXAGONAL, 9.6, -315.2, -328, -281, -464, claro], // Potosí, de Sotomayor a Santa Cruz
   [HEXAGONAL, 5.6, -128.4, -194, -102, -300.1, -97.4, -321.7, -82.4, -372.2, -61, -450, claro], // Prolongación Velasco Galvarro
   [HEXAGONAL, 10, 27, -361, 29.4, -339.6, claro], [HEXAGONAL, 6.1, 27.4, -340.2, 78.8, -327.8, claro], // Costados de la plazuela de la fuente; el sur llega hasta los raíles
   [HEXAGONAL, 6, -721.6, 18.6, -594.4, 18, claro], [HEXAGONAL, 7, -735, -126.7, -587.4, -123, claro], // Oblitas y Lira, de La Paz a Vásquez
@@ -62,7 +72,7 @@ export const calzadas = [
   [HEXAGONAL, 6.5, -844.4, -126.2, -742.4, -124.6, claro], [HEXAGONAL, 4.4, -825.1, 23.1, -729.2, 18.2, claro],
   [HEXAGONAL, 3.8, -215.9, 139.3, -190.3, 27.9, claro],
   [HEXAGONAL, 4.4, -320, -326, -418.1, -339.5, claro], [HEXAGONAL, 5.3, -35.9, -543.6, -83.3, -372.4, claro],
-  [HEXAGONAL, 6.1, -83.3, -371.5, -32.8, -358.2, 66.9, -329.5, claro], [HEXAGONAL, 4.6, -21.6, -361.5, 26.1, -353.9, claro],
+  [HEXAGONAL, 7.2, -83.3, -371.5, -32.8, -358.2, 66.9, -329.5, claro], [HEXAGONAL, 4.8, -18, -366.6, 26, -355, claro],
   [HEXAGONAL, 5, 71.8, 152.1, 28.8, 141.9, 25.3, 138.2, 42, 67.9, 41, 62, -6.9, 51.4, viejo],
   // Este: pasajes paralelos, 1 de Noviembre y Raika Bakovic de León a Herrera.
   [HEXAGONAL, 3.2, 177.3, 478.3, 145.5, 600.2, viejo], [HEXAGONAL, 3.1, 216.4, 488.3, 184.8, 610.3, viejo],
@@ -104,6 +114,7 @@ export const calzadas = [
   [HEXAGONAL, 3.7, -1436.5, 884.5, -1426.6, 782.8, -1427.2, 770.4, -1434, 755.2, -1441.7, 748.6, -1458.1, 716.9, -1472, 693.4, claro],
   [HEXAGONAL, 2.6, -1413, 719.8, -1404.7, 695.7, -1406.1, 682.7, -1411.3, 669.9, -1440.2, 630.5, -1444.4, 623.1, -1444.4, 615.5, -1438.6, 595.9, claro],
   [HEXAGONAL, 4.4, -1459.2, 375.5, -1464.9, 386.3, -1481, 410.1, -1493.8, 425.6, -1506.1, 436.6, -1524.2, 442.5, -1593.3, 442.4, -1599.9, 445.4, -1605.4, 452.4, -1620.5, 478, -1632.2, 491.4, -1666.7, 517.8, -1681.5, 538.1, -1693.6, 547.5, -1676.7, 579.4, -1656.1, 585, claro],
+  ...orillas(4, 9, -1459.2, 375.5, -1464.9, 386.3, -1481, 410.1, -1493.8, 425.6, -1506.1, 436.6, -1524.2, 442.5, -1593.3, 442.4, -1599.9, 445.4, -1605.4, 452.4, -1620.5, 478, -1632.2, 491.4, -1666.7, 517.8, -1681.5, 538.1, -1693.6, 547.5, -1676.7, 579.4, -1656.1, 585),
   [HEXAGONAL, 3.4, -1744.5, 1257.7, -1743.1, 1227.9, -1746.8, 1193.8, -1746.6, 1163.8, -1747.5, 1135.2, -1750.7, 1084.2, -1761.8, 1053.8, -1771.1, 1022.3, claro],
   [HEXAGONAL, 4.6, -1800.3, 1410.3, -1789.1, 1394.5, -1775, 1347.1, -1762.8, 1283, -1758.8, 1271.9, -1750.2, 1260.6, -1745.8, 1258.7, claro],
   [HEXAGONAL, 5.4, -1772.2, 1134.9, -1746.5, 1192.4, claro],
