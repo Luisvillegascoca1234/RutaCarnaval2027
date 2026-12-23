@@ -42,10 +42,11 @@ function masa(m, c, radios, n, talla, { teselas, tono, copa, piso = -0.55, luz =
 }
 
 // ——— Olmo desmochado ———
-// El árbol de las aceras de Oruro: fuste grueso, brazos cortos con cabezas
-// nudosas de tantas podas y una escoba densa de varas claras.
+// El árbol de las aceras de Oruro: fuste grueso y brazos cortos con cabezas
+// nudosas de tantas podas. En verano las varas se cargan de hoja y la copa se
+// cierra; seco enseña la escoba desnuda y corte, los muñones recién podados.
 function olmo(m, o = {}) {
-  const { alto = 6.6, fuste = 2.2, radio = 0.185, brazos = 4, largo = 1.15, abre = 0.8, ancho = 2.6, varas = 1, hoja = 0, corte = 0, porte = 0, follaje = 0 } = o
+  const { alto = 6.6, fuste = 2.2, radio = 0.185, brazos = 4, largo = 1.15, abre = 0.8, ancho = 2.6, corte = 0, porte = 0, seco = 0, tono = [0x93ab58, 0xb4bf68] } = o
   const madera = 0xc6bbae, clara = 0xc8bca6
   const giro = m.r() * TAU, lean = rumbo(m.r() * TAU, 0), inclina = m.entre(0.08, 0.46)
   const eje = (t) => [lean[0] * inclina * t * t + 0.05 * sin(t * 5 + giro), -0.22 + (fuste + 0.22) * t, lean[2] * inclina * t * t + 0.05 * cos(t * 4 + giro)]
@@ -85,95 +86,92 @@ function olmo(m, o = {}) {
     }
   }
 
-  // Escoba en hoja: racimos repartidos por toda la copa, sobre las varas.
-  if (follaje) for (let i = 0; i < 15; i++) {
-    const y = -0.72 + (1.6 * (i + 0.5)) / 15, a = giro + i * AUREO, q = sqrt(1 - y * y) * m.entre(0.58, 0.74), g = ancho * m.entre(0.29, 0.38)
-    masa(m, suma(centro, [cos(a) * q * radios[0], y * 0.7 * radios[1], sin(a) * q * radios[2]]), [g, g * 0.84, g], 30, 0.62, { escama: 0.25, teselas: HOJA.menuda, tono: [0xa3b160, 0xc6c072], copa: centro, piso: -0.8, dentro: 0.35, luz: 0.98, salida: 1, claros: 0.2 })
+  // Racimos por toda la copa: uno oscuro por dentro y otro mayor, claro, encima.
+  if (!seco && !corte) {
+    const n = porte ? 19 : 16
+    for (let i = 0; i < n; i++) {
+      const y = -0.62 + (1.52 * (i + 0.5)) / n, a = giro + i * AUREO, q = sqrt(1 - y * y) * m.entre(0.6, 0.76), g = ancho * m.entre(0.34, 0.45)
+      const c = suma(centro, [cos(a) * q * radios[0], y * 0.74 * radios[1], sin(a) * q * radios[2]])
+      masa(m, c, [g * 0.7, g * 0.56, g * 0.7], 10, 0.84, { teselas: HOJA.menuda, tono, copa: centro, piso: -0.8, dentro: 0.2, luz: 0.72, claros: 0.05 })
+      masa(m, c, [g, g * 0.8, g], 40, 0.64, { escama: 0.3, teselas: HOJA.menuda, tono, copa: centro, piso: -0.8, dentro: 0.46, luz: 0.97, salida: 1, claros: 0.2 })
+    }
   }
 
   for (const [k, [p, dir]] of [...cabezas, ...laterales].entries()) {
     const lateral = k >= cabezas.length ? 0.42 : 1
     if (corte) {
-      // Tras la poda sólo quedan rebrotes delgados, cada uno de un largo.
-      for (let i = 0; i < 17 * m.calidad; i++) {
-        const d = unidad(suma(suma(dir, m.azar(), 1.25), [0, 1, 0], 0.3)), l = 0.16 + 1.02 * m.r() ** 1.7
-        const o = suma(p, unidad(suma(d, m.azar(), 0.5)), radio * 0.42)
-        m.tubo(m.arco(o, d, l, { n: 3, sube: 0.5, tuerce: 0.13 }), [0.011, 0.008, 0.003], { lados: 3, tono: clara, prioridad: m.prioridad(0.1), sombra: 0.8 })
+      // De cada cabeza podada sale en unas semanas un penacho de brotes tiernos.
+      for (let i = 0; i < 9 * m.calidad; i++) {
+        const d = unidad(suma(suma(dir, m.azar(), 1.1), [0, 1, 0], 0.4)), l = 0.3 + 0.75 * m.r()
+        m.tubo(m.arco(suma(p, d, radio * 0.4), d, l, { n: 3, sube: 0.5, tuerce: 0.13 }), [0.012, 0.009, 0.003], { lados: 3, tono: 0x8d8a5c, prioridad: m.prioridad(0.1), sombra: 0.8 })
       }
-      for (let i = 0; i < 4 * m.calidad; i++) {
-        const d = unidad(suma(suma(dir, m.azar(), 0.95), [0, 1, 0], 0.4)), l = m.entre(0.6, 1.25)
-        m.vara(suma(p, d, 0.05), d, l, l * m.entre(0.3, 0.42), HOJA.vara[i % 3], 0xc0ae92, m.entre(0.6, 0.85), { sube: 0.3 })
-      }
+      const g = m.entre(0.5, 0.68), c = suma(suma(p, dir, 0.3), [0, 0.22, 0])
+      masa(m, c, [g, g * 0.86, g], 34, 0.52, { escama: 0.15, teselas: HOJA.menuda, tono, copa: suma(centro, [0, -0.6, 0]), piso: -0.6, dentro: 0.25, luz: 1, salida: 1, claros: 0.3 })
       continue
     }
-    const n = Math.max(2, Math.round(13 * varas * lateral * m.calidad)), tubos = Math.round(5 * lateral * m.calidad)
-    const lanzar = (i, total) => {
+    const varas = seco ? 13 : 3, tubos = Math.round((seco ? 5 : 3) * lateral * m.calidad)
+    const lanzar = () => {
       const d = unidad(suma(suma(dir, m.azar(), 1.08), [0, 1, 0], 0.26 + 0.34 * porte))
       if (d[1] < -0.16) d[1] = -0.05
-      const l = min(3, hasta(p, d, centro, radios)) * m.entre(0.76, 1.08)
-      return [unidad(d), max(0.7, l), i / total]
+      const l = min(3, hasta(p, d, centro, radios)) * (seco ? m.entre(0.76, 1.08) : m.entre(0.6, 0.86))
+      return [unidad(d), max(0.7, l)]
     }
     for (let i = 0; i < tubos; i++) {
-      const [d, l] = lanzar(i, tubos), pts = m.arco(suma(p, d, 0.04), d, l * 0.94, { n: 4, sube: 0.34, tuerce: 0.07 })
-      m.tubo(pts, [0.017, 0.012, 0.004], { lados: 3, tono: clara, prioridad: m.prioridad(0.45), sombra: 0.86 })
+      const [d, l] = lanzar(), pts = m.arco(suma(p, d, 0.04), d, l * 0.94, { n: 4, sube: 0.34, tuerce: 0.07 })
+      m.tubo(pts, seco ? [0.017, 0.012, 0.004] : [0.03, 0.02, 0.006], { lados: 3, tono: seco ? clara : 0x9a8d78, prioridad: m.prioridad(0.45), sombra: 0.86 })
     }
-    for (let i = 0; i < n; i++) {
-      const [d, l] = lanzar(i, n), prioridad = m.prioridad()
-      m.vara(suma(p, d, -0.04), d, l, l * m.entre(0.52, 0.72), HOJA.vara[i % 3], 0xcbbb9f, m.entre(0.72, 1.02), { sube: 0.2, prioridad })
-      // Brotes: hoja nueva suelta, casi amarilla, en la mitad alta.
-      if (hoja) for (let k = 0; k < 4; k++) if (m.r() < hoja * 0.45) {
-        const q = suma(p, unidad(suma(d, [0, 0.2, 0])), l * m.entre(0.42, 0.95)), t = m.entre(0.3, 0.5)
-        const nn = unidad(suma(suma(unidad(resta(q, centro)), [0, 0.5, 0]), m.azar(), 0.2)), e = unidad(suma(d, m.azar(), 0.8))
-        m.hoja(q, unidad(cruz(e, m.azar())).map((v) => v * t * 0.5), e.map((v) => v * t * 0.5), HOJA.brote[0], nn, m.r() < 0.4 ? 0xc9b56e : 0xa9ab62, m.entre(0.7, 1))
-      }
+    for (let i = 0; i < varas * lateral * m.calidad; i++) {
+      const [d, l] = lanzar()
+      m.vara(suma(p, d, -0.04), d, l, l * m.entre(0.52, 0.72), HOJA.vara[i % 3], seco ? 0xcbbb9f : 0x9d957a, m.entre(0.72, 1.02), { sube: 0.2 })
     }
   }
 }
 
 // ——— Varas desde el pie ———
-// Pies múltiples sin desmochar, de copa alta y transparente.
-function varal(m, i) {
-  const pies = 3 + Math.floor(m.r() * 2), giro = m.r() * TAU, centro = [0, 4.7, 0], radios = [1.75, 2.75, 1.7]
+// Pies múltiples sin desmochar, de copa alta y ligera con huecos de cielo.
+function varal(m) {
+  const pies = 3 + Math.floor(m.r() * 2), giro = m.r() * TAU, centro = [0, 4.5, 0], radios = [1.85, 2.75, 1.8], tono = [0xa0b36c, 0xc2c97c]
   for (let i = 0; i < pies; i++) {
     const a = giro + (i * TAU) / pies + m.entre(-0.3, 0.3), pts = m.arco([cos(a) * 0.09, -0.2, sin(a) * 0.09], rumbo(a, m.entre(1.16, 1.36)), m.entre(4.6, 5.8), { n: 8, sube: 0.24, tuerce: 0.06 })
     m.tubo(pts, [0.1, 0.082, 0.06, 0.038, 0.012], { lados: 7, tono: 0xb5a99a, raiz: 0.3 })
-    for (let k = 2; k < 8; k++) for (let j = 0; j < 2; j++) {
-      const p = pts[k], b = a + k * 2.1 + j * 2.7 + m.r(), d = rumbo(b, m.entre(0.75, 1.15)), l = min(2.4, hasta(p, d, centro, radios)) * m.entre(0.7, 1)
-      if (l < 0.4) continue
-      const r = m.arco(p, d, l * 0.86, { n: 4, sube: 0.35, tuerce: 0.08 })
-      m.tubo(r, [0.03 - k * 0.0022, 0.016, 0.004], { lados: 4, tono: 0xb8aa94, prioridad: m.prioridad(0.3) })
-      for (let q = 0; q < 2.4 * m.calidad; q++) {
-        const o = r[1 + (q % 3)], e = unidad(suma(r.fin, m.azar(), 0.62))
-        m.vara(o, e, l * m.entre(0.55, 0.85), l * m.entre(0.36, 0.5), HOJA.vara[(q + k) % 3], 0xc4b599, m.entre(0.66, 0.96), { sube: 0.24 })
-        // El segundo ejemplar ya echó hoja menuda en las puntas.
-        if (i && k > 2) {
-          const c = suma(o, unidad(suma(e, [0, 1, 0], 0.4)), l * m.entre(0.35, 0.75)), t = m.entre(0.26, 0.38), a = unidad(cruz(e, m.azar()))
-          m.hoja(c, a.map((v) => v * t), e.map((v) => v * t), HOJA.menuda[(q + k) % 2], unidad(suma(resta(c, centro), [0, 1, 0])), m.r() < 0.5 ? 0xb5b86c : 0x9ea55c, m.entre(0.8, 1.05))
-        }
-      }
+    for (let k = 2; k <= 8; k++) for (let j = 0; j < (k > 6 ? 1 : 2); j++) {
+      const p = pts[k], b = a + k * 2.1 + j * 2.7 + m.r(), d = rumbo(b, m.entre(0.55, 1.05)), l = min(2.2, hasta(p, d, centro, radios)) * m.entre(0.6, 0.9)
+      if (l < 0.3) continue
+      const r = m.arco(p, d, l, { n: 4, sube: 0.3, tuerce: 0.1 }), g = m.entre(0.46, 0.66)
+      m.tubo(r, [0.03 - k * 0.0022, 0.016, 0.004], { lados: 4, tono: 0xa89a84, prioridad: m.prioridad(0.3) })
+      masa(m, r[4], [g, g * 0.92, g], 14, 0.56, { escama: 0.15, teselas: HOJA.menuda, tono, copa: centro, piso: -0.8, dentro: 0.25, luz: 0.95, salida: 1, claros: 0.25 })
+      if (l > 1) masa(m, r[2], [g * 0.7, g * 0.6, g * 0.7], 5, 0.54, { teselas: HOJA.menuda, tono, copa: centro, dentro: 0.2, luz: 0.8 })
     }
   }
 }
 
 // ——— Pino ———
 // Tronco alto con verticilos irregulares y almohadas de aguja separadas por
-// huecos de cielo, como en la alameda de La Paz.
-function pino(m, { alto = 10.6, ancho = 2.8, desde = 0.24, ralo = 0 } = {}) {
+// huecos de cielo. Los viejos de la avenida La Paz (vieja) alzan la copa, la
+// ensanchan y la cierran: dan sombra a media calzada.
+function pino(m, { alto = 10.6, ancho = 2.8, desde = 0.24, ralo = 0, vieja = 0 } = {}) {
   const giro = m.r() * TAU, lean = rumbo(m.r() * TAU, 0), inclina = m.entre(0.1, 0.5)
   const eje = (t) => [lean[0] * inclina * t * t + 0.09 * sin(t * 4.2 + giro), -0.25 + (alto + 0.05) * t, lean[2] * inclina * t * t + 0.09 * cos(t * 3.6 + giro)]
   const tronco = Array.from({ length: 13 }, (_, i) => eje(i < 3 ? i * 0.035 : 0.07 + (0.9 * (i - 2)) / 10))
-  m.tubo(tronco, (t) => 0.215 * (1.02 - t) ** 0.82 + 0.012, { lados: 11, tono: 0xb7a596, corteza: 1, raiz: 0.36 })
-  const copa = [eje(0.6)[0], alto * 0.56, eje(0.6)[2]], tono = [0x84925f, 0xa9a05e]
-  const pisos = 10
+  m.tubo(tronco, (t) => (vieja ? 0.29 : 0.215) * (1.02 - t) ** 0.82 + 0.012, { lados: 11, tono: 0xb7a596, corteza: 1, raiz: 0.36 })
+  const copa = [eje(0.6)[0], alto * 0.56, eje(0.6)[2]], tono = [0x7b9160, 0xa0a562]
+  const pisos = vieja ? 9 : 10
   for (let i = 0; i < pisos; i++) {
     const t = desde + (0.95 - desde) * ((i + 0.3 * m.r()) / (pisos - 1)), n = i > 7 ? 4 : 5
     // Más ancho hacia un tercio de la copa y con algún brazo que se escapa.
-    const s = (t - desde) / (0.955 - desde), perfil = sin(min(1, 0.3 + s * 1.5) * PI * 0.5) * (1 - s ** 2 * 0.82)
+    const s = (t - desde) / (0.955 - desde), perfil = vieja ? sin(min(1, 0.5 + s * 1.7) * PI * 0.5) * (1 - s ** 2.3 * 0.62) : sin(min(1, 0.3 + s * 1.5) * PI * 0.5) * (1 - s ** 2 * 0.82)
     for (let j = 0; j < n; j++) {
       if (m.r() < 0.1 + ralo) continue
       const a = giro + i * 2.1 + (j * TAU) / n + m.entre(-0.3, 0.3), l = ancho * perfil * m.entre(0.62, 1.18)
       const p = eje(t + m.entre(-0.008, 0.008)), r = m.arco(p, rumbo(a, m.entre(-0.14, 0.12) + s * 0.42), l, { n: 5, sube: 0.26, tuerce: 0.06 })
       m.tubo(r, [0.056 * (1.15 - s), 0.036 * (1.1 - s), 0.01], { lados: 5, tono: 0x8d7868, corteza: 1, prioridad: i % 2 || s > 0.6 ? m.prioridad(0.22) : 0.06, sombra: 0.78 })
+      if (vieja) {
+        // Almohadas anchas y aplastadas que se tocan unas con otras.
+        const g = m.entre(0.86, 1.2) * (0.72 + 0.3 * perfil)
+        masa(m, suma(r[5], [0, 0.1, 0]), [g, g * 0.5, g], 15, 1.02, { teselas: HOJA.aguja, tono, copa, piso: -0.6, dentro: 0.25, luz: 0.92, salida: 1, claros: 0.16 })
+        if (l > 1.5) masa(m, suma(r[3], [0, 0.16, 0]), [g * 0.9, g * 0.44, g * 0.9], 10, 0.98, { teselas: HOJA.aguja, tono, copa, piso: -0.5, dentro: 0.25, luz: 0.76, claros: 0.08 })
+        continue
+      }
       // Ramillas sólo en la mitad de fuera: el arranque queda desnudo.
       const k0 = l > 1.4 ? 2 : 1
       for (let k = k0; k <= 5; k++) for (const lado of k === 5 ? [-1, 0, 1, 0] : [-1, 1, m.r() < 0.5 ? 0 : 1]) {
@@ -184,7 +182,7 @@ function pino(m, { alto = 10.6, ancho = 2.8, desde = 0.24, ralo = 0 } = {}) {
       }
     }
   }
-  masa(m, eje(0.955), [0.34, 0.6, 0.34], 8, 0.9, { teselas: HOJA.aguja, tono, copa, piso: -0.8, dentro: 0.2, luz: 0.95 })
+  masa(m, eje(0.955), vieja ? [1.15, 0.7, 1.15] : [0.34, 0.6, 0.34], vieja ? 26 : 8, 0.9, { teselas: HOJA.aguja, tono, copa, piso: -0.8, dentro: 0.2, luz: 0.95 })
   // Tocones secos bajo la copa.
   for (let i = 0; i < 5; i++) {
     const p = eje(m.entre(0.2, desde + 0.08)), a = m.r() * TAU
@@ -196,7 +194,7 @@ function pino(m, { alto = 10.6, ancho = 2.8, desde = 0.24, ralo = 0 } = {}) {
 // Tronco corto que se reparte en brazos ascendentes, y ramaje plumoso
 // tendido en pisos anchos. Es el árbol grande de la plaza y los colegios.
 function cipres(m, { alto = 10, ancho = 3.6, brazos = 7 } = {}) {
-  const giro = m.r() * TAU, base = 1.5, tono = [0x969d62, 0xb5a466]
+  const giro = m.r() * TAU, base = 1.5, tono = [0x8b9c60, 0xaaa964]
   const pie = [[0, -0.25, 0], [0.01, 0.1, 0.01], [0.03, 0.5, 0.02], [0.03, 1, 0], [0.02, base, 0.02], [0.02, base + 0.5, 0.03]]
   m.tubo(pie, [0.36, 0.34, 0.31, 0.31, 0.3, 0.2], { lados: 13, tono: 0xb39c8a, corteza: 1, raiz: 0.5 })
   const copa = [0, alto * 0.56, 0], radios = [ancho, alto * 0.45, ancho]
@@ -237,7 +235,8 @@ function cono(m, { alto = 3.2, ancho = 0.82 } = {}) {
 
 // ——— Kiswara ———
 // Ramas retorcidas desde muy abajo y copa en sombrilla, abierta por debajo.
-function kiswara(m, { alto = 4.7, ancho = 2.5, fuste = 0.85, tono = [0xb0b766, 0xd6cf7c], corteza = 0xcabdab, radio = 0.15, techo = 0.3, talla = 0.54, teselas = HOJA.ancha, denso = 1 } = {}) {
+function kiswara(m, { alto = 4.7, ancho = 2.5, fuste = 0.85 } = {}) {
+  const tono = [0xa3b06c, 0xc8ca80], corteza = 0xcabdab, radio = 0.15, techo = 0.3
   const giro = m.r() * TAU, lean = rumbo(m.r() * TAU, 0)
   const eje = (t) => [lean[0] * 0.2 * t * t, -0.2 + (fuste + 0.2) * t, lean[2] * 0.2 * t * t]
   m.tubo([0, 0.16, 0.34, 0.58, 0.82, 1].map(eje), [radio * 1.2, radio * 1.02, radio * 0.94, radio * 0.98, radio * 1.06], { lados: 10, tono: corteza, raiz: 0.45 })
@@ -253,14 +252,14 @@ function kiswara(m, { alto = 4.7, ancho = 2.5, fuste = 0.85, tono = [0xb0b766, 0
       const q = m.arco(p, e, s, { n: 3, sube: 0.12, tuerce: 0.16 })
       m.tubo(q, [radio * 0.25, radio * 0.17, 0.008], { lados: 4, tono: corteza, prioridad: m.prioridad(0.2), sombra: 0.86 })
       const g = m.entre(0.52, 0.74) * (ancho / 2.5)
-      masa(m, q[3], [g, g * 0.62, g], 24 * denso, talla, { escama: 0.5, teselas, tono, copa, piso: -0.45, dentro: 0.42, luz: 0.92, claros: 0.24 })
+      masa(m, q[3], [g, g * 0.62, g], 24, 0.54, { escama: 0.5, teselas: HOJA.ancha, tono, copa, piso: -0.45, dentro: 0.42, luz: 0.92, claros: 0.24 })
     }
   }
 }
 
 // ——— Árbol en hoja ———
 // Olmo o fresno con toda la copa: racimos grandes alrededor de las ramas.
-function frondoso(m, { alto = 8, ancho = 2.9, fuste = 2.1, radio = 0.19, tono = [0x99a65e, 0xb9b468], racimos = 15, luz = 0.92 } = {}) {
+function frondoso(m, { alto = 8, ancho = 2.9, fuste = 2.1, radio = 0.19, tono = [0x87a254, 0xabb760], racimos = 15, luz = 0.92 } = {}) {
   const giro = m.r() * TAU, lean = rumbo(m.r() * TAU, 0)
   const eje = (t) => [lean[0] * 0.34 * t * t + 0.05 * sin(t * 5 + giro), -0.22 + (alto * 0.8) * t, lean[2] * 0.34 * t * t]
   const corte = (fuste + 0.22) / (alto * 0.8)
@@ -280,7 +279,7 @@ function frondoso(m, { alto = 8, ancho = 2.9, fuste = 2.1, radio = 0.19, tono = 
 
 // Árbol joven podado en bola, con el fuste derecho y encalado.
 function bola(m, { alto = 3.6, radio = 1.02 } = {}) {
-  const tono = [0x91a35b, 0xb0b266], c = [0.02, alto - radio * 0.98, 0]
+  const tono = [0x86a052, 0xaab95e], c = [0.02, alto - radio * 0.98, 0]
   m.tubo([[0, -0.15, 0], [0.01, 0.14, 0], [0.03, alto * 0.24, 0.01], [0.01, alto * 0.42, 0.02], [0.02, alto - radio * 0.8, 0]], [0.085, 0.066, 0.058, 0.052, 0.04], { lados: 8, tono: 0xb5a797, raiz: 0.34 })
   for (let i = 0; i < 6; i++) {
     const r = m.arco([0.02, c[1] - radio * 0.72, 0], rumbo(i * 1.05 + m.r() * 0.4, 0.7), radio * 0.9, { n: 3, sube: 0.4 })
@@ -316,19 +315,19 @@ function palma(m) {
 
 // alto: medida del modelo. pies: semillas de los ejemplares distintos.
 export const ESPECIES = {
-  olmo: { pies: [11, 29, 47], hacer: (m, i) => olmo(m, [{}, { brazos: 5, abre: 0.92, ancho: 2.9 }, { fuste: 2.55, brazos: 3, largo: 1.45, ancho: 2.35 }, { fuste: 1.95, radio: 0.21, brazos: 5, largo: 1, ancho: 2.75 }][i]) },
-  olmoAlto: { pies: [7, 19], hacer: (m, i) => olmo(m, { alto: 8.8, fuste: [2.4, 2.8, 2.1][i], radio: 0.2, brazos: [4, 5, 4][i], largo: 2.2, abre: 0.62, ancho: 2.6, porte: 0.5 }) },
-  mocho: { pies: [13, 37], hacer: (m, i) => olmo(m, { alto: 5.6, fuste: [2.1, 2.4, 1.9][i], radio: 0.2, brazos: [4, 4, 5][i], largo: 1.4, abre: 0.8, ancho: 2.1, corte: 0.36 }) },
-  brote: { pies: [17, 41], hacer: (m, i) => olmo(m, { fuste: [2.2, 2.5, 2][i], brazos: [4, 5, 4][i], ancho: 2.25, varas: 0.8, hoja: 1.5 }) },
-  olmoVerde: { pies: [31, 49, 77], hacer: (m, i) => olmo(m, { fuste: [2.2, 2.45, 2, 2.3][i], brazos: [4, 4, 5, 3][i], largo: [1.15, 1, 1.05, 1.35][i], ancho: [2.35, 2.2, 2.5, 2.2][i], varas: 0.3, follaje: 1 }) },
+  olmo: { pies: [31, 49, 77], hacer: (m, i) => olmo(m, [{ ancho: 2.7 }, { fuste: 2.45, largo: 1, ancho: 2.5, brazos: 5 }, { fuste: 2, radio: 0.2, largo: 1.05, ancho: 2.9, brazos: 5 }][i]) },
+  olmoAlto: { pies: [7, 19], hacer: (m, i) => olmo(m, { alto: 8.8, fuste: [2.4, 2.8][i], radio: 0.2, brazos: [4, 5][i], largo: 2.2, abre: 0.62, ancho: 2.75, porte: 0.5, tono: [0x8aa556, 0xacba62] }) },
+  mocho: { pies: [13, 37], hacer: (m, i) => olmo(m, { alto: 5.6, fuste: [2.1, 2.4][i], radio: 0.2, brazos: 4, largo: 1.4, ancho: 2.1, corte: 1, tono: [0xa3b95e, 0xc3cc70] }) },
+  // El que no brotó: uno suelto de vez en cuando.
+  seco: { pies: [11], hacer: (m) => olmo(m, { seco: 1 }) },
   varal: { pies: [5, 23], hacer: varal },
-  pino: { pies: [3, 31, 43], hacer: (m, i) => pino(m, [{}, { ancho: 2.1, desde: 0.3 }, { ancho: 2.9, desde: 0.34, ralo: 0.08 }, { alto: 9.8, ancho: 2.7, desde: 0.16 }][i]) },
+  pino: { pies: [3, 31], hacer: (m, i) => pino(m, [{}, { ancho: 2.3, desde: 0.28 }][i]) },
+  pinoAncho: { pies: [43, 71], hacer: (m, i) => pino(m, { alto: [10.4, 11][i], ancho: [3.9, 3.6][i], desde: [0.36, 0.32][i], vieja: 1 }) },
   // Pinos viejos de copa alzada: el fuste pasa de los toldos y de los cables.
   pinoAlto: { pies: [51, 87], hacer: (m, i) => pino(m, { alto: 13, ancho: [3.1, 2.7][i], desde: [0.4, 0.44][i], ralo: 0.04 }) },
   cipres: { pies: [9, 61], hacer: (m, i) => cipres(m, [{}, { ancho: 4.3, brazos: 8 }, { alto: 10.6, ancho: 3.3, brazos: 6 }][i]) },
   cono: { pies: [15, 33], hacer: (m) => cono(m) },
   kiswara: { pies: [21, 57], hacer: (m, i) => kiswara(m, [{}, { fuste: 1.15, ancho: 2.3 }, { fuste: 0.7, ancho: 2.7, alto: 4.4 }][i]) },
-  quenua: { pies: [27, 63], hacer: (m) => kiswara(m, { alto: 3.8, ancho: 1.9, fuste: 0.6, corteza: 0xc07f5e, tono: [0x8f9f66, 0xb3b783], teselas: HOJA.menuda, talla: 0.44, techo: 0.36, denso: 1.1 }) },
   frondoso: { pies: [25, 65], hacer: (m, i) => frondoso(m, [{}, { ancho: 3.2, racimos: 16 }, { alto: 8.6, ancho: 2.6, fuste: 2.5 }][i]) },
   bola: { pies: [35, 73], hacer: (m, i) => bola(m, [{}, { radio: 1.14 }, { alto: 3.8, radio: 0.96 }][i]) },
   palmera: { pies: [45], hacer: palmera },

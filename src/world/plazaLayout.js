@@ -388,7 +388,7 @@ export const CURB_TREES = [
     round2(eastCurbU(v) - 1.45),
     v,
     [10.4, 12.2, 7, 6.8, 7, 9.8, 8.8, 10.6][i],
-    ['cipres', 'pino', 'olmoVerde', 'olmo', 'olmoVerde', 'cipres', 'olmoAlto', 'cipres'][i],
+    ['cipres', 'pino', 'olmo', 'olmo', 'olmo', 'cipres', 'olmoAlto', 'cipres'][i],
   ]),
   // North (Calle Adolfo Mier): 7 trees along v = -38.80
   [-24.5, -38.75, 9.8, 'pino'],
@@ -402,7 +402,7 @@ export const CURB_TREES = [
   [-32.2, -29.0, 9, 'frondoso'],
   [-32.2, -20.5, 10.8, 'cipres'],
   [-32.2, -12.0, 10.2, 'cipres'],
-  [-32.2, -4.5, 6.9, 'olmoVerde'],
+  [-32.2, -4.5, 6.9, 'olmo'],
   [-32.2, 11.5, 8.8, 'olmoAlto'],
   [-32.2, 20.5, 11.8, 'cipres'],
   [-32.2, 29.5, 9, 'frondoso'],
@@ -422,7 +422,7 @@ export const INTERIOR_TREES = [
   [-12.5, -28.0, 11.8, 'pino'],
   [-3.0, -28.2, 9.6, 'cipres'],
   [-6.8, -22.2, 7, 'olmo'],
-  [1.2, -26.8, 7, 'olmoVerde'],
+  [1.2, -26.8, 7, 'olmo'],
   // NE-N (4)
   [24.5, -28.0, 12.2, 'pino'],
   [15.5, -28.2, 10.2, 'cipres'],
@@ -440,22 +440,22 @@ export const INTERIOR_TREES = [
   [-22.2, -19.5, 11.2, 'pino'],
   [-21.8, -11.5, 9.8, 'cipres'],
   [-15.5, -13.2, 6.8, 'olmo'],
-  [-9.2, -5.8, 7, 'olmoVerde'],
+  [-9.2, -5.8, 7, 'olmo'],
   // W-S (4)
   [-22.2, 20.0, 10.4, 'cipres'],
-  [-21.8, 12.0, 7, 'olmoVerde'],
+  [-21.8, 12.0, 7, 'olmo'],
   [-15.5, 13.5, 9.2, 'pino'],
-  [-9.2, 6.2, 6.9, 'olmoVerde'],
+  [-9.2, 6.2, 6.9, 'olmo'],
   // E-N (4)
   [35.2, -19.8, 13.8, 'pino'],
   [34.8, -11.0, 10.6, 'cipres'],
   [28.2, -13.0, 9.4, 'cipres'],
-  [22.8, -5.8, 7, 'olmoVerde'],
+  [22.8, -5.8, 7, 'olmo'],
   // E-S (4)
   [33.2, 18.2, 13.2, 'pino'],
   [33.5, 11.2, 9.8, 'cipres'],
   [27.5, 13.0, 7, 'olmo'],
-  [22.8, 6.2, 7, 'olmoVerde'],
+  [22.8, 6.2, 7, 'olmo'],
 ]
 
 // 9. 12 yuccas: 4 in small fountain parterres + 8 in the 8 main beds.

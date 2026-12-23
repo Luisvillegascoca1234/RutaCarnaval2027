@@ -4,11 +4,11 @@ import { random } from '../path'
 
 // Un solo lienzo para todos los árboles de la ciudad. Dos tiras de corteza a
 // la izquierda, que se repiten hacia arriba, y doce ramilletes: tres varas de
-// olmo, tres de hoja ancha, tres de hoja menuda, dos de aguja y uno de ciprés
-// por parejas de filas. Los tonos son casi neutros: el verde lo pone la malla.
+// olmo, dos de hoja ancha, tres de hoja menuda, dos de aguja y dos de ciprés.
+// Los tonos son casi neutros: el verde lo pone la malla.
 export const LADO = 1024
 export const CORTEZA = { olmo: 0, conifera: 1 }
-export const HOJA = { vara: [0, 1, 2], ancha: [3, 4], menuda: [5, 6], aguja: [7, 8], cipres: [9, 10], brote: [11] }
+export const HOJA = { vara: [0, 1, 2], ancha: [3, 4], menuda: [5, 6, 11], aguja: [7, 8], cipres: [9, 10] }
 // Las coordenadas van en enteros de 16 bits; textura.repeat las devuelve a 0-1.
 export const PASO_UV = 4096
 const { sin, cos, PI, min, max, sqrt } = Math
@@ -98,8 +98,7 @@ function placa(c, x, y, a, b) {
 }
 
 // Vara de olmo: escoba abierta desde el pie, con ramillas alternas.
-function vara(c, r, conHoja) {
-  const hojas = []
+function vara(c, r) {
   const rama = (x, y, a, l, w, nivel) => {
     const pasos = nivel ? 5 : 11
     let u = x, v = y, ang = a
@@ -117,7 +116,6 @@ function vara(c, r, conHoja) {
         const lado = i % 2 ? 1 : -1
         rama(p, q, ang + lado * (0.3 + 0.36 * r()), l * (nivel ? 0.4 : 0.34 - 0.14 * t) * (0.6 + 0.7 * r()), w * 0.5, nivel + 1)
       }
-      if (conHoja && i > 1) hojas.push([p, q, ang + (r() - 0.5) * 2])
       u = p
       v = q
     }
@@ -125,10 +123,6 @@ function vara(c, r, conHoja) {
   c.lineCap = 'round'
   const n = 3
   for (let i = 0; i < n; i++) rama((i - 1) * 3, 0, ((i + 0.5) / n - 0.5) * 0.94 + (r() - 0.5) * 0.14, 170 + 48 * r(), 3.7, 0)
-  for (const [x, y, a] of hojas) {
-    if (r() < 0.42) continue
-    hoja(c, x, y, a, 7 + 7 * r(), 0.38, 150 + 96 * r(), r)
-  }
 }
 
 function hoja(c, x, y, a, l, ancho, luz, r) {
@@ -302,12 +296,11 @@ function pintar(c) {
     c.rect(x + 3, y + 3, 250, 250)
     c.clip()
     c.translate(x + 128, y + 250)
-    if (n < 3) vara(c, r, false)
+    if (n < 3) vara(c, r)
     else if (n < 5) ramillete(c, r, 11, 17, 0.27, 104)
-    else if (n < 7) ramita(c, r)
+    else if (n < 7 || n === 11) ramita(c, r)
     else if (n < 9) aguja(c, r)
-    else if (n < 11) ciprés(c, r)
-    else vara(c, r, true)
+    else ciprés(c, r)
     c.restore()
   }
   // El color de la hoja sigue, casi transparente, por fuera de cada recorte.

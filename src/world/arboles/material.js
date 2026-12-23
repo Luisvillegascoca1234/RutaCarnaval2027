@@ -27,7 +27,7 @@ const color = `
 #include <color_fragment>
 if (vEsHoja > .5) {
   // La primera fila del atlas son varas secas: sólo varían en claridad.
-  vec3 matiz = mix(vec3(.95, 1.01, 1.), vec3(1.17, 1.02, .74), vArbol.x);
+  vec3 matiz = mix(vec3(.86, 1., .95), vec3(1.1, 1.06, .66), vArbol.x);
   diffuseColor.rgb *= mix(matiz, vec3(1.), step(.75, vMapUv.y)) * vArbol.y;
 } else {
   diffuseColor.rgb *= mix(1., vArbol.y, .5);

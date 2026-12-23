@@ -23,9 +23,9 @@ const revoltijo = (x, z) => {
 
 // Proporción de pies encalados y matiz de cada especie: [cal, desde, hasta].
 const RASGOS = {
-  olmo: [0.72, 0.2, 0.75], olmoAlto: [0.8, 0.2, 0.75], mocho: [0.55, 0.2, 0.7], brote: [0.6, 0.3, 0.9], olmoVerde: [0.72, 0.15, 0.7], varal: [0, 0.15, 0.6],
-  pino: [0.75, 0.05, 0.5], pinoAlto: [0.7, 0.05, 0.5], cipres: [0.6, 0.1, 0.6], cono: [0, 0.05, 0.4], kiswara: [0.12, 0.2, 0.75], quenua: [0.1, 0.2, 0.6],
-  frondoso: [0.85, 0.15, 0.7], bola: [0.9, 0.1, 0.6], palmera: [0, 0.4, 0.6], palma: [0, 0.3, 0.6],
+  olmo: [0.72, 0.1, 0.95], olmoAlto: [0.8, 0.1, 0.8], mocho: [0.55, 0.4, 1], seco: [0.6, 0.3, 0.7], varal: [0, 0.3, 0.9],
+  pino: [0.75, 0.05, 0.5], pinoAncho: [0.8, 0.05, 0.55], pinoAlto: [0.7, 0.05, 0.5], cipres: [0.6, 0.1, 0.7], cono: [0, 0.05, 0.4], kiswara: [0.12, 0.2, 0.8],
+  frondoso: [0.85, 0, 0.75], bola: [0.9, 0.1, 0.6], palmera: [0, 0.4, 0.6], palma: [0, 0.3, 0.6],
 }
 const matriz = new T.Matrix4(), lugar = new T.Vector3(), giro = new T.Quaternion(), talla = new T.Vector3(), eje = new T.Vector3(0, 1, 0)
 
