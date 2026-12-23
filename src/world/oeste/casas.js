@@ -63,7 +63,7 @@ export const pano = (g, a0, a1, y0, y1, c, d, tile) => g.panel((a0 + a1) / 2, (y
 // atravesar la fachada de la otra calle.
 export function planta(g, a0, a1, fondo) {
   const { W, w } = g, L = w.limites ?? {}, primero = a0 < .05, ultimo = a1 > W - .05, b = a1 - a0
-  let D = fondo
+  let D = min(fondo, L.fondo ?? fondo)
   // Tangente del recorte en cada extremo: la que impone la arista contigua o la
   // media vuelta de la esquina anotada en la tabla.
   const [ei = 0, ef = 0] = g.p.oe.esq ?? []

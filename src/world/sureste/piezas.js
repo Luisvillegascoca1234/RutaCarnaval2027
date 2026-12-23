@@ -348,7 +348,9 @@ export function casaSe(g, detalle) {
     } else if (t === 'W') {
       // Cuerpo que asoma detrás: s0, s1, alto, profundidad inicial y final; con !v, ventanas en sus cuatro caras.
       if (detalle) continue
-      const [, , h, d0, d1] = q, k = c ?? 0xb5714f
+      // En una manzana estrecha acaba antes de la fachada que mira a la calle de atrás.
+      const tope = 1.5 - (g.w.limites?.manzana ?? 99), [, , h, d0] = q, d1 = Math.max(q[4], tope), k = c ?? 0xb5714f
+      if (d0 - d1 < 2) continue
       for (const [x0, e0, x1, e1] of [[a, d0, b, d0], [b, d0, b, d1], [b, d1, a, d1], [a, d1, a, d0]]) {
         const w = Math.hypot(x1 - x0, e1 - e0), l = g.plano(x0, e0, x1, e1)
         if (o.includes('l')) l.mosaico(w / 2, h / 2, 0, w, h, obra, 'ladrillo', 2.4, 2.4)

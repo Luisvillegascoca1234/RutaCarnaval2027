@@ -49,6 +49,7 @@ import { potosi } from './potosi'
 import { ochavas } from './ochavas'
 import { plazaPlots } from './frentePlaza'
 import { nearest } from './path'
+import { limitesLote } from './fondoManzana'
 import { originalRing } from './lineaMunicipal'
 import { splitFrontage } from './frontage'
 import { octubre } from './octubre'
@@ -172,15 +173,6 @@ export function surveyedLots(ring,i,edge,seed) {
   const n=a?.conservar||1
   const min=keepStart ? edges[n] : 0
   let end=keepEnd ? edges.at(-1-n) : d
-  // En una esquina aguda la medianera puede atravesar el frente vecino
-  // incluso con un retranqueo fijo. Proyectar las dos aristas contiguas
-  // en el plano del lote da el límite interior a cada profundidad.
-  function pendiente(origen,destino,signo) {
-    const [a,b]=ring[origen%ring.length], [c,f]=ring[destino%ring.length]
-    const h=(f-b)*u-(c-a)*v
-    return h>.001?Math.max(0,signo*((c-a)*u+(f-b)*v)/h):0
-  }
-  const inicio=pendiente(i,i+ring.length-1,1), fin=pendiente(i+1,i+2,-1)
   const scale=(end-min)/row.reduce((sum,item)=>sum+item.width,0)
   const lots=(invert?[...row].reverse():row).map((f,k)=>{
     const width=f.width*scale
@@ -189,10 +181,15 @@ export function surveyedLots(ring,i,edge,seed) {
     const X=x+u*t,Z=z+v*t,n=nearest(X,Z)
     const first=k===0 && !keepEnd, last=k===row.length-1 && !keepStart
     const front=a ? {...f,calle:a.calle,izquierda:first&&left,derecha:last&&right} : f
+    // En una esquina aguda la medianera puede atravesar el frente vecino
+    // incluso con un retranqueo fijo, y en una manzana estrecha la casa
+    // entera asomaría en la calle de atrás.
+    const limites=limitesLote(ring,i,end,end+width)
+    if(a && limites.fondo<(f.fondo??Math.min(7.5,width*.8)))front.fondo=limites.fondo
     return {
       x:X,z:Z,u,v,width,front,h:front.h,plainRoof:front.plainRoof,
       start:last,end:first,
-      limites:{inicio,fin,izq:Math.max(end,0),der:Math.max(d-end-width,0)},
+      limites,
       m:n.meter,dist:n.dist,seed:(seed+14633*k)>>>0,
     }
   })

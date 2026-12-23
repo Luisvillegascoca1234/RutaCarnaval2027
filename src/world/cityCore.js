@@ -1,6 +1,7 @@
 import { calzadaCuesta } from './calzadaCuesta'
 import { enBordePagador } from './pagadorSurDetalle'
 import { medianeras } from './medianeras'
+import { limitesLote } from './fondoManzana'
 import { suelosZonas } from './zonas'
 import { muroVillarroel } from './distribuidorVillarroel'
 import { enJardinAnglo } from './predioAnglo'
@@ -335,7 +336,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
       if (isZoneLoaded(key)) frontFace((fronts[key] ??= new Batch()), pt, w)
     }
     if (w.front.customBlock) return
-    const { dz, inicio: corteA, fin: corteB } = medianeras(w), limites = w.limites
+    const { dz, inicio: corteA, fin: corteB } = medianeras(w)
     const footprint = [
       [-s, -0.035],
       [s, -0.035],
@@ -369,7 +370,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
         h / 6.8,
       )
     }
-    const cortes = limites && (corteA > 0 || corteB > 0) ? [corteA, corteB] : undefined
+    const cortes = corteA > 0 || corteB > 0 ? [corteA, corteB] : undefined
     rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850, cortes)
     return
   }
@@ -395,7 +396,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
   // En una esquina cada casa llega hasta la bisectriz. Una caja completa
   // taparía el frente de la casa que da a la otra calle.
   const [ia, ib] = w.ingletes || [0, 0]
-  const dz = Math.min(7, s * 1.6, ia + ib ? (width * 0.86) / (ia + ib) : 7)
+  const dz = Math.min(7, s * 1.6, w.limites?.fondo ?? 7, ia + ib ? (width * 0.86) / (ia + ib) : 7)
   if (ia + ib > 0) {
     const planta = [[-s, -0.12], [s, -0.12], [s - ib * dz, -dz], [-s + ia * dz, -dz]]
     stone.set(wallPalette[style])
@@ -879,6 +880,7 @@ export function createCityCore(scene, options = {}) {
             end: j === n - 1,
             width: edges[j + 1] - edges[j],
             ingletes: [j ? 0 : inglete(ring, i), j < n - 1 ? 0 : inglete(ring, i + 1)],
+            limites: limitesLote(ring, i, edges[j], edges[j + 1]),
             ...sortearLote(sorteo, X, Z),
           }
           if (isleta) continue // conservar la serie de semillas del resto de la ciudad

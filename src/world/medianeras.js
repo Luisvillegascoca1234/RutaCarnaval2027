@@ -6,6 +6,7 @@ export function medianeras(w) {
   const { width, limites } = w, s = width / 2
   let dz = w.front.fondo ?? (w.m < 170 && w.m > 76 && w.side < 0 && w.dist < 14 ? 0.32 : Math.min(7.5, s * 1.6))
   if (limites) {
+    if (limites.fondo) dz = Math.min(dz, limites.fondo)
     if (limites.inicio) dz = Math.min(dz, (limites.izq + width * 0.84) / limites.inicio)
     if (limites.fin) dz = Math.min(dz, (limites.der + width * 0.84) / limites.fin)
   }
