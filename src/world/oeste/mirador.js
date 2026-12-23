@@ -1,7 +1,7 @@
 import { ventana } from '../carpinteria'
 import { random } from '../path'
 import { tinte } from '../piezasBolivarEste'
-import { mata, remiendo } from '../fachadasMurguiaColegios'
+import { mata } from '../fachadasMurguiaColegios'
 import { caja, cantos, elige, pano, terreno } from './casas'
 
 // Mirador de la Washington, acera sur: desde la calle se ven los tejados de abajo
@@ -61,7 +61,7 @@ function miradorWashOe(g, detalle) {
   // Mampostería a la vista; la coronación queda rota.
   for (let k = 0, n = 6; k < n; k++) { const a = casa[0] + (casa[1] - casa[0]) * k / n, b = casa[0] + (casa[1] - casa[0]) * (k + 1) / n, t = max(T(a), T(b)); cantos(g, r, a, b, min(T(a), T(b)) - .05, t + 1.42 + .05 * k, .012) }
   cantos(g, r, A(4.7), casa[0], T(A(5)) - .05, T(A(5)) + .6, .012)
-  for (let a = 1.6; a < 24.5; a += .5 + .7 * r()) { if (a > 5.4 && a < 14.7) { if (r() < .6) caja(g, A(a), A(a) + .3 + .3 * r(), Y0 + (Y1 - Y0) * (a - 5.6) / 9 - .12, Y0 + (Y1 - Y0) * (a - 5.6) / 9 + .1 + .1 * r(), -.4, .02, elige(r, [0xa88f66, 0x8c7657, 0xb9a27c])) } else remiendo(g, A(a), T(A(a)) + .3, .4 + .5 * r(), .2 + .2 * r(), elige(r, [0x8d7258, 0xb99f80, 0x98806a]), .02, a * 5) }
+  for (let a = 1.6; a < 24.5; a += .5 + .7 * r()) { if (a > 5.4 && a < 14.7) { if (r() < .6) caja(g, A(a), A(a) + .3 + .3 * r(), Y0 + (Y1 - Y0) * (a - 5.6) / 9 - .12, Y0 + (Y1 - Y0) * (a - 5.6) / 9 + .1 + .1 * r(), -.4, .02, elige(r, [0xa88f66, 0x8c7657, 0xb9a27c])) } }
   for (let k = 0; k < 9; k++) { const a = A(6 + 8 * r()); caja(g, a, a + .24, Y0 - .5 - r(), Y0 - .3, -1 - 2 * r(), -1.3 - 2 * r(), 0x9a8a72) }
   mata(g, false, A(3), T(A(3)) - .2, -1.2, .5, .7, 0x7a7a45); mata(g, false, A(15.2), T(A(15.2)) - .1, .12, .3, .45, 0x6f7c42)
 }
@@ -143,7 +143,6 @@ function bajadaWashOe(g, detalle) {
     return
   }
   for (let k = 0; k < 7; k++) panel(2.9 * s - .6 + k * .2, h - 1.25, .07, .035, .84, 0x6f726f)
-  for (let k = 0; k < 7; k++) remiendo(g, (.5 + 13 * r()) * s, T(W * k / 7) + .5 + .4 * r(), .5 + .8 * r(), .3 + .3 * r(), elige(r, [0x958c80, 0xb8ae9f]), .02, k * 9)
 }
 function gradasWashOe(g, detalle) {
   const { W, quad } = g, T = terreno(g), n = round(W / 3)

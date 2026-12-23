@@ -1,4 +1,5 @@
 import { random } from './path'
+import { PIEDRA, ROCA } from './oeste/materia'
 
 export const cal=0xf4ecda, rojo=0xa33c39, terracota=0xaa5449, guinda=0x7e3332
 export const hierro=0x383c3b, marfil=0xe7d6bc, piedra=0xa99a87, ocre=0xba8651
@@ -50,15 +51,18 @@ export function sillares(g,a,b,base,alto,semilla,agujeros=false,paso=.394){
   const r=random(semilla),m=Math.ceil((alto-base)/paso),n=Math.ceil(W/(paso*1.54))
   const tintes=[0xa49986,0xa69d8c,0x9c927c,0xb19f88,0xb9aa91,0x988d78,0xb39c7d,0x958779]
   const p=(s,y,d=0)=>[a[0]+(s*dx+d*dz)/W,y,a[1]+(s*dz-d*dx)/W]
-  paño(p(0,base),p(W,base),p(W,alto),p(0,alto),0x80715d)
+  // Con materia, el muro es mampostería continua y sólo quedan los mechinales.
+  if(g.materia)paño(p(0,base),p(W,base),p(W,alto),p(0,alto),0x9c8f7c,PIEDRA)
+  else paño(p(0,base),p(W,base),p(W,alto),p(0,alto),0x80715d)
   for(let j=0;j<m;j++){
     const y=base+(alto-base)*j/m,h=(alto-base)/m
     let l=0
     for(let i=0;i<n;i++){
       const u=i===n-1?W:W*(i+1+(j%2?.164:-.164)+(r()-.5)*.403)/n
       const d=.006+r()*.016
-      paño(p(l+.014,y+.013,d),p(u-.017,y+.008,d),p(u-.009,y+h-.021,d),p(l+.022,y+h-.012,d),
-        tintes[Math.floor(r()*tintes.length)])
+      const tinte=tintes[Math.floor(r()*tintes.length)]
+      if(!g.materia)paño(p(l+.014,y+.013,d),p(u-.017,y+.008,d),p(u-.009,y+h-.021,d),p(l+.022,y+h-.012,d),
+        tinte)
       if(agujeros&&i%5===j%4&&j%3===2&&j<m-1){
         const x=(l+u)/2
         paño(p(x-.063,y,.024),p(x+.079,y,.024),p(x+.091,y+.14,.024),p(x-.081,y+.16,.024),0x38332c)
@@ -70,6 +74,8 @@ export function sillares(g,a,b,base,alto,semilla,agujeros=false,paso=.394){
 
 // Roca expuesta sobre la que se apoyan la plataforma y las gradas.
 // El perfil exterior y la línea de coronación comparten la misma malla.
+// La peña con materia lleva casi un solo tono: las vetas las pone el acabado.
+const medio=t=>[[16,0xa0],[8,0x84],[0,0x66]].reduce((q,[k,m])=>q|Math.round(m+((t>>k&255)-m)*.3)<<k,0)
 export function roca(g,a,b,y,altos,vuelo,semilla){
   const r=random(semilla),n=altos.length-1,m=6
   const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)
@@ -84,10 +90,11 @@ export function roca(g,a,b,y,altos,vuelo,semilla){
   for(let j=1;j<=m;j++){
     const alto=hilera(j)
     for(let i=0;i<n;i++){
-      const c=tonos[Math.floor(tonos.length*r())]
+      const elegir=()=>{const t=tonos[Math.floor(tonos.length*r())];return g.materia?medio(t):t}
+      const c=elegir()
       const A=bajo[i],B=bajo[i+1],C=alto[i+1],D=alto[i]
-      g.paño(A,B,C,A,c)
-      g.paño(A,C,D,A,(i+j)%3?c:tonos[Math.floor(tonos.length*r())])
+      g.paño(A,B,C,A,c,ROCA)
+      g.paño(A,C,D,A,(i+j)%3?c:elegir(),ROCA)
     }
     bajo=alto
   }
