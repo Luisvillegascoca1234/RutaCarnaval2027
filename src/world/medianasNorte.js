@@ -568,16 +568,35 @@ function medianasFlores(conjunto) {
   )
 }
 
-// Jardinera escalonada de Potosí norte (Barrientos a Facultad Técnica): murete
-// salmón de tapa volada, cuerpo central más alto y encalado, arbustos bajos, pinos y luminarias dobles.
+// Jardinera escalonada de Potosí: murete salmón de esquinas redondas con la tapa
+// volada y decolorada, y en medio un cuerpo más alto de tapa encalada.
+export function jardineraPotosi(g, c, len, hw, h, lenAlto, hwAlto, hAlto, sem, i, verde = pasto) {
+  const { prisma, muro } = piezas(g)
+  const movil = isPhone()
+  prisma(c, 0, 0, len + 0.24, 0.1, hw * 2 + 0.24, M.losa, 0xb3a896, { abajo: 0.72 })
+  muro(redondeado(c, len - 0.2, hw * 2 - 0.2, 0.42, movil ? 3 : 6), {
+    h, f: 0.2, col: (j) => salmones[(j * 5 + i) % 6], pie: 0.8, s0: sem,
+    tapa: { h: 0.075, vuelo: 0.045, col: (j) => tapasPotosi[Math.floor(ruido(sem + j * 3.1) * 5)] }, dentro: h,
+  })
+  // La tierra queda a ras de la tapa: un escalón mayor hace dientes en la sombra.
+  g.caja(c, h + 0.025, 0, len - 0.34, 0.06, hw * 2 - 0.34, verde)
+  // Trazos de cal que marcan la tapa
+  for (const k of lados) for (const q of [-0.36, 0.02, 0.34]) prisma(c + q * len, h + 0.02, k * (hw - 0.1), 0.09, 0.06, 0.302, M.murete, 0xd8cfc1, { caras: movil ? (k > 0 ? 'ft' : 'dt') : 'fdt' })
+  muro(redondeado(c, lenAlto - 0.1, hwAlto * 2 - 0.2, 0.4, movil ? 1 : 2, movil ? 1 : 4), {
+    y0: h, h: hAlto - h, f: 0.2, col: (j) => salmones[(j * 5 + i + 2) % 6], pie: 0.9, s0: sem + 9,
+    tapa: { h: 0.08, vuelo: 0.035, col: (j) => (j % 3 ? 0xd9d1c3 : 0xcdc3b3) }, dentro: hAlto,
+  })
+  g.caja(c, hAlto + 0.025, 0, lenAlto - 0.3, 0.06, hwAlto * 2 - 0.3, verde)
+}
+
+// Tramos de Barrientos a la Facultad Técnica, con arbustos bajos, pinos y luminarias dobles.
 function tramoPotosi(L, bahias, pinos = []) {
   const paso = L / bahias
   return (obstaculo, arbol) => {
     for (let s = 0.2; s < L - 0.1; s += 0.65) obstaculo(s, 0, 0.92)
     for (const s of pinos) arbol(s, 0, 6.8 + (s % 2.4), 'pine')
     return (g) => {
-      const { caja, tubo, globo, viga } = g
-      const { prisma, muro } = piezas(g)
+      const { tubo, globo } = g
       const hw = 0.76
       const h = 0.44
       const hAlto = 0.74
@@ -587,22 +606,8 @@ function tramoPotosi(L, bahias, pinos = []) {
         const c = (a + b) * 0.5
         const len = paso - 1.15
         const sem = L * 1.7 + i * 23
-        prisma(c, 0, 0, len + 0.24, 0.1, hw * 2 + 0.24, M.losa, 0xb3a896, { abajo: 0.72 })
-        // Cuerpo bajo de esquinas redondas, con la tapa salmón que vuela y se decolora
-        muro(redondeado(c, len - 0.2, hw * 2 - 0.2, 0.42, isPhone() ? 3 : 6), {
-          h, f: 0.2, col: (j) => salmones[(j * 5 + i) % 6], pie: 0.8, s0: sem,
-          tapa: { h: 0.075, vuelo: 0.045, col: (j) => tapasPotosi[Math.floor(ruido(sem + j * 3.1) * 5)] }, dentro: h,
-        })
-        caja(c, h - 0.005, 0, len - 0.34, 0.06, hw * 2 - 0.34, pasto)
-        // Trazos de cal que marcan la tapa
-        for (const k of lados) for (const q of [-0.36, 0.02, 0.34]) prisma(c + q * len, h + 0.02, k * (hw - 0.1), 0.09, 0.06, 0.302, M.murete, 0xd8cfc1, { caras: isPhone() ? (k > 0 ? 'ft' : 'dt') : 'fdt' })
-        // Cuerpo central escalonado, de tapa encalada
         const lenUp = Math.min(5.6, len * 0.28)
-        muro(redondeado(c, lenUp - 0.1, hw * 1.88 - 0.2, 0.4, isPhone() ? 1 : 2, isPhone() ? 1 : 4), {
-          y0: h, h: hAlto - h, f: 0.2, col: (j) => salmones[(j * 5 + i + 2) % 6], pie: 0.9, s0: sem + 9,
-          tapa: { h: 0.08, vuelo: 0.035, col: (j) => (j % 3 ? 0xd9d1c3 : 0xcdc3b3) }, dentro: hAlto,
-        })
-        caja(c, hAlto - 0.005, 0, lenUp - 0.3, 0.06, hw * 1.88 - 0.3, pasto)
+        jardineraPotosi(g, c, len, hw, h, lenUp, hw * 0.94, hAlto, sem, i)
         // Arbustos bajos ordenados (sin dodecaedros gigantes)
         for (let j = 0; j < 6; j++) {
           const s = a + 2.1 + j * ((paso - 4.2) / 5)

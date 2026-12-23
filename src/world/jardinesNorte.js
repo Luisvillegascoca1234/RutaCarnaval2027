@@ -11,7 +11,7 @@ import { pasarelaBelzu } from './pasarelaBelzu'
 import { islaPlayaEstacion } from './playaEstacion'
 import { plazaIngavi } from './octubreSurIngavi'
 import { alamedaVillarroel } from './potosiNorteAlameda'
-import { medianasNorte } from './medianasNorte'
+import { jardineraPotosi, medianasNorte } from './medianasNorte'
 import { altitude, alzaOeste, divideGrade } from './grade'
 import { paseoConchupata } from './conchupata'
 import { escalinataMontesinos } from './escalinataMontesinos'
@@ -33,6 +33,7 @@ import { castroPadilla } from './plazuelaPadilla'
 import * as T from 'three'
 import {random} from './path'
 import { cara, loteNorte } from './noreste/acabados'
+import { CHAPA, HIERRO } from './materia'
 
 // Las huellas públicas incluyen las dos alamedas y las plazuelas,
 // pero no los macizos interiores, los asientos ni el quiosco.
@@ -587,20 +588,10 @@ function paseoPotosi(obstaculo,arbol) {
   return g=>{
     const {caja,tubo,globo,viga}=g
     const r=random(49115)
-    const lamp=0xabb0a7,pintura=0xa85841
+    const lamp=CHAPA|0xabb0a7,pintura=HIERRO|0xa85841
     for(let i=0;i<5;i++){
       const a=17.628*i
-      jardin(g,a+.84,a+16.765,0,.692,.496,.029,false,0x829957)
-      for(const k of lados){
-        caja(a+8.8,.27,k*.701,14.41,.238,.044,0x995441)
-        caja(a+8.8,.422,k*.719,14.66,.045,.04,0xd98974)
-        caja(a+8.8,.519,k*.711,15.922,.066,.197,0xb55c53)
-      }
-      jardin(g,a+7.451,a+10.122,0,.599,.299,.513,false)
-      for(const k of lados) {
-        caja(a+8.79,.784,k*.611,2.711,.138,.171,cal)
-        caja(a+8.79,.622,k*.61,.232,.476,.214,cal)
-      }
+      jardineraPotosi(g,a+8.8,17.31,.692,.45,3.87,.6,.735,i*23+90,i,0x829957)
       for(const s of [a+2.436,a+5.061,a+8.786,a+12.384,a+15.817]){
         if(s>40&&s<43||s>59&&s<62||s>80&&s<82)continue
         const y=s===a+8.786?.813:.496,h=.9+.363*r()
@@ -614,7 +605,7 @@ function paseoPotosi(obstaculo,arbol) {
     }
     for(const s of [1.172,31.813,63.814,87.219]){
       tubo(s,4.142,0,.082,8.104,pintura)
-      tubo(s,.951,0,.121,1.477,0x8d3e32)
+      tubo(s,.951,0,.121,1.477,HIERRO|0x8d3e32)
       for(const k of lados){
         viga([s,8.09,0],[s,8.311,k*1.378],.074,lamp)
         caja(s,8.299,k*1.473,.398,.19,.764,lamp)
