@@ -148,7 +148,7 @@ function municipio(g,detail){
 }
 
 function luzio(g,detail) {
-  const {W,H,panel,box,band,frame,grille,quad,label,lamp,r}=g
+  const {W,H,panel,box,band,frame,grille,quad,label,lamp}=g
   const plaster=0xe9e6e0,trim=0xc8c6b8,navy=0x273e73
   if(!detail){
     panel(W/2,H/2,.002,W,H,plaster,'estuco')
@@ -186,13 +186,6 @@ function luzio(g,detail) {
       for(const f of [.61,-.34])panel(x,y+f,.251,W/8-.133,.04,white)
     }
     panel(x,3.9,.106,.074,.52,trim)
-  }
-  for(let j=0;j<71;j++){
-    const x=.6+r()*(W-1.2),y=[4.716,7.692,10.88][j%3]+(r()-.5)*.49
-    for(let k=0;k<7;k++){
-      const a=x+(r()-.5)*.78,b=y+(r()-.5)*.232,w=.052+r()*.257,h=.026+r()*.113
-      quad([a-w,b,.024],[a-w*.33,b-h,.024],[a+w,b+h*.15,.024],[a,b+h,.024],k%3?0xb3a89d:0xcabfb3)
-    }
   }
   for(const side of sides){
     grille(W*(.374+side*.073),1.381,.236,W*.079,2.432,.194,0xa2a699)
@@ -241,7 +234,7 @@ function luzio(g,detail) {
 
 function palais(g,detail) {
   const {W,H,box,panel,arch,band,round,quad,label,railing,ring}=g
-  const salmon=0xe6a278, pink=MOLDURA|0xda9687, cornice=MOLDURA|0xf3debf,shutter=0x655047
+  const salmon=0xe6a278, pink=0xc48f8c, cornice=MOLDURA|0xf3debf,shutter=0x655047
   const b=W/5
   if(!detail){
     panel(W/2,H/2,.001,W,H,salmon,'cemento')
@@ -268,13 +261,13 @@ function palais(g,detail) {
       if((!i&&s<0)||(i===5&&s>0)) continue
       const a=x+s*.27,d=i===0||i===5?.609:.994
       if(!detail){
-        box(a,.632,d,.531,1.236,.657,PIEDRA|0x968677)
-        round(a,1.153,4.777,d,.213,pink,.185,12)
+        box(a,.632,d,.531,1.236,.657,PIEDRA|0x8f8c84)
+        round(a,1.153,4.777,d,.213,pink,.185,20)
         box(a,4.918,d,.529,.264,.548,cornice)
         box(a,5.124,d,.597,.165,.606,white)
       }else{
         for(const y of [1.158,1.249,4.526,4.619,4.756])
-          round(a,y,y+.082,d,.253,white,.243,12)
+          round(a,y,y+.082,d,.253,white,.243,20)
         roseta(g,a,4.91,d+.311,.237)
         for(const s of sides){
           ring(a+s*.196,4.987,d+.318,.078,.073,.038,white,9)
