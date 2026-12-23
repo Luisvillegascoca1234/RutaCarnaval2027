@@ -1,4 +1,5 @@
-import { HIERRO, TELA, Tinta } from './materia'
+import { pasta } from './carpinteria'
+import { CHAPA, HIERRO, MADERA, TABLA, TELA, Tinta } from './materia'
 import { random } from './path'
 import { lantern } from './lantern'
 import { swatches } from './materialesCentro'
@@ -21,6 +22,19 @@ const suerte = (x, y, z) => {
   return t - Math.floor(t)
 }
 
+// Un listón suelto se reconoce por su tamaño y su color: barra de hierro o
+// madera, con la veta a lo largo. Los claros quedan como los pida cada casa.
+const liston = (c, b, h, fondo = 0) => {
+  const largo = Math.max(b, h, fondo)
+  if (largo < .5 || b + h + fondo - largo - Math.min(b, h, fondo) > .17) return c
+  if (c < 1 << 24) {
+    const m = pasta(c)
+    if (m === CHAPA) return c
+    c |= m
+  }
+  return c >>> 24 === MADERA >>> 24 && h < largo ? c - MADERA + TABLA : c
+}
+
 // Coordenadas de alzado en metros. x=0 a la izquierda al mirar desde la
 // calle. d positivo sobresale hacia la acera. Se acumula en las mismas
 // mallas de cada celda, sin objetos de escena por ventana o por letra.
@@ -36,11 +50,11 @@ export function alzado(w, models, paint, signs, text) {
     return alzado({...w,start:false,end:false,limites:undefined,x,z,width,u:2*(a-x)/width,v:2*(b-z)/width,front:{...w.front,retiro:0}},models,paint,signs,text)
   }
   const box = (a, y, d, width, h, depth, c, pitch = 0) =>
-    models.box(...pt(a, y, d), width, h, depth, c, yaw, pitch)
+    models.box(...pt(a, y, d), width, h, depth, liston(c, width, h, depth), yaw, pitch)
   const quad = (a, b, c, d, col) => models.quad(pt(...a), pt(...b), pt(...c), pt(...d), tint.set(col))
   const panel = (a, y, d, width, h, col, tile) => {
     const l = a - width / 2, r = a + width / 2, lo = y - h / 2, hi = y + h / 2
-    if (!tile) return models.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(col))
+    if (!tile) return models.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(liston(col, width, h)))
     const pieza = PIEZA[tile]
     if (pieza && (width > pieza[0] * 1.2 || h > pieza[1] * 1.2)) return mosaico(a, y, d, width, h, col, tile, ...pieza)
     let [u0, u1, v0, v1] = swatches[tile]

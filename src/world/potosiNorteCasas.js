@@ -1,4 +1,4 @@
-import { ventana } from './carpinteria'
+import { perfil, ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { garabato } from './firmasAerosol'
 
@@ -16,6 +16,7 @@ export function zocalo(g,h,tono,material='piedra',d=.014){
 export function vano(g,detalle,x,b,h,marco,material='madera',tinta=0xffffff,d=.044) {
   const {panel,frame,box}=g
   const y=h/2+.148
+  marco=perfil(marco)
   if(!detalle){
     panel(x,y,d,b+.154,h+.113,0x372e2a)
     panel(x,y,d+.012,b,h,tinta,material)

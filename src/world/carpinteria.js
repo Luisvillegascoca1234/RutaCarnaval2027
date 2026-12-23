@@ -1,26 +1,39 @@
-const hierro=0x383937, cal=0xf5eddb, sombra=0x3b3431, cedro=0x704333
+import { CHAPA, HIERRO, MADERA, MOLDURA } from './materia'
+
+const hierro=HIERRO|0x383937, cal=0xf5eddb, sombra=0x3b3431, cedro=0x704333
 const lados=[-1,1]
+
+// De qué es un perfil se sabe por su color: los pardos son madera barnizada,
+// los casi negros hierro y el resto aluminio o chapa pintada.
+export const pasta=c=>{
+  const r=c>>16, v=c>>8&255, b=c&255
+  return r>b*1.28&&r<195&&v>r*.35&&v<r*.9?MADERA:Math.max(r,v,b)<0x4c?HIERRO:CHAPA
+}
+export const marca=(materia,c)=>c<1<<24?materia|c:c
+export const perfil=c=>c<1<<24?pasta(c)|c:c
+export const yeso=c=>marca(MOLDURA,c)
 
 // Ventana enrasada, recercado, travesaño y alféizar independientes.
 // Los travesaños finos sólo se cargan al entrar en la cuadra.
 export function ventana(g, detalle, x, y, b, h, marco, tile, d=.028, hojas=2) {
-  const {panel,box}=g
+  const {panel,box}=g, liston=perfil(marco)
   if(!detalle) {
     panel(x,y,d,b+.144,h+.164,sombra)
     panel(x,y,d+.013,b,h,0xffffff,tile)
     panel(x,y+h*.46,d+.02,b,h*.074,0x433e38)
-    box(x,y-h*.5-.065,d+.079,b+.281,.121,.211,marco)
+    box(x,y-h*.5-.065,d+.079,b+.281,.121,.211,yeso(marco))
     return
   }
   for(const s of lados){
-    panel(x+s*b*.5,y,d+.06,.084,h+.078,marco)
-    panel(x,y+s*h*.5,d+.061,b,.07,marco)
+    panel(x+s*b*.5,y,d+.06,.084,h+.078,liston)
+    panel(x,y+s*h*.5,d+.061,b,.07,liston)
   }
-  for(let i=1;i<hojas;i++) panel(x-b/2+b*i/hojas,y,d+.072,.044,h,marco)
-  panel(x,y+h*.225,d+.073,b,.048,marco)
+  for(let i=1;i<hojas;i++) panel(x-b/2+b*i/hojas,y,d+.072,.044,h,liston)
+  panel(x,y+h*.225,d+.073,b,.048,liston)
 }
 
-export function balcon(g,detalle,x,y,b,c,forja=false,vuelo=.651) {
+export function balcon(g,detalle,x,y,b,color,forja=false,vuelo=.651) {
+  const c=yeso(color)
   const {box,panel,railing}=g
   if(!detalle){
     box(x,y,vuelo/2,b,.16,vuelo,c)
@@ -39,7 +52,8 @@ export function balcon(g,detalle,x,y,b,c,forja=false,vuelo=.651) {
   }
 }
 
-export function alero(g,detalle,pintura=0x795843) {
+export function alero(g,detalle,tono=0x795843) {
+  const pintura=perfil(tono)
   const {W,H,band,box,p}=g
   if(!detalle) {
     band(H-.027,.13,.401,pintura)
@@ -67,7 +81,7 @@ function rejas(g,x,y,b,h) {
 export function plantaCasa(g,detalle,h=3.4){
   const {W,p,w,panel,frame,box,arch}=g
   const estilo=p.estilo
-  const marco=p.marco || [cedro,0x543937,0x473e35,0x525e5c,0x773e33][w.seed%5]
+  const marco=perfil(p.marco || [cedro,0x543937,0x473e35,0x525e5c,0x773e33][w.seed%5])
   const arcos=estilo==='portal'||estilo==='portada'||estilo==='patio'
   const n=p.ejes || Math.max(1,Math.round(W/(arcos?3.85:3.38))),paso=W/n
   const acceso=arcos?Math.floor(n*.5):w.seed%n
@@ -81,9 +95,9 @@ export function plantaCasa(g,detalle,h=3.4){
       if(!detalle) {
         panel(x,y,.018,b+.074,alto+.079,sombra)
         panel(x,y,.043,b,alto,0xffffff,principal?'porton':'madera')
-        if(arcos)arch(x,y+alto*.5,.161,b*.5,principal?.841:.576,.175,0xcebc9f,marco,13)
+        if(arcos)arch(x,y+alto*.5,.161,b*.5,principal?.841:.576,.175,yeso(0xcebc9f),marco,13)
       }else{
-        frame(x,y,.159,b,alto,arcos?0xd3c6af:marco,arcos?.166:.056,.146)
+        frame(x,y,.159,b,alto,arcos?yeso(0xd3c6af):marco,arcos?.166:.056,.146)
         box(x,y,.084,.059,alto,.051,marco)
         for(const side of lados)box(x+side*.124,1.182,.119,.055,.159,.052,0xaa894f)
         if(principal)box(x,.164,.173,b+.29,.089,.367,0xa69b89)
@@ -102,7 +116,7 @@ export function casas(g,detalle,base) {
   const arqueado=estilo==='portal', galeria=estilo==='balconCorrido'
   const balcones=estilo==='balcones'||arqueado
   const marco=p.marco||[0x593d33,0x7f4936,0x385958,0x5a6563,0x743c2e][w.seed%5]
-  const moldura=p.moldura || (w.seed%4===2?0xe7d1ac:cal)
+  const moldura=yeso(p.moldura || (w.seed%4===2?0xe7d1ac:cal))
   const pisos=p.pisos || Math.max(1,Math.round((H-base-.33)/3.16))
   const alto=(H-base-.388)/pisos
   const n=p.ejes || Math.max(1,Math.round(W/(galeria?3.28:republicana?3.014:3.74))), paso=W/n
