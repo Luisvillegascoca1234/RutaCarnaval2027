@@ -366,7 +366,7 @@ export function illustrate(
   }
   if (id === 59) {
     masonry(0, 0, 512, 512, 21, 13, true)
-    shop(61, 141, 192, red)
+    shop(61, 141, 192, red, 'abarrotes')
     door(305, 126, 164, 0x675248, 3, true)
     sign('Tienda de Barrio', 25, 43, 269, 59, 0xb44931)
   }
@@ -387,7 +387,7 @@ export function illustrate(
     }
     for (const a of [0, 238, 493]) rise(a, 0, 17, 510, 0xbeab95, 0.16)
     door(35, 405, 144, 0x725543, 3, true)
-    shop(291, 403, 166, 0x8d4132)
+    shop(291, 403, 166, 0x8d4132, brick ? 'comida' : undefined)
     if (brick) sign('RESTAURANTE', 259, 365, 243, 32, red)
   }
   if ([61, 62, 64, 65, 71, 73, 81].includes(id)) {
@@ -452,7 +452,7 @@ export function illustrate(
       rise(0, 188, 512, 19, 0xc7a884, 0.28)
     }
     const y = two ? 277 : 166
-    shop(41, y, 132, 0x877364)
+    shop(41, y, 132, 0x877364, two ? undefined : 'repuestos')
     door(251, y, 218, id === 74 ? 0x92332a : 0x706459, 3, true)
     const label = { 67: 'TORNERÍA', 74: 'SERVICIO AUTOMOTRIZ', 80: 'PARQUEO', 87: 'COMERCIAL' }
     sign(
