@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { isCoarse, isPhone } from '../gpuMemory'
 import { swatches } from '../materialesCentro'
+import { REVOQUE } from '../materia'
 
 // Materiales del norte de la Villarroel: medianas, regimiento, hospital y vía.
 // Nueve muestras periódicas dibujadas aquí, en capas de una misma textura. El
@@ -231,7 +232,7 @@ export function conNorte(mat) {
         float w=max(fwidth(n),.004);
         return smoothstep(corte-w,corte+w,n);
       }
-    ` + shader.fragmentShader.replace('#include <alphamap_fragment>', `
+    ` + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nif(vMapUv.x>64.)diffuseColor.rgb=vec3(1.);').replace('#include <alphamap_fragment>', `
       bool enMetros=vMapUv.x>64.;
       vec3 sitio=vec3(0.);
       vec2 pieza=vec2(0.);
@@ -245,7 +246,9 @@ export function conNorte(mat) {
       hondo=${porMedida(relieves)};
       sitio=vec3(lugar/medida,capa);
       pieza=texture(norteMapa,sitio).rg;
-      vec3 tinte=vColor.rgb;
+      // El revoque marcado llega ya desgastado por patina.js.
+      bool gastado=vCasa.w>13.5;
+      vec3 tinte=gastado?diffuseColor.rgb:vColor.rgb;
       vec4 ancha=nubeNorte(lugar*.31+capa*7.3);
       vec4 media=nubeNorte(lugar*1.7+vec2(9.1,capa*3.1));
       if(camu>.5){
@@ -258,7 +261,8 @@ export function conNorte(mat) {
         k=mix(k,vec3(.68,.53,.29)*brillo,mancha(a.r*.8+c.r*.2,.56));
         k=mix(k,vec3(.125,.056,.027)*brillo,mancha(a.g*.8+c.g*.2,.55));
         k=mix(k,vec3(.018,.015,.013)*brillo,mancha(b.b*.8+c.b*.2,.605));
-        tinte=k;
+        // De canto o a lo lejos las manchas no caben: queda su tono medio.
+        tinte=mix(k,vec3(.29,.185,.087)*brillo,smoothstep(.22,.8,length(fwidth(lugar*vec2(1.75,2.35)))));
       }
       // Lo que ha saltado deja ver el mortero; en la piedra, la junta.
       float roto=capa<.5?.0:capa<1.5?1.:capa<2.5?.55:0.;
@@ -266,7 +270,7 @@ export function conNorte(mat) {
       tinte=mix(tinte,vec3(.36,.325,.285),roto*.72);
       if(capa>1.5&&capa<2.5)tinte*=mix(vec3(1.05,1.,.93),vec3(.95,1.,1.08),media.g);
       if(capa>6.5&&capa<7.5)tinte=mix(tinte,tinte*vec3(1.02,.68,.5),smoothstep(.56,.8,ancha.b*.7+media.r*.3)*.5);
-      float paredes=capa<2.5||(capa>4.5&&capa<5.5)||capa>7.5?1.:0.;
+      float paredes=!gastado&&(capa<2.5||(capa>4.5&&capa<5.5)||capa>7.5)?1.:0.;
       // Barro cocido terroso, como la celda del centro; el mortero es gris.
       if(capa>7.5)tinte=mix(tinte,dot(tinte,vec3(.3,.55,.15))*vec3(1.62,.89,.61),.55)*(.8+.42*media.g)*mix(vec3(1.08,.97,.9),vec3(.92,1.03,1.12),ancha.b);
       if(capa>7.5)tinte=mix(vec3(dot(tinte,vec3(.36,.4,.24)))*vec3(1.12,1.04,.94),tinte,${isPhone() ? '.9' : 'smoothstep(.2,.42,pieza.g)'});
@@ -297,7 +301,7 @@ export function conNorte(mat) {
   return mat
 }
 
-const tinta = new T.Color()
+const tinta = new T.Color(), marca = 2 * (REVOQUE >>> 24)
 const resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
@@ -314,6 +318,7 @@ export const loteNorte = () => abierto
 export function cara(lote, a, b, c, d, material, col, s0 = 0, y0 = 0) {
   const u = resta(b, a), L = sqrt(punto(u, u)) || 1, w = resta(d, a), e = u.map((q) => q / L), k = punto(w, e), v = w.map((q, i) => q - e[i] * k), H = sqrt(punto(v, v)) || 1
   const n = lote.p.length / 3, base = material * TRAMO + 128, celda = swatches[material]
+  const suma = material === M.revoque && L > .9 && H > 1.5 && abs(v[1]) > .9 * H ? marca : 0
   ;[a, b, c, d].forEach((p, i) => {
     const r = resta(p, a)
     lote.p.push(...p)
@@ -321,7 +326,7 @@ export function cara(lote, a, b, c, d, material, col, s0 = 0, y0 = 0) {
     else if (Array.isArray(s0)) lote.u.push(base + 256 + s0[i][0], 320 + s0[i][1])
     else lote.u.push(base + s0 + punto(r, e), 64 + y0 + punto(r, v) / H)
     tinta.set(Array.isArray(col) ? col[i] : col)
-    lote.c.push(tinta.r, tinta.g, tinta.b)
+    lote.c.push(tinta.r + suma, tinta.g, tinta.b)
   })
   lote.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
   lote.metros = true

@@ -525,7 +525,8 @@ function barrioMilitarSurEste(conjunto) {
 
   // 3e) TORREÓN ALMENADO CIRCULAR CAMUFLADO EN LA ESQUINA SE (Av. Sargento Flores y Av. La Paz,
   //     visible en sv_cuartel_lapaz_sur.jpg y sv_cuartel_flores_este.jpg).
-  conjunto(-759.2, -244.8, 0, () => (g) => {
+  // Envuelve la esquina de los dos muros, que si no asoma por delante.
+  conjunto(-758.85, -244.35, 0, () => (g) => {
     const { caja } = g, { cara } = piezas(g), n = 12
     const pt = (r, y, i) => [r * cos(-i * 2 * PI / n), y, r * sin(-i * 2 * PI / n)]
     const anillo = (i, r0, y0, r1, y1, material, col) => cara(pt(r0, y0, i), pt(r0, y0, i + 1), pt(r1, y1, i + 1), pt(r1, y1, i), material, col, i * r0 * .5236, y0)

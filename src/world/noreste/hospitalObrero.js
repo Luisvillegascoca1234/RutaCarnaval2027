@@ -9,7 +9,7 @@ import { CARTEL, HIERRO, CHAPA, TELA, MOLDURA } from '../materia'
 const { abs, cos, sin, hypot, atan2, max, min, round, PI } = Math
 const lados = [-1, 1]
 
-const blanco = 0xe9ebe6, crema = 0xe3e0d3, zocGris = 0x979388
+const blanco = 0xcbccc4, crema = 0xcfcbbc, zocGris = 0x979388
 const verdeCns = 0x26624d, verdeClaro = 0x3b8a64, techoVerde = 0x25685a
 const techoAzul = 0x3a7cd0, techoGris = 0xbac2c6, techoClaro = 0xcfd4d4, techoOxido = 0x7c4f40
 const marcoOsc = 0x344842
