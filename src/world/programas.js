@@ -12,15 +12,16 @@ const tipo = ({ isInstancedMesh, isSkinnedMesh, instanceColor, geometry }) =>
 
 export function createProgramas(renderer) {
   const vistos = new WeakMap()
-  // Materiales a medio compilar y mallas apartadas, con las capas que tenían.
-  const pendientes = new Set(), apartadas = new Map()
+  // Materiales a medio compilar, con los tipos de malla que esperan, y mallas apartadas,
+  // con las capas que tenían.
+  const pendientes = new Map(), apartadas = new Map()
   let nuevas = [], salto = null, tope = 0, dibujado = false
   // `compile` recorre lo que se le da y toma las luces y la niebla de la escena.
   const compilar = (mallas, camera, scene) => renderer.compile({ traverse: (f) => mallas.forEach(f), traverseVisible() {} }, camera, scene)
   // Los programas con que se dibujan las sombras, que `compile` no conoce.
   const sombras = new Map()
 
-  const esNuevo = (mat, clase) => {
+  const esNuevo = (mat, marca) => {
     let v = vistos.get(mat)
     if (!v) vistos.set(mat, (v = { clases: 0, version: mat.version }))
     // three sube la versión en cada cuadro de lo transparente a dos caras.
@@ -28,9 +29,9 @@ export function createProgramas(renderer) {
       v.version = mat.version
       v.clases = 0
     }
-    const marca = 1 << clase
     if (v.clases & marca) return false
     v.clases |= marca
+    pendientes.set(mat, pendientes.get(mat) | marca)
     return true
   }
   // Al quedar listo se leen sus uniformes: a mitad del dibujo habría que esperar a que
@@ -64,11 +65,14 @@ export function createProgramas(renderer) {
     scene.fog = fog
     for (const { material } of mallas) {
       material.map = null
-      pendientes.add(material)
+      pendientes.set(material, 0)
     }
   }
   const materiales = (obj, f) => (Array.isArray(obj.material) ? obj.material.some(f) : f(obj.material))
-  const falta = (mat) => pendientes.has(mat)
+  const falta = (obj) => {
+    const marca = 1 << tipo(obj)
+    return materiales(obj, (mat) => pendientes.get(mat) & marca)
+  }
 
   return {
     // Devuelve true mientras convenga seguir enseñando la imagen anterior.
@@ -77,30 +81,26 @@ export function createProgramas(renderer) {
       const miradas = []
       scene.traverseVisible((obj) => {
         if (!obj.material || apartadas.has(obj)) return
-        const clase = tipo(obj)
+        const marca = 1 << tipo(obj)
         let nuevo = false
         materiales(obj, (mat) => {
-          nuevo = esNuevo(mat, clase) || nuevo
+          nuevo = esNuevo(mat, marca) || nuevo
         })
         if (nuevo) nuevas.push(obj)
-        if (nuevo || (pendientes.size && materiales(obj, falta))) miradas.push(obj)
+        if (pendientes.size && falta(obj)) miradas.push(obj)
       })
       if (nuevas.length) {
         compilar(nuevas, camera, scene)
         prepararSombras(camera, scene)
-        for (const obj of nuevas)
-          materiales(obj, (mat) => {
-            if (!compilado(mat)) pendientes.add(mat)
-          })
       }
-      for (const mat of pendientes) if (compilado(mat)) pendientes.delete(mat)
+      for (const mat of pendientes.keys()) if (compilado(mat)) pendientes.delete(mat)
       for (const obj of miradas)
-        if (materiales(obj, falta)) {
+        if (falta(obj)) {
           apartadas.set(obj, obj.layers.mask)
           obj.layers.disableAll()
         }
       for (const [obj, capas] of apartadas)
-        if (!materiales(obj, falta)) {
+        if (!falta(obj)) {
           obj.layers.mask = capas
           apartadas.delete(obj)
         }
