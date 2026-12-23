@@ -433,7 +433,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
         pt(c, h, d),
         pt(a, h, b),
         fill,
-        0,
+        w.front.tipo === 'L' ? undefined : 0,
         Math.hypot(a - c, b - d) / 6.8,
         0,
         h / 6.8,
