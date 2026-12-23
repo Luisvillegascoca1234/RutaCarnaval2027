@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { isPhone } from '../gpuMemory'
 import { EMPEDRADO, HEXAGONAL, HORMIGON, LABRADA, TIERRA } from './tipos'
 import * as rutaEste from './rutaEste'
 import * as rutaOeste from './rutaOeste'
@@ -7,11 +8,12 @@ import * as ciudad from './ciudad'
 // Qué piso hay en cada punto de la ciudad. Antes cada calle de adoquín era una condición
 // del sombreador, y todo el suelo pagaba un centenar de comprobaciones por punto. Ahora es
 // una lectura: cada canal guarda los metros que faltan para salir de ese material, que se
-// interpolan sin escalones aunque la muestra sea de cuatro metros.
+// interpolan sin escalones aunque la muestra sea de cuatro metros, o de cinco y medio en el teléfono.
 //   rojo hormigón · verde hexagonal · azul piedra · alfa tierra
-// El segundo mapa, sin interpolar, da el rumbo, el tono y la clase de piedra.
-export const ORIGEN = [-1750, -256], TALLA = [2048, 2304]
-const PASO = 4, W = TALLA[0] / PASO, H = TALLA[1] / PASO, ALCANCE = 12
+// El segundo mapa, sin interpolar, da el rumbo y, en un solo canal, el tono y si es empedrado.
+// Abarca la ciudad entera, más que el mapa de desgaste de ground.js.
+export const ORIGEN = [-1920, -784], TALLA = [2640, 3080]
+const ALCANCE = 12
 const GRUESO = 8, w = TALLA[0] / GRUESO, h = TALLA[1] / GRUESO
 const CANAL = { [HORMIGON]: 0, [HEXAGONAL]: 1, [LABRADA]: 2, [EMPEDRADO]: 2, [TIERRA]: 3 }
 
@@ -59,7 +61,8 @@ export function materialEn(x, z) {
 }
 
 export function planoDePisos() {
-  const plano = new Uint8Array(W * H * 4), rumbos = new Uint8Array(w * h * 4), cerca = new Float32Array(w * h).fill(1e9)
+  const PASO = isPhone() ? 5.5 : 4, W = TALLA[0] / PASO, H = TALLA[1] / PASO
+  const plano = new Uint8Array(W * H * 4), rumbos = new Uint8Array(w * h * 2), cerca = new Float32Array(w * h).fill(1e9)
   const recorrer = (paso, W, H, x0, x1, z0, z1, hacer) => {
     const i0 = Math.max(0, Math.floor((x0 - ORIGEN[0]) / paso)), i1 = Math.min(W - 1, Math.ceil((x1 - ORIGEN[0]) / paso))
     const j0 = Math.max(0, Math.floor((z0 - ORIGEN[1]) / paso)), j1 = Math.min(H - 1, Math.ceil((z1 - ORIGEN[1]) / paso))
@@ -83,15 +86,16 @@ export function planoDePisos() {
         const d = lejos(x, z), k = j * w + i
         if (d >= cerca[k]) return
         cerca[k] = d
-        rumbos.set([angulo, Math.min(255, 170 * (extra.tono ?? 1)), material === EMPEDRADO ? 255 : 0, 255], k * 4)
+        rumbos.set([angulo, Math.min(127, Math.round(85 * (extra.tono ?? 1))) + (material === EMPEDRADO ? 128 : 0)], k * 2)
       })
     }
   }
-  const textura = (datos, ancho, alto, filtro) => {
-    const t = new T.DataTexture(datos, ancho, alto)
+  const textura = (datos, ancho, alto, filtro, formato) => {
+    const t = new T.DataTexture(datos, ancho, alto, formato)
+    t.unpackAlignment = 1
     t.magFilter = t.minFilter = filtro
     t.needsUpdate = true
     return t
   }
-  return { plano: textura(plano, W, H, T.LinearFilter), rumbos: textura(rumbos, w, h, T.NearestFilter) }
+  return { plano: textura(plano, W, H, T.LinearFilter, T.RGBAFormat), rumbos: textura(rumbos, w, h, T.NearestFilter, T.RGFormat) }
 }
