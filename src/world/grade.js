@@ -429,6 +429,7 @@ export function gradedPavement() {
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(i)
   geo.computeVertexNormals()
+  geo.userData.sinCortes = true
   return geo
 }
 

@@ -1,35 +1,32 @@
 import { random } from './path'
+import { losas, usoDeCalle } from './pisos/uso'
+import { materialEn } from './pisos/plano'
+import { HORMIGON } from './pisos/tipos'
 import { calzada, pieDeAcera, tramos } from './ejesCentro'
 
 // En el mapa de desgaste sólo se toca el canal rojo. Los otros dos
 // contienen las sombras de las dos direcciones de luz.
 export function rodaduras(ctx){
   for(const tramo of tramos){
-    const {dx,dz,nx,nz,x0,z0,L,adoquin,principal,semilla}=tramo
+    const {dx,dz,nx,nz,x0,z0,L,adoquin,principal}=tramo
     const {centro:mitad,semi:semicalzada}=calzada(tramo,L/2), pie=pieDeAcera(tramo,L/2)
-    const r=random(semilla)
     ctx.save()
     ctx.transform(dx,dz,nx,nz,x0,z0)
-    const asfalto=ctx.createLinearGradient(0,pie-.1,0,mitad+.25)
-    asfalto.addColorStop(0,'#d9ffff')
-    asfalto.addColorStop(.146,'#afffff')
-    asfalto.addColorStop(.39,adoquin?'#d4ffff':'#bcffff')
-    asfalto.addColorStop(1,adoquin?'#cfffff':'#b3ffff')
-    ctx.fillStyle=asfalto
-    ctx.fillRect(-3.8,pie-.01,L+7.6,semicalzada+.42)
+    // Del bordillo hacia el eje: sombra del rincón y polvo que nadie pisa.
+    const borde=ctx.createLinearGradient(0,pie-.1,0,pie+1.5)
+    borde.addColorStop(0,'#a2ffff')
+    borde.addColorStop(.45,'#cdffff')
+    borde.addColorStop(1,'#ebffff')
+    ctx.fillStyle=borde
+    ctx.fillRect(-3.8,pie-.01,L+7.6,1.5)
     const vias=semicalzada<2.8?[mitad-.72]:[mitad-.736,mitad-2.17]
     for(const d of vias){
       const grad=ctx.createLinearGradient(0,d-.612,0,d+.612)
       grad.addColorStop(0,'#ffffff')
-      grad.addColorStop(.47,adoquin?'#baffff':principal?'#96ffff':'#9fffff')
+      grad.addColorStop(.47,adoquin?'#d0ffff':principal?'#c0ffff':'#c8ffff')
       grad.addColorStop(1,'#ffffff')
       ctx.fillStyle=grad
       ctx.fillRect(-1.17,d-.611,L+2.34,1.223)
-    }
-    if(!adoquin)for(let s=7+r()*9;s<L-12;s+=11+r()*24) {
-      const w=.772+r()*1.162
-      ctx.fillStyle=r()<.428?'#8affff':'#9cffff'
-      ctx.fillRect(s,pie+.241+(semicalzada-w)*r(),.849+r()*3.397,w)
     }
     ctx.restore()
   }
@@ -51,21 +48,19 @@ const cebras=new Map()
   for(const t of tramos)if(t.paso)reservar(t,t.paso,'paso')
 }
 
-export function marcasCentro(stamp){
+export function marcasCentro(stamp,e){
   for(const t of tramos){
     const {punto,L,giro,lado,adoquin,principal,pagador,z0}=t
     const r=random(t.semilla)
     const pintar=(id,s,d,w,h,c=0xffffff,turn=0)=>stamp(id,...punto(s,d),giro+turn,w,h,c)
     const unico=lado==='O'||lado==='N'
-    for(let s=6.75;s<L;s+=14.04) {
-      const {centro,semi}=calzada(t,s), pie=pieDeAcera(t,s)
-      pintar(5,s,pie+.49,.887,14.211,0xcebaa9)
-      if(!adoquin) {
-        pintar(4,s,centro-Math.min(1.493,semi*.48)+.207*(r()-.5),2.034,14.478,0xc4b8af)
-        if(r()<.44)pintar(8,s,pie+.564+r()*(centro-pie-.93),.82+1.17*r(),.571+1.522*r(),0xb6a79a,6*r())
-      }
+    // Una vez por cuadra, desde el eje de la calzada.
+    if(unico && L>13){
+      const {centro,semi}=calzada(t,L/2)
+      const calle={punto:(s,d)=>punto(s,centro+d),L,semi,giro,semilla:t.semilla}, material=materialEn(...calle.punto(L/2,0))
+      usoDeCalle(e,{...calle,asfalto:!material})
+      if(material===HORMIGON)losas(e,calle)
     }
-    if(L>13)for(const s of [3.211+r()*3.65,L-2.746-r()*3.854])pintar(7,s,pieDeAcera(t,s)+.354,.36,.829)
     if(cebras.get(t)?.paso){
       const {centro,semi}=calzada(t,t.paso)
       const n=Math.max(4,Math.floor((semi*2-.15)/.824))
@@ -81,7 +76,6 @@ export function marcasCentro(stamp){
       pintar(3,s+sentido*.94,eje,.4,.52,0xebe5ce)
     }
     if(unico && L>28){
-      for(let s=L*.31;s<L-10;s+=38+r()*35)pintar(6,s,calzada(t,s).centro+.675-r()*1.991,.713,.713,0xb3aba5,6*r())
       if(!adoquin && (pagador || t.discontinua)){
         const d=pagador && z0>910 && z0<1220?-.698:0
         for(let s=7.38;s<L-4;s+=5.713)if(r()>.057)pintar(Math.floor(4*r()),s,calzada(t,s).centro+d,.114,2.187+r()*.797,0xe8e4d7)

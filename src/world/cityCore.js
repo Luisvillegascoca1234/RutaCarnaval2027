@@ -31,7 +31,11 @@ import { isPhone } from './gpuMemory'
 import { islaEstacion, solarEstacion } from './playaEstacion'
 import { esUnion, esRancheria, esFaro } from './bordeOeste'
 import data, { recorteInicial } from './startBlocks'
-import { facades, pavement, masonrySurface } from './textures'
+import { facades, masonrySurface } from './textures'
+import { muestraAcera } from './pisos/muestras'
+import { hueco, losaPorFrentes, mallaAceras } from './pisos/aceras'
+import { CUNETA, Estampas } from './pisos/pintura'
+import { LOSETA } from './pisos/tipos'
 import { random, nearest, sample, project } from './path'
 import { roofAtlas, rooftop, subdivide, interior } from './roofs'
 import {
@@ -713,12 +717,11 @@ export function createCityCore(scene, options = {}) {
   }
 
   const walkMat = new T.MeshLambertMaterial({
-    map: pavement(true),
+    map: muestraAcera(),
     side: T.DoubleSide,
     vertexColors: true,
   })
-  const groundMat = new T.MeshLambertMaterial({ map: pavement() })
-  groundMat.map.repeat.set(300, 300)
+  const groundMat = new T.MeshLambertMaterial()
   const ground = new T.Mesh(gradedPavement(), groundMat)
   ground.receiveShadow = true
   scene.add(ground)
@@ -812,6 +815,19 @@ export function createCityCore(scene, options = {}) {
     }
     return false
   }
+  // La mugre del bordillo sigue sin corte alrededor de la manzana: metros hasta cada vértice.
+  const avances = new WeakMap()
+  const avance = (ring, i) => {
+    if (!avances.has(ring)) {
+      let s = 0
+      avances.set(ring, ring.map(([x, z], k) => {
+        const [a, b] = ring[(k + 1) % ring.length], antes = s
+        s += Math.hypot(a - x, b - z)
+        return antes
+      }))
+    }
+    return avances.get(ring)[i]
+  }
   const kerbEdge = (ring, source, i, outBatch, onlyCentro = false) => {
     const [x, z] = ring[i]
     const [a, b] = ring[(i + 1) % ring.length]
@@ -850,8 +866,14 @@ export function createCityCore(scene, options = {}) {
       const t = (d * k) / piezas,
         end = (d * (k + 1)) / piezas
       if (!rebaje) strip(t, end, 0.001, 0.11, 0, 0, 0x60595a)
-      strip(t, end, 0.004, 0.003, 0.01, 0.41, 0x827a70)
-      strip(t, end, 0.004, 0.004, 0.406, 0.43, 0x635d56)
+    }
+    if (d > 0.25) {
+      const q = (t, o) => {
+        const [X, , Z] = p(t, 0, o)
+        return [X, Z]
+      }
+      const s = avance(ring, i)
+      ;(outBatch.cunetas ??= new Estampas()).banda(CUNETA, [q(0, 0.02), q(d, 0.02), q(d, 0.72), q(0, 0.72)], s, s + d)
     }
     if (rebaje) {
       rebajePlaza(d, p, (a, b, c, e, color) => outBatch.quad(a, b, c, e, stone.set(color)))
@@ -877,8 +899,8 @@ export function createCityCore(scene, options = {}) {
           : mier
             ? k % 2 === 0
             : k === 0 && d > 10
-      strip(t, end, 0.02, 0.094, 0.026, 0.026, yellow ? 0xc4984d : mier ? 0x33302e : 0x948779)
-      strip(t, end, 0.094, 0.13, 0.026, -0.016, yellow ? 0xe0b559 : mier ? 0x393834 : 0xbbb1a2)
+      strip(t, end, 0.02, 0.094, 0.026, 0.026, yellow ? 0xc4984d : mier ? 0x33302e : 0x857f74)
+      strip(t, end, 0.094, 0.13, 0.026, -0.016, yellow ? 0xe0b559 : mier ? 0x393834 : 0xa8a195)
       strip(
         t,
         end,
@@ -886,7 +908,7 @@ export function createCityCore(scene, options = {}) {
         0.13,
         -0.016,
         -0.17,
-        yellow ? 0xe7bb62 : mier ? 0x454240 : k % 3 === 0 ? 0xb5aba2 : 0xc2b7aa,
+        yellow ? 0xe7bb62 : mier ? 0x454240 : k % 3 === 0 ? 0xa39c90 : 0xada699,
       )
     }
   }
@@ -905,6 +927,7 @@ export function createCityCore(scene, options = {}) {
     for (let i = 0; i < ring.length; i++) kerbEdge(ring, source, i, outBatch, onlyCentro)
   }
   const plaza = project([-17.96957, -67.11473])
+  const loseta = new T.Color(LOSETA[3])
   function floor(rings, y, tint = white) {
     const pts = rings.map((r) => r.map((p) => new T.Vector2(...p)))
     const triangles = T.ShapeUtils.triangulateShape(pts[0], pts.slice(1))
@@ -913,8 +936,8 @@ export function createCityCore(scene, options = {}) {
     const [cu, sv] = rumboLosas(rings[0])
     for (const p of pts.flat()) {
       paving.p.push(p.x, y, p.y)
-      paving.u.push((p.x * cu + p.y * sv) / 9, (p.y * cu - p.x * sv) / 9)
-      paving.c.push(tint.r, tint.g, tint.b)
+      paving.u.push((p.x * cu + p.y * sv) / 0.5625, (p.y * cu - p.x * sv) / 0.5625)
+      paving.c.push(tint.r * loseta.r, tint.g * loseta.g, tint.b * loseta.b)
     }
     for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
   }
@@ -931,8 +954,8 @@ export function createCityCore(scene, options = {}) {
       const rx = p.x - origin[0]
       const rz = p.y - origin[1]
       paving.p.push(p.x, 0.145, p.y)
-      paving.u.push((rx * ca + rz * sa) / 3.6, (-rx * sa + rz * ca) / 3.6)
-      paving.c.push(stone.r, stone.g, stone.b)
+      paving.u.push((rx * ca + rz * sa) / 0.225, (-rx * sa + rz * ca) / 0.225)
+      paving.c.push(stone.r * loseta.r, stone.g * loseta.g, stone.b * loseta.b)
     }
     for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
   }
@@ -940,6 +963,17 @@ export function createCityCore(scene, options = {}) {
   const parcelarFn = centro ? centro.parcelar : basicParcelar
   const deferredEdges = centro ? null : []
   let numeroManzana = 0
+  // Corazones de manzana que llevan suelo propio: la acera se abre debajo de ellos.
+  const corazones = data.blocks.filter(([t, ring]) => {
+    if (!t || ring.every(([x, z]) => Math.hypot(x - plaza.x, z - plaza.z) < 62)) return false
+    const origen = originalRing(ring)
+    return !(solarEstacion(origen) || esFaro(origen) || esUnion(origen) || esRancheria(origen) ||
+      ['-895.43,1279.13', '-1123.91,1412.63', '-1421.89,1005.34'].includes(origen[0].join()))
+  }).map(([, ring]) => ring)
+  const huecos = (acera) => {
+    const xs = acera.map((p) => p[0]), zs = acera.map((p) => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs)
+    return corazones.filter(([[x, z]]) => x > a && x < b && z > c && z < d).map((ring) => hueco(acera, ring)).filter(Boolean)
+  }
   const chaflanCatedral = seguirMuro([-939.585, 1171])
   for (const [t, ...rings] of data.blocks) {
     if (!t) {
@@ -953,7 +987,8 @@ export function createCityCore(scene, options = {}) {
       const medianaEste =
         origen === '186.67,240.36' ? pisosMedianasVillarroel[0].ring :
         origen === '384.52,295.61' ? pisosMedianasVillarroel[1].ring : null
-      if (!medianaEste) floor(rings, esPlaza(rings[0]) ? 0.009 : 0.115)
+      if (esPlaza(rings[0])) floor(rings, 0.009)
+      else if (!medianaEste) losaPorFrentes([...rings, ...huecos(rings[0])], 0.115, paving)
       for (const ring of rings) {
         if (ring[0][0] === -894.24 && ring[0][1] === 1280.22) {
           // Continuidad de la calle peatonal hasta la isleta y la fuente.
@@ -1164,7 +1199,7 @@ export function createCityCore(scene, options = {}) {
   for (const m of [material, wallMat, groundMat, walkMat]) softenDistance(m)
   let storeCount = locateStores(lots)
   divideGrade(paving.p, paving.i, paving.u, paving.c)
-  const groundWalk = paving.mesh(walkMat)
+  const groundWalk = mallaAceras(paving, walkMat)
   groundWalk.castShadow = false
   scene.add(groundWalk)
   if (!progressive && kerbs.p.length) {
@@ -1174,6 +1209,8 @@ export function createCityCore(scene, options = {}) {
     edging.name = 'Bordillos'
     edging.castShadow = false
     scene.add(edging)
+    const sucio = kerbs.cunetas?.malla('Cunetas', -7)
+    if (sucio) scene.add(sucio)
   }
   const paint = new Batch()
   streetscape(scene, paint, cylinder, blocked)
@@ -1255,6 +1292,8 @@ export function createCityCore(scene, options = {}) {
         edgingCentro.name = 'Bordillos'
         edgingCentro.castShadow = false
         scene.add(edgingCentro)
+        const sucio = kb.cunetas?.malla('Cunetas', -7)
+        if (sucio) edgingCentro.add(sucio)
       }
     }
     const prevCounts = new Map()
@@ -1516,6 +1555,8 @@ export function createCityCore(scene, options = {}) {
         km.name = 'Bordillos'
         km.castShadow = false
         c.group.add(km)
+        const sucio = kb.cunetas?.malla('Cunetas', -7)
+        if (sucio) c.group.add(ajustada(sucio))
       }
     }
     scene.add(c.group)
@@ -1925,7 +1966,7 @@ export function createCityCore(scene, options = {}) {
       for (const c of cells.values()) release(c)
       if (edgingCentro) {
         scene.remove(edgingCentro)
-        edgingCentro.geometry.dispose()
+        edgingCentro.traverse((m) => m.geometry.dispose())
         edgingCentro = null
       }
       soltarVerde(verde)
