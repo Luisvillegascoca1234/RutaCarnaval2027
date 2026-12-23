@@ -208,10 +208,7 @@ function losasRodriguez(g, detalle) {
     g.mosaico(W/2,20.075,-.036,W,2.613,0xd8ac91,'ladrillo',2.63,2.66)
     g.band(H,.166,.141,hormigon)
   } else {
-    for (let i=0;i<13;i++) {
-      const x=W*.34+i*W*.048
-      panel(x,1.483+.206*g.r(),.125,.279,.962*g.r(),0xacb4b6,'afiches')
-    }
+    panel(W*.628,1.5,.125,W*.6,1.45,0xacb4b6,'afiches')
     prohibido(g,W*.173,2.026,.199)
   }
   vano(g,detalle,W*.171,W*.333,2.987,0x425564,'metal',0x315775)

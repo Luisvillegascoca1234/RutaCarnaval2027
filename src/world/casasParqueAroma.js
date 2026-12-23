@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import {cal,hierro,nogal,lados,vano,zocalo,garabato} from './potosiNorteCasas'
 import {ventana} from './carpinteria'
 import {rejas} from './edificiosPagador'
@@ -116,7 +117,7 @@ function viejaAroma(g,detalle){
     vano(g,detalle,.343*W,1.079,2.446,0x906645,'madera',0xc69e6b)
     if(detalle){
       garabato(g,.772*W,.942*W,1.473,0x9e7968)
-      for(let i=0;i<17;i++)panel(.097+g.r()*.793,2.171+1.156*g.r(),.018,.162,.191,0xb5a393,'estuco')
+      desconches(g,.06,1.06,2.12,3.38,11,0xb5a393,.018)
     }
     return
   }
@@ -128,7 +129,7 @@ function viejaAroma(g,detalle){
       for(let i=0;i<2;i++)box(W*(.421+i*.464),1.179,.082,.338,.621,.144,0x7c7260)
       panel(.617*W,2.696,.046,.234,.121,0x5c4735)
       g.label('557',.617*W,2.694,.058,.191,.082,cal)
-      for(let i=0;i<38;i++)panel(.257+g.r()*.742,H-.592+g.r()*.497,.017,.162,.181,0xad8466,'piedra')
+      desconches(g,.21,1.12,H-.68,H-.04,9,0xad8466,.017)
     }
     return
   }

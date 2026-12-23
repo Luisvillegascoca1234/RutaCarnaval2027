@@ -315,7 +315,10 @@ function marcarRevoque(lisas, desdeLisas, muestras, desdeMuestras, color, cuidad
   const marcar = ({ p, c }, j) => {
     const [ancho, alto] = cuidada ? [0, 0] : medidas(p, j)
     const suma = ancho > 0.9 && alto > 1.5 ? 2 * (REVOQUE_VIEJO >>> 24) : 2 * (REVOQUE >>> 24)
-    for (let i = 0; i < 12; i += 3) c[j + i] += suma
+    // Un encalado de calle no refleja como el papel: lo más claro se modera para
+    // que a pleno sol no salga quemado y se lean las nubes del revoque.
+    const claro = 0.3 * c[j] + 0.6 * c[j + 1] + 0.1 * c[j + 2], k = claro > 0.42 ? (0.42 + 0.5 * (claro - 0.42)) / claro : 1
+    for (let i = 0; i < 12; i++) c[j + i] = c[j + i] * k + (i % 3 ? 0 : suma)
   }
   if (muestras)
     for (let k = desdeMuestras, u = muestras.u; k < muestras.p.length / 3; k += 4) {

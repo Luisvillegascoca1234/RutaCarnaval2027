@@ -4,10 +4,18 @@ import { random } from './path'
 const { sin, cos, PI, min, max, round } = Math
 const oscurecer = (c, k) => [16, 8, 0].reduce((q, s) => q | round(((c >> s) & 255) * k) << s, 0)
 
+// La misma mesura que `cityCore.marcarRevoque` aplica a los encalados: un parche
+// claro no puede brillar más que la pared en la que está.
+const mesura = (c) => {
+  const [r, g, b] = [16, 8, 0].map((q) => (((c >> q) & 255) / 255) ** 2.2), v = .3 * r + .6 * g + .1 * b
+  return v > .42 ? oscurecer(c, ((.42 + .5 * (v - .42)) / v) ** .4545) : c
+}
+
 // Una laguna del revoque: contorno mordido, lóbulos de distinto tamaño y la
 // sombra del canto sólo por arriba, que es de donde viene la luz. `r` es el
 // azar de la casa; `b` y `h`, lo que ocupa en total.
 export function laguna({ quad }, r, x, y, b, h, c, d, canto = true) {
+  c = mesura(c & 0xffffff)
   const n = b > .5 ? 14 : b > .22 ? 10 : 6
   const f = [r() * 6.28, r() * 6.28, r() * 6.28], ladeo = (r() - .5) * .5
   const p = Array.from({ length: n }, (_, i) => {
@@ -30,6 +38,7 @@ export function laguna({ quad }, r, x, y, b, h, c, d, canto = true) {
 // alrededor. `n` es cuánto falta, en escamas de un palmo.
 export function desconches(g, a0, a1, y0, y1, n, c, d = .014) {
   const { r } = g, L = a1 - a0, A = y1 - y0
+  if (L < .15 || A < .1) return
   const focos = max(1, min(9, round(n / 8)))
   for (let i = 0; i < focos; i++) {
     const k = .45 + .75 * r()

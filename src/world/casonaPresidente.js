@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { garabato, lados } from './potosiNorteCasas'
@@ -62,11 +63,7 @@ function casonaPresidente(g,detalle){
       box(f*W,6.898,.058,.21,2.209,.144,0xc0b496)
     }
   }else{
-    for(let j=0;j<W*2.3;j++){
-      const x=.16+r()*(W-.324),h=1.244+4.334*r(),a=(r()-.5)*.37
-      g.quad([x-.143,h,.024],[x,h+.075,.024],[x+.172,h+a,.024],[x-.034,h+a-.233,.024],
-        j%3===1?0xb9af93:0xd3c9aa)
-    }
+    desconches(g,.16,W-.16,1.2,5.6,W*2.3,0xd3c9aa,.024)
     for(const f of [.298,.874]){
       let t=f*W
       for(let k=0;k<11;k++){

@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { vidrio } from './octubreNorteAroma'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
@@ -275,11 +276,7 @@ function esquinaCalPotosi(g,detalle){
     for(const s of lados)g.box(x+s*.807,1.938,.075,.214,2.312,.145,0xefd4c2)
   }
   if(detalle){
-    for(let i=0;i<24;i++){
-      const a=g.r()*W
-      if(Math.abs(x-a)<.895)continue
-      panel(a,1.135+1.746*g.r(),.044,.084+.214*g.r(),.103+.243*g.r(),g.r()<.5?0x93745f:0xcda38b)
-    }
+    for(const [a,b] of [[.1,x-.9],[x+.9,W-.1]])desconches(g,a,b,1.1,2.95,9,0xcda38b,.044)
   }
 }
 

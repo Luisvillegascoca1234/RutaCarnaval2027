@@ -158,22 +158,6 @@ function condoriri(g, detalle) {
   } else {
     sellos(g, a, y, b)
     for (const x of [0.786, 0.925]) rejas(g, x * W, 2.756, 0.167, W * 0.122, 0.697, 0x594d42)
-    for (const i of [0, 1, 2]) {
-      const color = [0xab463e, 0xb95a43, 0x54483b][i]
-      for (let j = 0; j < 8; j++) {
-        const x = W * [0.181, 0.517, 0.791][i] + 0.124 * j
-        line(
-          x,
-          1.467 + 0.231 * sin(j * 2),
-          x + 0.28,
-          1.336 + 0.167 * cos(3 * j),
-          0.105,
-          0.033,
-          color,
-        )
-      }
-    }
-    g.ring(W * 0.933, 1.472, 0.105, 0.342, 0.238, 0.048, 0x815b4c, 18)
   }
   puertaVieja(g, detalle, W * 0.089, 1.38, 3.035, 0x70452e, 0.073, 2)
 }

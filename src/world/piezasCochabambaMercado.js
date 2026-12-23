@@ -14,7 +14,7 @@ export const blanco = 0xf1f0ea, ladrillo = 0xa9674c, hormigon = 0x9d9a92, hierro
 // De la cinta métrica al predio. k ajusta la cuadra real a la del juego.
 // ---------------------------------------------------------------------
 const puntuales = ['pilastras', 'bajantes', 'placas', 'tanques', 'chimeneas', 'medidores', 'manchas']
-const corridos = ['pinta', 'garabatos', 'zocs', 'roturas', 'faldones', 'lineas', 'letreros', 'toldos', 'miradores', 'balcones', 'casetas', 'vallas', 'cuerpos', 'tijeras']
+const corridos = ['pinta', 'garabatos', 'zocs', 'roturas', 'faldones', 'lineas', 'letreros', 'toldos', 'miradores', 'balcones', 'casetas', 'vallas', 'carteles', 'cuerpos', 'tijeras']
 export const cinta = (k = 1) => (s0, s1, alto, color, datos = {}, estilo = 'casaCochaM') => {
   const w = s1 - s0, f = (s) => (s - s0) / w, d = { ...datos }
   if (d.v) d.vanos = d.v.map(([tipo, a, b, y0, y1, c, o]) => [tipo, f((a + b) / 2), (b - a) * k, y1 - y0, c, y0, o])
