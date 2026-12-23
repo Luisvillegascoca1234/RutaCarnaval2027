@@ -231,6 +231,38 @@ export const masCuadros = ({ sala, pared, canto, colgadas, doblada, estante, gon
     for (let i = 0; i < 4; i++) caja2d(g, 186 + i * 12, 322 - (i % 2) * 4, 10, 22 + (i % 2) * 4, una(r, VIVO))
     planta(g, 44, 472, 140)
   },
+  parlantes(g, r) {
+    // Cajas acústicas, consola y amplificadores sobre tarima.
+    degradado(g, 0, 0, A, 160, ['#2a3340', '#1b222b', '#3a3f45'])
+    const cono = (x, y, s) => {
+      elipse(g, x, y, s, s, '#0b0c0e')
+      elipse(g, x, y, s * 0.9, s * 0.9, '#3c4147')
+      elipse(g, x, y, s * 0.78, s * 0.78, '#17191c')
+      elipse(g, x, y, s * 0.5, s * 0.5, '#24272b')
+      elipse(g, x - s * 0.1, y - s * 0.12, s * 0.26, s * 0.24, '#5b6168')
+      for (let i = 0; i < 6; i++) elipse(g, x + s * 0.94 * Math.cos(i * 1.047), y + s * 0.94 * Math.sin(i * 1.047), 1.6, 1.6, '#c3c8cb')
+    }
+    for (const [x, w, h, c] of [[4, 72, 146, '#1c1d21'], [82, 58, 122, '#4a2f22'], [248, 68, 146, '#1c1d21']]) {
+      redondo(g, x, 154 - h, w, h, 4, c)
+      degradado(g, x, 154 - h, w, h, ['#ffffff2b', '#00000000', '#00000059'], true)
+      for (const [a, b] of [[x + 4, 158 - h], [x + w - 4, 158 - h], [x + 4, 150], [x + w - 4, 150]]) elipse(g, a, b, 4, 4, '#a9afb3')
+      cono(x + w / 2, 154 - h * 0.3, w * 0.38)
+      cono(x + w / 2, 154 - h * 0.66, w * 0.24)
+      redondo(g, x + w * 0.2, 154 - h * 0.94, w * 0.6, h * 0.1, 3, '#0d0e10')
+      caja2d(g, x + w * 0.44, 154 - h * 0.93, w * 0.12, h * 0.08, '#6b7177')
+    }
+    // Torre de amplificadores y consola con perillas.
+    for (let i = 0; i < 4; i++) {
+      const y = 126 - i * 27
+      redondo(g, 146, y, 96, 25, 2, i % 2 ? '#b4babd' : '#26292e')
+      for (let j = 0; j < 4; j++) elipse(g, 157 + j * 13, y + 12, 4.6, 4.6, i % 2 ? '#2a2d31' : '#c9ced1'), caja2d(g, 156.4 + j * 13, y + 8, 1.4, 4, i % 2 ? '#f4f1e8' : '#1b1d21')
+      caja2d(g, 206, y + 5, 30, 14, '#0c1210')
+      for (let j = 0; j < 7; j++) caja2d(g, 208 + j * 4, y + 17 - 3 - r() * 7, 3, 3 + r() * 6, j > 5 ? '#e2452e' : '#6fd36b')
+    }
+    forma(g, '#33383e', [[146, 45], [152, 22], [236, 22], [242, 45]])
+    for (let j = 0; j < 12; j++) for (let k = 0; k < 3; k++) elipse(g, 155 + j * 7, 27 + k * 6, 1.9, 1.7, VIVO[(j + k) % 8])
+    caja2d(g, 0, 154, A, 6, '#8a6547')
+  },
   doorB(g, r) {
     // Puerta de dos hojas con vidrios altos, visillo y reja de fierro.
     const B = 480

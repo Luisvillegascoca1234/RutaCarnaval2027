@@ -182,7 +182,8 @@ function precio(g, s, y, d, c = 0xf2e36b) {
   g.paño([s - 0.062, y + 0.08, d], [s + 0.062, y + 0.08, d], [s + 0.062, y + 0.165, d - 0.02], [s - 0.062, y + 0.165, d - 0.02], c)
   if (fino) for (const [a, b, t] of [[-0.04, -0.012, 0.03], [0.002, 0.04, 0.03]]) g.paño([s + a, y + 0.08 + t, d + 0.0], [s + b, y + 0.08 + t, d + 0.0], [s + b, y + 0.09 + t * 1.5, d - 0.005], [s + a, y + 0.09 + t * 1.5, d - 0.005], 0x7a1f1f)
 }
-const cada = (a, b, paso, f) => { const n = max(1, round((b - a) / paso)), w = (b - a) / n; for (let i = 0; i < n; i++) f(a + (i + 0.5) * w, w, i) }
+// En el teléfono caben menos piezas, algo más holgadas.
+const cada = (a, b, paso, f) => { const n = max(1, round((b - a) / (fino ? paso : paso * 1.18))), w = (b - a) / n; for (let i = 0; i < n; i++) f(a + (i + 0.5) * w, w, i) }
 
 // Cada rubro llena la mesa entre a y b. D es el eje de la mesa y F su fondo.
 const mesa = {
@@ -242,8 +243,8 @@ const mesa = {
   plasticos(g, r, a, b, y, D) {
     cada(a, b, 0.34, (s, w, i) => {
       const c = una(r, vivos)
-      if (i % 3 === 2) for (let j = 0; j < 6; j++) balde(g, s, y + j * 0.034, D, w * 0.46, 0.08, una(r, vivos), { base: 0.7 })
-      else for (let j = 0; j < 4; j++) balde(g, s, y + j * 0.065, D, w * 0.42 - j * 0.003, 0.2, j % 2 ? c : tinte(una(r, vivos), 0.95), { asa: j === 3 && fino })
+      if (i % 3 === 2) for (let j = fino ? 0 : 3; j < 6; j++) balde(g, s, y + j * 0.034, D, w * 0.46, 0.08, una(r, vivos), { base: 0.7 })
+      else for (let j = fino ? 0 : 2; j < 4; j++) balde(g, s, y + j * 0.065, D, w * 0.42 - j * 0.003, 0.2, j % 2 ? c : tinte(una(r, vivos), 0.95), { asa: j === 3 && fino })
     })
   },
   golosinas(g, r, a, b, y, D, F) {
@@ -300,15 +301,22 @@ const cuelga = {
 Object.assign(cuelga, { zapatos: cuelga.gorras, perfumeria: cuelga.golosinas, abarrotes: cuelga.golosinas, frutas: cuelga.especias, verdura: cuelga.especias, ferreteria: cuelga.plasticos })
 export const rubros = Object.keys(mesa)
 
+// Las bolitas (fruta, ajos, peluches) sólo se ven desde el pasillo: en el
+// teléfono son un casquete de seis gajos, la cuarta parte de caras.
+const ligero = (g) => fino ? g : { ...g, globo(s, y, d, r, c, ry = r) {
+  const p = (i) => { const a = (PI * i) / 3, u = ry * sin(a); return [s + r * cos(a), y + u * 0.9, d - u * 0.42] }
+  for (let i = 0; i < 6; i += 2) g.paño([s, y + ry * 0.4, d + r * 0.86], p(i), p(i + 1), p(i + 2), c)
+} }
 export function sobreMesa(g, rubro, a, b, y, d, f, semilla) {
-  mesa[rubro](g, azar(semilla), a + 0.03, b - 0.03, y, d, f)
+  mesa[rubro](ligero(g), azar(semilla), a + 0.03, b - 0.03, y, d, f)
 }
 export function enPercha(g, rubro, a, b, y, d, semilla) {
   g.viga([a, y + 0.02, d], [b, y + 0.02, d], 0.024, fierro)
-  cuelga[rubro](g, azar(semilla + 7), a + 0.06, b - 0.06, y, d)
+  cuelga[rubro](ligero(g), azar(semilla + 7), a + 0.06, b - 0.06, y, d)
 }
 // Debajo y a los lados: costales, cajas y banquitos arrimados a la mesa.
 export function alPie(g, s, d, semilla) {
+  g = ligero(g)
   const r = azar(semilla), k = floor(r() * 3)
   if (k === 0) costal(g, s, 0, d, 0.19, 0.42, TELA | una(r, [0xc3b592, 0xcdc6b2, 0xb7a67c, 0x9fb0ae]), una(r, [0xb7884f, 0xd9d0b4, 0x8c5a3a, 0xefe6cf]))
   else if (k === 1) { carton(g, s, 0, d, 0.36, 0.26, 0.28, {}); carton(g, s + 0.03, 0.262, d - 0.02, 0.3, 0.2, 0.24, { abierto: true }) }

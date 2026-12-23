@@ -325,15 +325,24 @@ const dibujos = {
     rotulo(g, 'WELLA', w / 2, h * 0.67, h * 0.17, '#c4232f', { peso: 'italic bold', ancho: w * 0.6 })
   },
   'Banco Ecofuturo'(g, r, w, h) {
-    degradado(g, 0, 0, w, h, ['#6cc04a', '#3f9e36'])
-    caja2d(g, 0, h * 0.9, w, h * 0.1, '#2b7a2c')
-    const n = Math.round(w / (h * 4.2))
+    // Verde con filete blanco, letras azules y dos figuras con los brazos en
+    // alto, como en la esquina de la Soria Galvarro.
+    degradado(g, 0, 0, w, h, ['#5cbb52', '#46a340'])
+    for (const y of [h * 0.03, h * 0.94]) caja2d(g, 0, y, w, h * 0.03, '#f4f7ee')
+    const figura = (x, y, s, c) => {
+      elipse(g, x, y - s * 0.66, s * 0.15, s * 0.15, c)
+      forma(g, c, [[x - s * 0.62, y - s * 0.98], [x - s * 0.3, y - s * 0.52, x, y - s * 0.44], [x + s * 0.34, y - s * 0.52, x + s * 0.66, y - s * 0.86], [x + s * 0.36, y - s * 0.3, x + s * 0.24, y - s * 0.12], [x + s * 0.27, y + s * 0.42], [x - s * 0.3, y + s * 0.42], [x - s * 0.26, y - s * 0.12], [x - s * 0.4, y - s * 0.5, x - s * 0.62, y - s * 0.98]])
+    }
+    const n = Math.round(w / (h * 4.2)), paso = w / n
     for (let i = 0; i < n; i++) {
-      const x = (w * (i + 0.5)) / n - h * 1.75
-      for (const [a, c] of [[-0.7, '#f0b429'], [0, '#e2662e'], [0.7, '#c8323a']]) forma(g, c, [[x + h * 0.4, h * 0.78], [x + h * (0.4 + a * 0.35) - h * 0.1, h * 0.34], [x + h * (0.4 + a * 0.62), h * 0.2], [x + h * (0.4 + a * 0.35) + h * 0.12, h * 0.4]])
-      elipse(g, x + h * 0.4, h * 0.2, h * 0.09, h * 0.09, '#e2662e')
-      rotulo(g, 'Banco', x + h * 0.95, h * 0.27, h * 0.26, '#1c3f78', { lado: 'left' })
-      rotulo(g, 'Ecofuturo', x + h * 0.95, h * 0.6, h * 0.42, papel, { lado: 'left' })
+      const x = paso * (i + 0.5) - h * 1.62
+      caja2d(g, paso * i - h * 0.015, h * 0.03, h * 0.03, h * 0.94, '#f4f7ee')
+      caja2d(g, x + h * 0.34, h * 0.24, h * 0.24, h * 0.5, '#2f8f4c')
+      figura(x + h * 0.27, h * 0.6, h * 0.52, '#f0a45c')
+      figura(x + h * 0.42, h * 0.72, h * 0.46, '#5a3a6a')
+      rotulo(g, 'Banco', x + h * 0.88, h * 0.31, h * 0.32, '#24427d', { lado: 'left' })
+      rotulo(g, 'PYME', x + h * 1.95, h * 0.33, h * 0.17, '#f3b06a', { lado: 'left' })
+      rotulo(g, 'Ecofuturo', x + h * 0.86, h * 0.68, h * 0.46, '#24427d', { lado: 'left' })
     }
   },
   'Los Andes ProCredit'(g, r, w, h) {

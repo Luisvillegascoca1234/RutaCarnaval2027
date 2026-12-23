@@ -23,7 +23,7 @@ const surtido = {
   desk: { sala: ['deskIn', 'deskIn2'], vitrinas: ['paper', 'paper2'] },
   paper: { vitrinas: ['paper2', 'paper'] },
   hogar: { vitrinas: ['hogar', 'hogar2'] },
-  audio: { vitrinas: ['hogar2', 'phoneB', 'phoneA'] },
+  audio: { vitrinas: ['audio'] },
   bags: { vitrinas: ['bags', 'bags2'] },
   kids: { vitrinas: ['kids'] },
   telas: { vitrinas: ['telas'] },
@@ -115,7 +115,7 @@ export function montarTiendas(lote, W, pon) {
     }
   }
   const X = (t) => W * (0.5 - t)
-  const piedra = Math.abs(m) % 10 < 7, viejo = Math.abs(m) % 3 !== 1
+  const piedra = llagas.has(m) || Math.abs(m) % 10 < 7, viejo = Math.abs(m) % 3 !== 1
   let t = 0
   const donde = lugar(m), antepecho = antepechos.get(m)
   const apunta = (s) => { if (!puestos.has(s)) puestos.set(s, []); puestos.get(s).push(donde + t * 3) }
@@ -215,10 +215,16 @@ export function montarTiendas(lote, W, pon) {
         u = [q, q + k]
       }
       const e = x - w / 2, abierto = sala || /In\d?$/.test(s) || s === 'lobby' || s === 'gallery'
-      const otra = repetida && !abierto && !escritas.has(s)
+      const otra = repetida && !abierto && s !== 'audio' && !escritas.has(s)
       const base = abierto ? 0 : antepecho ? 0.74 : otra ? 0.6 : 0
       const espejo = abierto ? gira(s) : otra
-      pano(s, e, PISO + base, fondo, w, alto - persiana - base, 0xffffff, { u, v: [base / alto, 1 - persiana / alto], espejo })
+      if (s === 'audio') {
+        const t = alto * 0.4
+        for (const k of [0, 1])
+          if ((i + k) % 2) for (const j of [-1, 1]) pano('parlantes', e - (j * w) / 4, PISO + t * k, fondo, w / 2, t, 0xffffff, { u: [0, 0.448], espejo: j > 0 })
+          else pano('parlantes', e, PISO + t * k, fondo, w, t, 0xffffff, { u, espejo: k > 0 })
+        pano('hogar2', e, PISO + 2 * t, fondo, w, alto - 2 * t, 0xffffff, { u, v: [0.765, 0.965] })
+      } else pano(s, e, PISO + base, fondo, w, alto - persiana - base, 0xffffff, { u, v: [base / alto, 1 - persiana / alto], espejo })
       // La franja del fondo toma el color de la empresa.
       const f = franjas[s], empresa = compania === 0xeee9db ? 0x2c6fae : clase === 'banco' ? (tono === 0xeee9db ? 0xb3262b : tono) : compania
       if (f && (/^(phone|shoe)In$/.test(s) ? repetida : empresa)) {

@@ -47,6 +47,7 @@ Object.assign(celdas, {
   phoneIn3: [2560, 2 * B, A, B],
   deskIn2: [2560, 4 * B, A, B],
   doorB: [2560, 5 * B, A, B],
+  parlantes: [2560, FAJA, A, 160],
 })
 // Franja alta de la pared del fondo, [u0, u1, y0, y1] en la celda: ahí va el
 // color de cada empresa.
