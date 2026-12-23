@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, nogal, lados, vano, zocalo, garabato } from './potosiNorteCasas'
@@ -83,7 +84,7 @@ function adobeRemendado(g,detalle){
     f.panel(f.W/2,1.32,.054,f.W,2.349,0x937456,'madera')
     f.box(f.W/2,1.32,0,f.W,2.372,.093,nogal)
   }else{
-    for(let i=0;i<24;i++)panel(g.r()*W,3.021+g.r()*.412,.037,.142+.139*g.r(),.125,0x827059)
+    desconches(g,.1,W-.1,2.98,3.5,18,0x827059,.037)
     garabato(g,.041*W,.189*W,2.14,0xd2c7b6,.063)
     panel(.664*W,1.77,.132,.237,.322,0xb8ad85,'afiches')
   }

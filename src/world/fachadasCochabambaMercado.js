@@ -192,6 +192,7 @@ function solarCochaM(g, detalle) {
   for (const [a, m] of [[.02, p.izq], [W - .02, p.der]]) if (m) medianera(g, detalle, a, 0, -F, 0, m[0], { liso: m[1] })
   for (const [f0, f1, alto, c, d, base] of p.vallas || []) calamina(g, detalle, f0 * W, f1 * W, alto, c, d, base)
   for (const [f0, f1, y0, y1, fondo, lineas, d] of p.letreros || []) letrero(g, detalle, f0 * W, f1 * W, y0, y1, fondo, lineas, d)
+  if (detalle) for (const [f0, f1, y0, y1, c] of p.carteles || []) panel((f0 + f1) * W / 2, (y0 + y1) / 2, .085, (f1 - f0) * W, y1 - y0, c, 'afiches')
 }
 
 // =====================================================================

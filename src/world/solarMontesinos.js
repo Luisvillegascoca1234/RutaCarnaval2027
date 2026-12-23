@@ -38,7 +38,6 @@ function cercoConAfiches(g,detalle){
       box(x,1.454,-.152,.117,2.62,.129,ocre)
       box(x,1.331,-.871,.063,3.029,.156,0x825e43,.556)
     }
-    if(j%2===0)panel(x,.72+r()*.946,.079,.133+r()*.2,.096+r()*.319,j%4?0xd5d1c8:0xbdbeb9)
     if(j%7===0){
       const a=.101+.166*r()
       box(x,a/2+.098,.183,a*1.68,a,.238,barro,.41*r())

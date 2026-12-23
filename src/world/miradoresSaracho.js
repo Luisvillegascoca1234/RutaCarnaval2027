@@ -1,5 +1,6 @@
+import { parche } from './desconche'
 import { ventana } from './carpinteria'
-import { garabato, lados } from './potosiNorteCasas'
+import { lados } from './potosiNorteCasas'
 import { rejas } from './edificiosPagador'
 
 const hueso=0xece1c8, gris=0x9f907a, paja=0xd9c294, hierro=0x352f29
@@ -53,13 +54,9 @@ function miradoresSaracho(g,detalle){
     box(W*.561,9.064,.237,W*.43,1.643,.462,crema)
     for(const f of [.31,.746])box(W*f,5.085,.483,.177,1.994,.244,hueso)
   }else{
-    // Restos de pintura de varios tamaños entre el zócalo y las aulas.
-    for(let j=0;j<15;j++){
-      const a=.229+j*(W-.458)/15,b=a+W*.051
-      garabato(g,a,b,1.487+g.r()*.239,j<4?0x40887e:j%4===2?rojo:0x4d4339,.056)
-      garabato(g,a+.216,b+.274,.765+g.r()*.268,j%5===1?rojo:0x766250,.049)
-    }
-    for(let i=0;i<3;i++)panel(W*.154,.967+i*.279,.062,W*.211,.067,0x668f7f)
+    // Pintadas tapadas con brocha: la cal nueva no iguala a la vieja.
+    for(const [f,y,b,h,c] of [[.12,1.31,2.1,.83,0xdcd6c8],[.36,1.18,1.5,.71,0xe6dfd0],[.64,1.36,2.4,.77,0xd9d1c1],[.86,1.2,1.3,.66,0xe3dccd]])
+      parche(g,W*f,y,b,h,c,.056,f*31)
   }
   for(let i=0;i<n;i++){
     const x=W*(i+.5)/n

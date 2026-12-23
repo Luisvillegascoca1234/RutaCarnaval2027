@@ -621,57 +621,64 @@ export function pintarVitrina(c, nombre, r) {
         for (let k = 0; k < 5; k++) ovalo(x + cos(k * 1.257 - 1.57) * R * .34, y + sin(k * 1.257 - 1.57) * R * .34, R * .12, R * .14, '#2a2c2f')
         ovalo(x, y, R * .14, R * .14, '#7b7f82')
       }
-      rect(0, 46, LADO, 64, grad(0, 46, 0, 110, '#000000a0', '#00000040'))
-      rect(0, 54, LADO, 3, '#aeb1b2')
-      for (let x = 12; x < LADO - 12; x += 27) {
-        const w = entre(8, 11), a = entre(42, 52)
-        for (const [q, k] of [[0, '#0f1012'], [2.4, '#3d4044']]) trazo([[x - w + q, 62], [x - w + q, 54 + a], [x, 62 + a, x + w - q, 54 + a], [x + w - q, 62], [x, 50, x - w + q, 62]], q ? 1.2 : 4, k)
-        rect(x - 6, 70, 12, 15, pick(['#d8b23c', '#c43f34', '#2f64a0', '#f1ecdc']))
-        renglones(x - 4, 73, 8, 3, '#222')
-      }
-      for (const [i, y] of [172, 236, 300].entries()) {
-        rect(0, y - 60, LADO, 60, grad(0, y - 60, 0, y, '#0000009c', '#00000033'))
-        fila(y, 60, () => {
-          const col = pick(['#d8b23c', '#b83a30', '#2e5f97', '#e6e0d0', '#2d2f33', '#c9732f']), t = (i + floor(r() * 3)) % 4
-          if (t === 0) {
-            const w = entre(20, 24), a = entre(40, 47)
-            return [w, 3 + floor(r() * 3), (x) => {
-              figura([[x + 2, y - a * .84], [x + w * .5, y - a * .84], [x + w * .54, y - a], [x + w * .86, y - a], [x + w, y - a * .74], [x + w, y], [x, y], [x, y - a * .8]], col)
-              rect(x + 2.4, y - a * .62, w - 5, a * .36, '#f6efda')
-              renglones(x + 5, y - a * .55, w - 11, 3, '#8c241f', 2, 4.4)
-              rect(x + w * .56, y - a - 3, w * .28, 5, '#1e1f22')
-              bulto(x, y - a * .8, w, a * .8)
-            }]
+      // Arriba, colgado de la barra: correas, discos de freno, volantes y mangueras.
+      rect(0, 46, LADO, 92, grad(0, 46, 0, 138, '#000000a0', '#00000030'))
+      rect(0, 52, LADO, 3.4, '#b9bcbd')
+      const colgado = [
+        (x) => { for (let k = 0; k < 3; k++) { const X = x + 7 + k * 9, a = 60 + 7 * ((k * 5 + floor(x)) % 3); for (const [g, col] of [[5, '#0d0e10'], [1.3, '#4a4d52']]) trazo([[X - 5, 60], [X - 5, 52 + a], [X, 58 + a, X + 5, 52 + a], [X + 5, 60], [X, 48, X - 5, 60]], g, col) } rect(x + 5, 72, 22, 15, '#e0b32f'); renglones(x + 7, 75, 17, 3, '#222', 2, 4) },
+        (x) => { ovalo(x + 17, 92, 17, 17, '#9da1a3'); ovalo(x + 17, 92, 15, 15, '#c6c9ca'); for (let k = 0; k < 12; k++) ovalo(x + 17 + cos(k * .524) * 11.6, 92 + sin(k * .524) * 11.6, 1.3, 1.3, '#44474a'); ovalo(x + 17, 92, 7.6, 7.6, '#7b7f82'); ovalo(x + 17, 92, 3.6, 3.6, '#1c1d1f'); rect(x + 16, 54, 2, 22, '#55585b') },
+        (x) => { ovalo(x + 18, 94, 18, 18, '#131416'); ovalo(x + 18, 94, 14, 14, '#4f4e4c'); trazo([[x + 5, 92], [x + 31, 92]], 5.4, '#1b1c1f'); trazo([[x + 18, 94], [x + 18, 109]], 5.4, '#1b1c1f'); ovalo(x + 18, 94, 6, 6, '#b43a2e'); rect(x + 17, 54, 2, 23, '#55585b') },
+        (x) => { for (const [R, col] of [[16, '#1a1b1d'], [13, '#3c3f43'], [11, '#17181a'], [8, '#4b4a48']]) ovalo(x + 16, 96, R, R * 1.24, col); rect(x + 14, 54, 4, 26, '#c9a23a'); ovalo(x + 16, 114, 2.6, 2.6, '#c9ccc9') },
+      ]
+      for (let x = 6, k = 0; x < LADO - 34; x += 38.6, k++) colgado[[0, 1, 0, 2, 3, 0, 1, 2, 0, 3][k % 10]](x)
+
+      // Bidones de aceite, con asa y etiqueta grande.
+      rect(0, 140, LADO, 74, grad(0, 140, 0, 214, '#000000a8', '#00000033'))
+      fila(212, 72, () => {
+        const grande = r() < .62, w = grande ? 36 : 24, a = grande ? 64 : 47
+        const col = pick(['#d9ab2b', '#b5352c', '#2b5c98', '#26292d', '#d8d3c4', '#2f7a55']), otro = pick(['#f3ead2', '#d9ab2b', '#b5352c'])
+        return [w, 2 + floor(r() * 2), (x) => {
+          const y = 212
+          figura([[x, y], [x, y - a * .74], [x + w * .1, y - a * .84], [x + w * .56, y - a * .86], [x + w * .6, y - a], [x + w * .9, y - a], [x + w * .92, y - a * .84], [x + w, y - a * .74], [x + w, y]], col)
+          figura([[x + w * .14, y - a * .68], [x + w * .5, y - a * .72], [x + w * .5, y - a * .8], [x + w * .2, y - a * .79]], '#00000080')
+          rect(x + w * .62, y - a - 4, w * .26, 6, '#17181a')
+          rect(x + w * .1, y - a * .58, w * .8, a * .44, otro)
+          rect(x + w * .1, y - a * .5, w * .8, a * .13, '#7d231d')
+          ovalo(x + w * .5, y - a * .25, w * .16, a * .07, '#c98a1e')
+          bulto(x, y - a * .8, w, a * .8)
+        }]
+      })
+      balda(212, '#6b6e70', '#b3b6b6')
+
+      // Filtros: de aceite, con su culata acanalada, y de aire, de papel plisado.
+      rect(0, 226, LADO, 52, grad(0, 226, 0, 278, '#000000a8', '#00000033'))
+      fila(276, 50, () => {
+        const col = pick(['#d2622a', '#2b5c98', '#e6e1d3', '#c9a02c', '#24272b'])
+        if (r() < .6) return [25, 2 + floor(r() * 3), (x) => {
+          const y = 276
+          rect(x, y - 35, 25, 35, col)
+          rect(x + 1.4, y - 43, 22, 9, col)
+          for (let k = 0; k < 7; k++) rect(x + 2 + k * 3.2, y - 43, 1.3, 9, '#00000066')
+          rect(x, y - 24, 25, 11, col === '#e6e1d3' ? '#b5352c' : '#f1ecde')
+          rect(x + 4, y - 21, 15, 2, '#26262a')
+          rect(x, y - 4, 25, 4, '#1c1d1f')
+          cilindro(x, y - 43, 25, 43)
+        }]
+        return [44, 1 + floor(r() * 2), (x) => {
+          for (const y of [276, 254]) {
+            rect(x, y - 20, 44, 20, '#d9d2bd')
+            for (let k = 0; k < 44; k += 2.6) rect(x + k, y - 17, 1.1, 14, '#5b523f')
+            rect(x, y - 21, 44, 4, '#cf5f28')
+            rect(x, y - 4, 44, 4, '#cf5f28')
+            cilindro(x, y - 21, 44, 21)
           }
-          if (t === 1) {
-            const w = entre(22, 27)
-            return [w, 2 + floor(r() * 2), (x) => {
-              for (let k = 0; k < 2; k++) {
-                const Y = y - 1 - k * 23
-                rect(x + 1, Y - 21, w - 2, 21, k ? '#e9e4d6' : col)
-                for (let q = 0; q < w - 4; q += 3) rect(x + 2 + q, Y - 15, 1.4, 11, '#00000040')
-                cilindro(x + 1, Y - 21, w - 2, 21)
-                ovalo(x + w / 2, Y - 21, w / 2 - 1, 2.6, '#8f9294')
-                ovalo(x + w / 2, Y - 21, w / 5, 1.2, '#2b2c2e')
-              }
-            }]
-          }
-          if (t === 2) {
-            const w = entre(30, 42), a = entre(20, 26)
-            return [w, 1 + floor(r() * 2), (x) => {
-              for (let k = 0; k < 2; k++) caja(x, y - k * (a + 1), w, a, k ? '#efe9da' : col, col)
-            }]
-          }
-          return [19, 2, (x) => {
-            rect(x + 7, y - 52, 5, 52, '#c9cccd')
-            for (let k = 0; k < 9; k++) trazo([[x + 1, y - 46 + k * 4.4], [x + 18, y - 43.6 + k * 4.4]], 2.8, k % 2 ? col : '#8d2620')
-            rect(x + 3, y - 6, 13, 6, '#3a3c3f')
-          }]
-        })
-        balda(y, '#6b6e70', '#b3b6b6')
-      }
-      rect(0, 306, LADO, 78, grad(0, 306, 0, 384, '#0d0d0e', '#2a2927'))
-      for (let x = 36; x < LADO; x += 62.4) neumatico(x, 346, 33)
+        }]
+      })
+      balda(276, '#6b6e70', '#b3b6b6')
+
+      // Al pie, llantas de pie apoyadas unas en otras: lo primero que se ve.
+      rect(0, 290, LADO, 94, grad(0, 290, 0, 384, '#0d0d0e', '#2f2d2a'))
+      for (let x = 30; x < LADO + 20; x += 54) neumatico(x, 336, 42)
     },
     afiches() {
       // Veinte carteles sueltos en cuadrícula de 5 × 4: `alzado.js` pega cada

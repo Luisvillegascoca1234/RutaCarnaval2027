@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import {garabato,cal,nogal,hierro,vano,zocalo,lados} from './potosiNorteCasas'
 import {ventana} from './carpinteria'
 import {rejas} from './edificiosPagador'
@@ -46,10 +47,7 @@ function adobeFrenteParque(g,detalle) {
   }
   if(detalle){
     const tono=uto?0xa88b73:0xae9166
-    for(let j=0;j<15;j++) {
-      const x=W*(.047+.89*g.r()),y=2.926+g.r()*.859
-      panel(x,y,.024,.083+.443*g.r(),.072+.29*g.r(),tono,'estuco')
-    }
+    desconches(g,W*.05,W*.94,2.88,3.86,18,tono,.024)
     if(!uto){
       garabato(g,.182,W*.286,.55,0x869987,.059)
       g.ring(W*.913,2.276,.223,.021,.011,.233,0x234689)
@@ -88,7 +86,7 @@ function tapiaBanderaAroma(g,detalle){
     g.flag(W*.283,4.716,.196,.671,1.037,[0xb92a24,0xf7ce3a,0x12835d])
     panel(W*.256,2.465,.046,.381,.467,0x957959)
     garabato(g,W*.742,W*.803,1.378,0x806d55)
-    for(let i=0;i<19;i++)panel(W*(.11+g.r()*.81),3.63+g.r()*1.812,.024,.348*g.r(),.632*g.r(),0xb49e82,'estuco')
+    desconches(g,W*.11,W*.92,3.6,5.45,20,0xb49e82,.024)
   }
   for(const f of [.092,.37]){
     ventana(g,detalle,W*f,2.276,1.611,1.205,nogal,'cortina')

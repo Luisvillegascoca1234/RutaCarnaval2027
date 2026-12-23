@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, nogal, lados, vano, zocalo } from './potosiNorteCasas'
@@ -70,10 +71,7 @@ function paredSillaresPagador(g,detalle){
     }
   }
   vano(g,detalle,W*.447,.993,2.436,gris,'madera',0xbc936a,.091)
-  if(detalle)for(let i=0;i<43;i++){
-    const x=g.r()*W,y=3.897+.489*g.r()
-    panel(x,y,.093,.041+.141*g.r(),.057,i%3?0xc0b09f:0x966449)
-  }
+  if(detalle)desconches(g,.1,W-.1,3.86,4.42,14,0xc0b09f,.093)
 }
 
 function lajitasFlores(g,detalle){
@@ -166,7 +164,7 @@ function miradoresGemelos(g,detalle) {
   }
   for(const f of [.46,.548])ventana(g,detalle,W*f,5.013,.044*W,1.097,gris,'oficina')
   if(detalle){
-    for(let j=0;j<24;j++)panel(W*(.447+g.r()*.083),3.225+g.r()*.674,.048,.082+.105*g.r(),.054,0x958763)
+    desconches(g,W*.44,W*.54,3.19,3.94,9,0x958763,.048)
     cajaLuz(g,.302*W,1.643)
   }
 }

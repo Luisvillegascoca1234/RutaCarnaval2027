@@ -19,8 +19,7 @@ function cerco(g,detalle,potosi,ochava){
       panel(x,alto/2,.18,w,alto,puerta?0xd1ad77:i%3===0?0x977767:0xafaba3,vertical?'metal':'cemento')
       box(x-w/2,alto/2,.186,.056,alto+.122,.087,madera)
     }else if(!puerta){
-      for(let j=0;j<9;j++)panel(x+(r()-.5)*w*.742,.467+r()*(alto-.869),.197,
-        .236+r()*.401,.221+.248*r(),0xe7d5be,'afiches')
+      panel(x,alto*.56,.232,w*.9,alto*.62,0xe7d5be,'afiches')
       if(!vertical)for(let j=1;j<alto/.119;j++)box(x,j*.119,.202,w,.028,.046,0x8f8b85)
     }else{
       for(const s of lados)box(x+w*.406*s,alto/2,.241,.074,alto,.153,0xab8d61)

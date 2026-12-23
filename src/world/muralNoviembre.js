@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cajaLuz } from './potosiCasas'
 import { vano, cal, lados } from './potosiNorteCasas'
 import { puertaVieja } from './octubreNortePiezas'
@@ -63,11 +64,7 @@ function muralNido(g,detalle){
     label('3 vasos',W*.814,2.774,.034,1.141,.224,verde)
     label('diarios',W*.825,2.524,.034,.97,.205,verde)
     cajaLuz(g,W*.692,2.357)
-    for(let j=0;j<121;j++){
-      const u=g.r(), y=j%3===0?3.581+.834*g.r():.689+.734*g.r()
-      const v=j%3===0?W*(.223+u*.239):W*u
-      panel(v,y,.043,.036+g.r()*.084,.033+g.r()*.124,j%2?0xded8c7:0xbab7a3)
-    }
+    for(const [a,b,y,e,n,c] of [[.655,.745,3.3,4.05,6,0xded8c7],[.01,.99,.66,1.45,22,0xbab7a3]])desconches(g,W*a,W*b,y,e,n,c,.043)
     for(const s of lados)box(x+s*.873,3.096,.432,.104,.261,.722,tierra)
     box(W-.122,H*.5,.104,.091,H,.101,0x6f8272)
   }

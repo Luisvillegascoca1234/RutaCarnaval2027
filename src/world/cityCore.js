@@ -304,6 +304,18 @@ function ajustada(mesh) {
   return mesh
 }
 
+function rumboLosas(ring) {
+  let largo = 0, rumbo = [1, 0]
+  ring.forEach(([x, z], i) => {
+    const [a, b] = ring[(i + 1) % ring.length], d = Math.hypot(a - x, b - z)
+    if (d > largo) {
+      largo = d
+      rumbo = [(a - x) / d, (b - z) / d]
+    }
+  })
+  return rumbo
+}
+
 // Cuánto se recorta la medianera por metro de fondo en el vértice i del
 // contorno. Es la tangente de medio giro. Cero en un rincón entrante.
 function inglete(ring, i) {
@@ -339,7 +351,10 @@ function marcarRevoque(lisas, desdeLisas, muestras, desdeMuestras, color, cuidad
   const marcar = ({ p, c }, j) => {
     const [ancho, alto] = cuidada ? [0, 0] : medidas(p, j)
     const suma = ancho > 0.9 && alto > 1.5 ? 2 * (REVOQUE_VIEJO >>> 24) : 2 * (REVOQUE >>> 24)
-    for (let i = 0; i < 12; i += 3) c[j + i] += suma
+    // Un encalado de calle no refleja como el papel: lo más claro se modera para
+    // que a pleno sol no salga quemado y se lean las nubes del revoque.
+    const claro = 0.3 * c[j] + 0.6 * c[j + 1] + 0.1 * c[j + 2], k = claro > 0.42 ? (0.42 + 0.5 * (claro - 0.42)) / claro : 1
+    for (let i = 0; i < 12; i++) c[j + i] = c[j + i] * k + (i % 3 ? 0 : suma)
   }
   if (muestras)
     for (let k = desdeMuestras, u = muestras.u; k < muestras.p.length / 3; k += 4) {
@@ -383,7 +398,7 @@ function estructura(models, pt, a, b, c, d, h, seed) {
     z = (d - b) / L
   const p = (s, y, e) => pt(a + s * x - z * e, y, b + s * z + x * e)
   const franja = (l, r, lo, hi, d, color) =>
-    models.quad(p(l, lo, d), p(r, lo, d), p(r, hi, d), p(l, hi, d), color)
+    models.quad(p(r, lo, d), p(l, lo, d), p(l, hi, d), p(r, hi, d), color)
   const col = concrete.set([0xb4a494, 0xafa99d, 0xbda894, 0xa4988b][seed % 4])
   const n = Math.max(1, Math.round(L / 3.908)),
     pisos = Math.round(h / 3.37)
@@ -426,7 +441,11 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
       if (mierMod) mierMod.mierFacade(mier, models, w, pt, box)
     } else {
       const key = frontKey(w)
-      if (isZoneLoaded(key)) frontFace((fronts[key] ??= new Batch()), pt, w)
+      if (isZoneLoaded(key)) {
+        frontFace((fronts[key] ??= new Batch()), pt, w)
+        if (w.front.market && w.front.tile > 7) getPagador()?.marketBackdrop(market, w, pt)
+        if (w.front.feria) getPagador()?.marketFacade(null, models, w, pt, box)
+      }
     }
     if (w.front.customBlock) return
     const { dz, inicio: corteA, fin: corteB } = medianeras(w)
@@ -451,11 +470,13 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
         [c, d] = footprint[(i + 1) % 4]
       const face = i > 0 && raw ? sides : models
       if (i && visto && h > 10) estructura(models, pt, a, b, c, d, h, seed)
+      // La normal mira hacia fuera: al revés, el sesgo de la sombra hunde la
+      // pared en sí misma y a sol rasante sale un rayado.
       face.quad(
-        pt(a, 0, b),
         pt(c, 0, d),
-        pt(c, h, d),
+        pt(a, 0, b),
         pt(a, h, b),
+        pt(c, h, d),
         fill,
         w.front.tipo === 'L' ? undefined : 0,
         Math.hypot(a - c, b - d) / 6.8,
@@ -498,7 +519,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
     stone.set(wallPalette[style])
     planta.forEach(([a, b], i) => {
       const [c, d] = planta[(i + 1) % 4]
-      models.quad(pt(a, 0, b), pt(c, 0, d), pt(c, h, d), pt(a, h, b), stone)
+      models.quad(pt(c, 0, d), pt(a, 0, b), pt(a, h, b), pt(c, h, d), stone)
     })
     rooftop(models, wall, pt, w, dz, yaw, cylinder, x < -850, [ia * dz, ib * dz])
   } else {
@@ -612,6 +633,7 @@ function collectNeededChunks(c, centro) {
     } else if (f.feature) {
       if (!mierMod) needMier = true
     } else {
+      if (f.feria && !isZoneLoaded(1)) zones |= 1 << 1
       const z = zoneOfKey(frontKey(w))
       if (z > 0 && !isZoneLoaded(z)) zones |= 1 << z
     }
@@ -882,9 +904,11 @@ export function createCityCore(scene, options = {}) {
     const pts = rings.map((r) => r.map((p) => new T.Vector2(...p)))
     const triangles = T.ShapeUtils.triangulateShape(pts[0], pts.slice(1))
     const n = paving.p.length / 3
+    // Las losas van paralelas al lado más largo de su manzana.
+    const [cu, sv] = rumboLosas(rings[0])
     for (const p of pts.flat()) {
       paving.p.push(p.x, y, p.y)
-      paving.u.push(p.x / 9, p.y / 9)
+      paving.u.push((p.x * cu + p.y * sv) / 9, (p.y * cu - p.x * sv) / 9)
       paving.c.push(tint.r, tint.g, tint.b)
     }
     for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
@@ -1599,8 +1623,14 @@ export function createCityCore(scene, options = {}) {
         const toca = (px, pz) => px >= c.x === !!este && pz >= c.z === !!sur
         for (const [px, pz, dibujar] of c.menudos || []) if (toca(px, pz)) dibujar(fino, cylinder, leaves)
         for (const w of c.items) {
-          if (!w.front?.calle || !toca(w.x, w.z)) continue
+          const mercado = (w.front?.pagador || w.front?.feria) && getPagador()
+          if (!(w.front?.calle || mercado) || !toca(w.x, w.z)) continue
           const marcas = seAsienta(w) && marcarCapas(capas), g = centro.alzado(w, fino)
+          if (mercado) {
+            mercado.marketGoods(w, g)
+            if (marcas) asentarPredio(capas, marcas, w)
+            continue
+          }
           if (w.front.nivelar) enLadera(w, capas, () => centro.menudoCentro(g))
           else centro.menudoCentro(g)
           if (marcas) asentarPredio(capas, marcas, w)

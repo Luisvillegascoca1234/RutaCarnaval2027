@@ -4,6 +4,8 @@
 // Coordenadas locales de fachada: +X hacia la izquierda (oeste), +Y arriba,
 // +Z hacia la calzada (sur).
 
+import { CHAPA, HIERRO, MADERA, MOLDURA, PIEDRA, REVOQUE_VIEJO, TELA } from './materia'
+
 const PI = Math.PI
 
 const C = {
@@ -11,20 +13,16 @@ const C = {
   wallBright: 0xf6f4f0,
   wallShade: 0xe3e0d8,
   soffit: 0xd2cec5,
-  plinth: 0x762e29,
-  marquee: 0x58342a,
-  marqueeTop: 0x452820,
+  plinth: REVOQUE_VIEJO | 0x6b352f,
   marqueeUnder: 0x38221c,
-  wood: 0x5c3025,
-  woodPanel: 0x703d2e,
-  woodDark: 0x3b1e18,
-  frame: 0x2b2220,
+  woodDark: MADERA | 0x3b1e18,
+  frame: MADERA | 0x55302a,
   sill: 0x5f5750,
   glass: 0x1e252c,
   glassHi: 0x36444e,
   glassWarm: 0x4b2f31,
   glassWarmHi: 0x613e40,
-  iron: 0x2b2c2e,
+  iron: HIERRO | 0x2b2c2e,
   pipe: 0x423834,
   poleGrey: 0x9aa0a6,
   lampHead: 0x6f757b,
@@ -109,7 +107,9 @@ function makeHelpers(box, q) {
     }
     if (h > 1.55) {
       box(x, y + h * 0.29, mullionZ, w + 0.04, 0.038, 0.036, C.frame)
+      box(x, y - h * 0.24, mullionZ, w + 0.04, 0.034, 0.034, C.frame)
     }
+    for (let i = 0; i < cols; i++) box(x - w * 0.5 + (i + 0.5) * pw, y, mullionZ - 0.004, 0.03, h, 0.03, C.frame)
   }
 
   // Ventana en muro lateral oeste (mirando hacia el atrio de la Capilla, normal +X)
@@ -172,7 +172,7 @@ function makeHelpers(box, q) {
           const zz = z + 0.06 * Math.sin(u * PI * 3.2 + k * 0.45) + 0.035 * (k + v) * 0.35
           return [xx, yy, zz]
         }
-        q(pt(i / segs, 0), pt((i + 1) / segs, 0), pt((i + 1) / segs, 1), pt(i / segs, 1), colors[k])
+        q(pt(i / segs, 0), pt((i + 1) / segs, 0), pt((i + 1) / segs, 1), pt(i / segs, 1), TELA | colors[k])
       }
     }
   }
@@ -245,39 +245,58 @@ export function colegioEntrada(w, box, q) {
     box(wx, wy - wh * 0.48 + (wh * 0.96 * j) / 3, 0.185, ww + 0.18, 0.03, 0.034, C.iron)
   }
 
-  // Portón principal de madera marrón del Colegio (centro-derecha bajo el voladizo, Fotos 1 y 2)
+  // Portón de plancha pintada de rojo óxido: dos hojas con bastidor soldado, bisagras,
+  // cerrojo con candado y una puerta de paso a su derecha (vista de agosto de 2015).
   const dx = X(0.675)
   const dw = W * 0.245
-  box(dx, 1.56, 0.04, dw + 0.14, 2.92, 0.12, C.woodDark)
-  for (const s of [-1, 1]) {
-    const lx = dx + s * dw * 0.245
-    box(lx, 1.28, 0.09, dw * 0.46, 2.28, 0.07, C.wood)
-    for (let k = 0; k < 2; k++) {
-      box(lx, 0.72 + k * 1.02, 0.13, dw * 0.34, 0.78, 0.025, C.woodPanel)
-    }
-    box(lx - s * dw * 0.16, 1.15, 0.15, 0.032, 0.24, 0.04, 0x9c8256)
-  }
-  // Avisos blancos pegados en la hoja izquierda del portón (Foto 2)
-  rect(dx + dw * 0.31, 1.52, 0.148, 0.26, 0.36, 0xeae5db)
-  rect(dx + dw * 0.16, 1.48, 0.148, 0.2, 0.28, 0xf2eee5)
-  // Montante superior acristalado
-  box(dx, 2.71, 0.08, dw * 0.94, 0.5, 0.06, C.woodDark)
-  for (let i = 0; i < 4; i++) {
-    rect(dx - dw * 0.35 + i * dw * 0.233, 2.71, 0.115, dw * 0.19, 0.38, C.glassHi)
+  hojaDePlancha(dx + dw * 0.25, dw * 0.485, 2.86, 1)
+  hojaDePlancha(dx - dw * 0.25, dw * 0.485, 2.86, -1)
+  marcoDePlancha(dx, dw, 2.94)
+  box(dx - 0.02, 1.2, 0.165, 0.42, 0.05, 0.05, HIERRO | 0x3a3532)
+  box(dx + 0.14, 1.2, 0.17, 0.05, 0.13, 0.06, HIERRO | 0x54504b)
+  box(dx + 0.03, 1.1, 0.195, 0.095, 0.115, 0.045, HIERRO | 0xb08d3c)
+  for (const k of [-1, 1]) box(dx + 0.03 + k * 0.032, 1.185, 0.195, 0.014, 0.07, 0.014, HIERRO | 0xc9ccce)
+  // Avisos pegados, con sus renglones.
+  for (const [x, y, b, h] of [[dx + dw * 0.31, 1.62, 0.3, 0.42], [dx + dw * 0.17, 1.56, 0.22, 0.31]]) {
+    rect(x, y, 0.148, b, h, 0xeae5db)
+    rect(x, y + h * 0.36, 0.152, b * 0.8, h * 0.11, 0x9c323e)
+    for (let k = 0; k < 4; k++) rect(x - (k % 2) * b * 0.06, y + h * (0.16 - k * 0.14), 0.152, b * (0.74 - (k % 2) * 0.14), h * 0.045, 0x6d6a66)
   }
 
-  // Puerta lateral marrón a la derecha del portón (Foto 2)
+  // Puerta de paso a la derecha del portón, de la misma plancha.
   const sx = X(0.865)
   const sw = W * 0.115
-  box(sx, 1.56, 0.04, sw + 0.1, 2.92, 0.12, C.woodDark)
-  box(sx, 1.48, 0.085, sw * 0.9, 2.72, 0.06, C.wood)
-  rect(sx, 2.02, 0.122, sw * 0.62, 0.56, 0xede8df)
-  rect(sx, 2.18, 0.125, sw * 0.52, 0.12, 0x8d2b30)
+  hojaDePlancha(sx, sw * 0.92, 2.5, 1)
+  marcoDePlancha(sx, sw, 2.94)
+  box(sx, 2.71, 0.08, sw * 0.9, 0.34, 0.05, C.frame)
+  for (let i = 0; i < 4; i++) box(sx + sw * (i - 1.5) * 0.22, 2.71, 0.12, 0.022, 0.34, 0.022, HIERRO | 0x6e332a)
+  box(sx - sw * 0.33, 1.18, 0.16, 0.05, 0.2, 0.06, HIERRO | 0xb8b2a4)
+  rect(sx, 1.86, 0.152, sw * 0.52, 0.42, 0xede8df)
+  rect(sx, 1.99, 0.156, sw * 0.44, 0.09, 0x8d2b30)
+  for (let k = 0; k < 3; k++) rect(sx, 1.87 - k * 0.07, 0.156, sw * (0.4 - k * 0.05), 0.02, 0x6d6a66)
+
+  function marcoDePlancha(x, b, h) {
+    for (const s of [-1, 1]) box(x + s * (b * 0.5 + 0.04), 0.115 + h * 0.5, 0.1, 0.09, h, 0.16, HIERRO | 0x5b2a23)
+    box(x, 0.115 + h, 0.1, b + 0.17, 0.09, 0.16, HIERRO | 0x5b2a23)
+    box(x, 0.125, 0.12, b, 0.035, 0.2, PIEDRA | 0x8c867b)
+  }
+  // lado: hacia dónde caen las bisagras (+1, izquierda mirando desde la calle).
+  function hojaDePlancha(x, b, h, lado) {
+    const y = 0.15 + h * 0.5
+    box(x, y, 0.08, b, h, 0.05, CHAPA | 0x7f3a2f)
+    for (const k of [-1, 1]) box(x + k * (b * 0.5 - 0.035), y, 0.118, 0.07, h, 0.034, CHAPA | 0x86402f)
+    for (const f of [0.012, 0.36, 0.69, 0.988]) box(x, 0.15 + h * f, 0.118, b - 0.06, 0.065, 0.034, CHAPA | 0x86402f)
+    // Pliegues de la plancha entre travesaños.
+    for (const [f, a] of [[0.186, 0.29], [0.525, 0.27], [0.84, 0.24]])
+      for (let i = 1; i < 4; i++) box(x + b * (i / 4 - 0.5), 0.15 + h * f, 0.11, 0.035, h * a, 0.014, CHAPA | 0x6f3128)
+    for (const f of [0.14, 0.5, 0.86]) box(x + lado * (b * 0.5 + 0.01), 0.15 + h * f, 0.145, 0.05, 0.15, 0.05, HIERRO | 0x3a2a26)
+  }
 
   // Inicio de la marquesina marrón oscura bajo la caja de escaleras (t = 0.89..1.0)
-  box(X(0.945), 3.36, 0.48, W * 0.11, 0.58, 0.96, C.marquee)
-  box(X(0.945), 3.68, 0.44, W * 0.11, 0.09, 0.88, C.marqueeTop)
-  box(X(0.945), 1.56, 0.04, W * 0.1, 2.9, 0.1, C.woodDark)
+  box(X(0.945), 3.17, 0.48, W * 0.11, 0.92, 0.92, REVOQUE_VIEJO | 0xd9d4c4)
+  box(X(0.945), 3.68, 0.44, W * 0.11, 0.09, 0.98, CHAPA | 0x7b4a40)
+  box(X(0.965), 1.56, 0.04, W * 0.065, 2.9, 0.1, C.wallShade)
+  box(X(0.965), 0.47, 0.07, W * 0.065, 0.72, 0.1, C.plinth)
 
   // 4. VOLUMEN BLANCO EN VOLADIZO (y = 3.48..7.52 m, z = 0..+1.24 m, t = 0.0..0.89)
   const cw = W * 0.89
@@ -400,46 +419,24 @@ export function colegioAlaEste(w, box, q, isMiddle) {
     windowUnit(bx, 11.55, bw, 1.32, 3, 2, 0.04, false)
   }
 
-  // 3. MARQUESINA MARRÓN CONTINUA EN PLANTA BAJA (y = 3.04..3.66 m, Fotos 1, 2 y 5)
-  box(0, 3.35, 0.48, W + 0.04, 0.6, 0.98, C.marquee)
-  box(0, 3.69, 0.45, W + 0.04, 0.1, 0.94, C.marqueeTop, 0.12)
-  q(
-    [-W * 0.5, 3.045, 0.01],
-    [W * 0.5, 3.045, 0.01],
-    [W * 0.5, 3.045, 0.96],
-    [-W * 0.5, 3.045, 0.96],
-    C.marqueeUnder,
-  )
-
-  // 4. PLANTA BAJA DE LOCALES CON COLUMNAS BLANCAS Y PUERTAS MARRONES
-  for (let i = 0; i <= bays; i++) {
-    const px = W * 0.5 - i * span
-    box(px, 1.58, 0.12, i === 0 || i === bays ? 0.4 : 0.54, 2.94, 0.26, C.wall)
-    box(px, 0.36, 0.14, i === 0 || i === bays ? 0.42 : 0.56, 0.52, 0.28, C.plinth)
+  // 3. MARQUESINA: tableros blancos descascarados bajo un faldón de calamina rojiza.
+  // Las tiendas de abajo las monta bolivarTiendas; aquí va su marco (agosto de 2015).
+  const cortes = isMiddle ? [0, 0.475, 1] : [0, 0.345, 0.7, 1]
+  for (let i = 0; i < cortes.length - 1; i++) {
+    const x0 = X(cortes[i]) - 0.05, x1 = X(cortes[i + 1]) + 0.05
+    box((x0 + x1) / 2, 3.17, 0.89, x0 - x1, 0.92, 0.1, REVOQUE_VIEJO | 0xd9d4c4)
+    box((x0 + x1) / 2, 2.72, 0.89, x0 - x1 + 0.03, 0.05, 0.14, MOLDURA | 0xb9b3a4)
+    for (const x of [x0 - 0.04, x1 + 0.04]) box(x, 3.17, 0.46, 0.08, 0.92, 0.84, REVOQUE_VIEJO | 0xc9c3b3)
   }
-  for (let i = 0; i < bays; i++) {
-    const bx = W * 0.5 - (i + 0.5) * span
-    const lw = span - 0.56
-    box(bx, 1.56, 0.03, lw, 2.88, 0.1, C.woodDark)
-    box(bx, 1.56, 0.1, 0.24, 2.88, 0.16, C.wallShade)
-    for (const s of [-1, 1]) {
-      const subX = bx + s * (lw * 0.25 + 0.05)
-      const subW = lw * 0.44
-      const glazed = !isMiddle && i === 1 && s < 0
-      box(subX, 1.48, 0.08, subW, 2.72, 0.07, glazed ? C.glass : C.wood)
-      if (!glazed) {
-        for (let k = 0; k < 3; k++) {
-          box(subX, 0.62 + k * 0.78, 0.122, subW * 0.82, 0.6, 0.024, C.woodPanel)
-        }
-      } else {
-        rect(subX, 1.65, 0.124, subW * 0.86, 1.9, 0x3b4852)
-        for (let r = 0; r < 3; r++) {
-          box(subX, 0.9 + r * 0.55, 0.132, subW * 0.86, 0.04, 0.04, C.wallShade)
-        }
-      }
-      box(subX, 2.88, 0.09, subW, 0.24, 0.05, C.woodDark)
-    }
+  q([-W * 0.5, 3.63, 0.97], [W * 0.5, 3.63, 0.97], [W * 0.5, 3.98, 0.06], [-W * 0.5, 3.98, 0.06], CHAPA | 0x7b4a40)
+  box(0, 3.62, 0.95, W, 0.045, 0.07, CHAPA | 0x5e362e)
+  for (let i = 0; i <= 11; i++) {
+    const x = W * (i / 11 - 0.5)
+    q([x - 0.025, 3.645, 0.975], [x + 0.025, 3.645, 0.975], [x + 0.025, 3.995, 0.065], [x - 0.025, 3.995, 0.065], CHAPA | 0x8d574b)
   }
+  q([-W * 0.5, 2.71, 0.27], [W * 0.5, 2.71, 0.27], [W * 0.5, 2.71, 0.86], [-W * 0.5, 2.71, 0.86], C.marqueeUnder)
+  // Cajas de las cortinas metálicas, a la vista bajo el tablero.
+  for (let k = 0; k < 5; k++) box(0, 2.54 + k * 0.035, 0.275, W - 0.1, 0.02, 0.022, CHAPA | 0x9a958b)
 
   // 5. DETALLES ESPECÍFICOS DEL LOTE MEDIO (-1963)
   if (isMiddle) {

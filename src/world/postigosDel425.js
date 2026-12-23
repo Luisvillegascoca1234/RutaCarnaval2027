@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, garabato, hierro, lados } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
 import { puertaVieja } from './octubreNortePiezas'
@@ -21,10 +22,7 @@ function mirador435(g,detalle){
     garabato(g,W*.241,W*.426,1.021,0x4c4953,.093)
     garabato(g,W*.576,W*.924,1.373,0x434051,.102)
     g.label('435',W*.289,2.813,.115,.372,.227,hierro)
-    for(let j=0;j<11;j++){
-      const a=W*(.437+.258*g.r()),y=H-1.134+.371*g.r()
-      g.line(a,y,a+.066,y+.085*g.r(),d+.043,.084,tabaco)
-    }
+    desconches(g,W*.43,W*.71,H-1.2,H-.72,7,tabaco,d+.043)
     box(.092,4.777,d+.127,.057,4.203,.072,gris)
     for(let k=0;k<3;k++){
       g.line(.106,H-.389-.071*k,W*.497,H-.741-.118*k,d+.155,.025,hierro)
@@ -89,10 +87,7 @@ function puerta425(g,detalle){
     for(const [u,v] of [[.081,.237],[.663,.951]]){
       garabato(g,W*u,W*v,1.089,0x6d777e,.076)
     }
-    for(let i=0;i<33;i++){
-      const u=.679+.31*g.r(),v=.669-.466*g.r()
-      g.line(W*u,v,W*u+.196,v+.15*g.r(),.054,.119,i%3?0xbba794:0x9f8b74)
-    }
+    desconches(g,W*.68,W-.06,.14,.86,12,0xbba794,.054)
   }
 }
 

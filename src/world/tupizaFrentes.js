@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, hierro, lados, puertaVieja, vidrios } from './octubreNortePiezas'
 import { vano,zocalo,garabato } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
@@ -41,10 +42,7 @@ function patioTerracota(g,detalle){
       box(x,H/2,.067,.18,H,.197,0x9e553a)
     box(W*.454,1.738,.056,.258*W,3.163,.128,0x58483d)
   }else{
-    for(let j=0;j<32;j++) {
-      const x=.368+r()*(W-.746)
-      panel(x,.909+r()*1.142,.052,.273,.046,0xe4c7b1)
-    }
+    desconches(g,.3,W-.3,.88,2.1,16,0xe4c7b1,.052)
     for(let j=0;j<3;j++){
       const x=(.311+.134*j)*W
       g.quad([x,3.342,.132],[x,2.843,.132],[x,3.186,1.002],[x,3.186,1.002],caoba)

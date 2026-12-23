@@ -500,6 +500,11 @@ export function startWalk(
       'WebGL 2 no está disponible. Activa la aceleración gráfica del navegador o utiliza Street View.',
     )
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: false })
+  // Los `flat varying` de `materia.js` toman el último vértice en WebGL y el
+  // primero en Metal: sin esto, Safari rehace los índices de cada malla. Las
+  // caras llevan el mismo valor en todos sus vértices, así que da igual cuál.
+  const primero = context.getExtension('WEBGL_provoking_vertex')
+  primero?.provokingVertexWEBGL(primero.FIRST_VERTEX_CONVENTION_WEBGL)
   renderer.debug.checkShaderErrors = false
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(68, 1, 0.065, 5600)
