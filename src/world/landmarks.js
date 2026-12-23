@@ -11,6 +11,7 @@ import { createPlaza } from './plaza'
 import { createNorthPaint } from './norteSkins'
 import { createBolivarPaint } from './bolivarPintura'
 import { muralJacha, medianVillarroel } from './jardinJacha'
+import { JACHA_POS, JACHA_YAW } from './plazuelaJacha'
 import { arbolesSeis } from './arbolesSeis'
 import { puestoMier } from './montes'
 import { sample } from './path'
@@ -509,7 +510,7 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
     puestoMier,
   )
   arbolesSeis(add)
-  add({ x: -82.25, z: 238.91 }, -0.054, estacionJacha, false, (holder) => {
+  add(JACHA_POS, JACHA_YAW, estacionJacha, false, (holder) => {
     cleanups.push(muralJacha(holder))
   })
   const cruce = sample(187.22)
