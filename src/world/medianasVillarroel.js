@@ -12,17 +12,24 @@
 import { arriate, suelo } from './este/plazas'
 import { lienzo } from './este/piezas'
 import { parquesVillarroel } from './anchosVillarroel'
+import { desconches } from './desconche'
+import { isPhone } from './gpuMemory'
+import { REVOQUE, REVOQUE_VIEJO } from './materia'
 import { random } from './path'
 
 const rojo = 0xb23a36
-const muroRojo = 0xa94a40
-const remate = 0xe0d6ca
-const juntaBlanca = 0xe7dfd4
+// Revoque pintado: la pintura salta y la humedad sube del césped, y cada color
+// de la lista envejece a su manera.
+const rojosMuro = [0xa64c41, 0xb05a4c, 0x9f463d, 0xad5346].map((c) => REVOQUE_VIEJO | c)
+const muroRojo = rojosMuro[0]
+// El remate es cemento vaciado por piezas, cada una de su amasada.
+const remates = [0xbdb1a3, 0xb3a797, 0xc4b9ab, 0xaba091, 0xb9ac9b].map((c) => REVOQUE | c)
+const juntaBlanca = REVOQUE | 0xcfc5b8
 const acero = 0xa6a8a5
 const verdeSenal = 0x2f5a46
 const madera = 0x7a5b44
 const hierro = 0x2f3133
-const cordon = 0xb26256
+const cordon = REVOQUE_VIEJO | 0xa95f54
 const juntaPiso = 0xb49c92
 const tierraBase = 0x8e795e
 const tierraOscura = 0x7e6a52
@@ -131,12 +138,38 @@ function remateContorno({ paño }, pts, h, cerrado = true, desfase = 0) {
     const b1 = [q0[0] + ux * hw, q0[1] + uz * hw]
     const a2 = [p0[0] - ux * hw, p0[1] - uz * hw]
     const b2 = [q0[0] - ux * hw, q0[1] - uz * hw]
-    lienzo(paño, a1, b1, y0, y1, remate)
-    lienzo(paño, b2, a2, y0, y1, remate)
-    lienzo(paño, a2, a1, y0, y1, remate)
-    lienzo(paño, b1, b2, y0, y1, remate)
-    suelo(paño, [a1, b1, b2, a2], y1, remate)
+    const tono = (k) => remates[(i * 2 + k * 3 + Math.floor(Math.abs(p[0]) * 1.7)) % 5]
+    const piezas = isPhone() ? 1 : Math.max(1, Math.round(l / 1.7))
+    const en = (a, b, k) => [a[0] + ((b[0] - a[0]) * k) / piezas, a[1] + ((b[1] - a[1]) * k) / piezas]
+    for (let k = 0; k < piezas; k++) {
+      const [c1, d1, c2, d2] = [en(a1, b1, k), en(a1, b1, k + 1), en(a2, b2, k), en(a2, b2, k + 1)]
+      lienzo(paño, c1, d1, y0, y1, tono(k))
+      lienzo(paño, d2, c2, y0, y1, tono(k))
+      suelo(paño, [c1, d1, d2, c2], y1, tono(k))
+    }
+    lienzo(paño, a2, a1, y0, y1, tono(0))
+    lienzo(paño, b1, b2, y0, y1, tono(piezas - 1))
   }
+}
+
+// Revoque caído al pie de las dos caras largas de un arriate: patadas, riego y
+// salitre. El muro ocupa los 20 cm a la izquierda del contorno.
+function revoqueCaido({ paño }, contorno, h, semilla) {
+  if (isPhone()) return
+  const r = random(semilla)
+  const centro = contorno.reduce((c, p) => [c[0] + p[0] / contorno.length, c[1] + p[1] / contorno.length], [0, 0])
+  contorno.forEach((p, i) => {
+    const q = contorno[(i + 1) % contorno.length]
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1])
+    if (l < 4) return
+    const t = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]
+    const dentro = (centro[0] - p[0]) * -t[1] + (centro[1] - p[1]) * t[0] > 0
+    // Cara vista: la del contorno o la opuesta, siempre de izquierda a derecha.
+    const [o, u, sale] = dentro ? [q, [-t[0], -t[1]], 0] : [p, t, 0.2]
+    const en = ([x, y, d]) => [o[0] + u[0] * x - u[1] * (sale + d), y, o[1] + u[1] * x + u[0] * (sale + d)]
+    const quad = (a, b, c, d, color) => paño(en(a), en(b), en(c), en(d), color)
+    desconches({ quad, r }, 0.3, l - 0.3, 0.09, h - 0.04, 14 + r() * 16, r() < 0.5 ? 0xa89c8c : 0x9a8b7a, 0.008)
+  })
 }
 
 // Muro simple de ladrillo rojo con llagas claras y remate superior fino.
@@ -521,12 +554,13 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
         const dentroS = [[a + 1.5, 1.75], [b - 1.5, 1.75]]
         arriate(g, fueraS, dentroS, {
           h: 0.44,
-          muro: muroRojo,
-          junta: muroRojo,
+          muro: rojosMuro[(i + semillas) % 4],
+          junta: rojosMuro[(i + semillas) % 4],
           relleno: verdeS,
           llagas: juntaBlanca,
         })
         remateContorno(g, [...fueraS, ...[...dentroS].reverse()], 0.44, true, 0.1)
+        revoqueCaido(g, [...fueraS, ...[...dentroS].reverse()], 0.44, 611 + semillas * 53 + i * 7)
         texturaTierraEnArriate(g, a, b, m - 0.22, 1.75, 0.38, 9101 + semillas * 97 + i * 13, (i + semillas) % 2 === 0)
         mataCompuesta(g, a + (b - a) * 0.24, 0.39, m - 1.55, i)
         mataCompuesta(g, a + (b - a) * 0.76, 0.39, m - 1.65, i + 1)
@@ -546,12 +580,13 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
             const dentroN = [[aN + 1.5, -1.75], [bN - 1.5, -1.75]]
             arriate(g, fueraN, dentroN, {
               h: 0.44,
-              muro: muroRojo,
-              junta: muroRojo,
+              muro: rojosMuro[(i + semillas + 2) % 4],
+              junta: rojosMuro[(i + semillas + 2) % 4],
               relleno: verdeN,
               llagas: juntaBlanca,
             })
             remateContorno(g, [...fueraN, ...[...dentroN].reverse()], 0.44, true, 0.1)
+            revoqueCaido(g, [...fueraN, ...[...dentroN].reverse()], 0.44, 853 + semillas * 53 + i * 7)
             texturaTierraEnArriate(g, aN, bN, -m + 0.22, -1.75, 0.38, 7207 + semillas * 83 + i * 17, arbolN)
             mataCompuesta(g, aN + (bN - aN) * 0.26, 0.39, -m + 1.55, i + 2)
             mataCompuesta(g, aN + (bN - aN) * 0.74, 0.39, -m + 1.45, i)

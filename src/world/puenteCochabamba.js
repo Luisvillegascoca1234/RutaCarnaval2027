@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bridgeConcrete } from './textures'
+import { hormigonViejo, tonoPaño } from './textures'
 import { random, sample } from './path'
 
 // Metros a lo largo de la avenida desde la vía férrea. El tablero de ida
@@ -119,30 +119,29 @@ function accesorios({ box, beam, round }, a, b, centro) {
   }
 }
 
-// Pintura desvaída sin rótulos legibles, junto a las juntas del encofrado.
-function pintada(cara, pared, x, r) {
-  const tinta = r() < 0.5 ? 0x596669 : 0x865953
-  const punto = (u, h) => pared(x + u, 0.61 + h, 0.024)
-  let y = 0.22
-  for (let i = 0; i < 12; i++) {
-    const t = i * 0.2, h = (i % 2 ? 0.1 : 0.66) + r() * 0.39
-    cara(tinta, punto(t, y), punto(t + 0.083, y), punto(t + 0.28, h), punto(t + 0.2, h))
-    y = h
+// Pasadas de rodillo con las que se tapan las pintadas: cada una de un gris y
+// con los extremos a distinta altura.
+function tapado(cara, pared, x, r) {
+  const n = 3 + Math.floor(r() * 3), gris = r() < 0.5 ? 0xa5a49d : 0x98948a
+  for (let i = 0; i < n; i++) {
+    const u = x + i * 0.52 + r() * 0.1, w = 0.5 + r() * 0.12
+    const y0 = 0.5 + r() * 0.34, y1 = 1.42 + r() * 0.46, s = (r() - 0.5) * 0.07
+    const e = 0.02 + (i % 2) * 0.005
+    cara(gris, pared(u, y0, e), pared(u + w, y0 + s, e), pared(u + w, y1 + s, e), pared(u, y1, e))
   }
-  cara(tinta, punto(-0.1, 0.04), punto(2.74, 0.13), punto(2.1, 0.16), punto(0, 0.1))
 }
 
 // Todas las secciones comparten la misma textura y los mismos extremos.
 function superficie(grupo, material, a, b, centro, detalle) {
-  const posiciones = [], colores = [], indices = [], uv = []
+  const posiciones = [], colores = [], indices = []
   const color = new T.Color()
+  let tono = 1
   function cara(tinte, p, q, r, t, invertir = false) {
     const i = posiciones.length / 3
-    color.set(tinte)
+    color.set(tinte).multiplyScalar(tono)
     for (const [x, y, z] of [p, q, r, t]) {
       posiciones.push(x - centro, y, z)
       colores.push(color.r, color.g, color.b)
-      uv.push((x + y * 0.22) / 3.4, (z + y * 0.87) / 3.4)
     }
     if (invertir) indices.push(i, i + 2, i + 1, i, i + 3, i + 2)
     else indices.push(i, i + 1, i + 2, i, i + 2, i + 3)
@@ -177,7 +176,9 @@ function superficie(grupo, material, a, b, centro, detalle) {
           if (muro) {
             if (x >= 594 && d !== sentido) continue
             const v = z - d * 0.13
+            tono = tonoPaño(Math.floor(x / 4), d)
             cara(cemento, piso(x, v, 0), piso(fin, v, 0), p(fin, v, -0.31), p(x, v, -0.31), d < 0)
+            tono = 1
           } else {
             const v = d * 1.09
             banda(0x97938c, x, fin, v - 0.19, v - 0.19, -0.38, -1.15, true)
@@ -211,11 +212,7 @@ function superficie(grupo, material, a, b, centro, detalle) {
             cara(0x827d72, pared(x, 0), pared(x + 1, 0), pared(x + 1, 0.22), pared(x, 0.22))
             if (x % 4 === 0)
               cara(sombra, pared(x, 0.22), pared(x + 0.04, 0.22), pared(x + 0.04, y), pared(x, y))
-            if (y > 2 && x % 13 === 0 && x + 3 < b) pintada(cara, pared, x, r)
-            if (r() < 0.46) {
-              const w = 0.09 + r() * 0.34, h = y * (0.44 + r() * 0.44)
-              cara(0x969287, pared(x, y), pared(x + w, y), pared(x + w * 0.64, h), pared(x + 0.05, h - 0.13))
-            }
+            if (y > 2 && x % 13 === 0 && x + 3 < b) tapado(cara, pared, x, r)
           }
         }
       }
@@ -246,7 +243,6 @@ function superficie(grupo, material, a, b, centro, detalle) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(posiciones, 3))
   g.setAttribute('color', new T.Float32BufferAttribute(colores, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(indices)
   g.computeVertexNormals()
   const mesh = new T.Mesh(g, material)
@@ -286,10 +282,8 @@ export function puenteCochabamba(place) {
         else pilas(g, block, a, b, centro)
       }
       const puente = place(origen, construir, detalle ? 115 : 338, false, (grupo) => {
-        if (!material) {
-          material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: bridgeConcrete() })
-          material.color.setScalar(1.64)
-        }
+        material ??= hormigonViejo()
+        if (!detalle) for (const pila of grupo.children) pila.material = material
         superficie(grupo, material, a, b, centro, detalle)
       })
       puente.name = 'Paso a desnivel de la avenida del Ejército'

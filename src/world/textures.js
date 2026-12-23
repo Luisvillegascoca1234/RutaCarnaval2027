@@ -326,6 +326,54 @@ export const bridgeConcrete = () =>
     grit(c, 512, 512, r, 39)
   }, true)
 
+// Hormigón a la intemperie de los dos viaductos: chorreras, nubes de fraguado,
+// tongadas con sus huecos de encofrado y barro al pie. El sitio y la cara salen
+// de la posición de cámara, así que no hay varying ni lectura de más, y las
+// piezas sin coordenadas de textura toman el mismo árido que el tablero.
+export function hormigonViejo() {
+  const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: bridgeConcrete() })
+  mat.color.setScalar(1.66)
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = `
+      float azarH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+      float nubeH(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+        return mix(mix(azarH(i),azarH(i+vec2(1,0)),f.x),mix(azarH(i+vec2(0,1)),azarH(i+1.),f.x),f.y);}
+      ` + shader.fragmentShader
+        .replace('#include <map_fragment>', `
+      mat3 giroH=mat3(viewMatrix);
+      vec3 sitioH=cameraPosition-vViewPosition*giroH;
+      float techoH=abs((normalize(vNormal)*giroH).y);
+      // Coordenada que rodea los fustes sin salto.
+      vec2 mH=vec2((sitioH.x+1.7*sitioH.z)*.71,sitioH.y);
+      diffuseColor*=texture2D(map,(techoH>.7?sitioH.xz:mH)*.27);`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+      float lejosH=length(vViewPosition),pared=1.-smoothstep(.5,.85,techoH);
+      float gris=1.-smoothstep(.05,.14,max(vColor.r,max(vColor.g,vColor.b))-min(vColor.r,min(vColor.g,vColor.b)));
+      float nube=nubeH(mH*vec2(.31,.43)+7.),ancha=nubeH(vec2(mH.x*.83,mH.y*.07)),hilo=nubeH(vec2(mH.x*5.7,mH.y*.21+ancha*4.));
+      vec3 c=diffuseColor.rgb;
+      c*=1.+pared*gris*(.34*(nube-.5)+.13*(hilo-.5));
+      float agua=smoothstep(.5,.86,.62*ancha+.46*hilo)*pared*gris;
+      c*=1.-agua*vec3(.36,.38,.41);
+      c+=.085*pared*gris*smoothstep(.72,.95,nubeH(vec2(mH.x*3.1+40.,mH.y*.17))*(.6+.5*nube));
+      // Tongadas de encofrado con sus huecos; se pierden con la distancia.
+      vec2 q=vec2(mH.x/1.3,mH.y/1.22);
+      float fila=floor(q.y),cerca=pared*gris*clamp(1.25-lejosH*.028,0.,1.);
+      c*=1.+pared*gris*.09*(azarH(vec2(fila,floor(q.x*.5)))-.5);
+      q=fract(q);
+      c*=1.-cerca*(.26*(1.-smoothstep(.004,.012+.0011*lejosH,abs(q.y-.02)))+.42*(1.-smoothstep(.014,.02+.001*lejosH,length((q-.5)*vec2(1.3,1.22)))));
+      // Barro y salpicaduras, con el borde a distinta altura.
+      float pie=exp(-max(0.,sitioH.y-.05)*(3.3-2.*nube))*pared*(1.-smoothstep(120.,190.,lejosH));
+      diffuseColor.rgb=mix(c,c*vec3(.6,.51,.41)+vec3(.012,.008,.004),pie*.8);
+      }`)
+  }
+  mat.customProgramCacheKey = () => 'hormigon-viejo-1'
+  return mat
+}
+
+// Tono propio de cada paño entre juntas.
+export const tonoPaño = (n, lado) => 0.93 + 0.13 * Math.abs(Math.sin(n * 78.233 + lado * 12.9) * 43758.5 % 1)
+
 export const pavement = (walk = false) =>
   texture(
     1024,

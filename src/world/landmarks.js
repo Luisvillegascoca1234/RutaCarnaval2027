@@ -10,7 +10,7 @@ import { createCivica, civicaFloor } from './civica'
 import { createPlaza } from './plaza'
 import { createNorthPaint } from './norteSkins'
 import { createBolivarPaint } from './bolivarPintura'
-import { muralJacha, medianVillarroel } from './jardinJacha'
+import { muralJacha, medianVillarroel, revocarJardin } from './jardinJacha'
 import { JACHA_POS, JACHA_YAW } from './plazuelaJacha'
 import { arbolesSeis } from './arbolesSeis'
 import { ubicarPuestoMier } from './montes'
@@ -503,13 +503,15 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
   ubicarPuestoMier(add)
   arbolesSeis(add)
   add(JACHA_POS, JACHA_YAW, estacionJacha, false, (holder) => {
-    cleanups.push(muralJacha(holder))
+    cleanups.push(revocarJardin(holder.children[0]), muralJacha(holder))
   })
   const cruce = sample(187.22)
   add(
     { x: cruce.x - 24.35 * cos(cruce.yaw), z: cruce.z + 24.35 * sin(cruce.yaw) },
     cruce.yaw - PI / 2,
     medianVillarroel,
+    false,
+    (holder) => cleanups.push(revocarJardin(holder.children[0])),
   )
   const cartelCarnaval = add(
     { x: -72.92, z: 196.371 },
