@@ -84,7 +84,7 @@ function tendido(conjunto, x, z, g, previo, i) {
   conjunto(x, z, 0, (obstaculo) => {
     obstaculo(0, 0, .13)
     const y = altitude(x, z), u = Math.cos(g), v = Math.sin(g)
-    return ({ tubo, viga, caja, paño }) => {
+    return ({ tubo, viga, caja, paño, sinSombra }) => {
       tubo(0, y + alto / 2 - .2, 0, madera ? .11 : .13, alto + .4, tono)
       const cruce = [y + alto - .35, y + alto - 1.5]
       viga([-u * .5, cruce[0], -v * .5], [u * .75, cruce[0], v * .75], .09, tono)
@@ -96,14 +96,14 @@ function tendido(conjunto, x, z, g, previo, i) {
       if (!previo) return
       // Tres hilos con su comba hasta el poste anterior.
       const [a, b, h] = previo, X = a - x, Z = b - z, Y = altitude(a, b) - y, L = Math.hypot(X, Z), nu = -Z / L * .025, nv = X / L * .025
-      for (const [s, c] of [[-.45, 0], [.68, 0], [.12, 1]]) {
+      sinSombra(() => { for (const [s, c] of [[-.45, 0], [.68, 0], [.12, 1]]) {
         const p = [s * u, s * v], q = [X + s * Math.cos(h), Z + s * Math.sin(h)], n = 5
         const en = (f) => [p[0] + (q[0] - p[0]) * f, cruce[c] + Y * f - .028 * L * 4 * f * (1 - f), p[1] + (q[1] - p[1]) * f]
         for (let k = 0; k < n; k++) {
           const A = en(k / n), B = en((k + 1) / n)
           paño([A[0] - nu, A[1], A[2] - nv], [B[0] - nu, B[1], B[2] - nv], [B[0] + nu, B[1] + .03, B[2] + nv], [A[0] + nu, A[1] + .03, A[2] + nv], 0x2c2d2e)
         }
-      }
+      } })
     }
   }, { cotaAbsoluta: true })
 }

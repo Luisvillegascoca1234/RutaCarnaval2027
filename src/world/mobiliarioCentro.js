@@ -281,7 +281,7 @@ function tendido(batch,a,b,red,bajadas){
 
 export function mobiliario(batch,cylinder,obj,hojas) {
   const {x,z,t,tipo}=obj
-  if(tipo==='cables')return tendido(batch,obj.a,obj.b,obj.red,obj.bajadas)
+  if(tipo==='cables')return batch.sinSombra(()=>tendido(batch,obj.a,obj.b,obj.red,obj.bajadas))
   const {dx,dz,nx,nz,punto,L}=t
   const giro=Math.atan2(-nz,nx)
   const pt=(d,y,s=0)=>[x+nx*d+dx*s,y,z+nz*d+dz*s]
