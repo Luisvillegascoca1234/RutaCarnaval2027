@@ -80,6 +80,8 @@ const pisos = [
 ]
 export function soladosEste(conjunto) {
   for (const [[x, z, giro], P, y, tono, paso, hex] of pisos) {
+    // En el teléfono, el patio del recinto queda tras la verja y sus trozos pesan en llamadas.
+    if (isPhone() && y === .176) continue
     const s = P.map((p) => p[0]), d = P.map((p) => p[1]), s0 = min(...s), d0 = min(...d), n = max(1, Math.round((max(...s) - s0) / TROZO)), m = max(1, Math.round((max(...d) - d0) / TROZO))
     const w = (max(...s) - s0) / n, h = (max(...d) - d0) / m
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {

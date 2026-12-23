@@ -26,7 +26,7 @@ export function curvaLadrilloEs(g, detalle) {
   for (const [a, b] of [[0, 3.6], [3.6, 8.4], [8.4, 12]]) {
     const t = cara(g, r, a, b, vu - .02), w = t.W - .5
     if (!detalle) {
-      ladrillos(t, 0, t.W, base + .14, H, .02, 0xe6eae2)
+      ladrillos(t, 0, t.W, base + .14, H, .02, 0xfdf3e8)
       for (const y of [base + .95, base + hp + .9]) t.box(t.W / 2, y, .07, t.W + .06, .14, .14, cemento)
       t.box(t.W / 2, base + hp - .02, .04, t.W, .14, .08, cemento)
       for (const s of lados) t.box(t.W / 2 + s * (t.W / 2 - .02), (base + H) / 2, .06, .16, H - base, .12, LAD)

@@ -2,9 +2,11 @@
 // redonda del Hotel Oporto y el esqueleto de hormigón de Villarroel. Medidas y
 // colores de las panorámicas de julio y agosto de 2015.
 
+import { CHAPA, VIDRIO } from '../materia'
+
 // Ejes del hotel: s hacia el este por 21 de Enero, d hacia el sur por el jardín.
 export const centroOporto = [123.36, 410.5, .2806]
-const blanco = 0xeceae3, canela = 0xcf9468, vidrio = 0x4a8590, vidrioOscuro = 0x2f5a63, plata = 0xcfd2d0
+const blanco = 0xeceae3, canela = 0xcf9468, vidrio = VIDRIO | 0x4a8590, vidrioOscuro = VIDRIO | 0x2f5a63, plata = CHAPA | 0xcfd2d0
 
 export function oporto() {
   return ({ caja, tubo }) => {

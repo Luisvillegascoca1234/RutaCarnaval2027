@@ -1,4 +1,4 @@
-import { Color } from 'three'
+import { PIEDRA, Tinta, rojoMarcado } from '../materia'
 import { random } from '../path'
 import { isPhone } from '../gpuMemory'
 import { medianeras } from '../medianeras'
@@ -11,15 +11,15 @@ import { hormigonado } from './lote'
 // sale de las celdas del atlas común: una misma celda repetida con la misma medida
 // casa con lo que tiene debajo, y otro tono encima se lee como mancha o remiendo.
 export const LAD = 0xb5745d
-const tono = new Color()
+const tono = new Tinta()
 const hormigon = 0xaea89d
 // El adobe y el bloque tiñen la celda clara de piedra. Los de ladrillo van sobre la suya,
-// que ya es roja, y enfrían el tono hasta el de la foto.
+// terrosa, y sólo la templan un poco de casa en casa.
 const ADOBE = [0x9c7f5c, 0x8b6f50, 0xa88a66, 0x7f674c], BLOQUE = [0xb9b4aa, 0xa9a59c, 0xc2bcb0]
-const arcilla = [0xdcefe8, 0xc6d2cc, 0xd4e2d6, 0xe4f2ea, 0xbfcac6, 0xcfe4e2]
+const arcilla = [0xfcf5ec, 0xe8ded4, 0xf6eadd, 0xfff3e8, 0xdfd7ce, 0xf0e8e0]
 // Medida de la muestra en metros: ancho y alto de una celda.
 const aparejo = {
-  ladrillo: () => isPhone() ? [2.3, 2.34] : [1.55, 1.86],
+  ladrillo: () => isPhone() ? [2.7, 2.31] : [2.45, 1.89],
   adobe: () => [1.7, 1.19], bloque: () => [1.6, 1.83], pintado: () => isPhone() ? [2, 1.56] : [1, .78],
 }
 const tonoDe = (g, mat) => (mat === 'ladrillo' ? arcilla : mat === 'adobe' ? ADOBE : BLOQUE)[(g.w.seed >>> 2) % (mat === 'ladrillo' ? 6 : mat === 'adobe' ? 4 : 3)]
@@ -51,17 +51,17 @@ export function matiz(g, mat, c) {
 }
 
 // Ladrillo visto sin dibujo repetido. La pared va por franjas de hiladas, cada una corrida
-// unos ladrillos; al cerrar una muestra, la siguiente puede tomar otras hiladas de la celda.
+// unos ladrillos; al cerrar una muestra, la siguiente toma otras hiladas de la celda.
 // Los saltos son de dos en dos, y así la traba sigue de una franja a otra.
 export function ladrillos(g, x0, x1, y0, y1, d, c, k0 = 1) {
-  const { paint, pt } = g, movil = isPhone(), sw = movil ? 2.3 : 1.55 * k0, n = movil ? 14 : 10, sh = n * (movil ? .165 : .131 * k0), [u0, u1, v0, v1] = swatches.ladrillo
+  const { paint, pt } = g, movil = isPhone(), sw = movil ? 2.7 : 2.45 * k0, n = movil ? 14 : 10, sh = n * (movil ? .165 : .135 * k0), [u0, u1, v0, v1] = swatches.ladrillo
   const suerte = (i, j) => Math.imul(i * 73 + j * 151 + (g.w.seed & 1023), 2654435761) >>> 12
   tono.set(c)
   for (let j = Math.floor(y0 / sh + 1e-6); j * sh < y1 - 1e-4; j++) {
-    const corre = suerte(77, j) % 6 / 6, e = Math.max(y0, j * sh), f = Math.min(y1, (j + 1) * sh)
+    const corre = suerte(77, j) % 10 / 10, e = Math.max(y0, j * sh), f = Math.min(y1, (j + 1) * sh)
     for (let i = Math.floor(x0 / sw + corre + 1e-6); (i - corre) * sw < x1 - 1e-4; i++) {
       const a = Math.max(x0, (i - corre) * sw), b = Math.min(x1, (i + 1 - corre) * sw), k = suerte(i, j), s = movil ? 0 : k % 3 * 2
-      const U = (x) => { const q = x / sw + corre - i; return u0 + (u1 - u0) * (k & 8 ? 1 - q : q) }, V = (y) => v1 - (v1 - v0) * (s + n - (y / sh - j) * n) / 14
+      const U = (x) => u0 + (u1 - u0) * (x / sw + corre - i), V = (y) => v1 - (v1 - v0) * (s + n - (y / sh - j) * n) / 14
       if (b - a > .004) paint.quad(pt(a, e, d), pt(b, e, d), pt(b, f, d), pt(a, f, d), tono, U(a), U(b), V(e), V(f))
     }
   }
@@ -117,7 +117,7 @@ export function medianera(g, derecha, desde, { dz, corte = 0, h, c, mat }) {
   const L = e.W, m = (desde + h) / 2, a = h - desde
   if (mat !== 'ladrillo') return mat === 'pintura' && !isPhone() && L > 7 && a > 3.5 ? cuarteles(e, L, desde, h, c) : pared(e, mat, 0, desde, h, L, c, .02)
   // El ladrillo hueco de las medianeras es mayor que el de fachada.
-  ladrillos(e, 0, L, desde, h, .022, tonoDe(g, mat), 1.22)
+  ladrillos(e, 0, L, desde, h, .022, tonoDe(g, mat), 1.1)
   if (isPhone()) return
   const n = Math.max(1, Math.round(L / 3.6)), gris = [0xb6b0a5, 0xa8a297, 0xbdb4a4][(g.w.seed >>> 5) % 3]
   for (let i = 0; i <= n; i++) e.panel(Math.min(L - .14, Math.max(.14, i * L / n)), m, .034, .26, a, gris)
@@ -160,7 +160,7 @@ export function retal(g, puntos, c, tile, sw, sh, ox, oy) {
     paint.u[n + i * 2] = u0 + (u1 - u0) * Math.min(1, Math.max(0, (x - ox) / sw))
     paint.u[n + i * 2 + 1] = v0 + (v1 - v0) * Math.min(1, Math.max(0, (y - oy) / sh))
   })
-  if (c[0] != null) cuatro.forEach((i) => { tono.set(c[i]); paint.c[k + i * 3] = tono.r; paint.c[k + i * 3 + 1] = tono.g; paint.c[k + i * 3 + 2] = tono.b })
+  if (c[0] != null) cuatro.forEach((i) => { tono.set(c[i]); paint.c[k + i * 3] = rojoMarcado(tono); paint.c[k + i * 3 + 1] = tono.g; paint.c[k + i * 3 + 2] = tono.b })
 }
 // Franja de borde irregular entre dos perfiles. `x0` cae en un múltiplo del paso, así
 // que ninguna columna cruza el borde de la celda y la trama casa con la del muro.
@@ -175,7 +175,7 @@ function silueta(g, i0, paso, abajo, arriba, d, c, tile, sw, sh) {
 // Revoque caído: asoman las hiladas de debajo, rotas por piezas enteras, dentro de un
 // cerco de mortero pelado que sigue el mismo contorno.
 export function desconche(g, r, x, y, b, alto, debajo, d, c, cerco) {
-  const [sw, sh] = aparejo[debajo](), t = tonoDe(g, debajo), k = sh / (debajo === 'ladrillo' ? 14 : 9), medio = sw / (debajo === 'ladrillo' ? 12 : 8), j0 = Math.round(y / k), n = Math.max(3, Math.round(alto / k)), [rw, rh] = medidaRevoque(g)
+  const [sw, sh] = aparejo[debajo](), t = tonoDe(g, debajo), k = sh / (debajo === 'ladrillo' ? 14 : 9), medio = sw / (debajo === 'ladrillo' ? 20 : 8), j0 = Math.round(y / k), n = Math.max(3, Math.round(alto / k)), [rw, rh] = medidaRevoque(g)
   const cabe = (v) => Math.min(g.W - .08, Math.max(.08, v))
   let o = 0, m = 1, q = 1
   for (let j = 0; j < n; j++) {
@@ -212,10 +212,10 @@ export function mamposteria(g, detalle, x0, x1, y0, y1, d, tipo = 'canto', c = t
 // Una piedra: cuatro esquinas, grano al azar y la cara algo más clara por arriba, que abulta.
 function sillar(g, r, p, d, c) {
   const { paint, pt } = g, [u0, u1, v0, v1] = swatches.estuco, u = u0 + (u1 - u0) * r() * .7, v = v0 + (v1 - v0) * r() * .7, k = paint.c?.length
-  paint.quad(...p.map(([x, y]) => pt(x, y, d)), tono.set(tinte(c, .84)), u, u + (u1 - u0) * .28, v, v + (v1 - v0) * .28)
+  paint.quad(...p.map(([x, y]) => pt(x, y, d)), tono.set(PIEDRA | tinte(c, .84)), u, u + (u1 - u0) * .28, v, v + (v1 - v0) * .28)
   if (k == null) return
-  tono.set(tinte(c, 1.06))
-  for (const h of [2, 3]) { paint.c[k + h * 3] = tono.r; paint.c[k + h * 3 + 1] = tono.g; paint.c[k + h * 3 + 2] = tono.b }
+  tono.set(PIEDRA | tinte(c, 1.06))
+  for (const h of [2, 3]) { paint.c[k + h * 3] = rojoMarcado(tono); paint.c[k + h * 3 + 1] = tono.g; paint.c[k + h * 3 + 2] = tono.b }
 }
 // Laja: piezas poligonales que comparten vértices descolocados, con la junta honda entre ellas.
 function losetas(g, r, x0, x1, y0, y1, d, tonos) {
@@ -314,7 +314,7 @@ export function desgaste(g, mat, c, H, X) {
   const roto = pie ?? (zoc > .3 || mat === 'pintura' ? 0 : r() < (p.tapia ? .6 : .25) ? .4 : 0)
   if (roto) for (let x = r() * 1.5; x < W - .8;) {
     const b = 2.4 + r() * 5 * roto, a = Math.max(.1, x), e = Math.min(W - .1, x + b)
-    if (e - a > .8 && libre(a, e, 0, .5)) roido(g, r, a, e, roto, c, pie)
+    if (e - a > .8 && libre(a, e, 0, .44)) roido(g, r, a, e, roto, c, pie)
     x += b + (1 - roto) * (1 + r() * 5) + .1
   }
   for (const [a, b, y0, y1, n] of p.rota || []) for (let i = 0; i < Math.max(1, n / 4); i++) {

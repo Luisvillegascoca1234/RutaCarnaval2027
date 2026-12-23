@@ -1,4 +1,5 @@
 import { isPhone } from '../gpuMemory'
+import { CARTEL, CHAPA, TELA, VIDRIO } from '../materia'
 import { remate, tejado, tigoMural, tinte, vano, zocalo } from '../mierPetotPiezas'
 import { escalonar } from '../escalonar'
 import { ventana } from '../carpinteria'
@@ -64,7 +65,7 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
           const sale = .62, y0 = y - .62, y1 = y + h + .22, col = p.mira ?? p.ca ?? (p.lad ? LAD : p.f ?? p.color)
           if (!detalle) {
             if (col === LAD) voladizo(g, x - b / 2, x + b / 2, y0, y1, sale - .016); else box(x, (y0 + y1) / 2, sale / 2 - .008, b, y1 - y0, sale - .016, col)
-            if (col === LAD) ladrillos(g, x - b / 2, x + b / 2, y0, y1, sale + .004, 0xe6eae2)
+            if (col === LAD) ladrillos(g, x - b / 2, x + b / 2, y0, y1, sale + .004, 0xfdf3e8)
             for (const e of [y0, y1]) box(x, e, sale / 2 + .04, b + .12, .14, sale + .1, p.losas ?? 0xc9c2b4)
             for (const s of lados) box(x + s * b / 2, y + h / 2, sale / 2, .05, h, sale - .2, 0x3a444c)
           }
@@ -173,7 +174,7 @@ export function casaEs(g, detalle) {
       const x = (X(a) + X(b)) / 2, w = X(b) - X(a), q = (y0 >= base ? d : 0) + fondos[i]
       if (esPiedra[t]) { mamposteria(g, false, X(a), X(b), y0, y1, q, esPiedra[t]); continue }
       if (t === 'azulejos') { ceramica(g, X(a), X(b), y0, y1, q, c); continue }
-      if (t === 'ladrillo') { ladrillos(g, X(a), X(b), y0, y1, q, c === 0xf3e3d8 ? 0xe6eae2 : c); continue }
+      if (t === 'ladrillo') { ladrillos(g, X(a), X(b), y0, y1, q, c === 0xf3e3d8 ? 0xfdf3e8 : c); continue }
       t ? g.mosaico(x, (y0 + y1) / 2, q, w, y1 - y0, c, t, 2.3, 2.34) : pared(g, 'pintura', X(a), y0, y1, w, c, q)
     }
     for (const [y, a, c, sale = .1] of p.bandas || []) band(y, a, sale, c, y >= base ? d : 0)
@@ -183,9 +184,9 @@ export function casaEs(g, detalle) {
     // Muro cortina: vidrio con retícula de nx por ny.
     for (const [a, b, y0, y1, c, nx = 3, ny = 4, sale = .05] of p.vid || []) {
       const x = (X(a) + X(b)) / 2, w = X(b) - X(a), q = y0 >= base ? d : 0
-      box(x, (y0 + y1) / 2, q + sale / 2, w, y1 - y0, sale, c)
-      for (let i = 0; i <= nx; i++) box(X(a) + w * i / nx, (y0 + y1) / 2, q + sale, .06, y1 - y0, .07, tinte(c, 1.7))
-      for (let i = 1; i < ny; i++) box(x, y0 + (y1 - y0) * i / ny, q + sale, w, .05, .07, tinte(c, 1.7))
+      box(x, (y0 + y1) / 2, q + sale / 2, w, y1 - y0, sale, VIDRIO | c)
+      for (let i = 0; i <= nx; i++) box(X(a) + w * i / nx, (y0 + y1) / 2, q + sale, .06, y1 - y0, .07, CHAPA | tinte(c, 1.7))
+      for (let i = 1; i < ny; i++) box(x, y0 + (y1 - y0) * i / ny, q + sale, w, .05, .07, CHAPA | tinte(c, 1.7))
     }
     // Hastiales pequeños en fila sobre el remate.
     for (const [a, b, sube, c, hondo = 5, arco] of p.gab || []) {
@@ -247,13 +248,13 @@ export function casaEs(g, detalle) {
   }
   for (const [s, w, y, c, vuelo = .9] of p.toldos || []) if (!detalle) {
     const a = X(s) - w / 2, b = a + w
-    g.quad([a, y, .05], [a, y - .4, vuelo], [b, y - .4, vuelo], [b, y, .05], c)
-    g.quad([a, y - .39, vuelo], [a, y - .58, vuelo], [b, y - .58, vuelo], [b, y - .39, vuelo], tinte(c, .9))
+    g.quad([a, y, .05], [a, y - .4, vuelo], [b, y - .4, vuelo], [b, y, .05], TELA | c)
+    g.quad([a, y - .39, vuelo], [a, y - .58, vuelo], [b, y - .58, vuelo], [b, y - .39, vuelo], TELA | tinte(c, .9))
   }
   // Rótulos: [texto, s, y, ancho, alto, fondo, tinta, resalte].
   for (const [t, s, y, a, h, fondo, tinta, sale = .06] of p.rot || []) {
     const q = sale + (y > base ? d : 0)
-    if (!detalle) { if (fondo != null) sale > .05 ? box(X(s), y, q / 2 + (y > base ? d / 2 : 0), a, h, sale, fondo) : panel(X(s), y, q, a, h, fondo) }
+    if (!detalle) { if (fondo != null) sale > .05 ? box(X(s), y, q / 2 + (y > base ? d / 2 : 0), a, h, sale, CARTEL | fondo) : panel(X(s), y, q, a, h, CARTEL | fondo) }
     else if (t) String(t).split('|').forEach((r, i, l) => label(r, X(s), y + (l.length / 2 - i - .5) * h / l.length, q + .012, a * .92, h / l.length * (l.length > 1 ? .66 : .6), tinta))
   }
   if (p.cub) {
