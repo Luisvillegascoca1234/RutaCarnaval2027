@@ -57,6 +57,44 @@ function churretes(r) {
   return campo
 }
 
+// El acabado del teléfono: el mismo que el de abajo, con tres lecturas en vez de
+// seis y sin nada que haya que mirar de cerca.
+const CORTO = `
+      #include <color_fragment>
+      if(vCasa.w<.5||vCasa.w>13.5){
+        #if defined(CENTRO)
+          float muro=step(13.5,vCasa.w),obra=.25+.75*muro,grano=.09;
+        #elif defined(LISO)
+          float muro=step(13.5,vCasa.w),obra=.6+.4*muro,grano=.17;
+        #else
+          float muro=.6,obra=.7,grano=.07;
+        #endif
+        vec3 paint=diffuseColor.rgb;
+        vec2 mx=dFdx(vPared.xy),my=dFdy(vPared.xy);
+        float nivel=9.+.5*log2(max(dot(mx,mx),dot(my,my))+1e-9);
+        float alto=vPared.z,pared=muro*vCasa.x;
+        // La tercera lectura son nubes grandes en la pared y aguas tendidas en lo demás.
+        vec4 fino=textureLod(grainMap,vPared.xy*.53,nivel-.92)-.5,medio=textureLod(grainMap,mat2(.8,-.6,.6,.8)*vPared.xy*.171,nivel-2.55);
+        vec4 paso=textureLod(grainMap,muro>.1?vPared.yx*.067:vec2(vPared.x*.37,alto*.012),nivel-(muro>.1?3.9:1.4));
+        float edad=clamp(vCasa.y+.95*paso.b-.36,0.,1.);
+        float tono=grano*(fino.r+.8*fino.b+.7*fino.a)+(.11+.05*paso.a)*(medio.b-.5)+.07*(medio.a-.5)+.24*(paso.b-.5)*mix(vCasa.x,1.,muro);
+        vec3 plaster=paint*(1.+mix(obra,muro,step(.1,muro))*tono);
+        float claro=clamp(4.*max(paint.r,paint.b)-.4,0.,1.)*pared;
+        #if defined(CENTRO) || defined(LISO)
+          float pie=clamp(2.*paso.b-.7,0.,1.)*clamp(1.2-alto,0.,1.),foco=clamp(3.5*paso.a-2.3,0.,1.)*clamp(1.5-.4*alto,.12,1.);
+          float corte=1.02-min(edad*(.5*pie+.2*foco),.42)+step(vCasa.w,14.5);
+          float placa=clamp((medio.a-corte)/(.012+.003*vViewPosition.z),0.,1.)*claro;
+          plaster=mix(plaster,mix(vec3(.4,.38,.345),vec3(.44,.335,.235),step(.6,vCasa.z))*(1.+.28*fino.r+.36*fino.b),placa*.82);
+        #endif
+        float humedo=clamp(.7-2.4*(alto-.95*edad*paso.a-.55*(medio.b-.5)),0.,1.)*pared;
+        plaster*=1.-humedo*vec3(.17,.2,.24);
+        float polvo=clamp(1.2-alto*(4.-2.*medio.b),0.,1.)*(.65+.45*fino.b)*vCasa.x*obra;
+        plaster=mix(plaster,plaster*vec3(.7,.635,.55)+vec3(.02,.015,.01),polvo);
+        float zocalo=clamp(1.05-1.7*alto,0.,1.);
+        diffuseColor.rgb=plaster*(1.-.34*zocalo*zocalo);
+      }
+      `
+
 // Una sola muestra para toda la ciudad, leída en metros de pared. Rojo: árido
 // suelto. Verde: churretes. Azul: nubes. Alfa: por dónde salta la pintura.
 export function surfaceFinish() {
@@ -79,13 +117,12 @@ export function surfaceFinish() {
   // del REVOQUE_VIEJO. Las demás materias se pintan allí; lo que no lleva ninguna,
   // que puede ser un letrero, una puerta o un toldo, sólo se ensucia un poco. Las
   // fachadas pintadas enteras en un atlas no se pueden marcar y quedan a medio
-  // camino. En el teléfono se omite lo que apenas se ve: churretes, relieve,
-  // canto y fisuras.
+  // camino.
   const ligero = isPhone()
   function finish(mat, atlas) {
     const centro = atlas === 'centro'
     const marcado = centro || !mat.map
-    const clave = (ligero ? 'ligero-' : '') + 'revoque-v7' + (centro ? '-centro' : marcado ? '-liso' : '-atlas')
+    const clave = (ligero ? 'ligero-' : '') + 'revoque-v8' + (centro ? '-centro' : marcado ? '-liso' : '-atlas')
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.grainMap = { value: texture }
       // Todo lo que es igual en el paño entero se calcula por vértice: los metros
@@ -119,15 +156,12 @@ export function surfaceFinish() {
           )
       shader.fragmentShader =
         (centro ? '#define CENTRO\n' : marcado ? '#define LISO\n' : '') +
-        (ligero ? '#define LIGERO\n' : '') +
         `
       uniform sampler2D grainMap;
       varying vec3 vPared;
       varying vec4 vCasa;
       ` +
-        shader.fragmentShader.replace(
-          '#include <color_fragment>',
-          `
+        shader.fragmentShader.replace('#include <color_fragment>', ligero ? CORTO : `
       #include <color_fragment>
       if(vCasa.w<.5||vCasa.w>13.5){
       vec3 paint=diffuseColor.rgb;
@@ -153,22 +187,18 @@ export function surfaceFinish() {
         float edad=clamp(vCasa.y+.95*gran.b-.36,0.,1.),pared=muro*vertical;
         // Arena de la mezcla, aguas de la llana y nubes de medio metro a doce.
         float tono=grano*(1.*fino.r+.8*fino.b+.7*fino.a)+(.11+.05*paso.a)*(medio.b-.5)+.07*(medio.a-.5)+.17*(paso.b-.5)+.1*(gran.a-.5);
-        #ifndef LIGERO
         if(lejos<12.){
           // Relieve de la llana, a contraluz, y salpicadura de barro.
           float cerca=clamp((12.-lejos)*.2,0.,1.);
           tono+=cerca*grano*2.*(fino.a+.5-textureLod(grainMap,m*.53+vec2(.003,.005),nivel-.92).a);
           tono-=.25*cerca*step(.36,fino.r)*clamp(1.4-2.*alto,0.,1.);
         }
-        #endif
         plaster=paint*(1.+muro*(tono+(gran.b-.5)*edad*vec3(.1,0.,-.16)));
 
         float claro=clamp(4.*max(paint.r,paint.b)-.4,0.,1.)*pared;
-        #ifndef LIGERO
         // Churretes bajo aleros y repisas, a trechos.
-        float agua=textureLod(grainMap,vec2(m.x*.171,alto*.143+vCasa.z*7.),nivel-2.7).g;
-        plaster*=1.-agua*clamp(3.*paso.a-1.9+edad,0.,1.)*clamp(.6*alto-.4,0.,1.)*claro*vec3(.32,.35,.38);
-        #endif
+        float agua=clamp(3.*paso.a-1.9+edad,0.,1.)*clamp(.6*alto-.4,0.,1.)*claro;
+        if(agua>.01)plaster*=1.-agua*textureLod(grainMap,vec2(m.x*.171,alto*.143+vCasa.z*7.),nivel-2.7).g*vec3(.32,.35,.38);
 
         // Humedad que sube del pie, con el borde a distinta altura y su cerco de salitre.
         float humedo=clamp(.7-2.4*(alto-.95*edad*paso.a-.55*(medio.b-.5)),0.,1.)*pared;
@@ -183,14 +213,12 @@ export function surfaceFinish() {
           float corte=1.02-min(edad*(.5*pie+.2*foco),.42),filo=.012+.003*lejos;
           float placa=clamp((medio.a-corte)/filo,0.,1.)*claro;
           vec3 debajo=mix(vec3(.4,.38,.345),vec3(.44,.335,.235),step(.6,vCasa.z))*(1.+.28*fino.r+.36*fino.b);
-          #ifndef LIGERO
           if(lejos<20.){
             // La sombra del canto y alguna fisura que sale de la placa.
             float cerca=1.-.05*lejos;
             float canto=clamp((medio.a-corte)*50.+1.,0.,1.)*step(corte,1.01),grieta=clamp(1.-abs(medio.a-.71)*(180.-8.*lejos),0.,1.);
             plaster*=1.-cerca*claro*(.3*canto+.26*grieta*foco*clamp(9.*fino.b-.6,0.,1.));
           }
-          #endif
           plaster=mix(plaster,debajo,placa*.82);
         }
         #endif

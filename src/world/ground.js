@@ -237,9 +237,14 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
               : `
         // Cada losa toma otra de las 256 pintadas, con su propio tono de cocción.
         vec2 enLosa=vMapUv*16.,losa=floor(enLosa);
-        vec3 suerte=azar(losa);
-        diffuseColor*=textureGrad(map,(floor(suerte.xy*16.)+fract(enLosa))/16.,dFdx(vMapUv),dFdy(vMapUv));
-        diffuseColor.rgb*=.93+.13*suerte.z-.12*step(.965,suerte.y)+.07*step(.96,suerte.x);`,
+        #ifdef LIGERO
+          float tono=fract(43.7*fract(dot(losa,vec2(.7549,.5698))));
+          diffuseColor*=texture2D(map,vMapUv)*(.92+.14*tono);
+        #else
+          vec3 suerte=azar(losa);
+          diffuseColor*=textureGrad(map,(floor(suerte.xy*16.)+fract(enLosa))/16.,dFdx(vMapUv),dFdy(vMapUv));
+          diffuseColor.rgb*=.93+.13*suerte.z-.12*step(.965,suerte.y)+.07*step(.96,suerte.x);
+        #endif`,
           )
           .replace(
             '#include <color_fragment>',
@@ -250,18 +255,26 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
         // Nubes y vetas de una sola lectura, girada respecto a las calles.
         vec4 costra=texture2D(granules,mat2(.82,-.57,.57,.82)*roadXY*.083);
         float mineral=costra.a;
-        #ifdef ROAD
-          float sand=texture2D(granules,roadXY*.013).r;
-        #else
+        #if defined(LIGERO) || !defined(ROAD)
           float sand=costra.b;
+        #else
+          float sand=texture2D(granules,roadXY*.013).r;
         #endif
-        float grit=texture2D(granules,roadXY*.166+.31).r;
+        #ifdef LIGERO
+          float grit=costra.r;
+        #else
+          float grit=texture2D(granules,roadXY*.166+.31).r;
+        #endif
         float powder=.086*(mineral-.5)+.07*(sand-.5)+.116*(grit-.5);
         #ifdef ROAD
           vec3 tint=mix(vec3(.93,.952,.991),vec3(1.06,1.03,1.),mineral);
           diffuseColor.rgb*=tint;
           // Deposits gather in cracked repairs and at the foot of kerbs.
-          vec2 mottled=vec2(velo(roadXY*.47+64.),parda);
+          #ifdef LIGERO
+            vec2 mottled=vec2(parda);
+          #else
+            vec2 mottled=vec2(velo(roadXY*.47+64.),parda);
+          #endif
           float crust=.5+.62*(costra.b-.5);
           float soiling=smoothstep(.56,.8,.44*mottled.x+.37*crust+.19*sand+.08*(grit-.5));
           float gutter=1.-smoothstep(.48,.85,wear.r);
@@ -380,8 +393,13 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           diffuseColor.rgb=mix(diffuseColor.rgb,scree,hillToe*.72);
           float spec=pow(1.-max(.0,normalize(cameraPosition-floorPoint).y),5.);
         #else
-          float mancha=mineral+.35*(sand-.5);
-          diffuseColor.rgb*=wear.r+powder+.1*(mancha-.5)-vec3(.13,.15,.18)*smoothstep(.66,.95,mancha);
+          #ifdef LIGERO
+            // La misma cuenta, con todo lo de la lectura en un producto.
+            diffuseColor.rgb*=wear.r-.2035+dot(costra.rba,vec3(.116,.105,.186))-.15*clamp(3.4*costra.a+1.19*costra.b-2.845,0.,1.);
+          #else
+            float mancha=mineral+.35*(sand-.5);
+            diffuseColor.rgb*=wear.r+powder+.1*(mancha-.5)-vec3(.13,.15,.18)*smoothstep(.66,.95,mancha);
+          #endif
         #endif
         `,
           )
@@ -413,7 +431,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
         #include <opaque_fragment>`,
           )
     }
-    mat.customProgramCacheKey = () => (isPhone() ? 'ligero-' : '') + (mat === ground ? 'street-surface-v2' : 'street-side-v2')
+    mat.customProgramCacheKey = () => (isPhone() ? 'ligero-' : '') + (mat === ground ? 'street-surface-v3' : 'street-side-v3')
   }
   return mask
 }
