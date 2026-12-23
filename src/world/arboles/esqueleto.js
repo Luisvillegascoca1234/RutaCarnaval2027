@@ -143,6 +143,7 @@ export class Modelo {
     this.grupo([idx[0], idx[1], idx[2], idx[0], idx[2], idx[3]], prioridad)
   }
   // Vara con ramillas, sujeta por el pie y curvada hacia arriba.
+  // Al alejarse sólo cambia de ancho: el alto de la copa no debe variar.
   vara(p, dir, largo, ancho, tesela, tono, luz, { sube = 0.3, prioridad = this.prioridad(), normal } = {}) {
     const x = 256 + (tesela % 3) * 256 + 5, y = floor(tesela / 3) * 256 + 5, color = lineal(tono)
     const d = unidad(dir), g = this.r() * PI, w0 = perpendicular(d), w1 = cruz(d, w0)
@@ -153,7 +154,7 @@ export class Modelo {
     for (let i = 0; i < 3; i++) {
       const pareja = []
       for (const s of [-1, 1]) {
-        const k = suma(q, w, (s * ancho) / 2), off = resta(k, p)
+        const k = suma(q, w, (s * ancho) / 2), off = resta(k, q)
         pareja.push(this.vertice(k, off, unidad(suma(n, w, s * 0.35)), color, luz * [0.62, 0.92, 1.12][i],
           (x + (s * giro > 0 ? 246 : 0)) / LADO, 1 - (y + 246 - 123 * i) / LADO, prioridad))
       }
