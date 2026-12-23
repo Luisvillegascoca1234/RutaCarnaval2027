@@ -12,6 +12,8 @@ import { mercancias } from './mercancias'
 //   V12.4,1.4,1.3,4:532*3+2.6^2+2.9!as
 //   tipo, eje, ancho, alto, base : color * repetición+paso ^ plantas+paso ! opciones
 const sombra = 0x2b2623, hueso = 0xece7da, hierro = 0x34322f, hormigon = 0xa9a298, obra = 0xdcd8b2
+// La muestra trae catorce hiladas de cinco ladrillos de seis huecos.
+const pieza = [1.3, 1.6]
 const ficha = /^([A-Z=#~|/%])([-\d.,]+)(?::([\da-f]+))?(?:\*(\d+)\+(-?[\d.]+))?(?:\^(\d+)\+([\d.]+))?(?:!(\w+))?$/
 const color = (t) => t == null ? undefined : parseInt(t.length === 3 ? t.replace(/./g, '$&$&') : t, 16)
 const leidas = new WeakMap()
@@ -199,7 +201,7 @@ const vanos = {
 // ---------------------------------------------------------------------
 function estructura(g, a0, a1, y0, y1, n, m, c, o, z) {
   const { box, mosaico } = g, L = a1 - a0, h = y1 - y0
-  mosaico((a0 + a1) / 2, (y0 + y1) / 2, z + .008, L, h, c ?? obra, 'ladrillo', 1.9, 1.9)
+  mosaico((a0 + a1) / 2, (y0 + y1) / 2, z + .008, L, h, c ?? obra, 'ladrillo', ...pieza)
   if (o.includes('n')) return
   for (let j = 0; j <= n; j++) if (y0 + j * h / n > .3) box((a0 + a1) / 2, y0 + j * h / n - .1, z + .03, L, .2, .06, hormigon)
   for (let i = 0; i <= m; i++) box(Math.min(a1 - .12, Math.max(a0 + .12, a0 + i * L / m)), y0 + h / 2, z + .025, .24, h, .05, hormigon)
@@ -295,7 +297,7 @@ export function casaSe(g, detalle) {
       const [, , y0, y1, d] = q, k = c ?? p.color, y = (y0 + y1) / 2, h = y1 - y0
       // El volumen queda detrás de su revestimiento y éste, detrás de los paños: con milímetros parpadean de lejos.
       box(m, y, (d - .02) / 2, L, h, d - .02, k)
-      if (o.includes('l')) mosaico(m, y, d - .006, L, h, obra, 'ladrillo', 1.9, 1.9)
+      if (o.includes('l')) mosaico(m, y, d - .006, L, h, obra, 'ladrillo', ...pieza)
       else panel(m, y, d - .006, L, h, k, 'cemento')
       if (!o.includes('s')) box(m, y0 + .06, d / 2 + .02, L + .04, .12, d + .04, tinte(k, .86))
     } else if (t === 'L') { if (!detalle) estructura(g, a, b, q[2], q[3], q[4] ?? 1, q[5] ?? 2, c, o, Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2) - hundido) }
@@ -323,7 +325,7 @@ export function casaSe(g, detalle) {
       if (d0 - d1 < 2) continue
       for (const [x0, e0, x1, e1] of [[a, d0, b, d0], [b, d0, b, d1], [b, d1, a, d1], [a, d1, a, d0]]) {
         const w = Math.hypot(x1 - x0, e1 - e0), l = g.plano(x0, e0, x1, e1)
-        if (o.includes('l')) l.mosaico(w / 2, h / 2, 0, w, h, obra, 'ladrillo', 2.4, 2.4)
+        if (o.includes('l')) l.mosaico(w / 2, h / 2, 0, w, h, obra, 'ladrillo', ...pieza)
         else l.panel(w / 2, h / 2, 0, w, h, k)
         // Torres del fondo: ventanas en sus caras y una línea por planta.
         if (o.includes('v')) for (let n = Math.max(1, Math.round(w / 3.4)), y = 4.3; y < h - 1.6; y += 2.75) {
@@ -345,12 +347,13 @@ export function casaSe(g, detalle) {
 function pano(g, detalle, a, b, y0, y1, c, o, z) {
   const { panel, mosaico, quad, r } = g, m = (a + b) / 2, y = (y0 + y1) / 2, L = b - a, h = y1 - y0
   if (!detalle) {
-    if (o.includes('l')) mosaico(m, y, z + .012, L, h, c ?? obra, 'ladrillo', 1.9, 1.9)
-    else if (o.includes('p')) mosaico(m, y, z + .012, L, h, c ?? 0xb5a88f, 'piedra', 2.3, 1.15)
+    if (o.includes('l')) mosaico(m, y, z + .012, L, h, c ?? obra, 'ladrillo', ...pieza)
+    else if (o.includes('p')) mosaico(m, y, z + .012, L, h, c ?? 0xb5a88f, 'piedra', 2.3, 1.7)
     // Mampostería de bloques desiguales.
     else if (o.includes('s')) sillares(g, a, b, y0, h, [.84, .93, 1, 1.06, 1.12].map((k) => tinte(c ?? 0xb5a88f, k)), z + .012, .43)
     else if (o.includes('d')) return
-    else panel(m, y, z + .012, L, h, c ?? hueso, o.includes('a') ? 'azulejos' : undefined)
+    else if (o.includes('a')) mosaico(m, y, z + .012, L, h, c ?? hueso, 'azulejos', 1.2, 1.2)
+    else panel(m, y, z + .012, L, h, c ?? hueso)
     return
   }
   const k = tinte(c ?? hueso, .72)

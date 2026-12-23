@@ -16,7 +16,7 @@ const liso = ({ quad }, x0, x1, y0, y1, z, c) => quad([x0, y0, z], [x1, y0, z], 
 
 // Hoja de madera o de chapa. Cuatro modelos: tableros moldurados, tablas
 // machihembradas, chapa con refuerzos y media hoja de vidrio enrejado.
-export function hojaRelieve(g, x, y0, b, h, c, z, n, suerte, metal = false) {
+export function hojaRelieve(g, x, y0, b, h, c, z, n, suerte, metal = false, herraje = false) {
   const { box } = g, r = random(suerte), modelo = metal ? 2 : [0, 0, 1, 3, 0, 2][suerte % 6], q = b / n, osc = tinte(c, .58), cla = tinte(c, 1.32)
   liso(g, x - b / 2, x + b / 2, y0, y0 + h, z, c)
   for (let i = 0; i < n; i++) {
@@ -41,6 +41,7 @@ export function hojaRelieve(g, x, y0, b, h, c, z, n, suerte, metal = false) {
     if (modelo !== 2) for (let k = 0; k < 4; k++) { const s = a + k * q / 4, u = .03 + .07 * r(), v = .03 + .07 * r(); g.quad([s, y0, z + .019], [s + q / 4, y0, z + .019], [s + q / 4, y0 + v, z + .019], [s, y0 + u, z + .019], tinte(c, .5)) }
   }
   for (let i = 1; i < n; i++) { const s = x - b / 2 + i * q; liso(g, s - .008, s + .008, y0, y0 + h, z + .022, tinte(c, .3)); if (i % 2) liso(g, s + .012, s + .038, y0, y0 + h, z + .021, tinte(c, 1.15)) }
+  if (herraje) return
   const m = n > 1 ? x + .075 : x + (suerte % 2 ? -1 : 1) * b * .4
   box(m, y0 + 1.02, z + .028, .05, .19, .014, 0x8f8464); box(m + (n > 1 ? .02 : 0), y0 + 1.06, z + .055, .1, .022, .022, 0xb9a878); liso(g, m - .008, m + .008, y0 + .955, y0 + .98, z + .037, 0x1b1a18)
 }

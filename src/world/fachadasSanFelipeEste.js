@@ -1,4 +1,4 @@
-import { C, hacia, juntas, losaS, medido, pintada, punto, tinte, tono, trapecio, V, verja, vidriera } from './piezasSanFelipe'
+import { C, hacia, juntas, losaS, losas, medido, pintada, punto, tinte, tono, trapecio, V, verja, vidriera } from './piezasSanFelipe'
 
 // San Felipe entre Potosí y Pagador, con sus dos vueltas: la casa curva de
 // ladrillo, la verde de miradores, el Centro de Convenciones Centenario de la
@@ -23,7 +23,7 @@ const curvaLadrilloSfeS = medido(0, 20.1, (e) => {
     const [p, q] = [P[i - 1], P[i]], L = Math.hypot(q[0] - p[0], q[1] - p[1])
     medido(0, L, (m) => { pisosCurva(m, 0, L); m.caja(-.03, L + .03, HL - .02, HL + .14, -.2, .3, 0x8f8a84); if (i === 2) { m.en(.16, (r) => r.ventana(.2, L - .2, 4.6, 6, 0x9a3f3a, { hojas: 2, cuadros: 2, tile: 'cortina' })); m.ventana(.25, L - .3, 1.15, 2.45, 0x5b4a40, { hojas: 2, reja: hierro }) } if (i === 4) { m.en(.16, (r) => r.ventana(.12, L - .12, 4.6, 6, 0x9a3f3a, { hojas: 2, cuadros: 2, tile: 'cortina' })); m.fino(() => { m.g.ring(m.X(L / 2), 2.05, .03, 0, 0, .26, 0x3b3f96, 18); m.texto('tigo', L / 2 - .2, L / 2 + .2, 2.05, .14, blanco, .036) }); pintada(m, .1, L - .1, 1.35, 0x4a5a66, 1) } })(g.plano(...p, ...q), e.detalle)
   }
-  e.base(() => { const O = punto(g, ...V.potosiE); for (let i = 1; i < P.length; i++) g.quad([O[0], .17, O[1]], [O[0], .17, O[1]], [P[i][0], .17, P[i][1]], [P[i - 1][0], .17, P[i - 1][1]], losaS) })
+  e.base(() => { const O = punto(g, ...V.potosiE); losas(g, [O, ...P], losaS) })
   const s0 = S(radio); pisosCurva(e, s0, 20.1); e.caja(s0, 20.1, HL - .02, HL + .14, -.2, .3, 0x8f8a84); e.base(() => { e.cara([[s0, 2.75, 0], [20.1, 2.75, 0], [20.1, 2.75, .16], [s0, 2.75, .16]], 0xb5b0a6) })
   e.en(.16, (m) => { for (const [a, b] of [[5.3, 7.3], [9.6, 11.4], [14, 15.8], [17, 19.4]]) { m.ventana(a, b, 4.55, 6, 0x9a3f3a, { hojas: b - a > 2.2 ? 4 : 3, cuadros: 3, tile: 'cortina' }); m.caja(a - .08, b + .08, 4.42, 4.54, 0, .1, 0xc9bfa8) } })
   // Portón pardo bajo el rótulo de la peluquería.

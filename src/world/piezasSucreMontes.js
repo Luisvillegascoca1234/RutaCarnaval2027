@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+import { medias } from './mediasAtlas'
 
 // Piezas del corredor de Sucre (Camacho–Presidente Montes) y Presidente
 // Montes (Bolívar–Sucre). Los vanos se anotan con la abscisa medida en la
@@ -13,13 +14,6 @@ export const bolivia = [0xc22b32, 0xf2c230, 0x1e7d4b]
 // Las muestras del atlas se multiplican por el color del vértice. Dividir por
 // la media lineal de la muestra deja el paño en el tono pedido: así caben la
 // madera clara, el ladrillo pintado o el rosado sin tocar el atlas.
-const medias = {
-  madera: [.1554, .0514, .026], porton: [.1693, .0583, .0269], ladrillo: [.5385, .2017, .1222],
-  metal: [.4189, .4069, .3884], cortinaMetal: [.3723, .3611, .3496], cochera: [.3789, .3676, .3518],
-  piedra: [.6476, .6199, .575], estuco: [.8964, .8785, .8448], cemento: [.8975, .8799, .8463],
-  azulejos: [.751, .7308, .6874], baldosa: [.7442, .7241, .6802], visillo: [.266, .2444, .21],
-  cortina: [.1062, .1084, .108], cristal: [.0304, .0418, .056],
-}
 const tonos = new Map()
 export function tono(color, muestra) {
   const m = medias[muestra]
@@ -34,8 +28,8 @@ export function tono(color, muestra) {
 
 // Paño con la muestra a tamaño fijo en metros.
 const modulo = {
-  ladrillo: [1.94, .92], piedra: [2.4, 1.2], azulejos: [1.2, 1.2], baldosa: [1.8, 1.8], estuco: [4.2, 4.2],
-  cemento: [4.6, 4.6], metal: [1.7, 3.4], afiches: [1.5, 1.7], pintado: [1.25, .93],
+  ladrillo: [1.3, 1.6], piedra: [2.4, 1.7], azulejos: [1.2, 1.2], baldosa: [1.8, 1.8], estuco: [4.2, 4.2],
+  cemento: [4.6, 4.6], metal: [1.7, 3.4], afiches: [1.5, 1.7], pintado: [1.1, .95],
 }
 // El ladrillo pintado usa el despiece claro de la piedra a menor tamaño: la
 // muestra de ladrillo crudo conserva demasiada diferencia entre piezas.

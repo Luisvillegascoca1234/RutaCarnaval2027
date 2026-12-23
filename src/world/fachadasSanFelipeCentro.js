@@ -14,7 +14,7 @@ const aleroNegroSfeS = medido(-1.5, 10.2, (e) => {
   achaflanada(e, { ...o, H: HA, c: 0xe8e5de, fondo: 7, techo: null, dibuja: (m, L) => {
     murosAlero(m, 0, L); altaA(m, .35, 1.15)
     // Puerta de los consultorios con su reja plegada a un lado.
-    m.pano(1, L - .5, .05, 2.75, 0x2d2927, .03); m.pano(1.3, L - .75, .1, 2.6, 0x8a959a, .034, 'cristal'); m.fino(() => { m.vertical('ECOGRAFÍA', L - .28, .35, 1.85, .15, 0xb0323a, .06); m.pano(L - .46, L - .1, .25, 1.95, 0xf1efea, .04); m.pano(1.32, 1.72, .3, 2.2, 0x2f62a8, .045); m.vertical('RAYOS X', 1.52, .4, 2.1, .18, blanco, .055) }); rejaTijera(m, .78, 1.24, 2.7, 0x35332f, .1); m.caja(.9, L - .4, -.1, .12, 0, .35, 0xa79f92)
+    m.pano(1, L - .5, .05, 2.75, 0x2d2927, .03); m.pano(1.3, L - .75, .1, 2.6, 0x8a959a, .034, 'cristal'); m.fino(() => { m.vertical('ECOGRAFÍA', L - .28, .22, 2.08, .128, 0xb0323a, .06); m.pano(L - .4, L - .16, .16, 2.16, 0xf1efea, .04); m.pano(1.32, 1.72, .3, 2.2, 0x2f62a8, .045); m.vertical('RAYOS X', 1.52, .4, 2.1, .18, blanco, .055) }); rejaTijera(m, .78, 1.24, 2.7, 0x35332f, .1); m.caja(.9, L - .4, -.1, .12, 0, .35, 0xa79f92)
   } })
   cubiertaEsquina(e, o); murosAlero(e, ini, 10.2)
   for (const [a, b] of [[2.6, 3.5], [5.15, 5.6], [6.4, 7.5], [8.4, 9.5]]) altaA(e, a, b)

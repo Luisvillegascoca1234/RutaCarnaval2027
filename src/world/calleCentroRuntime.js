@@ -1,6 +1,7 @@
 import { alero, casas, cintas, plantaCasa } from './carpinteria'
 import { plantaBaja, banderola } from './localesCentro'
 import { senalesFlores } from './senalesFlores'
+import { relieveVanos } from './relieveVanos'
 import { createRetryTracker } from './chunkLoader'
 import idsNoreste from './noreste/ids'
 import idsEste from './este/ids'
@@ -212,8 +213,15 @@ function accesorios(g) {
   if (!p.sinPlaca && p.derecha && W > 2.73) placa(g, W - 0.896, p.calle)
 }
 
-// Lo menudo de una fachada (tercer nivel de cityCore.js), si su estilo lo trae.
-export const menudoCentro = (g) => singulares[g.p.estilo]?.menudo?.(g)
+// Lo menudo de una fachada (tercer nivel de cityCore.js): el que trae su
+// estilo o, al sur de Bolívar, el relieve de los vanos que dejó pelados.
+const otros = new Set(['noreste', 'este', 'oeste'])
+export function menudoCentro(g) {
+  const { estilo } = g.p, propio = singulares[estilo]?.menudo
+  const comun = () => g.w.z > 1389 + (g.w.x + 581) * 0.29 && !otros.has(styleToChunk[estilo]) && relieveVanos(g, calleCentro)
+  if (propio) propio(g, comun)
+  else comun()
+}
 
 export function calleCentro(g, detalle) {
   const { p, H, band } = g

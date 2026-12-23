@@ -1,3 +1,8 @@
+import { random } from './path'
+import { tinte } from './piezasBolivarEste'
+import { sobreMuro } from './surtidoTiendas'
+import { balda, filas } from './puestosHospital'
+import { banquito, botella, carton, estuche, golosinas, java, lona, panes, refrescos, ristra } from './generoCalle'
 import { abscisa, bloque, faldones, hierro, hueco, lados, lienzo, prisma, tono, vidriera } from './piezasSucreMontes'
 
 // Colegio Evangélico William Booth (Ejército de Salvación), esquina suroeste
@@ -5,7 +10,7 @@ import { abscisa, bloque, faldones, hierro, hueco, lados, lienzo, prisma, tono, 
 // miradores trapeciales a cada lado de una pareja de pilastras y planta baja
 // ciruela sobre zócalo azul. Abscisas desde Washington hacia Camacho (a=0 al
 // este). El colegio está retirado de la línea de las casas del oeste.
-const malva = 0x94858d, ciruela = 0x71505f, frambuesa = 0x934f66, azul = 0x6a8ca6, faja = 0xefece6
+const malva = 0x8a7075, ciruela = 0x6a434f, frambuesa = 0x803f51, azul = 0x5c7e96, faja = 0xefece6
 const alero = 0x8a7768, azulTorre = 0x557a9d, guinda = 0x8f5361
 const PB = 3.7, V = .78
 // Suelo de cada planta y banda de ventanas.
@@ -159,18 +164,9 @@ function boothSucM(g, detalle) {
       label('BOLIVIA', z + .32, 7.75, .06, .45, .1, 0x4b5b57, 0, .6)
     }
   }
-  if (dentro(28) && o < 28) {
-    // Puesto de golosinas con toldo azul arrimado al muro.
-    const x = en(28.9)
-    if (!detalle) {
-      g.quad([x - 1.5, 2.05, 1.75], [x + 1.4, 1.95, 1.75], [x + 1.4, 2.6, .1], [x - 1.5, 2.65, .1], 0x31548f)
-      box(x, .5, .9, 2.1, 1, .8, 0x5b4636)
-      panel(x, 1.35, .35, 2.2, 1.2, 0xffffff, 'abarrotes')
-      for (let i = 0; i < 12; i++) box(x - .95 + (i % 6) * .38, 1.1 + Math.floor(i / 6) * .3, 1.05 - Math.floor(i / 6) * .3, .28, .22, .2, [0xd8a13a, 0xb8443a, 0x4c8a57, 0x3f6cab, 0xe3ded0][i % 5])
-    } else for (const s of lados) box(x + s * 1.38, 1.02, 1.68, .05, 2, .05, hierro)
-  }
-  if (detalle && dentro(31)) label('TE AMO', en(31.2), .62, .04, 1.1, .33, 0x23262b)
-  if (detalle && dentro(35)) label('TE AMO', en(35.1), .62, .04, 1.5, .42, 0x23262b)
+  if (!detalle && dentro(28) && o < 28) puestoBase(sobreMuro(g, en(28.9)))
+  if (detalle && dentro(31)) aerosol(g, en(31.2), .5, .34)
+  if (detalle && dentro(35)) aerosol(g, en(35), .44, .4)
   if (dentro(53.1)) {
     // Ingreso al colegio con reja plegable, y segunda reja del extremo.
     const a = en(53.95)
@@ -181,6 +177,44 @@ function boothSucM(g, detalle) {
     hueco(g, detalle, ['p', b - .55, b + .55, .08, 3, { col: 0x5a3a33, tile: 'malla' }])
     for (const v of [59.25, 59.85]) for (const [, y0, y1] of plantas.slice(0, 2)) vidriera(g, detalle, en(v), (y0 + y1) / 2, .3, y1 - y0, .015, { hojas: 1, cruz: null })
   }
+}
+
+// «TE AMO» con aerosol, a mano alzada como en la foto: trazos y no letra de molde.
+const letras = [[[[-.05, .95], [.75, 1]], [[.36, 1], [.3, 0]]], [[[.62, 1.02], [.05, .92], [.02, .04], [.66, .1]], [[.04, .5], [.5, .55]]], [], [[[0, -.02], [.3, .98], [.42, .95], [.62, .02]], [[.1, .34], [.56, .4]]], [[[0, 0], [.1, .96], [.42, .3], [.72, 1.02], [.84, -.04]]], [[[.36, .98], [.08, .8], [.02, .3], [.3, 0], [.62, .22], [.64, .76], [.3, 1]]]]
+function aerosol(g, x, y, h) {
+  letras.forEach((trazos, i) => trazos.forEach((t) => { for (let k = 1; k < t.length; k++) g.line(x + (i - 3) * h * .86 + t[k - 1][0] * h * .9, y + (t[k - 1][1] - .5 + .05 * (i % 3)) * h, x + (i - 3) * h * .86 + t[k][0] * h * .9, y + (t[k][1] - .5 + .05 * (i % 3)) * h, .04 + k * .001, .032, 0x2a2c31) }))
+}
+// Puesto de golosinas arrimado al muro: lona azul vencida sobre palos, mesa
+// forrada y las ristras colgando del borde (vista de calle, marca de 2022).
+function puestoBase(k) {
+  const palo = 0x6b5238, r = random(28)
+  k.caja(0, 1.42, .1, 2.5, 2.1, .06, 0x2b2c31)
+  lona(k, [[-1.62, 1.98, 1.82], [1.5, 1.9, 1.78], [1.42, 2.62, .1], [-1.5, 2.66, .1]], 0x2f5088, { cae: .2, nu: 14, nv: 5, seed: 5, polvo: .09 })
+  for (const [a, b] of [[[-1.58, 0, 1.76], [-1.6, 2.02, 1.8]], [[1.45, 0, 1.72], [1.48, 1.94, 1.76]], [[-1.6, 2, 1.8], [1.48, 1.92, 1.76]], [[-1.45, 0, .2], [-1.48, 2.6, .14]], [[1.38, 0, .2], [1.4, 2.58, .14]]]) k.viga(a, b, .045, palo)
+  // Mesa forrada de hule, con el cajón de abajo a la vista.
+  k.caja(0, .84, .82, 2.5, .05, .86, 0x7d5a3b)
+  k.paño([-1.25, .3, 1.262], [1.25, .3, 1.262], [1.25, .87, 1.255], [-1.25, .87, 1.255], 0x9c3440)
+  for (const s of lados) k.paño([s * 1.255, .3, .42], [s * 1.255, .3, 1.25], [s * 1.255, .87, 1.25], [s * 1.255, .87, .42], 0x8a2d39)
+  for (const s of lados) k.caja(s * 1.15, .16, 1.15, .06, .32, .06, palo)
+  balda(k, -1.2, 1.2, 1.16, .52, .3, 0x8a6240, r); balda(k, -1.2, 1.2, 1.5, .36, .26, 0x8a6240, r); balda(k, -1.2, 1.2, 1.84, .28, .22, 0x8a6240, r)
+}
+function puestoGenero(k) {
+  const r = random(29), amarillas = [[0xe6bd2a, 0xf7efc0], [0xeed02a, 0xc9302b], [0xd8a81f, 0xf5ea9a]]
+  for (let i = 0; i < 12; i++) { const a = -1.25 + i * 2.5 / 12, b = a + 2.5 / 12, e = i % 2 ? .012 : 0; k.paño([a, .3, 1.27 + e], [b, .3, 1.282 - e], [b, .872, 1.268], [a, .872, 1.268], tinte(0x9c3440, i % 2 ? .9 : 1.08)) }
+  k.paño([-1.27, .868, 1.27], [1.27, .868, 1.27], [1.27, .868, .4], [-1.27, .868, .4], 0xb5444f)
+  filas(k, r, -1.18, 1.18, .87, 1.02, .16, .2, golosinas, { capas: 3, atras: .12, alto: .035 })
+  filas(k, r, -1.18, 1.18, 1.16, .5, .17, .24, [...golosinas, ...panes]); filas(k, r, -1.18, 1.18, 1.5, .34, .17, .25, golosinas); filas(k, r, -1.18, 1.18, 1.84, .26, .18, .26, panes, { capas: 1 })
+  for (let i = 0; i < 6; i++) estuche(k, -.98 + i * .39, .875, 1.22, .3, .15, golosinas[(i * 5) % 12], 7)
+  for (let i = 0; i < 9; i++) { const s = -1.4 + i * .35; if (i !== 4) ristra(k, s, 1.86 - .1 * Math.sin(Math.PI * i / 8), 1.66, i < 2 || i > 6 ? 6 : 2 + i % 2, .16, .2, i % 3 === 1 ? golosinas[(i * 7) % 12] : amarillas[i % 3], r) }
+  java(k, -.8, 0, 1.0, .4, .27, .3, 0x9c2f2b); java(k, -.35, 0, 1.0, .4, .27, .3, 0x2c5da0)
+  for (let i = 0; i < 4; i++) botella(k, .84 + i * .11, .872, .92, .045, .32, refrescos[(i * 3) % 8])
+  banquito(k, 1.85, 0, 1.1, .32, .42, 0x3f6f9f)
+  carton(k, .5, .02, 1.0, .42, .26, .32, { abierto: true })
+}
+boothSucM.menudo = (g, comun) => {
+  comun()
+  const { p } = g
+  if (28 >= p.o && 28 < p.o + p.width && p.o < 28) puestoGenero(sobreMuro(g, abscisa(g)(28.9)))
 }
 
 // Chaflán de la torre azul: portón guindo con malla dorada encima, gran
