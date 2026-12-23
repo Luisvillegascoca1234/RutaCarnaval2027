@@ -12,8 +12,8 @@ export const HOJA = { ancha: [3, 4], menuda: [5, 6, 11], aguja: [7, 8], cipres: 
 // Lo que ocupa el dibujo en su casilla de 256: [x0, x1, y0, y1]. El marco vacío
 // también cuesta al pintar, así que la malla lo deja fuera.
 export const RECORTE = {
-  3: [31, 251, 24, 250], 4: [7, 240, 12, 236], 5: [3, 253, 7, 253], 6: [3, 253, 32, 253], 7: [15, 238, 20, 253],
-  8: [13, 236, 26, 253], 9: [18, 250, 25, 253], 10: [3, 253, 6, 253], 11: [3, 253, 12, 253],
+  3: [31, 251, 24, 250], 4: [7, 240, 12, 236], 5: [3, 245, 56, 253], 6: [4, 248, 45, 253], 7: [15, 238, 20, 253],
+  8: [13, 236, 26, 253], 9: [18, 250, 25, 253], 10: [3, 253, 6, 253], 11: [8, 250, 26, 253],
 }
 // Las coordenadas van en enteros de 16 bits; textura.repeat las devuelve a 0-1.
 export const PASO_UV = 4096
@@ -161,6 +161,7 @@ function ramillete(c, r, ramas, largo, ancho, radio) {
 }
 
 // Rama en hoja: abanico de ramillas finas con hojas pequeñas, calado por dentro.
+// Acaba en redondo: si llenara la casilla, la copa enseñaría esquinas.
 function ramita(c, r) {
   const hojas = []
   c.lineCap = 'round'
@@ -170,7 +171,8 @@ function ramita(c, r) {
     for (let i = 1; i <= pasos; i++) {
       ang += (r() - 0.5) * 0.34
       const p = u + (sin(ang) * l) / pasos, q = v - (cos(ang) * l) / pasos, t = i / pasos
-      if (Math.abs(p) > 112 || q < -236 || q > -4) return
+      const lado = Math.abs(p)
+      if (q > -4 || (lado > 24 && q > 6 - 0.5 * lado) || Math.hypot(p / 112, min(0, q + 118) / 118) > 1 - 0.1 * r()) return
       c.strokeStyle = '#77664f'
       c.lineWidth = max(0.9, w * (1 - 0.6 * t))
       c.beginPath()

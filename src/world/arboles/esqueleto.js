@@ -129,12 +129,12 @@ export class Modelo {
   }
   // Ramillete de hojas: un plano alabeado con centro c y semiejes a (ancho)
   // y b (hacia la punta), recortado a lo que ocupa su dibujo. La normal es la
-  // de la masa de la copa.
+  // de la masa de la copa. Con más comba, de canto se borraría sólo un triángulo.
   hoja(c, a, b, tesela, normal, tono, luz, prioridad = this.prioridad()) {
     const x = 256 + (tesela % 3) * 256, y = floor(tesela / 3) * 256, [x0, x1, y0, y1] = RECORTE[tesela]
     a = a.map((v) => v * this.talla)
     b = b.map((v) => v * this.talla)
-    const e = cruz(a, b), l = hypot(...e) || 1, comba = (0.2 * hypot(...a)) / l
+    const e = cruz(a, b), l = hypot(...e) || 1, comba = (0.09 * hypot(...a)) / l
     const giro = this.r() < 0.5 ? -1 : 1, color = lineal(tono), idx = []
     for (const [u, v] of giro > 0 ? [[x0, y1], [x1, y1], [x1, y0], [x0, y0]] : [[x1, y1], [x0, y1], [x0, y0], [x1, y0]]) {
       const s = (giro * (u - 128)) / 123, t = (128 - v) / 123

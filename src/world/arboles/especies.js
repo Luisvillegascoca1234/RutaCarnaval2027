@@ -277,9 +277,9 @@ function bola(m, { alto = 3.6, radio = 1.02 } = {}) {
     const r = m.arco([0.02, c[1] - radio * 0.72, 0], rumbo(i * 1.05 + m.r() * 0.4, 0.7), radio * 0.9, { n: 3, sube: 0.4 })
     m.tubo(r, [0.026, 0.016, 0.006], { lados: 4, tono: 0x85735f, prioridad: m.prioridad(0.3) })
   }
-  m.tubo([-0.62, -0.3, 0.1, 0.45, 0.7].map((y) => [c[0], c[1] + y * radio, c[2]]), (t) => radio * 0.79 * sin(0.5 + t * 2.2), { lados: 10, tono: 0x93a566, sombra: 0.9 })
+  m.tubo([-0.62, -0.3, 0.1, 0.45, 0.7].map((y) => [c[0], c[1] + y * radio, c[2]]), (t) => radio * 0.79 * sin(0.5 + t * 2.2), { lados: 10, tono: 0x758a4a, sombra: 0.72 })
   for (const [n, escama, dentro, luz] of [[230, 1, 0.88, 0.86], [190, 0.35, 0.92, 0.98]])
-    masa(m, c, [radio, radio * 0.94, radio], n, 0.42, { escama, teselas: HOJA.menuda, tono, copa: c, piso: -0.9, dentro, luz, claros: 0.2 })
+    masa(m, c, [radio, radio * 0.94, radio], n, 0.46, { escama, teselas: HOJA.menuda, tono, copa: c, piso: -0.9, dentro, luz, claros: 0.2 })
 }
 
 // Fuste de la palmera de la plaza con su falda de hojas secas.
@@ -300,8 +300,8 @@ function palma(m) {
   const n = 46
   for (let k = 0; k < n; k++) {
     const t = k / n, alza = 1.25 - 2.35 * t, dir = rumbo(k * AUREO, alza), seca = t > 0.68, largo = (seca ? 0.66 : 1.12) * m.entre(0.88, 1.1)
-    const c = suma(tip, dir, 0.1 + largo * 0.55), lado = unidad(cruz(dir, [0, 1, 0])), n0 = unidad(cruz(lado, dir))
-    m.hoja(c, dir.map((v) => v * largo * 0.62), lado.map((v) => v * largo * 0.44), HOJA.aguja[k % 2], unidad(suma(n0, dir, 0.5)), seca ? 0xd8c08a : k % 3 ? 0xb4bd7c : 0x9caa68, seca ? 0.8 : 1, k % 2 ? 0 : m.prioridad(0.3))
+    const c = suma(tip, dir, largo * 0.6), lado = unidad(cruz(dir, [0, 1, 0])), n0 = unidad(cruz(lado, dir))
+    m.hoja(c, lado.map((v) => v * largo * 0.46), dir.map((v) => v * largo * 0.62), HOJA.aguja[k % 2], unidad(suma(n0, dir, 0.5)), seca ? 0xd8c08a : k % 3 ? 0xb4bd7c : 0x9caa68, seca ? 0.8 : 1, k % 2 ? 0 : m.prioridad(0.3))
   }
 }
 
