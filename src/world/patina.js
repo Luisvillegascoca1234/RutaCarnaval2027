@@ -134,25 +134,23 @@ export function surfaceFinish() {
       float tramo=velo(vec2(s*.11+40.,w.y*.05));
       float edad=clamp(h.z*h.z*.75+1.25*(tramo-.36),0.,1.);
       float claro=smoothstep(.1,.34,max(paint.r,paint.b));
-      float revoque=0.,obra=1.;
+      float revoque=0.,obra=.6,grano=.05;
       #ifdef REVOQUE_CENTRO
         vec2 celda=floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,4.));
         obra=celda.y==2.&&celda.x>3.5?1.:.12;
         revoque=celda.y==2.&&celda.x>5.5?claro*vertical:0.;
+        grano=.11*revoque;
       #endif
-      vec4 fino=texture2D(grainMap,m*.43);
+      vec4 fino=texture2D(grainMap,m*.87);
       vec4 medio=texture2D(grainMap,m*.171);
-      float arido=fino.r-.5,relieve=0.;
       #ifdef LIGERO
         float nube=.5+.7*(.65*medio.b+.35*fino.b-.5);
       #else
         float nube=.6*velo(m*.31)+.4*velo(m*1.13+9.);
-        vec4 sobre=texture2D(grainMap,m*.171+vec2(.0009,.0027));
-        relieve=(medio.r-sobre.r)*(1.-smoothstep(7.,18.,lejos))*mix(.4,1.,vertical);
       #endif
 
-      // Árido y paletada: se ven a tres metros y se funden al alejarse.
-      vec3 plaster=paint*(1.+obra*(.17*arido+.15*relieve+.11*(fino.b-.5)+.17*(nube-.5)+.08*(medio.b-.5)));
+      // Árido de dos milímetros y aguas de la brocha. En metal y madera, nada.
+      vec3 plaster=paint*(1.+grano*(fino.r-.5)+obra*(.05*(fino.b-.5)+.17*(nube-.5)+.08*(medio.b-.5)));
 
       #if defined(REVOQUE_CENTRO) && !defined(LIGERO)
       // Remiendos de otra mano de pintura.
@@ -195,6 +193,7 @@ export function surfaceFinish() {
         plaster=mix(plaster,vec3(.38,.34,.29)*(.8+.4*fino.r),clamp((medio.a-1.+falta)*30.,0.,.82)*revoque);
       #else
         float detalle=fwidth(medio.a);
+        vec4 sobre=texture2D(grainMap,m*.171+vec2(.0009,.0027));
         if(revoque>.01){
         float foco=smoothstep(.62,.93,velo(m*vec2(.23,.31)+53.));
         float pie=smoothstep(.3,.75,velo(vec2(s*.43,7.)))*(1.-smoothstep(.2,1.25,w.y));
@@ -223,7 +222,7 @@ export function surfaceFinish() {
       `,
         )
     }
-    mat.customProgramCacheKey = () => (ligero ? 'ligero-' : '') + (centro ? 'revoque-casas-centro-v3' : 'revoque-casas-v3')
+    mat.customProgramCacheKey = () => (ligero ? 'ligero-' : '') + (centro ? 'revoque-casas-centro-v4' : 'revoque-casas-v4')
     return mat
   }
   return { finish, texture, dispose: () => texture.dispose() }
