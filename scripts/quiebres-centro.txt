@@ -25,10 +25,20 @@ falso|-698|776|42|ortofoto: la Diagonal acaba en Montesinos
 falso|-894|1287|200|costado de la plazuela Castro y Padilla contra la cuadra del Beaterio
 falso|-895|1282|287|fila de quioscos de la plazuela, no es fachada
 falso|-940|1239|198|testeros a los dos lados del pasaje peatonal entre la plaza y la plazuela Castro y Padilla
+# Plaza 10 de Febrero: su borde no es fachada.
+falso|-941|1176|19|borde de la plaza contra la fachada de La Plata al norte de Adolfo Mier
 # Colegio Alemán: retiró su línea de fachada y ganó acera (sucreTrazado.js).
 quiebre|-920|1389|107|la cuadra del Colegio Alemán retiró su fachada; ortofoto: unos 3 m más al sur que la vecina
 quiebre|-827|1416|106|el otro cabo del retiro del Colegio Alemán
+# Arquitectura y Economía: la manzana se rehízo con fotos y no se corre; ceden las de enfrente.
+fijo|-685|1050|5|Facultad de Arquitectura, 6 de Octubre con Ayacucho
+fijo|-614|1077|5|Facultad de Economía, Potosí con Ayacucho
+fijo|-588|991|5|Facultad de Economía, Potosí con Cochabamba
+fijo|-657|968|5|UTO, 6 de Octubre con Cochabamba
 # 6 de Agosto.
 quiebre|-320|1187|111|ortofoto: Ayacucho se abre hacia el sur al este de la 6 de Agosto
+salto|-284|1049|284|-4.5|ortofoto: la acera norte se retira unos 4,5 m al este de la 6 de Agosto, donde empieza el paso a desnivel
 falso|-308|1588|106|pasaje sin salida al oeste de Raika Bakovic, no es la calle de enfrente
 alinear|-376|1442|15|ortofoto: la línea de puestos de la Bolívar sigue la de la 6 de Agosto
+falso|-376|1443|18|al sur de la Bolívar no sigue la calle: es un solar con puestos en el frente
+falso|-402|1435|192|al sur de la Bolívar no sigue la calle: es un solar con puestos en el frente

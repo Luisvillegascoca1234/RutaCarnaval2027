@@ -63,7 +63,7 @@ export function rayo(mapa, x, z, dx, dz, lejos = 45, vale) {
 
 // El muro de una cuadra se prolonga hasta el centro del cruce y el de la siguiente
 // también: el salto es lo que los separa ahí. Medido así, un giro suave no cuenta.
-export function parejas(lados) {
+export function parejas(lados, tope = 9) {
   const cabos = lados.filter((l) => l.L > 8 && !l.r.patio).map((l) => {
     const largas = l.aristas.filter((a) => a.L > 5), a = largas[0] || l.aristas[0], b = largas.at(-1) || l.aristas.at(-1)
     return { l, p: a.p, v: [a.ux, a.uz], q: b.q, u: [b.ux, b.uz] }
@@ -82,7 +82,7 @@ export function parejas(lados) {
       if (g < 5 || g > 36 || (m && g >= m.g)) continue
       const h = g / 2, a = [A.q[0] + A.u[0] * h, A.q[1] + A.u[1] * h], b = [B.p[0] - B.v[0] * h, B.p[1] - B.v[1] * h]
       const t = (b[0] - a[0]) * -w[1] + (b[1] - a[1]) * w[0]
-      if (abs(t) > 9) continue
+      if (abs(t) > tope) continue
       m = { A: A.l, B: B.l, g, t, giro: giro * 180 / PI, x: (A.q[0] + B.p[0]) / 2, z: (A.q[1] + B.p[1]) / 2, rumbo: Math.round((atan2(w[0], -w[1]) * 180 / PI + 360) % 360) % 360 }
     }
     return m
@@ -97,6 +97,7 @@ export function parejas(lados) {
 //   salto|x|z|rumbo|metros|prueba   salto real de otro tamaño, con el signo del detector
 //   falso|x|z|rumbo|motivo          no son la misma línea de calle
 //   alinear|x|z|rumbo|prueba        error nuestro aunque pase de 3,5 m
+//   dudoso|x|z|rumbo|prueba         puede ser un quiebre, pero sólo lo dice la ortofoto y es de menos de 2 m: se alinea
 //   ancho|x|z|metros|prueba         ancho entre muros vuelto a medir
 //   fijo|x|z|radio|motivo           muros que no se mueven
 // El rumbo distingue una acera de la otra; * son todas las del cruce.
@@ -106,7 +107,7 @@ export async function excepciones(carpeta = new URL('.', import.meta.url)) {
     for (const l of (await readFile(new URL(f, carpeta), 'utf8')).split('\n')) {
       if (!l.trim() || l[0] === '#') continue
       const [tipo, x, z, v, ...resto] = l.split('|').map((c) => c.trim()), metros = tipo === 'salto' ? +resto.shift() : 0
-      if (!['quiebre', 'salto', 'falso', 'alinear', 'ancho', 'fijo'].includes(tipo) || !resto.join('') || Number.isNaN(+x + +z + metros)) throw Error(`${f}: línea mal escrita o sin prueba: ${l}`)
+      if (!['quiebre', 'salto', 'falso', 'alinear', 'dudoso', 'ancho', 'fijo'].includes(tipo) || !resto.join('') || Number.isNaN(+x + +z + metros)) throw Error(`${f}: línea mal escrita o sin prueba: ${l}`)
       todas.push({ tipo, x: +x, z: +z, v, metros, prueba: resto.join('|'), f })
     }
   return todas

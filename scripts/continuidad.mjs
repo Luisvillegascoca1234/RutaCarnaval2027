@@ -92,7 +92,8 @@ try {
     }
   }
   const casar = (tipo, juicio) => {
-    for (const p of parejas(lados.filter((l) => l.tipo === tipo))) {
+    for (const p of parejas(lados.filter((l) => l.tipo === tipo), 14)) {
+      if (abs(p.t) > 9 && !casa(ex, p, ['salto', 'alinear'])) continue
       const q = antes(p), v = juicio(p, q)
       const h = min(p.g / 2, p.A.L / 2, p.B.L / 2)
       informe.push({ ...p, antes: q, ...v })
@@ -103,22 +104,7 @@ try {
   // 1. Muros.
   comunes(1, 3)
   pegar(1)
-  const medidos = JSON.parse(await readFile(new URL('../src/world/anchosMedidos.json', import.meta.url), 'utf8')).muros
-  const medido = (l) => l.aristas.some((a) => medidos[l.r.fuente[a.i].join()])
-  for (const l of lados) {
-    if (l.tipo !== 1 || l.r.patio || l.L < 6) continue
-    for (const s of paradas(l)) {
-      const { a, x, z } = parada(l, s), h = rayo(mapas[1], x, z, a.uz, -a.ux)
-      if (!h || h.d < 2 || h.a.ux * a.ux + h.a.uz * a.uz > -0.94) continue
-      const b = h.a.lado, sb = h.a.s0 + h.s, mx = x + (a.uz * h.d) / 2, mz = z - (a.ux * h.d) / 2, calle = calleDe(mx, mz, a.ux, a.uz, h.d / 2 + 2)
-      if (QUIETAS.test(calle)) ec(en(l, s), 0, 0.02)
-      const nuevo = ex.filter((e) => e.tipo === 'ancho' && hypot(e.x - mx, e.z - mz) < l.L / 2 + 6).sort((p, q) => hypot(p.x - mx, p.z - mz) - hypot(q.x - mx, q.z - mz)).find((e) => { const u = (e.x - x) * a.ux + (e.z - z) * a.uz + s, v = (e.x - x) * a.uz - (e.z - z) * a.ux; return u > -2 && u < l.L + 2 && v > 0 && v < h.d })
-      const fija = APROBADAS.test(calle), tol = nuevo ? 0.1 : fija ? 0.03 : medido(l) || medido(b) ? 0.6 : 2.5
-      ec([...en(l, s), ...en(b, sb)], nuevo ? +nuevo.v - h.d : 0, tol)
-      anchos.push({ l, s, b, sb, d: h.d, x: mx, z: mz, calle, medido: medido(l) || medido(b) })
-    }
-  }
-  // Centro de la calle según las fotos de cada cuadra, sin el desvío común de su barrio.
+  // Fotos que ven los dos lados de la calle: dan su ancho y, aproximado, su centro.
   const fotos = []
   for (const f of (await readFile(new URL('./anchos-medidas.txt', import.meta.url), 'utf8')).split('\n')) {
     if (!f || f[0] === '#') continue
@@ -131,8 +117,26 @@ try {
     const u = h.map((r, i) => o + (i < 2 ? -r.d : r.d)), par = m[0] !== null && m[3] !== null ? [0, 3] : m[1] !== null && m[2] !== null ? [1, 2] : null
     if (!par) continue
     const e = (m[par[0]] + m[par[1]] - u[par[0]] - u[par[1]]) / 2
-    if (abs(e) < 6) fotos.push({ x, z, ux, uz, e, izq: h[0], der: h[3] })
+    if (abs(e) < 6) fotos.push({ x, z, ux, uz, e, izq: h[0], der: h[3], muros: par[0] === 0 })
   }
+  const medidos = JSON.parse(await readFile(new URL('../src/world/anchosMedidos.json', import.meta.url), 'utf8')).muros
+  const corregido = (l) => l.aristas.some((a) => medidos[l.r.fuente[a.i].join()]), par = (a, b) => [a.id, b.id].sort().join()
+  const vistos = new Set(fotos.filter((f) => f.muros).map((f) => par(f.izq.a.lado, f.der.a.lado)))
+  const medido = (a, b) => corregido(a) || corregido(b) || vistos.has(par(a, b))
+  for (const l of lados) {
+    if (l.tipo !== 1 || l.r.patio || l.L < 6) continue
+    for (const s of paradas(l)) {
+      const { a, x, z } = parada(l, s), h = rayo(mapas[1], x, z, a.uz, -a.ux)
+      if (!h || h.d < 2 || h.a.ux * a.ux + h.a.uz * a.uz > -0.94) continue
+      const b = h.a.lado, sb = h.a.s0 + h.s, mx = x + (a.uz * h.d) / 2, mz = z - (a.ux * h.d) / 2, calle = calleDe(mx, mz, a.ux, a.uz, h.d / 2 + 2)
+      if (QUIETAS.test(calle)) ec(en(l, s), 0, 0.02)
+      const nuevo = ex.filter((e) => e.tipo === 'ancho' && hypot(e.x - mx, e.z - mz) < l.L / 2 + 6).sort((p, q) => hypot(p.x - mx, p.z - mz) - hypot(q.x - mx, q.z - mz)).find((e) => { const u = (e.x - x) * a.ux + (e.z - z) * a.uz + s, v = (e.x - x) * a.uz - (e.z - z) * a.ux; return u > -2 && u < l.L + 2 && v > 0 && v < h.d })
+      const fija = APROBADAS.test(calle), tol = nuevo ? 0.1 : fija ? 0.03 : medido(l, b) ? 0.2 : 2.5
+      ec([...en(l, s), ...en(b, sb)], nuevo ? +nuevo.v - h.d : 0, tol)
+      anchos.push({ l, s, b, sb, d: h.d, x: mx, z: mz, calle, medido: medido(l, b) })
+    }
+  }
+  // Centro de la calle según las fotos de cada cuadra, sin el desvío común de su barrio.
   const mediana = (l) => [...l].sort((a, b) => a - b)[l.length >> 1], porLado = new Map()
   for (const f of fotos) {
     const v = fotos.filter((o) => abs(o.ux * f.ux + o.uz * f.uz) > 0.9 && hypot(o.x - f.x, o.z - f.z) < 300).map((o) => o.e * sign(o.ux * f.ux + o.uz * f.uz))
@@ -141,7 +145,7 @@ try {
   }
   for (const [l, v] of porLado) ec(en(l, l.L / 2), max(-3, min(3, mediana(v))), 2)
   casar(1, (p, q) => {
-    const e = casa(ex, p, ['quiebre', 'salto', 'falso', 'alinear'])
+    const e = casa(ex, p, ['quiebre', 'salto', 'falso', 'alinear', 'dudoso'])
     if (e?.tipo === 'falso') return { nota: 'falso' }
     if (e?.tipo === 'quiebre') return { nota: 'quiebre', meta: p.t, tol: 0.5 }
     if (e?.tipo === 'salto') return { nota: 'salto', meta: e.metros, tol: 0.08 }

@@ -9,3 +9,4 @@ fijo|-790|700|45|Faro de Conchupata y sus descansos
 fijo|-538|275|14|Acceso a la glorieta
 fijo|-705|546|36|Jardín de la Ranchería
 fijo|-888|600|24|Gradas de Tupiza
+fijo|-925|1265|36|Plazuela Castro y Padilla y sus quioscos
