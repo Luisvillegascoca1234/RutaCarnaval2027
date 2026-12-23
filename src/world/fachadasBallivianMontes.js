@@ -111,12 +111,22 @@ const esqueletoMontesBalS = medido(0, 15.4, (e) => {
 
 // Muro de ladrillo levantado sobre el corte de roca del cerro.
 const ladrilloRocaBalS = medido(15.4, 23, (e) => {
-  const roca = 0xb59a70, perfil = (s) => 4.35 - Math.abs(s - 18.6) * .22 + Math.sin(s * 2.3) * .16
+  const perfil = (s) => 4.35 - Math.abs(s - 18.6) * .22 + Math.sin(s * 2.3) * .16
   e.caja(15.4, 23, 0, 6, -5, -.3, 0xa88570); adobes(e, 15.4, 23, 3, 6, 0xa88570, -.28, .16); e.caja(15.4, 17, 6, 7.9, -5, -.3, 0xa88570); adobes(e, 15.4, 17, 6, 7.9, 0xa88570, -.28, .16); e.caja(15.4, 23, 5.95, 6.1, -5, -.22, 0xa29a8e)
-  // Frente rocoso: teselas de tres hiladas con salientes irregulares.
+  // Frente rocoso: estratos tendidos, con repisas y grietas en sombra.
   e.base(() => {
-    const r = e.g.r, n = 13, m = 4, P = Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => { const s = 15.4 + 7.6 * i / n; return [s + (i && i < n ? (r() - .5) * .3 : 0), perfil(s) * j / m + (j && j < m ? (r() - .5) * .3 : 0), j === m ? -.26 : .3 - j * .1 + (r() - .5) * .28] }))
-    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const c = tinte([roca, 0xc7b083, 0x8a6240, 0xa98a5c, 0xbfa982][Math.floor(r() * 5)], .86 + r() * .24); e.cara([P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i + 1]], c); e.cara([P[j][i], P[j + 1][i + 1], P[j + 1][i], P[j + 1][i]], tinte(c, .9)) }
+    const r = e.g.r, n = 24, m = 10, tierra = [0x8d7a63, 0x94826b, 0x857259, 0x9b8a73, 0x7c6a54]
+    const capa = Array.from({ length: m }, (_, j) => [tierra[j * 3 % 5], (j % 3 === 1 ? .16 : 0) + r() * .1])
+    const P = Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => {
+      const s = 15.4 + 7.6 * i / n, f = j / m, borde = i && i < n && j && j < m
+      return [s + (borde ? (r() - .5) * .16 : 0), perfil(s) * f + (borde ? Math.sin(s * .9 + 1) * .13 + (r() - .5) * .12 : 0),
+        j === m || !i || i === n ? -.27 : .3 - f * .34 + capa[j][1] + Math.sin(s * 1.7 + j * .5) * .09 + (r() - .5) * .09]
+    }))
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      const [a, b, c, d] = [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]], hondo = (a[2] + b[2] - c[2] - d[2]) / 2
+      const t = tinte(capa[j][0], .95 + r() * .1 - Math.max(-.16, Math.min(.16, -hondo * .9)))
+      e.cara([a, b, c, c], t); e.cara([a, c, d, d], tinte(t, .97))
+    }
   })
   // Casa crema de la ladera, asomada por encima del muro.
   e.caja(16.6, 20.6, 5.5, 8.4, -9.5, -6, 0xb9b0a0); e.caja(20.6, 23, 5.5, 9, -9.5, -6.2, 0xd9cba4); e.en(-6.15, (g) => { for (const y of [6.3, 7.8]) g.ventana(21, 22.7, y, y + .85, 0x6d8aa0, { hojas: 3, tile: 'cristal' }) }); e.en(-5.98, (g) => g.pano(17, 20.2, 6.7, 7.9, 0x6d665c, .02)); e.caja(16.4, 20.8, 9.6, 9.75, -10, -5.6, 0x9f988b); for (const s of [16.8, 20.4]) pie(e, s, 8.4, 9.6, -6, 0x9f988b, .1)
