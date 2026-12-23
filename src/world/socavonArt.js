@@ -243,10 +243,12 @@ export function sacredArt() {
 
 // Commemorative UNESCO 2001 Obra Maestra del Patrimonio Oral e Intangible plaque.
 export function unescoPlaqueMap() {
+  const scale = isPhone() ? 0.5 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 640
+  canvas.width = 512 * scale
+  canvas.height = 640 * scale
   const c = canvas.getContext('2d')
+  if (scale !== 1) c.scale(scale, scale)
 
   const g = c.createLinearGradient(0, 0, 512, 640)
   g.addColorStop(0, '#3a3024')

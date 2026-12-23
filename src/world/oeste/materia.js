@@ -604,7 +604,7 @@ const materia = /* glsl */ `
       c = mix(c, vec3(.4, .52, .62) * (1. + (onda.g - .5) * .3), clamp(ras, 0., .75));
       alturaM = (onda.g - .5) * .012 + nube * .01;
     }
-#ifdef MATERIA_COTA
+#ifdef MATERIA_PIEDRA
     else if (clase == ${PIEDRA}) {
       // Dos lecturas de la misma muestra, casadas por la llaga, para no repetir.
       vec2 k = vec2(1. / 4.1);
@@ -700,23 +700,28 @@ const cuerpos = { materia, mampuesto, suelo }
 // arranque del muro; `cornisa` y `faja`, de dónde escurre el agua.
 export function acabar(
   mat,
-  { modo = 'materia', clase = 0, trama = false, instancia = false, cota = false, pie = -99, cornisa = -99, faja = -99, uso = 1 } = {},
+  { modo = 'materia', clase = 0, trama = false, instancia = false, cota = false, piedra = cota && null, pie = -99, cornisa = -99, faja = -99, uso = 1 } = {},
 ) {
   const grano = granoCompartido()
   const altos = { value: new T.Vector4(pie, cornisa, faja, uso) }
+  // `piedra`: el uniforme que trae la mampostería, o false si la malla no la lleva.
+  // Sin él, el material la pide al compilarse y la suelta con él.
+  let propia = null
+  const pedirPiedra = () => (propia ??= { value: mampuestoMap() })
   if (modo === 'materia' && !clase) mat.userData.clases = true
   const define =
     (clase ? '#define MATERIA_FIJA ' + clase + '\n' : '') +
     (trama ? '#define MATERIA_TRAMA\n' : '') +
     (instancia ? '#define MATERIA_INSTANCIA\n' : '') +
     (cota ? '#define MATERIA_COTA\n' : '') +
-    (cota === 'nivel' ? '#define MATERIA_NIVEL\n' : '')
+    (cota === 'nivel' ? '#define MATERIA_NIVEL\n' : '') +
+    (piedra !== false ? '#define MATERIA_PIEDRA\n' : '')
   const antes = mat.onBeforeCompile
   mat.onBeforeCompile = function (shader, renderer) {
     antes.call(this, shader, renderer)
     shader.uniforms.uGrano = { value: grano }
     shader.uniforms.uAltos = altos
-    if (cota) shader.uniforms.uPiedra = { value: mampuestoMap() }
+    if (piedra !== false) shader.uniforms.uPiedra = piedra || pedirPiedra()
     shader.vertexShader = define + vertice + shader.vertexShader.replace('#include <begin_vertex>', situar)
     shader.fragmentShader =
       define +
@@ -725,8 +730,12 @@ export function acabar(
         .replace('#include <color_fragment>', cuerpos[modo])
         .replace('#include <normal_fragment_maps>', relieve)
   }
-  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia + cota
-  mat.addEventListener('dispose', soltarGrano)
+  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia + cota + (piedra !== false)
+  mat.addEventListener('dispose', () => {
+    soltarGrano()
+    if (propia) soltarMampuesto()
+    propia = null
+  })
   return mat
 }
 
@@ -938,8 +947,22 @@ export function caraEnCota(a, b, c, d, color, clase) {
     abierta.p[k + 1] -= altitude(abierta.p[k], abierta.p[k + 2])
   }
 }
+// La mampostería es lo único que pesa aquí: vive mientras quede una celda que la
+// lleve y se suelta al descargar la última.
+const piedraPiel = { value: null }
+let pieles = 0
+function vestir(geometria) {
+  if (pieles++ === 0) piedraPiel.value = mampuestoMap()
+  const soltar = () => {
+    geometria.removeEventListener('dispose', soltar)
+    if (--pieles > 0) return
+    piedraPiel.value = null
+    soltarMampuesto()
+  }
+  geometria.addEventListener('dispose', soltar)
+}
 const comunPiel = () =>
-  (matPiel ??= acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { cota: true }))
+  (matPiel ??= acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { cota: true, piedra: piedraPiel }))
 export function cerrarPiel(capa) {
   abierta = null
   const n = capa.p.length / 3
@@ -954,6 +977,7 @@ export function cerrarPiel(capa) {
   g.setAttribute('position', new T.Float32BufferAttribute(capa.p, 3))
   g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
   g.computeVertexNormals()
+  vestir(g)
   const m = new T.Mesh(g, comunPiel())
   m.name = 'Piel de ladera'
   m.receiveShadow = true
@@ -1000,6 +1024,7 @@ export function mallaObra(obra) {
     }
   }
   g.setAttribute('color', new T.BufferAttribute(rgba, 4, true))
+  vestir(g)
   m.name = 'Obra con materia'
   return m
 }
