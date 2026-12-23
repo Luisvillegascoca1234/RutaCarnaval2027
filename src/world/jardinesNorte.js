@@ -472,7 +472,8 @@ function achaval(bloqueo,plantar){
   const parches=[[-28.1,-17.753,-5.866,1.424],[-12.975,-4.676,-4.56,2.717],[-1.514,9.978,-6.027,2.594],[-3.3,6.1,2.489,2.846],[7.053,8.421,9.696,1.699]]
   for(const [a,b,d,r] of parches){
     for(let x=a;x<b+.1;x+=.864)bloqueo(x,d,r+.056)
-    plantar(a+.239,d,6.513,'bare')
+    // En la jardinera redonda sólo cabe el pino.
+    if(b-a>2)plantar(a+.239,d,6.513,'bare')
     plantar(b-.511,d,b<0?6.689:9.481,b<0?'thin':'pine')
   }
   for(const x of [-8.43,1.18,7.76])bloqueo(x,-.674,.386)
