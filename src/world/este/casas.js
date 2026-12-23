@@ -3,7 +3,8 @@ import { remate, tejado, tigoMural, tinte, vano, zocalo } from '../mierPetotPiez
 import { escalonar } from '../escalonar'
 import { ventana } from '../carpinteria'
 import { rejas } from '../edificiosPagador'
-import { LAD, costados, desgaste, materia, matiz, medianera, obra, pared } from './muros'
+import { garabato } from '../potosiNorteCasas'
+import { LAD, celosia, ceramica, corazon, costados, desgaste, esPiedra, juntas, ligera, mamposteria, materia, matiz, medianera, murete, obra, pared, rombos } from './muros'
 import { chapa, chapaAgua, chapaHastial } from './techos'
 
 export { LAD }
@@ -93,7 +94,7 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
           break
         case 'l':
           // Zócalo o paño de laja irregular.
-          if (!detalle) g.mosaico(x, y + h / 2, .014, b, h, tonos[q.c] ?? 0xc9b8a6, 'piedra', 1.9, 1.9)
+          mamposteria(g, detalle, x - b / 2, x + b / 2, y, y + h, .014, 'laja')
           break
         case 'a': case 's':
           // Tienda abierta: el fondo en sombra con la mercadería; 's' es vitrina.
@@ -133,12 +134,13 @@ function volumenPropio(g, h, fondo, c) {
 }
 
 export function casaEs(g, detalle) {
+  ligera(g)
   const { W, p, box, band, panel, label, railing } = g, H = g.H
   const [s0, s1] = p.o ?? [0, W], X = (s) => (s - s0) / (s1 - s0) * W
   const mat = p.lad === 1 ? 'ladrillo' : materia(p, p.f ?? p.color, H, g.w.seed), f = matiz(g, mat, p.f ?? p.color), plantas = Array.isArray(p.altas) ? p.altas : p.altas ? Array(p.n ?? 1).fill(p.altas) : []
   const base = plantas.length ? p.base ?? 2.9 : H, pret = p.pret ?? (p.cub ? .1 : .3)
   const hp = plantas.length ? (H - base - pret) / plantas.length : 0, vu = p.vu ?? 0, d = vu
-  const arriba = vu ? g.plano(0, vu, W, vu) : g, niveles = plantas.map((_, i) => base + i * hp)
+  const arriba = vu ? ligera(g.plano(0, vu, W, vu)) : g, niveles = plantas.map((_, i) => base + i * hp)
   // El volumen volado queda 1,5 cm detrás de su revestimiento: con milímetros parpadean de lejos.
   const cuerpo = vu - .015
   if (!detalle) {
@@ -154,11 +156,16 @@ export function casaEs(g, detalle) {
     }
     if (!p.tapia && !p.suelta) costados(g, p.color)
     if (p.losas != null) for (const y of niveles) band(y, .16, .1, p.losas, d)
-    if (p.pilas) for (const [s, a, c, sale = .1] of p.pilas) box(X(s), H / 2, sale / 2 + d, a, H, sale, c)
+    if (p.pilas) for (const [s, a, c, sale = .1, t, y0 = 0] of p.pilas) {
+      box(X(s), (y0 + H) / 2, sale / 2 + d, a, H - y0, sale, c)
+      if (t) mamposteria(g, false, X(s) - a / 2, X(s) + a / 2, y0, H, sale + d + .004, t)
+    }
     const fondos = escalonar(p.pinta || [], .007, .001)
     for (const [i, [a, b, y0, y1, c, t]] of (p.pinta || []).entries()) {
       const x = (X(a) + X(b)) / 2, w = X(b) - X(a), q = (y0 >= base ? d : 0) + fondos[i]
-      t ? g.mosaico(x, (y0 + y1) / 2, q, w, y1 - y0, c, t, 2.3, 2.34) : panel(x, (y0 + y1) / 2, q, w, y1 - y0, c)
+      if (esPiedra[t]) { mamposteria(g, false, X(a), X(b), y0, y1, q, esPiedra[t]); continue }
+      if (t === 'azulejos') { ceramica(g, X(a), X(b), y0, y1, q, c); continue }
+      t ? g.mosaico(x, (y0 + y1) / 2, q, w, y1 - y0, c, t, 2.3, 2.34) : pared(g, 'pintura', X(a), y0, y1, w, c, q)
     }
     for (const [y, a, c, sale = .1] of p.bandas || []) band(y, a, sale, c, y >= base ? d : 0)
     // Tierra de la franja abierta: hasta el fondo indicado.
@@ -194,18 +201,27 @@ export function casaEs(g, detalle) {
     }
   } else {
     if (!p.suelta || mat !== 'pintura') desgaste(g, mat, f, vu || p.lad || p.ca ? base : H, X)
+    for (const [i, [a, b, y0, y1, , t]] of (p.pinta || []).entries()) if (esPiedra[t]) mamposteria(g, true, X(a), X(b), y0, y1, (y0 >= base ? d : 0) + escalonar(p.pinta, .007, .001)[i], esPiedra[t])
+    for (const [s, a, , sale = .1, t, y0 = 0] of p.pilas || []) if (t) mamposteria(g, true, X(s) - a / 2, X(s) + a / 2, y0, H, sale + d + .004, t)
+    for (const q of p.rombos || []) rombos(g, q, X)
+    for (const q of p.juntas || []) juntas(g, q, X)
+    for (const [s, y, r, c] of p.corazon || []) corazon(g, X(s), y, r, c)
+    // Pintadas: [desde, hasta, altura, tinta, renglones].
+    for (const [a, b, y, c, n = 1] of p.graf || []) for (let i = 0; i < n; i++) garabato(g, X(a) + i * .3, X(b) - i * .2, y - i * .34, c, .024)
     for (const s of p.med || []) { panel(X(s), 1.65, .04, .34, .44, 0xcfcdc5); panel(X(s), 1.71, .05, .18, .15, 0x34393a) }
     for (const [s, y, r, o] of p.tigo || []) tigoMural(g, X(s), y, r, o)
     for (const [i, [s, y, r, c]] of (p.disco || []).entries()) g.ring(X(s), y, .02 + i * .004 + (y > base ? d : 0), 0, 0, r, c, 22)
     if (p.varillas) for (let a = .13, n = Math.max(1, Math.round(W / 4)), i = 0; i <= n; i++)
       for (const k of lados) box(Math.min(W - .2, Math.max(.2, i * W / n)) + k * .07, H + .45, -.2, .025, .95, .025, 0x6d4a3a)
   }
-  if (p.zoc) zocalo(g, detalle, 0, W, ...p.zoc)
+  if (p.zoc && !p.zoc[2]) { if (!detalle) pared(g, 'pintura', 0, .04, p.zoc[0] + .04, W, p.zoc[1], .012) }
+  else if (p.zoc) zocalo(g, detalle, 0, W, ...p.zoc)
+  for (const q of p.celosia || []) celosia(g, detalle, q, X)
   if (p.verja) {
     // Verja sobre el murete del antejardín, entre pilares.
     const [alto, c] = p.verja, n = Math.max(1, Math.round(W / 3.2)), t = tinte(f, 1.12)
+    murete(g, detalle, t)
     if (!detalle) {
-      g.mosaico(W / 2, H / 2, .006, W, H, t, 'piedra', 1.9, 1.9)
       for (let i = 0; i <= n; i++) box(Math.min(W - .17, Math.max(.17, i * W / n)), (alto + .12) / 2, -.12, .34, alto + .12, .34, t)
     } else for (let i = 0; i < n; i++) railing((i + .5) * W / n, H + .04, -.12, W / n - .34, alto - H - .04, c)
   }
