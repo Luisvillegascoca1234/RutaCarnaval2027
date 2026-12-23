@@ -247,7 +247,7 @@ export function conNorte(mat) {
       sitio=vec3(lugar/medida,capa);
       pieza=texture(norteMapa,sitio).rg;
       // El revoque marcado llega ya desgastado por patina.js.
-      bool gastado=vCasa.w>13.5;
+      bool gastado=fCara.w>13.5;
       vec3 tinte=gastado?diffuseColor.rgb:vColor.rgb;
       vec4 ancha=nubeNorte(lugar*.31+capa*7.3);
       vec4 media=nubeNorte(lugar*1.7+vec2(9.1,capa*3.1));

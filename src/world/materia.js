@@ -74,13 +74,18 @@ export function coloresConMateria(geometria, c, conMuestra = false) {
 
 // `grainMap` es la muestra de `patina.js`: rojo, árido suelto; verde,
 // churretes; azul, nubes; alfa, placas. Un nudo de ruido cuesta una lectura.
-const vertice = `
-varying float vMateria;
-varying vec3 vCaraM;
-varying vec3 vSitioM;
-varying vec4 vTrama;
-`
-const comun = vertice + `
+const cara = 'flat varying vec4 fCara;\nvarying vec3 vSitio;\n'
+const comun = `
+#define vMateria fCara.w
+#define vCaraM fCara.xyz
+#define vSitioM vSitio
+// Metros sobre la cara (xy) y sin saltar entre las caras de un fuste (zw).
+vec4 tramaM(){
+  vec3 n=vCaraM, p=vSitioM;
+  if(abs(n.y)>.85) return vec4(dot(p.xz,vec2(.963,.27)),dot(p.xz,vec2(-.27,.963)),dot(p.xz,vec2(.963,.27)),dot(p.xz,vec2(-.27,.963)));
+  vec2 rumbo=n.xz/max(length(n.xz),1e-4);
+  return vec4(dot(p.xz,vec2(rumbo.y,-rumbo.x)),p.y,dot(p.xz,vec2(.774,.944)),p.y);
+}
 float azarM(vec3 p){
   p=fract(mod(p,289.)*.3183099+vec3(.71,.113,.419)); p*=17.;
   return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
@@ -102,7 +107,7 @@ if(DE_MATERIA){
   int k=int(vMateria+.5);
   vec3 p=vSitioM, c=limpioM;
   // t: metros sobre la cara. s: lo mismo sin saltar entre las caras de un fuste.
-  vec2 t=vTrama.xy, s=vTrama.zw;
+  vec4 trama=tramaM(); vec2 t=trama.xy, s=trama.zw;
   float paso=max(length(dFdx(p)),length(dFdy(p)));
   float fino=1.-smoothstep(.0035,.009,paso), medio=1.-smoothstep(.012,.03,paso), ancho=1.-smoothstep(.05,.12,paso);
   float tumbada=smoothstep(.55,.85,abs(vCaraM.y));
@@ -142,9 +147,9 @@ if(DE_MATERIA){
   } else if(k==5){
     // Lona: trama cruzada, polvo arriba, arrugas y el sol que la come.
     vec2 h=t*190.;
-    float trama=(sin(h.x*3.1416)*sin(h.y*3.1416))*(1.-smoothstep(.0016,.0036,paso));
+    float tejido=(sin(h.x*3.1416)*sin(h.y*3.1416))*(1.-smoothstep(.0016,.0036,paso));
     float arruga=ruidoM(vec2(t.x*7.+1.7*ruidoM(t*2.3+2.),t.y*1.6));
-    c*=1.+.15*trama+.14*granoM(t*vec2(260.,70.),fino)+.34*(arruga-.5);
+    c*=1.+.15*tejido+.14*granoM(t*vec2(260.,70.),fino)+.34*(arruga-.5);
     float sol=smoothstep(.35,.8,mancha)*.5+tumbada*.35;
     c=mix(c,c*.72+dot(c,vec3(.33))*.24+.018,sol*.6);
     c=mix(c,vec3(.33,.28,.22),(.1*tumbada+.2*pie)*(.5+mancha));
@@ -235,73 +240,52 @@ if(brilloM+cieloM>.01){
 }
 #endif`
 
-const trama = `
-vMateria=materia; vCaraM=normal; vSitioM=position;
-vec2 rumboM=normal.xz/max(length(normal.xz),1e-4);
-vTrama.xy=abs(normal.y)>.85?vec2(dot(position.xz,vec2(.963,.27)),dot(position.xz,vec2(-.27,.963)))
-  :vec2(dot(position.xz,vec2(rumboM.y,-rumboM.x)),position.y);
-vTrama.zw=abs(normal.y)>.85?vTrama.xy:vec2(dot(position.xz,vec2(.774,.944)),position.y);`
-
-// Teléfono: una lectura de la muestra por punto y las mismas juntas. Cada
-// materia trae del vértice cuánto pesan el grano, las nubes, los churretes y el
-// barro del pie, y todas hacen la misma cuenta; sólo se apartan las que llevan
-// dibujo. Sin `flat`: en el iPhone obliga a duplicar los índices de la malla.
-const comunCorto = `
-varying float vMateria;
-varying vec4 vPesoM;
-varying vec3 vCieloM;
-varying vec4 vTrama;
-`
-// vTrama: sitio en la muestra, metros a lo largo y altura. vCieloM: tono de
-// partida, cielo que devuelve de canto y altura de la mirada en el vidrio.
-const tramaCorta = `
-vMateria=materia;
-float tumbadaM=step(.7,abs(normal.y));
-vec2 rumboM=normal.xz/max(length(normal.xz),1e-4);
-vec2 caraM=abs(normal.y)>.85?vec2(dot(position.xz,vec2(.963,.27)),dot(position.xz,vec2(-.27,.963)))
-  :vec2(dot(position.xz,vec2(rumboM.y,-rumboM.x)),position.y);
-vec2 sitioM=caraM*.31;
-vec3 miraM=normalize(position-cameraPosition); float cantoM=1.-abs(dot(miraM,normal)); cantoM*=cantoM*cantoM;
-vCieloM=vec3(1.,0.,0.);
-if(materia<1.5||(materia>8.5&&materia<9.5)){ vPesoM=vec4(.75,.18,.3,.3); vCieloM.y=materia>8.5?.09:0.; }
-else if(materia<2.5){ vPesoM=vec4(.65,.36,0.,.3); vCieloM.y=.012; sitioM=caraM*vec2(.31,.02); }
-else if(materia<3.5){ vPesoM=vec4(.4,.16,0.,.12); vCieloM.y=.012; }
-else if(materia<4.5||(materia>10.5&&materia<11.5)){ vPesoM=vec4(0.,.06,.2,.18); vCieloM.y=.025; }
-else if(materia<5.5) vPesoM=vec4(.22,.3,0.,0.);
-else if(materia<7.5) vPesoM=vec4(.4,.14,0.,.25);
-else if(materia<8.5){ vPesoM=vec4(.16,.1,.2,0.); vCieloM.x=1.-.2*step(.7,-normal.y); }
-else if(materia<10.5){ vPesoM=vec4(.65,.36,0.,.3); vCieloM.y=.012; sitioM=caraM.yx*vec2(.31,.02); }
-else if(materia<12.5) vPesoM=vec4(0.,.3,0.,0.);
-else { vPesoM=vec4(0.,.12,.15,0.); vCieloM.y=.02; }
-if(materia<1.5||(materia>7.5&&materia<9.5)) sitioM=tumbadaM>.5?caraM*.29:vec2(dot(position.xz,vec2(.774,.944)),position.y)*.29;
-vPesoM.z*=tumbadaM-1.; vPesoM.w*=-1.;
-vCieloM.y=materia>11.5&&materia<12.5?(.15+.55*cantoM)*(1.-tumbadaM):vCieloM.y*(.25+2.*cantoM);
-vCieloM.z=smoothstep(.0,.4,miraM.y);
-vTrama=vec4(sitioM,caraM.x,position.y);`
+// Teléfono: dos lecturas de la muestra por punto y las mismas juntas. Sin
+// grano de cristal, sin casas en el vidrio y con el brillo ya en el color.
 const cuerpoCorto = `
 if(DE_MATERIA){
-  vec4 m=texture2D(grainMap,vTrama.xy);
-  float alto=vTrama.w, cielo=vCieloM.y;
-  vec3 c=limpioM*(vCieloM.x+dot(vPesoM,vec4(m.r-.5,m.b-.5,m.g,clamp(1.23-1.89*alto,0.,1.))));
-  if(vMateria>11.5){
-    if(vMateria<12.5){
-      c=mix(c,mix(vec3(.13,.12,.11),vec3(.42,.5,.58),vCieloM.z),cielo); cielo=0.;
-    } else {
-      float l=fract(alto/.08), w=fwidth(alto), n=smoothstep(.02,.048,w), d=min(l,1.-l)*.08;
-      c*=.72+.42*mix(sin(l*6.2832)*.5+.5,.5,n);
-      c*=1.-.55*(1.-smoothstep(.004-w*.5,.004+w,d))*(1.-smoothstep(.006,.024,w));
-      c=mix(c,vec3(.17,.1,.065),.55*smoothstep(.45,.8,m.a*.6+.5*clamp(1.14-1.43*alto,0.,1.)));
-    }
-  } else if(vMateria>5.5&&vMateria<7.5){
-    float lad=step(vMateria,6.5), w=max(length(dFdx(vTrama.zw)),length(dFdy(vTrama.zw)));
-    vec2 pz=mix(vec2(.74,.36),vec2(.252,.072),lad), q=vTrama.zw/pz; float fila=floor(q.y);
-    q.x+=.5*mod(fila,2.)+mix(.23,.02,lad)*fract(fila*.618);
+  int k=int(vMateria+.5);
+  vec3 p=vSitioM, c=limpioM;
+  vec4 trama=tramaM(); vec2 t=trama.xy, s=trama.zw;
+  float pie=1.-smoothstep(.12,.65,p.y), tumbada=step(.7,abs(vCaraM.y)), w=max(length(dFdx(p)),length(dFdy(p)));
+  vec4 b=texture2D(grainMap,s*.171);
+  vec4 a4=texture2D(grainMap,k==2?t*vec2(.31,.02):k==10?t.yx*vec2(.31,.02):t*.31);
+  float g=a4.r-.5, mancha=b.b-.5, agua=b.g*(1.-tumbada);
+  float cielo=0.;
+  if(k==1||k==9){
+    c*=1.+.75*g+.18*mancha-.3*agua-.3*pie;
+    cielo=k==9?.09:0.;
+  } else if(k==2||k==10){
+    c*=1.+.6*g+.3*mancha-.3*pie; c=mix(c,dot(c,vec3(.33))*vec3(1.35,1.12,.9),.4*smoothstep(.1,.45,mancha));
+    cielo=.012;
+  } else if(k==3){
+    c=mix(c*(1.+.3*g),vec3(.125,.075,.05),.6*smoothstep(.88,.96,a4.a)); cielo=.012;
+  } else if(k==4||k==11){
+    c*=1.+.06*mancha-.2*agua-.18*pie; cielo=.025;
+  } else if(k==5){
+    c*=1.+.22*g+.26*mancha; c=mix(c,vec3(dot(c,vec3(.33))),.12+.15*tumbada);
+  } else if(k==6||k==7){
+    vec2 pz=k==6?vec2(.252,.072):vec2(.74,.36), q=vec2(t.x,p.y)/pz; float fila=floor(q.y);
+    q.x+=.5*mod(fila,2.)+(k==6?.02:.23)*fract(fila*.618);
     vec2 f=fract(q), l=min(f,1.-f)*pz; float a=fract(dot(floor(q),vec2(.7548,.5698)));
-    float llaga=(1.-smoothstep(.0055-w*.5,.0055+w,min(l.x,l.y)))*(1.-smoothstep(.008,.033,w));
-    c*=1.+mix(.2,.4,lad)*(a-.5)*(1.-smoothstep(.05,.14,w));
-    c=mix(c,mix(c*.42,vec3(.34,.31,.27),lad),llaga*.78);
+    float llaga=juntaM(min(l.x,l.y),.0055,w);
+    c*=1.+(k==6?.4:.2)*(a-.5)*(1.-smoothstep(.05,.14,w))+.4*g+.14*mancha;
+    c=mix(c,k==6?vec3(.34,.31,.27):c*.42,llaga*.78);
+    c*=1.-.25*pie;
+  } else if(k==8){
+    c*=1.+.16*g+.1*mancha-.2*agua-.2*step(.7,-vCaraM.y);
+  } else if(k==12){
+    vec3 mira=normalize(p-cameraPosition);
+    float v=1.-abs(dot(mira,normalize(vCaraM)));
+    c=mix(c*(1.+.3*mancha),mix(vec3(.13,.12,.11),vec3(.42,.5,.58),smoothstep(.0,.4,mira.y)),(.15+.55*v*v*v)*(1.-tumbada));
+  } else {
+    float l=fract(p.y/.08), n=smoothstep(.02,.048,w);
+    c*=.72+.42*mix(sin(l*6.2832)*.5+.5,.5,n)+.12*mancha-.15*agua;
+    c*=1.-.55*juntaM(min(l,1.-l)*.08,.004,w);
+    c=mix(c,vec3(.17,.1,.065),.55*smoothstep(.45,.8,b.a*.6+.5*(1.-smoothstep(.1,.8,p.y)))); cielo=.02;
   }
-  diffuseColor.rgb=max(c+vec3(.7,.86,1.)*cielo,vec3(.003));
+  if(cielo>0.){float v=1.-abs(dot(normalize(p-cameraPosition),normalize(vCaraM)));c+=vec3(.7,.86,1.)*cielo*(.25+2.*v*v*v);}
+  diffuseColor.rgb=max(c,vec3(.003));
 }
 #include <alphamap_fragment>`
 
@@ -314,18 +298,22 @@ export function conMateria(mat, muestra) {
   mat.onBeforeCompile = (shader, renderer) => {
     previo.call(mat, shader, renderer)
     shader.uniforms.grainMap = { value: muestra }
+    // `patina.js`, si va delante, ya manda la cara y el sitio.
+    const mandado = shader.vertexShader.includes('fCara')
     shader.vertexShader =
-      'attribute float materia;' + (corto ? comunCorto : vertice) +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + (corto ? tramaCorta : trama))
+      'attribute float materia;\n' + (mandado ? '' : cara) +
+      (mandado ? shader.vertexShader : shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfCara=vec4(normal,materia); vSitio=position;'))
     const fragmento = shader.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 limpioM=diffuseColor.rgb;')
       .replace('#include <alphamap_fragment>', corto ? cuerpoCorto : cuerpo)
       .replace('#include <lights_fragment_end>', corto ? '#include <lights_fragment_end>' : reflejo)
-    const muestraYa = fragmento.includes('uniform sampler2D grainMap;'), propio = corto ? comunCorto : comun
+    const muestreo = 'uniform sampler2D grainMap;'
     shader.fragmentShader =
       `#define DE_MATERIA ${DE_MATERIA}\n` +
-      (muestraYa ? fragmento.replace('uniform sampler2D grainMap;', (d) => d + propio) : 'uniform sampler2D grainMap;\n' + propio + fragmento)
+      (mandado
+        ? fragmento.replace('varying vec3 vSitio;', (d) => d + comun)
+        : muestreo + '\n' + cara + comun + fragmento)
   }
-  mat.customProgramCacheKey = () => clave.call(mat) + (corto ? '-materia-corta-3' : '-materia-2')
+  mat.customProgramCacheKey = () => clave.call(mat) + (corto ? '-materia-corta-3' : '-materia-3')
   return mat
 }
