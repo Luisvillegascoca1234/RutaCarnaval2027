@@ -1,6 +1,7 @@
 // Detalles que sólo se montan al aproximarse desde el jardín de la plaza.
-const hueso = 0xfff1d8, cal = 0xfff9ea, bronce = 0xa58757
-const hierro = 0x214d4b, reflejo = 0x47827b, sombra = 0xa78055
+import { HIERRO, MOLDURA, TELA } from './materia'
+const hueso = MOLDURA | 0xfff1d8, cal = MOLDURA | 0xfff9ea, bronce = HIERRO | 0xa58757
+const hierro = HIERRO | 0x214d4b, reflejo = HIERRO | 0x47827b, sombra = 0xa78055
 const lados = [-1, 1]
 const { sin, cos, PI } = Math
 
@@ -53,11 +54,6 @@ export function cartelasMunicipio(g, n, frente) {
   const paso = W / n
   for (let j = 0; j < n; j++) {
     const x = (j + .5) * paso
-    for (let i = 0; i < 4; i++) {
-      const y = .284 + i * .312
-      const a = x - paso / 2 + .341 + (i % 2) * .536
-      for (let b = a; b < x + paso / 2; b += 1.072) panel(b, y, .125, .02, .298, 0x797872)
-    }
     for (const s of lados) {
       const a = x + s * 1.237
       ring(a, 10.132, .284, .147, .202, .086, cal)
@@ -95,7 +91,7 @@ export function cartelasMunicipio(g, n, frente) {
       1.037 + .159 * sin(9 * t + j * .086)]
   }
   for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++)
-    g.quad(v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1), colores[(i - j + 7) % 7])
+    g.quad(v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1), TELA | colores[(i - j + 7) % 7])
 }
 
 // Paños de cable sujeto a la fachada. La flecha queda entre las grampas,
