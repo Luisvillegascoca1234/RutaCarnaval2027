@@ -1,5 +1,7 @@
 import { registerStyles } from './calleCentroRuntime'
 import { edificiosUniversidad } from './edificiosUniversidad'
+import { economiaPotosi } from './economiaPotosi'
+import { economiaCochabamba } from './economiaCochabamba'
 import { edificiosAyacucho } from './edificiosAyacucho'
 import { edificiosSoria } from './edificiosSoria'
 import { edificiosMier } from './edificiosMier'
@@ -33,6 +35,7 @@ import { tejasPotosi } from './tejasPotosi'
 import { copiasDeLaSeis } from './patioDeLasCopias'
 import { libreriasEnLaSeis } from './libreriasDeLaSeis'
 import { ingresoRectorado } from './rectoradoSeis'
+import { facultadArquitectura } from './facultadArquitectura'
 import { colegioAnglo } from './angloAmericano'
 import { pabellonAngloEstilos } from './pabellonAnglo'
 import { coliseoColegioAleman } from './coliseoAleman'
@@ -53,6 +56,8 @@ import { fachadasTransversalesSucre } from './fachadasTransversalesSucre'
 export const groups = [
   edificiosUniversidad,
   edificiosAyacucho,
+  economiaPotosi,
+  economiaCochabamba,
   edificiosSoria,
   edificiosMier,
   edificiosJunin,
@@ -85,6 +90,7 @@ export const groups = [
   copiasDeLaSeis,
   libreriasEnLaSeis,
   ingresoRectorado,
+  facultadArquitectura,
   colegioAnglo,
   pabellonAngloEstilos,
   coliseoColegioAleman,
