@@ -934,7 +934,7 @@ export function cathedral({ b, wire, quad, arch, surface, arbol }) {
   }
 }
 export function opticalStore({ b, surface, width, side }) {
-  const pink = 0xbc7067, MADERA_BLANCA = MOLDURA | chalk
+  const pink = 0xb57a6e, MADERA_BLANCA = MOLDURA | chalk
   b(width / 2, 4.32, 0.083, width, 8.639, 0.206, 0xf7e4d7)
   for (const [y, h] of [
     [0.303, 0.387],

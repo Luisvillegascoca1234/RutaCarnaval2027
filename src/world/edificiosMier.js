@@ -2,6 +2,8 @@ import { ventana, balcon, alero } from './carpinteria'
 import { plantaBaja } from './localesCentro'
 import { rejas } from './edificiosPagador'
 import { miradorCurvo } from './edificiosOctubre'
+import { CHAPA, MADERA, MOLDURA, SILLAR } from './materia'
+import { tinte } from './piezasBolivarEste'
 
 const lados=[-1,1]
 const cal=0xf5efe2, marfil=0xe4d5c1, arena=0xcbb18f, vino=0x773539, hierro=0x394244, nogal=0x65382a
@@ -109,10 +111,10 @@ function granRex(g,detalle){
 
 function comibol(g,detalle){
   const {W,H,panel,box,band,label,quad,ring}=g
-  const a=W*.512, b=6.264
+  const a=W*.512, b=6.264, recerco=MOLDURA|0xc3c5c6
   if(!detalle){
-    band(1.047,2.09,.024,0xc86743)
-    band(2.247,.458,.032,0xba5b3a)
+    band(1.047,2.09,.024,0x926152)
+    band(2.1,.05,.034,0x844a3e)
     band(H-.169,.236,.373,0xc7beab)
     panel(a,4.436,.041,b,8.393,0xefdfc9,'estuco')
     for(const s of lados){
@@ -144,8 +146,22 @@ function comibol(g,detalle){
     for(let j=0;j<n;j++){
       const x=a+s*(b*.5+(j+.5)*w/n)
       for(const y of [3.163,6.765]){
-        ventana(g,detalle,x,y,w/n*.69,1.709,cal,'cristal',.061,3)
+        const ancho=w/n*.69
+        if(!detalle){
+          for(const k of lados)box(x+k*(ancho/2+.11),y,.06,.2,2.05,.12,recerco)
+          box(x,y+.95,.06,ancho+.42,.2,.12,recerco)
+          box(x,y-.98,.11,ancho+.62,.19,.22,recerco)
+        }
+        ventana(g,detalle,x,y,ancho,1.709,cal,'cristal',.061,3)
         if(detalle)rejas(g,x,y,.151,w/n*.714,1.697,0x4d5657)
+      }
+    }
+    // Hendiduras del revoque: la sombra arriba y el canto de abajo al sol.
+    if(detalle){
+      const l=s>0?a+b/2+.3:0, r=s>0?W:a-b/2-.3
+      for(const y of [2.72,3.34,3.96,4.58,5.2]){
+        panel((l+r)/2,y,.012,r-l,.02,tinte(g.p.color,.56))
+        panel((l+r)/2,y-.018,.012,r-l,.016,tinte(g.p.color,1.05))
       }
     }
   }
@@ -235,8 +251,10 @@ function galerias(g,detalle){
 function clubMier(g,detalle){
   const {W,H,p,box,band,panel}=g
   if(!detalle) {
-    band(.555,1.074,.087,0x877865)
-    band(4.3,.154,.235,cal)
+    band(.52,1.0,.1,SILLAR|0xa08f70)
+    band(1.05,.07,.15,SILLAR|0xb3a283)
+    band(4.34,.08,.27,MOLDURA|0xd9d2c0)
+    band(4.24,.12,.17,MOLDURA|0xcfc7b4)
     band(H-.151,.414,.355,0x9f4e4a)
   }
   if(p.ochava){
@@ -255,21 +273,50 @@ function clubMier(g,detalle){
     }
     return
   }
-  const n=11,b=W/n
+  const n=11,b=W/n, ocre=MADERA|0xa2702f, claroYeso=MOLDURA|0xe0dac9, hondo=tinte(p.color,.62)
   for(let i=0;i<n;i++){
     const x=(i+.5)*b
-    const claro=i>0&&i<5||i>6
+    const claro=i>0&&i<5||i>6, luna=i===2||i===3||i>6
+    const l=x-b*.41, r=x+b*.41, lo=1.1, hi=3.4
     if(!detalle){
-      if(i===2||i===3||i>6)panel(x,2.343,.025,b*.868,1.963,0x736357,'cristal')
+      if(luna){
+        // Derrame de las jambas y del dintel, que en la sombra queda oscuro.
+        g.quad([l-.1,hi+.17,.014],[r+.1,hi+.17,.014],[r,hi,.014],[l,hi,.014],hondo)
+        for(const s of lados){const u=s<0?l:r;const q=[[u,lo,.014],[u+s*.1,lo,.014],[u+s*.1,hi+.17,.014],[u,hi,.014]];g.quad(...(s>0?q:[q[1],q[0],q[3],q[2]]),tinte(p.color,s>0?.8:1.12))}
+        panel(x,(lo+hi)/2,.025,r-l,hi-lo,0x6a6157,'cristal')
+        for(const s of lados)box(x+s*(r-l)/2,(lo+hi)/2,.06,.07,hi-lo+.07,.09,ocre)
+        box(x,hi,.06,r-l+.07,.07,.09,ocre)
+        box(x,lo+.03,.07,r-l+.07,.08,.12,ocre)
+      }
       if(claro)panel(x,6.992,.035,b*.521,3.468,0x9c8062,'cortina')
-      box(x-b*.369,7.591,.176,.167,4.884,.35,cal)
-      box(x-b*.369,5.195,.246,.295,.438,.476,marfil)
-      box(x-b*.369,H-.342,.298,.223,.844,.693,cal)
-    }else if(claro){
-      for(const s of lados)panel(x+s*b*.257,7.001,.083,.061,3.643,nogal)
-      box(x,5.181,.127,b*.582,.11,.26,marfil)
+      const k=x-b*.369
+      box(k,7.62,.176,.167,4.83,.35,claroYeso)
+      mensula(g,k,.3,4.86,5.42,.48,claroYeso)
+      box(k,H-.342,.298,.223,.844,.693,claroYeso)
+    }else{
+      if(luna)panel(x,(lo+hi)/2-.5,.07,r-l,.04,ocre)
+      if(claro){
+        for(const s of lados)panel(x+s*b*.257,7.001,.083,.061,3.643,nogal)
+        panel(x,7.62,.08,b*.5,.05,nogal)
+        box(x,5.181,.127,b*.582,.11,.26,claroYeso)
+      }
     }
   }
+  if(!detalle){
+    const x=5.62*b
+    box(x,H/2-.1,.1,.1,H-.3,.1,CHAPA|0x9d6a57)
+    for(const y of [1.5,3.7,6,8.4])box(x,y,.08,.17,.05,.15,CHAPA|0x7c5143)
+  }
+}
+
+// Ménsula con el vientre en bisel, como la de las pilastras del club.
+function mensula({quad},x,w,y0,y1,d,c){
+  const l=x-w/2,r=x+w/2,m=y0+(y1-y0)*.52
+  quad([l,m,d],[r,m,d],[r,y1,d],[l,y1,d],c)
+  quad([l,y0,.06],[r,y0,.06],[r,m,d],[l,m,d],tinte(c,.8))
+  quad([l,y1,d],[r,y1,d],[r,y1,0],[l,y1,0],c)
+  quad([l,y0,.06],[l,m,d],[l,y1,d],[l,y1,0],tinte(c,.95))
+  quad([r,m,d],[r,y0,.06],[r,y1,0],[r,y1,d],tinte(c,.95))
 }
 
 function farmaciaJose(g,detalle){
