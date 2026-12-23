@@ -980,6 +980,8 @@ export function cerrarPiel(capa) {
   vestir(g)
   const m = new T.Mesh(g, comunPiel())
   m.name = 'Piel de ladera'
+  // Antes que el muro que tapa: lo de detrás ya no se pinta.
+  m.renderOrder = -1
   m.receiveShadow = true
   return m
 }
