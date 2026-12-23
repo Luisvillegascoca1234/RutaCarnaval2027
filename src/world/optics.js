@@ -2,6 +2,7 @@ import { applyGrade } from './grade'
 import { prepareSceneForUpload } from './gpuMemory'
 import * as T from 'three'
 import { streetReflection } from './glass'
+import { createProgramas } from './programas'
 
 // Depth from the very same frame drives the contact shadows. This includes
 // animated pedestrians and the relief on the walls, without a second city pass.
@@ -120,7 +121,8 @@ void main(){
   #include <colorspace_fragment>
 }`
 
-export function createOptics(renderer) {
+// `sinParar`: compila los programas en segundo plano y dibuja cada malla cuando tiene el suyo.
+export function createOptics(renderer, { sinParar = false } = {}) {
   const reflection = streetReflection(renderer)
   const size = new T.Vector2()
   const coarse = matchMedia('(pointer:coarse)').matches
@@ -176,8 +178,18 @@ export function createOptics(renderer) {
   const screen = new T.Mesh(tri, occlude)
   screen.frustumCulled = false
   const divisor = coarse ? 3 : 2
+  const programas = sinParar && createProgramas(renderer)
+  if (programas) {
+    renderer.setRenderTarget(half)
+    renderer.compile(screen, eye)
+    renderer.setRenderTarget(null)
+    screen.material = compose
+    renderer.compile(screen, eye)
+  }
   return {
-    render(scene, camera) {
+    // Con `salto` se conserva la imagen anterior hasta tener los programas del sitio nuevo.
+    // Devuelve los triángulos dibujados, o 0 si no se ha dibujado.
+    render(scene, camera, salto) {
       renderer.getDrawingBufferSize(size)
       const w = size.x,
         h = size.y
@@ -196,6 +208,10 @@ export function createOptics(renderer) {
           .transformDirection(camera.matrixWorldInverse)
       applyGrade(scene, camera)
       prepareSceneForUpload(scene)
+      if (programas) {
+        renderer.setRenderTarget(target)
+        if (programas.preparar(scene, camera, salto)) return 0
+      }
       reflection.update(scene, camera)
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)

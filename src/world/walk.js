@@ -509,7 +509,7 @@ export function startWalk(
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(68, 1, 0.065, 5600)
   const sky = createSky(scene, renderer)
-  const optics = createOptics(renderer)
+  const optics = createOptics(renderer, { sinParar: true })
   const focusPos =
     index === 8
       ? localToWorld(project(PLAZA_COORD), STOP8_LOCAL[0], STOP8_LOCAL[1])
@@ -573,7 +573,8 @@ export function startWalk(
   // se ve la plaza un momento y luego el salto.
   let esperaVista = hasInitialView
   let firstFrame = true,
-    urgent = false
+    urgent = false,
+    dibujado = false
   const poke = () => {}
   // El plano comparte módulo con las calles del centro y llega con ellas.
   let plano = null
@@ -1355,6 +1356,7 @@ export function startWalk(
     if (city.hasPending?.() || landmarks.hasPending?.()) {
       // Progressive chunks/landmarks continue streaming on subsequent RAF frames.
     }
+    const salto = urgent
     firstFrame = false
     urgent = false
     const scale = distance < 1.7 ? 0 : clamp(distance * 0.056, 1, 4)
@@ -1375,7 +1377,8 @@ export function startWalk(
       surface,
       nivel,
     )
-    optics.render(scene, camera)
+    if (optics.render(scene, camera, salto)) dibujado = true
+    if (!dibujado) return
     if (now >= nextHud) {
       nextHud = now + 100
       if (now >= nextName) {
