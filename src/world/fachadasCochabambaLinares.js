@@ -229,7 +229,7 @@ const patioBlancoCoL = medido(3.3, 13.3, (e) => {
 const vuelosLadrilloCoL = medido(13.3, 20.5, (e) => {
   const c = 0x8d857a
   e.pano(13.3, 20.5, 0, 4, c); for (const s of [13.45, 20.35]) { e.pano(s - .15, s + .15, 0, 3.7, lad, .03) } for (const [a, b] of [[13.7, 14.9], [16.8, 19.2]]) e.persiana(a, b, 3.35, 0x9a5a4a); e.pano(15, 16.6, .1, 3.35, 0x2c2523, .02); barrotes(e, 15, 16.6, .1, 3.35, 0x7a3a34, .1, .14); for (const s of [14.95, 16.7, 19.3]) e.caja(s - .1, s + .1, 0, 3.7, 0, .16, 0xa39a8c); e.puerta(19.45, 20.2, 3.35, 0x5d3a34, { hojas: 1 }); e.fino(() => { for (let k = 0; k < 3; k++) e.linea(19.5, .8 + k * .6, 20.15, 1.6 + k * .6, .04, 0xb9a48f, .06) }); e.pano(13.3, 20.5, 3.4, 3.7, 0x9a8f82, .03)
-  for (let k = 0; k < 4; k++) for (const [a, b, v] of [[13.3, 16, .9], [16, 20.5, 1.3]]) { const y = 4 + k * 2.9; e.caja(a, b, y - .15, y + .1, -.4, v, 0xa9a297); e.caja(a, b, y + .1, y + 1.55, -.4, v, lad); e.en(v, (m) => m.trama(a, b, y + .1, y + 1.55, 0xf3d6ca, 'ladrillo', 1.9, 1.3, .01)); e.caja(a, b, y + 1.55, y + 2.8, -.4, v - .1, 0x4a4540); e.en(v - .1, (m) => vidriera(m, a + .1, b - .1, y + 1.6, y + 2.75, Math.round((b - a) / .8), 0x6b625c, 0x3a302c, .01)) }
+  for (let k = 0; k < 4; k++) for (const [a, b, v] of [[13.3, 16, .9], [16, 20.5, 1.3]]) { const y = 4 + k * 2.9; e.caja(a, b, y - .15, y + .1, -.02, v, 0xa9a297); e.caja(a, b, y + .1, y + 1.55, -.02, v, lad); e.en(v, (m) => m.trama(a, b, y + .1, y + 1.55, 0xf3d6ca, 'ladrillo', 1.9, 1.3, .01)); e.caja(a, b, y + 1.55, y + 2.8, -.02, v - .1, 0x4a4540); e.en(v - .1, (m) => vidriera(m, a + .1, b - .1, y + 1.6, y + 2.75, Math.round((b - a) / .8), 0x6b625c, 0x3a302c, .01)) }
   e.cara([[13, 15.5, 2.2], [20.8, 15.5, 2.2], [20.8, 17, -3.5], [13, 17, -3.5]], 0x8a5240); e.cara([[20.8, 15.45, 2.2], [13, 15.45, 2.2], [13, 16.95, -3.5], [20.8, 16.95, -3.5]], 0xb08a62)
 })
 const marcosBlancosCoL = medido(20.5, 36.1, (e) => {
@@ -243,7 +243,7 @@ const marcosBlancosCoL = medido(20.5, 36.1, (e) => {
   const cuerpo = (m, a, b, y, n) => { m.trama(a, b, y + .15, y + 1.2, 0x8f8b86, 'piedra', .9, .5, .015); vidriera(m, a, b, y + 1.35, y + 2.75, n, 0x4f6a72, 0x3a3d40, .02); m.caja(a, b, y - .05, y + .12, 0, .12, bl); m.caja(a, b, y + 1.22, y + 1.34, 0, .1, bl); for (const s of [a + .1, b - .1]) m.caja(s - .12, s + .12, y, y + 3.05, 0, .16, bl) }
   for (let k = 0; k < 3; k++) {
     const y = 4.1 + k * 3.05
-    e.caja(20.5, x, y, y + 3.05, -.4, v, gr); e.en(v, (m) => { cuerpo(m, 20.6, x, y, 9); for (const s of [23.9, 27.25]) m.caja(s - .12, s + .12, y, y + 3.05, 0, .16, bl) })
+    e.caja(20.47, x, y, y + 3.05, -.4, v, gr); e.en(v, (m) => { cuerpo(m, 20.6, x, y, 9); for (const s of [23.9, 27.25]) m.caja(s - .12, s + .12, y, y + 3.05, 0, .16, bl) })
     e.cara([[x, y, v], [fin + .5, y, atras + .3], [fin + .5, y + 3.05, atras + .3], [x, y + 3.05, v]], gr); e.pliegue(x, v, fin + .5, atras + .3, (m) => cuerpo(m, x, fin + .5, y, 3))
     e.caja(fin, fin + .5, y, y + 3.05, -fondo, atras + .3, gr); e.derecha(fin + .5, fondo, atras + .3, (m) => cuerpo(m, 0, fondo + atras + .3, y, 6))
   }
@@ -279,7 +279,7 @@ const bandasMarinoCoL = (s0, s1, dibuja) => medido(s0, s1, (e) => {
 const espejoCoL = bandasMarinoCoL(23, 35.72, (e) => {
   for (const [a, b] of [[24, 28.1], [28.9, 31.4], [34.6, 35.72]]) e.persiana(a, b, 3.55, 0xc2b9ae, .85); e.pano(32, 34.4, .1, 3.7, 0x3a3633, .03); barrotes(e, 32, 32.7, .1, 3.6, 0x2f2d2c, .1, .1); barrotes(e, 33.6, 34.2, .1, 3.6, 0x2f2d2c, .1, .1); e.cara([[32.7, .1, .05], [33.6, .1, .05], [33.6, 3.2, .05], [32.7, 3.2, .05]], 0xb5a78f)
   for (let k = 0; k < 6; k++) e.caja(31.8 + k * .28, k < 5 ? 32.08 + k * .28 : 34.2, 0, .14 * (k + 1), .1, 1.1, k % 2 ? 0xa9a59c : 0x9a968c); e.fino(() => { for (const s of [31.9, 32.7, 33.5, 34.3]) e.caja(s - .025, s + .025, 0, 1.7, 1.05, 1.1, 0x2f2f33); e.linea(31.9, 1, 33, 1.7, .05, 0x2f2f33, 1.1); e.linea(33, 1.7, 34.3, 1.7, .05, 0x2f2f33, 1.1) }); gabinete(e, 31, 1.2)
-  e.caja(29, 31.4, 4, 18.8, -.4, 1.25, 0x5f87a0); e.en(1.25, (m) => vidriera(m, 29, 31.4, 4, 18.8, 2, 0x7fa3b8, 0x4a6a80, .01, [5.5, 7, 8.5, 10, 11.5, 13, 14.5, 16, 17.5]))
+  e.caja(29, 31.4, 3.97, 18.8, -.4, 1.25, 0x5f87a0); e.en(1.25, (m) => vidriera(m, 29, 31.4, 4, 18.8, 2, 0x7fa3b8, 0x4a6a80, .01, [5.5, 7, 8.5, 10, 11.5, 13, 14.5, 16, 17.5]))
 })
 const espejoNorteCoL = bandasMarinoCoL(0, 5.8, (e) => { e.persiana(.2, .75, 3.55, 0xc2b9ae, .85); e.persiana(1.3, 5, 3.55, 0xc2b9ae, .85) })
 const basamentoCoL = medido(5.8, 18.7, (e) => {

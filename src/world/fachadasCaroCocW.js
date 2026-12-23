@@ -138,7 +138,7 @@ const verjaAzulCocW = medido(77.5, 83.3, (e) => {
   const muro = 0xcfc0b4, fondo = -2.5, ladrillo = 0x9c4c36, azul = 0x2f62a8
   e.cara([[77.5, .05, 0], [83.3, .05, 0], [83.3, .05, fondo], [77.5, .05, fondo]], 0x9c8a78)
   e.caja(77.5, 83.3, 0, 5.5, -8.5, fondo, muro); e.caja(77.5, 83.3, 5.3, 8.6, -8.5, -.15, 0xd3c6bb); e.caja(77.35, 83.4, 8.55, 8.8, -8.6, .1, 0xb9b8b2)
-  for (const s of [77.52, 83.28]) e.caja(s - .02, s + .02, 5.3, 8.55, -8.5, -.2, 0xb4674e)
+  for (const s of [77.5, 83.3]) e.caja(s - .02, s + .02, 5.3, 8.55, -8.5, -.2, 0xb4674e)
   e.en(fondo, (m) => { m.pano(77.5, 83.3, .05, 2.75, 0x9c4b38, .02, 'azulejos'); arcoLadrillo(m, 78.4, 79.7, 3.6, 4.55, ladrillo); arcoLadrillo(m, 81.1, 82.6, 3.6, 4.55, ladrillo); m.puerta(79.6, 80.7, 2.5, 0x6d3a28); m.pano(81.2, 82.6, 1, 2.4, 0x2f2a28, .03, 'cristal'); m.caja(77.8, 79.1, .1, 1.5, .1, .16, 0xc07a42) })
   for (const s of [77.7, 80.4, 83.1]) e.cara([[s, 5.3, fondo], [s, 5.3, -.2], [s, 4.75, fondo], [s, 4.75, fondo]], tinte(muro, .85))
   e.en(-.15, (m) => { for (const [a, b] of [[78.55, 79.95], [80.95, 82.45]]) arcoLadrillo(m, a, b, 6.25, 7.5, ladrillo, { marco: 0xe9e6df }) })

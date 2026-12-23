@@ -238,7 +238,7 @@ function paseoArcS(g, detalle) {
     gradas(22, 26.2, 6.7, 8.5, T2, T3, gris); zanca(22, 26.2, 6.6, T2 + .75, T3 + .75, blanco, .26); zanca(22, 26.2, 8.6, T2 + .75, T3 + .75, blanco, .26)
     piso(22.6, 38, 1.8, 12.3, T3, solado); quad([22.9, T3 + .04, 6.2], [30, T3 + .3, 6.2], [30, T3 + .3, 2.4], [22.9, T3 + .04, 2.4], 0x687f45)
     // Estribo de piedra junto a la casa rosada, con su losa blanca.
-    caja(g, 17.6, 21, 11.4, 14.3, 0, 2.2, 0x9b9078); caja(g, 17.6, 21, 14.3, 16.5, 0, 2.2, 0x8b8a86); caja(g, 17.5, 21.1, 16.5, 16.8, -.1, 2.3, blanco); caja(g, 21, 38, 12, 16.5, 0, 1.8, 0xa9a396)
+    caja(g, 17.6, 21, 11.4, 14.3, 0, 2.2, 0x9b9078); caja(g, 17.6, 21, 14.3, 16.5, 0, 2.2, 0x8b8a86); caja(g, 17.5, 21.1, 16.5, 16.8, -.1, 2.3, blanco); caja(g, 20.9, 38, 12, 16.5, 0, 1.8, 0xa9a396)
     // Pedestal y placa de la figura alada.
     caja(g, 27.4, 28.6, T3, T3 + 1.35, 8.1, 9.3, blanco); caja(g, 27.2, 28.8, T3 + 1.35, T3 + 1.52, 7.9, 9.5, 0xe6e4da); caja(g, 27.25, 28.75, T3, T3 + .2, 7.95, 9.45, 0xe6e4da); quad([27.38, T3 + .4, 8.35], [27.38, T3 + .4, 9.05], [27.38, T3 + 1.2, 9.05], [27.38, T3 + 1.2, 8.35], 0x23282b)
     // Bancos de listones, jardineras redondas y parasol de la vendedora.
