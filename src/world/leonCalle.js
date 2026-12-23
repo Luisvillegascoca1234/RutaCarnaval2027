@@ -29,7 +29,7 @@ function kiosk({ box, beam }, block) {
 }
 
 // Bare advertising frame on the west wall just south of the footbridge.
-function scaffold({ beam, orb }) {
+function scaffold({ beam }) {
   const steel = 0x9f9d94
   const dx = -2.0
   for (let j = 0; j < 5; j++) {
@@ -41,21 +41,6 @@ function scaffold({ beam, orb }) {
     beam(steel, [-18.78 + dx, 3.18 + j * 1.378, 0], [-12.901 + dx, 3.18 + j * 1.378, 0], 0.044)
   beam(steel, [-18.716 + dx, 3.18, 0], [-12.968 + dx, 10.091, 0], 0.029)
   beam(steel, [-18.716 + dx, 10.091, 0], [-12.968 + dx, 3.18, 0], 0.029)
-  const r = random(912)
-  beam(0x574139, [-17 + dx, 1, 6], [-17 + dx, 9.428, 6], 0.167)
-  for (let i = 0; i < 86; i++) {
-    const t = r(),
-      radius = (1 - t) * 2.61
-    orb(
-      [0x374131, 0x475442, 0x555f48][i % 3],
-      -17 + dx + Math.sin(i) * radius,
-      5.2 + t * 4.51 + r(),
-      6 + Math.cos(i) * radius,
-      0.731,
-      0.826,
-      0.883,
-    )
-  }
 }
 
 function billboard(place) {
