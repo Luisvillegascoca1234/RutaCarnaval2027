@@ -5,6 +5,7 @@ import {
 } from './piezasSucreMontes'
 import { fachadasBooth } from './boothSucre'
 import { fachadasTorreFundem } from './torreFundem'
+import { mataViva } from './jardinFachada'
 import { jirones, pegada } from './cercosCalle'
 
 // Fachadas singulares de Sucre (Camacho–Presidente Montes) y Presidente
@@ -251,8 +252,7 @@ function jardinSucM(g, detalle) {
     panel(en(42.35), 1.15, -.14, .9, 2, 0x6a4054)
     for (const a of [41.35, 43.4]) panel(en(a), .5, -.15, .85, .75, 0xf4f4f0)
     for (const [a, h] of [[47, .8], [48.2, .65], [48.8, .9]]) {
-      box(en(a), .35, -1.4, .9, h, .9, 0x55733f)
-      box(en(a) + .2, .7, -1.5, .5, h * .5, .5, 0x688a4c)
+      mataViva(g, en(a), .05, -1.4, .5, h + .15)
     }
   }
 }

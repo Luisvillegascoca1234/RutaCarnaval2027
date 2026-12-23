@@ -1,5 +1,6 @@
 import { ventana } from './carpinteria'
 import { cal, hierro, lados, nogal, caseta, cipres, vano, zocalo, garabato } from './potosiNorteCasas'
+import { cespedVivo } from './jardinFachada'
 
 const verde=0x264d40, cantera=0x655f51, zinc=0xb2b9ad, crema=0xe5dcc4
 
@@ -26,7 +27,8 @@ function torres(g,detalle){
       box(centro+8.047*s,.224,-11.258,9.642,.12,12.778,0x988b54)
       box(centro+8.047*s,.277,-11.258,9.182,.11,12.331,0x776f3f)
       for(let i=0;i<4;i++)cipres(g,centro+(5.028+i*1.881)*s,-15.332-i*.616,2.935+.347*i,.984)
-      for(let i=0;i<5;i++)round(centro+(5.943+i*1.34)*s,.275,1.421,-6.894,.789,0x4a622d,.544,8)
+      cespedVivo(g,centro+8.047*s-4.6,centro+8.047*s+4.6,-5.1,-17.4,.335,0x7d7c48)
+      for(let i=0;i<5;i++)g.planta('recortado',[[centro+(5.943+i*1.34)*s,.32,-6.894]],[.68,1.1,.7],{especie:'ligustro'})
     }
     box(centro,3.604,d+1.322,5.371,.215,1.984,luz)
     box(centro,1.841,d+.873,2.839,3.131,.81,nogal)

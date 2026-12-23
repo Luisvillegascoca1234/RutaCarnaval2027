@@ -13,6 +13,7 @@ import { plazaIngavi } from './octubreSurIngavi'
 import { alamedaVillarroel } from './potosiNorteAlameda'
 import { isletaFlores, jardineraPotosi, medianasNorte } from './medianasNorte'
 import { altitude, alzaOeste, divideGrade } from './grade'
+import { jardinEn, mezclaDe } from './jardineria'
 import { paseoConchupata } from './conchupata'
 import { escalinataMontesinos } from './escalinataMontesinos'
 import { plazaRancheria } from './rancheria'
@@ -115,13 +116,20 @@ function registrarPaseo(cell,disco) {
         const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2]
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
       }
+      // Las plantas ya nacen con su cota corregida en el pie.
+      const plantado=()=>jardinEn(batch.verde,(s,y,d)=>{
+        const p=pt(s,y,d)
+        if(cotaAbsoluta)p[1]-=altitude(p[0],p[2])
+        if(sinAlza)p[1]-=alzaOeste(p[0],p[2])
+        return p
+      },angulo)
       // Muros, losas y tejados con muestra en metros (noreste/acabados.js).
       const norte=loteNorte()
       const muestra=(material,puntos,col,s0,y0)=>norte
         ? cara(norte,...puntos.map(p=>pt(...p)),material,col,s0,y0)
         : paño(...puntos,Array.isArray(col)?col[2]:col)
       const capas=norte?[batch,norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length]),forzadas=[]
-      dibujar({caja,tubo,globo,paño,viga,muestra,materia:!!materia,sinSombra:f=>batch.sinSombra(f)})
+      dibujar({caja,tubo,globo,paño,viga,muestra,materia:!!materia,sinSombra:f=>batch.sinSombra(f),get verde(){return plantado()}})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.
       capas.forEach(({p,i:orden,u,c:tono},k)=>{
@@ -240,8 +248,14 @@ function farol({tubo,viga,globo},s,d,base=0) {
 
 // Bordillo continuo con dos cabeceras semicirculares. Los parterres de
 // Villarroel llevan reja baja y bandas blancas pintadas sobre el rojo.
-function jardin(g,a,b,d,r,h,base=.106,baranda=true,cesped=baranda?0x80935b:0x737548){
-  const {caja,paño,viga}=g
+function jardin(g,a,b,d,r,h,base=.106,baranda=true,cesped=baranda?0x80935b:0x737548,siembra){
+  const {caja,paño,viga,verde}=g
+  // Los tonos que tiran a verde son lechos plantados; el resto, pavimento.
+  const plantado=(cesped>>8&255)>=cesped>>16
+  if(plantado){
+    const R=r-.05,cabo=[.28,.62,1.02,PI/2],s=[...cabo.map(t=>[a-R*cos(t),R*sin(t)]),...(b>a?[...cabo].reverse():cabo.slice(0,-1).reverse()).map(t=>[b+R*cos(t),R*sin(t)])]
+    verde.lecho(...lados.map(k=>s.map(([x,w])=>[x,base+h+.02,d+k*w])),{...mezclaDe(cesped),...siembra})
+  }
   const p=(s,y,z)=>[s,base+y,d+z]
   const canto=(x1,z1,x2,z2,col)=>{
     paño(p(x1,0,z1),p(x2,0,z2),p(x2,h,z2),p(x1,h,z1),col)
@@ -253,7 +267,7 @@ function jardin(g,a,b,d,r,h,base=.106,baranda=true,cesped=baranda?0x80935b:0x737
       caja(x,base+h+.117,d+z,.021,.242,.021,oro)
     }
   }
-  if(b>a)paño(p(a,h,r),p(b,h,r),p(b,h,-r),p(a,h,-r),cesped)
+  if(b>a&&!plantado)paño(p(a,h,r),p(b,h,r),p(b,h,-r),p(a,h,-r),cesped)
   for(const k of lados) {
     const extremo=k<0?a:b,n=baranda?15:9
     if(b>a){
@@ -266,7 +280,7 @@ function jardin(g,a,b,d,r,h,base=.106,baranda=true,cesped=baranda?0x80935b:0x737
       const tinte=j===1||j===n-2?cal:rojo
       canto(x,z,X,Z,tinte)
       viga(p(x,h,z),p(X,h,Z),baranda?.122:.095,tinte)
-      paño(p(k>0?x:X,h,k>0?z:Z),p(k>0?X:x,h,k>0?Z:z),p(extremo,h,0),p(extremo,h,0),cesped)
+      if(!plantado)paño(p(k>0?x:X,h,k>0?z:Z),p(k>0?X:x,h,k>0?Z:z),p(extremo,h,0),p(extremo,h,0),cesped)
     }
   }
 }
@@ -324,7 +338,7 @@ function alameda(L,lado){
     for(const s of faroles)bloqueo(s*lado,0,.31)
     if(lado===1)bloqueo(36.481,0,3.691)
     return g=>{
-      for(const [a,b,r] of jardines)jardin(g,lado>0?a:-b,lado>0?b:-a,0,r,.574)
+      for(const [a,b,r] of jardines)jardin(g,lado>0?a:-b,lado>0?b:-a,0,r,.574,undefined,true,undefined,{desgaste:.2+a%5*.05,seco:.3+b%4*.12,troncos:[[lado*(a+1.161),.592,1.2],[lado*(b-1.793),-.417,1.3]]})
       for(const b of bancos)banco(g,...b)
       for(const k of faroles)farol(g,k*lado,0)
       for(const [s,d] of alcorques){
@@ -370,8 +384,8 @@ function parterre(L,cruce){
   return bloqueo=>{
     for(let i=.694;i<L-.344;i+=.723)bloqueo(i,0,1.21)
     return g=>{
-      const {caja,globo,tubo,viga}=g
-      isletaFlores(g,[1.199,L-1.194,1.186],[5.312,L-2.899,1.063],0x737548)
+      const {caja,tubo,viga,verde}=g
+      isletaFlores(g,[1.199,L-1.194,1.186],[5.312,L-2.899,1.063])
       for(const s of [5.31,L-2.899]){
         tubo(s,.466,0,1.062,.102,cal)
         tubo(s,.53,0,.951,.047,0x807552)
@@ -395,13 +409,7 @@ function parterre(L,cruce){
       }
       const r=random(Math.floor(L*49))
       for(let s=9.862;s<L-7;s+=4.56+r()*2.842){
-        tubo(s,1.06,0,.044,1.263,0x6d5444)
-        for(let j=0;j<5;j++){
-          const u=s+.487*sin(j*2.4),d=.399*cos(j*2.4)
-          const h=1.438+r()*.81
-          viga([s,.889,0],[u,h,d],.03,0x73533e)
-          globo(u,h,d,.36,j%2?0x76774f:0x6f7041,.579)
-        }
+        verde.vaso(s,.47,0,1.45+.55*r(),{ralo:.35*r()})
       }
     }
   }
@@ -423,7 +431,7 @@ function periodista(bloqueo,plantar){
     }
   }
   return g=>{
-    const {caja,viga,tubo,globo}=g
+    const {caja,viga,tubo,globo,verde}=g
     for(let i=0;i<3;i++)caja(-3.53,.192+i*.157,-11.491+.346*i,5.789,.145,.37,i===2?0xca996f:0xbb865d)
     caja(-3.317,.353,-7.687,6.372,.483,5.686,0xd3ba9c)
     for(let i=0;i<3;i++)caja(-3.317,.205+.153*i,-3.954-.351*i,6.354,.161,.368,0xbb865d)
@@ -431,7 +439,8 @@ function periodista(bloqueo,plantar){
       const p=(s,y,t)=>[x+s*cos(a)+t*sin(a),y,d-s*sin(a)+t*cos(a)]
       caja(x,.436,d,2*b,.626,2*l,rojo,a)
       caja(x,.765,d,2*b+.118,.088,2*l+.133,0xd76a4a,a)
-      caja(x,.831,d,2*b-.267,.051,2*l-.266,0x838759,a)
+      const [bb,ll]=[b-.12,l-.12]
+      verde.lecho(b>l?[p(-bb,.84,-ll),p(bb,.84,-ll)]:[p(-bb,.84,-ll),p(-bb,.84,ll)],b>l?[p(-bb,.84,ll),p(bb,.84,ll)]:[p(bb,.84,-ll),p(bb,.84,ll)],{desgaste:.3+b%1*.2,seco:.4+l%1*.3,troncos:[[-4,-20.6,1],[-6.896,.762,1],[5.663,.538,1]]})
       for(const signo of lados)for(const largo of [true,false]){
         const L=largo?b:l,n=Math.ceil(2*L/.353)
         const pt=(s,y)=>largo?p(s,y,signo*l):p(signo*b,y,s)
@@ -442,7 +451,10 @@ function periodista(bloqueo,plantar){
           viga(pt(s+L/n,.822),pt(s-L/n,1.426),.024,cal)
         }
       }
-      for(let i=0;i<5;i++)globo(...p(b*.519*cos(i*2.4),1.122,l*.629*sin(i*2.4)),.36,0x667146,.478)
+      for(let i=0;i<5;i++){
+        const q=p(b*.519*cos(i*2.4),.8,l*.629*sin(i*2.4)),t=(i+b)%3
+        t<1?verde.vaso(...q,.95+t*.2):verde.recortado(...q,[.36,.62+t*.12,.34],{especie:'ligustro',giro:i})
+      }
     }
     for(const [s,d] of luces){
       tubo(s,2.836,d,.073,5.427,rojo)
@@ -461,7 +473,7 @@ function achaval(bloqueo,plantar){
   }
   for(const x of [-8.43,1.18,7.76])bloqueo(x,-.674,.386)
   return g=>{
-    for(const [a,b,d,r] of parches)jardin(g,a,b,d,r,.359)
+    for(const [a,b,d,r] of parches)jardin(g,a,b,d,r,.359,undefined,true,undefined,{desgaste:.2+r%1*.25,seco:.3+r%.5,troncos:[[a+.239,d,1.2],[b-.511,d,1.3]]})
     for(const x of [-8.43,1.18,7.76])banco(g,x,-.674,-1)
     farol(g,-1.31,-.622)
     farol(g,7.331,6.06)
@@ -590,21 +602,16 @@ function paseoPotosi(obstaculo,arbol) {
   for(let i=0;i<4;i++)obstaculo(-.388,(i-1.5)*.615,.265)
   for(const s of [41.286,60.19,81.139])arbol(s,0,6.29+(s%2),'copa')
   return g=>{
-    const {caja,tubo,globo,viga}=g
+    const {caja,tubo,globo,viga,verde}=g
     const r=random(49115)
     const lamp=CHAPA|0xabb0a7,pintura=HIERRO|0xa85841
     for(let i=0;i<5;i++){
       const a=17.628*i
-      jardineraPotosi(g,a+8.8,17.31,.692,.45,3.87,.6,.735,i*23+90,i,0x829957)
+      jardineraPotosi(g,a+8.8,17.31,.692,.45,3.87,.6,.735,i*23+90,i,[41.286,60.19,81.139].map(s=>[s,0,.9]))
       for(const s of [a+2.436,a+5.061,a+8.786,a+12.384,a+15.817]){
         if(s>40&&s<43||s>59&&s<62||s>80&&s<82)continue
         const y=s===a+8.786?.813:.496,h=.9+.363*r()
-        tubo(s,y+.256,0,.047,.567,0x705340)
-        globo(s,y+.711,0,.496,0x495b36,h*.463)
-        for(let k=0;k<7;k++){
-          const u=k*2.4,radio=.215+r()*.137
-          globo(s+.331*sin(u),y+.782+.311*r(),.297*cos(u),radio,[0x5e7738,0x60783d,0x8e963c,0x6c7c43][k%4],.304)
-        }
+        verde.vaso(s,y+.02,(r()-.5)*.2,.55+h*.6,{ralo:.2*r()})
       }
     }
     for(const s of [1.172,31.813,63.814,87.219]){

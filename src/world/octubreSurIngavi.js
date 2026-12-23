@@ -7,9 +7,7 @@ export function enIngavi(x, z) {
   return d >= -4.7 && d <= 23.7
 }
 
-const olivo = 0x62833f,
-  hierba = 0x8ca459,
-  canto = 0xc4bba6,
+const canto = 0xc4bba6,
   junta = 0x7f7665
 const { hypot, cos, sin } = Math
 const lados = [-1, 1]
@@ -21,20 +19,10 @@ function farola({ tubo, globo }, x, z) {
   globo(x, 3.908, z, 0.253, 0xe9efdc)
 }
 
-function boj({ tubo, globo, paño }, x, z, h, k) {
-  const r = h * 0.352
-  tubo(x, h * 0.392, z, 0.076, h * 0.721, 0x715b45)
-  globo(x, h * 0.816, z, r, k % 2 ? 0x436a37 : 0x527f42, r * 1.043)
-  // Racimos cortos alrededor de la copa esférica recortada.
-  const verdes = [0x52763d, 0x405e30, olivo, 0x557934, 0x678c47]
-  for (let j = 0; j < 163; j++) {
-    const a = j * 2.39996 + k,
-      w = 1 - (2 * (j + 0.5)) / 163
-    const v = Math.sqrt(1 - w * w) * (0.931 + 0.069 * sin(j * 123.79)),
-      arco = 0.178 + 0.071 * cos(j * 3.17)
-    const p = (f, t) => [x + r * v * cos(a + f), h * 0.826 + r * (w + t), z + r * v * sin(a + f)]
-    paño(p(-arco, 0), p(0, 0.141), p(arco, 0.016), p(0, -0.152), verdes[(j + k) % verdes.length])
-  }
+// Boj de tijera sobre un pie corto; ninguno queda igual de redondo.
+function boj({ verde }, x, z, h, k) {
+  const r = h * 0.35
+  verde.recortado(x, 0.4, z, [r, r * 1.95 + 0.05 * sin(k * 2.7), r * (0.94 + 0.05 * cos(k))], { especie: 'boj', pie: h * 0.83 - r - 0.4, giro: k, talla: 1.25 })
 }
 
 function borde({ viga, paño }, a, b) {
@@ -55,22 +43,11 @@ function borde({ viga, paño }, a, b) {
 }
 
 function jardin(g, contorno, k) {
-  const { paño } = g
-  const centro = contorno.reduce(
-    ([x, z], [a, b]) => [x + a / contorno.length, z + b / contorno.length],
-    [0, 0],
-  )
+  g.verde.parche(contorno.map(([x, z]) => [x, 0.425, z]), { desgaste: 0.16 + (k % 4) * 0.07, seco: 0.3 + ((k * 3) % 5) * 0.09, maleza: 0.03 })
   for (let i = 0; i < contorno.length; i++) {
     const a = contorno[i],
       b = contorno[(i + 1) % contorno.length]
     borde(g, a, b)
-    paño(
-      [b[0], 0.411, b[1]],
-      [a[0], 0.411, a[1]],
-      [centro[0], 0.411, centro[1]],
-      [centro[0], 0.411, centro[1]],
-      k % 3 ? hierba : 0x849754,
-    )
   }
 }
 

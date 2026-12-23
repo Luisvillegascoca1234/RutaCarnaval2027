@@ -26,10 +26,10 @@ const orilla=[[20.634,-3.507],[21.882,-3.029],[22.482,-1.854],[22.579,-.304],
 const cordon=[[20.635,-4.338],[22.436,-3.738],[23.211,-2.273],[23.432,-.378],
   [23.411,.596],[23.283,2.132],[22.489,3.744],[20.574,4.512]]
 function bordeCanal(g){
+  g.verde.lecho(orilla.map(([x,z])=>[x,.3,z]),cordon.map(([x,z])=>[x,.29,z]),{desgaste:.2,seco:.35,orilla:.14})
   for(let i=1;i<cordon.length;i++){
     const a=cordon[i-1],b=cordon[i]
     const pin=([x,z],h)=>[x,h,z]
-    g.paño(pin(orilla[i-1],.286),pin(a,.277),pin(b,.277),pin(orilla[i],.286),0x72803f)
     pretil(g,pin(a,.313),pin(b,.313),.157,.301,0xad4634)
     const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.364)
     for(let j=0;j<n;j++){

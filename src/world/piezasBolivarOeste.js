@@ -1,6 +1,9 @@
 import { ventana } from './carpinteria'
 import { vano } from './potosiNorteCasas'
+import { laguna } from './desconche'
+import { random } from './path'
 import { volumen, dosAguas } from './colegiosPiezas'
+import { mataViva } from './jardinFachada'
 
 // Piezas compartidas por las fachadas de la Bolívar entre Camacho y
 // Baptista. Coordenadas de alzado: a de izquierda a derecha mirando desde
@@ -142,17 +145,22 @@ export function arbolPodado(g,detalle,x,d,h=4.6){
   }
 }
 
-// Desconchado de contorno irregular: lóbulos menudos repartidos al azar
-// dentro del rectángulo indicado.
-export function mancha({quad,r},a,y,b,h,c,d=.014){
-  const lobulos=4+Math.round(b*h*3)
-  for(let k=0;k<lobulos;k++){
-    const x=a+(r()-.5)*b*.7, z=y+(r()-.5)*h*.7, R=(.12+.2*r())*Math.min(b,h), n=6, p=[]
-    for(let i=0;i<n;i++){
-      const t=2*Math.PI*i/n, q=R*(.55+.6*r())
-      p.push([x+Math.cos(t)*q*1.3,z+Math.sin(t)*q,d+k*.0006])
+const mezcla=(a,b,t)=>[16,8,0].reduce((q,k)=>q|Math.round(((a>>k)&255)*(1-t)+((b>>k)&255)*t)<<k,0)
+// Desconchado de contorno mordido (desconche.js): lo ancho se reparte en varias
+// lagunas y junto a cada una saltan un par de migas.
+export function mancha(g,a,y,b,h,c,d=.014){
+  const {r}=g, L=b*1.2, A=h*1.2, n=Math.max(1,Math.round(L/(A*1.5)))
+  for(let i=0;i<n;i++){
+    const x=a+((i+.5)/n-.5)*L, k=.75+.4*r(), B=Math.min(L,L/n*1.35)*k, C=A*k
+    const z=y+(r()-.5)*(A-C*.8)*.6
+    // El enlucido se adelgaza antes de faltar: mismo contorno, más claro y mayor.
+    const semilla=Math.round(r()*9999)
+    laguna(g,random(semilla),x,z,B,C,mezcla(c,0xdcd7ca,.55),d+i*.0045,false)
+    laguna(g,random(semilla),x+B*.02,z-C*.03,B*.74,C*.7,c,d+i*.0045+.0045)
+    for(let j=0;j<2;j++){
+      const t=j*3.1+r()*1.8, m=.07+.1*r()
+      laguna(g,r,x+Math.cos(t)*B*.52,z+Math.sin(t)*C*.5,m*1.6,m,c,d)
     }
-    for(let i=1;i<n-1;i++)quad(p[0],p[i],p[i+1],p[i+1],c)
   }
 }
 
@@ -171,18 +179,8 @@ export function hojaPintada(g,detalle,a,b,h,c,marco,d=.03,hojas=2){
   for(let i=1;i<hojas;i++)box(a-b/2+i*b/hojas,h/2+.1,d+.03,.035,h,.04,0xbdb8ad)
 }
 
-// Mata de jardín: varios lóbulos de alturas distintas, sin contorno regular.
-export function mata(g,x,d,r,h,c=0x3f5a33){
-  const claro=c+0x0c0c06, n=Math.min(5,Math.max(3,Math.round(r*4)))
-  for(let i=0;i<n;i++){
-    const t=i*2.4, q=i?r*.55:0, R=r*(i?.5:.72), H=h*(i?.62+.33*((i*5)%7)/7:1), y0=i%2?h*.05:0
-    const a=x+Math.cos(t)*q, b=d+Math.sin(t)*q*.8, col=i%2?claro:c
-    g.round(a,y0,H*.4,b,R*.7,col,R,7)
-    if(i){ g.round(a,H*.4,H,b,R,col,R*.25,7); continue }
-    g.round(a,H*.4,H*.78,b,R,col,R*.72,7)
-    g.round(a,H*.78,H,b,R*.72,claro,R*.12,7)
-  }
-}
+// Mata de jardín, al nivel del antejardín.
+export const mata=(g,x,d,r,h,c)=>mataViva(g,x,.1,d,r,h,c)
 
 // Verja verde baja de arquillos sobre el bordillo del jardín.
 export function verjaArcos({line},a0,a1,d,c=0x4c8a55){

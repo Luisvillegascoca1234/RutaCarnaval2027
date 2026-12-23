@@ -36,8 +36,8 @@ export function conjuntosEste(conjunto, piezas) {
   conjunto(278.96, 195.54, 1.7996, paseoEste(piezas.banco, piezas.farol))
   for (const [x, z, r, h] of depositos) conjunto(x, z, 0, deposito(r, h))
   // Césped del jardín de Brasil, partido por el acceso de coches.
-  conjunto(115.67, 408.3, 1.852, () => ({ paño }) => {
-    for (const [a, b] of [[.4, 17], [21.4, 43.6]]) paño([a, .5, -.5], [b, .5, -.5], [b, .5, -7.6], [a, .5, -7.6], 0x77894f)
+  conjunto(115.67, 408.3, 1.852, () => ({ paño, verde }) => {
+    for (const [a, b] of [[.4, 17], [21.4, 43.6]]) verde.lecho([[a, .5, -7.6], [b, .5, -7.6]], [[a, .5, -.5], [b, .5, -.5]], { desgaste: .24, seco: .45, hunde: 0, paso: 2.4 })
     paño([17, .17, -.4], [21.4, .17, -.4], [21.4, .17, -13], [17, .17, -13], 0xa39c91)
     paño([.4, .17, -7.6], [43.6, .17, -7.6], [43.6, .17, -14], [.4, .17, -14], 0xa39c91)
   })

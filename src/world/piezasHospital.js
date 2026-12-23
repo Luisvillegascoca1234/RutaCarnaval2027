@@ -1,5 +1,6 @@
 import { altitude, alzaHospital } from './grade'
 import { caja } from './piezasBolivarEste'
+import { cespedVivo } from './jardinFachada'
 
 // Piezas del Hospital General San Juan de Dios (ver hospitalSur.js). El
 // conjunto se escalona en la falda del cerro, así que todas sus alturas son
@@ -112,6 +113,7 @@ export function jardinera(g, detalle, a0, a1, d0, d1, alto = .55, { verja = true
     caja(g, a0, a1, pie, y, d0 - .26, d0, 0xdcdad2); caja(g, a0, a1, pie, y, d1, d1 + .22, 0xd0cdc4)
     for (const a of [a0, a1 - .24]) caja(g, a, a + .24, pie, y, d1, d0, 0xd6d3ca)
     g.quad([a0 + .2, y - .07, d0 - .2], [a1 - .2, y - .07, d0 - .2], [a1 - .2, y - .07, d1 + .2], [a0 + .2, y - .07, d1 + .2], prado)
+    cespedVivo(g, a0 + .22, a1 - .22, d0 - .24, d1 + .2, y - .07, prado)
   } else if (verja) {
     aros(g, a0 + .3, a1 - .3, d0 - .34, y - .06); aros(g, a0 + .3, a1 - .3, d1 + .32, y - .06)
     for (const [a, s] of [[a0 + .32, 1], [a1 - .32, -1]]) { const l = g.plano(a, s > 0 ? d1 : d0, a, s > 0 ? d0 : d1); aros(l, .3, Math.abs(d0 - d1) - .3, 0, y - .06) }

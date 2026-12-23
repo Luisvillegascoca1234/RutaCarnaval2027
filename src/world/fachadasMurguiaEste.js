@@ -1,8 +1,11 @@
+import { muralCarnaval, muralTentaculos, puertaCarnaval, sanSimon } from './murales'
+import { VIDRIO } from './materia'
 import { garabato } from './potosiNorteCasas'
 import { volumen, suelo } from './colegiosPiezas'
 import { lados, hierro, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { prisma, vidriera, cierro, ventanas } from './fachadasSucreColegios'
 import { juntas, mata } from './fachadasMurguiaColegios'
+import { cespedVivo } from './jardinFachada'
 
 // Murguía entre Camacho y Washington, y las bocacalles que cruza, según las panorámicas de
 // agosto de 2015 (ver fuentes-centro.md). `a` va de izquierda a derecha
@@ -23,28 +26,20 @@ function espiga({ line, panel, frame }, detalle, a0, a1, y1, c) {
 
 // Acera norte ─────────────────────────────────────────────────────────
 
-// Casa de teja de la esquina con el mural del hombre del sombrero que
-// cabalga un monstruo rojo; la puerta de reja le hace de boca.
+// Casa de teja de la esquina con el mural de Carnaval: la puerta de dos hojas
+// es la boca del monstruo (murales.js).
 function muralMge(g, detalle) {
-  const { W, panel, quad, ring, box, line } = g, azul = 0x3685ab, rojo = 0xb52f33
+  const { W, panel, quad, box } = g, blanco = 0xf0efec, lima = 0x8cc63f, [p0, p1, q0, q1] = puertaCarnaval
   if (!detalle) {
-    volumen(g, 0, W, 0, -7, 0, 4.4, 0xe6dfcc); panel(.8, 2.4, .012, 1.6, 3.9, 0xf0efec); panel(.8, .75, .014, 1.6, 1.4, 0x8cc63f); panel(4.6, 2.05, .012, 5.9, 3.9, azul)
+    volumen(g, 0, W, 0, -7, 0, 4.4, 0xe6dfcc); panel(.8, 2.15, .012, 1.6, 3.9, blanco); panel(.8, .2, .02, 1.6, .3, 0x6b4a3a)
+    panel(.12, 1.1, .018, .24, 1.55, lima); quad([1.15, .34, .018], [1.6, .34, .018], [1.6, 2.72, .018], [1.15, 2.2, .018], lima)
+    box(.72, 3.2, .06, 1.35, .12, .12, blanco); box(W / 2, 4.02, .04, W, .09, .1, 0xe9e2d0)
     quad([-.3, 4.4, .5], [W, 4.4, .5], [W, 5.6, -3.6], [-.3, 5.6, -3.6], 0xb8957a); quad([W, 5.6, -3.6], [-.3, 5.6, -3.6], [-.3, 4.4, -7.3], [W, 4.4, -7.3], 0xb8957a)
-    // Cuerpo del monstruo.
-    for (const [x, y, r, k] of [[2.1, .95, .5, 1], [2.9, .85, .55, 1.08], [3.7, .95, .55, 1], [4.4, 1.6, .6, 1.05], [6, 1.6, .6, 1.05], [6.7, 1, .5, 1], [7, 1.6, .35, 1.08]]) ring(x, y, .02 + .002 * x, 0, 0, r, tinte(rojo, k), 14)
-    panel(5.15, 1.7, .036, 1.7, 3.1, rojo); panel(5.15, 1.6, .042, 1.15, 2.5, 0x2a2224)
-    for (const x of [3.9, 6.7]) { ring(x, 3.35, .034, 0, 0, .42, 0xf0e8e2, 16); ring(x, 3.35, .038, 0, 0, .16, 0x26211f, 12); quad([x - .5, 2.7, .035], [x + .45, 2.6, .035], [x + .3, 3, .035], [x - .35, 3.02, .035], 0x6fae6a) }
-  } else {
-    for (let a = 0; a < W; a += .26) box(a, 4.42, .48, .16, .1, .1, tinte(0xb8957a, .85 + .35 * azar(a)))
-    for (const y of [.42, 2.86]) for (let k = 0; k < 6; k++) { const x = 4.62 + k * .21, s = y > 1 ? -1 : 1; quad([x - .09, y, .05], [x + .09, y, .05], [x, y + s * .26, .05], [x, y + s * .26, .05], 0xf2ead2) }
-    for (let k = 0; k < 7; k++) { const x = 1.9 + k * .32; quad([x, .72, .045], [x + .26, .72, .045], [x + .13, .98, .045], [x + .13, .98, .045], 0xf4efe2) }
-    // Jinete: sombrero claro, pañuelo y chaqueta roja.
-    ring(2.9, 3.08, .05, .36, .07, .08, 0xe4d8b8, 18); panel(2.9, 3.28, .052, .36, .3, 0xe4d8b8); ring(2.9, 2.86, .048, 0, 0, .19, 0xb98a68, 14); panel(2.9, 2.2, .046, .62, .9, 0xc4393a); panel(2.9, 2.25, .05, .18, .85, 0xf0ece2); line(2.55, 2.5, 2.1, 1.8, .052, .14, 0xc4393a); line(3.25, 2.5, 3.6, 1.7, .052, .14, 0xc4393a); line(2.1, 2.6, 1.8, 3.05, .05, .12, 0xc08a45)
-    for (const x of [4.75, 4.95, 5.15, 5.35, 5.55]) panel(x, 1.6, .06, .03, 2.4, 0x54433c); for (const y of [.6, 1.5, 2.5]) panel(5.15, y, .06, 1.1, .035, 0x54433c)
-    for (const x of [3.9, 6.7]) for (let k = 0; k < 6; k++) line(x + .18 * Math.cos(k), 3.35 + .18 * Math.sin(k), x + .4 * Math.cos(k), 3.35 + .4 * Math.sin(k), .04, .02, 0xc4393a)
-    garabato(g, 1.8, 2.6, 3.6, 0xdfe8ea, .05)
-  }
+  } else for (let a = 0; a < W; a += .26) box(a, 4.42, .48, .16, .1, .1, tinte(0xb8957a, .85 + .35 * azar(a)))
   hoja(g, detalle, .25, 1.15, 2.5, 0x4a2a24)
+  muralCarnaval(g, detalle)
+  hoja(g, detalle, p0, p1, q1, 0x4a2520, { y0: q0, d: .05, hojas: 2 })
+  if (detalle) for (const s of lados) for (let k = 0; k < 4; k++) panel((p0 + p1) / 2 + s * .215, q0 + .95 + k * .42, .068, .26, .34, VIDRIO | 0x4b5154)
 }
 
 // Edificio blanco de renta: cuatro alturas de carpintería negra, con el
@@ -74,19 +69,11 @@ function ladrilloMge(g, detalle) {
   hoja(g, detalle, .4, 1.75, 2.6, 0x262526, { marco: 0x151515 }); hoja(g, detalle, 2.1, W - .3, 2.5, 0x262526, { marco: 0x151515 })
 }
 
-// Muro pintado: un pulpo verde y una firma de letras enlazadas.
+// Muro pintado con el bicho de los tentáculos (murales.js).
 function pulpoMge(g, detalle) {
-  const { W, ring, line, panel, quad } = g, verde = 0x2f8a55
-  if (!detalle) {
-    volumen(g, 0, W, 0, -.25, 0, 2.95, 0x8a938f); pano(g, 0, W, .05, 2.9, 0x4f7270, .01); suelo(g, 0, W, -.25, -9, .05, 0xa79f92); volumen(g, 0, W, -9, -9.3, 0, 4.4, 0xa5705c)
-    ring(1.35, 1.95, .02, 0, 0, .62, verde, 18); ring(1.35, 1.6, .024, 0, 0, .34, 0xd9a59c, 14)
-    for (const [x, y, r] of [[.6, 1.2, .3], [2, 1.2, .3], [.8, .6, .3], [1.8, .6, .32], [1.3, .85, .36]]) ring(x, y, .018, 0, 0, r, tinte(verde, .85), 14)
-  } else {
-    for (let k = 0; k < 8; k++) { let x = 1.35 + .4 * Math.cos(k * .8), y = 1.5; for (let i = 0; i < 6; i++) { const X = x + .26 * Math.cos(k * .8 + i * .5), Y = Math.max(.15, y - .2 + .12 * Math.sin(k + i)); line(x, y, X, Y, .03 + .001 * k, .17 - .02 * i, k % 2 ? 0x246b45 : 0x55b078); x = Math.min(2.5, Math.max(.1, X)); y = Y } }
-    for (const x of [1.18, 1.52]) ring(x, 1.95, .035, 0, 0, .1, 0xf0ece0, 10)
-    for (let k = 0; k < 11; k++) { const x = 2.55 + (k % 4) * .5, y = .5 + Math.floor(k / 4) * .8, t = azar(k) * .4; quad([x, y, .02 + k * .001], [x + .42 + t, y + .12, .02 + k * .001], [x + .34 + t, y + .72, .02 + k * .001], [x - .12, y + .58, .02 + k * .001], k % 2 ? 0x2f7a52 : 0x8fbf5a); line(x, y, x + .42 + t, y + .12, .034, .03, 0xe3dc6a); line(x - .12, y + .58, x + .34 + t, y + .72, .034, .03, 0x1f2b26) }
-    panel(.3, 2.5, .03, .4, .22, 0xdfe6e2)
-  }
+  const { W } = g
+  if (!detalle) { volumen(g, 0, W, 0, -.25, 0, 2.95, 0x8a938f); suelo(g, 0, W, -.25, -9, .05, 0xa79f92); volumen(g, 0, W, -9, -9.3, 0, 4.4, 0xa5705c) }
+  muralTentaculos(g, detalle)
 }
 
 // Cochera de espiga y el costado de la casa durazno, con sus ventanas.
@@ -117,7 +104,7 @@ function duraznoMge(g, detalle) {
 function setoMge(g, detalle) {
   const { W, panel } = g, f = -2.6, durazno = 0xefb27c
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); volumen(g, 0, W - 1.2, f, -9, 0, 5.4, durazno); g.quad([-.1, 5.4, f + .6], [W - .6, 5.4, f + .6], [W - .6, 6.3, -9.2], [-.1, 6.3, -9.2], 0xb07d66); g.line(-.1, 5.36, W - .6, 5.36, f + .61, .16, blanco)
+    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); cespedVivo(g, 0, W, -.3, f, .1, 0x7f8a55); volumen(g, 0, W - 1.2, f, -9, 0, 5.4, durazno); g.quad([-.1, 5.4, f + .6], [W - .6, 5.4, f + .6], [W - .6, 6.3, -9.2], [-.1, 6.3, -9.2], 0xb07d66); g.line(-.1, 5.36, W - .6, 5.36, f + .61, .16, blanco)
     volumen(g, 0, W, .05, -.3, 0, 1, 0xb0a48e); pano(g, 0, W, .05, .98, 0xbfb49e, .062, 'piedra'); for (const x of [2.4, 4.6, W - .15]) volumen(g, x - .2, x + .2, .12, -.36, 0, 2.1, blanco)
     for (let k = 0; k < 9; k++) { const x = (k + .5) * W / 9; volumen(g, x - W / 18 - .02, x + W / 18 + .02, -.35, -1.15, .9, 3.2 + .35 * azar(k), tinte(0x7d6c4c, .9 + .2 * azar(k + 3))) }
   } else {
@@ -178,12 +165,12 @@ function porcheMge(g, detalle) {
 function rosaJardinMge(g, detalle) {
   const { W, quad, round, box } = g, rosa = 0xdb8088, f = -5.4, verja = 0xa8625c
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .25, 0x7f8a55); volumen(g, 0, W, .05, -.25, 0, .55, 0xd9d3c4)
+    quad([0, .25, -.2], [W, .25, -.2], [W, .25, f], [1, .25, f], 0x7f8a55); cespedVivo(g, 0, W, -.26, f, .25, 0x7f8a55, .25, -1); volumen(g, 0, W, .05, -.25, 0, .55, 0xd9d3c4)
     volumen(g, 3.4, 9.5, f - 1, -13, 0, 5.4, rosa); volumen(g, 9.5, 13.2, f, -13, 0, 5, rosa); volumen(g, 13.2, 17.4, f + .6, -13, 0, 5.5, rosa)
     quad([13.2, 5.5, f + .6], [17.4, 5.5, f + .6], [17.4, 7, f + .6], [13.2, 5.9, f + .6], rosa); quad([13, 5.9, f + .9], [17.7, 7.1, f + .9], [17.7, 7.1, -13.2], [13, 5.9, -13.2], 0xb9a596)
     for (const [a0, a1, d, y] of [[3.2, 9.7, f - 1, 5.4], [9.4, 13.2, f, 5]]) { const m = (a0 + a1) / 2; quad([a0, y, d], [a1, y, d], [m, y + .9, d], [m, y + .9, d], rosa); quad([a0 - .2, y - .05, d + .35], [m, y + .98, d + .35], [m, y + .98, -13.2], [a0 - .2, y - .05, -13.2], 0xd9cfc4); quad([m, y + .98, d + .35], [a1 + .2, y - .05, d + .35], [a1 + .2, y - .05, -13.2], [m, y + .98, -13.2], 0xd9cfc4) }
     for (const x of [6.4, W - .2]) box(x, 1.1, 0, .2, 2.2, .2, 0xd9d3c4)
-    for (const [x, h] of [[16.6, 3.6], [17, 3.1], [9.3, 2.6]]) { round(x, .3, h, -1.2, .12, 0x6d8a5c, .09, 6); round(x + .3, 1.2, h - .7, -1.2, .09, 0x6d8a5c, .08, 6) }
+    for (const [x, h] of [[16.6, 3.6], [17, 3.1], [9.3, 2.6]]) g.planta('cactus', [[x, .3, -1.2]], h - .3, { brazos: 1 })
   }
   if (detalle) for (const [m, y, d] of [[6.45, 5.75, f - .97], [11.3, 5.35, f + .03]]) g.panel(m, y, d, .4, .5, 0x4a3c38)
   cierro(g, detalle, .1, W - .3, .55, 1.95, -.05, verja, { paso: .16 })
@@ -196,7 +183,7 @@ function rosaJardinMge(g, detalle) {
 function palmerasMge(g, detalle) {
   const { W, panel, round, line, box, quad } = g, cal = 0xe9e6de, f = -3.6, verde = 0x3f6a58
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .2, 0x8a8a60); volumen(g, 1, W, f, -12, 0, 4, cal); volumen(g, .9, W + .05, f + .25, f, 3.55, 3.75, 0xf4f1e9); volumen(g, 1, W, f + .05, f - .3, 4, 4.65, cal); volumen(g, .9, W, f + .2, f - .4, 4.65, 4.78, 0xf4f1e9)
+    suelo(g, 0, W, -.2, f, .2, 0x8a8a60); cespedVivo(g, 0, W, -.2, f, .2, 0x8a8a60); volumen(g, 1, W, f, -12, 0, 4, cal); volumen(g, .9, W + .05, f + .25, f, 3.55, 3.75, 0xf4f1e9); volumen(g, 1, W, f + .05, f - .3, 4, 4.65, cal); volumen(g, .9, W, f + .2, f - .4, 4.65, 4.78, 0xf4f1e9)
     for (let x = 1.4; x < W; x += 3) volumen(g, x - .22, x + .22, f + .24, f - .44, 4, 4.98, 0xf4f1e9)
     volumen(g, 0, W, .05, -.28, 0, .62, 0xa89c88); for (const x of [.25, 2.7, 5.2, 6.7, 9.2, 11.8, 14, W - .25]) { volumen(g, x - .25, x + .25, .12, -.38, 0, 1.85, 0xb5a892); volumen(g, x - .3, x + .3, .17, -.43, 1.85, 1.97, 0xc9beaa) }
     for (const x of [1.7, 5.1]) round(x, .2, 2.6, -1.7, .2, 0x8a735a, .16, 8)
@@ -297,7 +284,7 @@ function retamasWas(g, detalle) {
 function rojoWas(g, detalle) {
   const { W, panel, round, railing } = g, rosa = 0xdb8088, rojo = 0xb23c42, f = -2.4, j = W - 11, verja = 0xa8625c
   if (!detalle) {
-    suelo(g, 0, W, -.2, -9, .15, 0x7f8a55); volumen(g, j, W, .05, -.25, 0, .55, 0xd9d3c4); volumen(g, j + 1, W - 3.4, -6.4, -13, 0, 4.7, rosa); volumen(g, j + .6, W - 3, -6, -13.2, 4.7, 4.9, 0xd9cfc4)
+    suelo(g, 0, W - 1.2, -.2, -9, .15, 0x7f8a55); cespedVivo(g, j, W, -.26, -6.4, .15, 0x7f8a55, .15, 1); volumen(g, j, W, .05, -.25, 0, .55, 0xd9d3c4); volumen(g, j + 1, W - 3.4, -6.4, -13, 0, 4.7, rosa); volumen(g, j + .6, W - 3, -6, -13.2, 4.7, 4.9, 0xd9cfc4)
     volumen(g, 0, j, .05, -.2, 0, .4, 0xb0a48e); volumen(g, 0, j, f - 1, -10, 0, 3.6, rojo); volumen(g, 0, j, f, f - 1, 3.3, 3.75, blanco); volumen(g, 1, j - 1, f - 2, -9, 3.75, 6.6, rojo); volumen(g, .8, j - .8, f - 1.8, -9.2, 6.6, 6.8, blanco); volumen(g, 0, j, f + .05, f - .1, 0, .9, rojo)
     for (let k = 0; k <= 4; k++) round(.2 + k * (j - .4) / 4, 0, 3.3, f - .1, .17, blanco, .17, 10); panel(j / 2, 2.05, f - .98, j - .3, 2.3, 0x4a3a34, 'cristal')
   } else { railing(j / 2, 3.75, f - .05, j - .3, .85, 0xe4e2da); for (const [k, c] of [0xc22f2c, 0xe3bd2e, 0x2f7d42].entries()) for (let i = 0; i < 6; i++) { const b = j / 6, y = 4.75 - .16 * k, z = .14 * Math.sin(Math.PI * (i % 2)); g.quad([i * b, y - z, f], [(i + 1) * b, y - .1, f], [(i + 1) * b, y + .06, f], [i * b, y + .16 - z, f], c) } for (let x = .5; x < j; x += .7) panel(x, 2.05, f - .95, .06, 2.3, 0x3a2a26) }
@@ -309,7 +296,7 @@ function rojoWas(g, detalle) {
 function grisWas(g, detalle) {
   const { W, quad, line } = g, gris = 0xb5a995, f = -3, techo = 0x8f4a40, m = W - 4.2
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); volumen(g, 0, W, .05, -.2, 0, .35, 0xb0a48e); volumen(g, 2.6, W, f, -11, 0, 4, gris); quad([2.6, 4, f], [W, 4, f], [m, 6.6, f], [m, 6.6, f], gris)
+    suelo(g, 0, W, -.2, f, .1, 0x7f8a55); cespedVivo(g, 0, W, -.2, f, .1, 0x7f8a55); volumen(g, 0, W, .05, -.2, 0, .35, 0xb0a48e); volumen(g, 2.6, W, f, -11, 0, 4, gris); quad([2.6, 4, f], [W, 4, f], [m, 6.6, f], [m, 6.6, f], gris)
     quad([2.2, 3.8, f + .5], [m, 6.75, f + .5], [m, 6.75, -11.2], [2.2, 3.8, -11.2], techo); quad([m, 6.75, f + .5], [W + .4, 3.8, f + .5], [W + .4, 3.8, -11.2], [m, 6.75, -11.2], techo); volumen(g, 0, 2.6, f - 3, f - 3.3, 0, 2.6, gris); for (const x of [.6, 1.7]) g.panel(x, 1.15, f - 2.98, .8, 2.1, 0x4a2f28)
     for (let k = 0; k < 8; k++) volumen(g, 3 + k * .42, 3.45 + k * .42, f + .9, f + .1, k * .4 + .3, k * .4 + .4, 0x4a4643)
   } else { line(3, 1.2, 6.4, 4.2, f + .9, .05, 0x3a3735); line(3, .3, 6.4, 3.3, f + .92, .08, 0x3a3735) }
@@ -325,7 +312,7 @@ function flancoEsquinaMge(g, detalle) {
 }
 
 export const fachadasMurguiaEste = {
-  muralMge, rentaMge, ladrilloMge, pulpoMge, espigaMge, duraznoMge, setoMge, tablasMge, porcheMge,
+  coca: sanSimon, muralMge, rentaMge, ladrilloMge, pulpoMge, espigaMge, duraznoMge, setoMge, tablasMge, porcheMge,
   rosaJardinMge, palmerasMge, verdeMge, crujiasMge, aletasMge, calaminaMge, esquinaMge,
   flancoEsquinaMge, retamasWas, rojoWas, grisWas,
 }

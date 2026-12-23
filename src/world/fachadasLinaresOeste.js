@@ -1,4 +1,5 @@
 import { medido, sombra } from './piezasAyacuchoMercado'
+import { calvas } from './calvas'
 import { blanco, flanco, gradas, hormigon, rombo, rombos, sillarPintado, tinte } from './piezasLinaresMercado'
 
 // Linares, acera oeste, de Junín (s=0) a Ayacucho, y el quiebro que baja a la
@@ -118,8 +119,8 @@ const encofradoLinM = medido(41.3, 47.55, (e) => {
   for (const [a, b] of [[41.75, 43.4], [44.95, 46.7]]) { e.persiana(a, b, 2.6, 0x9aa19c, .3); e.caja(a - .1, b + .1, 0, .28, 0, .25, 0x8f8a82) }
   for (const [a, b] of [[41.75, 43.4], [43.85, 44.6], [44.95, 46.7]]) { e.pano(a, b, 2.65, 3, 0x5a4a3f, .02); e.fino(() => { for (let s = a + .3; s < b; s += .3) e.pano(s - .02, s + .02, 2.65, 3, 0xb5a08a, .03) }) }
   e.puerta(43.85, 44.6, 2.5, 0x9a4a2a, { y0: .3, hojas: 1 })
-  e.caja(41.35, 47.5, 3.1, 4.3, 0, v, 0x9f988b); e.pano(46.1, 47.45, 3.35, 4.25, 0xe9e7df, v + .012)
-  e.fino(() => { const r = e.g.r; for (let i = 0; i < 22; i++) { const s = 41.5 + 5.6 * r(), y = 3.2 + .95 * r(); e.pano(s, s + .15 + .4 * r(), y, y + .06 + .2 * r(), tinte(0x9f988b, .85 + .28 * r()), v + .008) } })
+  e.caja(41.35, 47.5, 3.1, 4.3, 0, v, 0x9f988b); e.pano(46.1, 47.45, 3.35, 4.25, 0xe6e4dc, v + .012)
+  calvas(e, 41.4, 47.4, 3.15, 4.25, 24, 0x8b8478, v + .008)
   for (const s of [41.9, 43.9, 46.6]) e.caja(s - .12, s + .12, 2.85, 3.12, 0, v * .85, hormigon)
   // Bandas: ventana oscura, crema, azul, crema, azul, crema.
   e.caja(41.35, 47.5, 4.3, 5.7, 0, v - .12, 0x2b2d2e); e.en(v - .1, (m) => { m.pano(41.4, 47.45, 4.34, 5.68, 0x6f6a5c, 0, 'cortina'); m.reticula(41.4, 47.45, 4.34, 5.66, 9, [], 0x2a2a2a, .02, .07) })

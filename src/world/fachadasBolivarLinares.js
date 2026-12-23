@@ -2,6 +2,7 @@ import { ventana } from './carpinteria'
 import { garabato, vano } from './potosiNorteCasas'
 import { volumen, dosAguas, ventanaReja, suelo, hierro } from './colegiosPiezas'
 import { contorno, lienzo, tapa, corrida, barrotes, mata, mancha, hojaPintada } from './piezasBolivarOeste'
+import { cespedVivo, mataViva } from './jardinFachada'
 
 // Fachadas singulares de la Bolívar entre Petot y Baptista. El tramo
 // Petot–Linares no tiene panorámicas propias: se lee en escorzo desde las
@@ -50,7 +51,7 @@ function galeriaPetotBolO(g,detalle){
       const s=g.plano(...muro[1],...muro[2])
       s.mosaico(s.W/2,.5,.02,s.W,1,0xa9a79c,'piedra',.8,.4)
       s.box(s.W/2,H+.35,-.3,1.3,.7,.2,blanco)
-      for(const [a,b] of [[4.6,1.4],[6.2,.9],[8.6,.6]])mancha(g,a,3.5,b*1.3,.8,0x8f8d86,v+.012)
+      for(const [a,b] of [[4.6,1.4],[6.2,.9],[8.6,.6]])mancha(g,a,3.5,b*1.1,.7,0xa5a198,v+.012)
     }else{
       volumen(g,c,W,-.02,-4,0,H,blanco)
       box(W/2+1,H+.02,-2,W-2,.1,4,0xcfcabd)
@@ -197,9 +198,7 @@ function rosaPasajeBolO(g,detalle){
     // Macetones con arbustos.
     for(const [a,r,h] of [[3.4,.55,2.1],[5.2,.7,2.4],[7.2,.6,1.9]]){
       box(a,.28,.42,.62,.56,.5,0xb7ad9c)
-      g.round(a,.5,1.2,.4,.05,0x5b4a38,.05,5)
-      g.round(a,1.1,h*.75,.36,r*.5,0x5f7040,r*.62,7)
-      g.round(a,h*.75,h,.36,r*.62,0x66794a,r*.2,7)
+      mataViva(g,a,.52,.4,r*.8,h-.5)
     }
   }
   // Chaflán: ventanal de cinco paños arriba y ventana en la planta baja.
@@ -251,9 +250,10 @@ function chaleBolivarBolO(g,detalle){
     // Jardinera de piedra al borde de la vereda y césped.
     box(fin/2,.28,-.16,fin,.56,.32,0xb39b7c)
     suelo(g,0,fin,-.32,f-.8,.1,0x6f7d48)
+    cespedVivo(g,0,fin,-.34,f-.8,.1,0x6f7d48)
     mata(g,1.2,-.75,.7,3.4,0x4c6238)
     mata(g,2.5,-.8,.75,3,0x55693c)
-    mata(g,8.6,-.75,.55,1.5,0xc4a92e)
+    mata(g,8.6,-.75,.5,1.2,0x5a6d3c,0xd9b23a)
     mata(g,m+1.5,-.9,.6,1.8,0x5a6d3c)
   }else{
     for(const y of [4.15,4.75,5.35,5.95,6.5])panel(m/2,y,v+.012,m,.05,listel)
@@ -479,6 +479,7 @@ function chaleOcreBolO(g,detalle){
     dosAguas(g,m,W-.1,f-.9,fondo,H,1.35,0xb08a5c,{vuelo:.5})
     volumen(g,m+.4,W-.4,fondo+.5,fondo-3,0,4.7,0xd3c6ac)
     suelo(g,0,W,-.3,f-.9,.09,0x7f8a52)
+    for(const [a0,a1] of [[.2,8.6],[10.1,W-.1]])cespedVivo(g,a0,a1,-.34,f-.9,.09,0x7f8a52)
     suelo(g,8.7,10,-.05,f-.9,.12,0xb7ab98)
     // Murete, pilares y copas de piedra.
     for(const [a0,a1] of [[.1,8.5],[10.1,W]])box((a0+a1)/2,.4,-.17,a1-a0,.8,.3,piedra)

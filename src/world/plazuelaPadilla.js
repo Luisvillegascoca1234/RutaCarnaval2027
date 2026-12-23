@@ -51,23 +51,24 @@ function balaustrada({viga,caja},a,b,y=.315){
   })
 }
 function parterre(g,ring,r){
-  const {paño,globo,viga}=g
-  const tinte=r()<.5?0x798649:0x819452
+  const {viga,verde}=g
+  verde.parche(ring.map(([x,z])=>[x,.24,z]),{desgaste:.16+.26*r(),seco:.28+.42*r(),maleza:.03,troncos:arboles.map(([x,z])=>[x,z,1.15])})
   const [cx,cz]=[0,1].map(k=>ring.reduce((s,t)=>s+t[k],0)/ring.length)
   for(let i=0;i<ring.length;i++){
     const a=ring[i],b=ring[(i+1)%ring.length]
     const u=[a[0],.227,a[1]],v=[b[0],.227,b[1]]
-    paño(u,v,[cx,.227,cz],[cx,.227,cz],tinte)
     viga(u,v,.216,0xcebea4)
     balaustrada(g,a,b)
-    const plantar=i%2===0
-    fila(a,b,plantar?.774:1.24,(x,z,j)=>{
-      const k=.32+r()*.156
-      const px=x+(cx-x)*.145,pz=z+(cz-z)*.145
-      if(plantar) globo(px,.435,pz,k,j%2?0x5c7639:0x6d813b,k*.91)
+    // Dos lados llevan seto bajo de tijera, partido y con alguna mata
+    // suelta; los otros dos, macizos de flor.
+    const plantar=i%2===0,L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L
+    fila(a,b,plantar?1.62:1.36,(x,z,j)=>{
+      const px=x+(cx-x)*.145+ux*.5,pz=z+(cz-z)*.145+uz*.5
+      if(!plantar)verde.flores(px,.23,pz,.3+.12*r(),.36+.12*r(),[0xd9b23f,0xc4494a,0xdba0a4,0xe2dccb][(i*3+Math.floor(j/3))%4])
+      else if(j%5===3)verde.vaso(px,.21,pz,.8+.35*r())
       else {
-        globo(px,.383,pz,k*.653,0x708547,.197)
-        for(let m=0;m<3;m++)globo(px+.135*sin(m*2.12),.572+.081*r(),pz+.131*cos(m*2.12),.071,j%3?0xf3c251:0xcf4e53)
+        const l=.62+.2*r()
+        verde.seto([px-ux*l,.21,pz-uz*l],[px+ux*l,.21,pz+uz*l],.5+.12*r(),.48+.18*r(),{especie:'ligustro'})
       }
     })
   }
@@ -161,12 +162,12 @@ function cisne(g,x,z){
   viga([x,3.796,z-.788],[x,3.682,z-1.075],.066,c)
 }
 function monumento(g,x,z){
-  const {caja,globo,viga,tubo,paño}=g
+  const {caja,globo,viga,tubo,paño,verde}=g
   const piedra=0x918779,gris=0xb4a99b,bronce=0x715c3a,luz=0x9d8353,sombra=0x51442e
   // Delante de la jardinera rectangular la bordura deja pasar a pie
   // entre las cabinas de Entel y los asientos de la calle Bolívar.
   caja(x,.231,z,9.081,.243,8.537,0xb6a48d)
-  caja(x,.371,z,8.751,.074,8.211,0x647644)
+  verde.lecho([[x-4.3,.36,z-4.05],[x+4.3,.36,z-4.05]],[[x-4.3,.36,z+4.05],[x+4.3,.36,z+4.05]],{desgaste:.2,seco:.3})
   for(const k of lados){
     balaustrada(g,[x+4.39*k,z-4.156],[x+4.39*k,z+4.156],.412)
     balaustrada(g,[x-4.39,z+4.156*k],[x+4.39,z+4.156*k],.412)

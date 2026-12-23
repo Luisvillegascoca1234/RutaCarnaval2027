@@ -139,7 +139,7 @@ function mensula({ quad, box }, x, D, c) {
 function cuerpo(g, detalle, o) {
   const { W, H } = g, { cuerpos, vanos, c, mad, piedra, corn, claves, mensulas, pie } = o
   const planos = { cuerpos, W }, plano = x => cuerpos.some(([p, q]) => x > p && x < q) ? R + P : R
-  const entera = planta(planos), friso = 0xe7e5de, gris = 0xb9bab4
+  const entera = planta(planos), friso = 0xdcdad3, gris = 0xb9bab4
   if (!detalle) {
     for (const t of planta(planos, vanos.map(v => [v.a0, v.a1]))) for (let i = 0; i < t.length - 1; i++) aspero(g, t[i](0), t[i + 1](0), .05, .05, c)
     moldura(g, planta(planos, vanos.filter(v => v.y0 < .5).map(v => [v.a0, v.a1])), [[.045, .03], [.045, .8], [.085, .84], [.085, .9], [0, zoc + .02]], SILLAR | piedra)
@@ -235,7 +235,7 @@ function bahiasSpiedo(g, detalle) {
 
 // Tramo blanco: despiece azul en las llagas, puerta de la peluquería y rótulos.
 function bahiasFavio(g, detalle) {
-  const { W, box, panel, line, label } = g, c = 0xe9eaea, mad = 0x31508c, linea = 0x4d82b2
+  const { W, box, panel, line, label } = g, c = 0xdbdcdc, mad = 0x31508c, linea = 0x4d82b2
   const cuerpos = [[0, 3.98], [5.72, W]], x1 = 1.99, x2 = 7.42, xp = 4.84
   const triples = [...triple(x1), ...triple(x2)]
   const puerta = {

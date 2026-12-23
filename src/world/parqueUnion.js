@@ -167,13 +167,13 @@ function bordes(p,fn){
   for(let j=0;j<p.length;j++)fn(p[j],p[(j+1)%p.length])
 }
 function macizo(g,ring,k){
-  const {caja,paño,viga,globo}=g
+  const {caja,paño,viga,globo,verde}=g
   const x0=ring.reduce((a,p)=>a+p[0],0)/ring.length
   const z0=ring.reduce((a,p)=>a+p[1],0)/ring.length
-  const y=nivel+.129,c=k%2?0x80944d:0x778e44
+  const y=nivel+.129,mezcla={desgaste:.18+k%4*.07,seco:.3+k*5%7*.06}
+  verde.parche(ring.map(([x,z])=>[x,y,z]),{...mezcla,troncos:arboles.map(([x,z])=>[x,z,1.2])})
   bordes(ring,(a,b)=>{
     const p=(v,h)=>[v[0],h,v[1]]
-    paño(p(b,y),p(a,y),[x0,y,z0],[x0,y,z0],c)
     const y1=y+.327
     viga(p(a,y-.013),p(b,y-.013),.184,k%3?0xd79a59:0xc8784c)
     // Reja de perfiles verdes y postes amarillos.
@@ -185,12 +185,16 @@ function macizo(g,ring,k){
       if(!par)globo(x,y+.439,z,.021,verja,.054)
     })
   })
-  if(k===11)for(let i=0;i<39;i++)globo(x0+1.591*cos(i*2*PI/39),y+.187,z0+1.591*sin(i*2*PI/39),.188,0xb2be49,.255)
-  else for(let i=0;i<9;i++){
-    const a=i*2.399,giro=sin(i*8.734)*.124
-    const x=x0+cos(a)*i*.157,z=z0+sin(a)*i*.116
-    globo(x,y+.185+giro,z,.445,i%2?0x476a3d:0x5f7a35,.387)
-    globo(x+.124,y+.485+giro,z,.078,i%3?0xf1deab:0xc5686a)
+  if(k===11)for(let i=0;i<14;i++){
+    const q=t=>[x0+1.55*cos(t*PI/7),y-.02,z0+1.55*sin(t*PI/7)]
+    verde.seto(q(i),q(i+1.04),.34,.32+.05*sin(i*2.1),{especie:'boj'})
+  }
+  else for(let i=0;i<7;i++){
+    // El macizo del centro mezcla mata suelta, bola de tijera y flor.
+    const a=i*2.399+k,x=x0+cos(a)*(.25+i*.19),z=z0+sin(a)*(.2+i*.15),t=(i+k)%4
+    if(t===0)verde.recortado(x,y-.02,z,[.46,.74,.44],{especie:'ligustro',giro:i})
+    else if(t===2)verde.flores(x,y-.01,z,.36,.44,[0xe6d3a0,0xc5686a,0xd9b23f][(i+k)%3])
+    else verde.vaso(x,y-.02,z,.75+.13*i%.5)
   }
 }
 
@@ -298,17 +302,17 @@ const colores=[
   [0xd2333a,0xe8e7de],[0xf8f6ea,0x2b7248],[0xd9bc49,0x309053],
 ]
 function escudo(g) {
-  const {viga,tubo,paño,caja,globo}=g
+  const {viga,tubo,paño,caja,globo,verde}=g
   const s=puntoMedio, d=26.85
   const p=(i,h)=>[s+7.586*cos(i*PI/28),nivel+h,d-6.825*sin(i*PI/28)]
   for(let i=0;i<28;i++){
-    paño(p(i,.811),p(i+1,.811),[s,nivel+.811,d],[s,nivel+.811,d],0x6d873d)
     paño(p(i,.811),p(i+1,.811),p(i+1,0),p(i,0),0xb46044)
     viga(p(i,.835),p(i+1,.835),.137,ocre)
     viga(p(i,.173),p(i+1,.173),.163,rojo)
     viga(p(i,1.192),p(i+1,1.192),.028,verja)
     viga(p(i,.841),p(i,1.209),.035,verja)
   }
+  verde.parche(Array.from({length:15},(_,i)=>p(i*2,.8)),{desgaste:.12,seco:.25,bombeo:.01})
   caja(s,nivel+.401,d,15.16,.802,.198,0xcf885a)
   // Relieve policromo rodeado de palmas y pares de banderas.
   const y=nivel+.895
@@ -340,7 +344,7 @@ function escudo(g) {
 }
 
 function vivero(g,s,d){
-  const {caja,viga,tubo,globo,paño}=g
+  const {caja,viga,tubo,paño,verde}=g
   const r=random(Math.round(d*2273))
   caja(s+.632,1.456,d,1.36,2.663,3.3,0x426e58)
   for(const k of dos){
@@ -360,8 +364,8 @@ function vivero(g,s,d){
       const x=s-.962+i*.338,z=d+(j-3)*.438,h=.184+r()*.181
       tubo(x,y+h*.5,z,.15,h,0xb86741)
       tubo(x,y+h,z,.174,.06,0xdf8655)
-      globo(x,y+h+.163,z,.191,j%3?0x6d873c:0x365d37,.182+r()*.13)
-      for(const k of dos) globo(x+.067*k,y+h+.38,z+r()*.134,.069,[0xc64f75,0xede8cf,0xf1bd5e][j%3])
+      if(j%3)verde.mata(x,y+h,z,.2+r()*.2,{hojas:5})
+      else verde.flores(x,y+h-.02,z,.17,.27,[0xc64f75,0xe3dccb,0xd9b23f][(i+j/3)%3])
     }
   }
 }

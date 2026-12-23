@@ -183,19 +183,6 @@ function vidrioMurguia(g,detalle) {
   }
 }
 
-function coca(g,detalle) {
-  const {W,H,panel,band,label}=g
-  if(!detalle) {
-    band(H-.13,.22,.237,0xcf594a)
-    band(H-.921,.192,.198,0xa92324)
-    band(1.602,3.122,.026,0xb72829)
-    for(let i=0;i<4;i++)panel(W/2,.743+i*.691,.034,W,.019,0x862e29)
-  }else {
-    label('Coca-Cola',W/2,1.831,.056,W*.861,.612,cal)
-    g.line(W*.155,1.322,W*.844,1.526,.059,.081,cal)
-  }
-}
-
 function joyas(g,detalle){
   const {W,H,panel,label,band}=g
   plantaBaja(g,detalle)
@@ -210,5 +197,5 @@ function joyas(g,detalle){
 
 export const edificiosPotosi={
   anamar, salon, karaoke:industriales,sillares:industriales,
-  rtx:industriales,ladrilloMier,joyeria:ladrilloMier,union:farmacia,vidrioMurguia,coca,joyas,
+  rtx:industriales,ladrilloMier,joyeria:ladrilloMier,union:farmacia,vidrioMurguia,joyas,
 }

@@ -109,7 +109,7 @@ const redonda = (obstaculo) => {
   }
 }
 // Jardín triangular de la avenida Tacna, visto entre las casas.
-const jardin = (puntos, arboles) => (_, arbol) => { for (const [s, d, h] of arboles) arbol(s, d, h, 'bare'); return ({ paño }) => suelo(paño, puntos, .2, 0x8f8c62) }
+const jardin = (puntos, arboles) => (_, arbol) => { for (const [s, d, h] of arboles) arbol(s, d, h, 'bare'); return ({ verde }) => verde.parche(puntos.map(([s, d]) => [s, .2, d]), { desgaste: .48, seco: .8, maleza: .06, troncos: arboles.map(([s, d]) => [s, d, 1.5]) }) }
 
 // Un palo no pisa la calzada: si su sitio cae fuera de la acera o en el mismo
 // bordillo, se arrima a la fachada lo justo. Sin acera cerca se queda donde está.

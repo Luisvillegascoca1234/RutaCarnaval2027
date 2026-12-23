@@ -1,5 +1,8 @@
 import { garabato } from './potosiNorteCasas'
 import { volumen, dosAguas, chapa } from './colegiosPiezas'
+import { chorretes } from './calvas'
+import { desconches } from './desconche'
+import { REVOQUE_VIEJO } from './materia'
 
 // Colegio Santa María Magdalena Postel, Murguía frente al parque Postel.
 // El antiguo internado del Colegio Alemán sobre Sucre, entre Petot y
@@ -8,7 +11,7 @@ import { volumen, dosAguas, chapa } from './colegiosPiezas'
 // junto a la esquina y el mismo alero continuo dando la vuelta a Petot),
 // el muro alto de la portada con rótulo y escudo, y la bóveda del auditorio.
 const crema=0xe6dfd0, marco=0x363b33, zocalo=0x5c5850, vidrio=0x6e766b, cristal=0x394448
-const paredPortada=0xa99d88
+const paredPortada=0x93836d
 
 function postelAulas(g,detalle){
   const {W,box,panel,quad}=g, H=9.9, a0=1.5, a1=22.0, f=-1.2, d1=-13.2
@@ -64,6 +67,7 @@ function postelAulas(g,detalle){
     // Muro de enlace nivelado con la altura real de postelPortada (desnivel -1,89 m).
     volumen(g,a1,W,0,-.38,0,4.35,paredPortada)
     box((a1+W)/2,4.41,-.19,W-a1+.04,.12,.46,0x958974)
+    g.panel((a1+W)/2,.745,.012,W-a1,1.49,REVOQUE_VIEJO|0x756b60); box((a1+W)/2,1.53,.006,W-a1,.07,.05,0xb3a994)
     return
   }
   // Retícula fina de bloques de vidrio y carpinterías en ambas caras.
@@ -99,7 +103,12 @@ function postelPortada(g,detalle){
     volumen(g,puerta+2.1,W,0,-.38,0,h,paredPortada)
     volumen(g,puerta-2.1,puerta+2.1,0,-.38,3.35,h,paredPortada)
     box(W/2,h+.06,-.19,W+.04,.12,.46,0x958974)
-    box(W/2,.2,.02,W,.4,.05,0x7d7260)
+    // Tierra parda arriba; abajo, sillares grises bajo una junta clara.
+    for(const [a,b] of [[0,puerta-2.45],[puerta+2.45,W]]){
+      panel((a+b)/2,1.68,.012,b-a,3.36,REVOQUE_VIEJO|0x756b60)
+      box((a+b)/2,3.4,.006,b-a,.07,.05,0xb3a994)
+    }
+    panel(W/2,h-.35,.012,W,.7,REVOQUE_VIEJO|0x7d6d5a)
     // Machones enchapados de piedra a los lados de la reja.
     for(const s of [-1,1])volumen(g,puerta+s*2.1-.32,puerta+s*2.1+.32,.18,-.5,0,3.5,0x857c6f)
     panel(puerta,1.66,-.3,3.6,3.3,0x2a2826,'metal')
@@ -127,6 +136,15 @@ function postelPortada(g,detalle){
   ring(puerta,5.5,.06,0,0,.34,0xd7c48d,14)
   ring(puerta,5.5,.07,.18,.22,.05,0x23292b,14)
   for(let x=puerta-1.7;x<puerta+1.75;x+=.17)panel(x,1.66,-.26,.03,3.3,0x3a3836)
+  desconches(g,.3,puerta-2.6,3.6,h-.2,46,0x7b6b57,.018)
+  desconches(g,puerta+2.6,W-.3,3.6,h-.2,34,0x7b6b57,.018)
+  chorretes(g,.2,W-.2,h-.02,26,.9,0x74654f,.024)
+  for(const [a,b] of [[0,puerta-2.45],[puerta+2.45,W]])for(let j=0;j<6;j++){
+    if(j)g.line(a,j*.56,b,j*.56,.0165,.014,0x5d544a)
+    for(let x=a+.3+(j%2)*.55;x<b-.2;x+=1.1)panel(x,j*.56+.28,.0165,.013,.55,0x61584d)
+  }
+  // Cal a trozos donde se borraron pintadas.
+  desconches(g,.6,puerta-2.7,1.2,2.6,30,0x8d8478,.021)
   for(const [a,b,y,c] of [[1,6,.9,0x2a2a2e],[6.6,12.2,1.05,0x3a3a3a],[19.4,25.8,.82,0x2b2b31],[26,29.4,1.2,0x5a5a62]])
     garabato(g,a,b,y,c,.022)
   for(const x of [18.2,20.6,23,25.4,27.8])g.panel(x,7.05,-3.17,1.1,.55,0x3a4446,'cristal')

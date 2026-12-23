@@ -1,5 +1,6 @@
 import { rejas, seto } from './edificiosPagador'
 import { cal, oscuro, gris, hierro, lados, kiosco } from './octubreNortePiezas'
+import { cespedVivo } from './jardinFachada'
 
 const verde = 0x275347,
   bordo = 0x734132,
@@ -79,6 +80,7 @@ function jardinMaterno(g, detalle) {
       box(a + ancho / 2, 0.586, -0.165, ancho, 1.044, 0.353, 0x928471)
       box(a + ancho / 2, 1.062, -0.122, ancho, 0.095, 0.429, 0x897864)
       box(a + ancho / 2, 0.239, -1.842, ancho, 0.067, 3.077, 0x89835c)
+      cespedVivo(g, a, a + ancho, -0.36, -3.37, 0.265, 0x89835c, 0.265, a + ancho > W - 1 ? 0.8 : 0)
       for (let j = 0; j <= n; j++) {
         const p = a + 0.192 + ((ancho - 0.384) * j) / n
         box(p, 1.81, -0.146, 0.349, 1.689, 0.377, cal)

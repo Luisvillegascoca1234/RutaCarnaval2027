@@ -2,6 +2,7 @@ import { ventana } from './carpinteria'
 import { rotonda } from './esquinaCircular'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, nogal, lados, garabato, vano, zocalo, cipres } from './potosiNorteCasas'
+import { setoVivo } from './jardinFachada'
 
 // Las esquinas del pasaje con Sotomayor tienen sólo una reja sobre un
 // antepecho bajo de piedra. La casa está retirada hacia el jardín.
@@ -210,7 +211,7 @@ function jardinOrtu(g,detalle){
     if(p.columpio){
       columpio(g,a+w*.209)
       box(a+w*.764,1.058,-.241,1.555,.256,.38,0x745238)
-      for(let j=0;j<13;j++)g.round(a+w*.681+j*.101,1.18,1.271+g.r()*.178,-.223,.078,j%3?0x487035:0xc25247,.059,6)
+      for(let j=0;j<5;j++)g.planta('flores',[[a+w*.72+j*.27,1.17,-.235]],.15,.3,0xc25247)
     }
     if(p.planta)cipres(g,a+w*.789,d*.656,3.063,.882)
   }
@@ -345,8 +346,7 @@ function policlinicoOrtu(g,detalle){
     box(ancho/2,H-.705,-3.272,ancho,.086,1.273,0xe5e6d7)
     box(ancho/2,H-.299,-2.646,ancho,.038,.039,0x32746a)
     cipres(g,inicio-2.43,-1.667,6.379,1.22)
-    box(ala.W*.415,.631,-1.637,ala.W*.742,.947,.956,0x84855b)
-    for(let i=0;i<21;i++)g.round(ala.W*(.051+i*.034),.591,1.09+g.r()*.383,-1.203,.305,i%3?0x858855:0x708459,.239,5)
+    setoVivo(ala,ala.W*.044,ala.W*.786,.15,-1.55,.96,1.16,{especie:'ligustro'})
   }
   for(const y of [2.588,6.244]){
     const n=10

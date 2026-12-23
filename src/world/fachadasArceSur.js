@@ -1,7 +1,11 @@
+import { REVOQUE_VIEJO } from './materia'
+import { chorretes } from './calvas'
+import { desconches } from './desconche'
 import { aNivel } from './puertasEnCuesta'
 import { casaJunM, eje } from './piezasJuninMercado'
 import { tinte, vano } from './mierPetotPiezas'
 import { caja } from './piezasBolivarEste'
+import { mataViva, setoVivo } from './jardinFachada'
 
 // Manzanas al oeste del hospital y vía de atrás (ver arceSur.js y
 // fuentes-centro.md). `a` va de izquierda a derecha mirando desde la calle y
@@ -18,6 +22,7 @@ export const correr = (g, dd, da = 0, dy = 0) => {
     round: (a, lo, hi, d, ...r) => g.round(a + da, lo + dy, hi + dy, d + dd, ...r),
     line: (a, y, b, t, d, ...r) => g.line(a + da, y + dy, b + da, t + dy, d + dd, ...r),
     label: (t, a, y, d, ...r) => g.label(t, a + da, y + dy, d + dd, ...r),
+    planta: (que, p, ...r) => g.planta(que, p.map(([a, y, d]) => [a + da, y + dy, d + dd]), ...r),
     quad: (...q) => g.quad(...q.slice(0, 4).map(([a, y, d]) => [a + da, y + dy, d + dd]), q[4]),
   }
 }
@@ -77,8 +82,10 @@ export function corrida(g, detalle, a0, a1, y0, y1, d, n, marco, { tela = visill
   for (const v of [y0, y0 + (y1 - y0) * medio, y1]) panel(m, v, d + .052, L, .055, marco)
 }
 
-// Follaje: una masa interior en sombra y hojas sueltas alrededor.
-export function mata(g, detalle, x, y0, d, r, h, c = 0x56683a, flor) {
+export const mata = (g, detalle, ...resto) => detalle || mataViva(g, ...resto)
+
+// Follaje de árbol: una masa interior en sombra y hojas sueltas alrededor.
+function follaje(g, detalle, x, y0, d, r, h, c = 0x56683a, flor) {
   const { round, quad, r: al } = g, perfil = (v) => r * Math.sin(Math.PI * (.2 + .72 * v)) ** .7
   if (!detalle) {
     for (const [v0, v1, k] of [[0, .3, .62], [.3, .62, .74], [.62, .86, .84], [.86, 1, .92]]) round(x, y0 + v0 * h, y0 + v1 * h, d, perfil(v0) * .8, tinte(c, k), v1 === 1 ? r * .1 : perfil(v1) * .8, 9)
@@ -96,12 +103,12 @@ export function copa(g, detalle, x, y0, d, h, r, c = 0x5d7040) {
     g.round(x, y0, y0 + h * .5, d, .15, 0x6d5b49, .09, 7)
     for (const s of lados) g.line(x, y0 + h * .34, x + s * r * .55, y0 + h * .62, d, .1, 0x6d5b49)
   }
-  for (const [u, v, w, k, m, t] of [[0, 0, .42, .78, .58, 1], [.62, .28, .38, .55, .4, .92], [-.6, -.22, .4, .55, .42, 1.06], [.12, -.6, .46, .5, .38, .96], [-.24, .6, .36, .48, .36, 1.02]]) mata(g, detalle, x + r * u, y0 + h * w, d + r * v, r * k, h * m, tinte(c, t))
+  for (const [u, v, w, k, m, t] of [[0, 0, .42, .78, .58, 1], [.62, .28, .38, .55, .4, .92], [-.6, -.22, .4, .55, .42, 1.06], [.12, -.6, .46, .5, .38, .96], [-.24, .6, .36, .48, .36, 1.02]]) follaje(g, detalle, x + r * u, y0 + h * w, d + r * v, r * k, h * m, tinte(c, t))
 }
 // Conífera alta de copa irregular, de verde oscuro.
 export function conifera(g, detalle, x, d, h, r, c = 0x42553a) {
   if (!detalle) g.round(x, 0, h * .8, d, .34, 0x6a5747, .1, 8)
-  for (const [u, v, w, k, m] of [[.1, .1, .2, 1, .3], [-.5, .3, .32, .7, .3], [.5, -.3, .38, .72, .3], [0, 0, .45, .82, .32], [-.3, -.3, .58, .55, .26], [.26, .24, .64, .5, .26], [0, 0, .76, .4, .26]]) mata(g, detalle, x + r * u, h * w, d + r * v, r * k, h * m, tinte(c, .9 + .25 * w))
+  for (const [u, v, w, k, m] of [[.1, .1, .2, 1, .3], [-.5, .3, .32, .7, .3], [.5, -.3, .38, .72, .3], [0, 0, .45, .82, .32], [-.3, -.3, .58, .55, .26], [.26, .24, .64, .5, .26], [0, 0, .76, .4, .26]]) follaje(g, detalle, x + r * u, h * w, d + r * v, r * k, h * m, tinte(c, .9 + .25 * w))
 }
 
 // Hiladas de ladrillo gambote con estructura de hormigón: [a0, a1, y0, y1].
@@ -224,13 +231,10 @@ function voladaArcS(g, detalle) {
   if (!detalle) {
     caja(g, a0, a1, 2.95, 6, 0, d, blanco)
     caja(g, a0 - .1, a1 + .1, 5.92, 6.2, -.2, d + .22, 0xa9635a); panel(m, 6.02, d + .225, L + .2, .1, 0x8f4f48)
-    for (let i = 0; i < n; i++) panel(a0 + (i + .5) * L / n, 3.62, d + .012, L / n - .36, .82, 0x9a7a77)
+    for (let i = 0; i < n; i++) panel(a0 + (i + .5) * L / n, 3.62, d + .012, L / n - .36, .82, REVOQUE_VIEJO | 0x9a7a77)
     box(m, 4.2, d + .05, L, .12, .12, 0xf6f4ee)
     // Ménsulas en cuña bajo el vuelo.
     for (let a = S(s0) + .7; a < S(s1); a += 2.6) for (const e of lados) quad([a + e * .07, 2.95, .02], [a + e * .07, 2.95, d - .1], [a + e * .07, 2.62, .02], [a + e * .07, 2.62, .02], 0xb7ab92)
-  } else {
-    // Granulado del revoque.
-    for (let i = 0; i < n * 60; i++) panel(a0 + .3 + g.r() * (L - .6), 3.26 + g.r() * .7, d + .016, .05, .035, i % 2 ? 0xb58a86 : 0x85595a)
   }
   corrida(g, detalle, a0 + .12, a1 - .12, 4.32, 5.78, d, Math.round(L / .72), 0x8f4a42, { medio: .4 })
 }
@@ -284,14 +288,14 @@ function chaletArcS(g, detalle) {
     }
     // Cobertizo de calamina amarillenta sobre la cochera.
     quad([S(36.2), 2.98, -.1], [S(42.4), 2.98, -.1], [S(42.4), 3.35, -4.9], [S(36.2), 3.35, -4.9], 0xc9b67a)
-    caja(g, S(36.2), S(38.4), .3, 2.62, -.75, -.32, 0x4c6030)
+    setoVivo(g, S(36.2), S(38.4), .1, -.56, .5, 2.55)
     return
   }
   // Tablillas: líneas de sombra corridas.
   for (const [s0, s1, d, h] of bloques) {
     for (let y = .5; y < h - .7; y += .2) panel((S(s0) + S(s1)) / 2, y, d + .012, S(s1) - S(s0), .035, 0x8f908c)
     for (let a = S(s0) + .16; a < S(s1); a += .32) panel(a, h - .34, d + .085, .02, .52, 0xe3c4bb)
-    for (let k = 0; k < (s1 - s0) * 7; k++) panel(S(s0) + r() * (S(s1) - S(s0)), h - .56 + r() * .44, d + .084, .09, .06, r() > .5 ? 0xd8a99e : 0xad7468)
+    desconches(g, S(s0), S(s1), h - .58, h - .1, (s1 - s0) * 3, 0xd8a99e, d + .088)
   }
   vano(correr(g, -4.4), true, ventanaFondo)
   box(S(32.6), 2.4, -4.3, .1, 3.2, .1, 0xd9d8d2)
@@ -305,9 +309,8 @@ function chaletArcS(g, detalle) {
   for (let a = S(28.75); a < S(31.4); a += .11) panel(a, 1.3, -.12, .02, 2.4, negro)
   for (let a = S(38.85); a < S(41.6); a += .24) panel(a, 1.32, -.09, .025, 2.46, 0x4a4d52)
   for (let a = S(36.3); a < S(42.4); a += .3) quad([a, 3.03, -.08], [a + .12, 3.03, -.08], [a + .12, 3.38, -4.9], [a, 3.38, -4.9], 0xa8965e)
-  // Rosales y las hojas del seto que asoman entre los barrotes.
-  for (const s of [32.2, 32.9, 33.7]) mata(g, true, S(s), .7, -.8, .42, .95, 0x4f6a3c, 0xd98a96)
-  for (let k = 0; k < 170; k++) { const x = S(36.2) + r() * (S(38.4) - S(36.2)), y = 1 + r() * 1.64, t = r() * 3; quad([x, y, -.29], [x + .08 * Math.cos(t), y + .08 * Math.sin(t), -.27], [x + .1, y + .1, -.28], [x - .05, y + .07, -.3], tinte(0x5f7a3a, .7 + .6 * r())) }
+  // Rosales entre los barrotes.
+  for (const s of [32.2, 32.9, 33.7]) mataViva(g, S(s), .3, -.8, .5, 1.25, 0x4f6a3c, 0xd98a96)
   line(S(29.7), 2.05, S(29.7), 2.3, -.05, .03, 0xc9a94a)
 }
 
@@ -317,7 +320,8 @@ function corralArcS(g, detalle) {
   const { panel, box, r } = g, S = eje(g), [s, b, h] = g.p.oxido, x = S(s)
   if (!detalle) { panel(x, h / 2, .02, b + .1, h + .04, 0x3a2a26); panel(x, h / 2 + .04, .03, b, h - .06, 0x9c4c45); box(x, h + .05, .1, b + .3, .1, .2, 0xb9ae98); return }
   for (let k = 0; k * .1 < b; k++) panel(x - b / 2 + k * .1, h / 2, .036, .035, h - .08, 0x7d3a35)
-  for (let k = 0; k < 60; k++) panel(x + (r() - .5) * (b - .2), .1 + r() * (h - .3), .04, .03 + .06 * r(), .12 + .5 * r(), r() > .35 ? 0xb9aaa0 : 0x6f3a33)
+  desconches(g, x - b / 2, x + b / 2, .1, h - .1, 20, 0xa3685f, .041)
+  for (const [y, n, l] of [[h - .06, 22, .9], [h * .66, 16, .7], [.25, 14, .2]]) chorretes(g, x - b / 2, x + b / 2, y, n, l, 0x6a352c, .0475)
   for (const y of [.25, h * .66]) panel(x, y, .044, b, .06, 0x8a5a50)
 }
 
@@ -335,7 +339,7 @@ function cercoArcS(g, detalle) {
     for (let i = 0; i <= n; i++) box(a0 + i * (a1 - a0) / n, H / 2, .04, .22, H, .12, 0xa79a8a)
     return
   }
-  for (let k = 0; k < 26; k++) panel(a0 + r() * (a1 - a0), .5 + r() * .9, .02, .25 + .5 * r(), .1 + .25 * r(), r() > .5 ? 0xae9886 : 0x86705f)
+  desconches(g, a0, a1, .1, 1.42, 50, 0x86705f, .015); desconches(g, a0, a1, .4, 1.42, 26, 0xae9886, .024)
   for (const s of g.p.carteles || []) { const x = S(s); panel(x, 1.5, .024, .42, .58, 0xe6e2d8); panel(x, 1.68, .028, .34, .08, 0xb0524a); for (const y of [1.55, 1.46, 1.37]) panel(x, y, .028, .32, .03, 0x7d7a74) }
 }
 
@@ -354,8 +358,7 @@ function armazonArcS(g, detalle) {
 // Galpón largo de la vía: muro bajo, portones y un hastial de calamina.
 function galponArcS(g, detalle) {
   casaArcS(g, detalle)
-  const { panel, W, H, r } = g
-  if (detalle) for (let k = 0; k < W * 1.6; k++) panel(r() * W, .3 + r() * (H - .6), .018, .1 + .4 * r(), .06 + .2 * r(), tinte(g.p.color, r() > .5 ? .86 : 1.1))
+  if (detalle) desconches(g, .1, g.W - .1, .2, g.H - .3, g.W * 2.4, tinte(g.p.color, .86), .018)
 }
 
 export const fachadasArceSur = { casaArcS, voladaArcS, tresPisosArcS, chaletArcS, corralArcS, cercoArcS, armazonArcS, galponArcS }

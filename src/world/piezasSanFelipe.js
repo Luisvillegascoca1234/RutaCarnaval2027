@@ -2,6 +2,8 @@ import { casaCochaM } from './piezasCochabambaMercado'
 import { medido, tinte } from './piezasAyacuchoMercado'
 import { prisma } from './piezasSucreMontes'
 import { letraTigo } from './piezasPetotMercado'
+import { calvas as caido } from './calvas'
+import { parche } from './desconche'
 import ciudad from './startBlocks'
 import { originalRing } from './lineaMunicipal'
 
@@ -9,21 +11,20 @@ import { originalRing } from './lineaMunicipal'
 // de medido(): abscisas en metros desde el extremo izquierdo de la acera,
 // mirando desde la calle, tomadas de los alzados rectificados de 2015.
 export { medido, tinte } from './piezasAyacuchoMercado'
-export { almenas, calvas, cartela, cerco, chapas, cornisa, espigaAncha, juntas, letraTigo, medianera, papeles, paves, recercado, rejaLabrada, rejaTijera, tono, trapecio, verja, vidriera } from './piezasPetotMercado'
+export { almenas, cartela, cerco, chapas, cornisa, espigaAncha, juntas, letraTigo, medianera, papeles, paves, recercado, rejaLabrada, rejaTijera, tono, trapecio, verja, vidriera } from './piezasPetotMercado'
 export { arcoLadrillo, bloques, ola } from './piezasCocW'
 export { tejadillo } from './piezasCamachoMercado'
 export { prisma } from './piezasSucreMontes'
 
+// Revoque caído en un tramo del frente: pocas lagunas de borde natural.
+export const calvas = (e, a, b, y0, y1, n, c, d) => caido(e, a, b, y0, y1, n * 1.3, c, d)
+
 // La casa corriente por datos. Con nombre propio se queda en el bloque sur
 // y no obliga a cargar el del mercado.
-// Los parches de revoque salen de contorno mordido, no como rectángulos.
 export function casaSfeS(g, detalle) {
   casaCochaM(g, detalle)
   if (!detalle) return
-  for (const [f, y, w, h, c] of g.p.parches || []) {
-    const a = f * g.W, n = 14, q = (i) => { const t = Math.PI * 2 * i / n, k = Math.sin((i % n) * 7.3 + a * 3.1 + y * 5.7) * 43758.5, o = .78 + .3 * (k - Math.floor(k)), s = (v) => Math.sign(v) * Math.abs(v) ** .6; return [Math.min(g.W, Math.max(0, a + s(Math.cos(t)) * w * .52 * o)), Math.max(.06, y + s(Math.sin(t)) * h * .52 * o), .014] }
-    for (let i = 0; i < n; i++) g.quad([a, y, .014], [a, y, .014], q(i), q(i + 1), c)
-  }
+  for (const [f, y, w, h, c] of g.p.parches || []) parche(g, f * g.W, y, w * 1.1, h * 1.1, c, .014, f * 3 + y)
   // Grietas quebradas y adhesivos redondos de recarga.
   for (const L of g.p.grietas || []) for (let i = 1; i < L.length; i++) g.line(L[i - 1][0] * g.W, L[i - 1][1], L[i][0] * g.W, L[i][1], .02, i % 2 ? .022 : .014, 0x7d7364)
   for (const [f, y, rad, txt, c] of g.p.pegatinas || []) { g.ring(f * g.W, y, .13, 0, 0, rad, c, 14); g.label(txt, f * g.W, y - .04, .14, rad * 1.5, rad * .5, 0xf2f2ee) }

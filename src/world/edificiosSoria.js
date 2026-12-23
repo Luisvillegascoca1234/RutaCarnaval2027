@@ -3,6 +3,7 @@ import { ventana } from './carpinteria'
 import { antena } from './edificiosUniversidad'
 import { plantaBaja,banderola } from './localesCentro'
 import { rejas } from './edificiosPagador'
+import { mataViva } from './jardinFachada'
 
 const lados=[-1,1], cal=0xf4f0e5, marfil=0xeadabf, metal=0x453e36, azul=0x244b70
 const tricolor=[0xbf3036,0xf4c137,0x178651]
@@ -71,10 +72,8 @@ function multicentro(g,detalle){
     box(W*(.5+s*.28),10.728,.971,.039,.058,1.153,0xdcd6ca)
   }
   railing(W/2,.587,1.175,W-.092,1.009,0xb7b1a3,true)
-  for(let j=0;j<29;j++) {
-    const h=.222+.111*g.r()
-    box((j+.5)*W/29,.598+h,.85,.654,h*2,.466,j%2?0x506737:0x747b41)
-  }
+  // Plantas bajas en la jardinera, tras la baranda.
+  for(let j=0;j<18;j++)mataViva(g,(j+.5)*W/18,.6,.85,.27,.5+.2*g.r())
   for(let j=0;j<3;j++){
     const a=2.091+j*.898
     box(a,3.366,1.09,.045,6.508,.044,0xe2e2ce)

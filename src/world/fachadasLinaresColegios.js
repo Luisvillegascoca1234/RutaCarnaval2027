@@ -3,6 +3,7 @@ import { volumen, cuatroAguas, suelo } from './colegiosPiezas'
 import { lados, hierro, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { prisma, vidriera, cierro, ventanas } from './fachadasSucreColegios'
 import { mata } from './fachadasMurguiaColegios'
+import { cespedVivo } from './jardinFachada'
 
 // Linares entre Bolívar y Murguía y las dos esquinas de la calle, según
 // las panorámicas de agosto de 2015 (ver fuentes-centro.md). `a` va de
@@ -118,7 +119,7 @@ function ochavaNaranjaLin(g, detalle) {
 // Casona blanca de alero pintado: friso de estarcidos, canes blancos y
 // guardapolvos granates que abrazan la cabeza de cada balcón.
 function frisoLin(g, detalle) {
-  const { W, H, panel, box } = g, blanco = 0xf2f0ea, granate = 0x7a3f38
+  const { W, H, panel, box } = g, blanco = 0xf0eee8, granate = 0x7a3f38
   if (!detalle) {
     pano(g, 0, W, .05, 1.25, 0xb9ad9d, .012, 'piedra'); caja(g, 0, W, 1.22, 1.34, 0, .1, 0xc9beae)
     pano(g, 0, W, 6.35, 6.95, 0xdfe3dc, .012); caja(g, 0, W, 6.25, 6.35, 0, .12, 0xcfd3ca)
@@ -179,7 +180,7 @@ function salmonLin(g, detalle) {
 function labradaLin(g, detalle) {
   const { W, panel, box, quad, ring, r } = g, adobe = 0x9f8062, claro = 0xb39273, f = -2.8, n = 5
   if (!detalle) {
-    suelo(g, 0, W, -.1, f, .3, 0x7d8052)
+    suelo(g, 0, W, -.1, f, .3, 0x7d8052); cespedVivo(g, 0, W, -.2, f, .3, 0x7d8052)
     volumen(g, 0, W, f, -9, 0, 5.1, adobe); caja(g, 0, W, 4.05, 4.25, f, f + .2, claro); caja(g, 0, W, 5, 5.2, f - .3, f + .28, claro)
     volumen(g, 0, 3, -.2, f, 0, 4.6, 0xb79a7a)
     volumen(g, 0, W, .06, -.24, 0, .8, 0xa9927a)
@@ -238,7 +239,7 @@ function hastialLin(g, detalle) {
 // Casa de piedra laminada con balcón de esquina bajo aleros pardos y la
 // larga pestaña de teja que cubre los portones.
 function lajaLin(g, detalle) {
-  const { W, panel, box, railing } = g, laja = 0xa08c7c, crema = 0xecdfc4, pardo = 0x5b3a30
+  const { W, panel, box, railing } = g, laja = 0xa08c7c, crema = 0xe9dcc2, pardo = 0x5b3a30
   if (!detalle) {
     volumen(g, 0, W, -.15, -9, 0, 3.4, laja); volumen(g, .4, 7.6, -1.6, -9, 3.4, 5.9, crema); volumen(g, 7.6, W, -.3, -9, 3.4, 7.3, crema)
     volumen(g, .3, 7.8, -.1, -1.6, 3.35, 3.95, 0xb9a18e); volumen(g, 6.6, 7.7, -.4, -1.7, 3.9, 5.8, laja)
@@ -282,7 +283,7 @@ function quintaLin(g, detalle) {
     panel(p, 1.05, .07, 2.6, 2.1, sangre); arch(p, 2.1, .1, 1.3, .55, .05, blanco, sangre, 16, .03)
     panel(q, 1.35, .07, 2.3, 1.7, 0xa9a69b); arch(q, 2.2, .1, 1.15, .42, .05, blanco, 0x4a3330, 16, .03)
     volumen(g, 4.1, 15.4, .1, -.25, 0, .55, 0x7d5b55); for (const x of [6.9, 12.7]) { volumen(g, x - .32, x + .32, .15, -.45, 0, 1.75, 0x7d5b55); volumen(g, x - .4, x + .4, .22, -.52, 1.75, 1.92, blanco) }
-    suelo(g, 4.1, 15.4, -.2, f, .12, 0x7f8a55)
+    suelo(g, 4.1, 15.4, -.2, f, .12, 0x7f8a55); cespedVivo(g, 4.1, 15.4, -.26, f, .12, 0x7f8a55)
     volumen(g, 4.1, 15.4, f, -9, 0, 3.3, blanco); quad([4, 3.25, f + .7], [15.5, 3.25, f + .7], [15.5, 4.6, -6.2], [4, 4.6, -6.2], tejas); quad([15.5, 4.6, -6.2], [4, 4.6, -6.2], [4, 3.25, -9.4], [15.5, 3.25, -9.4], tejas)
     volumen(g, 4.1, 6.8, f + 1.9, f, 2.9, 3.05, 0x54342a); quad([4, 3, f + 2], [7, 3, f + 2], [7, 3.6, f], [4, 3.6, f], tejas)
     volumen(g, 9.6, 10.9, -5.4, -6.6, 4.2, 5.9, blanco); quad([9.4, 5.9, -5.2], [11.1, 5.9, -5.2], [10.25, 6.4, -6], [10.25, 6.4, -6], blanco)

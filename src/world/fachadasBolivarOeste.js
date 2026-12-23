@@ -1,8 +1,10 @@
+import { random } from './path'
 import { ventana } from './carpinteria'
 import { tigo } from './octubreNortePiezas'
 import { garabato, vano } from './potosiNorteCasas'
 import { volumen, cuatroAguas, dosAguas, ventanaReja, teja, chapa, hierro } from './colegiosPiezas'
-import { vanosBolO, contorno, lienzo, tapa, corrida, barrotes, arbolPodado, verjaArcos, mancha } from './piezasBolivarOeste'
+import { vanosBolO, contorno, lienzo, tapa, corrida, barrotes, arbolPodado, verjaArcos, mancha, hojaPintada } from './piezasBolivarOeste'
+import { PIEDRA, MADERA, HIERRO, TABLA, CARTEL, REVOQUE, REVOQUE_VIEJO } from './materia'
 import { fachadasBolivarLinares } from './fachadasBolivarLinares'
 import { fachadasCamachoBolO } from './fachadasCamachoBolO'
 
@@ -402,44 +404,174 @@ function franjaRojaBolO(g,detalle){
   ventanaReja(g,detalle,4.6,1.15,1.1,1.5,0xe8eef0,0xdde6ea,.03,2)
 }
 
-// Centro de Educación Especial ABOPANE, Bolívar 1636. Casa vieja de una
-// planta: revoque pardo picado con el adobe a la vista, cornisa crema
-// desmoronada, ventanas cegadas con tablas claras y el letrero blanco de
-// letras verdes. a=0 al este.
-function abopaneBolO(g,detalle){
-  const {W,H,box,panel,label,ring}=g
-  const verde=0x2e7d3a, adobe=0xa58462
-  if(!detalle){
-    box(W/2,3.95,.09,W,.35,.18,0xd8cfba)
-    box(W/2,4.2,.16,W,.12,.32,0xcfc5ae)
-    panel(5.4,(4.3+H)/2,.02,10.8,H-4.3,0xe4dcc8)
-    panel(12.2,4.4,.022,2.6,.35,adobe,'ladrillo')
-    panel(.2,2.7,.012,.4,2.6,adobe,'ladrillo')
-    for(const [a,y,b,h,c] of [[11.1,.95,1.5,1.7,adobe],[10.4,3.1,2.4,.6,0xc7b79c],[8.8,.6,1.9,.8,0xbfb096],[12.9,3.35,1.2,.8,adobe],[5.6,.5,1.6,.7,0x8f8372],[9.6,2.2,1.1,.7,0x9b907e]])
-      mancha(g,a,y,b,h,c)
-    panel(4.35,2,.09,2.2,2.2,0xf4f3ef)
-    // Ventanas cegadas con tablas crema.
-    for(const [a,b] of [[2.05,1.05],[7,1.95]]){
-      panel(a,1.95,.02,b+.16,2.2,0x6c6254)
-      panel(a,1.95,.035,b,2.06,0xe6ddc4)
-      box(a,.86,.09,b+.3,.12,.18,0xd8cfba)
-    }
-    panel(6.55,1.9,.045,.7,1.5,0x1f1d1c)
-  }else{
-    label('CENTRO DE EDUCACIÓN ESPECIAL',4.35,2.95,.1,2.05,.13,verde)
-    label('ABOPANE',4.35,2.68,.1,1.2,.27,verde)
-    for(const x of [3.55,5.15]){
-      ring(x,2.72,.1,0,0,.08,verde,8)
-      box(x,2.5,.1,.16,.3,.01,verde)
-    }
-    for(let y=2.4;y>1.05;y-=.16)panel(4.35,y,.1,1.4+.5*g.r(),.05,0x6f9a76)
-    for(const y of [1.25,1.6,1.95,2.3,2.65]){
-      panel(2.05,y,.05,1.05,.03,0xa39a84)
-      panel(7.45,y,.05,1.05,.03,0xa39a84)
-    }
-    label('BOLÍVAR 1636',12.4,2.75,.03,.8,.09,0x3a3a3a)
+// Contorno de lo que le falta de revoque a ABOPANE, de este a oeste: dos
+// tramos que suben desde el zócalo y el pico de adobe junto a la puerta.
+const mordido=(p)=>{
+  const r=random(41), q=[p[0]]
+  for(let i=1;i<p.length;i++){
+    const [a,y]=p[i-1],[A,Y]=p[i],n=Math.max(1,Math.round(Math.hypot(A-a,Y-y)/.13))
+    for(let k=1;k<n;k++)q.push([a+(A-a)*k/n+.018*(r()-.5),y+(Y-y)*k/n+.05*(r()-.5)])
+    q.push(p[i])
   }
-  vano(g,detalle,12.4,1.05,2.2,0x5a5048,'madera',0x9a9186,.03)
+  return q
+}
+const faltaAbopane=[
+  [[4.95,.6],[5.05,.8],[5.32,.96],[5.7,1],[6.12,1.08],[6.5,1.03],[6.76,.88],[6.86,.6]],
+  [[7.5,.6],[7.62,.7],[7.98,.68],[8.2,.8],[8.5,.9],[8.8,1.02],[9.2,1.05],[9.56,1.02],[9.68,1.5],[9.8,1.92],[10.02,2.06],
+    [10.16,2.2],[10.3,1.84],[10.52,1.46],[10.9,1.12],[11.06,.95],[11.3,1.02],[11.66,.97],[11.74,.6]],
+].map(mordido)
+// Lo mismo donde ya no hay revoque ninguno: encima de la puerta gris y en el
+// remate roto. [cota, desde qué altura es adobe, vuelo, contorno]
+const adobesAbopane=[[2.4,0,.034,[[11.84,2.4],[11.85,2.88],[12.75,2.88],[12.76,2.4]]],[3.7,0,.022,[[11.2,3.7],[11.21,4.7],[13.49,4.7],[13.5,3.7]]]]
+const morrillo=[0xa29179,0x8f8474,0x9a8069,0x9a9488,0xb0a288,0x857b70].map((c)=>PIEDRA|c)
+const barro=[0xb09c88,0xa59080,0xb7a491,0xa08b78]
+
+// Centro de Educación Especial ABOPANE, Bolívar 1636. Casa vieja de una
+// planta: revoque pardo sobre zócalo de sillares, caído por abajo hasta la
+// mampostería y en un pico hasta el adobe; antepecho encalado, ventanas de
+// cuarterones con tablas crema por dentro, puerta blanca de dos hojas y, al
+// oeste, el muro roto sobre una puerta de tablas grises. a=0 al este.
+function abopaneBolO(g,detalle){
+  const {W,H,box,panel,label,ring,line,quad,frame,r}=g
+  const verde=0x2e6b4c, viejo=MADERA|0x978a78, crema=0xe3dcc4, d=.014
+  const alto=(p,a)=>{
+    for(let i=1;i<p.length;i++)if(a<=p[i][0]){
+      const [x,y]=p[i-1],[X,Y]=p[i]
+      return a<x?0:y+(Y-y)*(a-x)/(X-x)
+    }
+    return 0
+  }
+  const ventanas=[[1.85,1.3,[[-.33,.6,1],[.33,.6,1]]],[7.62,2.1,[[-.74,.56,1],[-.21,.44,0],[.52,.98,1]]]]
+  if(!detalle){
+    // Antepecho encalado hasta donde el muro sigue entero.
+    panel(5.6,4.2,.02,11.2,.86,0xe9e5da)
+    box(5.55,3.72,.09,11.1,.16,.18,0xcdc3ad)
+    box(4.8,H-.08,.1,9.6,.16,.2,0xc9bfa9)
+    panel(12.35,4.2,.018,2.3,1.02,REVOQUE|0x86705c)
+    for(const p of faltaAbopane)for(let i=1;i<p.length;i++){
+      const [a,y]=p[i-1],[A,Y]=p[i]
+      quad([a,.6,d],[A,.6,d],[A,Y,d],[a,y,d],REVOQUE|0x8d7f6d)
+    }
+    for(const [a,b] of ventanas){
+      panel(a,2.12,.02,b+.14,1.56,0x6f665a)
+      panel(a,2.12,.03,b,1.44,crema)
+      box(a,1.28,.1,b+.34,.12,.2,0xd5cdb9)
+    }
+    panel(7.41,2.12,.036,.44,1.4,0x1d1e20)
+    panel(4.05,2.72,.03,1.26,.5,0x55333a)
+    panel(5.62,2.82,.075,1.76,1.12,CARTEL|0xf1f3ee)
+    // El anuncio pintado antiguo, comido por el sol.
+    panel(5.62,1.78,.012,1.74,.84,REVOQUE_VIEJO|0xc3bdb1)
+    panel(5.62,1.86,.017,1.7,.26,REVOQUE_VIEJO|0xb59a93)
+    box(12.3,2.98,.05,1.5,.2,.1,0x9b8c78)
+    panel(12.3,2.63,.03,.92,.5,REVOQUE|0x7a6857)
+    panel(12.3,1.24,.02,1.04,2.3,0x5f564c)
+    panel(12.3,1.24,.032,.88,2.22,TABLA|0x9d968c)
+    // Zócalo de sillares, cortado en las dos puertas.
+    for(const [a,A] of [[.1,3.36],[4.74,11.74]])panel((a+A)/2,.34,.05,A-a,.52,PIEDRA|0xb3a48b)
+  }else{
+    for(const [a,A] of [[.1,3.36],[4.74,11.74]]){
+      box((a+A)/2,.62,.05,A-a,.07,.1,PIEDRA|0xbcae95)
+      const n=Math.round((A-a)/.78)
+      for(let i=1;i<n;i++)panel(a+(A-a)*i/n+.05*(r()-.5),.34,.055,.014,.5,0x7d705e)
+      panel((a+A)/2,.31,.055,A-a,.012,0x857865)
+    }
+    // Mampostería abajo; donde el revoque falta más arriba, adobe.
+    for(const [base,cambio,v,p] of [...faltaAbopane.map((p)=>[.66,1,d,p]),...adobesAbopane]){
+      const a0=p[0][0], a1=p.at(-1)[0], cima=Math.max(...p.map((q)=>q[1]))
+      for(let y=base,j=0;y<cima;j++){
+        const piedra=y<cambio, t=piedra?.17+.05*r():.115
+        for(let a=a0-(j%2)*.13;a<a1;){
+          const b=piedra?.2+.24*r():.29, c=piedra?morrillo[Math.floor(r()*6)]:REVOQUE|barro[Math.floor(r()*4)]
+          let m=Math.max(a,a0), M=Math.min(a+b,a1)
+          a+=b
+          // Cada pieza se recorta donde empieza el enlucido.
+          while(m<M&&alto(p,m)<y+.06)m+=.02
+          while(M>m&&alto(p,M)<y+.06)M-=.02
+          if(M-m<.07)continue
+          const q=.012, s=piedra?.02+.02*r():0, z=v+.006, lo=y+q
+          const f=Math.min(y+t,alto(p,m)-.01)-q, F=Math.min(y+t,alto(p,M)-.01)-q
+          quad([m+q+s,lo,z],[M-q-s,lo,z],[M-q,(lo+F)/2,z],[m+q,(lo+f)/2,z],c)
+          quad([m+q,(lo+f)/2,z],[M-q,(lo+F)/2,z],[M-q-s,F,z],[m+q+s,f,z],c)
+        }
+        y+=t
+      }
+    }
+    for(const p of faltaAbopane){
+      // Canto del enlucido: claro arriba y con su sombra debajo.
+      for(let i=1;i<p.length;i++){
+        const [a,y]=p[i-1],[A,Y]=p[i]
+        line(a,y-.008,A,Y-.008,d+.012,.024,REVOQUE|0x5b5145)
+        line(a,y+.01,A,Y+.01,d+.017,.012+.022*r(),REVOQUE|0xb5a993)
+      }
+    }
+    // Grieta que sube del pico y las que bajan de la cornisa rota.
+    for(const p of [[[10.16,2.2],[9.98,2.5],[9.7,2.72],[9.52,3.02],[9.4,3.3]],[[11.4,3.6],[11.52,3.2],[11.46,2.9]],[[3,1.5],[3.12,1.05],[3.08,.68]]].map(mordido))
+      for(let i=1;i<p.length;i++)line(...p[i-1],...p[i],.012,.008,0x6a5f50)
+    // Borde mordido entre el encalado y el muro roto.
+    for(const [a,y,b,h] of [[11.15,4.3,.5,.7],[11.3,3.86,.7,.4],[12.1,3.62,1.1,.3],[13,3.7,.8,.36]])mancha(g,a,y,b,h,barro[2],.03)
+    for(const [a,y,b,h] of [[1.6,4.25,.9,.3],[4.3,4.1,1.3,.26],[8.1,4.34,1.1,.28]])mancha(g,a,y,b,h,0xb9ad98,.026)
+    // Cuarterones: marcos gastados, travesaños y tablas por dentro.
+    for(const [a,b,hojas] of ventanas){
+      frame(a,2.12,.09,b,1.44,viejo,.06,.1)
+      for(const [x,w,tablas] of hojas){
+        for(const s of [-1,1])box(a+x+s*w/2,2.12,.05,.045,1.42,.04,viejo)
+        for(const y of [1.76,2.12,2.48])box(a+x,y,.046,w,.03,.03,tablas?viejo:0xd9d5cb)
+        if(tablas)for(let k=1;k*.19<w;k++)panel(a+x-w/2+k*.19,2.12,.035,.008,1.42,0xb3aa90)
+      }
+    }
+    // Dentro, por la hoja abierta: el canto de la otra hoja y algo de cuarto.
+    panel(7.24,2.12,.041,.07,1.4,0x7b7468)
+    panel(7.47,1.62,.041,.26,.34,0x35322e)
+    panel(7.5,2.45,.041,.2,.3,0x3d4247)
+    // Letrero de chapa, con lo que se lee en la foto.
+    frame(5.62,2.82,.082,1.74,1.1,verde,.018,.03)
+    label('CENTRO DE EDUCACIÓN ESPECIAL',5.62,3.25,.081,1.68,.12,verde)
+    label('ABOPANE',5.62,3,.081,.96,.22,verde)
+    for(const x of [4.93,6.31]){
+      ring(x,3.06,.081,0,0,.06,verde,8)
+      quad([x-.11,2.8,.081],[x+.11,2.8,.081],[x+.03,3.01,.081],[x-.03,3.01,.081],verde)
+      line(x-.12,2.98,x+.12,2.98,.081,.03,verde)
+    }
+    for(const [txt,y,b] of [['FUNDADO EL 1RO DE ABRIL DE 1996',2.76,1.06],['ATENCIÓN A PERSONAS CON DISCAPACIDAD INTELECTUAL',2.665,1.6],
+      ['EDUCACIÓN ESPECIAL-FORMACIÓN LABORAL',2.575,1.44],['PSICOLOGÍA',2.485,.42],['FISIOTERAPIA',2.395,.5]])label(txt,5.62,y,.081,b,.062,0x4b5c50)
+    label('SERVICIO NACIONAL',5.62,2.1,.02,1.2,.1,0x77706a)
+    label('DE PATRIMONIO DEL ESTADO',5.62,1.97,.024,1.46,.1,0x77706a)
+    label('BOLÍVAR 1636',4.05,3.12,.03,.5,.07,0x3a3a3a)
+    // Dintel de cristal pintado y hierros de la puerta blanca.
+    frame(4.05,2.72,.08,1.2,.46,0x5a3b3c,.04,.08)
+    for(const s of [-1,1])box(4.05+s*.09,1.18,.075,.03,.14,.03,HIERRO|0x5b5a57)
+    // Puerta de tablas grises con sus remiendos y el candado.
+    frame(12.3,1.24,.09,.88,2.22,TABLA|0x857d72,.06,.1)
+    for(let k=1;k<5;k++)panel(11.86+k*.176,1.24,.038,.012,2.2,0x5b544b)
+    for(const [y,h] of [[.95,.09],[2.12,.09]])box(12.3,y,.05,.86,h,.03,TABLA|0x8f887e)
+    panel(12.3,1.5,.042,.7,.13,0x45403b)
+    panel(12.28,1.3,.042,.5,.09,0x57504a)
+    box(12.62,1.2,.06,.05,.08,.04,HIERRO|0x6b6358)
+    // Bajante y aisladores del tendido.
+    for(const y of [1.3,2.2,3.1])box(.34,y,.07,.16,.03,.1,0x6f7275)
+    for(const x of [8,8.32,8.64]){
+      box(x,3.42,.07,.03,.3,.05,HIERRO|0x57514a)
+      g.round(x,3.44,3.54,.11,.035,0xe7e2d6,.03,6)
+    }
+    garabato(g,2.55,3.2,1.12,0x3c3a3c)
+  }
+  if(!detalle)box(.34,2.2,.08,.1,2.9,.1,0x9fa3a4)
+  hojaPintada(g,detalle,4.05,1.16,2.3,0xf1f0ea,0xb7b2a6,.03,2)
+}
+
+// Hueco sin hoja: jambas, suelo y techo se cierran hacia un fondo en sombra
+// con otra puerta al final (x, su sitio de -.5 a .5).
+function hondura({panel,quad},a,b,h,x){
+  const y=.1, d=.032, l=a-b/2, r=a+b/2, L=l+b*.12, R=r-b*.08, lo=y+h*.12, hi=y+h*.9, t=y+h
+  panel(a,y+h/2,.026,b+.1,h+.1,0xc9c4ba)
+  quad([l,y,d],[L,lo,d],[L,hi,d],[l,t,d],0x5d5852)
+  quad([R,lo,d],[r,y,d],[r,t,d],[R,hi,d],0x302c2a)
+  quad([l,y,d],[r,y,d],[R,lo,d],[L,lo,d],0x5c5147)
+  quad([L,hi,d],[R,hi,d],[r,t,d],[l,t,d],0x1b1918)
+  panel((L+R)/2,(lo+hi)/2,d,R-L,hi-lo,0x2a2725)
+  panel(a+x*b,lo+(hi-lo)*.42,d+.005,b*.26,(hi-lo)*.84,0x40392f)
+  panel(a+x*b,lo+(hi-lo)*.42,d+.01,b*.2,(hi-lo)*.8,0x1d1b1a)
 }
 
 // Edificio de ladrillo sin revocar de ocho plantas. Las dos primeras están
@@ -447,7 +579,7 @@ function abopaneBolO(g,detalle){
 // seis altas llevan dos alas voladas con cantos de hormigón y, al centro,
 // un cuerpo saliente acristalado entre dos rehundidos con ventanucos.
 function torreLadrilloBolO(g,detalle){
-  const {W,H,box,panel,mosaico}=g
+  const {W,H,box,panel,mosaico,frame}=g
   const rosa=0xe39aa8, rojo=0xc22f3b, hormigon=0xaeb0a4, blanco=0xf0eee9
   const base=6.1, alto=(H-base)/6, v=.45, alas=[[0,4.3],[9.3,W]], centro=[5.4,8.2]
   const claro=0xe3b7a2
@@ -474,8 +606,12 @@ function torreLadrilloBolO(g,detalle){
     cuatroAguas(g,4.6,9,-2.7,-6.1,H+2.4,1,teja,.3)
     g.round(2.4,H+.2,H+1.7,-3.2,.62,0x2a2c2e,.62,10)
     // Huecos oscuros de la planta baja y ranuras altas.
-    for(const [a,b] of [[2.2,1.9],[4.7,1.1],[6.4,1.3],[10.4,2]])panel(a,1.05,.03,b,1.95,0x26211f)
-    for(const a of [2.2,10.6])panel(a,2.72,.03,2.2,.18,0x2f2b2a)
+    for(const [a,b,x] of [[2.1,1.9,.3],[5.25,1.7,-.2],[11.15,2.3,.1]])hondura(g,a,b,2.25,x)
+    for(const a of [2.15,10.95])panel(a,2.74,.03,2.6,.16,0x2f2b2a)
+    // Filetes grises que encierran la faja rosada.
+    for(const y of [2.92,3.8,4.98])panel(W/2,y,.026,W,.05,0x8f8c8c)
+    panel(7.05,1.26,.03,1.26,2.32,0x2b2422)
+    panel(7.05,1.08,.036,1.12,1.92,MADERA|0x5c2c26)
   }
   for(const [a0,a1] of alas){
     const a=(a0+a1)/2
@@ -486,6 +622,9 @@ function torreLadrilloBolO(g,detalle){
   for(const a of [4.85,8.75])for(let k=0;k<6;k++)ventana(g,detalle,a,base+alto*k+1.6,.6,1.05,0xe9e6e0,'cristal',.03,1)
   if(detalle){
     const verde=0x2f8a6a
+    for(let i=0;i<4;i++)for(let j=0;j<6;j++)box(6.64+i*.275,.3+j*.31,.045,.2,.24,.03,MADERA|(i%2?0x6d372e:0x642f28))
+    frame(7.05,1.26,.09,1.2,2.28,0x4a2a26,.05,.08)
+    for(const [a,b] of [[2.15,2.6],[10.95,2.6]])for(let k=1;k<6;k++)panel(a-b/2+k*b/6,2.74,.035,.03,.16,0xd8d4ca)
     for(const [a0,a1] of [[.5,4.2],[4.4,8],[8.3,12.7]])g.railing((a0+a1)/2,.05,.42,a1-a0,1.75,verde)
     for(const a of [.45,4.3,8.15,12.75])box(a,1,.42,.09,1.95,.09,verde)
   }

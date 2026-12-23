@@ -1,15 +1,17 @@
+import { muralCalavera } from './murales'
 import { ventana } from './carpinteria'
 import { garabato } from './potosiNorteCasas'
 import { calaminas, jirones, pegada } from './cercosCalle'
 import { volumen, cuatroAguas, dosAguas, arbolLote, suelo } from './colegiosPiezas'
 import { lados, cal, hierro, tinte, pano, caja, zocalo, vano, hoja, recuadro, faldon, canales } from './piezasBolivarEste'
+import { cespedVivo, mataViva, setoVivo } from './jardinFachada'
 
 // Edificios singulares de Sucre entre Linares y Camacho, de Baptista al
 // norte de Sucre, de Murguía frente al parque Postel y del arranque de
 // Petot. Medidos sobre los alzados rectificados de las panorámicas de
 // agosto de 2015 (ver fuentes-centro.md). `a` va de izquierda a derecha
 // mirando desde la calle y d es positivo hacia ella.
-const ladrillo = 0xa8705a, hormigon = 0xb3aa9d, crema = 0xe9dfc8, blanco = 0xf1eee6
+const ladrillo = 0xa8705a, hormigon = 0xb3aa9d, crema = 0xe6dcc6, blanco = 0xf1eee6
 const cristal = 0x5f6f79, visillo = 0xc9c8c0, tejas = 0xa9664b
 
 // Prisma de planta poligonal: P son los vértices [a, d] de su frente.
@@ -105,7 +107,7 @@ function ruinaSuc(g, detalle) {
   const { W, box, panel } = g, turquesa = 0x7fb3b0, muro = 0xcdc3b0, adobe = 0xb59a74
   const fondo = -3.1
   if (!detalle) {
-    suelo(g, 0, W, -.1, fondo, .32, 0x6f7a4a)
+    suelo(g, 0, W, -.1, fondo, .32, 0x6f7a4a); cespedVivo(g, 0, W, -.13, fondo, .32, 0x6f7a4a)
     volumen(g, 0, W, fondo, -8.5, 0, 3.55, muro)
     // Hiladas de adobe descarnadas, cada vez más cortas.
     for (const [y, a0, a1] of [[3.55, 0, W], [3.87, .3, W], [4.19, .3, W - 1.6], [4.51, 1.4, W - 2.9]]) volumen(g, a0, a1, fondo, fondo - .5, y, y + .33, adobe)
@@ -120,7 +122,7 @@ function ruinaSuc(g, detalle) {
       g.quad([x - .24, h, .24], [x + .24, h, .24], [x, h + .34, 0], [x, h + .34, 0], 0xb7a88f)
       g.quad([x + .24, h, -.24], [x - .24, h, -.24], [x, h + .34, 0], [x, h + .34, 0], 0xb7a88f)
     }
-    for (const x of [1.3, 3.2, 5.5, 7.4]) box(x, .72, -1.2, 1.1, .5, .7, 0x74804c)
+    for (const x of [1.3, 3.2, 5.5, 7.4]) setoVivo(g, x - .5, x + .5, .33, -1.2, .7, .66)
   }
   for (const [x, b, y0, y1, t] of [[.75, .75, 1.7, 3], [2.05, .85, 1.05, 3, 1], [3.35, .8, 1.5, 3], [4.7, .8, 1.5, 3], [6, .85, 1.05, 3, 1], [7.5, .85, 1.5, 3]]) {
     if (!detalle) panel(x, (y0 + y1) / 2, fondo + .02, b + .16, y1 - y0 + .14, 0xe7e0d2)
@@ -368,6 +370,7 @@ function miradoresSuc(g, detalle) {
   const alas = [[1.9, 7.2], [7.4, 13.8], [14, 19]]
   if (!detalle) {
     suelo(g, 0, W, -.1, fondo, .3, 0x71824a)
+    for (const [a, b] of [[0, 1.2], [15.8, W]]) cespedVivo(g, a, b, -.1, fondo, .3, 0x71824a)
     volumen(g, 1.2, 15.8, 0, fondo, 0, .3, 0x857b70)
     volumen(g, 0, W, fondo, -11, 0, H - .5, tiza)
     for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) {
@@ -383,8 +386,8 @@ function miradoresSuc(g, detalle) {
     volumen(g, 16.8, 18.4, 0, fondo, 0, .32, 0x8d4038)
     for (const x of [.55, W - .9]) for (const y of [3.6, 6.7, 9.8]) for (const t of [0, .38, .76]) panel(x, y + t, fondo + .02, .24, .24, 0x4b5258)
     // Cactos y matas del antejardín.
-    for (const [x, h] of [[5.1, 2.6], [6.2, 1.9]]) { g.round(x, .3, h, -.9, .14, 0x7a8a4e, .12, 8); g.round(x, h, h + .14, -.9, .12, 0x8d9a5c, .02, 8) }
-    for (const x of [2.6, 3.8, 8.4, 10, 11.6, 13.2, 15.1]) box(x, .46, -.9, .55, .34, .45, x % 2 > 1 ? 0x5e7440 : 0x74863f)
+    for (const [x, h] of [[5.1, 2.6], [6.2, 1.9]]) g.planta('cactus', [[x, .3, -.9]], h - .2)
+    for (const [k, x] of [2.6, 3.8, 8.4, 10, 11.6, 13.2, 15.1].entries()) mataViva(g, x, .3, -.9, .28, .42 + .07 * (k % 3))
   } else {
     for (const [a0, a1] of [[2, 7], [7.5, 13.6], [14.2, 16.4]]) { for (let x = a0; x <= a1 + .01; x += .21) panel(x, base + 1.05, fondo + .03, .025, .85, tiza); for (let y = base + .63; y < base + 1.5; y += .21) panel((a0 + a1) / 2, y, fondo + .031, a1 - a0, .025, tiza) }
     for (let y = 1.95; y < H - 3; y += .5) { panel(.95, y, fondo + .012, 1.9, .02, junta); panel(W - .95, y, fondo + .012, 1.9, .02, junta) }
@@ -453,35 +456,19 @@ function esquinaPetotSuc(g, detalle) {
 
 // Sucre, acera norte, Petot–Camacho ───────────────────────────────────
 
-// Tapia de adobe con cresta de teja y el mural de la calavera: figura
-// central y a los lados manchas de trazo quebrado, sin letras legibles.
+// Tapia de adobe con cresta de teja y el mural de la calavera (murales.js).
 function calaveraSuc(g, detalle) {
-  const { W, H, panel, ring, line, quad, box } = g, adobe = g.p.color, X = 12.1, Y = 2.15
+  const { W, H, line, box } = g, adobe = g.p.color
   if (!detalle) {
     volumen(g, 0, W, 0, -.45, 0, H, adobe)
     volumen(g, 4.1, 7.3, 0, -.45, H, H + .55, adobe)
     pano(g, 4.7, 5.7, .1, 2, 0x8a3430, .012)
-    // Mancha de los murales: verde a la izquierda, azul a la derecha.
-    for (const [a0, a1, c] of [[7.3, 10.9, 0x7e8f3e], [13.1, W - .1, 0x4f86ad]]) for (let k = 0; k < 7; k++) {
-      const b = (a1 - a0) / 7, x = a0 + k * b, h = .75 + .45 * Math.abs(Math.sin(k * 1.9))
-      quad([x, .55, .01], [x + b * 1.25, .4 + .2 * (k % 2), .01], [x + b, .8 + h, .01], [x + b * .25, .6 + h, .01], k % 3 ? tinte(c, .5) : c)
-    }
-    ring(X, Y + .22, .014, 0, 0, .82, 0xd9d6cf, 24)
-    quad([X - .5, Y - .95, .014], [X + .5, Y - .95, .014], [X + .62, Y - .15, .014], [X - .62, Y - .15, .014], 0xd9d6cf)
-    for (const s of lados) { ring(X + s * .33, Y + .1, .02, 0, 0, .25, 0x23211f, 14); ring(X + s * .3, Y + .06, .026, 0, 0, .1, 0x6d6a66, 10) }
-    quad([X - .13, Y - .36, .02], [X + .13, Y - .36, .02], [X, Y - .1, .02], [X, Y - .1, .02], 0x23211f)
     for (const s of [0, 1]) for (let a = 0; a < W; a += .3) if ((a > 4.1 && a < 7.3) === !!s) box(a + .15, H + .06 + s * .55, 0, .2, .12, .62, a % .6 < .3 ? 0x9c5a45 : 0xb0705a)
   } else {
-    for (let k = -4; k <= 4; k++) panel(X + k * .105, Y - .68, .024, .02, .34, 0x3a3734)
-    panel(X, Y - .68, .025, .9, .03, 0x3a3734)
-    for (const s of lados) { line(X + s * .62, Y - .15, X + s * .42, Y - .4, .025, .05, 0x77736d); line(X + s * .2, Y + .75, X + s * .45, Y + .5, .024, .03, 0x8d8983) }
-    for (const [a0, a1, c, c2] of [[7.5, 10.7, 0x1f2320, 0xb9c94a], [13.2, W - .3, 0x1c2a3c, 0x8fd0e6]]) for (let k = 0; k < 9; k++) {
-      const b = (a1 - a0) / 9, x = a0 + k * b, y = .65 + .3 * ((k * 5) % 3)
-      line(x, y, x + b * 1.3, y + .8 - .5 * (k % 2), .02, .11, c); line(x + .04, y + .05, x + b * 1.25, y + .78 - .5 * (k % 2), .024, .035, c2)
-    }
-    garabato(g, 13.4, 14.6, 2.75, 0xd3cfc8, .022); garabato(g, 4.4, 6.4, 2.6, 0x7fc0cf, .02)
+    garabato(g, 4.4, 6.4, 2.6, 0x7fc0cf, .02)
     line(5, .5, 5.5, 1.5, .02, .05, 0xe5e2da)
   }
+  muralCalavera(g, detalle)
 }
 
 // Torre de ocho plantas: muro cortina ahumado escalonado, machón de
@@ -508,7 +495,7 @@ function cristalSuc(g, detalle) {
     panel(5.1, 1.55, -.32, .7, 1.4, 0xd9d2c0)
     panel(6.5, 1.35, -.32, .85, 2.3, 0x2f2523); panel(7.5, 1.35, -.32, .9, 2.4, 0x3f1f1a)
     for (let k = 0; k < 3; k++) volumen(g, 5.9, 8, .45 - k * .22, -.35, k * .14, .14 + k * .14, 0xa5392f)
-    box(8.5, .5, .05, .8, .5, .5, 0xb79a6c); box(8.5, .85, .05, .7, .3, .4, 0x4f7a3a)
+    box(8.5, .5, .05, .8, .5, .5, 0xb79a6c); mataViva(g, 8.5, .73, .05, .32, .5)
   } else {
     for (let k = 0; k <= 8; k++) for (const [a0, a1, d] of [[.1, 3, .38], [3, 4.6, .73]]) { const y = 2.98 + k * 1.72; if (y < H) panel((a0 + a1) / 2, y, d, a1 - a0, .3, 0x232b33) }
     for (const [a, d] of [[.15, .38], [.85, .38], [1.55, .38], [2.25, .38], [2.93, .38], [3.05, .73], [3.55, .73], [4.05, .73], [4.55, .73]]) panel(a, (H + 2.95) / 2, d + .004, .05, H - 2.95, 0x1d242b)
@@ -652,7 +639,7 @@ function jardinMur(g, detalle) {
   const { W, box, panel } = g, verde = 0x2f8a55, piedra = 0xa58a78, claro = 0xe9ece4
   const machones = [3.55, 6.9, 9.15, 11.4, 13.7, W - .25]
   if (!detalle) {
-    suelo(g, 3.5, W, -.3, -7, .05, 0x7c8a54); suelo(g, 0, 3.4, -.2, -14, .05, 0x9b917e)
+    suelo(g, 3.5, W, -.3, -7, .05, 0x7c8a54); cespedVivo(g, 3.5, W, -.3, -5.2, .05, 0x7c8a54); suelo(g, 0, 3.4, -.2, -14, .05, 0x9b917e)
     volumen(g, 4.8, W, -5.2, -12, 0, 3.1, claro)
     cuatroAguas(g, 4.8, W, -5.2, -12, 3.1, 1.7, 0xaab9c0, .5)
     volumen(g, .1, 4.6, -11, -15, 0, 3, 0xb5584a); dosAguas(g, .1, 4.6, -11, -15, 3, 1.1, 0xb06a5c)

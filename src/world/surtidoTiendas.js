@@ -1,6 +1,7 @@
 import { random } from './path'
 import { tinte } from './piezasBolivarEste'
 import { isPhone } from './gpuMemory'
+import { prenda } from './prendas'
 import { balde, banquito, bolsa, botella, carton, estuche, golosinas, java, lata, panes, refrescos, ristra } from './generoCalle'
 
 // Lo que cada tienda saca a la puerta: la estampa del fondo sigue siendo la
@@ -8,7 +9,7 @@ import { balde, banquito, bolsa, botella, carton, estuche, golosinas, java, lata
 // rubro. Se dibuja sólo de cerca y nada pasa de 40 cm sobre la acera.
 const { cos, sin, PI, floor, max, min } = Math, lados = [-1, 1], fino = !isPhone()
 const una = (r, l) => l[floor(r() * l.length)]
-const telasRopa = [0x7d2f44, 0x2f4c78, 0xb9a27e, 0x406a58, 0x8a5a86, 0xd8d2c4, 0x2b2d33, 0xc25a4a, 0x5f86a8, 0xd9a24a, 0xb9476a, 0x3f7f8a]
+const telasRopa = [0x74384a, 0x3b5273, 0xb09c7d, 0x4c6b5c, 0x7d5d7a, 0xcbc5b8, 0x34363b, 0xad6153, 0x6c879f, 0xc29a55, 0xa3546c, 0x4d7a82]
 const plasticos = [0xb8433f, 0x2d6f9f, 0xcf9a3a, 0x3d7d57, 0xd8d3c4, 0xc06a35, 0xc66f92, 0x4aa0a8]
 
 // Dibujante de género sobre los ejes del alzado, centrado en (x, y0, z).
@@ -32,17 +33,9 @@ export function sobreMuro({ box, quad }, x = 0, y0 = 0, z = 0) {
   }
 }
 
-// Prendas en percha: cuerpo en dos paños, mangas, cuello y una franja.
-export function polera({ paño }, s, y, d, w, h, c, { manga = .42, franja, frente = 1 } = {}) {
-  const b = w * .3, q = (k, t, e = 0) => [s + k * w / 2, y - h * t, d + (e + (1 - Math.abs(k)) * .035) * frente]
-  for (const k of lados) {
-    const m = (a, b2, t0, t1, u0, u1, col, e) => k < 0 ? paño(q(-b2, t1, e), q(-a, u1, e), q(-a, u0, e), q(-b2, t0, e), col) : paño(q(a, u1, e), q(b2, t1, e), q(b2, t0, e), q(a, u0, e), col)
-    m(0, .62, .06, 1, .04, 1, tinte(c, k < 0 ? .9 : 1.04)); m(.6, 1.04, .16, manga, .05, manga + .07, tinte(c, k < 0 ? .8 : .92))
-    if (franja) m(0, .62, .34, .5, .34, .5, franja, .006)
-  }
-  if (fino) paño(q(-.2, .11, .008), q(.2, .11, .008), q(.24, .03, .008), q(-.24, .03, .008), tinte(c, .5))
-  void b
-}
+// Prendas en percha (prendas.js): el gancho sube 7,5 cm sobre `y`.
+export const polera = (g, s, y, d, w, h, c, { manga = .42, franja, frente = 1, semilla = Math.round(s * 97) } = {}) =>
+  prenda(g, s, y - .075, d, w, h, c, { tipo: manga > .6 ? 'chompa' : 'polera', franja, frente, semilla })
 export function pantalon({ paño }, s, y, d, w, h, c) {
   for (const k of lados) paño([s + k * w * .27 - w * .2, y - h, d + .015], [s + k * w * .27 + w * .2, y - h, d + .015], [s + k * w * .24 + w * .24, y, d + .02], [s + k * w * .24 - w * .24, y, d + .02], tinte(c, k < 0 ? .88 : 1.05))
   paño([s - w * .48, y - .06, d + .028], [s + w * .48, y - .06, d + .028], [s + w * .48, y, d + .028], [s - w * .48, y, d + .028], tinte(c, .6))
@@ -55,7 +48,8 @@ export function perchero(g, r, s0, s1, y, d, alto = .66) {
   const n = max(1, Math.round((s1 - s0) / .3))
   for (let i = 0; i < n; i++) {
     const s = s0 + (i + .5) * (s1 - s0) / n, w = min(.44, (s1 - s0) / n * 1.2), c = una(r, telasRopa), t = r(), e = d + .015 * (i % 2)
-    if (t < .62) polera(g, s, y, e, w, alto * (.85 + r() * .25), c, { manga: r() < .4 ? .8 : .4, franja: r() < .4 ? una(r, telasRopa) : undefined })
+    const tipo = t < .3 ? 'polera' : t < .45 ? 'chompa' : t < .62 ? 'camisa' : t < .7 ? 'vestido' : ''
+    if (tipo) prenda(g, s, y - .075, e + .05, w, alto * { polera: .88, chompa: .86, camisa: .98, vestido: 1.3 }[tipo], c, { tipo, franja: r() < .45 ? una(r, telasRopa) : undefined, semilla: Math.round(r() * 999) })
     else if (t < .84) pantalon(g, s, y, e, w * .72, alto * 1.35, una(r, [0x2c3f63, 0x3a4d74, 0x2b2d33, 0x6b5a45])); else pollera(g, s, y, e, w * 1.1, alto * .85, c)
   }
 }
@@ -163,6 +157,37 @@ const rubros = {
     for (let s = a + .16; s < b - .08; s += .33) { const c = una(r, plasticos), t = r(); if (t < .45) for (let j = 0; j < 4; j++) balde(g, s, j * .07, .2, .15 - j * .004, .2, j % 2 ? c : tinte(c, .85), { asa: j === 3 }); else if (t < .75) for (let j = 0; j < 5; j++) balde(g, s, j * .045, .2, .16, .1, una(r, plasticos), { base: .7 }); else { escoba(g, s - .06, .24, 1.3, c); escoba(g, s + .1, .22, 1.25, una(r, plasticos)) } }
     for (let s = -L / 2 + .16; s < L / 2 - .1; s += .27) { const c = una(r, plasticos), t = r(); if (t < .4) for (let j = 0; j < 2; j++) balde(g, s, h - .34 - j * .22, .12, .1, .16, tinte(c, 1 - j * .1)); else if (t < .7) g.globo(s, h - .3, .14, .11, c); else { g.paño([s - .1, h - .5, .1], [s + .1, h - .5, .1], [s + .08, h - .12, .1], [s - .08, h - .12, .1], c); for (let i = 0; i < 4; i++) g.paño([s - .09 + i * .05, h - .5, .106], [s - .08 + i * .05, h - .5, .106], [s - .07 + i * .042, h - .12, .106], [s - .08 + i * .042, h - .12, .106], tinte(c, 1.3)) } }
   },
+}
+const vivos = [0xc9403a, 0x2f6cae, 0xe0b23c, 0x3f9460, 0xd0719a, 0x7a55a0, 0x35a0b4, 0xd9782f]
+// Oso de peluche sentado: hocico claro, orejas y patas al frente.
+function oso(g, s, y, d, k, c) {
+  g.globo(s, y + .3 * k, d, .24 * k, c, .3 * k); g.globo(s, y + .74 * k, d + .02, .21 * k, tinte(c, 1.05)); g.globo(s, y + .69 * k, d + .16 * k, .09 * k, tinte(c, 1.4))
+  for (const e of lados) { g.globo(s + e * .17 * k, y + .92 * k, d, .08 * k, tinte(c, .9)); g.globo(s + e * .26 * k, y + .42 * k, d + .1 * k, .09 * k, c, .17 * k); g.globo(s + e * .17 * k, y + .09 * k, d + .24 * k, .11 * k, tinte(c, .92)) }
+  if (fino) for (const [u, v, q] of [[-.07, .8, .02], [.07, .8, .02], [0, .73, .025]]) g.caja(s + u * k, y + v * k, d + (v < .75 ? .25 : .2) * k + .02, q * 2 * k, q * 2 * k, .02, 0x231c1a)
+}
+// Volquete de plástico, de lado: cabina, tolva y ruedas.
+function volquete(g, s, y, d, k, c, c2, e = 1) {
+  g.caja(s, y + .1 * k, d, .5 * k, .05 * k, .2 * k, 0x2b2c2e); g.caja(s + e * .17 * k, y + .22 * k, d, .15 * k, .2 * k, .2 * k, c); g.caja(s + e * .19 * k, y + .27 * k, d, .12 * k, .08 * k, .206 * k, 0xbcd3dc)
+  const [a, b] = [s - e * .26 * k, s + e * .07 * k], z = d + .1 * k; g.paño(...(e > 0 ? [[a + .05 * k, y + .13 * k, z], [b, y + .13 * k, z], [b, y + .3 * k, z], [a, y + .33 * k, z]] : [[b, y + .13 * k, z], [a - .05 * k, y + .13 * k, z], [a, y + .33 * k, z], [b, y + .3 * k, z]]), c2); g.caja((a + b) / 2, y + .22 * k, d - .01, .3 * k, .16 * k, .18 * k, tinte(c2, .85))
+  for (const u of [-.17, .15]) for (let i = 0; i < 6; i++) { const t = (j) => [s + e * u * k + .07 * k * cos(PI * j / 3), y + .07 * k + .07 * k * sin(PI * j / 3), d + .11 * k]; if (i % 2 < 1) g.paño([s + e * u * k, y + .07 * k, d + .112 * k], t(i), t(i + 1), t(i + 2), 0x1d1d1f) }
+}
+// Pelota de gajos y caja con muñeca tras su ventana de celofán.
+function pelota(g, s, y, d, R, c, c2) { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const p = (i, j) => { const a = PI * i / 6, t = -PI / 2 + PI * j / 4; return [s - R * cos(a) * cos(t), y + R * sin(t), d + R * sin(a) * cos(t)] }; g.paño(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), i % 2 ? c : c2) } }
+function muneca(g, s, y, d, c, vestido) {
+  g.caja(s, y + .19, d, .17, .38, .09, c)
+  const z = d + .049
+  const q = (a, u, v, k, col, o) => g.paño([s - a, y + u, z + o], [s + a, y + u, z + o], [s + a * k, y + v, z + o], [s - a * k, y + v, z + o], col)
+  q(.066, .05, .31, 1, tinte(c, .35), 0); q(.05, .07, .17, .4, vestido, .005); q(.022, .17, .215, 1, vestido, .005); q(.036, .205, .285, .8, 0x4a2f22, .004); q(.022, .215, .268, .9, 0xe0b294, .009); q(.07, .325, .365, 1, 0xf3efe6, .004)
+}
+rubros.juguetes = (g, r, L, h, k, a, b) => {
+  // Tres baldas en grada: muñecas arriba, volquetes en medio y osos al pie.
+  for (const [y, d] of [[.42, .24], [.84, .14], [1.26, .06]]) g.caja((a + b) / 2, y - .015, d, b - a, .03, .22, 0xb9a27e)
+  for (let s = a + .17, i = 0; s < b - .1; s += .34, i++) i % 3 === 2 ? pelota(g, s, .15, .26, .14, una(r, vivos), 0xf0ece0) : oso(g, s, .0, .24, .4 + .06 * r(), una(r, [0xa87443, 0xc9a06a, 0x7b4f33, 0xd9c3ad, 0xc07f92]))
+  for (let s = a + .19; s < b - .12; s += .37) volquete(g, s, .43, .25, .64, una(r, vivos), una(r, vivos), r() < .5 ? 1 : -1)
+  for (let s = a + .11; s < b - .06; s += .2) muneca(g, s, .855, .14, una(r, [0xcf5f91, 0xb0407a, 0x7a55a0, 0xd0719a]), una(r, vivos))
+  for (let s = a + .17, i = 0; s < b - .08; s += .33, i++) i % 2 ? pelota(g, s, 1.4, .08, .12, una(r, vivos), una(r, vivos)) : oso(g, s, 1.275, .07, .3, una(r, [0xe3d7c6, 0xa87443, 0x8a8f98]))
+  // Del dintel cuelgan pelotas en malla y bolsas de surtido con cabecera.
+  for (let s = -L / 2 + .16, i = 0; s < L / 2 - .1; s += .25, i++) if (i % 3 === 1) { g.viga([s, h - .02, .16], [s, h - .2, .16], .008, 0xe9e4d8); pelota(g, s, h - .32, .16, .12, una(r, vivos), 0xf0ece0) } else ristra(g, s, h - .06, .13, 2, .17, .22, [una(r, vivos), una(r, vivos)], r)
 }
 const alias = { frutas: 'verdulera', optica: 'libros' }
 

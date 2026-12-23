@@ -59,15 +59,15 @@ function parquePostel(conjunto,banco){
       [55.8,4.9,9.6,'bare'],[62.2,8.1,12.6,'pine'],[69,4.7,8.8,'bare'],[75.6,7.7,11.2,'pine'],[28.8,9.5,6.4,'bare'],[53.0,9.5,6.4,'bare']])
       plantar(s,d,h,f)
     return (g)=>{
-      const {caja,paño}=g
+      const {caja,paño,verde}=g
       for(const [i,[a,b]] of prados.entries()){
-        paño([a,.145,D0],[b,.145,D0],[b,.145,D1],[a,.145,D1],0x6f9150)
+        verde.lecho([[a,.15,D0],[b,.15,D0]],[[a,.15,D1],[b,.15,D1]],{desgaste:.24,seco:.35})
         const ladosCerca=i===0
           ? [[a,D0,b,D0],[a,D1,b,D1],[b,D0,b,D1]]
           : [[a,D0,b,D0],[a,D1,b,D1],[a,D0,a,D1],[b,D0,b,D1]]
         for(const [x,d,X,D] of ladosCerca)arquillos(g,x,d,X,D)
-        for(let s=a+2.8;s<b-1.5;s+=5.2)caja(s,.46,D0+.85,1.7,.76,.75,0x496637)
-        for(let s=a+3.6;s<b-2.2;s+=6.8)caja(s,.42,D1-.85,1.5,.68,.7,0x4d6b3a)
+        for(let s=a+2.8;s<b-1.5;s+=5.2)verde.seto([s-.85,.13,D0+.85],[s+.85,.13,D0+.85],.75,.74)
+        for(let s=a+3.6;s<b-2.2;s+=6.8)verde.seto([s-.75,.13,D1-.85],[s+.75,.13,D1-.85],.7,.66)
       }
       // Pila circular de borde blanco con franja azul y zócalo terracota,
       // y fuente de bronce verde de dos platos.

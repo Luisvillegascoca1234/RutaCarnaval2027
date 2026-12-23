@@ -13,8 +13,6 @@ const salmones = [0xb17f70, 0xa87264, 0xba8d7e, 0xa56c5f, 0xb0867a, 0x9f7266]
 const tapasPotosi = [0xb87566, 0xc79a8b, 0xbb7f70, 0xcfa99a, 0xb36d5f]
 const juntaMuro = 0xccc0b2
 const solera = 0x9d9181
-const pasto = 0x5c7238
-const paletaCesped = [0x3f5425, 0x4b612b, 0x576b32, 0x667439, 0x777644, 0x86745b, 0x74624c]
 const acero = 0x9a9d9c
 const blanco = 0xf2f1e8
 const verdeSenal = 0x147558
@@ -23,70 +21,6 @@ const tinta = 0x2c2e2a
 const ocre = 0xa8763c
 
 const ruido = (n) => Math.abs(sin(n * 12.9898 + 78.233) * 43758.5453) % 1
-
-// Superficie orgánica subdividida con vértices irregulares, suave micro-relieve
-// y normal siempre hacia arriba (+Y), evitando cuadrículas rectas, bordes duros
-// de polígonos superpuestos y rayas de sombra por caras invertidas.
-function terreno(paño, s0, s1, d0Fn, d1Fn, yFn, colorFn, semilla, pasoS = 0.6, nD = 4, ampY = 0.028, soloPositivo = false) {
-  const len = max(0.3, s1 - s0)
-  const nS = max(2, round(len / pasoS))
-  const ds = len / nS
-  const grid = []
-  for (let i = 0; i <= nS; i++) {
-    const u = i / nS
-    const sBase = s0 + len * u
-    const dA = d0Fn(u)
-    const dB = d1Fn(u)
-    const dLow = min(dA, dB)
-    const dHigh = max(dA, dB)
-    const dd = (dHigh - dLow) / nD
-    const fila = []
-    for (let j = 0; j <= nD; j++) {
-      const v = j / nD
-      const interior = i > 0 && i < nS && j > 0 && j < nD
-      const js = interior ? (ruido(semilla + i * 13.7 + j * 31.3) - 0.5) * ds * 0.54 : 0
-      const jd = interior ? (ruido(semilla + i * 23.1 + j * 17.9 + 5.1) - 0.5) * dd * 0.52 : 0
-      const s = sBase + js
-      const d = dLow + (dHigh - dLow) * v + jd
-      const rY = ruido(semilla + i * 41.3 + j * 11.7 + 9.4)
-      const dy = interior ? (soloPositivo ? rY * ampY : (rY - 0.5) * ampY) : 0
-      fila.push([s, yFn(s, d, u, v) + dy, d])
-    }
-    grid.push(fila)
-  }
-  for (let i = 0; i < nS; i++) {
-    for (let j = 0; j < nD; j++) {
-      const a = grid[i][j]
-      const b = grid[i][j + 1]
-      const c = grid[i + 1][j + 1]
-      const d = grid[i + 1][j]
-      const sm = (a[0] + b[0] + c[0] + d[0]) * 0.25
-      const dm = (a[2] + b[2] + c[2] + d[2]) * 0.25
-      const col = colorFn(sm, dm, i, j)
-      // a=(s0,dLow), b=(s0,dHigh), c=(s1,dHigh), d=(s1,dLow) -> (b-a)x(c-a) apunta en +Y
-      paño(a, b, c, d, col)
-    }
-  }
-}
-
-// Color de suelo con césped irregular y claros orgánicos de tierra pisada junto a troncos y pasos.
-function tonoJardin(sm, dm, pies, semilla, sesgoTierra = 0) {
-  let desgaste = sesgoTierra
-  for (const [ps, pd, rad] of pies) {
-    const dist = hypot((sm - ps) * 0.85, dm - pd)
-    if (dist < rad) {
-      const k = (1 - dist / rad) ** 0.8
-      if (k > desgaste) desgaste = k
-    }
-  }
-  const onda =
-    0.46 +
-    0.27 * sin(sm * 0.39 + dm * 1.35 + semilla) +
-    0.21 * cos(sm * 0.83 - dm * 1.95 + semilla * 1.7) +
-    0.16 * (ruido(sm * 3.1 + dm * 6.7 + semilla) - 0.5)
-  const valor = max(0, min(0.999, onda * 0.56 + desgaste * 0.88))
-  return paletaCesped[Math.floor(valor * paletaCesped.length)]
-}
 
 // Luminaria doble alta de avenida, mástil rojo hasta media altura.
 function mastilDoble({ caja, tubo, viga, paño }, s, d, alto = 9.2) {
@@ -146,8 +80,8 @@ function tramoLaPaz(a, b, ancho, plantas, luces) {
     for (let s = 0.6; s < L - 0.3; s += 0.9) bloqueo(s, 0, hw + 0.08)
     for (const [s, h, forma] of plantas) plantar(s, 0, h, forma)
     return (g) => {
-      const { caja, tubo, viga, paño } = g
-      const { cara, prisma, muro } = piezas(g)
+      const { verde } = g
+      const { prisma, muro } = piezas(g)
       // Solera de hormigón comida de tierra contra el asfalto
       prisma(L * 0.5, 0, 0, L + 0.18, 0.1, ancho + 0.22, M.losa, solera, { abajo: 0.7 })
       const s0 = 1.45
@@ -158,25 +92,13 @@ function tramoLaPaz(a, b, ancho, plantas, luces) {
       const iw = hw - 0.17
       const yW = hOeste - 0.06
       const yE = hEste - 0.06
-      const yEn = (d) => yW + ((d + iw) / (2 * iw)) * (yE - yW)
       const pies = [
         ...plantas.map(([p]) => [p, 0, 1.5]),
         ...luces.map((p) => [p, 0, 1.05]),
       ]
       const sem = a[0] * 0.17 + a[1] * 0.29
-      terreno(
-        paño,
-        s0,
-        s1,
-        () => -iw,
-        () => iw,
-        (_s, d) => yEn(d),
-        (sm, dm) => tonoJardin(sm, dm, pies, sem, 0.05),
-        sem,
-        0.58,
-        4,
-        0.014,
-      )
+      verde.lecho([[s0, yW, -iw], [s1, yW, -iw]], [[s0, yE, iw], [s1, yE, iw]],
+        { desgaste: 0.46 + 0.16 * ruido(a[1]), seco: 0.4 + 0.3 * ruido(a[0]), troncos: pies, maleza: 0.05, flor: [0xd9b23f, 0xe2dccb, 0xc4584f] })
 
       // Muretes laterales: oeste (-d) más alto (0,58 m) y este (+d) más bajo (0,36 m),
       // paños rojizos gastados con juntas blancas finas cada ~1,35 m y remate terroso gastado.
@@ -196,11 +118,8 @@ function tramoLaPaz(a, b, ancho, plantas, luces) {
         muro(ochavo(r - 0.11), { h: hp - 0.08, f: 0.2, col: pintura, pie: 0.8, s0: 9, dentro: hp - 0.2, tapa: { h: 0.1, vuelo: 0.05, col: 0xab6a5c } })
         for (const y of [hp - 0.2, hp - 0.14]) muro(ochavo(r - 0.005), { y0: y, h: 0.022, f: 0.02, col: 0xc4b8a2, dentro: y, pie: 1 })
         const o = ochavo(r - 0.2)
-        for (const [i, j, k, l] of [[1, 0, 7, 6], [2, 1, 6, 5], [3, 2, 5, 4]]) cara([o[i][0], hp - 0.12, o[i][1]], [o[j][0], hp - 0.12, o[j][1]], [o[k][0], hp - 0.12, o[k][1]], [o[l][0], hp - 0.12, o[l][1]], M.tierra, 0x7d6852, 3, 5)
-        for (let k = 0; k < 8; k++) {
-          const ang = (k * 2 * PI) / 8
-          viga([cx + dir * 0.25, hp - 0.02, 0], [cx + dir * 0.25 + 0.46 * cos(ang), hp + 0.46, 0.46 * sin(ang)], 0.048, k % 2 ? 0x4b6e37 : 0x5d7d43)
-        }
+        verde.parche(o.slice(0, 8).map(([s, d]) => [s, hp - 0.1, d]), { desgaste: 0.4, seco: 0.6, densidad: 5 })
+        verde.agave(cx + dir * 0.25, hp - 0.11, 0, 0.5)
       }
       punta(hw * 0.92 + 0.25, -1)
       punta(L - hw * 0.92 - 0.25, 1)
@@ -421,7 +340,7 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
     }
     for (const x of arboles) arbol(x, 0, 6.8 + 0.9 * sin(x * 0.31), 'bare')
     return (g) => {
-      const { caja, tubo, globo, viga, paño } = g
+      const { caja, tubo, viga, verde } = g
       const { cara, prisma } = piezas(g)
       const metal = 0xb7b4a4
       prisma(L * 0.5, 0.015, 0, L, 0.146, 2.5, M.losa, acera, { colTapa: aceraSol, abajo: 0.72, s0: 0 })
@@ -450,20 +369,8 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
           ...luces.filter((p) => p > t0 && p < t1).map((p) => [p, 0, 0.95]),
           ...arbustos.filter((p) => p > t0 && p < t1).map((p) => [p, 0, 0.95]),
         ]
-        const sem = L * 0.31 + t0 * 0.53
-        terreno(
-          paño,
-          t0 + 0.04,
-          t1 - 0.04,
-          () => -0.98,
-          () => 0.98,
-          () => 0.218,
-          (sm, dm) => tonoJardin(sm, dm, pies, sem, 0.06),
-          sem,
-          0.62,
-          4,
-          0.012,
-        )
+        verde.lecho([[t0 + 0.04, 0.225, -0.98], [t1 - 0.04, 0.225, -0.98]], [[t0 + 0.04, 0.225, 0.98], [t1 - 0.04, 0.225, 0.98]],
+          { desgaste: 0.42 + 0.22 * ruido(L + t0), seco: 0.45 + 0.35 * ruido(t0 * 3.1 + L), troncos: pies, maleza: 0.07, flor: ruido(t0) < 0.5 ? [0xe2dccb, 0xd9b23f] : [0xd9b23f, 0xd98a94] })
         // Bordillo del césped y la reja baja: en la distancia bastan los hierros
         // maestros; los barrotes y sus rizos se dibujan de cerca.
         for (const k of lados) {
@@ -477,13 +384,10 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
       }
       for (const [i, x] of arbustos.entries()) {
         const d = i % 2 ? 0.15 : -0.15
-        const alto = i % 3 ? 0.86 : 1.02
-        tubo(x, 0.5, d, 0.055, 0.62, 0x6c5840)
-        globo(x, alto, d, 0.34, 0x455f27, 0.32)
-        for (const k of lados) {
-          globo(x + k * 0.24, alto - 0.05, d - k * 0.13, 0.27, k === 1 ? 0x526b2f : 0x3e5623, 0.25)
-          globo(x - k * 0.11, alto + 0.19, d + k * 0.15, 0.22, 0x617836, 0.21)
-        }
+        const azar = ruido(x * 3.7 + L)
+        // Ligustros recortados por arriba; alguno se quedó sin podar.
+        if (azar < 0.25) verde.vaso(x, 0.2, d, 1.15 + azar)
+        else verde.recortado(x, 0.2, d, [0.42 + 0.12 * azar, 0.82 + 0.3 * azar, 0.4 + 0.08 * azar], { especie: 'ligustro', forma: 3.4, giro: azar * 3, pie: 0.14 })
       }
       for (const x of luces) {
         tubo(x, 4.5, 0, 0.088, 8.84, HIERRO | 0xa6322c)
@@ -571,7 +475,7 @@ function medianasFlores(conjunto) {
 // Isleta de Sargento Flores hacia el Parque Achával: solera de hormigón y murete
 // rojizo de paños con junta encalada, entre dos cabeceras redondas.
 const rojizos = [0xa8665c, 0x9d5b52, 0xaf7266, 0x99564e, 0xa46057]
-export function isletaFlores(g, [a0, b0, r0], [a, b, r], verde) {
+export function isletaFlores(g, [a0, b0, r0], [a, b, r]) {
   const { muro, piso } = piezas(g)
   const giros = isPhone() ? 4 : 10
   const contorno = (a, b, r, panos = 1) => {
@@ -595,12 +499,14 @@ export function isletaFlores(g, [a0, b0, r0], [a, b, r], verde) {
   piso(solera0.slice(0, -1), 0.15, M.losa, 0xb3a896)
   const [pts, cols] = contorno(a, b, r - 0.1, 2)
   muro(pts, { y0: 0.15, h: 0.324, f: 0.2, col: (i) => cols[i], pie: 0.82, dentro: 0.44, s0: a * 7 })
-  piso(contorno(a, b, r - 0.18)[0].slice(0, -1), 0.462, null, verde)
+  const cabo = [0.28, 0.62, 1.02, PI / 2], R = r - 0.17
+  const fila = [...cabo.map((t) => [a - R * cos(t), R * sin(t)]), ...cabo.slice(0, -1).reverse().map((t) => [b + R * cos(t), R * sin(t)])]
+  g.verde.lecho(...lados.map((k) => fila.map(([s, w]) => [s, 0.462, k * w])), { desgaste: 0.4, seco: 0.65, maleza: 0.06, flor: [0xd9b23f, 0xe2dccb] })
 }
 
 // Jardinera escalonada de Potosí: murete salmón de esquinas redondas con la tapa
 // volada y decolorada, y en medio un cuerpo más alto de tapa encalada.
-export function jardineraPotosi(g, c, len, hw, h, lenAlto, hwAlto, hAlto, sem, i, verde = pasto) {
+export function jardineraPotosi(g, c, len, hw, h, lenAlto, hwAlto, hAlto, sem, i, troncos = []) {
   const { prisma, muro } = piezas(g)
   const movil = isPhone()
   prisma(c, 0, 0, len + 0.24, 0.1, hw * 2 + 0.24, M.losa, 0xb3a896, { abajo: 0.72 })
@@ -609,14 +515,15 @@ export function jardineraPotosi(g, c, len, hw, h, lenAlto, hwAlto, hAlto, sem, i
     tapa: { h: 0.075, vuelo: 0.045, col: (j) => tapasPotosi[Math.floor(ruido(sem + j * 3.1) * 5)] }, dentro: h,
   })
   // La tierra queda a ras de la tapa: un escalón mayor hace dientes en la sombra.
-  g.caja(c, h + 0.025, 0, len - 0.34, 0.06, hw * 2 - 0.34, verde)
   // Trazos de cal que marcan la tapa
   for (const k of lados) for (const q of [-0.36, 0.02, 0.34]) prisma(c + q * len, h + 0.02, k * (hw - 0.1), 0.09, 0.06, 0.302, M.murete, 0xd8cfc1, { caras: movil ? (k > 0 ? 'ft' : 'dt') : 'fdt' })
   muro(redondeado(c, lenAlto - 0.1, hwAlto * 2 - 0.2, 0.4, movil ? 1 : 2, movil ? 1 : 4), {
     y0: h, h: hAlto - h, f: 0.2, col: (j) => salmones[(j * 5 + i + 2) % 6], pie: 0.9, s0: sem + 9,
     tapa: { h: 0.08, vuelo: 0.035, col: (j) => (j % 3 ? 0xd9d1c3 : 0xcdc3b3) }, dentro: hAlto,
   })
-  g.caja(c, hAlto + 0.025, 0, lenAlto - 0.3, 0.06, hwAlto * 2 - 0.3, verde)
+  const mezcla = { desgaste: 0.2 + 0.26 * ruido(sem * 3.3), seco: 0.25 + 0.4 * ruido(sem * 7.1), maleza: 0.04, troncos, flor: [[0xc4494a, 0xe2dccb], [0xd9b23f, 0xc4584f], [0xd98a94, 0xd9b23f]][i % 3] }
+  for (const [s, y, l, d] of [[c - (len + lenAlto) / 4, h, (len - lenAlto) / 2, hw - 0.17], [c + (len + lenAlto) / 4, h, (len - lenAlto) / 2, hw - 0.17], [c, hAlto, lenAlto - 0.3, hwAlto - 0.15]])
+    g.verde.lecho(...lados.map((k) => [-1, 1].map((e) => [s + e * (l / 2 - (y === h ? 0.08 : 0)), y + 0.058, k * d])), mezcla)
 }
 
 // Tramos de Barrientos a la Facultad Técnica, con arbustos bajos, pinos y luminarias dobles.
@@ -626,7 +533,7 @@ function tramoPotosi(L, bahias, pinos = []) {
     for (let s = 0.2; s < L - 0.1; s += 0.65) obstaculo(s, 0, 0.92)
     for (const s of pinos) arbol(s, 0, 6.8 + (s % 2.4), 'pine')
     return (g) => {
-      const { tubo, globo } = g
+      const { verde } = g
       const hw = 0.76
       const h = 0.44
       const hAlto = 0.74
@@ -637,17 +544,14 @@ function tramoPotosi(L, bahias, pinos = []) {
         const len = paso - 1.15
         const sem = L * 1.7 + i * 23
         const lenUp = Math.min(5.6, len * 0.28)
-        jardineraPotosi(g, c, len, hw, h, lenUp, hw * 0.94, hAlto, sem, i)
-        // Arbustos bajos ordenados (sin dodecaedros gigantes)
-        for (let j = 0; j < 6; j++) {
-          const s = a + 2.1 + j * ((paso - 4.2) / 5)
-          if (pinos.some((p) => Math.abs(p - s) < 1.5)) continue
-          const enAlto = Math.abs(s - c) < lenUp * 0.48
-          const y0 = enAlto ? hAlto : h
-          tubo(s, y0 + 0.22, 0, 0.04, 0.44, 0x6b523e)
-          globo(s, y0 + 0.54, 0, 0.34, j % 2 ? 0x4b6a2c : 0x587634, 0.36)
-          globo(s + 0.16, y0 + 0.68, 0.1, 0.24, 0x6a833c, 0.26)
-          globo(s - 0.15, y0 + 0.64, -0.1, 0.22, 0x455f27, 0.24)
+        jardineraPotosi(g, c, len, hw, h, lenUp, hw * 0.94, hAlto, sem, i, pinos.map((p) => [p, 0, 0.9]))
+        // Ligustros que abren en vaso desde el suelo, cada uno de su tamaño.
+        for (let j = 0; j < 5; j++) {
+          const azar = ruido(L * 3.1 + i * 17.3 + j * 5.9)
+          const s = a + 1.9 + j * ((paso - 3.8) / 4) + (azar - 0.5) * 0.9
+          if (azar < 0.12 || pinos.some((p) => Math.abs(p - s) < 1.5)) continue
+          const enAlto = Math.abs(s - c) < lenUp * 0.5 - 0.3
+          verde.vaso(s, (enAlto ? hAlto : h) + 0.05, (azar - 0.5) * 0.3, enAlto ? 0.75 + 0.35 * azar : 0.95 + 0.6 * azar, { ralo: 0.25 * ruido(s * 9.1) })
         }
         // Luminaria roja de doble brazo en cada bahía
         mastilDoble(g, a + paso * 0.26, 0, 8.5)
