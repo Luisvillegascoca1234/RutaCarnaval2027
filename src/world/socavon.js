@@ -74,6 +74,8 @@ const MATERIA_PLAZA = new Map([
   ),
   ...[0x584e40, 0x726450, 0x635b4c].map((c) => [c, M.BRONCE]),
   ...[0x9a9288, 0x9e978e, 0x8e867c, 0x7c746d, 0x88847c].map((c) => [c, M.HORMIGON]),
+  ...[0xcfb485, 0x7a5636, 0x47332a].map((c) => [c, M.MADERA]),
+  ...[0x8f2c34, 0x1e4c8a, 0x8a2835].map((c) => [c, M.ESTUCO]),
 ])
 const level = 0.84,
   centre = 10.4,

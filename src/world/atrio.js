@@ -450,17 +450,65 @@ function stall({ box, orb, column, rod }, rng, a, b, c) {
     box(c, a + s * 0.55, 2.48, b, 1.26, 0.065, 3.04, 0, 0, -s * 0.34)
     box(c, a + s * 1.12, 2.18, b, 0.048, 0.28, 3.05)
     for (let j = 0; j < 10; j++)
-      box(j % 3 === 0 ? 0xe8ce9e : c, a + s * 1.12, 2.04, b + (j - 4.5) * 0.29, 0.066, 0.085, 0.26)
+      box(j % 2 ? 0xe2d3b4 : c, a + s * 1.12, 2.04, b + (j - 4.5) * 0.29, 0.066, 0.085, 0.26)
   }
-  const colors = [0x2675a3, 0xf2dfc0, 0xc4483c, 0xf2b544, 0x476a4a, 0x8a3a7c, 0xf5a09a]
-  for (let j = 0; j < 44; j++) {
-    const x = a + rng() * 1.46 - 0.73,
-      z = b + rng() * 2.34 - 1.17
-    const col = colors[floor(rng() * colors.length)]
-    const y = 1.21 + (j < 22 ? 0 : rng() * 0.42)
-    orb(col, x, y, z, 0.14, 0.18, 0.14)
-    orb(0xe0ae78, x, y + 0.15, z, 0.075, 0.08, 0.075)
+  // Peluches sentados en los dos cantos del mostrador, mirando afuera.
+  const felpa = [0x9a6238, 0xd8b27c, 0xe9dcc6, 0x6b4630, 0xc98f8a, 0x7f8fa8]
+  for (const s of ends)
+    for (let j = 0; j < 4; j++) {
+      const col = felpa[floor(rng() * felpa.length)],
+        claro = col === 0xe9dcc6 ? 0xc9b79a : 0xe9dcc6
+      const x = a + s * 0.68,
+        z = b - 0.98 + j * 0.65 + (rng() - 0.5) * 0.12,
+        k = 0.92 + rng() * 0.24,
+        y = 1.14
+      orb(col, x, y + 0.11 * k, z, 0.09 * k, 0.115 * k, 0.095 * k)
+      orb(claro, x + s * 0.035 * k, y + 0.1 * k, z, 0.066 * k, 0.082 * k, 0.066 * k)
+      orb(col, x, y + 0.275 * k, z, 0.085 * k, 0.08 * k, 0.09 * k)
+      orb(claro, x + s * 0.072 * k, y + 0.258 * k, z, 0.034 * k, 0.03 * k, 0.04 * k)
+      box(0x1d1714, x + s * 0.106 * k, y + 0.268 * k, z, 0.012, 0.018 * k, 0.024 * k)
+      for (const t of ends) {
+        orb(col, x, y + 0.352 * k, z + t * 0.066 * k, 0.022 * k, 0.034 * k, 0.034 * k)
+        box(0x1d1714, x + s * 0.079 * k, y + 0.298 * k, z + t * 0.034 * k, 0.012, 0.02 * k, 0.018 * k)
+        orb(col, x + s * 0.088 * k, y + 0.04 * k, z + t * 0.062 * k, 0.07 * k, 0.036 * k, 0.036 * k)
+        rod(col, [x, y + 0.19 * k, z + t * 0.08 * k], [x + s * 0.07 * k, y + 0.1 * k, z + t * 0.12 * k], 0.028 * k)
+      }
+    }
+  // En medio, un escalón con velas, estampas enmarcadas y cajas de sahumerio.
+  box(0x7a5636, a, 1.24, b, 0.78, 0.2, 2.4)
+  const cera = [0xf4ecd6, 0xc8352d, 0xe7b53c, 0x2f6fb0, 0xf4ecd6]
+  for (let j = 0; j < 22; j++) {
+    const h = 0.14 + 0.14 * rng(),
+      x = a + (rng() - 0.5) * 0.62,
+      z = b - 1.1 + j * 0.05
+    column(cera[floor(rng() * 5)], x, 1.34 + h / 2, z, 0.021, h, 0.021, 6)
+    box(0x2b2320, x, 1.35 + h, z, 0.006, 0.024, 0.006)
   }
+  for (const s of ends)
+    for (let j = 0; j < 3; j++) {
+      const z = b + 0.18 + j * 0.36
+      box(0xc79a3a, a + s * 0.26, 1.5, z, 0.03, 0.32, 0.25, 0, 0, s * 0.16)
+      box(0x24477f, a + s * 0.279, 1.503, z, 0.016, 0.26, 0.19, 0, 0, s * 0.16)
+      box(0xe8c25a, a + s * 0.291, 1.475, z, 0.012, 0.17, 0.12, 0, 0, s * 0.16)
+      box(0xeccfae, a + s * 0.286, 1.575, z, 0.014, 0.05, 0.045, 0, 0, s * 0.16)
+    }
+  // Caretas de diablo colgadas del faldón.
+  for (const s of ends)
+    for (let j = 0; j < 4; j++) {
+      const x = a + s * 1.04,
+        z = b - 1.02 + j * 0.68,
+        y = 1.9
+      const col = [0xb3261e, 0x1f7a4a, 0xc94a1c, 0x2b4f9a][(j + (s > 0 ? 1 : 0)) % 4]
+      rod(0x3b332c, [x, y + 0.12, z], [x, y + 0.3, z], 0.006, 4)
+      orb(col, x, y, z, 0.06, 0.135, 0.11)
+      box(0xe9b93f, x + s * 0.045, y + 0.09, z, 0.03, 0.035, 0.17)
+      box(0xf6f1e2, x + s * 0.052, y - 0.065, z, 0.022, 0.028, 0.1)
+      for (const t of ends) {
+        orb(0xf6f1e2, x + s * 0.052, y + 0.03, z + t * 0.045, 0.024, 0.028, 0.03)
+        box(0x15110f, x + s * 0.076, y + 0.03, z + t * 0.045, 0.012, 0.02, 0.02)
+        rod(0xe9dcc0, [x, y + 0.1, z + t * 0.06], [x + s * 0.02, y + 0.24, z + t * 0.13], 0.017, 5)
+      }
+    }
 }
 
 // Monumento al Minero (1962, Hugo Barrenechea) at exact OSM node/5362111844
