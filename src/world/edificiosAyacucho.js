@@ -178,40 +178,6 @@ function madison(g,detalle){
   }
 }
 
-function esquinaNaranja(g,detalle){
-  const {W,H,p,band,box,panel}=g
-  const n=p.ochava?1:Math.round(W/4.18),b=W/n
-  if(!detalle){
-    // El zócalo queda por debajo de los alféizares.
-    band(.24,.46,.161,0x756557)
-    // En 2022 la esquina NE de 6 de Octubre y Ayacucho luce crema con franja roja viva.
-    band(3.55,.86,.78,0xd92d27)
-    for(const h of [6.863,10.328,13.769])band(h,.537,.169,0xf1ece0)
-  }
-  for(let j=0;j<n;j++){
-    const x=b*(j+.5)
-    for(let i=0;i<4;i++){
-      const y=i?1.903+3.416*i:1.66
-      const porton=!i&&(p.ochava||j%4===2)
-      const b1=porton?b*.891:i===0?b*.647:b*.875
-      const h=porton?2.967:2.137
-      ventana(g,detalle,x,y,b1,h,0xe5dfce,porton?'cochera':i%2?'visillo':'cortina',.024,4)
-      if(detalle&&i<=1){
-        for(let s=.102;s<b1;s+=.157)panel(x+s-b1/2,y,.128,.029,h,cal)
-        for(let s=.131;s<h;s+=.397)panel(x,y+s-h/2,.129,b1,.026,cal)
-      }
-    }
-  }
-  if(p.ochava||p.calle!=='6 DE OCTUBRE')return
-  const x=W*.528,y1=6.43,h=2.434,b1=W*.296
-  const base=g.plano(x-b1*.5,.173,x+b1*.5,.173)
-  if(!detalle){
-    box(x,y1+h/2,.34,b1,h,.543,0xcc7e46)
-    for(const f of [0,2.3])g.quad([x-b1/2,y1+f,.671],[x-b1/2,y1+.396+f,.671],[x+b1/2,y1-1.998+f,.671],[x+b1/2,y1-2.394+f,.671],0xaaa497)
-  }
-  ventana(base,detalle,b1*.5,y1+1.386,b1*.942,1.682,0xd5d1c4,'cortina',.443,8)
-}
-
 function espejoAyacucho(g,detalle){
   const {W,H,box,panel,quad,line}=g
   const b=W*.706,x=W*.498
@@ -402,7 +368,7 @@ function espejoPotosi(g,detalle){
     }
   }
 }
-export const edificiosAyacucho={aquarella,casaMascara,patino,donato,miradorMadera,jeannette,rosario,madison,esquinaNaranja,espejoAyacucho,ladrilloAyacucho,espejoPotosi,colegioBethania,capillaBethania}
+export const edificiosAyacucho={aquarella,casaMascara,patino,donato,miradorMadera,jeannette,rosario,madison,espejoAyacucho,ladrilloAyacucho,espejoPotosi,colegioBethania,capillaBethania}
 
 // La culata al sur de la casa de teja asoma por encima del retranqueo
 // contiguo. Interpretación geométrica de la máscara y la gola de plumas.

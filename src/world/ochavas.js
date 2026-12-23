@@ -166,7 +166,7 @@ bisel(-781.7,1017.01,-783.66,1017.93,2.994,soria,predio(1,'patino',12.52,0xd7866
 bisel(-796.73,1012.07,-795.83,1013.93,3.32,soria,predio(1,'donato',11.97,'perla',[],{plainRoof:true}))
 bisel(-785.39,1026.95,-786.3,1025.06,3.04,soria,predio(1,'miradorMadera',8.23,'rosaViejo',[],{roof:'zinc',plainRoof:true}))
 bisel(-688.56,1059.84,-689.43,1057.9,3.42,'6 DE OCTUBRE',predio(1,'jeannette',8.87,'cal',[],{plainRoof:true}))
-bisel(-684.97,1049.86,-686.86,1050.75,2.326,'6 DE OCTUBRE',predio(1,'esquinaNaranja',14.2,0xe28446,[],{plainRoof:true}))
+bisel(-684.97,1049.86,-686.86,1050.75,2.326,'6 DE OCTUBRE',predio(1,'facultadChaflan',3.26,0xcc8250,[],{customBlock:true,customRoof:true,muroHasta:0,plainRoof:true,sinPlaca:true,sinBajante:true,ocupacion:[[.05,.55,.5],[.68,.95,.88]]}))
 bisel(-815.31,1110.11,-817.23,1111.02,2.795,soria,predio(1,'balcones',8.91,'marfil',[local('LUIS','malla','agua')],{ejes:1,marco:0x624433,roof:'zinc'}))
 bisel(-830.27,1105.02,-829.35,1106.9,2.176,soria,predio(1,'arcosJunin',9.57,'ocre',[],{plainRoof:true}))
 bisel(-833.76,1115.14,-831.86,1114.18,2.683,soria,predio(1,'esquinaNaranjo',5.644,'caramelo',[],{plainRoof:true}))

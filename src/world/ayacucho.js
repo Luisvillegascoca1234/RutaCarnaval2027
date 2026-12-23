@@ -1,5 +1,7 @@
 import {cuadra,acera,predio as casa,local,puerta,cortina,porton,pasaje} from './predios'
 
+// La facultad dibuja sus propios muros, costados y cubiertas.
+const obraFacultad={customBlock:true,customRoof:true,muroHasta:0,plainRoof:true,sinPlaca:true,sinBajante:true}
 const soria='SORIA GALVARRO', seis='6 DE OCTUBRE', potosi='POTOSÍ', calle='AYACUCHO'
 export const ayacucho=[
   ...cuadra(calle,'LA PLATA',soria,
@@ -38,11 +40,10 @@ export const ayacucho=[
     ],{aparcar:[],colegio:true,semaforo:'fin',rojo:true,postes:[3.2,33.6,76.43,88.12]})),
   ...cuadra(calle,seis,potosi,
     acera(-613.55,1077.13,[
-      casa(25.16,'esquinaNaranja',14.2,0xeee9dc,[],{plainRoof:true}),
-      casa(14.45,'construccion',14.248,'ladrillo',[puerta(),cortina(0xb1a792),porton(0x67372d)]),
-      casa(20.16,'chapasAroma',2.862,'acero',[],{plainRoof:true}),
-      casa(18.77,'espejoAyacucho',13.54,'damasco',[pasaje(),local('','espejo'),local('','espejo'),puerta(),pasaje()],{plainRoof:true}),
-    ],{aparcar:[7.11,17.7,23.9,32.4,46.81,52.9,67.82],postes:[4.6,29.1,57.78,76.6]}),
+      casa(29.4,'facultadAyacucho',14.1,0xcc8250,[],obraFacultad),
+      casa(30.37,'solarFacultad',4,'cemento',[],obraFacultad),
+      casa(18.77,'espejoAyacucho',13.54,'damasco',[pasaje(),local('','espejo'),local('','espejo'),puerta(),pasaje()],{plainRoof:true,ladrilloVisto:true}),
+    ],{aparcar:[7.11,17.7,23.9,32.4,46.81,52.9,67.82],postes:[1.02,38.6,57.78,76.6]}),
     acera(-688.56,1059.84,[
       casa(11.56,'jeannette',8.87,'cal',[],{plainRoof:true}),
       casa(6.4,'adobe',4.75,'agua',[porton(0x56706d),puerta()]),
@@ -93,10 +94,10 @@ export const ayacucho=[
     ],{aparcar:[],sinSenal:true,postes:[1.02,25.6,46.2,81.21],semaforo:'fin'}),
     acera(-684.97,1049.86,[
       casa(24.86,'federacion',12.378,'cal',[],{ejes:6,plainRoof:true}),
-      casa(15.81,'biblioteca',10.414,'salmon',[local('','oficina'),puerta(),pasaje(),local('','libros')],{plainRoof:true}),
-      casa(13.7,'rectoradoSur',10.395,'salmon',[],{plainRoof:true,sinBajante:true,ocupacion:[[.531,.622,.706]]}),
-      casa(27.91,'esquinaNaranja',14.2,0xeee9dc,[],{plainRoof:true}),
-    ],{semaforo:'inicio',sombrillas:[65.1,73.9,76.36],baldosas:true})),
+      casa(14.9,'biblioteca',10.414,'salmon',[local('','oficina'),puerta(),pasaje(),local('','libros')],{plainRoof:true}),
+      casa(17.5,'rectoradoSur',10.395,'salmon',[],{plainRoof:true,sinBajante:true,ocupacion:[[.531,.622,.706]]}),
+      casa(25.02,'facultadSeis',14.1,0xcc8250,[],obraFacultad),
+    ],{semaforo:'inicio',sombrillas:[69.5,74,77.7],baldosas:true})),
   ...cuadra('COCHABAMBA',seis,potosi,
     acera(-585.43,980.24,[
       casa(13.2,'madisonCochabamba',11.601,0xe0d4c5,[],{plainRoof:true,sinPlaca:true,sinBajante:true}),
