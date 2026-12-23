@@ -241,7 +241,7 @@ function luzio(g,detail) {
 
 function palais(g,detail) {
   const {W,H,box,panel,arch,band,round,quad,label,railing,ring}=g
-  const salmon=0xe6a278, pink=MOLDURA|0xda9687, cornice=MOLDURA|0xf3debf,shutter=0x655047
+  const salmon=0xe6a278, pink=0xc48f8c, cornice=MOLDURA|0xf3debf,shutter=0x655047
   const b=W/5
   if(!detail){
     panel(W/2,H/2,.001,W,H,salmon,'cemento')
@@ -268,13 +268,13 @@ function palais(g,detail) {
       if((!i&&s<0)||(i===5&&s>0)) continue
       const a=x+s*.27,d=i===0||i===5?.609:.994
       if(!detail){
-        box(a,.632,d,.531,1.236,.657,PIEDRA|0x968677)
-        round(a,1.153,4.777,d,.213,pink,.185,12)
+        box(a,.632,d,.531,1.236,.657,PIEDRA|0x8f8c84)
+        round(a,1.153,4.777,d,.213,pink,.185,20)
         box(a,4.918,d,.529,.264,.548,cornice)
         box(a,5.124,d,.597,.165,.606,white)
       }else{
         for(const y of [1.158,1.249,4.526,4.619,4.756])
-          round(a,y,y+.082,d,.253,white,.243,12)
+          round(a,y,y+.082,d,.253,white,.243,20)
         roseta(g,a,4.91,d+.311,.237)
         for(const s of sides){
           ring(a+s*.196,4.987,d+.318,.078,.073,.038,white,9)
