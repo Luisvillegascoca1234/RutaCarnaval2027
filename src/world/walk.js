@@ -17,7 +17,7 @@ import { createNorthPaint } from './norteSkins'
 import { muralJacha, medianVillarroel } from './jardinJacha'
 import { huerto, sinJardin } from './jardineria'
 import { JACHA_POS, JACHA_YAW } from './plazuelaJacha'
-import { arbolesSeis } from './arbolesSeis'
+import { carritosSeis } from './carritosSeis'
 import { ubicarPuestoMier } from './montes'
 import { flowerCarts } from './flowerCarts'
 import { estacionJacha, panelVillarroel, cartelCarnavalVillarroel, railLamps } from './nortePlazuela'
@@ -209,7 +209,7 @@ function createProgressiveLandmarks(scene, proj, festival) {
   const lamps = railLamps(track, add)
   flowerCarts(add)
   ubicarPuestoMier(add)
-  arbolesSeis(add)
+  carritosSeis(add)
   add(JACHA_POS, JACHA_YAW, estacionJacha, false, (holder) => {
     cleanups.push(muralJacha(holder))
   })

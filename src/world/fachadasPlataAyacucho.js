@@ -1,4 +1,7 @@
 import { bandera, cal, desconchado, doble, hierro, losa, marino, medido, ovalo, pintadas, pretil, tinte } from './piezasPlataMercado'
+import { pegada } from './cercosCalle'
+import { CARTEL } from './materia'
+import { random } from './path'
 
 // La Plata entre Ayacucho y Junín. La acera oeste se mide desde Junín y la
 // este desde Ayacucho.
@@ -29,13 +32,13 @@ const vueltaPilPlaM = medido(0, 11, (e) => {
 
 // Edificio blanco de antepechos de balaustres, retirado sobre una placita.
 const balaustresBlancosPlaM = medido(11, 25.4, (e) => {
-  const blanco = 0xeae5de, sombraB = 0xc6c0b6, r = 1.05, rp = 4.2, fondo = 13, piso = 2.85, y1 = 3.45, top = 14.1
+  const blanco = 0xeae5de, sombraB = 0xc6c0b6, r = 1.05, rp = 3.3, fondo = 13, piso = 2.85, y1 = 3.45, top = 14.1
   losa(e, 11, 25.4, rp + .1, 0xb0a99c); e.caja(11, 25.4, 0, y1, -fondo, -rp, 0xe6e3da); e.caja(11, 25.4, y1 - .15, 12.6, -fondo, -r - .02, blanco)
   // Bajos de azulejo blanco con locales y cortinas metálicas.
   e.en(-rp, (m) => {
     m.trama(11, 25.4, .1, 3.3, 0xe9e8e2, 'azulejos', 2, 2)
     for (const [a, b] of [[11.6, 13.1], [13.5, 14.5], [14.8, 15.8], [16.3, 17.8]]) m.persiana(a, b, 2.9, 0x8d8a80, a > 13.2 && a < 16 ? .12 : .9)
-    m.pano(18, 21, .1, 3, 0x3a3430, .014); m.tienda(18.1, 20.9, 2.75, 0x8f8a80, 'oficina'); m.rotulo(18, 20.9, 2.78, 3.12, 0xd8a03a, [['ABOGADOS', .2, 0xb5302c]], .1); m.pano(17.85, 18.3, .9, 2.5, 0xc83a34, .06)
+    m.pano(18, 21, .1, 3, 0x3a3430, .014); m.tienda(18.1, 20.9, 2.75, 0x8f8a80, 'oficina'); m.rotulo(18, 20.9, 2.78, 3.12, 0xd8a03a, [['ABOGADOS', .2, 0xb5302c]], .1); m.pano(17.8, 18.1, .95, 2.6, CARTEL | 0xe9e6dc, .06); m.vertical('FOTOCOPIAS', 17.95, 1, 2.55, .13, 0xc2302b, .07)
     m.ventana(21.6, 23.8, 1.05, 2.85, 0xc9ccca, { tile: 'cristal', hojas: 3 }); m.puerta(24.2, 24.95, 2.7, 0xa86e36, { montante: .5 })
     for (const s of [11.3, 13.3, 14.65, 16.05, 21.3, 24]) m.caja(s - .12, s + .12, .1, 3.3, 0, .14, 0xd9d6cd)
   })
@@ -166,9 +169,30 @@ const municipalRosaPlaM = medido(59.2, 87.7, (e) => {
     for (let i = 0; i < 25; i++) {
       const a = 61.5 + i * .82, b = a + .83, d = (i % 3) * .02
       m.caja(a, b, 0, 2.4 + ((i * 5) % 4) * .05, d - .05, d, tonos[i % 5])
-      m.fino(() => { for (let k = 0; k < 6; k++) m.pano(a + k * .14, a + .05 + k * .14, .03, 2.38, tinte(tonos[i % 5], .8), d + .004); for (let k = 0; k < 6; k++) { const s = a + m.g.r() * .6, y = .35 + m.g.r() * 1.7; m.pano(s, s + .14 + m.g.r() * .2, y, y + .1 + m.g.r() * .25, [0xe3e3dc, 0xc9704a, 0x7aa3c4, 0xd9b54a, 0xa35a62, 0xd9d6cf][(i + k) % 6], d + .01 + k * .0006) } })
+      m.fino(() => { for (let k = 0; k < 6; k++) m.pano(a + k * .14, a + .05 + k * .14, .03, 2.38, tinte(tonos[i % 5], .8), d + .004); })
     }
-    m.fino(() => { for (const s of [68.7, 69.9, 73, 73.9]) for (let j = 0; j < 2; j++) for (let k = 0; k < 3; k++) m.pano(s + k * .3, s + .27 + k * .3, .75 + j * .42, 1.12 + j * .42, 0x9fc0dc, .055); for (const s of [62.5, 65.4, 68.4, 71.2, 75.2, 79]) { m.pano(s, s + .55, 1.05, 1.5, 0xc44a52, .054); m.pano(s + .05, s + .5, 1.2, 1.35, 0xe9e6de, .058) } })
+    // Años de afiches arrancados: quedan tiras que siguen la onda y, abajo, los
+    // últimos que se pegaron.
+    m.fino(() => {
+      const tintas = [0x5d5590, 0x4a7296, 0x8d4a6c, 0x6f93ad, 0x54406a, 0xa9784e]
+      // En cada valle de la onda, tiras largas de punta irregular: tupidas donde
+      // se pegó una tanda sobre otra y ralas donde la chapa quedó a la vista.
+      const r = random(61), papel = [0xd9d8d1, 0xc9c8c6, 0xe2dfd6]
+      for (let k = 0; k < 145; k++) {
+        const s = 61.57 + k * .14, tupido = .55 + .45 * Math.sin(k * .31 + 1.3 * Math.sin(k * .11)), d = .046 + (Math.floor((s - 61.5) / .82) % 3) * .02 - .04
+        for (let y = .12 + .3 * r(); y < 2.2;) {
+          const h = .06 + .3 * r() ** 1.7, b = .022 + .045 * r()
+          if (r() < .5 + .45 * tupido) {
+            const c = CARTEL | (r() < .42 ? papel[k % 3] : tintas[Math.floor(r() * tintas.length)]), x = s + (r() - .5) * .05, j = () => (r() - .5) * .03, z = d + .012
+            const p = (u, v) => [m.X(x + u), v, z]
+            m.g.quad(p(-b / 2 + j() * .4, y + .05 * r()), p(b / 2 + j() * .4, y), p(b / 2 + j(), y + h - .06 * r()), p(-b / 2 + j(), y + h), tinte(c, .8 + .25 * r()))
+          }
+          y += h + .01 + .08 * r()
+        }
+      }
+      pegada(m.g, m.X(68.6), m.X(71), .5, 1, .056, [[0x3f6aa3, 0xf0eee6, 0xc9a58b], [0xd9d3c4, 0x4d5a66]], { semilla: 71, b: .48, h: .62, falta: .1, mezcla: true })
+      pegada(m.g, m.X(75.4), m.X(77.2), .6, 1, .056, [[0xb7503f, 0xf0e6c8, 0xc9a58b]], { semilla: 73, b: .48, h: .62, falta: .2 })
+    })
   })
   e.caja(59.4, 60.05, 0, 2.95, .05, .4, 0x8a7d70)
 })

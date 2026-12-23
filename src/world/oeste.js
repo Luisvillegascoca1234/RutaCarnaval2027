@@ -466,7 +466,7 @@ const PI2 = 2 * Math.PI
 export function detail({ w, profile, box, quad }) {
   const { tile: i, h: H } = profile,
     L = w.width
-  if (profile.study) return westRelief(w, profile, box, quad, pollard)
+  if (profile.study) return westRelief(w, profile, box, quad)
   if (profile.painted) return paintedWall(w, profile, box, quad)
   if (i === 7) {
     // Coping, buttresses and the low blockwork of the Cívica retaining wall.
@@ -694,13 +694,6 @@ export function detail({ w, profile, box, quad }) {
       for (const a of [33.34, 98.56]) box(X(a), y + 1.61, 0.332, 0.028 * L, 1.821, 0.694, 0xc6a576)
     }
   }
-  if (
-    w.m > 2701 &&
-    w.m < 2763 &&
-    w.dist < 6 &&
-    ((w.side < 0 && i !== 4) || (w.side > 0 && [3, 4, 9].includes(i)))
-  )
-    pollard(quad, box, X(w.side === 1 ? 79 : 20), w.m)
   if (i === 6 || i === 11) floor(i === 6 ? 3.43 : 4.09, 0.315, 0.189)
   if (i === 10) {
     for (const a of [X(3.2), X(96.8)]) {
@@ -823,114 +816,6 @@ function civicApartment(box, q, L, Y) {
     q(p(k, 0, 0.79), p(k + 1, 0, 0.79), p(k + 1, 0.177, 0.79), p(k, 0.177, 0.79), stone)
     q(p(k, 0.177, 0.79), p(k + 1, 0.177, 0.79), p(k + 1, 0.177, -0.46), p(k, 0.177, -0.46), 0xc3a484)
     q(p(k, 0, 0.746), p(k + 1, 0, 0.746), [0, Y(19), 0.746], [0.001, Y(19), 0.746], 0x2d4149)
-  }
-}
-
-// Older trees on Petot have been cut back repeatedly. Short gnarled scaffold
-// limbs end in fine twigs. Their asymmetric crown stays on the sidewalk.
-function pollard(q, box, x, m) {
-  let state = Math.floor(m * 699)
-  const r = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
-  const bark = [0x594536, 0x76604a, 0x826b56, 0x65533a]
-  function limb(a, b, ra, rb, n = 5, lime = false) {
-    const p = (a, w, j) => {
-      const t = (j * PI2) / n,
-        rad = w * (1 + 0.116 * Math.sin(7 * t))
-      return [a[0] + rad * Math.cos(t), a[1], a[2] + rad * Math.sin(t)]
-    }
-    for (let j = 0; j < n; j++)
-      q(
-        p(a, ra, j),
-        p(a, ra, j + 1),
-        p(b, rb, j + 1),
-        p(b, rb, j),
-        lime ? [0xaba99b, 0xbebeb4, 0xd0cec1][j % 3] : bark[j % 4],
-      )
-  }
-  const z = 1.032,
-    top = [x - 0.11, 2.342 + r() * 0.37, z + 0.08]
-  box(x, 0.129, z, 0.667, 0.047, 0.582, 0x574636)
-  for (const s of [-1, 1]) box(x + 0.36 * s, 0.159, z, 0.062, 0.07, 0.689, 0x857d73)
-  if (m >= 2670 && m < 2779) {
-    // In the winter survey the shoots on Petot have no leaves. Older cuts
-    // are swollen, newer ones end in pale cross sections.
-    const white = r() > 0.58,
-      t0 = r() * PI2,
-      reach = 0.82 + r() * 0.51
-    const trunk = [
-      [x, 0.123, z],
-      [x + 0.019, 0.366, z],
-      [x - 0.048, 1.21, z + 0.065],
-      [x + 0.086, 1.774, z],
-      top,
-    ]
-    const radii = [0.249, 0.184, 0.145, 0.168, 0.204]
-    for (let i = 0; i < 4; i++) limb(trunk[i], trunk[i + 1], radii[i], radii[i + 1], 11, white && i < 2)
-    for (let i = 0; i < 6; i++) {
-      const t = t0 + i * 2.399
-      const grow = (a, t, length, h) => [
-        a[0] + length * Math.cos(t),
-        a[1] + h,
-        a[2] + length * Math.sin(t) * 0.543,
-      ]
-      const a = i ? top : trunk[3],
-        b = grow(a, t, 0.33 + r() * 0.45, 0.362 + 0.806 * r()),
-        c = grow(b, t - 0.275, 0.16 + r() * 0.4, 0.18 + r() * 0.67)
-      limb(a, b, 0.12, 0.077, 7)
-      limb(b, c, 0.077, 0.091, 7)
-      for (let j = 0; j < 2; j++) {
-        const angle = t + (j - 0.5) * 1.74
-        const d = grow(c, angle, 0.151 + r() * 0.348, 0.185 + r() * 0.47)
-        limb(c, d, 0.062, 0.042)
-        const pt = (k) => [d[0] + 0.041 * Math.cos(k), d[1], d[2] + 0.041 * Math.sin(k)]
-        q(pt(0), pt(1.57), pt(3.14), pt(4.71), 0xc5a378)
-        const count = 1 + Math.floor(r() * 5)
-        for (let k = 0; k < count; k++) {
-          const ang = angle + 2.4 * k
-          const e = grow(d, ang, 0.086 + r() * 0.35, 0.281 + r() * 0.369)
-          limb(d, e, 0.021, 0.013, 4)
-          for (let l = -1; l <= 1; l++) {
-            const f = grow(e, ang + l, 0.143 + r() * 0.275, (0.216 + r() * 0.66) * reach)
-            limb(e, f, 0.012, 0.006, 3)
-            const g = grow(f, ang + l + 0.42, 0.138 + r() * 0.31, 0.168 + r() * 0.542)
-            q(
-              [f[0] - 0.007, f[1], f[2]],
-              [f[0] + 0.007, f[1], f[2]],
-              [g[0] + 0.003, g[1], g[2]],
-              [g[0] - 0.003, g[1], g[2]],
-              bark[k % 4],
-            )
-          }
-        }
-      }
-    }
-    return
-  }
-  limb([x, 0.12, z], [x + 0.042, 0.88, z], 0.219, 0.142, 8)
-  limb([x + 0.042, 0.88, z], top, 0.142, 0.168, 8)
-  for (let j = 0; j < 9; j++) {
-    const a = j * 2.4,
-      b = [top[0] + 0.72 * Math.cos(a), top[1] + 0.423 + r() * 0.644, z + 0.486 * Math.sin(a)]
-    const c = [b[0] + 0.296 * Math.cos(a), b[1] + 0.493 + r() * 0.474, b[2] + 0.22 * Math.sin(a)]
-    limb([top[0], top[1] - 0.071, top[2]], b, 0.093, 0.073)
-    limb(b, c, 0.073, 0.081)
-    for (let k = 0; k < 5; k++) {
-      const t = k * 2.4 + a
-      const d = [c[0] + 0.372 * Math.cos(t), c[1] + 0.31 + 0.542 * r(), c[2] + 0.262 * Math.sin(t)]
-      limb(c, d, 0.023, 0.008, 3)
-      for (let u = 0; u < 4; u++) {
-        const e = d[0] + r() * 0.29 - 0.145,
-          y = d[1] + r() * 0.24 - 0.18,
-          v = d[2] + r() * 0.131
-        q(
-          [e - 0.091, y, v],
-          [e - 0.026, y + 0.069, v - 0.043],
-          [e + 0.097, y + 0.073, v],
-          [e + 0.028, y - 0.062, v + 0.045],
-          [0x60583b, 0x817b47, 0x4e6037, 0x78813e][u],
-        )
-      }
-    }
   }
 }
 

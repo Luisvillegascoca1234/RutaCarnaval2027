@@ -1,4 +1,3 @@
-import { bolivarTree } from './bolivarTree'
 // Bolívar entre Presidente Montes y Camacho. Los centros de manzana se
 // expresan en metros de ruta. Los retornos comparten la cornisa del frente.
 import { stencil } from './bolivar'
@@ -469,8 +468,6 @@ export function vasquezDetail({ w, profile, box, quad }) {
     cable(4.312, 0.242, 0.375, 4)
     pipe(-s + 0.047, 8.128)
     pipe(s - 0.095, 8.171)
-    bolivarTree(quad, 3.576, 1.387, 774)
-    bolivarTree(quad, -2.813, 1.372, 981)
     band(7.715, 0.227, 0xddd6c5, 0.411)
     band(7.959, 0.106, 0xf6ecde, 0.498)
     for (let i = 0; i < 19; i++) b((i - 9) * 0.627, 7.608, 0.127, 0.346, white, 0.329, 0.227)
@@ -819,7 +816,6 @@ export function vasquezDetail({ w, profile, box, quad }) {
     band(0.891, 0.707, 0xc67a42, 0.126)
     cable(6.744, 0.319, 0.396, 3)
     cable(3.774, 0.135, 0.416)
-    if (side) bolivarTree(quad, -0.593, 1.226, 454)
     const col = (x, y, h, r, d, c) => {
       for (let k = 0; k < 10; k++) {
         const at = (i, g, a) => [

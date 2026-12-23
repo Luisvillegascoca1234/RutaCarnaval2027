@@ -46,8 +46,7 @@ export function cajaLuz(g,x,y,d=.083){
   for(const a of [-1,0,1])box(x+a*.116,y,d+.077,.015,.441,.029,hierro)
 }
 
-export function chapas(g,detalle,a,b,h,d=.125,pegatinas=false){
-  const colores=[0x997f6f,0xaaa396,0x989794,0xa1aaac,0x9e9d96,0x9a9290,0x8e7f73]
+export function chapas(g,detalle,a,b,h,d=.125,pegatinas=false,colores=[0x997f6f,0xaaa396,0x989794,0xa1aaac,0x9e9d96,0x9a9290,0x8e7f73]){
   const n=Math.round((b-a)/.856),w=(b-a)/n
   for(let j=0;j<n;j++){
     const x=a+(j+.5)*w,y=h+.093*Math.cos(j*2.53)-.112*(j%5===0)

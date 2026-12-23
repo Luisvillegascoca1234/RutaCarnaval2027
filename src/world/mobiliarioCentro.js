@@ -5,6 +5,7 @@ import { expositores } from './localesCentro'
 import * as T from 'three'
 import { random } from './path'
 import { jardinesNorte } from './jardinesNorte'
+import { arbolesSueltos } from './arbolesSueltos'
 import { puestosMercado } from './puestosMercado'
 import { calzada, pieDeAcera, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
@@ -35,6 +36,7 @@ export function equiparCentro(cell,lots) {
   }
   const ocupado=(x,z)=>grid.get(clave(Math.floor(x/9),Math.floor(z/9)))?.some(p=>(p.x-x)**2+(p.z-z)**2<p.r2)??false
   jardinesNorte(cell,disco)
+  arbolesSueltos(cell,disco)
   // El semáforo de la calzada que sale al norte se apoya en la
   // cabecera de la jardinera, a la izquierda del sentido de marcha.
   const giro=.2344

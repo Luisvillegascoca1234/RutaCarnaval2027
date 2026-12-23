@@ -3,6 +3,7 @@ import { random } from './path'
 import { cortinaRelieve, hojaRelieve, portonRelieve } from './carpinteriasSur'
 import { visto } from './mediasAtlas'
 import { surtido } from './surtidoTiendas'
+import { gremio, muestrario } from './gremiosTienda'
 
 // Puertas y cortinas de las casas corrientes. Cada vano saca de su semilla la
 // clase, la pintura y el modelo: así dos vecinas no repiten la misma hoja, y de
@@ -13,7 +14,7 @@ const lamina = [0x62676a, 0x4a4e50, 0x43594b, 0x8d918c, 0x34455c, 0x68332f, 0x9c
 const forja = [0x2b2d2e, 0x2b2d2e, 0xd6d2c6, 0x33483c]
 const persianas = [0x827f78, 0x6f6d69, 0x8e8a80, 0x5f6970, 0x746857, 0x7b7c7a, 0x595854, 0x665e52]
 
-const semilla = (w, i) => (((w.seed | 0) % 9973) * 31 + i * 577 + 7) >>> 0
+export const semilla = (w, i) => (((w.seed | 0) % 9973) * 31 + i * 577 + 7) >>> 0
 
 export function hoja(w, i, tile, color) {
   const s = semilla(w, i), t = (s * 7919) % 100
@@ -108,5 +109,6 @@ export function localCerca(g, i, hueco) {
   else if (m === 'cochera' || m === 'metal') portonRelieve(g, x, y0, b - 0.09, h - 0.05, hoja(w, i, m, c.color).color, 0.052, s)
   else if (m === 'madera' || m === 'porton') hojaCerca(g, hoja(w, i, m, c.color), x, y0, b - 0.09, h > 2.7 ? h - 0.49 : h - 0.05, 0.052)
   else if (esEstudio(c)) escaparateFotos(g, i, hueco, true)
+  else if (gremio(c)) muestrario(g, gremio(c), s, hueco, true)
   else if (generos.has(m) && !c.reja && b > 0.85) surtido(g, m, x, y0, b, h, 0.12, s)
 }

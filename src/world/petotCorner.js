@@ -34,7 +34,7 @@ export function retorno(w) {
 export function remate(
   w,
   p,
-  { X, box, q, band, face, jamb, pane, stone, door, weather, pollard, rail, stencil },
+  { X, box, q, band, face, jamb, pane, stone, door, weather, rail, stencil },
 ) {
   const kind = p.study,
     H = p.h,
@@ -80,7 +80,6 @@ export function remate(
       door(0.792, 0.947, 2.551, 0xe6ded6)
       band(0.776, 0.965, 2.749, 0.098, slate, 0.192, 0.185)
       for (const a of [0.777, 0.956]) jamb(a, 0.12, 2.719, slate, 0.189, 0.097)
-      pollard(q, box, X(0.604), w.m)
     } else {
       if (corner) {
         band(0, 0.082, 0.14, 3.161, slate, 0.092, 0.15)

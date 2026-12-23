@@ -342,16 +342,18 @@ export function tejado(g, detalle, t, y = g.H, a0 = 0, a1 = g.W) {
   for (let a = e0 + paso / 2; a < e1 - .04; a += paso) {
     const u = T(a)
     if (u < .04) continue
-    tira(a, paso * (tipo === 'teja' ? .42 : .34), 0, u, oscuro, .02)
+    // La teja es un lomo claro junto a un canal estrecho en sombra; la chapa, sólo el nervio.
+    tira(a, paso * (tipo === 'teja' ? .26 : .34), 0, u, tipo === 'teja' ? tinte(c, .6) : oscuro, .02)
+    if (tipo === 'teja') tira(a + paso * .45, paso * .3, 0, u, tinte(c, 1.1), .021)
     // Bocas de la teja y canto ondulado de la plancha.
     if (tipo !== 'chapa') box(a + paso / 2, y0 + .035, vuelo + .015, paso * .6, .1, .08, tinte(c, 1.06))
   }
   const largo = Math.hypot(vuelo - dr, sube), hilada = tipo === 'teja' ? .37 : tipo === 'onda' ? 1.1 : 1.7
-  if (!izq && !der) for (let u = hilada / largo; u < .98; u += hilada / largo) { const [, q, d] = en(0, u), l = a0 + i0(d), r = a1 - i1(d); box((l + r) / 2, q, d, r - l, .04, .05, oscuro) }
-  if (tipo === 'teja') for (let k = 0, n = Math.round(L * 3.4); k < n; k++) {
-    // Tejas repuestas y con líquenes.
-    const a = a0 + (Math.floor(r() * (L / paso - 1)) + 1) * paso, u = Math.floor(r() * (largo / hilada - 1)) * hilada / largo
-    tira(a, paso * .56, u + .01, Math.min(1, u + hilada / largo), [0xc79a80, 0x8d7767, 0xbd8a72, 0xa59080][Math.floor(r() * 4)], .035)
+  if (!izq && !der) for (let u = hilada / largo; u < .98; u += hilada / largo) { const [, q, d] = en(0, u), l = a0 + i0(d), r = a1 - i1(d); box((l + r) / 2, q, d, r - l, .03, .035, tipo === 'teja' ? tinte(c, .74) : oscuro) }
+  if (tipo === 'teja') for (let k = 0, n = Math.round(L * 1.6); k < n; k++) {
+    // Tejas repuestas y con líquenes: el mismo barro, algo más nuevo o más viejo.
+    const a = a0 + (Math.floor(r() * (L / paso - 1)) + 1) * paso + paso * .5, u = Math.floor(r() * (largo / hilada - 1)) * hilada / largo
+    tira(a, paso * .7, u + .01, Math.min(1, u + hilada / largo), tinte(c, [.8, .87, 1.06, .93][Math.floor(r() * 4)]), .03)
   }
 }
 

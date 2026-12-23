@@ -115,37 +115,14 @@ export function plantas(g,detalle,{a0,a1,d,pisos,alto=3.3,base=0,ancho=2.3,altoV
   }
 }
 
-// Ciprés dentro del lote: el mismo de los patios de Potosí, con ramas
-// en abanico en lugar de pisos de cajas.
+// Ciprés dentro del lote.
 export function arbolLote(g,x,d,h,r){
   cipres(g,x,d,h,r)
 }
 
 // Paño de césped o de baldosa sobre el suelo del lote.
-// Ciprés viejo de copa abierta: tronco grueso que se reparte en varios
-// brazos a la altura de la verja y masas de follaje ralo en las puntas.
-export function cipresViejo(g,x,d,h,copa,tronco=.8,brazos=8){
-  const {round,line,quad}=g, corteza=0x75604c, base=h*.14
-  round(x,0,base*.35,d,tronco*1.2,corteza,tronco*.92,10); round(x,base*.35,base+.25,d,tronco*.92,corteza,tronco*.8,10)
-  for(let k=0;k<brazos;k++){
-    const t=k*2.4+.5*g.r(), abre=copa*(.42+.5*g.r()), sube=h*(.5+.42*g.r()), pie=tronco*.5
-    const p=u=>[x+Math.cos(t)*(pie+abre*u**1.7), base*.8+(sube-base)*u, d+Math.sin(t)*(pie+abre*u**1.7)]
-    let a=p(0)
-    for(let i=1;i<=5;i++){const b=p(i/5);line(a[0],a[1],b[0],b[1],(a[2]+b[2])/2,tronco*(.86-.15*i),i<4?corteza:0x685746);a=b}
-    // Ramaje en almohadas: masa interior oscura y ramillas cortas que caen
-    // hacia fuera, más claras y amarillentas donde les da el sol.
-    for(let j=0;j<5;j++){
-      const [X,Y,D]=p(.5+.13*j), r=copa*(.2+.09*g.r()), H=r*.72, cx=X+(g.r()-.5)*copa*.55, cd=D+(g.r()-.5)*copa*.55, cy=Y+H*.15
-      round(cx,cy-H*.62,cy-H*.3,cd,.03,0x46522f,r*.48,7); round(cx,cy-H*.3,cy+H*.15,cd,r*.48,0x4c5933,r*.62,7); round(cx,cy+H*.15,cy+H*.66,cd,r*.62,0x56643a,r*.1,7)
-      const n=Math.round(40+r*52)
-      for(let q=0;q<n;q++){
-        // Ramilla tangente a la almohada: tendida en lo alto y por debajo.
-        const w=g.r()*6.283, v=g.r()*2-1, c=Math.sqrt(1-v*v), R=r*(.7+.42*g.r()), l=.2+.24*g.r(), a=.08+.09*g.r(), gx=Math.cos(w), gd=Math.sin(w), giro=g.r()-.5
-        const O=[cx+gx*R*c,cy+H*v*(R/r),cd+gd*R*c], P=(e,m,o=0)=>{const A=e+m*giro;return [O[0]-gd*A-gx*v*m+gx*c*o,O[1]+c*m+v*o,O[2]+gx*A-gd*v*m+gd*c*o]}
-        quad(P(0,l*.6),P(-a,0,.03),P(0,-l,.1),P(a,-l*.1,.03),(v>.35?[0x8a9150,0x788446,0x989657]:v>-.3?[0x65753f,0x738046,0x5a6a3a]:[0x55633a,0x5e6d3f,0x4b5834])[q%3])
-      }
-    }
-  }
+export function cipresViejo(g,x,d,h,copa){
+  g.arbol(x,d,h,'cipres',{radio:copa})
 }
 export function suelo(g,a0,a1,d0,d1,y,c){
   g.quad([a0,y,d0],[a1,y,d0],[a1,y,d1],[a0,y,d1],c)

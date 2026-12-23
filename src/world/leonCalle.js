@@ -2,42 +2,6 @@ import * as T from 'three'
 import { lazyCanvasTexture } from './gpuMemory'
 import { sample, random } from './path'
 
-// Winter pollards along 6 de Agosto. Main limbs end at pruning scars,
-// with thinner, upright new growth emerging around the cut.
-function pollard(place, m, x, h) {
-  place(
-    sample(m),
-    ({ beam, orb }, block) => {
-      const r = random(m * 100),
-        bark = 0x504739,
-        sign = Math.sign(x)
-      const root = [x, 0.048, 0],
-        knot = [x - sign * 0.14, h * 0.394, r() * 0.29 - 0.145]
-      block(x, 0, 0.171)
-      beam(bark, root, knot, 0.128, 8)
-      orb(0x494032, x, 0.196, 0, 0.198, 0.267, 0.195)
-      for (let i = 0; i < 5; i++) {
-        const angle = i * 2.4
-        const p = [
-          x + Math.sin(angle) * 0.51 - sign * 0.23,
-          h * (0.52 + 0.17 * r()),
-          Math.cos(angle) * 0.663,
-        ]
-        beam(i % 2 ? 0x463f34 : bark, knot, p, 0.061 + 0.037 * r(), 7)
-        orb(bark, ...p, 0.146, 0.151, 0.144)
-        for (let j = 0; j < 10; j++) {
-          const q = [p[0] + r() - 0.5, p[1] + h * (0.16 + 0.209 * r()), p[2] + 1.476 * (r() - 0.5)]
-          const k = q.map((v, a) => v * 0.46 + p[a] * 0.54 + r() * 0.148)
-          beam(bark, p, k, 0.021, 4)
-          beam(0x625745, k, q, 0.011, 4)
-          if (j % 2 === 0) beam(0x635947, k, [q[0] - 0.123, q[1] - 0.223, q[2] + 0.359], 0.009, 4)
-        }
-      }
-    },
-    112,
-  )
-}
-
 function kiosk({ box, beam }, block) {
   const r = random(881)
   const dx = -2.0
@@ -65,7 +29,7 @@ function kiosk({ box, beam }, block) {
 }
 
 // Bare advertising frame on the west wall just south of the footbridge.
-function scaffold({ beam, orb }) {
+function scaffold({ beam }) {
   const steel = 0x9f9d94
   const dx = -2.0
   for (let j = 0; j < 5; j++) {
@@ -77,21 +41,6 @@ function scaffold({ beam, orb }) {
     beam(steel, [-18.78 + dx, 3.18 + j * 1.378, 0], [-12.901 + dx, 3.18 + j * 1.378, 0], 0.044)
   beam(steel, [-18.716 + dx, 3.18, 0], [-12.968 + dx, 10.091, 0], 0.029)
   beam(steel, [-18.716 + dx, 10.091, 0], [-12.968 + dx, 3.18, 0], 0.029)
-  const r = random(912)
-  beam(0x574139, [-17 + dx, 1, 6], [-17 + dx, 9.428, 6], 0.167)
-  for (let i = 0; i < 86; i++) {
-    const t = r(),
-      radius = (1 - t) * 2.61
-    orb(
-      [0x374131, 0x475442, 0x555f48][i % 3],
-      -17 + dx + Math.sin(i) * radius,
-      5.2 + t * 4.51 + r(),
-      6 + Math.cos(i) * radius,
-      0.731,
-      0.826,
-      0.883,
-    )
-  }
 }
 
 function billboard(place) {
@@ -149,17 +98,6 @@ function billboard(place) {
 
 export function leonStreet(place) {
   billboard(place)
-  for (const item of [
-    [604.4, 10.91, 4.12],
-    [663.87, -11.4, 5.4],
-    [761, 10.93, 4.2],
-    [802, 10.98, 3.6],
-    [815.5, -11.37, 3.46],
-    [934, -11.4, 5.6],
-    [1000, -11.52, 5.3],
-    [1007, -11.56, 5.84],
-  ])
-    pollard(place, ...item)
   place(sample(912.64), scaffold, 172)
   place(sample(1014.27), kiosk, 106)
   place(

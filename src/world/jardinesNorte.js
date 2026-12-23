@@ -116,6 +116,10 @@ function registrarPaseo(cell,disco) {
         const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2]
         caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
       }
+      const arbol=(s,y,d,h,especie,o)=>{
+        const [a,,b]=pt(s,y,d)
+        batch.arboleda?.plantar(a,cotaAbsoluta?y-altitude(a,b):y,b,h,especie,o)
+      }
       // Las plantas ya nacen con su cota corregida en el pie.
       const plantado=()=>jardinEn(batch.verde,(s,y,d)=>{
         const p=pt(s,y,d)
@@ -129,7 +133,7 @@ function registrarPaseo(cell,disco) {
         ? cara(norte,...puntos.map(p=>pt(...p)),material,col,s0,y0)
         : paño(...puntos,Array.isArray(col)?col[2]:col)
       const capas=norte?[batch,norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length]),forzadas=[]
-      dibujar({caja,tubo,globo,paño,viga,muestra,materia:!!materia,sinSombra:f=>batch.sinSombra(f),get verde(){return plantado()}})
+      dibujar({arbol,caja,tubo,globo,paño,viga,muestra,materia:!!materia,sinSombra:f=>batch.sinSombra(f),get verde(){return plantado()}})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.
       capas.forEach(({p,i:orden,u,c:tono},k)=>{
@@ -468,7 +472,8 @@ function achaval(bloqueo,plantar){
   const parches=[[-28.1,-17.753,-5.866,1.424],[-12.975,-4.676,-4.56,2.717],[-1.514,9.978,-6.027,2.594],[-3.3,6.1,2.489,2.846],[7.053,8.421,9.696,1.699]]
   for(const [a,b,d,r] of parches){
     for(let x=a;x<b+.1;x+=.864)bloqueo(x,d,r+.056)
-    plantar(a+.239,d,6.513,'bare')
+    // En la jardinera redonda sólo cabe el pino.
+    if(b-a>2)plantar(a+.239,d,6.513,'bare')
     plantar(b-.511,d,b<0?6.689:9.481,b<0?'thin':'pine')
   }
   for(const x of [-8.43,1.18,7.76])bloqueo(x,-.674,.386)

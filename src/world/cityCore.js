@@ -572,28 +572,14 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
   }
   if (seed % 9 === 0) {
     const pos = pt(s - 1, 0, 1.34)
-    tree(models, pos[0], pos[2], 0.68, seed)
+    plantar(models, pos[0], pos[2], 4.1, 'copa')
   }
 }
 
-function tree(out, x, z, scale, seed) {
-  const rand = random(seed)
-  out.model(cylinder, x, 1.63 * scale, z, 0.19 * scale, 3.25 * scale, 0.19 * scale, 0x684e38)
-  for (let i = 0; i < 7; i++) {
-    const a = i * 2.4,
-      s = scale * (1.1 + rand() * 0.9)
-    out.model(
-      leaves,
-      x + Math.cos(a) * scale,
-      scale * (3.4 + rand() * 1.65),
-      z + Math.sin(a) * scale,
-      s * 0.86,
-      s,
-      s,
-      [0x60824b, 0x5e7843, 0x839849, 0x83994e, 0x526c37][Math.floor(rand() * 5)],
-      a,
-    )
-  }
+// Los árboles no se vuelcan en el lote de la celda: van a su arboleda.
+function plantar(lote, x, z, h, porte, alza = 0.05) {
+  const [especie, alto, forma] = lote.reparto?.(x, z, h, porte) ?? ['olmo', h]
+  lote.arboleda?.plantar(x, alza, z, alto, especie, forma)
 }
 
 // Mantener el sorteo histórico de cada fachada de la ruta. Al restaurar
@@ -762,6 +748,15 @@ export function createCityCore(scene, options = {}) {
         waitingChunks: null,
       })
     return cells.get(k)
+  }
+  // Predios de la celda y de las que la rodean.
+  const vecinos = ({ x, z }) => {
+    const lista = []
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+      const v = cells.get(Math.floor(x / size + i) + ':' + Math.floor(z / size + j))
+      if (v) lista.push(...v.items)
+    }
+    return lista
   }
   const paving = new Batch()
   const kerbs = new Batch()
@@ -1154,7 +1149,6 @@ export function createCityCore(scene, options = {}) {
   if (centro) {
     ocupado = centro.equiparCentro(cell, lots)
   }
-  let groveMaterials
   let verde = null
   streetWalls(scene, lots)
   const groundMask = streetSurface(lots, groundMat, walkMat, finish.texture, {
@@ -1271,7 +1265,7 @@ export function createCityCore(scene, options = {}) {
       if (now !== prev) touchedCells.add(c)
     }
     for (const c of cells.values()) {
-      if (c.group && (c.items.some((w) => w.front?.plaza) || (progressive && c.kerbEdges?.length)))
+      if (c.group && (c.sinArboles || c.items.some((w) => w.front?.plaza) || (progressive && c.kerbEdges?.length)))
         touchedCells.add(c)
     }
     for (const c of touchedCells) {
@@ -1304,6 +1298,9 @@ export function createCityCore(scene, options = {}) {
   function release(c) {
     if (c.group) {
       scene.remove(c.group)
+      c.arboleda?.soltar()
+      c.arboleda = null
+      c.sinArboles = false
       c.group.children.forEach((m) => m.geometry.dispose())
       c.group = null
       c.details = null
@@ -1414,6 +1411,11 @@ export function createCityCore(scene, options = {}) {
       b = new Batch(),
       a = new Batch(),
       obra = new Batch()
+    // Hasta que llega el centro no hay árboles: la celda se rehace entonces.
+    b.arboleda = centro ? new centro.Arboleda(vecinos(c)) : { plantar: () => (c.sinArboles = true) }
+    b.reparto = centro?.reparto
+    obra.arboleda = b.arboleda
+    obra.reparto = b.reparto
     const plantas = (b.semillero = new Batch())
     centro?.abrirNorte(center)
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
@@ -1425,7 +1427,7 @@ export function createCityCore(scene, options = {}) {
         levantar(b, a, fronts, walls, mier, market, center, w, centro)
         asentarPredio(capas, marcas, w)
       } else if (w.front?.nivelar)
-        enLadera(w, [b, a, walls, center, plantas], () =>
+        enLadera(w, [b, a, walls, center, plantas, ...(centro ? [b.arboleda] : [])], () =>
           levantar(b, a, fronts, walls, mier, market, center, w, centro))
       else if (enLaderaSocavon(w)) {
         const cota = altitude(w.x, w.z)
@@ -1445,7 +1447,7 @@ export function createCityCore(scene, options = {}) {
     marcarRevoque(b, sueltas)
     divideGrade(b.p, b.i, b.u, b.c, patios[0][1])
     divideGrade(a.p, a.i, a.u, a.c, patios[1][1])
-    for (const t of c.trees) tree(b, ...t)
+    for (const [x, z, talla] of c.trees) plantar(b, x, z, 5.3 * talla, 'copa')
     if (centro) {
       for (const item of c.equipo || []) centro.mobiliario(b, cylinder, item, leaves)
       const obras = b.p.length / 3
@@ -1456,11 +1458,11 @@ export function createCityCore(scene, options = {}) {
     }
     c.group = new T.Group()
     if (obra.p.length) c.group.add(ajustada(mallaObra(obra)))
-    if (c.arboles && centro) {
-      groveMaterials ??= centro.acquireTreeMaterials()
-      const grove = centro.plazaTrees(c.group, {}, () => {}, () => {}, groveMaterials)
-      for (const tree of c.arboles) grove.tree(...tree)
-      grove.finish()
+    if (centro) {
+      for (const arbol of c.arboles || []) plantar(b, ...arbol)
+      c.arboleda = b.arboleda
+      c.arboleda.muros = null
+      c.group.add(c.arboleda)
     }
     centro?.abrirNorte(null)
     if (b.p.length) c.group.add(ajustada(b.mesh(material)))
@@ -1921,10 +1923,6 @@ export function createCityCore(scene, options = {}) {
         scene.remove(edgingCentro)
         edgingCentro.geometry.dispose()
         edgingCentro = null
-      }
-      if (groveMaterials) {
-        centro?.releaseTreeMaterials(groveMaterials)
-        groveMaterials = null
       }
       soltarVerde(verde)
       masonry?.map.dispose()

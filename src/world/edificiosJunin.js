@@ -1,4 +1,5 @@
 import { ventana, balcon, alero } from './carpinteria'
+import { pegada } from './cercosCalle'
 import { banderola, plantaBaja } from './localesCentro'
 import { miradorCurvo } from './edificiosOctubre'
 import { rejas, seto } from './edificiosPagador'
@@ -95,9 +96,11 @@ function encofrado(g,detalle){
       const a=i+.094*Math.sin(i*3)
       for(let j=0;j<2;j++)box(a,5.012+3.176*j,.441,.091,3.2,.101,j?0x926841:0x69472f)
       if(i%2.6<.56)g.line(i,3.709,Math.min(W,i+2.68),6.495,.532,.087,0xad8451)
-      if(i%4<1)panel(i,1.622,.576,.678,.937,0xb0b7bf,'afiches')
     }
     band(6.972,.21,.602,0x976943)
+    // Una pegada reciente, otra comida por el sol y los restos de la vieja.
+    pegada(g,W*.07,W*.07+2.1,.95,2,.58,[[0xd9d3c4,0x4d5a66],[0x8f3b36,0xe9e4d6,0xc9a58b]],{semilla:23,b:.46,h:.62,falta:.2,mezcla:true})
+    pegada(g,W*.71,W*.71+1.5,1.15,1,.58,[[0x5f8fbb,0xeceae2,0xb9c9d8]],{semilla:37,b:.5,h:.7,falta:.1})
   }
 }
 

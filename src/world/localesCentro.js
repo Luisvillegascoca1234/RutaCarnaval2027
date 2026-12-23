@@ -2,7 +2,8 @@
 // persianas y toldos sí tienen profundidad para verse de perfil al caminar.
 import { marca, perfil } from './carpinteria'
 import { CARTEL, CHAPA, MADERA, PIEDRA, PULIDO, TELA } from './materia'
-import { esEstudio, escaparateFotos, hoja, hojaLejos, localCerca, persiana as cortina } from './puertasCentro'
+import { gremio, muestrario } from './gremiosTienda'
+import { esEstudio, escaparateFotos, hoja, hojaLejos, localCerca, persiana as cortina, semilla } from './puertasCentro'
 const papel=0xfffaed, negro=MADERA|0x292629, metal=CHAPA|0x424343, laton=CHAPA|0xb89755
 const colores = {
   azul:[0x235786,papel], marino:[0x1d345e,0xf8d480], tigo:[0x264d8c,papel],
@@ -110,6 +111,7 @@ function vitrina(g,c,x,b,h,detalle,marco,orden) {
   if(!detalle) {
     panel(x,y,.022,b+.13,h+.071,negro)
     if(esEstudio(c))escaparateFotos(g,orden,{x,b,h,puerta:entrada},false)
+    else if(gremio(c))muestrario(g,gremio(c),semilla(g.w,orden),{x,b,h,puerta:entrada},false)
     else for(let j=0;j<n;j++){
       const X=x-b/2+w*(j+.5)
       const puerta=n>1 && Math.abs(X-entrada)<.05
@@ -161,11 +163,16 @@ function expositor(g,l,w){
   for(const s of [l,l+w])box(s,1.045,.519,.062,1.736,.065,MADERA|0x483733)
 }
 
+// Un tablero de afiches es de un estudio de fotos. La que copia o imprime
+// tiene estantes de papel, y la de seguridad, herrajes y alarmas.
+const rubro=c=>c.material!=='afiches'||!c.nombre||esEstudio(c)?c
+  :{...c,material:/SEGUR/.test(c.nombre)?'ferreteria':'libros'}
+
 // Reparto de los locales a lo ancho del predio, común a los tres niveles.
 function huecos({W},lista,techo) {
   const unidad=(W-.196)/lista.reduce((s,k)=>s+(k.parte||1),0)
   let a=.098
-  return lista.map((c)=>{
+  return lista.map(rubro).map((c)=>{
     const parte=unidad*(c.parte||1), x=a+parte*.5, nombre=c.nombre
     const b=Math.max(.32,Math.min(parte-(nombre?.length?.15:.36),nombre?6.8:c.material==='madera'?1.56:4.42))
     const grande=nombre && parte>3.5, bajo=techo<3.23

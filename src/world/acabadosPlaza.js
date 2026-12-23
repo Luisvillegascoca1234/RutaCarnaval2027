@@ -21,17 +21,30 @@ export function fichaAcabado(color, i, caja) {
 }
 
 const corto = () => (isCoarse() ? '#define CORTO\n' : '')
-const comun = `
-varying vec3 vSitio, vPieza, vTalla;
+// Lo que es igual en toda la pieza viaja junto: medidas y, en el cuarto número,
+// materia + 16 si es caja + sorteo. Sin `flat`: donde falta el ajuste de vértice
+// de `walk.js`, Metal rehace los índices y la plaza tarda el doble. El sorteo va
+// entre .05 y .95 para que interpolar no cambie la parte entera. El teléfono sólo
+// recibe cuatro números más: el punto de la pieza y su altura en la plaza.
+const paso = `
 varying vec4 vFicha;
+#ifdef CORTO
+varying vec4 vPunto;
+#define vPieza vPunto.xyz
+#else
+varying vec3 vSitio, vPieza;
+#endif
+`
+const azar = `
 float azar(vec3 p){
   p = fract(p*.3183099+vec3(.71,.113,.419)); p *= 17.;
   return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
 }
 #ifdef CORTO
-// Teléfono: ruido en un plano inclinado, con la mitad de sorteos.
+// Teléfono: ruido en el plano que mejor mira la cara, con la mitad de sorteos.
+int eje=2;
 float ruido(vec3 v){
-  vec2 p=v.xy+v.z*vec2(.57,.83), i=floor(p), f=p-i; f=f*f*(3.-2.*f);
+  vec2 p=eje==0 ? v.zy : eje==1 ? v.xz : v.xy, i=floor(p), f=p-i; f=f*f*(3.-2.*f);
   vec4 h=vec4(i,i+1.); h=fract(h*.3183099+vec4(.71,.113,.71,.113))*17.;
   vec4 a=h.xzxz, b=h.yyww;
   a=fract(a*b*(a+b)*.731);
@@ -56,16 +69,28 @@ float raya(float d, float ancho){
 }
 `
 
+const comun = paso + azar
+
 const color = `
 #include <color_fragment>
 float brillo=0., dureza=30.;
 {
-  int clase=int(vFicha.x*255.+.5);
-  vec3 p=vSitio, l=vPieza, c=diffuseColor.rgb;
-  float s=vFicha.y;
+  int ficha=int(vFicha.w), clase=ficha&15;
+  bool caja=ficha>15;
+  float s=(vFicha.w-float(ficha)-.05)/.9;
+  vec3 vTalla=vFicha.xyz, l=vPieza, c=diffuseColor.rgb;
+  #ifdef CORTO
+  vec3 p=vec3(l.x+s*31.,vPunto.w,l.z+s*17.);
+  #else
+  vec3 p=vSitio;
+  #endif
   vec3 cara=cross(dFdx(p),dFdy(p)); cara/=max(length(cara),1e-12);
+  #ifdef CORTO
+  vec3 frente=abs(cara);
+  eje=frente.x>max(frente.y,frente.z) ? 0 : frente.y>frente.z ? 1 : 2;
+  #endif
   float canto=1.;
-  if(vFicha.z>.5){
+  if(caja){
     vec3 e=.5*vTalla-abs(l);
     canto=max(min(e.x,e.y),min(max(e.x,e.y),e.z));
   }
@@ -87,7 +112,7 @@ float brillo=0., dureza=30.;
   } else if(clase==3){
     float claro=dot(c,vec3(.333));
     #ifdef CORTO
-    float mota=grano(p*62.), cristal=mota, veta=ruido(p*2.3);
+    float mota=grano(p*118.), cristal=mota, veta=ruido(p*2.3);
     #else
     float cristal=grano(p*168.), mota=grano(p*62.), veta=ruido(p*2.3+1.7*ruido(p*5.1));
     #endif
@@ -101,7 +126,7 @@ float brillo=0., dureza=30.;
     float parte=smoothstep(.4,.75,ruido(p*1.9+11.));
     c*=1.-parte*(.2*(1.-smoothstep(.0,.02,hilo))+.09*(1.-smoothstep(.0,.13,hilo)))*smoothstep(.3,.6,claro);
     #endif
-    if(vFicha.z>.5){
+    if(caja){
       // Llagas entre losas y arista rozada.
       vec2 paso=vTalla.xz/max(vec2(1.),floor(vTalla.xz/vec2(.96)+.5));
       vec3 frente=abs(cross(dFdx(l),dFdy(l))); frente/=max(length(frente),1e-12);
@@ -172,17 +197,21 @@ float brillo=0., dureza=30.;
 export function acabadoPlaza(mat, instancias) {
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader =
-      'attribute vec4 acabado;\nvarying vec3 vSitio, vPieza, vTalla;\nvarying vec4 vFicha;\n' +
+      corto() + 'attribute vec4 acabado;\n' + paso +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        vFicha=acabado;
+        vec3 tallaP=vec3(1.), sitioP=position;
         #ifdef USE_INSTANCING
-          vTalla=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-          vPieza=position*vTalla;
-          vSitio=(instanceMatrix*vec4(position,1.)).xyz;
+          tallaP=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+          sitioP=(instanceMatrix*vec4(position,1.)).xyz;
+        #endif
+        vFicha=vec4(tallaP,floor(acabado.x*255.+.5)+16.*step(.5,acabado.z)+.05+.9*acabado.y);
+        vPieza=position*tallaP;
+        #ifdef CORTO
+          vPunto.w=sitioP.y;
         #else
-          vTalla=vec3(1.); vPieza=position; vSitio=position;
+          vSitio=sitioP;
         #endif`,
       )
     shader.fragmentShader =
@@ -201,7 +230,7 @@ export function acabadoPlaza(mat, instancias) {
           #endif`,
         )
   }
-  mat.customProgramCacheKey = () => 'plaza-acabados' + corto() + (instancias ? '-piezas' : '')
+  mat.customProgramCacheKey = () => 'plaza-acabados-3' + corto() + (instancias ? '-piezas' : '')
   return mat
 }
 
@@ -209,16 +238,14 @@ export function acabadoPlaza(mat, instancias) {
 // uso en metros, para que el dibujo de 3,6 m no se vea repetido.
 export function acabadoBaldosa(mat) {
   mat.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      'varying vec3 vSitio;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSitio=position;')
     shader.fragmentShader =
-      corto() + comun.replace('varying vec3 vSitio, vPieza, vTalla;\nvarying vec4 vFicha;', 'varying vec3 vSitio;') +
+      corto() + azar +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
         {
-          vec3 p=vec3(vSitio.xz,0.), c=diffuseColor.rgb;
+          vec2 sitio=vMapUv*3.6; // un dibujo, 3,6 m
+          vec3 p=vec3(sitio,0.), c=diffuseColor.rgb;
           vec2 pieza=floor(vMapUv*8.);
           float t=azar(vec3(pieza,1.)), u=fract(t*37.);
           c*=1.+.13*(t-.5);
@@ -231,7 +258,7 @@ export function acabadoBaldosa(mat) {
           c*=1.-.2*smoothstep(.46,.8,mugre);
           c*=1.+.16*grano(p*95.)+.1*grano(p*31.);
           // Goterones y chicles pisados.
-          vec2 q=vSitio.xz*2.3, i=floor(q);
+          vec2 q=sitio*2.3, i=floor(q);
           vec2 h=vec2(azar(vec3(i,2.)),azar(vec3(i,7.)));
           float d=length(q-i-.15-.7*h), r=.018+.05*h.x*h.x;
           c*=1.-.34*step(.52,azar(vec3(i,11.)))*(1.-smoothstep(r*.7,r,d));
@@ -240,6 +267,6 @@ export function acabadoBaldosa(mat) {
         }`,
       )
   }
-  mat.customProgramCacheKey = () => 'plaza-baldosa' + corto()
+  mat.customProgramCacheKey = () => 'plaza-baldosa-2' + corto()
   return mat
 }

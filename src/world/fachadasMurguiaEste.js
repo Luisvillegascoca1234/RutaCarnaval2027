@@ -186,10 +186,9 @@ function palmerasMge(g, detalle) {
     suelo(g, 0, W, -.2, f, .2, 0x8a8a60); cespedVivo(g, 0, W, -.2, f, .2, 0x8a8a60); volumen(g, 1, W, f, -12, 0, 4, cal); volumen(g, .9, W + .05, f + .25, f, 3.55, 3.75, 0xf4f1e9); volumen(g, 1, W, f + .05, f - .3, 4, 4.65, cal); volumen(g, .9, W, f + .2, f - .4, 4.65, 4.78, 0xf4f1e9)
     for (let x = 1.4; x < W; x += 3) volumen(g, x - .22, x + .22, f + .24, f - .44, 4, 4.98, 0xf4f1e9)
     volumen(g, 0, W, .05, -.28, 0, .62, 0xa89c88); for (const x of [.25, 2.7, 5.2, 6.7, 9.2, 11.8, 14, W - .25]) { volumen(g, x - .25, x + .25, .12, -.38, 0, 1.85, 0xb5a892); volumen(g, x - .3, x + .3, .17, -.43, 1.85, 1.97, 0xc9beaa) }
-    for (const x of [1.7, 5.1]) round(x, .2, 2.6, -1.7, .2, 0x8a735a, .16, 8)
+    for (const x of [1.7, 5.1]) g.arbol(x, -1.7, 3.7, 'palma', {}, .15)
   } else {
     for (let y = .5; y < 3.5; y += .42) panel((1 + W) / 2, y, f + .01, W - 1, .03, 0xc9c4b8)
-    for (const x of [1.7, 5.1]) for (let k = 0; k < 26; k++) { const t = k * 2.4, l = 1.05 + .3 * azar(k), e = .9 - 1.5 * (k / 26), X = x + Math.cos(t) * l * Math.cos(e), Y = 2.7 + Math.sin(e) * l, D = -1.7 + Math.sin(t) * l * .8 * Math.cos(e); for (const s of [-.16, 0, .16]) quad([x, 2.65, -1.7], [x + .03, 2.7, -1.68], [X + s, Y + .05, D], [X + s * 1.1, Y - .06, D + .04], tinte(k > 16 ? 0x8f8455 : 0x6f7d45, .8 + .4 * azar(k + s))) }
     for (const x of [6, 13]) line(x, .3, x + .02, 1.2, -1.5, .05, 0x6d5a48)
   }
   for (const [a0, a1] of [[.5, 2.45], [2.95, 4.95], [6.95, 8.95], [9.45, 11.55], [12.05, 13.75], [14.25, W - .5]]) { if (!detalle) { caja(g, a0, a1, .75, .85, -.14, -.06, verde); caja(g, a0, a1, 1.45, 1.55, -.14, -.06, verde) } else for (let x = a0 + .1; x < a1; x += .19) panel(x, 1.18, -.05, .1, 1.1, verde) }

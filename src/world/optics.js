@@ -1,4 +1,5 @@
 import { applyGrade } from './grade'
+import { antesDelCuadro } from './antesDelCuadro'
 import { prepareSceneForUpload } from './gpuMemory'
 import * as T from 'three'
 import { streetReflection } from './glass'
@@ -206,6 +207,7 @@ export function createOptics(renderer, { sinParar = false } = {}) {
         uniforms.viewSun.value
           .copy(scene.userData.sunDirection)
           .transformDirection(camera.matrixWorldInverse)
+      for (const tarea of antesDelCuadro) tarea(scene, camera)
       applyGrade(scene, camera)
       prepareSceneForUpload(scene)
       if (programas) {

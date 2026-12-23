@@ -526,6 +526,10 @@ export function mierFacade(atlas, models, w, pt, box) {
   const p = (x, y, z) => pt(s - x * sx, y, z)
   const color = new Tinta()
   const quad = (a, g, c, d, col) => models.quad(p(...a), p(...g), p(...c), p(...d), color.set(col))
+  const arbol = (x, z, h, especie, o) => {
+    const [X, , Z] = p(x, 0, z)
+    models.arboleda?.plantar(X, 0.05, Z, h, especie, o)
+  }
   function surface(name, x, y, d, right, top, end = d) {
     const { W, H, borde, sitio } = trazado(),
       [u, v, sw, sh] = sitio[name]
@@ -574,7 +578,7 @@ export function mierFacade(atlas, models, w, pt, box) {
     }
   }
   if (id === 'callejon') return streetSides({ b, wire, quad, surface, band, arch, w })
-  if (id === 'matriz') return cathedral({ b, wire, quad, arch, surface })
+  if (id === 'matriz') return cathedral({ b, wire, quad, arch, surface, arbol })
   function column(x) {
     for (const [y, ht] of [
       [1.81, 3.48],

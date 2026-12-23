@@ -38,6 +38,10 @@ try {
   await comparar()
   const choice = page.locator('.reference-steps select')
   const current = () => page.locator('.reference span').first().innerText()
+  // La lista llega con un import() posterior: se espera antes de contarla.
+  await page.waitForFunction(
+    () => document.querySelectorAll('.reference-steps select option').length > 125,
+  )
   const count = await choice.locator('option').count()
   assert.ok(count > 125)
   assert.equal(await current(), '766 Adolfo Mier')

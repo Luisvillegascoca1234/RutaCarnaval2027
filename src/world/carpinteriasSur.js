@@ -105,7 +105,9 @@ export function desconche({ quad }, x, y, w, h, c, z, suerte, { hiladas = true, 
     return { cx, cy, rx, ry, p: (i, e = 0, sube = 0) => { const t = 2 * PI * i / n, q = R[i % n]; return [min(tope[1], max(tope[0], cx + rx * q * cos(t))), min(tope[3], max(tope[2], cy + ry * q * sin(t) + sube)), z + e] } }
   })
   if (!fino) { lob.forEach(({ cx, cy, p }, k) => { for (let i = 0; i < n; i += 2) quad([cx, cy, z + k * .004], p(i, k * .004), p(i + 1, k * .004), p(i + 2, k * .004), tinte(c, k ? .96 : 1)) }); return }
-  for (const { p } of lob) for (let i = 0; i < n / 2; i++) quad(p(i, .013, -.012), p(i + 1, .013, -.012), p(i + 1, .013), p(i, .013), tinte(c, .62))
+  // El canto sólo se ve por fuera: donde un lóbulo pisa a otro no hay filo que dibujar.
+  const tapado = (k, i) => { const [u, v] = lob[k].p(i); return lob.some((o, j) => j !== k && ((u - o.cx) / o.rx) ** 2 + ((v - o.cy) / o.ry) ** 2 < .82) }
+  for (const [k, { p }] of lob.entries()) for (let i = 0; i < n / 2; i++) if (!tapado(k, i) && !tapado(k, i + 1)) quad(p(i, .013, -.012), p(i + 1, .013, -.012), p(i + 1, .013), p(i, .013), tinte(c, .62))
   if (!hiladas) return
   for (const { cx, cy, rx, ry } of lob) for (let v = Math.ceil((cy - ry * .6) / .14) * .14; v < cy + ry * .6; v += .14) {
     const k = rx * .66 * Math.sqrt(max(0, 1 - ((v - cy) / ry) ** 2)), l = max(tope[0], cx - k), d = min(tope[1], cx + k); if (d - l < .1) continue

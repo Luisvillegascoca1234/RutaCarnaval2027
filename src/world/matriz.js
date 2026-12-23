@@ -38,7 +38,7 @@ export function cathedralPaint(id, { w, h, rect, text, c }) {
     }
   }
 }
-export function cathedral({ b, wire, quad, arch, surface }) {
+export function cathedral({ b, wire, quad, arch, surface, arbol }) {
   // El centro del campanario se retranquea para dejar el jardín en la esquina.
   const ox = 6.47,
     oz = -7.33
@@ -756,7 +756,7 @@ export function cathedral({ b, wire, quad, arch, surface }) {
   b(3.121, 3.76, -2.04, 0.19, 7.448, 0.19, 0xd8e0dd)
   b(3.121, 6.249, -2.04, 3.137, 0.201, 0.194, 0xe1e7e5)
 
-  // Vegetación del jardín: arbustos, árbol verde junto a la torre (foto 6) y cipreses frente al anexo (fotos 2, 4 y 5).
+  // Vegetación del jardín.
   const r = random(438211)
   const leaf = [0x2f4324, 0x3b532c, 0x456032, 0x283b21, 0x4f6838, 0x344a29]
   function bush(x, y, z, radius, n) {
@@ -779,54 +779,21 @@ export function cathedral({ b, wire, quad, arch, surface }) {
         quad(top, petal(a + k * 2, 0.214), petal(a + (k + 1) * 2, 0.201), top, tint)
     }
   }
-  function cypress(x, z, h, baseRad) {
-    wire([x, 0.16, z], [x, h * 0.8, z], 0.11, 0x4a3829)
-    const tiers = 9
-    for (let i = 0; i < tiers; i++) {
-      const frac = i / (tiers - 1)
-      const y = 0.75 + frac * (h - 0.95)
-      const rad = baseRad * (1.05 - frac * 0.72)
-      bush(x, y, z, rad, Math.round(30 * (1 - frac * 0.35)))
-      if (i < 6) {
-        const a = i * 2.15
-        bush(x + Math.cos(a) * rad * 0.42, y, z + Math.sin(a) * rad * 0.42, rad * 0.72, 16)
-      }
-    }
-  }
   // Arbustos bajos tras las rejas en La Plata y a lo largo de Adolfo Mier
   for (let j = 0; j < 10; j++) bush(1.05, 0.55, -1.35 - j * 1.05, 0.72 + r() * 0.28, 28)
   for (let j = 0; j < 14; j++) bush(1.4 + j * 1.92, 0.55, -1.25 - (j > 11 ? (j - 11) * 0.5 : 0), 0.78 + r() * 0.32, 28)
-  // Árbol frondoso en la esquina del campanario (foto 6)
-  for (const [x, z, h] of [
-    [1.65, -7.8, 5.1],
-    [2.65, -3.4, 6.4],
-    [6.1, -2.0, 6.2],
-  ]) {
-    const bark = 0x564332
-    const stem = [x + 0.05, h * 0.38, z]
-    wire([x, 0.14, z], stem, 0.16, bark)
-    for (let j = 0; j < 11; j++) {
-      const a = j * 2.42,
-        rad = (0.14 + r() * 0.18) * h
-      const fork = [x + Math.cos(a) * rad * 0.48, h * (0.5 + r() * 0.18), z + Math.sin(a) * rad * 0.42]
-      wire(stem, fork, 0.065, bark)
-      for (let k = 0; k < 3; k++) {
-        const a1 = a + (r() - 0.5) * 1.2
-        const end = [x + Math.cos(a1) * rad, h * (0.68 + r() * 0.24), z + Math.sin(a1) * rad * 0.72]
-        wire(fork, end, 0.024, 0x675645)
-        bush(...end, 0.58 + r() * 0.36, 16)
-      }
-    }
-  }
-  // Cipreses y coníferas frondosas dentro del jardín, más tupidos hacia la mitad derecha y chaflán (fotos 2, 4 y 5)
-  for (const [x, z, h, rad] of [
-    [13.6, -2.3, 3.2, 0.98],
-    [21.6, -2.2, 4.9, 1.38],
-    [24.2, -2.1, 5.4, 1.48],
-    [26.4, -2.4, 4.8, 1.4],
-    [28.3, -3.3, 4.9, 1.35],
+  // Árbol frondoso en la esquina del campanario (foto 6) y cipreses frente al anexo (fotos 2, 4 y 5).
+  for (const [x, z, h, especie, radio] of [
+    [1.65, -7.8, 5.6, 'frondoso', 1.7],
+    [2.65, -3.4, 6.9, 'frondoso', 2.1],
+    [6.1, -2.0, 6.6, 'frondoso', 1.9],
+    [13.6, -2.3, 3.4, 'cono', 0.98],
+    [21.6, -2.2, 5.1, 'cipres', 1.38],
+    [24.2, -2.1, 5.6, 'cipres', 1.48],
+    [26.4, -2.4, 5, 'cipres', 1.4],
+    [28.3, -3.3, 5.1, 'cipres', 1.35],
   ])
-    cypress(x, z, h, rad)
+    arbol(x, z, h, especie, { radio })
   // Edificio sobre La Plata, al norte del jardín. La calle no corre paralela
   // a la nave: la cara oeste entra hasta la línea municipal, y su fachada es
   // fortalezaPlaM.
@@ -967,7 +934,7 @@ export function cathedral({ b, wire, quad, arch, surface }) {
   }
 }
 export function opticalStore({ b, surface, width, side }) {
-  const pink = 0xbc7067, MADERA_BLANCA = MOLDURA | chalk
+  const pink = 0xb57a6e, MADERA_BLANCA = MOLDURA | chalk
   b(width / 2, 4.32, 0.083, width, 8.639, 0.206, 0xf7e4d7)
   for (const [y, h] of [
     [0.303, 0.387],

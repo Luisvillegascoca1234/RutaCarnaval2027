@@ -74,25 +74,9 @@ function garita(g,detalle,x){
   }
 }
 
-// Agrupaciones de ciprés y árboles altos. La copa se interrumpe por la
-// base para conservar la visual de la puerta lateral desde la avenida.
+// Pinos altos del jardín, con el pie despejado: dejan ver la puerta lateral.
 function arboleda(g,x,d,h,b){
-  const {round,quad,r,plano}=g
-  round(x,.173,h*.818,d,.264,0x615040,.073,8)
-  for(let i=0;i<7;i++){
-    const a=2.46*i+.963,t=4.191+i*(h-5.917)/7
-    const u=x+b*Math.cos(a),v=d+b*Math.sin(a),c=[0x425037,0x56693e,0x465d3c,0x516134][i%4]
-    const rama=plano(x,d,u,v)
-    rama.line(0,t-1.791,b*.956,t+.217,0,.128,0x564738)
-    const punta=[u,t+2.559,v],n=9
-    const hoja=(j,y,s)=>[u+Math.sin(j*2*Math.PI/n)*b*s,t+y,v+Math.cos(j*2*Math.PI/n)*b*s]
-    for(let j=0;j<n;j++){
-      const p=hoja(j,1.153,.92),q=hoja(j+1,1.153,.92)
-      quad(p,q,punta,punta,c)
-      quad(hoja(j,.06+.351*r(),.53),hoja(j+1,.118,.646),q,p,c)
-      quad(hoja(j,.46,.83),hoja(j+.56,-.117,1.089),hoja(j+1,.59,.913),hoja(j+.49,1.843,.887),0x354b31)
-    }
-  }
+  g.arbol(x,d,h,'pinoAlto',{radio:b*1.5})
 }
 
 // La reja continúa en tres segmentos de la avenida. El vano del portón

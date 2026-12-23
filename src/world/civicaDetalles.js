@@ -69,18 +69,16 @@ export function civicaDetalles(g, block, texture, treeOffset = () => 0) {
     () => {},
   )
   for (const [tx, tz, h, kind] of [
-    [33.8, 55.2, 10.1, 'pine'],
-    [34.6, 60.2, 10.3, 'broad'],
-    [33.6, 65.4, 9.2, 'pine'],
+    [33.8, 55.2, 10.1, 'pino'],
+    [34.6, 60.2, 10.3, 'cipres'],
+    [33.6, 65.4, 9.2, 'pino'],
   ]) {
     const lift = treeOffset(tx, tz)
-    trees.tree(tx, tz, h, kind, true)
-    // Shift freshly added tree parts vertically if the rear deck sits above raw terrain.
-    if (lift > 0.02) {
-      g.box(0x8a6d56, tx, lift / 2, tz, 0.9, lift, 0.9)
-    }
+    // Behind the stands the deck sits above the raw terrain and hides the planter.
+    trees.tree(tx, tz, h, kind, lift <= 0.02, lift)
+    if (lift > 0.02) g.box(0x8a6d56, tx, lift / 2 + 0.02, tz, 0.9, lift + 0.04, 0.9)
   }
-  trees.finish()
+  return trees.soltar
 }
 
 // Leveled grandstand details (floodlight cables, flagpoles, green security grates, flank murals).

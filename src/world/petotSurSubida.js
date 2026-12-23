@@ -44,7 +44,7 @@ export function arboladoPetotSur(conjunto) {
 export function escalinataPetot(conjunto) {
   conjunto(-1432.6, 1430.9, Math.atan2(.944, -.3298), (disco) => {
     for (let d = -3.8; d <= 3.8; d += .7) disco(17.4, d, .5)
-    return ({ caja, globo, paño, viga, tubo, verde: plantas }) => {
+    return ({ arbol, caja, globo, paño, viga, tubo, verde: plantas }) => {
       // Losa que sube del último tramo de calzada al pie del muro.
       const pie = [[8, .02, .02], [12, .12, .75], [16, .7, 1.2], [17.7, 1.1, 1.7]]
       for (let k = 1; k < 4; k++) { const [a, e, o] = pie[k - 1], [b, f, p] = pie[k]; paño([a, e, -3.8], [a, o, 3.8], [b, p, 3.8], [b, f, -3.8], 0x96938c) }
@@ -70,10 +70,7 @@ export function escalinataPetot(conjunto) {
         }
       }
       // Dos árboles de copa oscura que dan sombra a los primeros bancales.
-      for (const [s, d, r] of [[24.4, -2, 1.7], [33.5, 2.9, 1.3], [37.4, -2.2, 1.5]]) {
-        const y = cota(s + 2); tubo(s, y + 1.2, d, .12, 2.4, 0x6d5a46)
-        for (let i = 0; i < 9; i++) globo(s + r * .8 * (azar(i + s) - .5) * 2, y + 2.4 + r * 1.3 * azar(i + s + 9), d + r * .8 * (azar(i + s + 20) - .5) * 2, r * (.38 + .2 * azar(i + 4)), [0x4a5a34, 0x596b3c, 0x3f4e2e][i % 3], r * .4)
-      }
+      for (const [s, d, r] of [[24.4, -2, 1.7], [33.5, 2.9, 1.3], [37.4, -2.2, 1.5]]) arbol(s, cota(s + 2), d, 2.6 + r * 1.3, 'frondoso', { radio: r })
     }
   }, { sinAlza: true })
 }

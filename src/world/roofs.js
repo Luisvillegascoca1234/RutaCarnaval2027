@@ -375,6 +375,8 @@ export function interior(models, faces, lot, leaves, cylinder) {
   // Talleres y patios comunicados del recinto original de la FNI.
   if (x > -796 && x < -686 && z > 1745 && z < 1812) return
   if (x > -746 && x < -681 && z > 1712 && z < 1744) return
+  // La torre de Economía y el solar de al lado enseñan la medianera entera.
+  if(x> -634 && x< -618 && z>1058 && z<1068)return
   // Fachadas del solar de calamina y el patio del 480 sobre Aroma.
   if(z>240 && z<264 && (x> -640 && x< -587 || x> -485 && x< -447))return
   if(z>272 && z<295 && x> -616 && x< -561)return
@@ -524,8 +526,8 @@ export function interior(models, faces, lot, leaves, cylinder) {
       tz = -sd * 0.04
     box(tx, 0.17, 0, sw * 0.5, 0.04, sd * 0.92, pick(concrete, r))
     if (r() < 0.63) {
-      models.model(cylinder, ...pt(tx, 1.62, tz), 0.19, 3.2, 0.19, 0x694d3d)
-      models.model(leaves, ...pt(tx, 3.6, tz), 2.31, 2.19, 2.47, 0x748247, yaw)
+      const [x, , z] = pt(tx, 0, tz)
+      models.arboleda?.plantar(x, 0.05, z, 4.6 + 1.7 * Math.abs(Math.sin(x * 1.7 + z)), 'frondoso', { radio: 2.1 })
     } else box(tx, 1.52, -sd * 0.34, sw * 0.45, 3, sd * 0.26, pick(zinc, r))
   }
 }
