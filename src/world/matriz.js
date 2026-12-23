@@ -1,5 +1,6 @@
 import { CARTEL, CHAPA, HIERRO, MOLDURA, PERSIANA, PIEDRA, TABLA, VIDRIO } from './materia'
 import { random } from './path'
+import { seguirMuro } from './seguirMuro'
 // Iglesia Matriz en la esquina opuesta al Banco Bisa. Coordenadas en metros.
 // La catedral y el campanario se ven desde La Plata (92 y 93) y Mier (94–96).
 const tau = Math.PI * 2,
@@ -38,7 +39,65 @@ export function cathedralPaint(id, { w, h, rect, text, c }) {
     }
   }
 }
-export function cathedral({ b, wire, quad, arch, surface, arbol }) {
+
+// El conjunto se midió con la esquina de La Plata en su sitio antiguo: catorce metros de
+// verja hasta el lote siguiente y la calle abierta un metro hacia el fondo. Al alinearse
+// La Plata la esquina avanza y el frente se acorta. Las gradas de la Catedral no se mueven,
+// así que ceden el jardín y la casa parroquial, nunca el campanario; el banco va con La Plata.
+export function linderosMatriz(w) {
+  const falta = 14 - w.width,
+    nudos = [
+      [0, 0],
+      [3.6, 3.6 - falta * 0.28],
+      [9.3, 9.3 - falta * 0.28],
+      [26.75, 26.75 - falta],
+    ]
+  const frente = (x) => {
+    if (x <= 0) return x
+    for (let i = 1; i < nudos.length; i++) {
+      const [a, c] = nudos[i - 1],
+        [d, e] = nudos[i]
+      if (x <= d) return c + ((x - a) * (e - c)) / (d - a)
+    }
+    return x - falta
+  }
+  // Muro de La Plata a la altura del banco, en metros desde la esquina.
+  const [sur, norte] = [
+    [-936.31, 1160.22, 0.1],
+    [-932.15, 1148.58, 0.03],
+  ].map(([x, z, vuelo]) => {
+    const [X, Z] = seguirMuro([x, z])
+    return w.width / 2 - (X - w.x) * w.u - (Z - w.z) * w.v + vuelo
+  })
+  // La fachada del banco se cuenta desde Junín: su cuerpo avanza lo que se acorta la cuadra.
+  const [[a, c], [d, e]] = [
+    [-939.92, 1170.33],
+    [-911.25, 1090.04],
+  ].map((v) => seguirMuro(v))
+  const avance = 85.98 - Math.hypot(d - a, e - c)
+  let eje = frente,
+    fondo = 0
+  return {
+    sur,
+    norte,
+    punto: (x, z) => [eje(x), z + fondo],
+    pieza(x, z, size) {
+      const l = eje(x - size / 2),
+        r = eje(x + size / 2)
+      return [(l + r) / 2, z + fondo, r - l]
+    },
+    banco() {
+      eje = (x) => x + sur
+      fondo = avance
+    },
+    calle() {
+      eje = (x) => x
+      fondo = 0
+    },
+  }
+}
+
+export function cathedral({ b, wire, quad, arch, surface, arbol, linderos }) {
   // El centro del campanario se retranquea para dejar el jardín en la esquina.
   const ox = 6.47,
     oz = -7.33
@@ -797,10 +856,13 @@ export function cathedral({ b, wire, quad, arch, surface, arbol }) {
   // Edificio sobre La Plata, al norte del jardín. La calle no corre paralela
   // a la nave: la cara oeste entra hasta la línea municipal, y su fachada es
   // fortalezaPlaM.
+  linderos.banco()
+  const hastial = linderos.norte - linderos.sur
   b(4.489, 4.144, -18.019, 7.077, 8.288, 12.342, 0xefe6d5)
-  quad([0.95, 0, -24.19], [0, 0, -11.848], [0, 8.288, -11.848], [0.95, 8.288, -24.19], 0xefe6d5)
+  quad([hastial, 0, -24.19], [0, 0, -11.848], [0, 8.288, -11.848], [hastial, 8.288, -24.19], 0xefe6d5)
+  quad([0.95, 0, -24.19], [hastial, 0, -24.19], [hastial, 8.288, -24.19], [0.95, 8.288, -24.19], 0xefe6d5)
   quad([0, 0, -11.848], [0.95, 0, -11.848], [0.95, 8.288, -11.848], [0, 8.288, -11.848], 0xefe6d5)
-  quad([0, 8.288, -11.848], [0.95, 8.288, -11.848], [0.95, 8.288, -24.19], [0.95, 8.288, -24.19], 0xefe6d5)
+  quad([0, 8.288, -11.848], [0.95, 8.288, -11.848], [0.95, 8.288, -24.19], [hastial, 8.288, -24.19], 0xefe6d5)
   for (let j = 0; j < 2; j++) {
     const x = 2.123 + j * 3.759
     b(x, 5.964, -11.794, 1.965, 2.018, 0.164, 0x514d49)
@@ -827,6 +889,7 @@ export function cathedral({ b, wire, quad, arch, surface, arbol }) {
   b(1.897, 3.654, -11.692, 4.011, 1.296, 0.531, 0x293f66)
   surface('fortaleza', -0.097, 3.021, -11.401, 3.894, 4.271)
   // Red de cables tendidos desde el poste de la verja hacia ambas calles.
+  linderos.calle()
   const pole = [0.689, 10.597, 0.43],
     dark = 0x463626
   wire([0.689, 9.96, 0.43], [-4.095, 10.663, -0.25], 0.073, 0x807968)
@@ -838,7 +901,7 @@ export function cathedral({ b, wire, quad, arch, surface, arbol }) {
     [-12.719, 9.097, -3.403],
     [3.19, 8.481, 10.412],
     [20.47, 10.914, -4.25],
-    [0.018, 8.188, -18.257],
+    [linderos.sur, 8.188, -18.257],
   ]) {
     for (let i = 0; i < 4; i++) {
       const wirePoint = (t) => [
