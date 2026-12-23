@@ -205,6 +205,11 @@ function cipres(m, { alto = 10, ancho = 3.6, brazos = 7 } = {}) {
       masa(m, suma(q[3], [0, 0.06, 0]), [g * 1.12, g * 0.5, g * 1.12], 6, 1.02, { teselas: HOJA.cipres, tono, copa, piso: -0.45, dentro: 0.3, luz: 0.86, salida: 1, claros: 0.2 })
       if (s > 0.9) masa(m, suma(q[1], [0, 0.1, 0]), [g * 0.8, g * 0.4, g * 0.8], 2, 0.9, { teselas: HOJA.cipres, tono, copa, dentro: 0.3, luz: 0.66 })
     }
+    // La punta va vestida: pelada, la última ramilla parece un plumero.
+    for (const [k, g] of guia ? [[5.7, 0.62], [6.5, 0.56], [7.3, 0.46], [8, 0.32]] : [[6.4, 0.5], [7.3, 0.42], [8, 0.3]]) {
+      const p = mezcla(r[Math.floor(k)], r[Math.ceil(k)], k % 1)
+      masa(m, p, [g, 0.42, g], 4, 0.92, { teselas: HOJA.cipres, tono, copa, piso: -0.7, dentro: 0.15, luz: 0.92, salida: 1, claros: 0.2 })
+    }
   }
 }
 
