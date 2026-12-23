@@ -11,7 +11,7 @@ import { pasarelaBelzu } from './pasarelaBelzu'
 import { islaPlayaEstacion } from './playaEstacion'
 import { plazaIngavi } from './octubreSurIngavi'
 import { alamedaVillarroel } from './potosiNorteAlameda'
-import { jardineraPotosi, medianasNorte } from './medianasNorte'
+import { isletaFlores, jardineraPotosi, medianasNorte } from './medianasNorte'
 import { altitude, alzaOeste, divideGrade } from './grade'
 import { paseoConchupata } from './conchupata'
 import { escalinataMontesinos } from './escalinataMontesinos'
@@ -366,15 +366,14 @@ function parterre(L,cruce){
     for(let i=.694;i<L-.344;i+=.723)bloqueo(i,0,1.21)
     return g=>{
       const {caja,globo,tubo,viga}=g
-      jardin(g,1.199,L-1.194,0,1.186,.147,.003,false,0xc0af9f)
-      jardin(g,5.312,L-2.899,0,1.063,.312,.162,false)
+      isletaFlores(g,[1.199,L-1.194,1.186],[5.312,L-2.899,1.063],0x737548)
       for(const s of [5.31,L-2.899]){
         tubo(s,.466,0,1.062,.102,cal)
         tubo(s,.53,0,.951,.047,0x807552)
       }
       for(const s of L<27?[6.215]:[6.215,L-4.11]){
-        tubo(s,5.446,0,.086,10.097,0x9f3832)
-        tubo(s,1.227,0,.132,1.497,rojo)
+        tubo(s,5.446,0,.086,10.097,HIERRO|0x9f3832)
+        tubo(s,1.227,0,.132,1.497,HIERRO|rojo)
         for(const a of lados){
           viga([s,10.404,0],[s,10.548,a*1.016],.054,rojo)
           caja(s,10.543,a*1.117,.331,.153,.651,0x8b877b)

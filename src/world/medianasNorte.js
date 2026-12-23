@@ -568,6 +568,36 @@ function medianasFlores(conjunto) {
   )
 }
 
+// Isleta de Sargento Flores hacia el Parque Achával: solera de hormigón y murete
+// rojizo de paños con junta encalada, entre dos cabeceras redondas.
+const rojizos = [0xa8665c, 0x9d5b52, 0xaf7266, 0x99564e, 0xa46057]
+export function isletaFlores(g, [a0, b0, r0], [a, b, r], verde) {
+  const { muro, piso } = piezas(g)
+  const giros = isPhone() ? 4 : 10
+  const contorno = (a, b, r, panos = 1) => {
+    const pts = [], cols = []
+    const lado = (s0, s1, d) => {
+      const n = max(1, round(Math.abs(s1 - s0) / panos)), w = (s1 - s0) / n, junta = panos > 1 ? 0.03 * Math.sign(w) : 0
+      for (let j = 0; j < n; j++) {
+        pts.push([s0 + j * w, d])
+        cols.push(rojizos[Math.floor(ruido(a * 3 + j * 5.7 + d) * 5)])
+        if (junta) { pts.push([s0 + (j + 1) * w - junta, d]); cols.push(0xd6cbbb) }
+      }
+    }
+    const vuelta = (s, k) => {
+      for (let j = 0; j < giros; j++) { pts.push([s + k * r * sin((j * PI) / giros), k * r * cos((j * PI) / giros)]); cols.push(rojizos[k > 0 ? 1 : 3]) }
+    }
+    lado(a, b, r); vuelta(b, 1); lado(b, a, -r); vuelta(a, -1)
+    return [[...pts, pts[0]], cols]
+  }
+  const [solera0] = contorno(a0, b0, r0)
+  muro(solera0, { h: 0.15, f: 0.02, col: 0xaaa090, material: M.losa, pie: 0.75, dentro: 0.13 })
+  piso(solera0.slice(0, -1), 0.15, M.losa, 0xb3a896)
+  const [pts, cols] = contorno(a, b, r - 0.1, 2)
+  muro(pts, { y0: 0.15, h: 0.324, f: 0.2, col: (i) => cols[i], pie: 0.82, dentro: 0.44, s0: a * 7 })
+  piso(contorno(a, b, r - 0.18)[0].slice(0, -1), 0.462, null, verde)
+}
+
 // Jardinera escalonada de Potosí: murete salmón de esquinas redondas con la tapa
 // volada y decolorada, y en medio un cuerpo más alto de tapa encalada.
 export function jardineraPotosi(g, c, len, hw, h, lenAlto, hwAlto, hAlto, sem, i, verde = pasto) {
