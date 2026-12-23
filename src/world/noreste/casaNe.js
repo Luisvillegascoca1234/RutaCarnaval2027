@@ -1,5 +1,5 @@
 import { altitude } from '../grade'
-import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
+import { lados, remate, tejado, tigoMural, tinte, vano, zocalo } from '../mierPetotPiezas'
 import { setoVivo } from '../jardinFachada'
 import { isPhone } from '../gpuMemory'
 import { REVOQUE } from '../materia'
@@ -23,6 +23,7 @@ import { M, adobes, pared, pilar } from './acabados'
 //   h s[,s..]  esperas          T s[,s..]  tanques      j a-b:y  balcón corrido
 //   P|K|Q[#color]  remate en pretil, cornisa o losa
 //   "TEXTO":s,y:anchoxalto#tinta[/#fondo]    rótulo
+//   O s,y:r                     mural redondo de Tigo
 //   *                           vanos repartidos por la fachada sin foto
 //   > a-b:d:alto:material[#color][:plantas]  cuerpo a d metros del frente; los
 //                               elementos que siguen se dibujan en su cara
@@ -38,7 +39,7 @@ const propios = { L: 0xbd8b72, M: 0xba967a, A: 0xb29676, T: 0xb29676, C: 0xb3aea
 const texturas = { A: ['estuco', 5.2, 4.4], T: ['estuco', 5.2, 4.4], C: ['cemento', 6, 5], U: ['estuco', 5, 4] }
 
 function leer(texto) {
-  const o = { vanos: [], losas: [], pilares: [], panos: [], textos: [], esperas: [], tanques: [], balcones: [], celosias: [], camuflajes: [] }
+  const o = { vanos: [], losas: [], pilares: [], panos: [], textos: [], esperas: [], tanques: [], balcones: [], celosias: [], camuflajes: [], murales: [] }
   for (const t of texto.match(/"[^"]*"\S*|\S+/g) || []) {
     const c = t[0], r = t.slice(1)
     if (c === '"') {
@@ -65,6 +66,7 @@ function leer(texto) {
     else if (c === 'r') { const [q, color] = r.split('#'), [tipo, sube, vuelo] = q.split(':'); o.techo = { tipo, sube: sube && +sube, vuelo: vuelo && +vuelo, color: color && hex(color) } }
     else if (c === 'j') { const [ab, y] = r.split(':'); o.balcones.push([...ab.split('-').map(Number), +y]) }
     else if ('PKQ'.includes(c)) o.remate = [{ P: 'pretil', K: 'cornisa', Q: 'losa' }[c], r[0] === '#' ? hex(r.slice(1)) : hormigon]
+    else if (c === 'O') { const [q, radio] = r.split(':'); o.murales.push([...nums(q), +radio]) }
     else if (c === '*') o.auto = +(r || 0) || 1
     else throw new Error('Elemento desconocido: ' + t)
   }
@@ -316,6 +318,7 @@ function vestir(g, detalle, o, s, k) {
   for (const [palabra, a, y, b, h, tinta, fondo] of o.textos) {
     if (!detalle) { if (fondo != null) plano(y).panel(s(a), y, .05, b + .2, h + .16, fondo) } else plano(y).label(palabra, s(a), y, .07, b, h, tinta)
   }
+  if (detalle) for (const [a, y, radio] of o.murales) tigoMural(plano(y), s(a), y, radio)
   if (o.techo) {
     const { tipo: t, sube = 1.3, vuelo = .35, color } = o.techo, v = o.vuelo ? o.vuelo[1] : 0, fondo = p.fondo ?? Math.min(7.5, W * .8)
     if (t === 'a') hastial(g, detalle, sube, vuelo, fondo, color ?? 0x8a7f76)

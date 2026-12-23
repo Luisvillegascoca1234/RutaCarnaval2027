@@ -175,6 +175,7 @@ bisel(-844.95,1199.17,-846.85,1200.16,2.44,soria,predio(1,'itescaa',10.12,'rosaV
 bisel(-703.43,1054.51,-701.48,1053.58,2.556,'6 DE OCTUBRE',predio(1,'rosario',8.65,'cal'))
 bisel(-699.85,1044.53,-698.91,1046.43,2.671,'6 DE OCTUBRE',predio(1,'madison',7.84,'gris'))
 bisel(-603.56,1080.74,-605.41,1081.7,3.149,'POTOSÍ',predio(1,'aquarella',7.813,'cal',[],{plainRoof:true}))
+bisel(-613.55,1077.13,-612.57,1079.11,2.2,'POTOSÍ',predio(1,'ingresoCPIC',3.4,0xead9ac,[],{customBlock:true,sinPlaca:true}))
 bisel(-616.85,1087.22,-614.94,1086.34,2.659,'POTOSÍ',predio(1,'torreAiker',25.762,0xeee4d4,[],{plainRoof:true,sinPlaca:true,sinBajante:true}))
 bisel(-606.88,1090.81,-607.79,1088.92,2.291,'POTOSÍ',predio(1,'tintoreriaAyacucho',4.761,0xeee9df,[],{customRoof:true,sinPlaca:true,sinBajante:true}))
 // Conjunto de la UTO en Cochabamba.

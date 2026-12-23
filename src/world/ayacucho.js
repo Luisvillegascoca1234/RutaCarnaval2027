@@ -41,7 +41,7 @@ export const ayacucho=[
       casa(25.16,'esquinaNaranja',14.2,0xeee9dc,[],{plainRoof:true}),
       casa(14.45,'construccion',14.248,'ladrillo',[puerta(),cortina(0xb1a792),porton(0x67372d)]),
       casa(20.16,'chapasAroma',2.862,'acero',[],{plainRoof:true}),
-      casa(18.77,'espejoAyacucho',13.54,'damasco',[pasaje(),local('','espejo'),local('','espejo'),puerta(),pasaje()],{plainRoof:true}),
+      casa(16.57,'espejoAyacucho',15.25,0xead9ac,[],{customBlock:true,muroHasta:3.4}),
     ],{aparcar:[7.11,17.7,23.9,32.4,46.81,52.9,67.82],postes:[4.6,29.1,57.78,76.6]}),
     acera(-688.56,1059.84,[
       casa(11.56,'jeannette',8.87,'cal',[],{plainRoof:true}),
@@ -68,7 +68,8 @@ export const ayacucho=[
     acera(-587.98,990.56,[
       casa(18.1,'esquinaFacultad',10.837,'marfil',[],{plainRoof:true}),
       casa(27.3,'polifuncionalEconomia',14.61,0xeadfbe,[],{sinBajante:true,plainRoof:true}),
-      casa(42.3,'espejoPotosi',13.54,'damasco',[],{plainRoof:true,ejes:6}),
+      casa(25.3,'arcosCPIC',12.1,0xead9ac,[],{sinBajante:true,plainRoof:true,muroHasta:3.4}),
+      casa(14.8,'espejoPotosi',15.25,0xead9ac,[],{customBlock:true,muroHasta:3.4}),
     ],{fila:true}),
     acera(-603.56,1080.74,[
       casa(7.61,'coralCochabamba',4.98,'rosaViejo',[puerta(),local('FOTOCOPIAS','libros','blanco',{vertical:'FOTOCOPIAS'}),puerta('porton')],{roof:'tile'}),
