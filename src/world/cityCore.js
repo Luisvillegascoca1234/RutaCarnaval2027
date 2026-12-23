@@ -605,6 +605,7 @@ export function createCityCore(scene, options = {}) {
           vertexColors: true,
           side: T.DoubleSide,
         }),
+        'centro',
       ),
       'centro',
     )
