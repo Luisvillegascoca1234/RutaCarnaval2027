@@ -148,8 +148,7 @@ export const sucreColegios = [
         vanos: [['balconera', 23.95, 1.1, 2.1, 0x3c3836, .2, { marco: 0xd8cfc0, ancho: .3 }]],
       }),
       casa(14.6, 19.6, 3.5, 0x8fa3a2, {
-        fondo: .3, lineas: [[14.6, 19.6, .05, 3.45, .17, 0x718584, true]], pilastras: [[14.72, .24, 0xa9795c, .12], [19.5, .22, 0x8a7662, .1]],
-        pinta: [[15, 16.6, .9, 2.4, 0x86b2d4], [16.5, 18.2, 1, 2.6, 0xc6d8e4], [18.1, 19.2, .8, 2.3, 0x76a5cc], [15.2, 16.2, 1.8, 2.5, 0xdfe6ea], [17, 17.8, .6, 1.2, 0xb4cede]],
+        fondo: .3, calaminaAfichada: { tonos: [0x93a5a3, 0x86999a, 0x9dadaa], campanas: [[0x3f86bd, 0xeef1f0, 0xb9cbd6], [0x6fa3cb, 0xf0efe8], [0xdfe6ea, 0x3f7fb4]] }, pilastras: [[14.72, .24, 0xa9795c, .12], [19.5, .22, 0x8a7662, .1]],
       }),
       hito(14.6, 'persianasSuc', 11.1, 0xf1eee6),
     ], { colegio: true, aparcar: [24.6, 38.2, 51.4], postes: [2.1, 5.8, 42.6, 80.1], arboles: [] }),
@@ -209,7 +208,7 @@ export const sucreColegios = [
     acera(-1290.55, 1276.05, [
       hito(13.2, 'persianasSuc', 11.1, 0xf1eee6, { lateral: true }),
       casa(0, 5, 3.4, 0x2f4f9a, { fondo: .5, remate: 'pretil', remateColor: 0xb9b4a8, tigos: [[2.7, 1.9, .95, { aro: false, burbujas: 'no' }]] }),
-      casa(0, 10.8, 10.4, 0xa8705a, { ladrilloVisto: true, pinta: [[0, 10.8, 0, 10.4, 0xe3bfae, 'ladrillo', 1.9, .92]], bandas: [[3.1, .2, 0xb3a898, .03], [5.9, .2, 0xb3a898, .03], [8.7, .2, 0xb3a898, .03]], vanos: [['cortina', 2.8, 3, 2.5, 0x8d8a84, .1], ['chapa', 7.6, 1.2, 2.4, 0x5a3a34, .1]] }),
+      casa(0, 10.8, 10.4, 0xa8705a, { ladrilloVisto: true, pinta: [[0, 10.8, 0, 10.4, 0xe3bfae, 'ladrillo', 2.3, 2.1]], bandas: [[3.1, .2, 0xb3a898, .03], [5.9, .2, 0xb3a898, .03], [8.7, .2, 0xb3a898, .03]], vanos: [['cortina', 2.8, 3, 2.5, 0x8d8a84, .1], ['chapa', 7.6, 1.2, 2.4, 0x5a3a34, .1]] }),
       casa(0, 10, 7.2, 0xf0ece2, { zoc: [.6, 0x9a948c], remate: 'pretil', vanos: [['porton', 2.2, 2.7, 2.5, 0x6a6158, .1], ['puerta', 5.6, 1, 2.4, 0x5a3a2e, .1], reja(8.1, 1.6, 1.2, 1.2, 0x4a4a4a), ventana(2.4, 2, 1.3, 4.4, 0x4a4a4a, { hojas: 3 }), ventana(6.9, 2, 1.3, 4.4, 0x4a4a4a, { hojas: 3 })] }),
       predio(31.52, 'cinta', 9.82, 0xcd6d3c, [], { nivelar: true, marco: 0xf3f0e8, ejes: 9, zocalo: 0x8d4b33 }),
     ], { colegio: true, aparcar: [14.6, 28.4, 42.2], postes: [2.2, 36.4, 68.4] }),

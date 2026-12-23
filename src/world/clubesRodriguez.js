@@ -5,6 +5,7 @@ import { zocalo, garabato } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
 import { puntoUnion } from './pisoUnion'
 import { saliente } from './rodriguezPiezas'
+import { desconches } from './desconche'
 
 const palido = 0xece4d5
 const verde = 0x23503e, azul = 0x253e82, lima = 0xacc643, granate = 0x793735
@@ -47,11 +48,7 @@ function reynoDeDios(g,detalle) {
     g.frame(x,1.356,.168,1.831,2.473,granate,.097)
   } else {
     enlosado(g,0,W,3.382,.022,0xf1e9d7,.596)
-    for (let i=0;i<94;i++) {
-      const a=W*(.236+.735*g.r()), h=.037+g.r()**2*.318
-      const y=4.091+.548*(g.r()-.5), b=.043+g.r()*.261
-      g.quad([a-b,y,.023],[a,y-h,.023],[a+b,y+.031,.023],[a+.024,y+h*.71,.023],i%3?0xc47c56:0xb1644b)
-    }
+    desconches(g,W*.236,W*.97,3.72,4.45,46,0xb9745a,.023)
     g.grille(x,1.394,.197,1.763,2.443,.363,0xc9a064)
     for (const s of lados) box(x+s*.238,1.369,.195,.049,2.476,.043,0xaa824e)
     cajaLuz(g,W*.557,1.778,.079)

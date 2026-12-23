@@ -2,6 +2,7 @@ import { cal, garabato, hierro, vano, zocalo } from './potosiNorteCasas'
 import { puertaVieja } from './octubreNortePiezas'
 import { cajaLuz } from './potosiCasas'
 import { sillares } from './aldanaPiedra'
+import { desconches } from './desconche'
 
 const sillar=0xa19079, ceniza=0xc9c0ad, verde=0x346142, tinta=0x746153
 
@@ -21,12 +22,7 @@ function revoque(g,detalle){
     const h=r()*.64
     panel(x,H-.085-h/2,.032,.027+r()*.106,h,0x9b8772)
   }
-  for(let i=0;i<42;i++){
-    const x=.139+(W-.278)*r(),y=.294+3.041*r()
-    const w=r()*.123+.017,h=r()*.174
-    g.quad([x-w,y,.045],[x+.57*w,y-h,.045],[x+w,y+.26*h,.045],
-      [x-w*.348,y+h,.045],i%2?0xc2b293:ceniza)
-  }
+  desconches(g,.139,W-.139,.35,3.33,26,0xc2b293,.045)
 }
 
 function bordadosPotosi(g,detalle){

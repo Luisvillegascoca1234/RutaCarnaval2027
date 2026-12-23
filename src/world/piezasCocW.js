@@ -81,11 +81,23 @@ export function viva(e, a, b, y0, y1, c, sombra, grosor = .16, d = .03) {
   })
 }
 
-// Revoque caído: mancha de contorno irregular que deja ver el adobe.
+// Revoque caído: contorno mordido, con entrantes grandes y dientes chicos, que
+// deja ver el adobe. De cerca, la sombra del canto por arriba y las hiladas.
 export function caido(e, s, y, rx, ry, c, d = .018, n = 11) {
-  e.base(() => {
-    const p = Array.from({ length: n }, (_, i) => { const t = 2 * Math.PI * i / n, q = .72 + .5 * e.g.r(); return [s + Math.cos(t) * rx * q, Math.max(.04, y + Math.sin(t) * ry * q), d] })
-    p.forEach((a, i) => { const b = p[(i + 1) % n]; e.cara([[s, y, d], a, b, b], c) })
+  const R = e.detalle ? null : Array.from({ length: n }, () => .72 + .5 * e.g.r()), azar = (i) => { const k = Math.sin(i * 12.9898 + s * 7.31 + y * 3.7) * 43758.5453; return k - Math.floor(k) }
+  // En la pasada fina el sorteo de la lejana ya no está: el canto va por dentro.
+  const radio = (i) => R ? (i % 2 ? (R[(i - 1) / 2] + R[((i + 1) / 2) % n]) / 2 : R[i / 2]) * (.86 + .28 * azar(i)) : .7
+  const p = (i, k = 1) => { const t = Math.PI * i / n, q = radio(i % (2 * n)) * k; return [s + Math.cos(t) * rx * q, Math.max(.04, y + Math.sin(t) * ry * q), d] }
+  e.base(() => { for (let i = 0; i < 2 * n; i += 2) e.cara([[s, y, d], p(i), p(i + 1), p(i + 2)], c) })
+  if (rx * ry < .06) return
+  e.fino(() => {
+    const paso = .14, z = d + .005
+    for (let v = Math.ceil((y - ry * .55) / paso) * paso; v < y + ry * .55; v += paso) {
+      const k = rx * .62 * Math.sqrt(Math.max(0, 1 - ((v - y) / ry) ** 2)), a = Math.round(v / paso) % 2 ? 0 : .16
+      if (k < .1 || v < .06) continue
+      e.cara([[s - k, v, z], [s + k, v, z], [s + k, v + .012, z], [s - k, v + .016, z]], tinte(c, .84))
+      for (let u = Math.ceil((s - k) / .32) * .32 + a; u < s + k; u += .32) e.cara([[u, v, z], [u + .013, v, z], [u + .013, v + paso * .9, z], [u, v + paso * .9, z]], tinte(c, .87))
+    }
   })
 }
 

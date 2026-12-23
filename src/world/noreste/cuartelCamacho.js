@@ -1,6 +1,7 @@
-import { ShapeUtils, Vector2 } from 'three'
 import { altitude } from '../grade'
 import { moverEntero } from '../moverEntero'
+import { M, piezas } from './acabados'
+import { HIERRO, CHAPA, TELA, MOLDURA, CARTEL } from '../materia'
 
 // Regimiento de Artillería RA-1 «Mayor General Eliodoro Camacho»:
 // planta real según satélite (Bing z19, Esri 21-06-2025) y aéreas de Mapillary
@@ -14,18 +15,13 @@ const lados = [-1, 1]
 
 const ocre = 0xb5884c, crema = 0xdfd3b4, pardo = 0x5c3924, oscuro = 0x26211d
 const cal = 0xe4dfd1, ladrillo = 0xa86048, teja = 0x965a52, tejaClara = 0xa2655b
-const rojoCmd = 0xc63844, azulU = 0x3f86cc, naranja25 = 0xd96b38
+const rojoCmd = 0xc63844, azulU = 0x3f86cc
 const cemento = 0xc8c2b4, losaPatio = 0x8d8e8a, losaClara = 0xd2ccc0
 const cesped = 0x52753d, cespedVivo = 0x3b7c38, arcilla = 0xc47858, tierraClara = 0xc5ad8c
 
-function suelo({ paño }, pts, y, color) {
-  const v = pts.map(([a, b]) => new Vector2(a, b))
-  for (const t of ShapeUtils.triangulateShape(v, [])) {
-    const [a, b, c] = t.map((i) => v[i]), q = (p) => [p.x, y, p.y]
-    const giro = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
-    paño(...(giro < 0 ? [q(a), q(b), q(c), q(c)] : [q(a), q(c), q(b), q(b)]), color)
-  }
-}
+// Tierra en las explanadas, losa en caminos y patios; el césped sigue liso.
+const suelo = (g, pts, y, color) =>
+  piezas(g).piso(pts, y, color === tierraClara || color === 0xb2a584 ? M.tierra : color === cemento || color === 0xc9c2b2 ? M.losa : null, color)
 
 const tramos = (pts, hacer) => {
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -39,37 +35,9 @@ function disco(g, s, y, d, r, giro, color, n = 10) {
   for (let i = 1; i < n - 1; i++) g.paño(p(0), p(i), p(i + 1), p(i + 1), color)
 }
 
-// Camuflaje de cuatro tintas más fino y orgánico, con zócalo negro en la base.
-export function camuflajeFino({ paño }, a, b, y0, y1, semilla = 0, { zocalo = .36, turquesa = false } = {}) {
-  const L = hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]]
-  const punto = (s, y, k) => [a[0] + u[0] * s + n[0] * k, y, a[1] + u[1] * s + n[1] * k]
-  const yIni = min(y1, y0 + zocalo)
-  if (zocalo > 0 && yIni > y0 + .02) {
-    paño(punto(0, y0, .016), punto(L, y0, .016), punto(L, yIni, .016), punto(0, yIni, .016), oscuro)
-  }
-  const c1 = turquesa ? 0x2f8a7c : pardo, c2 = turquesa ? 0x6d6a5c : crema
-  for (let y = yIni + .18, j = 0; y < y1; y += .38, j++) {
-    for (let q = .15 + (j * .31) % .55, i = 0; q < L; q += .56, i++) {
-      const e = (m) => abs(sin(i * 15.7 + j * 83.1 + m * 41.3 + semilla) * 437.5) % 1, t = e(0)
-      if (t > .68) continue
-      const c = t < .22 ? oscuro : t < .44 ? c1 : c2
-      const off = .012 + (t < .22 ? .005 : t < .44 ? .003 : .001)
-      const P = (v, w) => punto(min(L, max(0, q + v)), min(y1, max(yIni, y + w)), off)
-      const izq = P(-.26 - .26 * e(1), .08 * e(7) - .04), der = P(.26 + .26 * e(2), .08 * e(8) - .04)
-      const m0 = P(-.14, -.12 - .16 * e(3)), m1 = P(.16, -.12 - .18 * e(4))
-      const n0 = P(-.16, .12 + .18 * e(5)), n1 = P(.14, .12 + .16 * e(6))
-      paño(izq, m0, m1, der, c); paño(izq, der, n1, n0, c)
-    }
-  }
-}
-
-function garitaCamuflada(g, s, d, l, f, y1, semilla, filosNaranja = true) {
-  g.caja(s, y1 / 2, d, l, y1, f, ocre)
-  const a = s - l / 2, b = s + l / 2, c = d - f / 2, e = d + f / 2
-  ;[[[b, c], [a, c]], [[a, e], [b, e]], [[b, e], [b, c]], [[a, c], [a, e]]].forEach(([p, q], i) => camuflajeFino(g, p, q, 0, y1, semilla + i * 3))
-  if (filosNaranja) {
-    for (const u of [a, b]) for (const v of [c, e]) g.caja(u, y1 / 2, v, .09, y1, .09, 0xc8622a)
-  }
+function garitaCamuflada(g, s, d, l, f, y1, filosNaranja = true) {
+  piezas(g).garita(s, d, l, f, y1, M.camuRevoque, ocre)
+  if (filosNaranja) for (const u of [s - l / 2, s + l / 2]) for (const v of [d - f / 2, d + f / 2]) g.caja(u, y1 / 2, v, .09, y1, .09, MOLDURA | 0xc8622a)
 }
 
 function cotasBloque(x, z, giro, L, W) {
@@ -78,37 +46,50 @@ function cotasBloque(x, z, giro, L, W) {
   return { y0: max(...e) - .3, base: min(...e) - .6 }
 }
 
+// Ventana de una crujía: marco de madera, vidrio con su cortina y alféizar.
+function ventana(lamina, prisma, k, plano, s, y, w, h, i) {
+  lamina('d', k, k * plano, s, y, w + .12, h + .12, .02, M.revoque, 0x6d5a48)
+  lamina('d', k, k * plano, s, y, w, h, .035, ['cortina', 'visillo', 'cristal'][(i * 5 + (k > 0 ? 1 : 0)) % 3], [0xffffff, 0xffffff, 0x9aa0a4, 0x9aa0a4])
+  lamina('d', k, k * plano, s, y, .05, h, .04, M.revoque, 0x6d5a48)
+  prisma(s, y - h / 2 - .12, k * (plano + .05), w + .22, .08, .1, M.losa, 0xc8c0b2)
+}
+
 // Pabellón o vivienda a dos o cuatro aguas nivelado sobre el terreno.
-function bloque(conjunto, x, z, giro, L, W, h, muro, techo, { forma = 'dos', sube = W * .2, galeria = 0, ventanas = true, clara, cota = true } = {}) {
+function bloque(conjunto, x, z, giro, L, W, h, muro, techo, { forma = 'dos', sube = W * .2, galeria = 0, ventanas = true, clara, cota = true, vivienda = false } = {}) {
   const { y0, base } = cota ? cotasBloque(x, z, giro, L, W) : { y0: 0, base: 0 }
-  const y = y0 + h, c2 = clara ?? (techo - 0x070606)
+  const y = y0 + h, c2 = clara ?? (techo - 0x070606), cubre = techo === teja ? M.teja : M.calamina
   conjunto(x, z, giro, () => (g) => {
-    const { caja, paño } = g
-    caja(0, (base + y) / 2, 0, L, y - base, W, muro)
+    const { caja: C, cara, lamina, prisma } = piezas(g)
+    C(0, (base + y) / 2, 0, L, y - base, W, muro)
     const a = L / 2 + .4, b = W / 2 + .45, t = y + sube
     if (forma === 'cuatro') {
       const largo = L >= W, m = largo ? L / 2 - W / 2 : 0, n = largo ? 0 : W / 2 - L / 2
-      paño([-a, y, b], [a, y, b], [m, t, n], [-m, t, n], techo)
-      paño([a, y, -b], [-a, y, -b], [-m, t, -n], [m, t, -n], c2)
-      paño([a, y, b], [a, y, -b], [m, t, -n], [m, t, n], c2)
-      paño([-a, y, -b], [-a, y, b], [-m, t, n], [-m, t, -n], techo)
+      cara([-a, y, b], [a, y, b], [m, t, n], [-m, t, n], cubre, techo)
+      cara([a, y, -b], [-a, y, -b], [-m, t, -n], [m, t, -n], cubre, c2)
+      cara([a, y, b], [a, y, -b], [m, t, -n], [m, t, n], cubre, c2)
+      cara([-a, y, -b], [-a, y, b], [-m, t, n], [-m, t, -n], cubre, techo)
     } else {
-      paño([-a, y - .06, b], [a, y - .06, b], [a, t, 0], [-a, t, 0], techo)
-      paño([a, y - .06, -b], [-a, y - .06, -b], [-a, t, 0], [a, t, 0], c2)
-      for (const k of lados) paño([k * L / 2, y, -W / 2], [k * L / 2, y, W / 2], [k * L / 2, t - .08, 0], [k * L / 2, t - .08, 0], muro)
+      cara([-a, y - .06, b], [a, y - .06, b], [a, t, 0], [-a, t, 0], cubre, techo)
+      cara([a, y - .06, -b], [-a, y - .06, -b], [-a, t, 0], [a, t, 0], cubre, c2)
+      for (const k of lados) cara([k * L / 2, y, k * W / 2], [k * L / 2, y, -k * W / 2], [k * L / 2, t - .08, 0], [k * L / 2, t - .08, 0], M.revoque, muro)
     }
     if (ventanas) {
       const n = max(2, round(L / 4.2))
       for (const k of lados) for (let j = 0; j < n; j++) {
         const s = -L / 2 + (j + .5) * L / n
-        caja(s, y0 + h * .55, k * (W / 2 + .03), 1.45, 1.15, .05, 0x3f4345)
-        caja(s, y0 + h * .55 - .62, k * (W / 2 + .06), 1.6, .08, .12, 0xd8d2c4)
+        ventana(lamina, prisma, k, W / 2, s, y0 + h * .55, 1.45, 1.15, j)
       }
+    }
+    if (vivienda) {
+      // Pie encalado y puerta de tablero al centro (Street View, La Paz 19).
+      prisma(0, base, 0, L + .05, y0 + .62 - base, W + .05, M.revoque, 0xc4beb0, { caras: 'fdlr' })
+      const n = max(2, round(L / 4.2)), s = n % 2 ? L / n / 2 : 0
+      for (const k of lados) lamina('d', k, k * W / 2, s, y0 + 1.18, .95, 2.2, .045, 'madera', 0x9a5148)
     }
     if (galeria) {
       const gg = galeria * (W / 2 + 1.8)
-      paño([-L / 2, y - .15, galeria * W / 2], [L / 2, y - .15, galeria * W / 2], [L / 2, y - .65, gg], [-L / 2, y - .65, gg], techo)
-      for (let s = -L / 2 + 1.5; s <= L / 2 - 1; s += 3.6) caja(s, (base + y - .7) / 2, gg - galeria * .2, .22, y - .7 - base, .22, 0xd9d2c2)
+      cara([-L / 2, y - .65, gg], [L / 2, y - .65, gg], [L / 2, y - .15, galeria * W / 2], [-L / 2, y - .15, galeria * W / 2], cubre, techo)
+      for (let s = -L / 2 + 1.5; s <= L / 2 - 1; s += 3.6) g.caja(s, (base + y - .7) / 2, gg - galeria * .2, .22, y - .7 - base, .22, MOLDURA | 0xd9d2c2)
     }
   }, cota ? { cotaAbsoluta: true } : { entero: true })
 }
@@ -129,16 +110,16 @@ function cuadrilateroYComando(conjunto) {
       [-10, 44, 9.5, 'copa'], [14, 43, 10, 'copa'], [28, 42, 9, 'copa'],
     ]) plantar(s, d, h, f)
     return (g) => {
-      const { paño, caja } = g
+      const { paño, caja } = g, { piso } = piezas(g), losa = (x0, z0, x1, z1, y, col) => piso([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y, M.losa, col)
       // Pavimento claro del claustro en 4 cuadrantes para seguir el relieve suave.
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         const x0 = sx < 0 ? -44 : 0, x1 = sx < 0 ? 0 : 44, z0 = sz < 0 ? -55 : 0, z1 = sz < 0 ? 0 : 55
-        paño([x0, .145, z0], [x1, .145, z0], [x1, .145, z1], [x0, .145, z1], cemento)
+        losa(x0, z0, x1, z1, .145, cemento)
       }
       // Losa central del Patio de Honor (hormigón gris oscuro, 52 × 50 m).
       for (let ix = 0; ix < 2; ix++) for (let iz = 0; iz < 2; iz++) {
         const x0 = -24 + ix * 26, x1 = x0 + 26, z0 = -25 + iz * 25, z1 = z0 + 25
-        paño([x0, .165, z0], [x1, .165, z0], [x1, .165, z1], [x0, .165, z1], losaPatio)
+        losa(x0, z0, x1, z1, .165, losaPatio)
       }
       // Borde blanco y cuadrícula de formación sobre la losa.
       for (const x of [-24, -11, 2, 15, 28]) paño([x - .12, .175, -25], [x + .12, .175, -25], [x + .12, .175, 25], [x - .12, .175, 25], 0xdcdad2)
@@ -173,17 +154,18 @@ function cuadrilateroYComando(conjunto) {
     conjunto(px, pz, G, () => (g) => {
       const { caja, paño, tubo } = g
       // Plataforma elevada con escalinata hacia el patio (+x).
-      caja(0, (base + y0 + 1.1) / 2, 0, 6.2, y0 + 1.1 - base, 19.5, 0xd6d1c4)
+      const { caja: C, cara } = piezas(g)
+      C(0, (base + y0 + 1.1) / 2, 0, 6.2, y0 + 1.1 - base, 19.5, 0xd6d1c4, M.losa)
       for (let i = 0; i < 4; i++) caja(3.4 + i * .4, (base + y0 + 1.0 - i * .22) / 2, 0, .44, y0 + 1.0 - i * .22 - base, 8, 0xc8c3b6)
       // Muro de fondo, pilares blancos y cubierta inclinada oscura/teja.
-      caja(-2.6, y0 + 2.8, 0, .45, 3.5, 19, crema)
-      for (let z = -8.5; z <= 8.5; z += 4.25) caja(2.6, y0 + 2.7, z, .28, 3.3, .28, 0xeae6dc)
-      paño([-3.2, y0 + 4.3, -10], [-3.2, y0 + 4.3, 10], [3.4, y0 + 4.85, 10], [3.4, y0 + 4.85, -10], 0x524c48)
+      C(-2.6, y0 + 2.8, 0, .45, 3.5, 19, crema)
+      for (let z = -8.5; z <= 8.5; z += 4.25) caja(2.6, y0 + 2.7, z, .28, 3.3, .28, MOLDURA | 0xeae6dc)
+      cara([-3.2, y0 + 4.3, -10], [-3.2, y0 + 4.3, 10], [3.4, y0 + 4.85, 10], [3.4, y0 + 4.85, -10], M.calamina, 0x6a625c)
       // Tres mástiles altos frente a la tribuna (tricolor boliviana al centro).
       for (const [dz, hM, cols] of [[0, 12.5, [0xc42a2e, 0xe8bc28, 0x1d7c46]], [-5.5, 10.5, [0xc42a2e, 0xc42a2e, 0xc42a2e]], [5.5, 10.5, [0xc85428, 0x26221e, 0xc85428]]]) {
-        tubo(5.4, y0 + hM / 2, dz, .065, hM, 0xe8e8e2)
+        tubo(5.4, y0 + hM / 2, dz, .065, hM, HIERRO | 0xe8e8e2)
         caja(5.4, y0 + .4, dz, .9, .8, .9, 0xd8d4c8)
-        for (let k = 0; k < 3; k++) caja(6.45, y0 + hM - .4 - k * .36, dz, 2.0, .35, .04, cols[k])
+        for (let k = 0; k < 3; k++) caja(6.45, y0 + hM - .4 - k * .36, dz, 2.0, .35, .04, TELA | cols[k])
       }
     }, { cotaAbsoluta: true })
   }
@@ -202,30 +184,29 @@ function cuadrilateroYComando(conjunto) {
     const L = 62, W = 9.2, h = 6.8, e = -W / 2
     const { y0, base } = cotasBloque(cx, cz, PI / 2 + G, L, W)
     conjunto(cx, cz, PI / 2 + G, () => (g) => {
-      const { caja, paño } = g
-      caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, ocre)
-      camuflajeFino(g, [L / 2, e], [-L / 2, e], y0, y0 + h, 2)
+      const { caja } = g, { caja: C, cara, lamina } = piezas(g)
+      C(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, ocre, M.camuRevoque)
       // Cubierta a cuatro aguas de calamina ROJO CARMESÍ (Mapillary 19-07-2025).
-      for (const k of lados) paño([-L / 2 - .35, y0 + h, k * (W / 2 + .45)], [L / 2 + .35, y0 + h, k * (W / 2 + .45)], [L / 2 - 4, y0 + h + 2.1, 0], [-L / 2 + 4, y0 + h + 2.1, 0], k > 0 ? rojoCmd : 0xb32f3a)
-      for (const k of lados) paño([k * (L / 2 + .35), y0 + h, -W / 2 - .45], [k * (L / 2 + .35), y0 + h, W / 2 + .45], [k * (L / 2 - 4), y0 + h + 2.1, 0], [k * (L / 2 - 4), y0 + h + 2.1, 0], 0xb8333e)
+      for (const k of lados) cara([-L / 2 - .35, y0 + h, k * (W / 2 + .45)], [L / 2 + .35, y0 + h, k * (W / 2 + .45)], [L / 2 - 4, y0 + h + 2.1, 0], [-L / 2 + 4, y0 + h + 2.1, 0], M.calamina, k > 0 ? rojoCmd : 0xb32f3a)
+      for (const k of lados) cara([k * (L / 2 + .35), y0 + h, -W / 2 - .45], [k * (L / 2 + .35), y0 + h, W / 2 + .45], [k * (L / 2 - 4), y0 + h + 2.1, 0], [k * (L / 2 - 4), y0 + h + 2.1, 0], M.calamina, 0xb8333e)
       // Ventanas con carpintería clara en las dos plantas (ambas caras: jardín y patio de honor).
       for (const y of [y0 + 1.85, y0 + 4.85]) for (let s = -27; s <= 27; s += 3.5) if (abs(s) > 5.2) {
         for (const k of lados) {
-          caja(s, y, k * (W / 2 + .04), 1.4, 1.55, .08, 0xd8dad2)
-          caja(s, y, k * (W / 2 + .07), 1.15, 1.32, .06, 0x32393e)
+          lamina('d', k, k * W / 2, s, y, 1.4, 1.55, .03, M.revoque, 0xd8dad2)
+          lamina('d', k, k * W / 2, s, y, 1.18, 1.34, .045, (s + 30) % 3 > 1 ? 'cortina' : 'cristal', 0xffffff)
+          lamina('d', k, k * W / 2, s, y, .06, 1.34, .05, M.revoque, 0xd8dad2)
         }
       }
       // Tres cuerpos salientes almenados hacia el jardín de Av. La Paz (central más alto).
       for (const s of [-25, 0, 25]) {
         const a = s ? 5.4 : 9.2, b = s ? 7.8 : 8.8
-        caja(s, (base + y0 + b) / 2, e - .65, a, y0 + b - base, 1.7, ocre)
-        camuflajeFino(g, [s + a / 2, e - 1.5], [s - a / 2, e - 1.5], y0, y0 + b - 1.2, s + 5)
-        caja(s, y0 + b - .55, e - .65, a + .35, 1.05, 1.95, 0xc8c7bd)
-        for (let q = -a / 2 + .35; q < a / 2; q += .95) caja(s + q, y0 + b + .24, e - 1.42, .52, .5, .42, 0xc8c7bd)
+        C(s, (base + y0 + b) / 2, e - .65, a, y0 + b - base, 1.7, ocre, M.camuRevoque)
+        caja(s, y0 + b - .55, e - .65, a + .35, 1.05, 1.95, MOLDURA | 0xc8c7bd)
+        for (let q = -a / 2 + .35; q < a / 2; q += .95) caja(s + q, y0 + b + .24, e - 1.42, .52, .5, .42, MOLDURA | 0xc8c7bd)
       }
       // Portada central del Comando: arco/vano de ingreso hacia el Patio de Honor y gran ventanal superior.
       caja(0, y0 + 1.7, e - 1.52, 3.2, 3.4, .12, 0x1e1d1c)
-      caja(0, y0 + 3.55, e - 1.55, 3.8, .65, .14, 0xc04a2c)
+      caja(0, y0 + 3.55, e - 1.55, 3.8, .65, .14, MOLDURA | 0xc04a2c)
       caja(0, y0 + 5.3, e - 1.54, 3.8, 1.7, .12, 0xd8dad2)
       caja(0, y0 + 5.3, e - 1.58, 3.4, 1.45, .08, 0x363e44)
     }, {
@@ -236,66 +217,66 @@ function cuadrilateroYComando(conjunto) {
         disco(g, 0, y0 + 3.55, e - 1.66, .28, 0, 0xb82e2a, 12)
         for (const s of [-1.1, 0, 1.1]) g.caja(s, y0 + 5.3, e - 1.62, .07, 1.45, .04, 0xd8dad2)
         // Galería trasera hacia el Patio de Honor.
-        for (let s = -28; s <= 28; s += 4) g.caja(s, y0 + 1.8, W / 2 + 1.4, .22, 3.6, .22, 0xdad4c6)
-        g.caja(0, y0 + 3.65, W / 2 + .75, L, .24, 1.7, 0xc8c2b4)
+        for (let s = -28; s <= 28; s += 4) g.caja(s, y0 + 1.8, W / 2 + 1.4, .22, 3.6, .22, MOLDURA | 0xdad4c6)
+        g.caja(0, y0 + 3.65, W / 2 + .75, L, .24, 1.7, MOLDURA | 0xc8c2b4)
       },
     })
   }
 
   // 1e) PÓRTICO RA-1 «MY. GRAL. ELIODORO CAMACHO» sobre Av. La Paz (fiel a sv_cuartel_portico.jpg).
   conjunto(...moverEntero(-786.6, -495.9, PI / 2, -4.5), () => (g) => {
-    const { caja, tubo, viga, paño } = g
+    const { caja, tubo, viga, paño } = g, { caja: C } = piezas(g)
     for (const k of lados) {
       // Torres principales almenadas con camuflaje fino y filos naranjas.
-      garitaCamuflada(g, k * 4.7, 0, 2.1, 2.3, 6.5, k)
+      garitaCamuflada(g, k * 4.7, 0, 2.1, 2.3, 6.5)
       for (const a of [-.75, 0, .75]) for (const b of [-.85, .85]) {
         caja(k * 4.7 + a, 6.72, b, .48, .48, .48, a ? ocre : pardo)
-        caja(k * 4.7 + a, 6.98, b, .52, .06, .52, 0xc8582c)
+        caja(k * 4.7 + a, 6.98, b, .52, .06, .52, MOLDURA | 0xc8582c)
       }
       // Garitas delanteras con vitrina acristalada de madera y cañones decorativos encima.
-      garitaCamuflada(g, k * 4.9, -2.55, 2.25, 1.95, 2.65, k + 7)
+      garitaCamuflada(g, k * 4.9, -2.55, 2.25, 1.95, 2.65)
       caja(k * 4.9, 1.62, -3.54, 1.12, 1.24, .06, 0x6c4c34)
       caja(k * 4.9, 1.62, -3.57, .94, 1.06, .04, 0xd8d5cc)
       caja(k * 4.9, 1.62, -3.59, .86, .98, .02, 0x7a8a92)
       caja(k * 4.9, 2.7, -2.55, 2.45, .14, 2.15, 0x42362a)
       // Muros escalonados laterales con filos naranjas enlazando a la verja.
-      garitaCamuflada(g, k * 7.2, -1.6, 2.4, .65, 3.3, k + 15)
-      caja(k * 7.5, 3.55, -1.6, .85, .45, .85, ocre)
+      garitaCamuflada(g, k * 7.2, -1.6, 2.4, .65, 3.3)
+      C(k * 7.5, 3.55, -1.6, .85, .45, .85, ocre, M.camuRevoque)
       // Cañón decorativo con ruedas negras de banda blanca, escudo, recuperador y tubo camuflado (~20°).
       for (const j of lados) {
         disco(g, k * 4.9 + j * .8, 3.42, -2.55, .64, PI / 2, 0x1e1d1c, 12)
         disco(g, k * 4.9 + j * .81, 3.42, -2.55, .36, PI / 2, 0xeae6dc, 12)
         disco(g, k * 4.9 + j * .82, 3.42, -2.55, .20, PI / 2, 0x62503c, 10)
       }
-      viga([k * 4.9, 3.35, -1.55], [k * 4.9, 4.18, -4.65], .20, 0x8d6c3e)
-      viga([k * 4.9, 3.16, -1.65], [k * 4.9, 3.72, -3.65], .13, 0x5c4a32)
+      viga([k * 4.9, 3.35, -1.55], [k * 4.9, 4.18, -4.65], .20, HIERRO | 0x8d6c3e)
+      viga([k * 4.9, 3.16, -1.65], [k * 4.9, 3.72, -3.65], .13, HIERRO | 0x5c4a32)
       caja(k * 4.9, 3.45, -2.45, 1.48, .58, .85, pardo)
-      caja(k * 4.9, 3.55, -2.95, 1.35, .72, .08, 0x7c623a)
+      caja(k * 4.9, 3.55, -2.95, 1.35, .72, .08, CHAPA | 0x7c623a)
       // Rejas negras abatibles en el vano del pórtico.
-      caja(k * 3.4, 1.4, .25, .12, 2.7, 2.0, 0x22201e)
+      caja(k * 3.4, 1.4, .25, .12, 2.7, 2.0, HIERRO | 0x22201e)
     }
     // Gran viga/dintel naranja con doble marco negro y escudos de cañones cruzados.
-    caja(0, 5.55, 0, 7.6, 1.65, .52, 0x24201e)
-    caja(0, 5.55, -.28, 7.36, 1.44, .04, 0xd45a30)
+    caja(0, 5.55, 0, 7.6, 1.65, .52, CARTEL | 0x24201e)
+    caja(0, 5.55, -.28, 7.36, 1.44, .04, CARTEL | 0xd45a30)
     for (const k of lados) {
       disco(g, k * 3.05, 5.55, -.32, .48, 0, 0x1f1c1a, 14)
       disco(g, k * 3.05, 5.55, -.335, .40, 0, 0xb84828, 14)
       disco(g, k * 3.05, 5.55, -.345, .34, 0, 0x1f1c1a, 14)
     }
     // Calzada de entrada pavimentada gris + paso de cebra blanco + flecha + muretes con pilares.
-    caja(0, .14, 17, 6.8, .06, 34, 0x9b9992)
+    C(0, .14, 17, 6.8, .06, 34, 0x9b9992, M.losa)
     for (const s of [-2.4, -1.2, 0, 1.2, 2.4]) paño([s - .35, .18, 29.5], [s + .35, .18, 29.5], [s + .35, .18, 32.5], [s - .35, .18, 32.5], 0xeae8e0)
     paño([-.55, .18, 4.5], [.55, .18, 4.5], [.55, .18, 8.5], [-.55, .18, 8.5], 0xe4e2da)
     for (const k of lados) {
-      caja(k * 3.6, .42, 17, .32, .82, 32, 0xcfc7b4)
+      C(k * 3.6, .42, 17, .32, .82, 32, 0xcfc7b4, M.murete)
       for (let d = 3; d < 32; d += 3.8) {
-        caja(k * 3.6, .8, d, .58, 1.55, .58, ocre)
-        caja(k * 3.6, 1.62, d, .74, .12, .74, 0xc8582c)
+        C(k * 3.6, .8, d, .58, 1.55, .58, ocre, M.camuRevoque)
+        caja(k * 3.6, 1.62, d, .74, .12, .74, MOLDURA | 0xc8582c)
       }
     }
     // Barrera roja-blanca de control junto a la guardia.
-    tubo(-1.4, .85, 4.4, .05, 1.5, 0xc84028)
-    caja(0, 1.15, 4.4, 2.4, .22, .08, 0xd85a30)
+    tubo(-1.4, .85, 4.4, .05, 1.5, CHAPA | 0xc84028)
+    caja(0, 1.15, 4.4, 2.4, .22, .08, CHAPA | 0xd85a30)
   }, {
     entero: true,
     inscripciones: (escribir) => {
@@ -305,9 +286,9 @@ function cuadrilateroYComando(conjunto) {
     cercano: ({ caja, tubo, viga }) => {
       // Farolitos sobre las pilastras laterales y cadena entre los pilares del acceso.
       for (const k of lados) {
-        tubo(k * 7.5, 4.05, -1.6, .06, .5, 0x262422)
+        tubo(k * 7.5, 4.05, -1.6, .06, .5, HIERRO | 0x262422)
         caja(k * 7.5, 4.35, -1.6, .34, .34, .34, 0xdce0d8)
-        for (let d = 3; d < 28; d += 3.8) viga([k * 3.6, 1.1, d], [k * 3.6, 1.1, d + 3.8], .03, 0x262422)
+        for (let d = 3; d < 28; d += 3.8) viga([k * 3.6, 1.1, d], [k * 3.6, 1.1, d + 3.8], .03, HIERRO | 0x262422)
         // Cañones cruzados dorados en los escudos del dintel.
         viga([k * 3.05 - .22, 5.4, -.355], [k * 3.05 + .22, 5.7, -.355], .04, 0xdca834)
         viga([k * 3.05 + .22, 5.4, -.355], [k * 3.05 - .22, 5.7, -.355], .04, 0xdca834)
@@ -345,7 +326,7 @@ function cuadrilateroYComando(conjunto) {
       caja(0, .21, 0, 8.4, .06, 1.25, 0xe8c434, -.58)
       caja(0, .23, 0, 2.2, .08, 2.2, 0xd8a828)
       // Fuente redonda al sur y busto al norte.
-      caja(24, .55, 2, 3.6, .9, 3.6, 0xcfc7b4); caja(24, 1.05, 2, .9, 1.5, .9, 0xdad4c6)
+      caja(24, .55, 2, 3.6, .9, 3.6, 0xcfc7b4); caja(24, 1.05, 2, .9, 1.5, .9, MOLDURA | 0xdad4c6)
       caja(-24, 1.0, 2, 1.1, 2.0, 1.1, 0x86847c); globo(-24, 2.35, 2, .32, 0x4f493e, .42)
     }
   }, {
@@ -364,11 +345,12 @@ function cuadrilateroYComando(conjunto) {
   })
 
   // 1g) Cancha de arcilla/tierra roja al norte del pórtico (x -806..-785, z -536..-504).
-  conjunto(-796, -520, PI / 2 + G, () => ({ paño, caja }) => {
-    paño([-16, .155, -10.5], [16, .155, -10.5], [16, .155, 10.5], [-16, .155, 10.5], arcilla)
+  conjunto(-796, -520, PI / 2 + G, () => (g) => {
+    const { paño, caja } = g
+    piezas(g).piso([[-16, -10.5], [16, -10.5], [16, 10.5], [-16, 10.5]], .155, M.tierra, arcilla)
     for (const k of lados) {
       paño([-14, .165, k * 8.5 - .1], [14, .165, k * 8.5 - .1], [14, .165, k * 8.5 + .1], [-14, .165, k * 8.5 + .1], 0xeae8e0)
-      caja(k * 13.8, 1.1, 0, .1, 2.2, 3.2, 0xeae8e0)
+      caja(k * 13.8, 1.1, 0, .1, 2.2, 3.2, CHAPA | 0xeae8e0)
     }
   }, { entero: true })
 }
@@ -383,12 +365,13 @@ function serviciosYFutbol(conjunto) {
     const cx = -952, cz = -494, L = 38, W = 24, h = 4.6
     const { y0, base } = cotasBloque(cx, cz, G, L, W)
     conjunto(cx, cz, G, () => (g) => {
-      g.caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, 0xc8c5bc)
+      const { caja: C, cara } = piezas(g)
+      C(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, 0xc8c5bc)
       const t = y0 + h + 2.6
       for (let i = 0; i < 6; i++) {
         const x0 = -L / 2 + i * L / 6, x1 = x0 + L / 6, col = i % 2 ? 0x9ab8c4 : 0xd2dad8
-        g.paño([x0, y0 + h, W / 2 + .4], [x1, y0 + h, W / 2 + .4], [x1, t, 0], [x0, t, 0], col)
-        g.paño([x1, y0 + h, -W / 2 - .4], [x0, y0 + h, -W / 2 - .4], [x0, t, 0], [x1, t, 0], col - 0x080808)
+        cara([x0, y0 + h, W / 2 + .4], [x1, y0 + h, W / 2 + .4], [x1, t, 0], [x0, t, 0], M.calamina, col)
+        cara([x1, y0 + h, -W / 2 - .4], [x0, y0 + h, -W / 2 - .4], [x0, t, 0], [x1, t, 0], M.calamina, col - 0x080808)
       }
       for (const k of lados) g.paño([k * L / 2, y0 + h, -W / 2], [k * L / 2, y0 + h, W / 2], [k * L / 2, t, 0], [k * L / 2, t, 0], 0xc8c5bc)
     }, { cotaAbsoluta: true })
@@ -400,12 +383,13 @@ function serviciosYFutbol(conjunto) {
   bloque(conjunto, -954, -536, G, 64, 9.5, 3.8, 0xbcb5a8, 0x725d54, { ventanas: false })
 
   // Cancha de futsal/básquet de hormigón claro en el patio de servicios.
-  conjunto(-943, -446, G, () => ({ paño, caja }) => {
-    paño([-11, .16, -16], [11, .16, -16], [11, .16, 16], [-11, .16, 16], losaClara)
+  conjunto(-943, -446, G, () => (g) => {
+    const { paño, caja } = g
+    piezas(g).piso([[-11, -16], [11, -16], [11, 16], [-11, 16]], .16, M.losa, losaClara)
     for (const k of lados) {
       paño([-9.5, .17, k * 14 - .12], [9.5, .17, k * 14 - .12], [9.5, .17, k * 14 + .12], [-9.5, .17, k * 14 + .12], 0xf0eee8)
       paño([k * 9.5 - .12, .17, -14], [k * 9.5 + .12, .17, -14], [k * 9.5 + .12, .17, 14], [k * 9.5 - .12, .17, 14], 0xf0eee8)
-      caja(0, 1.1, k * 13.8, 3.0, 2.2, .12, 0xeae8e0)
+      caja(0, 1.1, k * 13.8, 3.0, 2.2, .12, CHAPA | 0xeae8e0)
     }
     paño([-9.5, .17, -.1], [9.5, .17, -.1], [9.5, .17, .1], [-9.5, .17, .1], 0xf0eee8)
   }, { entero: true })
@@ -494,17 +478,19 @@ function barrioMilitarSurEste(conjunto) {
   //     y las tres viviendas bajas grises/cremas vistas en sv_cuartel_lapaz_medio y norte.
   bloque(conjunto, -781.5, -363, PI / 2 + G, 12.5, 9.2, 3.6, cal, 0xd47a3c, { sube: 1.35, clara: 0xc46b30 })
   bloque(conjunto, -777.5, -346, PI / 2 + G, 18.5, 7.6, 3.4, 0xdcd7c8, 0xb8bcb8, { sube: 1.1 })
-  bloque(conjunto, -775.2, -319, PI / 2 + G, 18, 7.6, 3.4, 0x7b8280, 0xb2b0a8, { sube: 1.1 })
-  bloque(conjunto, -773.2, -299, PI / 2 + G, 13, 7.4, 3.4, 0x868c8a, 0x9c887a, { sube: 1.1 })
+  bloque(conjunto, -775.2, -319, PI / 2 + G, 18, 7.6, 3.4, 0x6f7674, 0xb2b0a8, { sube: 1.1, vivienda: true })
+  bloque(conjunto, -773.2, -299, PI / 2 + G, 13, 7.4, 3.4, 0x767c7a, 0x9c887a, { sube: 1.1, vivienda: true })
 
   // 3d) CANCHA POLIDEPORTIVA DE LA ESQUINA SE (Sargento Flores y La Paz):
   //     piso rosado-crema con líneas blancas de básquet/futsal, gradas bajas, tableros,
   //     arcos y malla protectora vista sobre el muro en sv_cuartel_lapaz_sur.jpg.
-  conjunto(-777, -268.5, PI / 2 + G, () => ({ caja, paño, tubo }) => {
+  conjunto(-777, -268.5, PI / 2 + G, () => (g) => {
+    const { caja, paño, tubo } = g, { piso, caja: C } = piezas(g)
     const L = 34, W = 24
     // Plataforma y losa polideportiva rosada-crema.
-    paño([-L / 2 - 1.5, .155, -W / 2 - 1.5], [L / 2 + 1.5, .155, -W / 2 - 1.5], [L / 2 + 1.5, .155, W / 2 + 1.5], [-L / 2 - 1.5, .155, W / 2 + 1.5], 0xdad5c9)
-    paño([-L / 2, .18, -W / 2], [L / 2, .18, -W / 2], [L / 2, .18, W / 2], [-L / 2, .18, W / 2], 0xc9aaa0)
+    const cancha = (a, b, y, col) => piso([[-a, -b], [a, -b], [a, b], [-a, b]], y, M.losa, col)
+    cancha(L / 2 + 1.5, W / 2 + 1.5, .155, 0xdad5c9)
+    cancha(L / 2, W / 2, .18, 0xc9aaa0)
     // Líneas blancas trazadas (perímetro, medio campo, áreas y círculo central).
     const lin = (a, b, c, d) => paño([a, .195, b], [c, .195, b], [c, .195, d], [a, .195, d], 0xf2f0ea)
     lin(-14.5, -9.5, 14.5, -9.3); lin(-14.5, 9.3, 14.5, 9.5); lin(-.1, -9.5, .1, 9.5)
@@ -512,46 +498,44 @@ function barrioMilitarSurEste(conjunto) {
     for (const k of lados) {
       lin(k * 9.5, -3.6, k * 14.5, -3.45); lin(k * 9.5, 3.45, k * 14.5, 3.6); lin(k * 9.5 - .08, -3.6, k * 9.5 + .08, 3.6)
       // Gradas bajas / pretil perimetral claro.
-      caja(0, .5, k * (W / 2 + .6), L + 1.8, .75, .75, 0xdcd7ca)
-      caja(k * (L / 2 + .6), .5, 0, .75, .75, W + 1.8, 0xdcd7ca)
+      C(0, .5, k * (W / 2 + .6), L + 1.8, .75, .75, 0xdcd7ca, M.murete)
+      C(k * (L / 2 + .6), .5, 0, .75, .75, W + 1.8, 0xdcd7ca, M.murete)
       // Postes y tableros de básquet + arcos de futsal.
-      tubo(k * 14.6, 1.85, 0, .09, 3.3, 0x7c8286)
-      caja(k * 13.8, 3.25, 0, .1, 1.15, 1.85, 0xf0eee8)
+      tubo(k * 14.6, 1.85, 0, .09, 3.3, HIERRO | 0x7c8286)
+      caja(k * 13.8, 3.25, 0, .1, 1.15, 1.85, CHAPA | 0xf0eee8)
       caja(k * 13.65, 2.95, 0, .42, .05, .42, 0xc84a28)
-      caja(k * 14.3, 2.05, 0, .08, .08, 3.1, 0xeae8e0)
-      for (const d of [-1.55, 1.55]) caja(k * 14.3, 1.05, d, .08, 2.05, .08, 0xeae8e0)
+      caja(k * 14.3, 2.05, 0, .08, .08, 3.1, CHAPA | 0xeae8e0)
+      for (const d of [-1.55, 1.55]) caja(k * 14.3, 1.05, d, .08, 2.05, .08, CHAPA | 0xeae8e0)
     }
     // Graderías verdes escalonadas sobre el lado oeste y norte de la cancha (sv_cuartel_lapaz_sur.jpg).
-    for (let g = 0; g < 4; g++) {
-      caja(0, .42 + g * .44, W / 2 + 1.2 + g * .65, 22, .44, .68, g % 2 ? 0x628c5c : 0x547d50)
-      caja(-L / 2 - 1.2 - g * .65, .42 + g * .44, 0, .68, .44, 18, g % 2 ? 0x628c5c : 0x547d50)
+    for (let j = 0; j < 4; j++) {
+      C(0, .42 + j * .44, W / 2 + 1.2 + j * .65, 22, .44, .68, j % 2 ? 0x628c5c : 0x547d50, M.murete)
+      C(-L / 2 - 1.2 - j * .65, .42 + j * .44, 0, .68, .44, 18, j % 2 ? 0x628c5c : 0x547d50, M.murete)
     }
   }, {
     entero: true,
     cercano: ({ caja, viga }) => {
       // Malla protectora metálica de postes altos tras los fondos de la cancha (sv_cuartel_lapaz_sur.jpg).
       for (const k of lados) {
-        for (let d = -10; d <= 10; d += 4) caja(k * 17.5, 2.6, d, .07, 4.6, .07, 0x626668)
-        for (const y of [2.4, 3.6, 4.8]) viga([k * 17.5, y, -10], [k * 17.5, y, 10], .035, 0x626668)
+        for (let d = -10; d <= 10; d += 4) caja(k * 17.5, 2.6, d, .07, 4.6, .07, HIERRO | 0x626668)
+        for (const y of [2.4, 3.6, 4.8]) viga([k * 17.5, y, -10], [k * 17.5, y, 10], .035, HIERRO | 0x626668)
       }
     },
   })
 
   // 3e) TORREÓN ALMENADO CIRCULAR CAMUFLADO EN LA ESQUINA SE (Av. Sargento Flores y Av. La Paz,
   //     visible en sv_cuartel_lapaz_sur.jpg y sv_cuartel_flores_este.jpg).
-  conjunto(-759.2, -244.8, 0, () => (g) => {
-    const { caja, paño } = g, n = 12
-    const pt = (r, y, i) => [r * cos(i * 2 * PI / n), y, r * sin(i * 2 * PI / n)]
+  // Envuelve la esquina de los dos muros, que si no asoma por delante.
+  conjunto(-758.85, -244.35, 0, () => (g) => {
+    const { caja } = g, { cara } = piezas(g), n = 12
+    const pt = (r, y, i) => [r * cos(-i * 2 * PI / n), y, r * sin(-i * 2 * PI / n)]
+    const anillo = (i, r0, y0, r1, y1, material, col) => cara(pt(r0, y0, i), pt(r0, y0, i + 1), pt(r1, y1, i + 1), pt(r1, y1, i), material, col, i * r0 * .5236, y0)
     for (let i = 0; i < n; i++) {
       // Fuste de 3.2 m y tambor superior volado de 1.7 m con troneras y almenas (total ~5.5 m).
-      paño(pt(1.75, 0, i), pt(1.75, 0, i + 1), pt(1.75, 3.2, i + 1), pt(1.75, 3.2, i), ocre)
-      paño(pt(2.12, 3.2, i), pt(2.12, 3.2, i + 1), pt(2.12, 4.9, i + 1), pt(2.12, 4.9, i), ocre)
-      paño(pt(1.75, 3.2, i), pt(2.12, 3.2, i), pt(2.12, 3.2, i + 1), pt(1.75, 3.2, i + 1), pardo)
-      // Zócalo oscuro y manchas de camuflaje en cada cara.
-      paño(pt(1.78, 0, i), pt(1.78, 0, i + 1), pt(1.78, .48, i + 1), pt(1.78, .48, i), oscuro)
-      const col = [pardo, crema, oscuro, ocre][i % 4]
-      paño(pt(1.79, .85 + (i % 3) * .55, i), pt(1.79, .85 + (i % 3) * .55, i + 1), pt(1.79, 1.9 + (i % 3) * .4, i + 1), pt(1.79, 1.9 + (i % 3) * .4, i), col)
-      paño(pt(2.15, 3.4, i), pt(2.15, 3.4, i + 1), pt(2.15, 4.65, i + 1), pt(2.15, 4.65, i), [crema, oscuro, pardo, 0x4a6b48][i % 4])
+      anillo(i, 1.78, 0, 1.78, .48, M.bloque, 0x2b2723)
+      anillo(i, 1.75, .48, 1.75, 3.2, M.camuRevoque, ocre)
+      anillo(i, 1.75, 3.2, 2.12, 3.2, M.revoque, pardo)
+      anillo(i, 2.12, 3.2, 2.12, 4.9, M.camuRevoque, ocre)
       // Almenas coronando el torreón y troneras oscuras alternas.
       const a = (i + .5) * 2 * PI / n
       if (i % 3 === 0) caja(2.16 * cos(a), 4.05, 2.16 * sin(a), .46, .52, .08, 0x1d1c1a, -a + PI / 2)
@@ -576,10 +560,11 @@ function sectorColiseoYAzul(conjunto) {
     const ala = (g, s, d, L, W, rot) => {
       const ca = cos(rot), sa = sin(rot)
       const q = (u, v, y) => [s + u * ca - v * sa, y, d + u * sa + v * ca]
-      g.caja(s, (base + y0 + h) / 2, d, L, y0 + h - base, W, muro, -rot)
+      const { caja: C, cara } = piezas(g)
+      C(s, (base + y0 + h) / 2, d, L, y0 + h - base, W, muro, M.revoque, -rot)
       const a = L / 2 + .4, b = W / 2 + .4, t = y0 + h + 2.0
-      g.paño(q(-a, b, y0 + h), q(a, b, y0 + h), q(a, 0, t), q(-a, 0, t), azulU)
-      g.paño(q(a, -b, y0 + h), q(-a, -b, y0 + h), q(-a, 0, t), q(a, 0, t), 0x1b3fa0)
+      cara(q(-a, b, y0 + h), q(a, b, y0 + h), q(a, 0, t), q(-a, 0, t), M.calamina, azulU)
+      cara(q(a, -b, y0 + h), q(-a, -b, y0 + h), q(-a, 0, t), q(a, 0, t), M.calamina, 0x3676bc)
       g.paño(q(L / 2, -W / 2, y0 + h), q(L / 2, W / 2, y0 + h), q(L / 2, 0, t), q(L / 2, 0, t), muro)
       g.paño(q(-L / 2, W / 2, y0 + h), q(-L / 2, -W / 2, y0 + h), q(-L / 2, 0, t), q(-L / 2, 0, t), muro)
     }
@@ -592,7 +577,8 @@ function sectorColiseoYAzul(conjunto) {
         ala(g, 13.5, -1.5, 23, 8.8, PI / 2)  // Ala este
         ala(g, 2.5, -10.5, 19, 8.2, 0)       // Ala norte parcial
         // Ventanas en la fachada sur hacia el parque de Sargento Flores.
-        for (let s = -15; s <= 15; s += 3.8) g.caja(s, y0 + 2.5, 15.16, 1.7, 1.35, .06, 0x3b4854)
+        const { lamina, prisma } = piezas(g)
+        for (let s = -15, i = 0; s <= 15; s += 3.8, i++) ventana(lamina, prisma, 1, 15.1, s, y0 + 2.5, 1.7, 1.35, i)
       }
     }, { cotaAbsoluta: true })
   }

@@ -1,16 +1,18 @@
 // Medianas y equipamiento central de las avenidas anchas del norte:
 // Av. La Paz (tramo norte, z -243 a -530), Av. Sargento Flores (La Paz a Parque Achával),
 // Potosí norte y la franja ferroviaria de Av. Héroes del Chaco.
+import { isPhone } from './gpuMemory'
+import { M, piezas } from './noreste/acabados'
+import { HIERRO, CHAPA, CARTEL } from './materia'
+
 const { sin, cos, PI, hypot, atan2, max, min, round, ceil } = Math
 const lados = [-1, 1]
 
-const rojo = 0x9b453a
-const rojosMuro = [0x9a463b, 0x8f3f35, 0xa24e42, 0x893d34]
-const tapa = 0xb37467
-const tapaAlt = 0xa96b5e
-const zocalo = 0x8d857b
-const claro = 0xdad4c9
-const juntaOsc = 0x9e978b
+// Pintura salmón castigada por el sol: ningún paño conserva el mismo tono.
+const salmones = [0xb17f70, 0xa87264, 0xba8d7e, 0xa56c5f, 0xb0867a, 0x9f7266]
+const tapasPotosi = [0xb87566, 0xc79a8b, 0xbb7f70, 0xcfa99a, 0xb36d5f]
+const juntaMuro = 0xccc0b2
+const solera = 0x9d9181
 const pasto = 0x5c7238
 const paletaCesped = [0x3f5425, 0x4b612b, 0x576b32, 0x667439, 0x777644, 0x86745b, 0x74624c]
 const acero = 0x9a9d9c
@@ -19,9 +21,6 @@ const verdeSenal = 0x147558
 const oro = 0xe3ab4c
 const tinta = 0x2c2e2a
 const ocre = 0xa8763c
-const oscuro = 0x35271f
-const pardo = 0x6b432a
-const crema = 0xd2b27c
 
 const ruido = (n) => Math.abs(sin(n * 12.9898 + 78.233) * 43758.5453) % 1
 
@@ -90,21 +89,55 @@ function tonoJardin(sm, dm, pies, semilla, sesgoTierra = 0) {
 }
 
 // Luminaria doble alta de avenida, mástil rojo hasta media altura.
-function mastilDoble({ caja, tubo, viga }, s, d, alto = 9.2) {
-  tubo(s, alto * 0.24, d, 0.1, alto * 0.48, 0xb3242c)
-  tubo(s, alto * 0.72, d, 0.07, alto * 0.52, acero)
+function mastilDoble({ caja, tubo, viga, paño }, s, d, alto = 9.2) {
+  tubo(s, alto * 0.24, d, 0.1, alto * 0.48, HIERRO | 0xb3242c)
+  tubo(s, alto * 0.72, d, 0.07, alto * 0.52, HIERRO | acero)
   for (const k of lados) {
-    viga([s, alto - 0.16, d], [s, alto + 0.12, d + k * 1.45], 0.06, acero)
-    caja(s, alto + 0.11, d + k * 1.65, 0.32, 0.13, 0.75, 0xdadbd6)
-    caja(s, alto + 0.04, d + k * 1.68, 0.26, 0.05, 0.54, 0xf6f0d2)
+    viga([s, alto - 0.16, d], [s, alto + 0.12, d + k * 1.45], 0.06, HIERRO | acero)
+    caja(s, alto + 0.11, d + k * 1.65, 0.32, 0.13, 0.75, CHAPA | 0xdadbd6)
+    const y = alto + 0.04, z = d + k * 1.68
+    paño([s - 0.13, y, z - 0.27], [s + 0.13, y, z - 0.27], [s + 0.13, y, z + 0.27], [s - 0.13, y, z + 0.27], 0xf6f0d2)
   }
+}
+
+// Paños de un murete recto en d, con la junta de mortero entre uno y otro. El
+// lado del signo k queda por fuera.
+function conJuntas(s0, s1, d, k, paso, junta = 0.028) {
+  const n = max(2, round((s1 - s0) / paso))
+  const w = (s1 - s0) / n
+  const pts = []
+  for (let j = 0; j < n; j++) pts.push([s0 + j * w, d], [s0 + (j + 1) * w - junta, d])
+  pts.push([s1, d])
+  return k > 0 ? pts : pts.reverse()
+}
+const tonoPano = (semilla, k) => (i) => ((k > 0 ? i % 2 : 1 - (i % 2)) ? juntaMuro : salmones[Math.floor(ruido(semilla + i * 7.3 + k) * salmones.length)])
+
+// Contorno de esquinas redondas, con el exterior a la izquierda del avance.
+function redondeado(c, l, f, r, partes = 1, giros = isPhone() ? 2 : 4) {
+  const x = l / 2 - r
+  const z = f / 2 - r
+  const pts = []
+  const arco = (s, d, a) => {
+    for (let i = 0; i <= giros; i++) pts.push([s + r * cos(a - (i * PI) / 2 / giros), d + r * sin(a - (i * PI) / 2 / giros)])
+  }
+  const largo = (a, b, d) => {
+    for (let i = 1; i < partes; i++) pts.push([a + ((b - a) * i) / partes, d])
+  }
+  largo(c - x, c + x, z + r)
+  arco(c + x, z, PI / 2)
+  arco(c + x, -z, 0)
+  largo(c + x, c - x, -z - r)
+  arco(c - x, -z, -PI / 2)
+  arco(c - x, z, PI)
+  pts.push(pts[0])
+  return pts
 }
 
 // Jardinera de Av. La Paz: murete rojizo gastado más alto en el borde oeste (-d,
 // lado del muro camuflado) que en el este (+d, lado FCEFA), juntas blancas finas
 // cada ~1,35 m, suelo inclinado con césped irregular, tierra pisada junto a los
 // troncos y arbolado denso de pinos y árboles podados.
-function tramoLaPaz(a, b, ancho, plantas, luces, { remateIni = true, remateFin = true } = {}) {
+function tramoLaPaz(a, b, ancho, plantas, luces) {
   const L = hypot(b[0] - a[0], b[1] - a[1])
   const hw = ancho * 0.5
   const hOeste = 0.58
@@ -112,11 +145,13 @@ function tramoLaPaz(a, b, ancho, plantas, luces, { remateIni = true, remateFin =
   return (bloqueo, plantar) => {
     for (let s = 0.6; s < L - 0.3; s += 0.9) bloqueo(s, 0, hw + 0.08)
     for (const [s, h, forma] of plantas) plantar(s, 0, h, forma)
-    return ({ caja, tubo, viga, paño }) => {
-      // Solera gris de hormigón contra el asfalto
-      caja(L * 0.5, 0.05, 0, L + 0.18, 0.1, ancho + 0.22, zocalo)
-      const s0 = remateIni ? 1.45 : 0.25
-      const s1 = remateFin ? L - 1.45 : L - 0.25
+    return (g) => {
+      const { caja, tubo, viga, paño } = g
+      const { cara, prisma, muro } = piezas(g)
+      // Solera de hormigón comida de tierra contra el asfalto
+      prisma(L * 0.5, 0, 0, L + 0.18, 0.1, ancho + 0.22, M.losa, solera, { abajo: 0.7 })
+      const s0 = 1.45
+      const s1 = L - 1.45
       const len = max(0.5, s1 - s0)
 
       // Lecho orgánico inclinado de césped altiplánico y tierra pisada junto a los troncos
@@ -145,57 +180,32 @@ function tramoLaPaz(a, b, ancho, plantas, luces, { remateIni = true, remateFin =
 
       // Muretes laterales: oeste (-d) más alto (0,58 m) y este (+d) más bajo (0,36 m),
       // paños rojizos gastados con juntas blancas finas cada ~1,35 m y remate terroso gastado.
-      const nPanos = max(2, round(len / 1.35))
-      const pasoM = len / nPanos
       for (const k of lados) {
-        const d = k * (hw - 0.11)
-        const hLado = k < 0 ? hOeste : hEste
-        for (let j = 0; j < nPanos; j++) {
-          const sx = s0 + (j + 0.5) * pasoM
-          const colR = rojosMuro[(j + (k > 0 ? 1 : 0)) % rojosMuro.length]
-          const colT = j % 2 ? tapa : tapaAlt
-          caja(sx, hLado * 0.5, d, pasoM - 0.04, hLado, 0.22, colR)
-          caja(sx, hLado + 0.018, d, pasoM - 0.02, 0.036, 0.232, colT)
-          // Junta vertical blanca fina cada ~1,35 m
-          const sj = s0 + j * pasoM
-          caja(sj, hLado * 0.51, d, 0.044, hLado + 0.038, 0.234, j % 3 === 0 ? 0xcac3b7 : claro)
-        }
-        caja(s1, hLado * 0.51, d, 0.044, hLado + 0.038, 0.234, claro)
+        const alto = (k < 0 ? hOeste : hEste) + 0.036
+        muro(conJuntas(s0, s1, k * (hw - 0.11), k, 1.35), { h: alto, f: 0.22, col: tonoPano(sem, k), dentro: alto - 0.12, pie: 0.86, s0: k * 31 + 60 })
       }
 
-      // Remates ochavados elevados en los extremos (observados en SV 2019–2022)
+      // Maceteros ochavados de los extremos: caras rojas y blancas alternas, dos
+      // cordones bajo el borde y la tierra hundida (vistas de 2019–2022).
       const punta = (cx, dir) => {
         const hp = 0.72
+        const c0 = cx + dir * 0.25
         const r = hw * 0.92
-        const pts = [
-          [cx - dir * 0.35, -r],
-          [cx + dir * 0.45, -r],
-          [cx + dir * 0.95, -r * 0.5],
-          [cx + dir * 0.95, r * 0.5],
-          [cx + dir * 0.45, r],
-          [cx - dir * 0.35, r],
-        ]
-        for (let i = 0; i < pts.length; i++) {
-          const [p0, q0] = pts[i]
-          const [p1, q1] = pts[(i + 1) % pts.length]
-          const l = hypot(p1 - p0, q1 - q0)
-          const g = atan2(-(q1 - q0), p1 - p0)
-          caja((p0 + p1) * 0.5, hp * 0.5, (q0 + q1) * 0.5, l + 0.05, hp, 0.21, rojosMuro[i % rojosMuro.length], g)
-          caja((p0 + p1) * 0.5, hp + 0.02, (q0 + q1) * 0.5, l + 0.06, 0.042, 0.232, tapa, g)
-          caja(p0, hp * 0.51, q0, 0.065, hp + 0.04, 0.228, claro, g)
-        }
-        caja(cx + dir * 0.25, hp - 0.08, 0, 1.15, 0.08, r * 1.5, 0x62523f)
+        const ochavo = (q) => Array.from({ length: 9 }, (_, i) => [c0 + (q / cos(PI / 8)) * cos(PI / 8 - (i * PI) / 4), (q / cos(PI / 8)) * sin(PI / 8 - (i * PI) / 4)])
+        const pintura = (i) => (i % 2 ? [0x9d5044, 0xa65b4e][(i >> 1) % 2] : [0xc9c2b4, 0xbfb7a9][(i >> 1) % 2])
+        muro(ochavo(r - 0.11), { h: hp - 0.08, f: 0.2, col: pintura, pie: 0.8, s0: 9, dentro: hp - 0.2, tapa: { h: 0.1, vuelo: 0.05, col: 0xab6a5c } })
+        for (const y of [hp - 0.2, hp - 0.14]) muro(ochavo(r - 0.005), { y0: y, h: 0.022, f: 0.02, col: 0xc4b8a2, dentro: y, pie: 1 })
+        const o = ochavo(r - 0.2)
+        for (const [i, j, k, l] of [[1, 0, 7, 6], [2, 1, 6, 5], [3, 2, 5, 4]]) cara([o[i][0], hp - 0.12, o[i][1]], [o[j][0], hp - 0.12, o[j][1]], [o[k][0], hp - 0.12, o[k][1]], [o[l][0], hp - 0.12, o[l][1]], M.tierra, 0x7d6852, 3, 5)
         for (let k = 0; k < 8; k++) {
           const ang = (k * 2 * PI) / 8
           viga([cx + dir * 0.25, hp - 0.02, 0], [cx + dir * 0.25 + 0.46 * cos(ang), hp + 0.46, 0.46 * sin(ang)], 0.048, k % 2 ? 0x4b6e37 : 0x5d7d43)
         }
       }
-      if (remateIni) punta(0.95, -1)
-      else caja(0.15, hOeste * 0.5, 0, 0.28, hOeste, ancho, rojo)
-      if (remateFin) punta(L - 0.95, 1)
-      else caja(L - 0.15, hOeste * 0.5, 0, 0.28, hOeste, ancho, rojo)
+      punta(hw * 0.92 + 0.25, -1)
+      punta(L - hw * 0.92 - 0.25, 1)
       // Luminarias altas rojas de doble brazo
-      for (const s of luces) mastilDoble({ caja, tubo, viga }, s, 0, 9.3)
+      for (const s of luces) mastilDoble(g, s, 0, 9.3)
     }
   }
 }
@@ -219,22 +229,22 @@ function porticoLaPaz(conjunto) {
       return ({ caja, tubo }) => {
         // Tres pilares metálicos: acera oeste, mediana y acera este
         for (const d of [-W * 0.5, 0, W * 0.5]) {
-          tubo(0, 3.55, d, 0.13, 7.1, 0xb8b6ab)
+          tubo(0, 3.55, d, 0.13, 7.1, HIERRO | 0xb8b6ab)
           tubo(0, 0.42, d, 0.17, 0.84, 0x86827a)
         }
         // Celosía horizontal
-        for (const k of lados) caja(0, y + k * 0.44, 0, 0.12, 0.07, W + 0.3, 0xb8b6ab)
-        for (let i = -7; i <= 7; i++) caja(0, y, i * (W / 15), 0.05, 0.9, 0.05, 0xb8b6ab)
+        for (const k of lados) caja(0, y + k * 0.44, 0, 0.12, 0.07, W + 0.3, HIERRO | 0xb8b6ab)
+        for (let i = -7; i <= 7; i++) caja(0, y, i * (W / 15), 0.05, 0.9, 0.05, HIERRO | 0xb8b6ab)
         // Cara sur (-s, tráfico que sube hacia el norte por la calzada este, d > 0):
         // señal amarilla 3.5 m + cartel verde CIUDADELAS
-        caja(-0.12, y, 0.65, 0.08, 1.05, 1.05, tinta)
-        caja(-0.15, y, 0.65, 0.04, 0.96, 0.96, oro)
-        caja(-0.1, y, 3.35, 0.08, 1.15, 4.1, blanco)
-        caja(-0.14, y, 3.35, 0.04, 1.05, 3.98, verdeSenal)
+        caja(-0.12, y, 0.65, 0.08, 1.05, 1.05, CARTEL | tinta)
+        caja(-0.15, y, 0.65, 0.04, 0.96, 0.96, CARTEL | oro)
+        caja(-0.1, y, 3.35, 0.08, 1.15, 4.1, CARTEL | blanco)
+        caja(-0.14, y, 3.35, 0.04, 1.05, 3.98, CARTEL | verdeSenal)
         // Cara norte (+s, tráfico que baja hacia el sur por la calzada oeste, d < 0):
         // carteles verdes TERMINAL/AEROPUERTO, RANCHERIA, C. SAN JOSE
-        caja(0.1, y, -3.55, 0.08, 1.28, 6.4, blanco)
-        caja(0.14, y, -3.55, 0.04, 1.18, 6.28, verdeSenal)
+        caja(0.1, y, -3.55, 0.08, 1.28, 6.4, CARTEL | blanco)
+        caja(0.14, y, -3.55, 0.04, 1.18, 6.28, CARTEL | verdeSenal)
       }
     },
     {
@@ -257,18 +267,12 @@ function porticoLaPaz(conjunto) {
 function garitaNorteLaPaz(conjunto) {
   conjunto(-770.8, -531.6, PI * 0.5, (bloqueo) => {
     bloqueo(0, 0, 1.1)
-    return ({ caja, tubo }) => {
-      caja(0, 1.15, 0, 1.7, 2.3, 1.7, ocre)
-      // Franjas de camuflaje discretas
-      for (const k of lados) {
-        caja(k * 0.86, 0.65, 0.2, 0.03, 0.6, 0.7, oscuro)
-        caja(k * 0.86, 1.45, -0.3, 0.03, 0.55, 0.65, pardo)
-        caja(0.25, 0.8, k * 0.86, 0.65, 0.55, 0.03, crema)
-        caja(-0.3, 1.5, k * 0.86, 0.6, 0.5, 0.03, oscuro)
-      }
+    return (g) => {
+      const { caja, tubo } = g
+      piezas(g).prisma(0, 0, 0, 1.7, 2.3, 1.7, M.camuRevoque, ocre, { caras: 'fdlr' })
       caja(0, 2.36, 0, 1.9, 0.14, 1.9, 0x4a3a2c)
-      caja(0.2, 2.8, 0, 1.3, 0.7, 0.1, 0xc8b030)
-      for (const s of [-0.3, 0.7]) tubo(s, 1.4, 0, 0.04, 2.8, acero)
+      caja(0.2, 2.8, 0, 1.3, 0.7, 0.1, CHAPA | 0xc8b030)
+      for (const s of [-0.3, 0.7]) tubo(s, 1.4, 0, 0.04, 2.8, HIERRO | acero)
     }
   })
 }
@@ -369,23 +373,60 @@ function medianaLaPazNorte(conjunto) {
 }
 
 // Alameda verde con reja de hierro de Av. Sargento Flores (La Paz a Parque Achával).
+const acera = 0xa3978a
+const aceraSol = 0xb0a597
+const reja = 0x628a6a
+const tramosFlores = (L, divisiones) => {
+  const tramos = []
+  let a = 0.4
+  for (const e of [...divisiones, L + 1.25]) {
+    tramos.push([a, e - 1.45])
+    a = e + 1.45
+  }
+  return tramos
+}
+// Barrotes de punta cada 15 cm y, entre cada dos, el rizo que cuelga del hierro
+// de arriba (Street View de 2015 a 2022).
+function rejaFlores(L, divisiones) {
+  const paso = isPhone() ? 0.3 : 0.15
+  return ({ paño }) => {
+    const hierro = (s0, y0, s1, y1, d, w, col) => {
+      const u = s1 - s0, v = y1 - y0, q = w / (2 * hypot(u, v)), a = v * q, b = u * q
+      paño([s0 - a, y0 + b, d], [s0 + a, y0 - b, d], [s1 + a, y1 - b, d], [s1 - a, y1 + b, d], col)
+    }
+    for (const [t0, t1] of tramosFlores(L, divisiones))
+      for (const k of lados) {
+        const d = k * 1.03
+        const n = round((t1 - t0) / paso)
+        for (let j = 0; j < n; j++) {
+          const s = t0 + ((j + 0.5) * (t1 - t0)) / n
+          const col = [reja, 0x557a5c, 0x74997a][j % 3]
+          hierro(s, 0.31, s, j % 2 ? 0.98 : 1.06, d + 0.012, 0.014, col)
+          if (paso > 0.2 || j === n - 1) continue
+          const m = paso / 2
+          const y = j % 2 ? 0.86 : 0.62
+          for (const e of lados) {
+            hierro(s + m + e * m, y, s + m + e * 0.03, y - 0.13, d + 0.012, 0.011, col)
+            hierro(s + m + e * 0.03, y - 0.13, s + m + e * m, y - 0.24, d + 0.012, 0.011, col)
+          }
+        }
+      }
+  }
+}
 function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]) {
   return (obstaculo, arbol) => {
-    const tramos = []
-    let a = 0.4
-    for (const e of [...divisiones, L + 1.25]) {
-      const b = e - 1.45
-      tramos.push([a, b])
+    const tramos = tramosFlores(L, divisiones)
+    for (const [a, b] of tramos) {
       for (let s = a + 0.15; s < b; s += 0.55) obstaculo(s, 0, 1.15)
-      a = e + 1.45
     }
     for (const x of arboles) arbol(x, 0, 6.8 + 0.9 * sin(x * 0.31), 'bare')
-    return ({ caja, tubo, globo, viga, paño }) => {
-      const bord = 0xbcb19d
-      const losa = 0xc9bdab
-      const reja = 0x4b6444
+    return (g) => {
+      const { caja, tubo, globo, viga, paño } = g
+      const { cara, prisma } = piezas(g)
       const metal = 0xb7b4a4
-      caja(L * 0.5, 0.088, 0, L, 0.146, 2.5, losa)
+      prisma(L * 0.5, 0.015, 0, L, 0.146, 2.5, M.losa, acera, { colTapa: aceraSol, abajo: 0.72, s0: 0 })
+      // Tapa de registro de los pasos
+      for (const e of divisiones) tubo(e, 0.185, -0.35, 0.36, 0.07, 0x8f867a)
       // Remates redondeados en los extremos de cruce
       for (const k of puntas) {
         const s = k < 0 ? 0 : L
@@ -394,8 +435,8 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
         for (let i = 0; i < n; i++) {
           const [p0, q0] = p[i]
           const [p1, q1] = p[i + 1]
-          paño([s, 0.161, 0], [s, 0.161, 0], [p0, 0.161, q0], [p1, 0.161, q1], losa)
-          caja((p0 + p1) * 0.5, 0.08, (q0 + q1) * 0.5, hypot(p1 - p0, q1 - q0) + 0.03, 0.16, 0.11, bord, atan2(-(q1 - q0), p1 - p0))
+          cara([p0, 0.161, q0], [p1, 0.161, q1], [s, 0.161, 0], [s, 0.161, 0], M.losa, aceraSol, i, 5)
+          cara([p0, 0, q0], [p1, 0, q1], [p1, 0.161, q1], [p0, 0.161, q0], M.losa, [solera, solera, acera, acera], i * 0.55, 3)
         }
       }
       for (const [t0, t1] of tramos) {
@@ -423,17 +464,15 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
           4,
           0.012,
         )
-        // Juntas de losa sobre el borde de hormigón
-        for (let sJ = t0 + 2.2; sJ < t1 - 0.8; sJ += 2.2) {
-          caja(sJ, 0.165, 0, 0.04, 0.01, 2.48, juntaOsc)
-        }
+        // Bordillo del césped y la reja baja: en la distancia bastan los hierros
+        // maestros; los barrotes y sus rizos se dibujan de cerca.
         for (const k of lados) {
           const d = k * 1.03
-          caja(c, 0.225, d, f, 0.175, 0.11, bord)
-          for (const h of [0.39, 0.82]) caja(c, h, d, f, 0.025, 0.03, reja)
-          const n = max(1, ceil(f / 0.78))
-          for (let j = 0; j <= n; j++) caja(t0 + (j * f) / n, 0.58, d, 0.032, 0.76, 0.03, reja)
-          caja(c + k * f * 0.5, 0.215, 0, 0.13, 0.165, 2.04, bord)
+          prisma(c, 0.14, d, f, 0.172, 0.11, M.losa, acera, { colTapa: aceraSol, abajo: 0.8, caras: 'fdt' })
+          for (const h of [0.4, 0.86]) caja(c, h, d, f, 0.018, 0.018, HIERRO | reja)
+          const n = max(1, ceil(f / 1.56))
+          for (let j = 0; j <= n; j++) caja(t0 + (j * f) / n, 0.65, d, 0.024, 0.7, 0.024, HIERRO | reja)
+          prisma(c + k * f * 0.5, 0.14, 0, 0.13, 0.172, 2.04, M.losa, acera, { colTapa: aceraSol, caras: 'lrt' })
         }
       }
       for (const [i, x] of arbustos.entries()) {
@@ -447,12 +486,12 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
         }
       }
       for (const x of luces) {
-        tubo(x, 4.5, 0, 0.088, 8.84, 0xa6322c)
-        tubo(x, 0.72, 0, 0.132, 1.27, 0x8d2d2e)
+        tubo(x, 4.5, 0, 0.088, 8.84, HIERRO | 0xa6322c)
+        tubo(x, 0.72, 0, 0.132, 1.27, HIERRO | 0x8d2d2e)
         for (const k of lados) {
-          viga([x, 8.74, 0], [x, 9.03, k * 0.62], 0.08, 0x9b4835)
-          caja(x, 9.01, k * 0.73, 0.35, 0.14, 0.57, metal)
-          caja(x, 8.93, k * 0.79, 0.31, 0.07, 0.4, blanco)
+          viga([x, 8.74, 0], [x, 9.03, k * 0.62], 0.08, HIERRO | 0x9b4835)
+          caja(x, 9.01, k * 0.73, 0.35, 0.14, 0.57, CHAPA | metal)
+          caja(x, 8.93, k * 0.79, 0.31, 0.07, 0.4, CARTEL | blanco)
         }
       }
     }
@@ -477,6 +516,7 @@ function medianasFlores(conjunto) {
       [24.0, 42.5, 86.5, 122.0],
       [-1, 1],
     ),
+    { cercano: rejaFlores(143.6, [36.0, 72.0, 108.0]) },
   )
 
   // Tramo 2: Vásquez (-578.0) a 6 de Octubre (-461.5), captura 17
@@ -492,6 +532,7 @@ function medianasFlores(conjunto) {
       [17.5, 29.0, 47.5, 60.5, 92.5, 111.0],
       [-1, 1],
     ),
+    { cercano: rejaFlores(117.4, [34.0, 79.0]) },
   )
 
   // Tramo 3: 6 de Octubre (-437.0) a Potosí (-364.9), sobre la isleta central
@@ -507,6 +548,7 @@ function medianasFlores(conjunto) {
       [12.1, 26.7, 42.0, 55.4, 69.6],
       [-1, 1],
     ),
+    { cercano: rejaFlores(72.7, [34.2]) },
   )
 
   // Tramo 4: Potosí (-345.7) hasta el cruce hacia Parque Achával (-296.0)
@@ -522,17 +564,69 @@ function medianasFlores(conjunto) {
       [12.0, 24.0, 35.8, 44.0],
       [-1, 1],
     ),
+    { cercano: rejaFlores(50.2, []) },
   )
 }
 
-// Jardinera escalonada de Potosí norte (Barrientos a Facultad Técnica): murete rojo
-// con tapa blanca, cuerpo central elevado, arbustos bajos, pinos y luminarias dobles.
+// Isleta de Sargento Flores hacia el Parque Achával: solera de hormigón y murete
+// rojizo de paños con junta encalada, entre dos cabeceras redondas.
+const rojizos = [0xa8665c, 0x9d5b52, 0xaf7266, 0x99564e, 0xa46057]
+export function isletaFlores(g, [a0, b0, r0], [a, b, r], verde) {
+  const { muro, piso } = piezas(g)
+  const giros = isPhone() ? 4 : 10
+  const contorno = (a, b, r, panos = 1) => {
+    const pts = [], cols = []
+    const lado = (s0, s1, d) => {
+      const n = max(1, round(Math.abs(s1 - s0) / panos)), w = (s1 - s0) / n, junta = panos > 1 ? 0.03 * Math.sign(w) : 0
+      for (let j = 0; j < n; j++) {
+        pts.push([s0 + j * w, d])
+        cols.push(rojizos[Math.floor(ruido(a * 3 + j * 5.7 + d) * 5)])
+        if (junta) { pts.push([s0 + (j + 1) * w - junta, d]); cols.push(0xd6cbbb) }
+      }
+    }
+    const vuelta = (s, k) => {
+      for (let j = 0; j < giros; j++) { pts.push([s + k * r * sin((j * PI) / giros), k * r * cos((j * PI) / giros)]); cols.push(rojizos[k > 0 ? 1 : 3]) }
+    }
+    lado(a, b, r); vuelta(b, 1); lado(b, a, -r); vuelta(a, -1)
+    return [[...pts, pts[0]], cols]
+  }
+  const [solera0] = contorno(a0, b0, r0)
+  muro(solera0, { h: 0.15, f: 0.02, col: 0xaaa090, material: M.losa, pie: 0.75, dentro: 0.13 })
+  piso(solera0.slice(0, -1), 0.15, M.losa, 0xb3a896)
+  const [pts, cols] = contorno(a, b, r - 0.1, 2)
+  muro(pts, { y0: 0.15, h: 0.324, f: 0.2, col: (i) => cols[i], pie: 0.82, dentro: 0.44, s0: a * 7 })
+  piso(contorno(a, b, r - 0.18)[0].slice(0, -1), 0.462, null, verde)
+}
+
+// Jardinera escalonada de Potosí: murete salmón de esquinas redondas con la tapa
+// volada y decolorada, y en medio un cuerpo más alto de tapa encalada.
+export function jardineraPotosi(g, c, len, hw, h, lenAlto, hwAlto, hAlto, sem, i, verde = pasto) {
+  const { prisma, muro } = piezas(g)
+  const movil = isPhone()
+  prisma(c, 0, 0, len + 0.24, 0.1, hw * 2 + 0.24, M.losa, 0xb3a896, { abajo: 0.72 })
+  muro(redondeado(c, len - 0.2, hw * 2 - 0.2, 0.42, movil ? 3 : 6), {
+    h, f: 0.2, col: (j) => salmones[(j * 5 + i) % 6], pie: 0.8, s0: sem,
+    tapa: { h: 0.075, vuelo: 0.045, col: (j) => tapasPotosi[Math.floor(ruido(sem + j * 3.1) * 5)] }, dentro: h,
+  })
+  // La tierra queda a ras de la tapa: un escalón mayor hace dientes en la sombra.
+  g.caja(c, h + 0.025, 0, len - 0.34, 0.06, hw * 2 - 0.34, verde)
+  // Trazos de cal que marcan la tapa
+  for (const k of lados) for (const q of [-0.36, 0.02, 0.34]) prisma(c + q * len, h + 0.02, k * (hw - 0.1), 0.09, 0.06, 0.302, M.murete, 0xd8cfc1, { caras: movil ? (k > 0 ? 'ft' : 'dt') : 'fdt' })
+  muro(redondeado(c, lenAlto - 0.1, hwAlto * 2 - 0.2, 0.4, movil ? 1 : 2, movil ? 1 : 4), {
+    y0: h, h: hAlto - h, f: 0.2, col: (j) => salmones[(j * 5 + i + 2) % 6], pie: 0.9, s0: sem + 9,
+    tapa: { h: 0.08, vuelo: 0.035, col: (j) => (j % 3 ? 0xd9d1c3 : 0xcdc3b3) }, dentro: hAlto,
+  })
+  g.caja(c, hAlto + 0.025, 0, lenAlto - 0.3, 0.06, hwAlto * 2 - 0.3, verde)
+}
+
+// Tramos de Barrientos a la Facultad Técnica, con arbustos bajos, pinos y luminarias dobles.
 function tramoPotosi(L, bahias, pinos = []) {
   const paso = L / bahias
   return (obstaculo, arbol) => {
     for (let s = 0.2; s < L - 0.1; s += 0.65) obstaculo(s, 0, 0.92)
     for (const s of pinos) arbol(s, 0, 6.8 + (s % 2.4), 'pine')
-    return ({ caja, tubo, globo, viga }) => {
+    return (g) => {
+      const { tubo, globo } = g
       const hw = 0.76
       const h = 0.44
       const hAlto = 0.74
@@ -541,27 +635,9 @@ function tramoPotosi(L, bahias, pinos = []) {
         const b = a + paso
         const c = (a + b) * 0.5
         const len = paso - 1.15
-        // Solera baja
-        caja(c, 0.05, 0, len + 0.2, 0.1, hw * 2 + 0.22, 0xc4bcb0)
-        // Base roja y césped del cuerpo bajo (césped ligeramente por encima de la base para evitar z-fighting)
-        caja(c, h * 0.5, 0, len, h, hw * 2, rojo)
-        caja(c, h - 0.005, 0, len - 0.34, 0.06, hw * 2 - 0.34, pasto)
-        for (const k of lados) {
-          caja(c, h + 0.035, k * (hw - 0.08), len + 0.06, 0.07, 0.2, claro)
-        }
-        for (const sEnd of [a + 0.58, b - 0.58]) {
-          caja(sEnd, h + 0.035, 0, 0.22, 0.07, hw * 2 + 0.06, claro)
-        }
-        // Cuerpo central escalonado con doble ribete blanco (observado en fotos 2018–2024)
+        const sem = L * 1.7 + i * 23
         const lenUp = Math.min(5.6, len * 0.28)
-        caja(c, hAlto * 0.5, 0, lenUp, hAlto, hw * 1.88, rojo)
-        caja(c, hAlto - 0.005, 0, lenUp - 0.3, 0.06, hw * 1.88 - 0.3, pasto)
-        for (const k of lados) {
-          caja(c, hAlto + 0.04, k * (hw * 0.94 - 0.08), lenUp + 0.08, 0.08, 0.2, claro)
-        }
-        for (const sUp of [c - lenUp * 0.5, c + lenUp * 0.5]) {
-          caja(sUp, hAlto * 0.5, 0, 0.18, hAlto + 0.06, hw * 1.94, claro)
-        }
+        jardineraPotosi(g, c, len, hw, h, lenUp, hw * 0.94, hAlto, sem, i)
         // Arbustos bajos ordenados (sin dodecaedros gigantes)
         for (let j = 0; j < 6; j++) {
           const s = a + 2.1 + j * ((paso - 4.2) / 5)
@@ -574,7 +650,7 @@ function tramoPotosi(L, bahias, pinos = []) {
           globo(s - 0.15, y0 + 0.64, -0.1, 0.22, 0x455f27, 0.24)
         }
         // Luminaria roja de doble brazo en cada bahía
-        mastilDoble({ caja, tubo, viga }, a + paso * 0.26, 0, 8.5)
+        mastilDoble(g, a + paso * 0.26, 0, 8.5)
       }
     }
   }
@@ -603,8 +679,8 @@ function medianasPotosiNorte(conjunto) {
 
 // Franja de tierra, balasto y bordillo en el costado oeste de Av. Héroes del Chaco
 // (z -318 a +154, deteniéndose antes del empalme de Villarroel). La vía con su
-// textura de balasto, rieles pulidos y durmientes a 0,62 m se dibuja con railway.js
-// en bridges.js; aquí se aporta la explanada de balasto/tierra variada, el bordillo y la luz.
+// tierra y sus rieles se dibuja con railway.js en bridges.js; aquí van la explanada
+// de tierra pedregosa, el bordillo y la luz.
 function medianaHeroesDelChaco(conjunto) {
   // Pares [bordeOeste(junto a 549), bordeEste(límite calzada de ~8,4 m), tipo]
   // tipo: 'alta' (bordillo 0,145 m y balasto elevado), 'cruce' (paso a nivel), 'rampa' (bajada a z -72,72), 'baja' (rasante junto al depósito)
@@ -623,10 +699,8 @@ function medianaHeroesDelChaco(conjunto) {
     [[-49.6, 154.0], [-44.6, 155.3], 'baja'],
   ]
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-  const paletaVia = [0x7b7268, 0x877d72, 0x93887b, 0x9e8f7b, 0xa8977f, 0xb1a089, 0x988974]
-  const gravas = [0x6e6760, 0x867e75, 0x9a8f80, 0x797168]
-  const bordillo = 0xc2bab0
-  const bordilloAlt = 0xb7afa4
+  const tierras = [0x9d8f80, 0xaa9c8d, 0xa49585, 0x958778, 0xb1a393]
+  const bordillos = [0xa69a89, 0x9a8d7c, 0xaea292, 0x93887a]
 
   let distLuz = 14
   for (let idx = 0; idx + 1 < nodos.length; idx++) {
@@ -672,67 +746,44 @@ function medianaHeroesDelChaco(conjunto) {
             const mz = (lea[1] + leb[1]) * 0.5 + 0.35
             bloqueo(mx, mz, 0.14)
           }
-          return ({ caja, tubo, viga, paño }) => {
+          return (g) => {
+            const { caja, tubo, viga } = g
+            const { cara, prisma } = piezas(g)
             if (tipo !== 'cruce') {
               // Cota siempre por encima del asfalto (0) y debajo de railway.js (0,064 norte / 0,009 sur)
               const yA = tipo === 'alta' ? 0.046 : tipo === 'rampa' ? 0.046 * (1 - t0) + 0.004 * t0 : 0.004
               const yB = tipo === 'alta' ? 0.046 : tipo === 'rampa' ? 0.046 * (1 - t1) + 0.004 * t1 : 0.004
-              const amp = tipo === 'alta' ? 0.005 : 0.002
               const sem = idx * 31.7 + k * 13.3
-              terreno(
-                paño,
-                0,
-                L,
-                (u) => lea[1] + (leb[1] - lea[1]) * u,
-                (u) => lwa[1] + (lwb[1] - lwa[1]) * u,
-                (_s, _d, u) => yA + (yB - yA) * u,
-                (sm, dm) => {
-                  const onda =
-                    0.5 +
-                    0.28 * sin(sm * 0.45 + dm * 1.15 + sem) +
-                    0.2 * cos(sm * 0.92 - dm * 1.8 + sem * 1.4) +
-                    0.18 * (ruido(sm * 2.9 + dm * 5.3 + sem) - 0.5)
-                  return paletaVia[Math.floor(max(0, min(0.999, onda)) * paletaVia.length)]
-                },
-                sem,
-                0.82,
-                4,
-                amp,
-                true,
-              )
-              // Grava suelta y pequeñas piedras de balasto junto al bordillo y muros
-              const nG = max(8, round(L * 0.8))
-              for (let j = 0; j < nG; j++) {
-                const u = (j + 0.5) / nG
-                const h2 = ruido(sem + j * 11.7 + 1.7)
-                const yU = yA + (yB - yA) * u
-                const pW = lerp(lwa, lwb, u)
-                const pE = lerp(lea, leb, u)
-                for (let g = 0; g < 2; g++) {
-                  const hg = ruido(j * 13.7 + g * 29.1 + sem)
-                  const q = lerp(pW, pE, 0.06 + 0.88 * hg)
-                  const sz = 0.036 + 0.034 * h2
-                  caja(q[0] + (hg - 0.5) * 0.7, yU + 0.008, q[1], sz, 0.011, sz * 0.78, gravas[(j + g) % gravas.length], hg * PI)
-                }
+              // Tierra apisonada y pedregosa, más clara donde se camina
+              const n = max(1, round(L / 5))
+              const orilla = (p, q, u, y) => { const [s, d] = lerp(p, q, u); return [s, y, d] }
+              const tierra = (j, q) => tierras[Math.floor(ruido(idx * 7.7 + (k + j / n) * 5.3 + q) * tierras.length)]
+              for (let j = 0; j < n; j++) {
+                const u = j / n
+                const v = (j + 1) / n
+                const yu = yA + (yB - yA) * u
+                const yv = yA + (yB - yA) * v
+                cara(orilla(lwa, lwb, u, yu), orilla(lwa, lwb, v, yv), orilla(lea, leb, v, yv), orilla(lea, leb, u, yu), M.tierra, [tierra(j, 0), tierra(j + 1, 0), tierra(j + 1, 3), tierra(j, 3)], sem + u * L, 1)
               }
-              // Bordillo de hormigón segmentado en el límite este (con juntas cada ~2 m)
+              // Bordillo de piezas desiguales, vencidas y mordidas por las ruedas
               const hBord = tipo === 'alta' ? 0.145 : tipo === 'rampa' ? 0.12 : 0.088
-              const nB = max(2, round(eLen / 2.0))
-              for (let j = 0; j < nB; j++) {
-                const f = (j + 0.5) / nB
-                const bx = lea[0] + (leb[0] - lea[0]) * f
-                const bz = lea[1] + (leb[1] - lea[1]) * f
-                caja(bx, hBord * 0.5, bz, eLen / nB - 0.035, hBord, 0.24, j % 2 ? bordillo : bordilloAlt, eGiro)
+              for (let s = 0, j = 0; s < eLen - 0.05; j++) {
+                const q = ruido(sem + j * 5.9)
+                const l = min(eLen - s, 0.8 + 1.5 * q)
+                const f = (s + l / 2) / eLen
+                const h = hBord * (0.8 + 0.28 * ruido(sem + j * 3.7 + 2))
+                prisma(lea[0] + (leb[0] - lea[0]) * f, 0, lea[1] + (leb[1] - lea[1]) * f + 0.03 * (q - 0.5), l - 0.02 - 0.05 * (1 - q), h, 0.2 + 0.05 * q, M.losa, bordillos[j % 4], { giro: eGiro + 0.024 * (ruido(sem + j * 9.1) - 0.5), abajo: 0.68, s0: sem + s })
+                s += l
               }
             }
             // Luminaria roja de brazo simple hacia la calzada este (d < 0 apunta al este cuando +s va al sur)
             if (ponerLuz) {
               const lx = (lea[0] + leb[0]) * 0.5
               const lz = (lea[1] + leb[1]) * 0.5 + 0.35
-              tubo(lx, 4.25, lz, 0.085, 8.5, 0xb3242c)
-              tubo(lx, 0.6, lz, 0.12, 1.2, 0x8d2d2e)
-              viga([lx, 8.3, lz], [lx, 8.65, lz - 1.65], 0.06, 0xb3242c)
-              caja(lx, 8.64, lz - 1.85, 0.32, 0.13, 0.72, 0xdadbd6)
+              tubo(lx, 4.25, lz, 0.085, 8.5, HIERRO | 0xb3242c)
+              tubo(lx, 0.6, lz, 0.12, 1.2, HIERRO | 0x8d2d2e)
+              viga([lx, 8.3, lz], [lx, 8.65, lz - 1.65], 0.06, HIERRO | 0xb3242c)
+              caja(lx, 8.64, lz - 1.85, 0.32, 0.13, 0.72, CHAPA | 0xdadbd6)
               caja(lx, 8.57, lz - 1.88, 0.26, 0.05, 0.5, 0xf6f0d2)
             }
           }

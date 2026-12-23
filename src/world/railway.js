@@ -47,7 +47,7 @@ function paving(c, id) {
   const yard = id === 0,
     pavers = id === 1,
     slabs = id === 2
-  rect(-192, 0, width, height, ['#a69888', '#78726a', '#7c756c', '#6e6a65'][id])
+  rect(-192, 0, width, height, ['#a39584', '#78726a', '#7c756c', '#6e6a65'][id])
   // Concrete block paving through the Villarroel intersection and along
   // long stretches of the old line. Stagger joints and bevel each block.
   if (pavers) {
@@ -81,10 +81,16 @@ function paving(c, id) {
     }
   }
   if (yard) {
-    for (let j = 0; j < 16; j++) {
-      const y = 96 * j
-      rect(-105, y + 2, 209, 24, '#64493835')
-      for (let k = 0; k < 5; k++) rect(-100 + r() * 70, y + r() * 16, 83 + r() * 40, 1, '#4836264a')
+    // La tierra cubre los durmientes: de alguno asoma un canto entre los rieles.
+    for (const [j, x, l] of [[2, -31, 52], [5, 6, 40], [6, -44, 28], [11, -20, 58], [14, 12, 30]]) {
+      const y = 96 * j + 5
+      for (let k = 0; k < 46; k++) rect(x + r() * l, y + r() * 17, 4 + r() * 22, 1 + r() * 2, r() < 0.6 ? '#5a433229' : '#8d745d38')
+    }
+    // Piedra menuda suelta y rodadas de tierra más clara.
+    for (let i = 0; i < 2600; i++) {
+      const x = r() * width - 192, y = r() * height, k = 0.8 + r() ** 4 * 4.2
+      rect(x + 0.7, y + 0.8, k, k * 0.8, '#3d2c2066')
+      rect(x, y, k, k * 0.8, pick(['#b5a797', '#9b8d7e', '#c7baaa', '#897b6e', '#ab9d8d']))
     }
   }
   // Irregular stains, repair patches and fine fissures in tar and concrete.
@@ -93,7 +99,7 @@ function paving(c, id) {
       y = r() * height,
       k = r() * 63 + 5
     const g = c.createRadialGradient(x, y, 0, x, y, k)
-    g.addColorStop(0, r() < 0.48 ? '#4838313a' : '#ecd7b331')
+    g.addColorStop(0, r() < 0.48 ? '#4838313a' : yard ? '#dccfbf2b' : '#ecd7b331')
     g.addColorStop(1, '#b6986500')
     rect(x - k, y - k, 2 * k, 2 * k, g)
   }
@@ -116,10 +122,10 @@ function paving(c, id) {
     // carriageway, runnels of darker patches follow the flangeway.
     for (let j = 0; j < height; j += 2) {
       const erosion = 3 * Math.sin(j * 0.017) + 4 * Math.sin(j * 0.048) + r() * 9
-      const d = yard ? 21 : 9
-      rect(rail - d - erosion * 0.42, j, 2 * d + erosion, 2.4, yard ? '#7a533132' : '#41281e57')
+      const d = yard ? 11 : 9
+      rect(rail - d - erosion * 0.42, j, 2 * d + erosion, 2.4, yard ? '#6d51381f' : '#41281e57')
     }
-    for (let i = 0; i < 1900; i++) {
+    for (let i = 0; i < (yard ? 500 : 1900); i++) {
       const k = 0.7 + r() * 4,
         x = rail + side * (r() - 0.33) * (yard ? 72 : 35),
         y = r() * height
@@ -127,7 +133,14 @@ function paving(c, id) {
       rect(x - 1, y - 1, k, k * 0.61, pick(['#847060', '#7c6b5c', '#ae9781', '#cfb79b', '#c5b29a']))
     }
     const g = c.createLinearGradient(rail - 18, 0, rail + 18, 0)
-    for (const [u, col] of [
+    for (const [u, col] of yard ? [
+      [0, '#4a2f1e00'],
+      [0.3, '#4a2f1e3c'],
+      [0.42, '#241711b0'],
+      [0.6, '#2b1e18a0'],
+      [0.72, '#4a2f1e34'],
+      [1, '#32180b00'],
+    ] : [
       [0, '#3a1b0c00'],
       [0.24, '#5a301a6e'],
       [0.39, '#1c1411c8'],
@@ -137,17 +150,17 @@ function paving(c, id) {
       g.addColorStop(u, col)
     rect(rail - 18, 0, 36, height, g)
     // Canaleta interior oscura de la vía embutida y cabeza pulida del riel.
-    rect(rail - side * 7.5, 0, 5.5, height, '#191513e6')
+    rect(rail - side * 7.5, 0, 5.5, height, yard ? '#2e211ab0' : '#191513e6')
     rect(rail - 4.2, 0, 8.4, height, '#4d372b')
-    rect(rail - 2.6, 0, 5.2, height, '#aba69c')
-    rect(rail - 1.1, 0, 2.2, height, '#dbd6cb')
+    rect(rail - 2.6, 0, 5.2, height, yard ? '#7d7167' : '#aba69c')
+    rect(rail - 1.1, 0, 2.2, height, yard ? '#b3a99d' : '#dbd6cb')
     for (let i = 0; i < 760; i++)
       rect(rail + r() * 7 - 3.5, r() * height, 0.9, r() * 18, r() < 0.5 ? '#48392c68' : '#f2e6cf54')
     // Plates and small bolt heads visible at exposed ties.
     if (yard || slabs)
       for (let i = 0; i < 16; i++) {
         const y = i * 96 + 9
-        if (!yard && r() < 0.79) continue
+        if (r() < 0.79) continue
         rect(rail - 11, y, 22, 9, '#624d3ee0')
         for (const x of [rail - 8, rail + 6]) {
           rect(x, y + 3, 4, 5, '#412e24')
@@ -162,8 +175,8 @@ function paving(c, id) {
     c.fillStyle = pat
     c.fillRect(-width / 2, 0, width, height)
   }
-  const core = yard ? 105 : pavers ? 118 : slabs ? 114 : 108
-  const fade = yard || pavers ? 48 : 34
+  const core = yard ? 84 : pavers ? 118 : slabs ? 114 : 108
+  const fade = yard ? 74 : pavers ? 48 : 34
   const halfW = width / 2
   // Máscara completa en un lienzo auxiliar para aplicar destination-in una sola
   // vez (aplicarlo franja a franja borra el resto de filas).

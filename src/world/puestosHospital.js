@@ -28,12 +28,12 @@ export function puestosHospital(conjunto) {
 }
 
 // Estante con manchas de color a lo lejos; de cerca lo tapa el género.
-function balda(g, s0, s1, y, d, f, c, r) {
+export function balda(g, s0, s1, y, d, f, c, r) {
   g.caja((s0 + s1) / 2, y - .015, d - f / 2, s1 - s0, .03, f, c)
   const n = Math.round((s1 - s0) / .22)
   for (let i = 0; i < n; i++) { const a = s0 + (i + .06) * (s1 - s0) / n, b = s0 + (i + .94) * (s1 - s0) / n; g.paño([a, y, d - f + .03], [b, y, d - f + .03], [b, y + .19, d - f + .02], [a, y + .19, d - f + .02], tinte(una(r, golosinas)[0], .8)) }
 }
-function filas(g, r, s0, s1, y, d, w, h, gama, { capas = 2, atras = .1, alto = .05 } = {}) {
+export function filas(g, r, s0, s1, y, d, w, h, gama, { capas = 2, atras = .1, alto = .05 } = {}) {
   for (let k = capas - 1; k >= 0; k--) {
     const n = Math.floor((s1 - s0) / w), c = []
     for (let i = 0; i < n; i++) c.push(i && r() < .55 ? c[i - 1] : una(r, gama))

@@ -69,15 +69,11 @@ function chapasHerrera(g,detalle){
           const t=H-.04-r()*.686,h=.216+r()*.962
           panel(x+.022,t-h/2,.17,.037,h,j%3?0x905e43:0xb57851)
         }
-        if(x<puerta-.59||x>puerta+.59){
-          const y=1.478+.189*(r()-.5),b=.041+r()*.09
-          panel(x,y,.174,b,.194+r()*.439,k%3?0xc8ced1:0x527aa3)
-          panel(x+.038,y-.133,.179,b*.644,.256,0xb9c6c9,'afiches')
-        }
       }
       for(const t of [.281,1.92,3.521])panel(a+.234,t,.181,.039,.032,hierro)
     }
-    panel(W*.774,2.169,.186,.437,.461,0xefeadf,'afiches')
+    // Restos de carteles a la altura de la mano, a los dos lados de la puerta.
+    for(const [i,f] of [[.2,puerta-.66],[puerta+.66,W-.2]])if(f-i>.5)panel((i+f)/2,1.52,.176,f-i,1.45,0xefeadf,'afiches')
     for(let i=0;i<8;i++){
       const x=puerta+.171*Math.sin(i*2.66), y=2.468+.064*i
       g.line(puerta,2.392,x,y,.292,.019,0x458340)

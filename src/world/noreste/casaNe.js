@@ -1,6 +1,6 @@
-import { Color } from 'three'
 import { altitude } from '../grade'
 import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
+import { M, pared, pilar } from './acabados'
 
 // Alzado de las casas corrientes de la zona a partir de la línea que las
 // describe (ver lotes.js). Elementos, separados por espacios:
@@ -31,7 +31,7 @@ const casos = {
   t: ['tablas', 2.6, 2.3, .06, 0x7a6248], c: ['cortina', 2.6, 2.5, .08, 0x8e8c86], e: ['tienda', 2, 2.2, .06, 0x6a4a35], l: ['balconera', 1.3, 2.1, 0, 0x4a4038], m: ['cristalera', 2, 2, 1, 0x3c4a58],
 }
 const propios = { L: 0xbd8b72, M: 0xba967a, A: 0xb29676, T: 0xb29676, C: 0xb3aea3, P: 0xd8cfba, U: 0xd8cfba }
-const texturas = { L: ['ladrillo', 1.6, 1.5], M: ['ladrillo', 1.6, 1.5], A: ['estuco', 5.2, 4.4], T: ['estuco', 5.2, 4.4], C: ['cemento', 6, 5], U: ['estuco', 5, 4], S: ['piedra', 2.4, 1.2] }
+const texturas = { A: ['estuco', 5.2, 4.4], T: ['estuco', 5.2, 4.4], C: ['cemento', 6, 5], U: ['estuco', 5, 4] }
 
 function leer(texto) {
   const o = { vanos: [], losas: [], pilares: [], panos: [], textos: [], esperas: [], tanques: [], balcones: [], celosias: [], camuflajes: [] }
@@ -81,20 +81,15 @@ const datos = (texto) => {
   return leidos.get(texto)
 }
 
-// Paño de muro con su aparejo. La muestra de ladrillo es más roja que el gambote
-// de Oruro: se tiñe con el cociente entre el color visto y su tono medio.
-const medio = new Color(0xc17557), tenidos = new Map()
-function tenir(c) {
-  if (!tenidos.has(c)) { const k = new Color(c); tenidos.set(c, k.setRGB(Math.min(1.1, k.r / medio.r), Math.min(1.22, k.g / medio.g), Math.min(1.24, k.b / medio.b))) }
-  return tenidos.get(c)
-}
-// Un muro blanco, gris o verde no se obtiene tiñendo la muestra roja: el bloque
-// pintado se hace con revoque y las juntas de sus hiladas.
+// Paño de muro con su aparejo. El revoque y el cemento van en el atlas del
+// centro, donde la pintura salta (patina.js); la obra vista, en acabados.js.
 const pintado = (c) => { const v = [c >> 16, c >> 8 & 255, c & 255], m = Math.max(...v); return m - Math.min(...v) < m * .2 || v[1] > v[0] || v[2] > v[1] }
 function lienzo(g, a0, a1, y0, y1, tipo, color, d) {
   if (a1 - a0 < .02 || y1 - y0 < .02) return
-  const c = color ?? propios[tipo], cal = (tipo === 'M' || tipo === 'L') && pintado(c), t = texturas[cal ? 'U' : tipo]
-  if (t) g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, t[0] === 'ladrillo' ? tenir(c) : cal ? new Color(c).multiplyScalar(1.3) : c, t[0], t[1], t[2])
+  const c = color ?? propios[tipo], t = texturas[tipo]
+  if (tipo === 'M' || tipo === 'L') pared(g, a0, a1, y0, y1, d, pintado(c) ? M.bloque : M.ladrillo, c)
+  else if (tipo === 'S') pared(g, a0, a1, y0, y1, d, M.sillar, c)
+  else if (t) g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c, t[0], t[1], t[2])
   else g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c)
 }
 // El barro del revoque se cae por paños y deja las hiladas de adobe a la vista.
@@ -103,9 +98,9 @@ function caidos(g, a0, a1, H, color, d) {
   let k = 0
   const q = () => { const t = Math.sin(g.p.s0 * 3.7 + g.W * 1.3 + ++k * 12.9) * 4375.8; return t - Math.floor(t) }
   for (let a = a0 + .3 + q(), n = 0; a < a1 - 1.2 && n < 6; a += 3 + 5 * q(), n++) {
-    const b = Math.min(a1 - a - .1, 1 + 2 * q()), h = Math.min(H * .5, .5 + 1.2 * q()), y = n % 3 ? .02 : Math.max(.02, H - h - .15), c = tenir(tinte(color, .92))
-    g.mosaico(a + b / 2, y + h / 2, d, b, h, c, 'ladrillo', 2.6, 1.9)
-    if (n % 3) g.mosaico(a + b * .4, y + h * 1.14, d, b * .6, h * .28, c, 'ladrillo', 2.6, 1.9)
+    const b = Math.min(a1 - a - .1, 1 + 2 * q()), h = Math.min(H * .5, .5 + 1.2 * q()), y = n % 3 ? .02 : Math.max(.02, H - h - .15), c = tinte(color, .92)
+    pared(g, a, a + b, y, y + h, d, M.ladrillo, c)
+    if (n % 3) pared(g, a + b * .1, a + b * .7, y + h, y + h * 1.28, d, M.ladrillo, c)
   }
 }
 const prisma = (g, a0, a1, y0, y1, d0, d1, c) => g.box((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2, a1 - a0, y1 - y0, Math.abs(d1 - d0), c)
@@ -237,8 +232,8 @@ function vestir(g, detalle, o, s, k) {
   if (!detalle) {
     for (const [a, b, y0, y1, c] of o.camuflajes) {
       const x0 = s(a), x1 = s(b), zoc = y0 < .06 && y1 > .4 ? Math.min(y1 - .1, y1 - y0 > 1.2 ? .36 : .24) : 0
-      lienzo(g, x0, x1, y0, y1, 'U', c ? 0x8e8d84 : 0xb5884c, .009)
-      if (zoc > 0) panel((x0 + x1) / 2, y0 + zoc / 2, .013, x1 - x0, zoc, 0x221d1a)
+      pared(g, x0, x1, y0 + zoc, y1, .009, M.camuBloque, c ? 0x8e8d84 : 0xb5884c)
+      if (zoc > 0) pared(g, x0, x1, y0, y0 + zoc, .013, M.bloque, 0x2b2723)
     }
     // Un paño pintado encima de otro se adelanta un poco: así no parpadean.
     const capas = []
@@ -257,14 +252,13 @@ function vestir(g, detalle, o, s, k) {
       const x = Math.min(W - .13, Math.max(.13, s(a)))
       if (estilo === 'm') {
         // Pilar camuflado de la verja militar con filos naranjas y albardilla.
-        box(x, H / 2, -.06, .52, H + .06, .36, 0xb5884c)
-        box(x, .16, .125, .54, .32, .02, 0x221d1a)
+        pilar(g, x, .52, .3, H + .03, -.24, .12, M.camuRevoque, 0xb5884c)
+        pilar(g, x, .55, 0, .3, -.255, .135, M.bloque, 0x2b2723)
         for (const q of [-.25, .25]) box(x + q, H / 2, .125, .07, H + .06, .04, 0xd0602a)
         box(x, H + .06, -.06, .62, .09, .44, 0xc8c2b2)
       } else if (estilo === 's') {
         // Pilar de piedra sillar del Hospital Obrero con sombrero verde CNS (al ras para rótulos).
-        box(x, (H + .14) / 2, -.16, .72, H + .14, .4, 0xa89778)
-        g.mosaico(x, (H + .12) / 2, .042, .72, H + .12, 0xb6a382, 'piedra', 2.4, 1.2)
+        pilar(g, x, .72, 0, H + .14, -.36, .042, M.sillar, o.panos.find((q) => q[5] === 'S')?.[4] ?? o.zocalo?.[1] ?? 0xb6a382)
         box(x, H + .18, -.16, .82, .1, .48, c)
       } else if (o.vuelo) { box(x, o.vuelo[0] / 2, .02, .25, o.vuelo[0], .05, c); arriba.box(x, (o.vuelo[0] + H) / 2, .02, .25, H - o.vuelo[0], .05, c) }
       else box(x, H / 2, .02, .25, H, .05, c)
@@ -284,7 +278,6 @@ function vestir(g, detalle, o, s, k) {
     for (const [a, c, estilo] of o.pilares) {
       const x = Math.min(W - .13, Math.max(.13, s(a)))
       if (estilo === 'm') {
-        for (let y = .45, j = 0; y < H - .1; y += .42, j++) panel(x + (j % 2 ? -.06 : .06), y, .13, .22, .26, [0x241f1b, 0x5c3924, 0xe0d4b6][j % 3])
         box(x, H + .2, -.06, .06, .22, .06, 0x22201e)
         box(x, H + .38, -.06, .24, .26, .24, 0x2a2826)
         panel(x, H + .38, .066, .16, .18, 0xd8dcd6)
@@ -294,24 +287,12 @@ function vestir(g, detalle, o, s, k) {
         box(x, H + .76, -.16, .28, .06, .28, c)
       }
     }
-    // Camuflaje: manchas finas de cuatro tintas sobre el fondo ocre mate con zócalo oscuro.
-    for (const [a, b, y0, y1, tono] of o.camuflajes) {
-      const yIni = y0 < .06 && y1 > .4 ? Math.min(y1 - .1, y1 - y0 > 1.2 ? .36 : .24) : y0
-      for (let y = yIni + .16, j = 0; y < y1; y += .36, j++) for (let q = a + (j * .31) % .52, i = 0; q < b; q += .54, i++) {
-        const e = (n) => Math.abs(Math.sin(i * 15.7 + j * 83.1 + n * 41.3 + a) * 437.5) % 1, t = e(0)
-        if (t > .68) continue
-        const d = t < .22 ? .015 : t < .44 ? .013 : .011
-        const c = t < .22 ? 0x241f1b : t < .44 ? tono ?? 0x5c3924 : tono ? 0x6d6a5c : 0xe0d4b6
-        const P = (u, v) => [s(Math.min(b, Math.max(a, q + u))), Math.min(y1, Math.max(yIni, y + v)), d]
-        const izq = P(-.24 - .28 * e(1), .08 * e(7) - .04), der = P(.24 + .28 * e(2), .08 * e(8) - .04)
-        const m0 = P(-.14, -.12 - .16 * e(3)), m1 = P(.16, -.12 - .18 * e(4))
-        const n0 = P(-.16, .12 + .18 * e(5)), n1 = P(.14, .12 + .16 * e(6))
-        g.quad(izq, m0, m1, der, c); g.quad(izq, der, n1, n0, c)
-      }
-    }
     for (const [a, b, y] of o.balcones) g.railing(s((a + b) / 2), y, .8, (b - a) * k, .9, 0x4b4038)
   }
-  if (o.zocalo) zocalo(g, detalle, 0, W, o.zocalo[0], o.zocalo[1], { p: 'piedra', m: 'mamposteria', s: 'sillar', b: 'baldosa' }[o.zocalo[2]])
+  // Zócalos de piedra, en una sola pieza con su canto.
+  const cantera = o.zocalo && 'pms'.includes(o.zocalo[2] ?? '-')
+  if (cantera && !detalle) { pared(g, 0, W, .02, o.zocalo[0] + .04, .012, M.sillar, o.zocalo[1]); panel(W / 2, o.zocalo[0] + .06, .018, W, .05, tinte(o.zocalo[1], 1.06)) }
+  if (o.zocalo && !cantera) zocalo(g, detalle, 0, W, o.zocalo[0], o.zocalo[1], o.zocalo[2] === 'b' ? 'baldosa' : undefined)
   for (const [t, a, ...v] of o.auto ? [...sobreCuesta(g, H, repartir(g, H)).map(([q, a, ...v]) => [q, a / k + p.s0, ...v]), ...o.vanos] : o.vanos) abertura(plano(v[3]), detalle, [t, s(a), ...v])
   for (const [palabra, a, y, b, h, tinta, fondo] of o.textos) {
     if (!detalle) { if (fondo != null) plano(y).panel(s(a), y, .05, b + .2, h + .16, fondo) } else plano(y).label(palabra, s(a), y, .07, b, h, tinta)
@@ -367,8 +348,6 @@ export function casaNe(g, detalle) {
   } else if (tipo === 'Z') {
     for (let a = .12; a < W; a += .24) panel(a, H / 2, .012, .05, H, tinte(p.color, a % .48 < .24 ? .72 : 1.15))
     for (let a = 0; a <= W; a += 2.4) box(Math.min(W - .05, a + .05), H / 2, -.08, .09, H + .1, .09, 0x5d4c3c)
-  } else if (tipo === 'M' && pintado(p.color)) {
-    for (let y = .2; y < H - .05; y += .2) panel(W / 2, y, .009, W, .014, tinte(p.color, .84))
   } else if (tipo === 'J') g.railing(W / 2, alto, -.12, W, H - alto, lumJ < .42 ? p.color : 0x4b4f52)
   vestir(g, detalle, o, s, k)
 }
