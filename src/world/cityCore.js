@@ -7,7 +7,8 @@ import { enJardinAnglo } from './predioAnglo'
 import { originalRing } from './lineaMunicipal'
 import { sueloOeste } from './oeste/trazado'
 import { sueloNoreste } from './noreste/suelos'
-import { plazaPoint } from './frentePlaza'
+import { rebajePlaza } from './bordePlaza'
+import { plazaPoint, esPlaza } from './frentePlaza'
 import { splitFrontage } from './frontage'
 import { seguirMuro } from './seguirMuro'
 import { locateStores, storeAtlas, shopSigns } from './comercio'
@@ -720,6 +721,10 @@ export function createCityCore(scene, options = {}) {
       strip(t, end, 0.004, 0.003, 0.01, 0.41, 0x827a70)
       strip(t, end, 0.004, 0.004, 0.406, 0.43, 0x635d56)
     }
+    if (i % 2 && esPlaza(ring)) {
+      rebajePlaza(d, p, (a, b, c, e, color) => outBatch.quad(a, b, c, e, stone.set(color)))
+      return
+    }
     const mier =
       (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
       (x === ringside[0] && z === ringside[1])
@@ -792,7 +797,7 @@ export function createCityCore(scene, options = {}) {
         ['-1423.06,1003.84', '-1402.69,938.84'].includes(originalRing(rings[0])[0].join())
       )
         continue
-      floor(rings, 0.115)
+      floor(rings, esPlaza(rings[0]) ? 0.009 : 0.115)
       for (const ring of rings) {
         if (ring[0][0] === -894.24 && ring[0][1] === 1280.22) {
           // Continuidad de la calle peatonal hasta la isleta y la fuente.

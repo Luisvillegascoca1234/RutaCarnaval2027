@@ -46,19 +46,7 @@ export const EAST_YAW = atan2(0.99865, 0.05186)
 const round2 = (n) => Math.round(n * 100) / 100
 const pt = (u, v) => [round2(u), round2(v)]
 
-// Outer paved rim polygon flush ~0.20 m inside block[418] outer curbs (N, E, S)
-// and flush with west curb (u = -33.45, clearing Presidente Montes parked cars
-// at u = -33.655), with realistic ~4.5 x 4.5 m ochavas on all 4 corners.
-export const RIM = [
-  [-28.95, -39.89], // NW-N
-  [43.8, -40.42], // NE-N
-  [48.32, -35.9], // NE-E
-  [44.69, 34.4], // SE-E
-  [40.19, 38.86], // SE-S
-  [-28.95, 38.86], // SW-S
-  [-33.45, 34.36], // SW-W
-  [-33.45, -35.39], // NW-W
-]
+export { RIM } from './bordePlaza'
 
 function ellipseRing(cx, cz, rx, rz, n) {
   const ring = []

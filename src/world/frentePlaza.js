@@ -1,3 +1,5 @@
+import { RIM } from './bordePlaza'
+
 // El cuarto costado de la plaza, visto desde el jardín. Misma base local
 // que plaza.js. +u va a La Plata y +v hacia Sucre.
 export function plazaPoint(u, v) {
@@ -7,20 +9,15 @@ export function plazaPoint(u, v) {
   ]
 }
 
+const inicioPlaza = plazaPoint(...RIM[0])
+export const esPlaza = ([[x, z]]) => x === inicioPlaza[0] && z === inicioPlaza[1]
+
 // El buffer de la calle ordinaria dejaba sólo 5,90 m entre bordillos y
 // una segunda acera encima de la plaza. Abrir el carril y la batería de
 // estacionamiento a la vez que las ochavas, sin cambiar el eje de la Entrada.
 export function frentePlaza(ring) {
   const [x, z] = ring[0]
-  if (x === -1033.91 && z === 1156.96) {
-    return [
-      ...ring.slice(0, 4),
-      plazaPoint(44.65, 39.05),
-      plazaPoint(-16.95, 39.05),
-      plazaPoint(-33.4, 39.42),
-      ...ring.slice(7),
-    ]
-  }
+  if (x === -1033.91 && z === 1156.96) return RIM.map(([u, v]) => plazaPoint(u, v))
   if (x === -1064.07 && z === 1243.59)
     return [
       plazaPoint(-35.71, 55.55),

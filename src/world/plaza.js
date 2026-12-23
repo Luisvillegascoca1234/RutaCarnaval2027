@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { baldosaPlaza } from './bordePlaza'
 import { sample } from './path'
 import { acquireTreeMaterials, plazaTrees, marketTrees, releaseTreeMaterials } from './plazaTrees'
 import {
@@ -10,7 +11,6 @@ import {
   ARCE,
   NORTH_MEMORIAL,
   SOUTH_MEMORIAL,
-  RIM,
   FOUNTAIN_PARTERRES,
   MAIN_PARTERRES,
   NORTH_MEMORIAL_BED,
@@ -407,7 +407,7 @@ function square(root, b, rand, block, rings, treeMats) {
   const lawn = surface(mats.grass),
     path = surface(mats.walk),
     iron = surface(mats.fence)
-  path.polygon(RIM, 0.122)
+  path.polygon(baldosaPlaza, 0.122)
   shade(FOUNTAIN[0], FOUNTAIN[1], 16.76, 16.76)
   shade(GLORIETA[0], GLORIETA[1], 13.5, 13.5)
   shade(ARCE[0], ARCE[1], 6.4, 6.4, 0.223)
@@ -424,7 +424,6 @@ function square(root, b, rand, block, rings, treeMats) {
     )
   }
   const each = (arr, fn) => arr.forEach((a, i) => fn(a, arr[(i + 1) % arr.length]))
-  each(RIM, (a, d) => edge(a, d, 0.053, 0.24, 0.134, 0xafa499))
   function rail(a, d) {
     const L = hypot(a[0] - d[0], a[1] - d[1])
     edge(a, d, 0.192, 0.17, 0.176, 0xad9d8d)
