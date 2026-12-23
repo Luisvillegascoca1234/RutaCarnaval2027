@@ -106,6 +106,17 @@ const signs = [
   [-1950, 0.175, 3.17, 4.0, 0.94, 1.01, 'RUNNER', 'ROPA DEPORTIVA', '#e4e0d3', '#23486e'],
   [-1950, 0.795, 2.5, 1.7, 0.4, 0.42, 'Codecell', '', '#7f9a3a', '#f7f4e2'],
   [-1950, 0.86, 3.17, 3.3, 0.94, 1.01, 'Punto tigo', '', marino],
+  // De la Soria Galvarro a la plaza; las tablas las pone laPlataStudies.js.
+  [2025, 0.5805, 3.62, 3.3, 0.95, 0.4, 'CTI MOVIL', 'tigo', '#2350a8'],
+  [2025, 0.589, 2.975, 1.7, 0.31, 0.3, 'SERVICIO TÉCNICO', '', '#17191c', '#e8c86a'],
+  [2025, 0.8086, 2.95, 0.42, 1.25, 0.385, 'BAÑO', 'PÚBLICO', '#f4f0e6', '#c9302c'],
+  [2037, 0.1598, 4.659, 3.378, 1.345, 0.4, 'El Negrito', '', '#f2e2bd', '#1f7a48'],
+  [2049, 0.5, 3.429, 9.974, 0.989, 0.4, 'FARMACIA SANTA MARTA', '', '#eceae4'],
+  [2049, 0.3617, 2.3, 0.36, 0.58, 0.2, 'TURNO', 'FARMACIA DE', '#f1efe8', '#c9302c'],
+  [2060, 0.4715, 3.113, 2.242, 1.046, 0.392, 'DEFENSORÍA DEL PUEBLO', '', '#f4f2ec', '#2f3438'],
+  [2060, 0.8383, 3.587, 3.764, 1.171, 0.4, 'Grupo Fortaleza', '', '#1c3a94'],
+  [-2043, 0.908, 0.72, 1.1, 1.07, 0.99, 'entel', '', '#f0f0ea'],
+  [-2043, 0.869, 7.6, 2.3, 0.72, 0.372, 'entel', 'Líder en telecomunicaciones', '#f0f0ea'],
   // De la 6 de Agosto a media cuadra.
   [-5003, 0.21, 2.99, 4.2, 0.8, 0.42, 'VIVA', 'SESITEL', lima],
   [-5004, 0.23, 3.0, 4.3, 0.8, 0.42, 'GALERÍA ORURO', '', '#5f7fae'],
@@ -183,6 +194,84 @@ function afichePoste(g, r, w, h, a, b, tono) {
 }
 
 const dibujos = {
+  BAÑO(g, r, w, h, b, fondo, tono) {
+    ;[...'BAÑO'].forEach((s, i) => {
+      rotulo(g, s, w / 2 + 2, h * (0.13 + i * 0.205) + 2, w * 0.62, '#7d1d1a55')
+      rotulo(g, s, w / 2, h * (0.13 + i * 0.205), w * 0.62, tono)
+    })
+    rotulo(g, b, w / 2, h * 0.925, w * 0.19, tono, { ancho: w * 0.86 })
+  },
+  TURNO(g, r, w, h, b, fondo, tono) {
+    caja2d(g, w * 0.08, h * 0.07, w * 0.07, h * 0.13, tono)
+    caja2d(g, w * 0.045, h * 0.115, w * 0.14, h * 0.042, tono)
+    rotulo(g, b, w * 0.58, h * 0.085, h * 0.062, tono, { ancho: w * 0.72 })
+    rotulo(g, 'TURNO', w * 0.58, h * 0.175, h * 0.09, tono, { ancho: w * 0.72 })
+    caja2d(g, w * 0.17, h * 0.27, w * 0.66, h * 0.64, '#fdfdf8')
+    for (let i = 0; i < 11; i++) caja2d(g, w * 0.22, h * (0.32 + i * 0.05), w * (0.3 + r() * 0.26), h * 0.014, i === 3 ? '#2d7a4a' : '#5b6470')
+  },
+  // Letras de acero pulido clavadas en una faja blanca.
+  'FARMACIA SANTA MARTA'(g, r, w, h, b) {
+    for (let i = 0; i < 9; i++) degradado(g, r() * w, h * 0.1, 3 + r() * 5, h * (0.4 + r() * 0.5), ['#6b665c00', '#6b665c2b', '#6b665c00'])
+    const y = h * 0.53, t = h * 0.6, a = { ancho: w * 0.9, letra: serif }
+    rotulo(g, 'FARMACIA SANTA MARTA', w / 2 + 9, y + 9, t, '#3a383655', a)
+    for (let i = 5; i > 0; i--) rotulo(g, 'FARMACIA SANTA MARTA', w / 2 + i, y + i, t, '#4a4d50', a)
+    const m = g.createLinearGradient(0, -t * 0.42, 0, t * 0.42)
+    for (const [k, c] of [[0, '#f4f6f6'], [0.3, '#b3bbc0'], [0.46, '#6e777d'], [0.52, '#3f474d'], [0.6, '#9a9285'], [0.82, '#d9d4c8'], [1, '#8c9296']]) m.addColorStop(k, c)
+    rotulo(g, 'FARMACIA SANTA MARTA', w / 2, y, t, m, a)
+  },
+  'DEFENSORÍA DEL PUEBLO'(g, r, w, h, b, fondo, tono) {
+    const x = w / 2, y = h * 0.4, s = h * 0.29
+    ;['#8f2f2c', '#2f7a68', '#6a9460', '#cdb27c'].forEach((c, i) => {
+      const p = (i - 1) * 1.5708 + 0.05, q = p + 1.47
+      g.beginPath()
+      g.moveTo(x + 3 * Math.cos((p + q) / 2), y + 3 * Math.sin((p + q) / 2))
+      g.arc(x, y, s, p, q)
+      g.closePath()
+      g.fillStyle = c
+      g.fill()
+      for (const k of [0.45, 0.7]) {
+        g.beginPath()
+        g.arc(x, y, s * k, p + 0.15, q - 0.15)
+        g.strokeStyle = '#f4f2ec'
+        g.lineWidth = s * 0.06
+        g.stroke()
+      }
+    })
+    rotulo(g, 'DEFENSORÍA DEL PUEBLO', x, h * 0.81, h * 0.125, tono, { ancho: w * 0.9, peso: 'normal' })
+    rotulo(g, 'ESTADO PLURINACIONAL DE BOLIVIA', x, h * 0.915, h * 0.055, '#8a9096', { ancho: w * 0.7, peso: 'normal' })
+  },
+  // Lona azul con el elefante blanco de la empresa y su filete rojo.
+  'Grupo Fortaleza'(g, r, w, h) {
+    const e = h * 0.0062, x = w * 0.77, y = h * 0.14, p = (a, b) => [x + a * e, y + b * e]
+    forma(g, '#f4f4f0', [p(0, 34), [...p(4, 6), ...p(34, 4)], [...p(60, 2), ...p(66, 26)], p(68, 60), p(56, 60), p(54, 44), p(40, 46), p(40, 62), p(27, 62), p(25, 44), p(12, 42)])
+    forma(g, '#f4f4f0', [p(12, 42), [...p(-12, 44), ...p(-15, 20)], [...p(-14, 4), ...p(4, 6)], p(16, 14)])
+    forma(g, '#f4f4f0', [p(-14, 24), [...p(-26, 40), ...p(-22, 64)], p(-15, 62), [...p(-17, 44), ...p(-6, 38)]])
+    forma(g, '#c9d2e8', [p(0, 12), [...p(16, 8), ...p(14, 26)], [...p(8, 34), ...p(0, 26)]])
+    elipse(g, ...p(-9, 18), 2.2 * e, 2.4 * e, '#1c3a94')
+    caja2d(g, w * 0.06, h * 0.72, w * 0.88, h * 0.035, '#d8343b')
+    rotulo(g, 'Grupo Fortaleza', w * 0.06, h * 0.44, h * 0.29, papel, { lado: 'left', ancho: w * 0.6 })
+  },
+  'El Negrito'(g, r, w, h, b, fondo, tono) {
+    // Tres platos servidos y el óvalo de la casa.
+    const x = w * 0.27, y = h * 0.5
+    elipse(g, x + 3, y + 4, w * 0.235, h * 0.4, '#5a3a1c4d')
+    elipse(g, x, y, w * 0.235, h * 0.4, '#e2b33f')
+    elipse(g, x, y, w * 0.222, h * 0.365, tono)
+    elipse(g, x, y, w * 0.206, h * 0.325, '#e2b33f')
+    elipse(g, x, y, w * 0.2, h * 0.31, '#14603a')
+    rotulo(g, 'El', x - w * 0.09, y - h * 0.12, h * 0.17, papel, { peso: 'italic bold', letra: serif })
+    rotulo(g, 'Negrito', x + 2, y + h * 0.075, h * 0.25, '#1a1a1a66', { peso: 'italic bold', letra: serif, ancho: w * 0.35 })
+    rotulo(g, 'Negrito', x, y + h * 0.065, h * 0.25, papel, { peso: 'italic bold', letra: serif, ancho: w * 0.35 })
+    ;[['#c98a3f', '#7a4420'], ['#f0c062', '#b7462c'], ['#e8d9b0', '#6d8f3a']].forEach(([c, d], i) => {
+      const px = w * (0.6 + i * 0.15), py = h * (i % 2 ? 0.62 : 0.42), s = h * 0.25
+      elipse(g, px + 2, py + 4, s, s * 0.62, '#5a3a1c4d')
+      elipse(g, px, py, s, s * 0.62, '#fbf8ef')
+      elipse(g, px, py, s * 0.76, s * 0.45, '#e4ddcc')
+      for (let k = 0; k < 9; k++) elipse(g, px + (r() - 0.5) * s * 0.95, py - s * 0.05 + (r() - 0.5) * s * 0.42, s * (0.12 + r() * 0.12), s * (0.08 + r() * 0.07), k % 3 ? c : d)
+      for (let k = 0; k < 5; k++) trazo(g, '#f3cf72', s * 0.06, [[px + s * (0.15 + k * 0.08), py + s * 0.2], [px + s * (0.3 + k * 0.08), py - s * 0.14]])
+      elipse(g, px - s * 0.4, py + s * 0.12, s * 0.15, s * 0.1, '#5f9a3d')
+    })
+  },
   VIVA(g, r, w, h, sub, fondo) {
     const claro = fondo.startsWith('#e'), c = claro ? '#7fa62b' : '#fdfdf4'
     if (claro) forma(g, '#8fb832', [[w * 0.56, h], [w * 0.62, h * 0.4, w * 0.8, h * 0.05], [w * 0.92, 0], [w, 0], [w, h]])
@@ -441,7 +530,7 @@ let ALTO = 0
   signs.forEach((s, i) => {
     const j = signs.findIndex((q, n) => n < i && igual[n] === undefined && firma(q) === firma(s) && Math.abs(Math.log((q[3] * s[4]) / (q[4] * s[3]))) < 0.17)
     if (j >= 0) return (igual[i] = j)
-    const D = s[3] > 9 ? 80 : s[2] > 3.6 ? 84 : s[3] > 5 ? 96 : 118
+    const D = s[3] > 9 ? 100 : s[2] > 3.6 ? 84 : s[3] > 5 ? 96 : 118
     orden.push([Math.ceil(s[3] * D) + 4, Math.ceil(s[4] * D) + 4, i])
   })
   orden.sort((a, b) => b[1] - a[1])
