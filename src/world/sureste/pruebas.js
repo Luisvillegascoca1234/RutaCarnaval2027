@@ -20,17 +20,24 @@ const agosto = { Ayacucho: [-313, 1182.5], Junín: [-335.2, 1275], Bolívar: [-3
 const cuadras = (calle, cruces) => Object.entries(cruces).slice(1).map(([hasta, b], i) => [calle, Object.keys(cruces)[i], hasta, Object.values(cruces)[i], b, []])
 // En la avenida del Ejército, una calzada a cada lado de la bandeja.
 const calzadas = [[[-281, 1050], [-172, 1079]], [[-281, 1064.5], [-174, 1091.5]]]
-// El eje más próximo a la calzada sur es, en el mapa, el del paso a desnivel.
-const mapa = { 'Avenida del Ejército': 'Paso a Desnivel Av. Del Ejército' }
+// Entre las pilas, la ida y la vuelta pueden elegir calzadas distintas.
+// Comprobar ambas por su eje y conservar el recorrido de esquina a esquina.
+const pasoElevado = 'Paso a Desnivel Av. Del Ejército'
 
 export const pruebas = {
   tramos: [
     ...cuadras('Raika Backovic', raika), ...cuadras('Av. Brasil', poniente), ...cuadras('Av. Brasil', naciente),
-    ...Object.keys(poniente).map((cruce) => [mapa[cruce] ?? cruce, 'Raika Bakovic', 'Brasil', raika[cruce], poniente[cruce], []]),
+    [pasoElevado, 'Raika Bakovic', 'Brasil', [-170.8, 1085], [-75.8, 1109], []],
+    ['Av. del Ejército', 'Raika Bakovic', 'Brasil', [-173.5, 1095.7], [-78.5, 1119.6], []],
+    [pasoElevado, 'Velasco Galvarro', '6 de Agosto', [-385.6, 1032.9], [-296.4, 1055.4], []],
+    ['Cochabamba', 'Velasco Galvarro', '6 de Agosto', [-387.4, 1040.2], [-298.2, 1062.7], []],
+    ...Object.keys(poniente).filter(cruce => cruce !== 'Avenida del Ejército').map((cruce) => [cruce, 'Raika Bakovic', 'Brasil', raika[cruce], poniente[cruce], []]),
     ...Object.keys(agosto).map((cruce) => [cruce, '6 de Agosto', 'Raika Bakovic', agosto[cruce], raika[cruce], []]),
     ...calzadas.map(([a, b]) => ['Av. del Ejército', '6 de Agosto', 'Raika Bakovic', a, b, []]),
   ],
   pasos: [
+    ['Ejército entre Raika Bakovic y Brasil', raika['Avenida del Ejército'], poniente['Avenida del Ejército']],
+    ['la vía bajo Cochabamba', [-283.5, 1049], [-288.2, 1069]],
     ['el cruce de Brasil en Caro', poniente.Caro, naciente.Caro],
     ['el cruce de Brasil en Junín', poniente.Junín, naciente.Junín],
     ['el cruce de Brasil en Bolívar', poniente.Bolívar, naciente.Bolívar],
@@ -40,7 +47,8 @@ export const pruebas = {
     ['la jardinera de Brasil al norte de Caro', -35.3, 990.8],
     ['la jardinera de Brasil al sur de Ejército', -88.7, 1187.4],
     ['la bandeja de Ejército', -123.5, 1103],
-    ['la bandeja de Ejército al oeste de Raika Bakovic', -224.8, 1071.2],
+    ['la bajada de Ejército a la 6 de Agosto', -224.8, 1071.2],
+    ['la subida de Cochabamba', -350, 1045.6],
     ['el busto de la plazuela de Herrera', -178.5, 829.6],
     ['el monumento del cruce de Ejército', -71.5, 1117.5],
     ['la torre crema de Raika Bakovic', -300, 1629],

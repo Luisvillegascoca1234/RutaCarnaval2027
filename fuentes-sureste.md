@@ -16,16 +16,35 @@ fotos; no se reprodujeron nombres de personas, campañas ni pintadas.
 | Imagen satelital de Google | © 2026 | Lotes, cubiertas, patios, ancho real de las calles y todo lo que no tiene fotografía a pie de calle. |
 | OpenStreetMap | datos del 28 de julio y del 21 de diciembre de 2026 | Ejes, manzanas, vías férreas y nombres de calle. |
 
-Las fotos no aseguran que un comercio o una obra siga igual. Donde el satélite
-muestra otra cosa que las fotos se siguió la calle de 2015, como en el resto de
-la ciudad.
+Las fotos no aseguran que un comercio o una obra siga igual. Por lo general se
+siguió la calle de 2015. El paso a desnivel se muestra en el paseo actual y se
+oculta al comparar la calle con las panorámicas anteriores a las obras.
+
+## Paso a desnivel de Cochabamba y la avenida del Ejército
+
+[La Razón](https://hemeroteca.larazon.bo/sociedad/2016/02/04/evo-anuncia-bs-298-mm-de-inversion-en-servicios/)
+sitúa el inicio de las obras en febrero de 2016. [El Fulgor](https://elfulgor.com/noticias/oruro/obra-de-paso-a-desnivel-de-la-avenida-del-ejercito-no-sera-recibida-por-la-alcaldia)
+da 774 m para el conjunto y fecha la apertura al tráfico el 1 de diciembre de
+2020. Su foto de 2022 muestra los pretiles de hormigón, las bandas negras y
+amarillas del zócalo y las luces bajas.
+
+En las aéreas de rodolfovar del 22 de julio de 2025 se distinguen la
+[subida de un carril desde Velasco](https://www.mapillary.com/app/?pKey=972966998630047&focus=photo),
+[el paso sobre la vía](https://www.mapillary.com/app/?pKey=1542564117436202&focus=photo)
+y [la bajada independiente frente a la 6 de Agosto](https://www.mapillary.com/app/?pKey=1433485917785949&focus=photo).
+El tablero continúa sobre Raika Bakovic. La imagen de Bing y las
+[fotos de las vigas, pilas y arcos](https://es.scribd.com/document/841503473/PUENTES-2025)
+permiten situar los dos arcos sobre Brasil.
+
+En el [modelo](src/world/puenteCochabamba.js) hay unos 756 m entre los pies de
+rampa. La diferencia con la longitud publicada deja libres los cruces de los
+extremos. Se estimaron los acuerdos de pendiente, los 4,44 m por sentido
+incluidas las defensas, el gálibo de unos 6,6 m sobre los rieles y la separación
+de las pilas. Las manchas, los trazos de pintura, las barandas y la disposición
+de los toldos son interpretaciones. Se mantuvo el monumento al marino.
 
 ## Lo que no se modeló
 
-- **Viaducto de la avenida del Ejército.** El satélite de 2026 muestra un paso
-  elevado con arco sobre la avenida Brasil. Es posterior a las fotos, y la
-  avenida ya estaba resuelta a nivel hacia el oeste. Se mantuvo el cruce a nivel
-  con su jardinera y el monumento al marino.
 - **Templo al este de Tarapacá**, en el extremo sureste. Cae fuera de las
   manzanas del mapa.
 - **Destinos de los minibuses.** En las paradas sólo se lee «M. Bolívar», sobre
@@ -126,7 +145,7 @@ correctas, se descontó antes de repartir lo que sobraba entre los dos lados.
 | Cuadra | Real | Antes | Ahora |
 | --- | --- | --- | --- |
 | Cochabamba, de Pagador a Velasco Galvarro | 11,8 m | 15,8 m | 11,8 m |
-| Cochabamba, de Velasco Galvarro a 6 de Agosto | 12,3–14,5 m | 15,2–20,8 m | 11,9 m en Velasco y 14,1 en la avenida |
+| Cochabamba, de Velasco Galvarro a 6 de Agosto | 12,3–14,5 m | 15,2–20,8 m | 14,9–15,9 m para dejar una calzada a cada lado de la rampa |
 | Ayacucho, de Velasco Galvarro a 6 de Agosto | 11,3 m, y 12,5 m junto a Velasco | 14,1–15,6 m | 11,6–12,1 m |
 | Avenida del Ejército, de 6 de Agosto a Raika Bakovic | 26,2 m | 29,2–31,8 m | 25,8–26,2 m |
 
