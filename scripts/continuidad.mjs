@@ -12,8 +12,9 @@ import { abiertas, casa, excepciones, indice, manzanas, mundo, parejas, rayo, de
 
 // Calles con el ancho aprobado: pueden correrse, no ensancharse ni estrecharse.
 const APROBADAS = /^(la paz|rodr[ií]guez|av\. villarroel|baptista)$/i
-// La 6 de Agosto lleva las graderías del Carnaval: no se mueve.
-const QUIETAS = /^av\. 6 de agosto$/i
+// La 6 de Agosto lleva las graderías del Carnaval y la Villarroel su alameda, medida
+// por mitades: no se mueven.
+const QUIETAS = /^av\. (6 de agosto|villarroel)$/i
 const YA = 0.25, LIMITE = 3.5, TOPE = 4
 const { hypot, abs, min, max, sign } = Math
 const destino = new URL('../src/world/continuidad.json', import.meta.url), anterior = await readFile(destino, 'utf8')
@@ -127,7 +128,11 @@ try {
     if (l.tipo !== 1 || l.r.patio || l.L < 6) continue
     for (const s of paradas(l)) {
       const { a, x, z } = parada(l, s), h = rayo(mapas[1], x, z, a.uz, -a.ux)
-      if (!h || h.d < 2 || h.a.ux * a.ux + h.a.uz * a.uz > -0.94) continue
+      if (!h || h.d < 2 || h.a.ux * a.ux + h.a.uz * a.uz > -0.94) {
+        // Sin fachada enfrente (una explanada, un parque) la calle se busca hasta 18 m del muro.
+        if (!(h?.d < 2) && QUIETAS.test(calleDe(x + a.uz * 9, z - a.ux * 9, a.ux, a.uz, 9))) ec(en(l, s), 0, 0.02)
+        continue
+      }
       const b = h.a.lado, sb = h.a.s0 + h.s, mx = x + (a.uz * h.d) / 2, mz = z - (a.ux * h.d) / 2, calle = calleDe(mx, mz, a.ux, a.uz, h.d / 2 + 2)
       if (QUIETAS.test(calle)) ec(en(l, s), 0, 0.02)
       const nuevo = ex.filter((e) => e.tipo === 'ancho' && hypot(e.x - mx, e.z - mz) < l.L / 2 + 6).sort((p, q) => hypot(p.x - mx, p.z - mz) - hypot(q.x - mx, q.z - mz)).find((e) => { const u = (e.x - x) * a.ux + (e.z - z) * a.uz + s, v = (e.x - x) * a.uz - (e.z - z) * a.ux; return u > -2 && u < l.L + 2 && v > 0 && v < h.d })

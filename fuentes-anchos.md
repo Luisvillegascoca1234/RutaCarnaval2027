@@ -31,7 +31,7 @@ Medida cada cuadra por su lado, el muro de una acera podía saltar varios metros
 
 - Los muros casan en el cruce cuando el salto pasa de 0,25 m. Los de menos se quedan como están.
 - El ancho medido no cambia: los dos muros de la calle se corren juntos. Donde no hay medida ni una foto que vea las dos fachadas, la cuadra cede.
-- La Paz, Rodríguez, Villarroel y Baptista conservan su ancho en toda la calle.
+- La Paz, Rodríguez y Baptista conservan su ancho en toda la calle. La 6 de Agosto y la Villarroel, además, no se mueven: una lleva las graderías y la otra una alameda medida por mitades. Lo que eso deja sin casar se apunta como `ancho aprobado`, que no es un quiebre medido.
 - Los bordillos siguen a su muro. Las isletas y las medianas no se mueven.
 - Todo lo que cuelga de un muro (portales, letreros, postes, vistas) lo sigue con `src/world/seguirMuro.js`.
 
