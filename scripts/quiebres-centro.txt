@@ -37,8 +37,9 @@ fijo|-614|1077|5|Facultad de Economía, Potosí con Ayacucho
 fijo|-588|991|5|Facultad de Economía, Potosí con Cochabamba
 fijo|-657|968|5|UTO, 6 de Octubre con Cochabamba
 # 6 de Agosto.
-quiebre|-320|1187|111|ortofoto: Ayacucho se abre hacia el sur al este de la 6 de Agosto
+alinear|-320|1187|111|ortofoto y vista de Ayacucho 149: los toldos de los puestos tapan la acera sur y el plano tomó su borde por la fachada, que está de 2 a 5 m más atrás
 quiebre|-284|1049|284|vista de Av. del Ejército 150 y ortofoto: la esquina de Cochabamba sale unos 8 m respecto a la acera norte de la avenida
 falso|-308|1588|106|pasaje sin salida al oeste de Raika Bakovic, no es la calle de enfrente
 falso|-376|1443|18|al sur de la Bolívar no sigue la calle: es un solar con puestos en el frente
 falso|-402|1435|192|al sur de la Bolívar no sigue la calle: es un solar con puestos en el frente
+ancho|-297|1187|14.3|ortofoto: de fachada a fachada, sin los toldos de los puestos
