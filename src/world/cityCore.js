@@ -881,6 +881,7 @@ export function createCityCore(scene, options = {}) {
     }
     const mier =
       (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
+      (n.meter > 2118 && n.meter < 2198 && v < -0.8 && n.dist < 8) ||
       (source[i][0] === ringside[0] && source[i][1] === ringside[1])
     const count = Math.max(1, Math.round(d / (suelto ? (quiebra ? 0.8 : 4) : mier ? 1.5 : 1.35))),
       step = d / count

@@ -19,7 +19,6 @@ export const CAL = 1,
   ROCA = 10,
   HORMIGON = 11,
   PINTURA = 12,
-  ASFALTO = 13,
   DAMERO = 14,
   OCTAVO = 15,
   LADRILLO = 16,
@@ -412,28 +411,6 @@ const materia = /* glsl */ `
       float junta = rayaM((.5 - abs(fract(p.x / 1.05) - .5)) * 1.05, .005, px);
       c *= 1. - junta * .6;
       alturaM = -salta * .0022 + poro * .002 - junta * .005;
-    } else if (clase == ${ASFALTO}) {
-      // Árido visto, grietas, remiendos de bacheo y goteo de aceite.
-      vec4 arido = ruidoM(p, dx, dy, vec2(2.3));
-      vec4 red = ruidoM(p + 1.3, dx, dy, vec2(.19));
-      c *= 1. + mancha * .14 + nube * .09 + poro * .26;
-      c = mix(c, vec3(.36, .345, .32), smoothstep(.62, .95, arido.r) * .36 * cerca);
-      c *= 1. - smoothstep(.34, .05, arido.r) * .42 * cerca;
-      // Un bache tapado de cada nueve cuadros, con su borde de brea.
-      vec2 g = p / vec2(3.7, 2.9), gi = floor(g), gf = abs(fract(g) - .5);
-      float suerte = azarM(gi + 21.);
-      vec2 lado = .14 + .22 * vec2(azarM(gi + 4.), azarM(gi.yx + 9.));
-      float bd = max((gf.x - lado.x) * 3.7, (gf.y - lado.y) * 2.9) + (poro + nube) * .1;
-      float bache = step(.89, suerte) * (1. - smoothstep(-.01, .02 + px, bd));
-      float brea = step(.89, suerte) * rayaM(abs(bd), .022, px);
-      c *= 1. - bache * .26;
-      c = mix(c, vec3(.035, .035, .038), brea * .7);
-      float fis = max(red.b * smoothstep(-.02, .14, mancha), medio.b * smoothstep(.12, .3, mancha)) * (1. - bache);
-      c *= 1. - clamp(fis, 0., 1.) * .62 * smoothstep(.05, .008, px);
-      vec2 o = p / 2.3, oi = floor(o);
-      float gota = length(fract(o) - .3 - .4 * vec2(azarM(oi + 2.), azarM(oi.yx + 6.))) * 2.3 + poro * .12;
-      c = mix(c, c * .45, step(.8, azarM(oi + 31.)) * (1. - smoothstep(.05, .2, gota)) * .7);
-      alturaM = (arido.g * .004 + arido.r * .0016) * cerca - fis * .004 + bache * .004;
     } else if (clase == ${DAMERO}) {
       // Losetas de .45 en damero de .90, con cuatro tacos por pieza.
       vec2 q = p / .45, cel = floor(q), f = abs(fract(q) - .5) * .45;
@@ -453,25 +430,29 @@ const materia = /* glsl */ `
       c = mix(c, c * vec3(.55, .5, .44), smoothstep(.0, .36, mancha + nube * .6) * .5 * uso);
       alturaM = smoothstep(.0, .012, d) * .004 - ranura * .0025 + (t1 - .5) * .0016 + (poro * .002 + grano * .0008) * cerca - roto * .004;
     } else if (clase == ${OCTAVO}) {
-      // Losa de .80 con octógono en relieve y taco en las esquinas.
-      vec2 q = p / .8, cel = floor(q), f = abs(fract(q) - .5) * .8;
-      float d = .4 - max(f.x, f.y);
-      float t1 = azarM(cel + 3.), t2 = azarM(cel.yx + 17.);
-      float oct = max(max(f.x, f.y), (f.x + f.y) * .7071 + .03);
-      float raya = max(rayaM(abs(oct - .352), .0055, px), rayaM(abs(oct - .285), .0035, px));
-      float taco = smoothstep(.0, .004, f.x + f.y - .672);
-      c = vec3(.43, .365, .268) * (.86 + t1 * .26);
-      c = mix(c, c * vec3(1.06, .97, .86), t2 * .7);
-      c = mix(c, vec3(.31, .245, .175), taco * .75);
-      c *= 1. + mancha * .34 + nube * .24 + (poro * .24 + grano * .22) * cerca;
-      c *= 1. - raya * .34;
-      float junta = rayaM(d, .0045, px);
-      c = mix(c, vec3(.15, .125, .095), junta * .85);
+      // Baldosa de .40: cuatro arman un octógono de tres surcos sobre una cuadrícula fina.
+      // Una greca roja corre paralela a la fachada y encierra cuadros blancos.
+      vec2 q = p / .8, cel = floor(q), f = abs(fract(q) - .5) * .8, loza = floor(p / .4);
+      float t1 = azarM(loza + 3.), t2 = azarM(loza.yx + 17.);
+      vec2 g = floor(mod(cel + .5, vec2(8., 9.)));
+      float greca = g.y == 4. ? step(g.x, 4.) : g.y == 2. ? step(4., g.x) + step(g.x, 0.) : g.y == 3. ? step(abs(g.x - 2.), 2.) * step(1.5, abs(g.x - 2.)) : 0.;
+      float blanca = step(abs(g.y - 3.), .5) * (step(abs(g.x - 2.), .5) + step(abs(g.x - 6.), .5));
+      c = mix(mix(vec3(.47, .385, .265), vec3(.4, .15, .115), min(greca, 1.)), vec3(.6, .56, .48), blanca);
+      c *= .88 + t1 * .22;
+      c *= 1. + mancha * .3 + nube * .22 + (poro * .22 + grano * .34) * cerca;
+      float oct = max(max(f.x, f.y), (f.x + f.y) * .7071);
+      float raya = max(max(rayaM(abs(oct - .372), .006, px), rayaM(abs(oct - .31), .006, px)), rayaM(abs(oct - .25), .006, px));
+      vec2 m = (.5 - abs(fract(p / .05) - .5)) * .05;
+      raya = max(raya, rayaM(min(m.x, m.y), .0042, px) * (1. - step(.25, oct) * step(oct, .372)));
+      c = mix(c, vec3(.56, .4, .235) * (1. + nube * .3), raya * .62);
+      vec2 n = (.5 - abs(fract(p / .4) - .5)) * .4;
+      float junta = rayaM(min(n.x, n.y), .004, px);
+      c = mix(c, vec3(.15, .125, .095), junta * .8);
       // Pisadas y polvo del altiplano: más en el centro de la ruta que en el canto.
-      c = mix(c, c * vec3(.6, .54, .46), clamp(smoothstep(-.02, .36, mancha + nube * .6) * .5 + .07, 0., 1.) * uso);
-      float fis = medio.b * step(.88, t2);
+      c = mix(c, c * vec3(.66, .6, .52), clamp(smoothstep(.02, .4, mancha + nube * .6) * .5 + .05, 0., 1.) * uso);
+      float fis = medio.b * step(.9, t2);
       c *= 1. - fis * .45 * smoothstep(.02, .005, px);
-      alturaM = smoothstep(.0, .01, d) * .004 - raya * .003 + (t2 - .5) * .0014 + (poro * .0018 + grano * .0007) * cerca;
+      alturaM = -raya * .0022 - junta * .003 + (t2 - .5) * .0014 + (poro * .0018 + grano * .0007) * cerca;
     }
 #endif
 #ifndef MATERIA_INSTANCIA

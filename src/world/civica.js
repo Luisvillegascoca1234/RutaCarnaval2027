@@ -188,14 +188,16 @@ function banner(line, bg = '#85253a', fg = '#fff4dc') {
   })
 }
 
-// Original pisal, painted across the roadway, also used in smaller panels along the east wall.
-// Masks are composed from mirrored, shaded shapes, eye rings, tusks, crowns and feathers.
+// Mural de la calzada, como lo pinta cada año la gente de la Cívica: caras de diablo y de
+// moreno sobre manchas de color, cercadas por una cinta de bloques, y el rótulo hacia Junín.
+// A lo largo del lienzo corre la avenida, de Mier a Junín; arriba queda la gradería.
 function pisal() {
   return texture(3072, 640, (c) => {
-    const ink = '#241c37',
-      cream = '#fce8b8',
-      yellow = '#f8b527',
-      red = '#d13a27'
+    const ink = '#2c2735',
+      cream = '#ecd9b0',
+      yellow = '#e0a63f',
+      red = '#b8452f'
+    const rnd = random(417)
     const oval = (x, y, w, h, col, line = ink, sw = 6) => {
       c.beginPath()
       c.ellipse(x, y, w, h, 0, 0, PI * 2)
@@ -223,41 +225,51 @@ function pisal() {
       g.addColorStop(1, b)
       return g
     }
-    c.fillStyle = '#283566'
+    c.lineJoin = c.lineCap = 'round'
+    c.fillStyle = '#c47d5c'
     c.fillRect(0, 0, 3072, 640)
-    c.lineJoin = 'round'
-    for (let i = 0; i < 5; i++) {
+    // Manchas grandes que se enredan de lado a lado: [color, x, ancho, vaivén].
+    for (const [col, x, w, v] of [
+      ['#41586f', 330, 300, 90], ['#cf9d4c', 660, 200, -120], ['#6d4a58', 900, 250, 70], ['#3f7480', 1180, 260, -100],
+      ['#d08a4a', 1480, 230, 110], ['#4b6a58', 1730, 210, -80], ['#a94b38', 1950, 220, 90], ['#d3ad68', 2170, 190, -110],
+      ['#3c5a80', 2390, 290, 80], ['#c98457', 2640, 170, -70],
+    ]) {
+      c.beginPath()
+      c.moveTo(x - w * 0.6, 0)
+      c.bezierCurveTo(x - w + v, 210, x + v * 2, 430, x - w * 0.5 - v, 640)
+      c.lineTo(x + w * 0.7 - v, 640)
+      c.bezierCurveTo(x + w + v * 2, 450, x + w * 0.5 + v, 190, x + w * 0.7, 0)
+      c.fillStyle = col
+      c.fill()
+      c.strokeStyle = '#ead9b670'
+      c.lineWidth = 7
+      c.stroke()
+    }
+    // La cara mira a cada lado: se pinta para la gradería y para los balcones de enfrente.
+    for (const [i, x, y, talla, giro] of [
+      [0, 420, 330, 1.12, 0.35], [1, 975, 316, 1.04, PI - 0.3], [2, 1500, 330, 1.16, -0.32], [3, 2030, 318, 1.04, PI + 0.26], [4, 2500, 326, 0.94, 0.2],
+    ]) {
       c.save()
-      c.translate(307.2 + i * 614.4, 320)
-      const base = ['#206e78', '#bd3831', '#ea951b', '#346ba9', '#b82534'][i]
-      const light = ['#44c99d', '#f4982b', '#efc433', '#51caba', '#ed7443'][i]
-      const dark = ['#203453', '#6c2440', '#b23c2a', '#1f2950', '#652340'][i]
-      c.fillStyle = gradient(light, dark, -300, 510)
-      c.fillRect(-308, -271, 616, 542)
-      for (let j = 0; j < 24; j++) {
-        c.rotate(PI / 12)
-        path('M0 0 L-30 -265 L0 -222 L31 -265Z', '#fde48732', '#ffdc5c37', 1)
-      }
+      c.translate(x, y)
+      c.rotate(giro)
+      c.scale(talla, talla)
+      const base = ['#2f6a72', '#a5402f', '#cc8a34', '#3f688f', '#97313a'][i]
+      const light = ['#6fae97', '#d98d45', '#dcb450', '#6fb0a8', '#d2794f'][i]
+      const devil = i % 2 === 0
+      // Plumas del tocado y pañuelo que ondea detrás.
       for (const v of signs) {
         c.save()
         c.scale(v, 1)
-        c.fillStyle = cream
-        c.font = 'bold 43px Arial'
-        c.textAlign = 'center'
-        c.scale(1, v)
-        c.fillText(i % 2 ? 'ORURO     •     2026' : 'CARNAVAL DE ORURO', 0, -277, 500)
-        c.scale(1, v)
-        for (let j = 0; j < 6; j++) {
+        for (let j = 0; j < 7; j++) {
           c.save()
-          c.translate(185, 0)
-          c.rotate((j - 2.5) * 0.45)
-          path('M0 0 Q-2 -49 46 -140 Q54 -80 0 0', j % 2 ? light : yellow, ink, 4)
+          c.translate(118, -40)
+          c.rotate((j - 1.4) * 0.36)
+          path('M-16 0 Q-26 -80 6 -206 Q44 -92 18 0Z', [light, yellow, base, cream][(j + i) % 4], '#ead9b6a0', 5)
           c.restore()
         }
+        path('M60 150 Q170 170 232 262 Q120 270 40 214Z', base, '#ead9b6a0', 5)
         c.restore()
       }
-      c.rotate(((i % 3) - 1) * 0.122)
-      const devil = i % 2 === 0
       oval(0, 16, 175, 179, gradient(cream, base))
       for (const v of signs) {
         c.save()
@@ -265,7 +277,7 @@ function pisal() {
         if (devil) {
           path(
             'M105 -58 Q232 -101 197 -214 Q277 -116 219 -64 Q194 -41 125 -8Z',
-            gradient(cream, '#b25222', -174, 102),
+            gradient(cream, '#a4582f', -174, 102),
           )
           path('M-3 -120 Q77 -155 64 -234 Q154 -184 107 -106 L70 -77Z', gradient(yellow, red, -175, 80))
           path('M90 78 Q222 11 250 58 Q214 139 101 135Z', base)
@@ -273,22 +285,32 @@ function pisal() {
         } else {
           path(
             'M-4 -160 Q24 -256 190 -215 Q229 -197 193 -58 L167 -95 L148 -42Z',
-            gradient(yellow, '#a34a29', -202, 120),
+            gradient(yellow, '#9a4d31', -202, 120),
           )
           for (let j = 0; j < 6; j++)
             oval(22 + j * 30, -171 + 0.019 * j * j * 80, 11, 15, j % 2 ? red : light)
-          path('M138 19 Q250 121 136 203 Q181 128 100 95Z', gradient('#f7c256', '#7f292b'))
+          path('M138 19 Q250 121 136 203 Q181 128 100 95Z', gradient('#dcae5c', '#75352f'))
         }
         path('M0 -94 Q110 -160 184 -63 L142 -16 L57 -67Z', base)
+        // Pestañas en abanico alrededor del ojo.
+        c.strokeStyle = devil ? '#7fa9b8' : '#e6c06a'
+        c.lineWidth = 3
+        c.beginPath()
+        for (let j = 0; j < 26; j++) {
+          const a = (j / 26) * PI * 2
+          c.moveTo(86 + cos(a) * 78, -16 + sin(a) * 72)
+          c.lineTo(86 + cos(a + 0.12) * 106, -16 + sin(a + 0.12) * 98)
+        }
+        c.stroke()
         oval(86, -16, 80, 74, yellow)
-        oval(86, -16, 69, 63, gradient('#f7fbff', '#95c9ef', -50, 84), '#942c21', 4)
-        oval(77, -11, 38, 40, devil ? '#269aba' : '#ae6423')
+        oval(86, -16, 69, 63, gradient('#eef0e6', '#a3bfd0', -50, 84), '#8a3328', 4)
+        oval(77, -11, 38, 40, devil ? '#3c87a0' : '#a0622f')
         oval(73, -14, 24, 27, ink)
-        oval(61, -28, 10, 11, '#fff', ink, 0)
+        oval(61, -28, 10, 11, '#f4efe2', ink, 0)
         path('M14 -52 Q77 -124 163 -81 Q103 -95 14 -52Z', ink)
         c.restore()
       }
-      oval(0, 104, 121, 66, ink, '#852126', 13)
+      oval(0, 104, 121, 66, ink, '#7d2a2f', 13)
       oval(0, 129, 54, 21, red, ink, 2)
       for (let a = -3; a <= 3; a++) oval(a * 25, 81 + 1.36 * a * a, 13, 18, cream, '#6a3127', 3)
       for (const sign of signs) {
@@ -300,23 +322,96 @@ function pisal() {
         c.restore()
       }
       oval(0, -125, 25, 36, yellow)
-      oval(0, -122, 15, 24, i % 2 ? '#297b7d' : red)
+      oval(0, -122, 15, 24, i % 2 ? '#3b7678' : red)
       c.restore()
     }
-    const rnd = random(417)
-    const grit = document.createElement('canvas')
-    grit.width = grit.height = 128
-    const gc = grit.getContext('2d')
-    for (let k = 0; k < 960; k++) {
-      gc.fillStyle = k % 2 ? '#ffe4c43c' : '#22212a35'
-      gc.fillRect(rnd() * 128, rnd() * 128, rnd() * 3 + 1, rnd() * 2 + 1)
+    // Rótulo del extremo norte, de cara a quien baja de Junín.
+    c.save()
+    c.translate(2880, 320)
+    c.fillStyle = '#4a7fa3'
+    c.fillRect(-140, -320, 340, 640)
+    c.rotate(-PI / 2)
+    c.textAlign = 'center'
+    for (const [texto, y, talla] of [['CARNAVAL', -42, 96], ['ORURO', 92, 148]]) {
+      c.font = `900 ${talla}px "Arial Rounded MT Bold", Arial`
+      c.strokeStyle = '#a23a32'
+      c.lineWidth = 22
+      c.strokeText(texto, 0, y, 560)
+      c.fillStyle = '#e8e4d6'
+      c.fillText(texto, 0, y, 560)
     }
-    const gpat = c.createPattern(grit, 'repeat')
-    if (gpat) {
-      c.fillStyle = gpat
-      c.fillRect(0, 0, 3072, 640)
+    c.restore()
+    // Brochazos: el color no cubre igual y se ve la mano.
+    for (let k = 0; k < 2600; k++) {
+      const x = rnd() * 3072, y = rnd() * 640, a = sin(x / 210) + cos(y / 130) + (rnd() - 0.5) * 0.5, l = 14 + 46 * rnd()
+      c.strokeStyle = k % 3 ? '#f1e4c61f' : '#1e1c2a1c'
+      c.lineWidth = 1.5 + 5 * rnd()
+      c.beginPath()
+      c.moveTo(x, y)
+      c.quadraticCurveTo(x + cos(a) * l, y + sin(a) * l, x + cos(a + 0.5) * l * 2, y + sin(a + 0.5) * l * 2)
+      c.stroke()
     }
+    // Cinta de bloques por los cuatro costados.
+    const bloques = ['#e4ddcb', '#d3a13f', '#cf8248', '#b4483a', '#466f98', '#77a9b3', '#5d8565'], canto = 24, largo = 53
+    const bloque = (k, x, y, w, h) => {
+      c.fillStyle = '#35313a'
+      c.fillRect(x, y, w, h)
+      c.fillStyle = bloques[((k % 7) + 7) % 7]
+      c.fillRect(x + 2, y + 2, w - 4, h - 4)
+    }
+    for (let k = 0; k * largo < 3072; k++) for (const y of [0, 640 - canto]) bloque(k + (y ? 3 : 0), k * largo, y, largo, canto)
+    for (let k = 0; k < 13; k++) for (const x of [0, 3072 - canto]) bloque(k + 2, x, canto + k * 45.6, canto + 2, 45.6)
+    gastar(c, rnd)
   })
+}
+
+// El sol, los minibuses y la lluvia se llevan la pintura: falta donde pisan las ruedas y en
+// el árido, y las grietas del asfalto la cruzan.
+function gastar(c, rnd) {
+  c.globalCompositeOperation = 'destination-out'
+  const hueco = (x, y, r, a) => {
+    const g = c.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, `rgba(0,0,0,${a})`)
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    c.fillStyle = g
+    c.fillRect(x - r, y - r, 2 * r, 2 * r)
+  }
+  for (let k = 0; k < 150; k++) hueco(rnd() * 3072, rnd() * 640, 30 + 130 * rnd() ** 2, 0.1 + 0.3 * rnd())
+  for (const y of [120, 190, 418, 486]) for (let x = 0; x < 3072; x += 60) hueco(x + 50 * rnd(), y + 12 * rnd(), 46, 0.12 + 0.12 * rnd())
+  const grano = document.createElement('canvas')
+  grano.width = grano.height = 256
+  const g = grano.getContext('2d')
+  for (let k = 0; k < 5200; k++) {
+    g.fillStyle = `rgba(0,0,0,${0.15 + 0.5 * rnd()})`
+    const t = 0.7 + 2.2 * rnd() ** 4
+    g.fillRect(rnd() * 256, rnd() * 256, t, t)
+  }
+  c.fillStyle = c.createPattern(grano, 'repeat')
+  c.fillRect(0, 0, 3072, 640)
+  // Vueltas de rueda de las motos y rayones.
+  c.strokeStyle = '#0005'
+  for (let k = 0; k < 16; k++) {
+    const x = rnd() * 3072, y = 60 + rnd() * 520, r = 22 + 50 * rnd(), a = rnd() * 6
+    c.lineWidth = 2 + 3 * rnd()
+    for (const d of [0, 9]) c.beginPath(), c.arc(x + d, y, r + d, a, a + 3 + 3 * rnd()), c.stroke()
+  }
+  const grietas = Array.from({ length: 15 }, (_, k) => {
+    const p = new Path2D(), larga = k < 5
+    let x = larga ? rnd() * 2700 : rnd() * 3072, y = larga ? 60 + k * 125 : rnd() * 640, a = larga ? 0 : PI / 2 + rnd() - 0.5
+    p.moveTo(x, y)
+    for (let j = 0, n = larga ? 60 : 22; j < n; j++) {
+      const b = a + (rnd() - 0.5) * 1.7
+      p.lineTo((x += cos(b) * 12), (y += sin(b) * 12))
+    }
+    return p
+  })
+  c.lineWidth = 6
+  c.strokeStyle = '#0008'
+  for (const p of grietas) c.stroke(p)
+  c.globalCompositeOperation = 'source-over'
+  c.lineWidth = 1.8
+  c.strokeStyle = '#231d19d0'
+  for (const p of grietas) c.stroke(p)
 }
 
 // Modern 2024–2026 Estación Socavón del Teleférico (OSM WAY 1210449613: 25.0 m × 16.0 m,
@@ -1225,7 +1320,7 @@ export function createCivica(scene, project, festival = scene) {
     const cStand = crowd(standPeople, 2026)
     clocks = [cTemp.clock, cStand.clock]
 
-    // Terrain-following avenue elements (pisal, east walk, Adolfo Mier road/sidewalks, rear promenade, Junín details).
+    // Terrain-following avenue elements (mural, east walk, Adolfo Mier road/sidewalks, rear promenade, Junín details).
     const art = pisal()
     avenue.panel(0.221, 0.008, 53.015, 69.4, 16.48, -PI / 2, art, true)
     paint = avenue.root.children.at(-1)
@@ -1287,7 +1382,7 @@ export function createCivica(scene, project, festival = scene) {
       lower.root.visible = standLookouts.root.visible = d < 236
       tempPeople.root.visible = standPeople.root.visible = d < 159
       locals.root.visible = d < 148 && !festival.visible
-      paint.material.opacity = festival.visible ? 1 : 0.138
+      paint.material.opacity = festival.visible ? 1 : 0.68
       for (const clk of clocks) clk.value = time
     },
     dispose() {
