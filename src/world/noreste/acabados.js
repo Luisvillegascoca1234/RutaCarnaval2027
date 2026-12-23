@@ -14,7 +14,8 @@ const capas = ['bloque', 'murete', 'sillar', 'losa', 'tierra', 'revoque', 'teja'
 const medidas = [2.4, 2.4, 2.4, 3, 4, 4, 1.76, 2.4, 2]
 const relieves = [.007, .009, .024, .004, .013, .0025, .036, .013, .01]
 // Las tintas del camuflaje se calculan al dibujar: no hay muestra que se repita.
-export const M = { ...Object.fromEntries(capas.map((c, i) => [c, i])), camuBloque: capas.length, camuRevoque: capas.length + 1 }
+// El adobe es el aparejo del ladrillo sin cocer: su tinte y la junta en sombra.
+export const M = { ...Object.fromEntries(capas.map((c, i) => [c, i])), camuBloque: capas.length, camuRevoque: capas.length + 1, adobe: capas.length + 2 }
 const TRAMO = 512
 
 const suave = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -240,8 +241,9 @@ export function conNorte(mat) {
       if(enMetros){
       float clase=floor(vMapUv.x/${TRAMO}.);
       vec2 lugar=vec2(vMapUv.x-clase*${TRAMO}.,vMapUv.y-64.);
-      float camu=step(${M.camuBloque}.-.5,clase);
-      float capa=camu>.5?(clase>${M.camuRevoque}.-.5?${M.revoque}.:0.):clase;
+      float crudo=step(${M.adobe}.-.5,clase);
+      float camu=step(${M.camuBloque}.-.5,clase)-crudo;
+      float capa=crudo>.5?${M.ladrillo}.:camu>.5?(clase>${M.camuRevoque}.-.5?${M.revoque}.:0.):clase;
       float medida=${porMedida(medidas)};
       hondo=${porMedida(relieves)};
       sitio=vec3(lugar/medida,capa);
@@ -272,8 +274,9 @@ export function conNorte(mat) {
       if(capa>6.5&&capa<7.5)tinte=mix(tinte,tinte*vec3(1.02,.68,.5),smoothstep(.56,.8,ancha.b*.7+media.r*.3)*.5);
       float paredes=!gastado&&(capa<2.5||(capa>4.5&&capa<5.5)||capa>7.5)?1.:0.;
       // Barro cocido terroso, como la celda del centro; el mortero es gris.
-      if(capa>7.5)tinte=mix(tinte,dot(tinte,vec3(.3,.55,.15))*vec3(1.62,.89,.61),.55)*(.8+.42*media.g)*mix(vec3(1.08,.97,.9),vec3(.92,1.03,1.12),ancha.b);
-      if(capa>7.5)tinte=mix(vec3(dot(tinte,vec3(.36,.4,.24)))*vec3(1.12,1.04,.94),tinte,${isPhone() ? '.9' : 'smoothstep(.2,.42,pieza.g)'});
+      if(crudo>.5)tinte*=(.86+.28*media.g)*mix(vec3(1.05,.98,.93),vec3(.95,1.01,1.06),ancha.b)*mix(.5,1.,smoothstep(.2,.42,pieza.g));
+      else if(capa>7.5)tinte=mix(tinte,dot(tinte,vec3(.3,.55,.15))*vec3(1.62,.89,.61),.55)*(.8+.42*media.g)*mix(vec3(1.08,.97,.9),vec3(.92,1.03,1.12),ancha.b);
+      if(capa>7.5&&crudo<.5)tinte=mix(vec3(dot(tinte,vec3(.36,.4,.24)))*vec3(1.12,1.04,.94),tinte,${isPhone() ? '.9' : 'smoothstep(.2,.42,pieza.g)'});
       tinte*=pieza.r*1.992;
       tinte*=.93+.14*ancha.r;
       // Salpicadura del pie: irregular y sólo en lo que toca el suelo.
@@ -337,6 +340,13 @@ export function pared(g, a0, a1, y0, y1, d, material, col) {
   if (a1 - a0 < .02 || y1 - y0 < .02) return
   if (!abierto) return g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, col)
   cara(abierto, g.pt(a0, y0, d), g.pt(a1, y0, d), g.pt(a1, y1, d), g.pt(a0, y1, d), material, col, a0 + g.p.s0 % 60, y0)
+}
+// Trozo de aparejo de adobe con cualquier contorno: la hilada del ladrillo
+// estirada a la medida del bloque de barro.
+export function adobes(g, puntos, col) {
+  const p = puntos.map((q) => g.pt(...q))
+  if (!abierto) return g.quad(...puntos, col)
+  cara(abierto, ...p, M.adobe, col, puntos.map(([a, y]) => [(a + g.p.s0 % 60) / 1.55, y / 1.3]))
 }
 // Pilar de fachada: frente, dos lados y dorso.
 export function pilar(g, a, l, y0, y1, d0, d1, material, col) {

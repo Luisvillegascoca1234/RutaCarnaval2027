@@ -1,4 +1,5 @@
 import { dosAguas, volumen } from './colegiosPiezas'
+import { desconches, laguna } from './desconche'
 import { caja, hoja, recuadro, tinte, vano } from './piezasBolivarEste'
 import { garabato } from './potosiNorteCasas'
 import { plancha } from './generoCalle'
@@ -52,7 +53,7 @@ function alaEsteHosS(g, detalle) {
     m.caja(km + .02, pie + 1.05, 1.655, .07, .09, .035, 0xb9a45a)
     line(2.5, 11.5, 2.5, 3, .1, .12, 0x9a6b52); line(2.4, 7.25, W, 7.3, .2, .03, 0x2c2c2c); line(2.4, 7.4, W, 7.18, .22, .025, 0x2c2c2c)
     ring(S(9.5), 6.45, .07, .13, .13, .04, 0x9d9a94, 12)
-    for (const [a0, a1, y0, y1] of [[2.6, 3.4, 7.3, 8.2], [10.5, 11.2, 9.9, 10.6], [14.6, 15.6, 7.3, 7.9]]) for (let k = 0; k < 6; k++) panel(S(a0) + g.r() * (S(a1) - S(a0)), y0 + g.r() * (y1 - y0), .012, .3 + g.r() * .4, .1 + g.r() * .2, 0xd6cdbd)
+    for (const [a0, a1, y0, y1] of [[2.2, 3.5, 7.2, 8.2], [10.3, 11.4, 9.7, 10.7], [14.3, 15.8, 7.2, 8]]) desconches(g, Math.min(S(a0), S(a1)), Math.max(S(a0), S(a1)), y0, y1, 8, 0xd6cdbd, .012)
   }
   // Vanos: puerta vidriada en arco, ventana en arco, altas de nogal.
   arco(g, detalle, S(3.65), S(4.75), 3.0, 6.3, 0xe9e9e4, true); arco(g, detalle, S(11.75), S(13.05), 3.7, 6.2, 0xf1f1ec)
@@ -157,7 +158,7 @@ function cuerpoHosS(g, detalle) {
       hoja(f, true, x - 1.05, x + 1.05, 8.3, 0x7a4e2e, { y0: piso + .08, d: .06, hojas: 2 }); f.panel(x + .52, 7.2, .1, .92, 2.1, 0x8b5a34); f.panel(x - .5, 7.2, .08, .9, 2.1, 0x40291c)
       for (let k = 0; k < 13; k++) { f.panel(x - 1.42 + 2.84 * k / 12, 9.29, 1.15, .13, .78, 0xfaf9f5); f.panel(x - 1.42 + 2.84 * k / 12, 9.29, 1.156, .04, .5, 0xcfccc2) }
       f.panel(S(28.9), 8.5, .04, .42, .5, 0xb9c3c6)
-      for (let k = 0; k < 5; k++) panel(S(33.4) + g.r() * 1.2, 5.6 + g.r() * .5, d + .03, .3, .16, 0x7b8a4f)
+      laguna(g, g.r, S(34), 5.85, 1.5, .55, 0x7b8a4f, d + .03, false)
     }
     vano(f, detalle, x - 1.35, x + 1.35, 9.95, 11.35, 0x7a3a32, { tile: 'visillo', hojas: 4 })
     if (detalle) for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) f.ring(x - 1.2 + i * .3, 10.12 + j * .35, .15, .11, .13, .022, 0x8a4a3e, 6)
@@ -226,7 +227,7 @@ function alaOesteHosS(g, detalle) {
     for (const a of [5.6, 10.9, 14.55]) line(S(a), 11.5, S(a), 4.4, .14, .1, 0xd4e7e0)
     // Rosca de manguera colgada de la reja y pasquines del umbral.
     g.ring(S(12.5), 7.35, .3, .26, .28, .06, 0x3a4a55, 14); panel(S(8.15), 6.3, .22, .3, .42, 0xe9ecec)
-    for (let k = 0; k < 14; k++) panel(g.r() * W * .8, 5.2 + g.r() * 5, .135, .2 + g.r() * .5, .06 + g.r() * .1, tinte(fino, .93 + g.r() * .1))
+    desconches(g, .3, W * .8, 5.4, 10.2, 26, tinte(fino, .92), .135)
   }
   const y = (a) => terreno(g, S(a), .1) + .8
   const costado = plano(0, -9.6, 0, 0)
