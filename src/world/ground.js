@@ -246,11 +246,17 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           float binder=clamp(.79+.52*(crust-.5)+.18*(sand-.5),.36,1.);
           diffuseColor.rgb*=mix(vec3(1.),vec3(.555,.638,.702),av*binder);
           // Calzada de la Av. 6 de Agosto (Villarroel a Bolívar): asfalto oscuro y gastado.
-          float seisX=mix(-52.7-(roadXY.y-197.1)*.291,-81.3-(roadXY.y-280.6)*.2569,smoothstep(265.,310.,roadXY.y));
+          // Incluye la calzada oeste junto a la Plazuela Jach'a Flores (z 185…308).
+          float seisX=mix(-54.5-(roadXY.y-197.1)*.273,-81.3-(roadXY.y-280.6)*.2569,smoothstep(265.,310.,roadXY.y));
           float seisD=abs(roadXY.x-seisX)*.966;
-          float seis=smoothstep(182.,205.,roadXY.y)*(1.-smoothstep(1436.,1458.,roadXY.y))*(1.-smoothstep(10.5,14.5,seisD));
-          float carril=exp(-pow((seisD-3.6)/1.6,2.))+exp(-pow((seisD-6.7)/1.5,2.));
-          float cuneta=smoothstep(7.8,10.2,seisD);
+          float oesteX=mix(-85.5-(roadXY.y-191.)*.04,-90.8-(roadXY.y-285.)*.22,smoothstep(272.,296.,roadXY.y));
+          float oesteD=abs(roadXY.x-oesteX);
+          float oeste=smoothstep(182.,194.,roadXY.y)*(1.-smoothstep(296.,312.,roadXY.y))*(1.-smoothstep(4.3,6.0,oesteD));
+          float seisBase=smoothstep(182.,205.,roadXY.y)*(1.-smoothstep(1436.,1458.,roadXY.y))*(1.-smoothstep(10.5,14.5,seisD));
+          float seis=max(seisBase,oeste);
+          float dCarril=oeste>seisBase?oesteD:seisD;
+          float carril=exp(-pow((dCarril-3.6)/1.6,2.))+exp(-pow((dCarril-6.7)/1.5,2.));
+          float cuneta=smoothstep(7.8,10.2,dCarril);
           float parche=smoothstep(.45,.75,crust)*.14-.06*smoothstep(.58,.84,mottled.x);
           diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.47,.43)*(1.04-.13*carril-.11*cuneta+parche-.10*tar),seis);
           // Las calles del centro tienen una mezcla más oscura que la
@@ -280,6 +286,10 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
           float cuestaWashington=roadXY.y-663.-(roadXY.x+1022.)*(roadXY.x< -1022.?.59:.256);
           float cuestaSoria=roadXY.x+982.3+.3526*(roadXY.y-1571.);
           bool surBloque=${hexagonalSureste()};
+          // Triángulo raso de adoquín gris entre la punta sur de Jach'a Flores y la vía férrea.
+          bool jachaAdoquin=roadXY.y>274.5 && roadXY.y<298.
+            && roadXY.x> -85.1-(roadXY.y-275.5)*.105
+            && roadXY.x< -80.7-(roadXY.y-275.5)*.305;
           // La 6 de Octubre cruza Lira y Oblitas con su asfalto.
           bool seisAsfalto=abs(roadXY.x+457.2+.1454*(roadXY.y+124.2))<5.9;
           if((taxis>0. && taxis<24.03 && aldana>-.24 && aldana<59.+.097*taxis)
@@ -298,7 +308,8 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             || (abs(oblitas)<5.41 && !seisAsfalto && roadXY.x> -598. && roadXY.x< -134.)
             || (abs(prolongacion)<5.42 && roadXY.y> -196. && roadXY.y< -60.)
             || ${hexagonalNoreste()}
-            || surBloque) {
+            || surBloque
+            || jachaAdoquin) {
             vec2 size=vec2(1.,1.73205), grid=street*3.208;
             vec2 ha=mod(grid,size)-.5*size,hb=mod(grid+.5*size,size)-.5*size;
             vec2 h=dot(ha,ha)<dot(hb,hb)?ha:hb;
@@ -308,7 +319,8 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             float gap=smoothstep(.478-aa,.489+aa,face);
             float stone=fract(52.982*fract(dot(floor(2.*(grid-h)+.5),vec2(.0671,.00584))));
             float detail=1.-smoothstep(10.,39.,distance(cameraPosition.xz,roadXY));
-            diffuseColor.rgb*=vec3(1.52,1.461,1.356)*(surBloque?vec3(.7,.725,.765):vec3(1.))*(1.+detail*(.292*(stone-.5)-.51*gap));
+            vec3 tonoAdoq=surBloque?vec3(.7,.725,.765):jachaAdoquin?vec3(.78,.79,.80):vec3(1.);
+            diffuseColor.rgb*=vec3(1.52,1.461,1.356)*tonoAdoq*(1.+detail*(.292*(stone-.5)-.51*gap));
           }
           // Natural Andean hillside earth/scree along the Tobogán and Calvario slope
           // so gradedPavement blends seamlessly into Cerro Pie de Gallo's rocky toe.

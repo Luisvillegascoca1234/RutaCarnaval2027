@@ -135,26 +135,43 @@ function pedestal({ round, orb, beam, box }) {
 }
 
 export function estacionJacha(b, block) {
-  const { box, orb, round, beam } = b
-  pedestal(b)
-  block(0, 0, 2.047)
-  box(0xb88771, 0, 0.087, 1.462, 5.879, 0.096, 8.152)
-  for (const z of [4.797, 5.15, 5.508]) box(trim, 0, 0.153, z, 4.792, 0.052, 0.157)
+  const { box, orb, round } = b
+  const y0 = 0.14
+  const dy = 0.39
+  const elevado = {
+    round: (c, x, y, z, r, h, t, seg, rot) => b.round(c, x, y + dy, z, r, h, t, seg, rot),
+    orb: (c, x, y, z, rx, ry, rz, a, yaw, roll) => b.orb(c, x, y + dy, z, rx, ry, rz, a, yaw, roll),
+    beam: (c, p, q, r, seg) => b.beam(c, [p[0], p[1] + dy, p[2]], [q[0], q[1] + dy, q[2]], r, seg),
+    box: (c, x, y, z, w, h, d, rx, ry, rz) => b.box(c, x, y + dy, z, w, h, d, rx, ry, rz),
+  }
+  pedestal(elevado)
+  block(0, 0, 2.45)
+  // Base escalonada roja con remate claro bajo el pedestal (vista real de la plazuela).
+  box(red, 0, y0 + 0.08, 0.25, 4.9, 0.16, 5.4)
+  box(trim, 0, y0 + 0.18, 0.25, 5.02, 0.04, 5.52)
+  box(red, 0, y0 + 0.27, 0.05, 4.2, 0.14, 4.4)
+  box(trim, 0, y0 + 0.36, 0.05, 4.3, 0.04, 4.5)
+  for (const [z, y] of [
+    [3.12, y0 + 0.14],
+    [3.42, y0 + 0.08],
+    [3.72, y0 + 0.03],
+  ])
+    box(trim, 0, y, z, 3.2, 0.05, 0.26)
   const lamp = (x, z) => {
-    round(black, x, 2.308, z, 0.058, 4.446, 0.047)
-    round(black, x, 0.33, z, 0.165, 0.526, 0.087)
-    round(black, x, 4.492, z, 0.091, 0.178, 0.144)
-    orb(0xede7d5, x, 4.813, z, 0.257, 0.266, 0.261)
+    round(black, x, y0 + 2.25, z, 0.058, 4.4, 0.047)
+    round(black, x, y0 + 0.28, z, 0.165, 0.52, 0.087)
+    round(black, x, y0 + 4.45, z, 0.091, 0.178, 0.144)
+    orb(0xede7d5, x, y0 + 4.76, z, 0.257, 0.266, 0.261)
     block(x, z, 0.255)
   }
   const greenery = (x, z, scale) => {
-    round(0x766b48, x, 0.446 * scale, z, 0.066 * scale, 0.782 * scale)
+    round(0x766b48, x, y0 + 0.446 * scale, z, 0.066 * scale, 0.782 * scale)
     for (let i = 0; i < 11; i++) {
       const a = i * 2.399
       orb(
         i % 3 ? 0x56663e : 0x647441,
         x + cos(a) * 0.208 * scale,
-        1.035 * scale,
+        y0 + 1.035 * scale,
         z + sin(a) * 0.208 * scale,
         0.141 * scale,
         0.482 * scale,
@@ -165,43 +182,9 @@ export function estacionJacha(b, block) {
       )
     }
   }
-  const planter = (x, z, width, len) => {
-    box(0x8a9956, x, 0.132, z, width, 0.175, len)
-    for (const s of sides) {
-      const a = x + (s * width) / 2
-      box(red, a, 0.203, z, 0.185, 0.332, len)
-      box(trim, a, 0.389, z, 0.275, 0.068, len + 0.18)
-      for (const y of [0.449, 0.911]) box(0xb8a995, a, y, z, 0.027, 0.021, len)
-      const n = Math.floor(len / 0.635)
-      for (let i = 0; i < n; i++) {
-        const v = z - len / 2 + (i * len) / n
-        box(0x998e78, a, 0.68, v, 0.024, 0.569, 0.027)
-        beam(0xbdac87, [a, 0.911, v], [a, 1.076, v + 0.306], 0.014, 4)
-        beam(0xbdac87, [a, 1.076, v + 0.306], [a, 0.911, v + len / n], 0.014, 4)
-      }
-      const v = z + (s * len) / 2
-      box(red, x, 0.207, v, width, 0.314, 0.183)
-      box(trim, x, 0.383, v, width + 0.169, 0.076, 0.281)
-      block(x, v, width * 0.44)
-    }
-    for (let j = -len * 0.41; j < len * 0.48; j += 3.452) {
-      greenery(x, z + j, 0.682 + 0.126 * sin(j))
-      block(x, z + j, width * 0.47)
-    }
-  }
-  for (const s of sides) lamp(s * 2.32, -1.97)
+  for (const s of sides) lamp(s * 2.75, -2.65)
   jardin(b, block, lamp)
-  for (const z of [-10, -34]) {
-    const k = -z * 0.179
-    lamp(k, z)
-    lamp(-2.156, z)
-    planter(k * 0.69, z, 1.56, z === -10 ? 8.59 : 6.78)
-  }
-  for (const s of sides) greenery(s * 2.321, 1.354, 1.48)
-  for (const z of [9, 17]) {
-    lamp(-1.851, z)
-    planter(-1.341, z, 1.266, 6.93)
-  }
+  for (const s of sides) greenery(s * 2.75, 2.35, 1.15)
 }
 
 export function panelVillarroel({ box, round, beam }, block) {

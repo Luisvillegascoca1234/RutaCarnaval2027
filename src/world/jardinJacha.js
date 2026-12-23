@@ -1,10 +1,21 @@
 import * as T from 'three'
+import {
+  CONTORNO_PLAZUELA,
+  YAW_BORDE_ESTE,
+  uBordeEste,
+  bordilloYViaPlazuela,
+  porticoJachaMasonry,
+  porticoJachaCartel,
+} from './plazuelaJacha'
+
 const { PI, sin, cos } = Math
 const terracotta = 0xb85e4b,
   stone = 0xefe4cb,
   leaf = 0x627342
-// Patio al oeste de los rieles. Coordenadas locales referidas al pedestal.
-const arc = { x: 1.8, z: -22.6, r: 7.7, start: 1.39, length: 1.29 }
+
+// Mural curvo al norte de la pileta, abierto hacia el sur (theta ≈ π en CylinderGeometry).
+const arc = { x: 4.5, z: -21.4, r: 6.2, start: 2.22, length: 1.88 }
+
 function paint() {
   const el = document.createElement('canvas')
   el.width = 1024
@@ -112,8 +123,8 @@ export function muralJacha(parent) {
   g.fillRect(0, 0, 768, 768)
   for (let i = -1; i < 17; i++)
     for (let j = -1; j < 18; j++) {
-      const x = i * 48 + (j % 2 ? 24 : 0),
-        y = j * 48
+      const px = i * 48 + (j % 2 ? 24 : 0),
+        py = j * 48
       const v = Math.round(193 + 6 * sin(i * 223 + j * 207.1))
       g.fillStyle = 'rgb(' + v + ',' + (v - 12) + ',' + (v - 21) + ')'
       g.beginPath()
@@ -127,13 +138,13 @@ export function muralJacha(parent) {
         [-13, 24],
         [-23, 14],
       ])
-        g.lineTo(x + u, y + w)
+        g.lineTo(px + u, py + w)
       g.fill()
       g.strokeStyle = '#efe3cda6'
       g.lineWidth = 0.84
       g.stroke()
       g.fillStyle = '#c1a397'
-      g.fillRect(x + 22, y - 3, 3, 6)
+      g.fillRect(px + 22, py - 3, 3, 6)
     }
   for (let i = 0; i < 28000; i++) {
     g.fillStyle = i % 2 ? '#45363522' : '#f8e4c72a'
@@ -143,27 +154,21 @@ export function muralJacha(parent) {
   tiles.colorSpace = T.SRGBColorSpace
   tiles.anisotropy = 4
   tiles.wrapS = tiles.wrapT = T.RepeatWrapping
+
+  // Losa adoquinada de la plazuela elevada sobre su bordillo (y = 0,145 m).
   const geo = new T.BufferGeometry()
-  const points = [
-    [-3.8, -42.7],
-    [16.87, -42.7],
-    [17.87, -40.8],
-    [4.38, 22.8],
-    [2.4, 24.2],
-    [-2, 24.2],
-    [-3.8, 22.8],
-  ]
+  const points = CONTORNO_PLAZUELA
   geo.setAttribute(
     'position',
     new T.Float32BufferAttribute(
-      points.flatMap(([x, z]) => [x, 0.061, z]),
+      points.flatMap(([px, pz]) => [px, 0.145, pz]),
       3,
     ),
   )
   geo.setAttribute(
     'uv',
     new T.Float32BufferAttribute(
-      points.flatMap(([x, z]) => [x / 6, z / 6]),
+      points.flatMap(([px, pz]) => [px / 6, pz / 6]),
       2,
     ),
   )
@@ -172,24 +177,42 @@ export function muralJacha(parent) {
   const terrace = new T.Mesh(geo, new T.MeshLambertMaterial({ map: tiles }))
   terrace.receiveShadow = true
   parent.add(terrace)
+
+  // Mural curvo pintado en cara exterior (norte/oeste) e interior (hacia la pileta)
+  // reutilizando la misma textura.
   const map = new T.CanvasTexture(paint())
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
-  const mesh = new T.Mesh(
-    new T.CylinderGeometry(r, r, 4.48, 48, 1, true, start, length),
-    new T.MeshLambertMaterial({ map }),
+  const muralMat = new T.MeshLambertMaterial({ map, side: T.DoubleSide })
+  const meshOut = new T.Mesh(
+    new T.CylinderGeometry(r + 0.16, r + 0.16, 4.1, 40, 1, true, start, length),
+    muralMat,
   )
-  mesh.position.set(x, 2.63, z)
-  mesh.receiveShadow = true
-  parent.add(mesh)
+  meshOut.position.set(x, 2.38, z)
+  meshOut.receiveShadow = true
+  parent.add(meshOut)
+
+  const meshIn = new T.Mesh(
+    new T.CylinderGeometry(r - 0.16, r - 0.16, 4.1, 40, 1, true, start, length),
+    muralMat,
+  )
+  meshIn.position.set(x, 2.38, z)
+  meshIn.receiveShadow = true
+  parent.add(meshIn)
+
+  const disposePortico = porticoJachaCartel(parent)
+
   return () => {
+    disposePortico()
     parent.remove(terrace)
     geo.dispose()
     terrace.material.dispose()
     tiles.dispose()
-    parent.remove(mesh)
-    mesh.geometry.dispose()
-    mesh.material.dispose()
+    parent.remove(meshOut)
+    meshOut.geometry.dispose()
+    parent.remove(meshIn)
+    meshIn.geometry.dispose()
+    muralMat.dispose()
     map.dispose()
   }
 }
@@ -197,174 +220,261 @@ export function muralJacha(parent) {
 export function jardin(b, block, lamp) {
   const { box, orb, beam, round } = b
   const { x, z, r, start, length } = arc
-  for (let i = 0; i < 24; i++) {
-    const a = start + (length * (i + 0.5)) / 24
+  const y0 = 0.14
+
+  // Bordillo perimetral de la plazuela y cordón raso junto a la vía férrea.
+  bordilloYViaPlazuela(b)
+  // Pórtico metálico de señalización sobre la calzada este.
+  porticoJachaMasonry(b, block)
+
+  // Cuerpo sólido y coronación del mural curvo + arriate en su base exterior.
+  for (let i = 0; i < 20; i++) {
+    const a = start + (length * (i + 0.5)) / 20
     const band = (d, y, w, h, color) =>
-      box(color, x + d * sin(a), y, z + d * cos(a), (d * length) / 24 + 0.017, h, w, 0, a)
-    band(r - 0.15, 2.62, 0.249, 4.52, 0x564948)
-    band(r + 0.44, 0.2, 1.56, 0.31, leaf)
-    band(r + 1.13, 0.226, 0.19, 0.381, terracotta)
-    band(r + 1.13, 0.438, 0.24, 0.062, stone)
+      box(color, x + d * sin(a), y, z + d * cos(a), (d * length) / 20 + 0.04, h, w, 0, a)
+    band(r, 2.38, 0.28, 4.14, 0x564948)
+    band(r, 4.5, 0.36, 0.1, stone)
+    band(r, 0.25, 0.42, 0.28, terracotta)
+    band(r + 0.72, y0 + 0.18, 1.15, 0.3, leaf)
+    band(r + 1.25, y0 + 0.2, 0.18, 0.36, terracotta)
+    band(r + 1.25, y0 + 0.4, 0.24, 0.06, stone)
     for (let j = 0; j < 2; j++) {
-      const u = a + ((j - 0.5) * length) / 48
+      const u = a + ((j - 0.5) * length) / 40
       const p = (f, y) => [
-        x + (r + 1.12) * sin(u + f * 0.0275),
+        x + (r + 1.24) * sin(u + f * 0.028),
         y,
-        z + (r + 1.12) * cos(u + f * 0.0275),
+        z + (r + 1.24) * cos(u + f * 0.028),
       ]
-      beam(stone, p(-0.5, 0.42), p(-0.5, 0.89), 0.014, 4)
-      beam(stone, p(-0.5, 0.89), p(0, 0.987), 0.014, 4)
-      beam(stone, p(0, 0.987), p(0.5, 0.89), 0.014, 4)
+      beam(stone, p(-0.5, y0 + 0.4), p(-0.5, y0 + 0.84), 0.014, 4)
+      beam(stone, p(-0.5, y0 + 0.84), p(0, y0 + 0.94), 0.014, 4)
+      beam(stone, p(0, y0 + 0.94), p(0.5, y0 + 0.84), 0.014, 4)
     }
-    if (i % 2 === 0) block(x + (r + 0.39) * sin(a), z + (r + 0.39) * cos(a), 0.926)
+    if (i % 2 === 0) block(x + (r + 0.55) * sin(a), z + (r + 0.55) * cos(a), 0.95)
   }
-  // Pileta circular y pirámide truncada del centro.
-  const fx = 2.18,
-    fz = -19.9
-  block(fx, fz, 4.18)
+
+  // Pileta circular y pirámide truncada frente al mural curvo.
+  const fx = 4.4,
+    fz = -19.8
+  block(fx, fz, 3.85)
   for (const [radius, h, y, col] of [
-    [4.18, 0.37, 0.19, terracotta],
-    [4.2, 0.07, 0.411, stone],
-    [3.96, 0.06, 0.438, 0x437788],
-    [1.64, 0.46, 0.65, terracotta],
-    [1.67, 0.12, 0.92, stone],
+    [3.85, 0.36, y0 + 0.18, terracotta],
+    [3.88, 0.07, y0 + 0.4, stone],
+    [3.64, 0.06, y0 + 0.43, 0x437788],
+    [1.52, 0.44, y0 + 0.64, terracotta],
+    [1.55, 0.11, y0 + 0.9, stone],
   ])
-    round(col, fx, y, fz, radius, h, radius, 48)
-  for (let i = 0; i < 64; i++) {
-    const a = (i * PI) / 32
-    const p = (u, y) => [fx + 4.06 * sin(u), y, fz + 4.06 * cos(u)]
-    beam(stone, p(a, 0.43), p(a, 0.87), 0.017, 4)
-    beam(stone, p(a, 0.87), p(a + 0.049, 0.985), 0.017, 4)
-    beam(stone, p(a + 0.049, 0.985), p(a + 0.098, 0.87), 0.017, 4)
-    if (i % 16 === 0) {
-      box(0x6899ab, fx + sin(a) * 2.16, 0.72, fz + cos(a) * 2.16, 1.64, 0.1, 2.02, 0.203, a)
+    round(col, fx, y, fz, radius, h, radius, 40)
+  for (let i = 0; i < 56; i++) {
+    const a = (i * PI) / 28
+    const p = (u, y) => [fx + 3.74 * sin(u), y, fz + 3.74 * cos(u)]
+    beam(stone, p(a, y0 + 0.42), p(a, y0 + 0.84), 0.016, 4)
+    beam(stone, p(a, y0 + 0.84), p(a + 0.056, y0 + 0.95), 0.016, 4)
+    beam(stone, p(a + 0.056, y0 + 0.95), p(a + 0.112, y0 + 0.84), 0.016, 4)
+    if (i % 14 === 0) {
+      box(0x6899ab, fx + sin(a) * 1.98, y0 + 0.7, fz + cos(a) * 1.98, 1.5, 0.1, 1.86, 0.2, a)
       for (const s of [-1, 1])
         box(
           stone,
-          fx + sin(a) * 2.16 + s * 0.8 * cos(a),
-          0.79,
-          fz + cos(a) * 2.16 - s * 0.8 * sin(a),
-          0.12,
-          0.22,
-          2.04,
-          0.203,
+          fx + sin(a) * 1.98 + s * 0.74 * cos(a),
+          y0 + 0.77,
+          fz + cos(a) * 1.98 - s * 0.74 * sin(a),
+          0.11,
+          0.21,
+          1.88,
+          0.2,
           a,
         )
     }
   }
-  round(terracotta, fx, 1.996, fz, 1.61, 2.21, 0.813, 4, PI / 4)
+  round(terracotta, fx, y0 + 1.94, fz, 1.48, 2.1, 0.76, 4, PI / 4)
   for (const s of [-1, 1]) {
-    box(stone, fx + s * 0.883, 2.04, fz, 0.088, 1.58, 1.007, 0, 0, s * 0.25)
-    box(0x947543, fx + s * 0.925, 2.04, fz, 0.096, 1.39, 0.82, 0, 0, s * 0.25)
+    box(stone, fx + s * 0.82, y0 + 1.98, fz, 0.08, 1.48, 0.94, 0, 0, s * 0.24)
+    box(0x947543, fx + s * 0.86, y0 + 1.98, fz, 0.09, 1.3, 0.76, 0, 0, s * 0.24)
   }
-  round(stone, fx, 3.15, fz, 0.88, 0.11, 0.86, 4, PI / 4)
-  // Borde paralelo al trazado de la vía, interrumpido frente al monumento.
-  function strip(x, z, len, yaw) {
-    const p = (u, y, d = 0) => [x + sin(yaw) * u + cos(yaw) * d, y, z + cos(yaw) * u - sin(yaw) * d]
-    box(terracotta, x, 0.213, z, 1.33, 0.382, len, 0, yaw)
-    box(stone, x, 0.426, z, 1.37, 0.065, len, 0, yaw)
-    box(leaf, x, 0.469, z, 1.134, 0.031, len - 0.12, 0, yaw)
-    const n = Math.round(len / 0.387)
+  round(stone, fx, y0 + 3.04, fz, 0.82, 0.1, 0.8, 4, PI / 4)
+
+  // Jardineras de murete rojo con remate claro y reja blanca de arcos.
+  function strip(cx, cz, len, yaw, width = 1.32) {
+    const p = (u, y, d = 0) => [
+      cx + sin(yaw) * u + cos(yaw) * d,
+      y,
+      cz + cos(yaw) * u - sin(yaw) * d,
+    ]
+    box(terracotta, cx, y0 + 0.2, cz, width, 0.38, len, 0, yaw)
+    box(stone, cx, y0 + 0.41, cz, width + 0.08, 0.065, len + 0.08, 0, yaw)
+    box(leaf, cx, y0 + 0.45, cz, width - 0.2, 0.03, len - 0.14, 0, yaw)
+    const n = Math.max(4, Math.round(len / 0.42))
+    const half = width * 0.44
     for (let i = 0; i < n; i++) {
       const u = len * (i / n - 0.5),
         w = len / n
-      for (const side of [-0.6, 0.6]) {
-        beam(stone, p(u, 0.43, side), p(u, 0.86, side), 0.014, 4)
-        beam(stone, p(u, 0.86, side), p(u + w * 0.5, 0.993, side), 0.013, 4)
-        beam(stone, p(u + w * 0.5, 0.993, side), p(u + w, 0.86, side), 0.013, 4)
+      for (const side of [-half, half]) {
+        beam(stone, p(u, y0 + 0.42, side), p(u, y0 + 0.82, side), 0.013, 4)
+        beam(stone, p(u, y0 + 0.82, side), p(u + w * 0.5, y0 + 0.94, side), 0.012, 4)
+        beam(stone, p(u + w * 0.5, y0 + 0.94, side), p(u + w, y0 + 0.82, side), 0.012, 4)
       }
       if (i % 3 === 0) {
-        const [x, , z] = p(u, 0.5)
-        block(x, z, 0.705)
+        const [bx, , bz] = p(u, 0.5)
+        block(bx, bz, width * 0.52)
       }
     }
   }
-  strip(14.65, -25.42, 36.2, -0.206)
-  strip(6.83, 12.43, 16.49, -0.206)
-  strip(4.37, -39.42, 13.7, PI / 2)
-  // Setos recortados, asientos y pequeños árboles en el extremo norte.
-  for (const [a, d, len, angle] of [
-    [13.4, -37, 9, 0],
-    [10.91, -40, 3, 0],
-    [7.9, -39.45, 6, PI / 2],
-    [0.4, -39.4, 6.2, PI / 2],
-    [15.6, -28.3, 4.6, -0.21],
-    [14, -20.2, 2.8, -0.21],
-    [-2.22, -31, 6, 0],
+
+  // Borde este junto a la vía férrea (de norte a sur, dejando paso frente a la estatua).
+  for (const [vA, vB, w] of [
+    [-42.2, -29.0, 1.34],
+    [-25.0, -6.5, 1.34],
+    [3.5, 16.5, 1.24],
+    [18.2, 30.8, 1.06],
   ]) {
-    for (let i = 0; i < len * 4; i++) {
-      const u = i / 4 - len / 2,
-        x = a + sin(angle) * u,
-        z = d + cos(angle) * u
-      box(0x5b5336, x, 0.56, z, 0.075, 0.89, 0.077)
-      for (let j = 0; j < 4; j++)
+    const vm = (vA + vB) * 0.5
+    const um = uBordeEste(vm) - w * 0.52 - 0.14
+    const len = Math.hypot(uBordeEste(vB) - uBordeEste(vA), vB - vA)
+    strip(um, vm, len, YAW_BORDE_ESTE, w)
+  }
+
+  // Borde oeste retranqueado ~2,0 m desde el bordillo para dejar vereda peatonal (u = -6..-4,1).
+  for (const [vA, vB, uC, w] of [
+    [-46.2, -33.5, -3.35, 1.32],
+    [-29.5, -8.5, -3.35, 1.32],
+    [6.5, 18.0, -3.4, 1.2],
+    [19.5, 30.8, -3.85, 1.0],
+  ]) {
+    const vm = (vA + vB) * 0.5
+    strip(uC, vm, vB - vA, 0, w)
+  }
+
+  // Remate norte paralelo a Villarroel, flanqueando el acceso del extremo norte.
+  strip(8.8, -45.4, 8.2, 1.38, 1.3)
+  strip(-0.8, -47.4, 6.4, 1.38, 1.3)
+
+  // Placa conmemorativa triangular en la punta sur de la plazuela (frente a Aroma).
+  const px = -4.1,
+    pz = 33.4
+  box(terracotta, px, y0 + 0.32, pz, 1.45, 0.64, 1.08)
+  box(stone, px, y0 + 0.68, pz, 1.56, 0.08, 1.18)
+  box(stone, px, y0 + 0.86, pz - 0.08, 1.22, 0.44, 0.86, 0.34, 0)
+  box(0x3a322c, px, y0 + 0.9, pz + 0.24, 0.88, 0.32, 0.08, 0.34, 0)
+  block(px, pz, 0.85)
+
+  // Cactus columnares andinos (cardones) en las jardineras sur y este.
+  for (const [cx, cz, h, ang] of [
+    [uBordeEste(12.5) - 0.8, 12.5, 2.55, 0.4],
+    [uBordeEste(24.0) - 0.72, 24.0, 2.25, -0.5],
+    [uBordeEste(-13.0) - 0.85, -13.0, 2.35, 0.9],
+  ]) {
+    round(0x4a6536, cx, y0 + 0.42 + h * 0.5, cz, 0.115, h, 0.095, 8)
+    orb(0x5b7843, cx, y0 + 0.42 + h, cz, 0.098, 0.12, 0.098)
+    for (const s of [-1, 1]) {
+      const bh = y0 + 0.42 + h * (s > 0 ? 0.48 : 0.62)
+      const a = ang + (s > 0 ? 0 : PI * 0.85)
+      const rx = cx + sin(a) * 0.24,
+        rz = cz + cos(a) * 0.24
+      beam(0x4a6536, [cx, bh, cz], [rx, bh + 0.16, rz], 0.072, 6)
+      round(0x53703d, rx, bh + 0.52, rz, 0.075, 0.72, 0.064, 7)
+      orb(0x5e7c46, rx, bh + 0.88, rz, 0.068, 0.085, 0.068)
+    }
+  }
+
+  // Setos recortados bajos en el sector norte junto al mural.
+  for (const [a, d, len, angle] of [
+    [9.4, -45.2, 6.0, 1.38],
+    [-0.5, -47.2, 4.6, 1.38],
+    [13.2, -35.5, 6.2, YAW_BORDE_ESTE],
+    [-3.35, -39.5, 6.0, 0],
+  ]) {
+    for (let i = 0; i < len * 3; i++) {
+      const u = i / 3 - len / 2,
+        sx = a + sin(angle) * u,
+        sz = d + cos(angle) * u
+      box(0x5b5336, sx, y0 + 0.52, sz, 0.07, 0.72, 0.07)
+      for (let j = 0; j < 3; j++)
         orb(
-          [0x4b5c2e, 0x667338, 0x858a40, 0x6a782f][(j + i) % 4],
-          x + 0.224 * sin(i * 3 + j),
-          1.03 + j * 0.121,
-          z + 0.28 * cos(i + j * 5),
-          0.48,
-          0.48 + 0.1 * cos(i * 63),
-          0.46,
+          [0x4b5c2e, 0x667338, 0x778240][(j + i) % 3],
+          sx + 0.18 * sin(i * 3 + j),
+          y0 + 0.92 + j * 0.1,
+          sz + 0.2 * cos(i + j * 5),
+          0.38,
+          0.36 + 0.08 * cos(i * 63),
+          0.36,
           0,
           i,
         )
-      if (i % 4 === 0) block(x, z, 0.64)
     }
   }
-  for (const [u, v] of [
-    [9.24, -11.74],
-    [1.2, -31],
-    [-1.94, -13.26],
-    [3.2, 9.32],
+
+  // Bancos de madera y hierro mirando al patio adoquinado.
+  for (const [u, v, rot] of [
+    [6.4, -14.0, 0],
+    [-1.2, -16.5, PI],
+    [-1.4, -27.5, PI],
+    [4.4, -9.5, PI / 2],
+    [-1.6, 12.0, PI],
   ]) {
-    for (let i = 0; i < 6; i++) box(0xab7145, u - 0.21 + 0.087 * i, 0.58, v, 0.069, 0.063, 2.13)
-    for (let i = 0; i < 4; i++)
-      box(0xac7040, u - 0.265 - i * 0.026, 0.768 + 0.1 * i, v, 0.067, 0.081, 2.11)
+    const cs = cos(rot),
+      sn = sin(rot)
+    const pt = (a, b) => [u + a * cs + b * sn, v - a * sn + b * cs]
+    for (let i = 0; i < 5; i++) {
+      const [bx, bz] = pt(-0.18 + 0.09 * i, 0)
+      box(0xab7145, bx, y0 + 0.54, bz, 0.07, 0.06, 2.0, 0, rot)
+    }
+    for (let i = 0; i < 3; i++) {
+      const [bx, bz] = pt(-0.24 - i * 0.025, 0)
+      box(0xac7040, bx, y0 + 0.72 + 0.1 * i, bz, 0.06, 0.08, 1.98, 0, rot)
+    }
     for (const s of [-1, 1]) {
-      beam(0x403830, [u - 0.21, 0, v + s * 0.88], [u - 0.386, 1.23, v + s * 0.88], 0.045)
-      box(0x403830, u + 0.157, 0.32, v + s * 0.89, 0.068, 0.61, 0.054)
-      box(0x403830, u, 0.773, v + s * 0.89, 0.568, 0.061, 0.066)
-      block(u, v + s * 0.61, 0.47)
+      const [lx, lz] = pt(0, s * 0.84)
+      box(0x403830, lx, y0 + 0.3, lz, 0.44, 0.56, 0.06, 0, rot)
+      block(lx, lz, 0.42)
     }
   }
+
+  // Pequeños árboles ornamentales podados dentro de las jardineras.
   for (const [u, v] of [
-    [12.51, -15],
-    [11.3, -9.6],
-    [6.54, 12.4],
-    [-2.82, -24],
-    [9.61, -5.37],
-    [6.66, -38.32],
+    [uBordeEste(-36.5) - 0.81, -36.5],
+    [uBordeEste(-19.5) - 0.81, -19.5],
+    [uBordeEste(-9.2) - 0.81, -9.2],
+    [-3.35, -24.0],
+    [-3.35, -13.0],
+    [uBordeEste(8.5) - 0.8, 8.5],
+    [-3.4, 12.5],
   ]) {
-    round(0x624837, u, 1.3, v, 0.154, 2.56, 0.062)
-    for (let k = 0; k < 26; k++) {
+    round(0x624837, u, y0 + 1.35, v, 0.14, 2.35, 0.06)
+    for (let k = 0; k < 22; k++) {
       const ang = k * 2.4,
-        y = 1.44 + 0.065 * k
-      const dx = Math.sin(ang),
-        dz = Math.cos(ang)
-      beam(0x755335, [u, y - 0.9, v], [u + 0.79 * dx, y, v + 0.79 * dz], 0.034, 4)
+        y = y0 + 1.48 + 0.065 * k
+      const dx = sin(ang),
+        dz = cos(ang)
+      beam(0x755335, [u, y - 0.85, v], [u + 0.72 * dx, y, v + 0.72 * dz], 0.03, 4)
       orb(
-        [0x73844a, 0x868d56, 0x94a167][k % 3],
-        u + 0.687 * dx,
+        [0x6e8048, 0x7f8852, 0x8d9b62][k % 3],
+        u + 0.62 * dx,
         y,
-        v + 0.687 * dz,
-        0.352,
-        0.512,
-        0.348,
-        0.41,
+        v + 0.62 * dz,
+        0.32,
+        0.46,
+        0.32,
+        0.38,
         ang,
         0.12,
       )
     }
-    block(u, v, 0.28)
+    block(u, v, 0.26)
   }
-  for (const [x, z] of [
-    [13, -32.1],
-    [9.52, -7.62],
-    [7.21, 6.19],
-    [-2.22, -36.4],
+
+  // Faroles de globo blanco a lo largo de la vereda oeste y las jardineras este.
+  for (const [lx, lz] of [
+    [-4.35, -40.0],
+    [-4.35, -20.0],
+    [-4.35, -2.5],
+    [-4.35, 14.0],
+    [-4.45, 28.0],
+    [uBordeEste(-32.0) - 0.81, -32.0],
+    [uBordeEste(-10.0) - 0.81, -10.0],
+    [uBordeEste(10.0) - 0.8, 10.0],
+    [uBordeEste(25.0) - 0.8, 25.0],
   ])
-    lamp(x, z)
+    lamp(lx, lz)
 }
 
 export function medianVillarroel({ box, round, orb }, block) {

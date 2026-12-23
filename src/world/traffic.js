@@ -1688,6 +1688,7 @@ function parking(city) {
     // Keep market stalls, ceremonial squares, turns and pedestrian crossings open.
     if ((m > 1418 && m < 1618) || (m > 2082 && m < 2415 && (m < 2120 || m > 2181 || side === 1)))
       return
+    if (side < 0 && m > 190 && m < 305) return
     if (nodes.some((n) => n.i && abs(n.meter - m) < 12.7 + l)) return
     const sec = profileAt(m),
       curb = side === 1 ? sec.left : sec.right

@@ -9,6 +9,7 @@ import { medianaBrasil, plataformaTerminal, isleta } from './este/isletas'
 import { pisoCancha } from './canchaSoria'
 import { cerrarCallejonLaPlata, esCallejonFalsoLaPlata } from './muroLaPlata'
 import { parquesVillarroel } from './anchosVillarroel'
+import { parqueJacha } from './anchosJacha'
 
 // La extracción inicial se cortaba en diagonal al oeste de 6 de Octubre.
 // Prolongaciones de los mismos ejes, en la proyección local, hasta el
@@ -67,7 +68,7 @@ const partidas = {
 export default {
   ...data,
   blocks:data.blocks.flatMap(b=>partidas[b[1][0].join()]??[cerrarCallejonLaPlata(b)]),
-  parks:data.parks.map(r=>parquesVillarroel(pisoCancha(parqueNoreste(r)))),
+  parks:data.parks.map(r=>parqueJacha(parquesVillarroel(pisoCancha(parqueNoreste(r))))),
   roads:[...data.roads.filter(r=>!esCallejonFalsoLaPlata(r)).map(rotular),
     // OSM 314860175/176/184 y los tres tramos de gradas 918075833,
     // 918075837 y 397153585. La Plata enlaza con el pie de la cuesta.

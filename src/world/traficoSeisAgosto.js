@@ -66,7 +66,8 @@ export function traficoSeisAgosto(cars, place, city) {
       cars.pop()
       return false
     }
-    if (Math.abs(lat) - cur.w < 2.25) {
+    const minCentro = m < 295 ? 0.95 : 2.25
+    if (Math.abs(lat) - cur.w < minCentro) {
       cars.pop()
       return false
     }
@@ -151,9 +152,54 @@ export function traficoSeisAgosto(cars, place, city) {
       const kind = pick(tiposTrafico)
       const color = kind === 'taxi' || kind === 'micro' ? 0xf3f2eb : pick(colores)
       // Alternar entre carril interior (junto a la vía) y exterior (junto a los estacionados).
-      const d = side === 1 ? (carril % 2 ? 6.15 : 3.55) : carril % 2 ? -6.35 : -3.7
+      // Entre Villarroel y Aroma (m < 295) la calzada este mide ~8,4 m entre la vía y el bordillo.
+      const d =
+        side === 1
+          ? m < 295
+            ? carril % 2
+              ? 2.15
+              : -1.95
+            : m < 325
+              ? 3.55
+              : carril % 2
+                ? 6.15
+                : 3.55
+          : carril % 2
+            ? -6.35
+            : -3.7
       carril++
       intentar(m, d, kind, color, yawBase + (r() - 0.5) * 0.02, pick(franjas))
+    }
+  }
+
+  // 3. Vehículos circulando hacia el sur por el carril interior (este) de la
+  // calzada oeste junto a Plazuela Jach'a Flores, despejando los estacionados en el bordillo oeste.
+  const yawO = -0.04
+  const csO = Math.cos(yawO),
+    snO = Math.sin(yawO)
+  for (const [z, carrilX, kind, color, stripe] of [
+    [224, 1.45, 'taxi', 0xf3f2eb, 0x177049],
+    [252, 1.45, 'hatch', 0x2c384a, 0xb5302a],
+    [270, 1.45, 'compact', 0x9aa4ac, 0x1b5c96],
+  ]) {
+    const x = -85.5 - (z - 191) * 0.04 + carrilX
+    const mAprox = 200 + (z - 191)
+    place(mAprox, 0, kind, color, 0)
+    const cur = cars.at(-1)
+    cur.x = x
+    cur.z = z
+    cur.c = csO
+    cur.s = snO
+    cur.side = -1
+    cur.stripe = stripe
+    cur.destination = 'center'
+    if (
+      cameras.some((p) => close(cur, p.x, p.z, 1.45)) ||
+      city.blocked(x, z) ||
+      city.blocked(x - cur.w * csO, z + cur.w * snO) ||
+      city.blocked(x + cur.w * csO, z - cur.w * snO)
+    ) {
+      cars.pop()
     }
   }
 }
