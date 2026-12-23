@@ -216,26 +216,6 @@ function cuartelLaPaz(conjunto) {
   arbolar(conjunto, [[4, 3, 11], [10, 5, 9], [14, 2.6, 8], [22, 3, 8], [40, 4, 10], [46, 3, 9], [52, 5, 11], [58, 3, 10], [65, 6, 9], [74, 4, 11], [86, 5, 10], [98, 4, 11], [112, 6, 9], [126, 4, 10]].map(([s, d, h], i) => [...alNorte(s, d), h, i % 3 ? 'copa' : 'pine']))
 }
 
-// Mediana de la Av. La Paz, cortada frente a la Sotomayor y frente al pórtico.
-function medianaLaPaz(conjunto) {
-  for (const [a, b, plantas, luces] of [
-    [[-758.5, -397], [-761, -425.5], [[5, 9, 'pine'], [21, 8.4, 'pine'], [26, 4, 'bare']], [13]],
-    [[-761.3, -436], [-765, -487], [[5, 7, 'bare'], [11, 9.6, 'pine'], [16, 5, 'bare'], [25.6, 6, 'bare'], [31, 5.4, 'bare'], [39, 3, 'bare'], [44, 9, 'bare']], [19, 48]],
-    [[-767, -505], [-769, -528], [[6, 5, 'bare'], [15.6, 12, 'pine']], [21]],
-  ]) {
-    const L = hypot(b[0] - a[0], b[1] - a[1])
-    conjunto(...a, atan2(b[1] - a[1], b[0] - a[0]), (bloqueo, plantar) => {
-      for (const [s, h, f] of plantas) plantar(s, 0, h, f)
-      return (g) => {
-        const p = [[0, -.55], [.5, -.95], [L - .5, -.95], [L, -.55], [L, .55], [L - .5, .95], [.5, .95], [0, .55]]
-        muro(g, cerrar(p), 0, .6, .2, 0xb0685f); muro(g, cerrar(p), .6, .65, .26, 0xc99184); suelo(g, p, .54, pasto)
-        for (const s of luces) mastil(g, s, 0, PI / 2, 9.4)
-      }
-    })
-  }
-  conjunto(-768.7, -531.6, PI / 2, () => (g) => { garita(g, 0, 0, 1.7, 1.7, 2.3, 4); g.caja(0, 2.36, 0, 1.9, .14, 1.9, 0x4a3a2c); g.caja(.2, 2.8, 0, 1.3, .7, .1, 0xc8b030); for (const s of [-.3, .7]) g.tubo(s, 1.4, 0, .04, 2.8, acero) })
-}
-
 // Frontón de adobe y ladrillo en la esquina poniente del regimiento, con su
 // torreón almenado, y la pared lateral que baja hacia el norte.
 function fronton(conjunto) {
@@ -437,7 +417,7 @@ function vereda(conjunto) {
 }
 
 export function recintosNoreste(conjunto) {
-  for (const f of [parqueFlores, regimiento, fronton, cuartelLaPaz, medianaLaPaz, hastialSoria, mural, plazuelaEsquinas, plazuelaAvion, facultad, vereda]) f(conjunto)
+  for (const f of [parqueFlores, regimiento, fronton, cuartelLaPaz, hastialSoria, mural, plazuelaEsquinas, plazuelaAvion, facultad, vereda]) f(conjunto)
 }
 
 // Coches parados del límite: extensión 30000 en adelante.

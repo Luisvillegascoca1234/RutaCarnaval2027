@@ -10,7 +10,7 @@ import { pasarelaBelzu } from './pasarelaBelzu'
 import { islaPlayaEstacion } from './playaEstacion'
 import { plazaIngavi } from './octubreSurIngavi'
 import { alamedaVillarroel } from './potosiNorteAlameda'
-import { alamedasFlores } from './senalesFlores'
+import { medianasNorte } from './medianasNorte'
 import { altitude, alzaOeste, divideGrade } from './grade'
 import { paseoConchupata } from './conchupata'
 import { escalinataMontesinos } from './escalinataMontesinos'
@@ -161,7 +161,7 @@ export function jardinesNorte(cell,disco) {
   conjunto(-329.66,-277.33,-1.276,paseoSotomayor(2))
   // De Sotomayor a Santa Cruz siguen las mismas jardineras, con pinos.
   conjunto(-314.3,-338,-1.321,paseoSotomayor(5,[5.2,7.6,56.8,58.9]))
-  alamedasFlores(conjunto)
+  medianasNorte(conjunto)
   parqueUnion(conjunto,banco,farol)
   plazaRancheria(conjunto,banco)
   escalinataMontesinos(conjunto)

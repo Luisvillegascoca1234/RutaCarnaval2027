@@ -4,8 +4,8 @@ const blanco=0xf3f2e9,verde=0x147558,metal=0xb7b4a4,oro=0xe3ab4c,tinta=0x373933
 const lados=[-1,1]
 
 export function apoyosFlores(p){
-  if(p.estilo==='oculosVenecia')return [1.474,1.173,14.328]
-  if(p.cartelFlores)return [7.68,1.184,14.748]
+  if(p.estilo==='oculosVenecia')return [1.474,1.173,11.0]
+  if(p.cartelFlores)return [7.68,1.184,11.4]
 }
 
 export function senalesFlores(g,detalle){
@@ -14,6 +14,8 @@ export function senalesFlores(g,detalle){
   const [x,a,b]=postes,east=g.p.cartelFlores
   const t=g.plano(x,b,x,a)
   const {W,box,quad,line,panel,ring,label}=t
+  const esc=W/(east?13.564:13.155)
+  const sx=(u)=>u*esc
   const y=6.394
   if(!detalle){
     for(const d of [a,b]){
@@ -22,68 +24,68 @@ export function senalesFlores(g,detalle){
     }
     for(const k of lados)box(W/2,y+k*.423,0,W,.059,.118,metal)
     for(let i=1;i<12;i++)box(W*i/12,y,-.094,.049,.914,.042,metal)
-    box(W/2,y,.1,W-1.711,1.229,.093,blanco)
-    panel(W/2,y,.151,W-1.819,1.148,verde)
+    box(W/2,y,.1,W-1.35,1.229,.093,blanco)
+    panel(W/2,y,.151,W-1.45,1.148,verde)
     return
   }
   function flecha(px,girar=false){
     const d=.179
-    box(px,y-(girar?.174:.052),d,.16,girar?.476:.619,.032,blanco)
+    box(px,y-(girar?.174:.052),d,.14*esc,girar?.476:.619,.032,blanco)
     if(girar){
-      line(px,y+.025,px+.193,y+.236,d,.166,blanco)
-      line(px+.137,y+.217,px+.625,y+.217,d,.169,blanco)
-      quad([px+.493,y-.006,d],[px+.794,y+.212,d],[px+.493,y+.437,d],[px+.493,y+.437,d],blanco)
+      line(px,y+.025,px+.193*esc,y+.236,d,.166,blanco)
+      line(px+.137*esc,y+.217,px+.625*esc,y+.217,d,.169,blanco)
+      quad([px+.493*esc,y-.006,d],[px+.794*esc,y+.212,d],[px+.493*esc,y+.437,d],[px+.493*esc,y+.437,d],blanco)
     }else{
-      quad([px-.239,y+.145,d],[px+.239,y+.145,d],[px,y+.432,d],[px,y+.432,d],blanco)
+      quad([px-.239*esc,y+.145,d],[px+.239*esc,y+.145,d],[px,y+.432,d],[px,y+.432,d],blanco)
     }
   }
   function aviso(cx,ancho,n){
     const alto=n===2?.259:.244
-    return (s,i)=>label(s,cx,y+((n-1)/2-i)*.316,.172,ancho,alto,blanco)
+    return (s,i)=>label(s,cx,y+((n-1)/2-i)*.316,.172,ancho*esc,alto,blanco)
   }
   function placa(px,c){
-    panel(px,y,.159,1.283,1.149,tinta)
-    panel(px,y,.168,1.231,1.098,c)
+    panel(px,y,.159,1.283*esc,1.149,tinta)
+    panel(px,y,.168,1.231*esc,1.098,c)
   }
   function limite(px){
     placa(px,oro)
-    for(const k of lados)quad([px-.208,y+.427*k,.179],[px+.21,y+.427*k,.179],[px,y+.188*k,.179],[px,y+.188*k,.179],tinta)
-    label('3.5 m',px,y,.185,.706,.223,tinta)
+    for(const k of lados)quad([px-.208*esc,y+.427*k,.179],[px+.21*esc,y+.427*k,.179],[px,y+.188*k,.179],[px,y+.188*k,.179],tinta)
+    label('3.5 m',px,y,.185,.706*esc,.223,tinta)
   }
   if(east){
-    placa(1.558,blanco)
-    ring(1.558,y,.175,.443,.443,.061,0xad352d,22)
-    line(1.22,y-.332,1.89,y+.342,.197,.057,0xae3d33)
-    line(1.624,y-.318,1.624,y+.184,.178,.093,tinta)
-    line(1.324,y+.143,1.624,y+.143,.178,.081,tinta)
-    flecha(2.705)
-    ;['AV. 6 DE AGOSTO','TERMINAL'].forEach(aviso(4.497,2.895,2))
-    limite(6.731)
-    placa(8.011,blanco)
-    ring(8.011,y,.174,.482,.482,.048,0xb93d35,24)
-    label('40',8.011,y+.114,.185,.429,.322,tinta)
-    label('km/h',8.011,y-.158,.189,.501,.155,tinta)
-    ;['CENTRO','PARQUE DE LA','UNIÓN'].forEach(aviso(10.086,2.369,3))
-    flecha(W-1.843,true)
+    placa(sx(1.558),blanco)
+    ring(sx(1.558),y,.175,.38,.38,.055,0xad352d,22)
+    line(sx(1.22),y-.332,sx(1.89),y+.342,.197,.05,0xae3d33)
+    line(sx(1.624),y-.318,sx(1.624),y+.184,.178,.08,tinta)
+    line(sx(1.324),y+.143,sx(1.624),y+.143,.178,.075,tinta)
+    flecha(sx(2.705))
+    ;['AV. 6 DE AGOSTO','TERMINAL'].forEach(aviso(sx(4.497),2.895,2))
+    limite(sx(6.731))
+    placa(sx(8.011),blanco)
+    ring(sx(8.011),y,.174,.42,.42,.045,0xb93d35,24)
+    label('40',sx(8.011),y+.114,.185,.429*esc,.3,tinta)
+    label('km/h',sx(8.011),y-.158,.189,.501*esc,.145,tinta)
+    ;['CENTRO','PARQUE DE LA','UNIÓN'].forEach(aviso(sx(10.086),2.369,3))
+    flecha(W-1.45,true)
   }else{
-    flecha(1.384)
-    ;['HOSPITAL','OBRERO','F. MEDICINA'].forEach(aviso(2.649,1.863,3))
-    limite(4.347)
-    for(const [i,s] of ['CENTRO','MILITAR','DEPORTIVO','SAN PEDRO'].entries())label(s,5.731,y+.349-.221*i,.173,1.209,.131,blanco)
-    ring(6.808,y,.168,.171,.171,.095,blanco)
+    flecha(sx(1.384))
+    ;['HOSPITAL','OBRERO','F. MEDICINA'].forEach(aviso(sx(2.649),1.863,3))
+    limite(sx(4.347))
+    for(const [i,s] of ['CENTRO','MILITAR','DEPORTIVO','SAN PEDRO'].entries())label(s,sx(5.731),y+.349-.221*i,.173,1.209*esc,.131,blanco)
+    ring(sx(6.808),y,.168,.15,.15,.085,blanco)
     for(const k of lados){
-      line(6.808,y+k*.186,6.808,y+k*.396,.175,.059,blanco)
-      line(6.808+k*.181,y,6.808+k*.369,y,.175,.06,blanco)
+      line(sx(6.808),y+k*.186,sx(6.808),y+k*.396,.175,.052,blanco)
+      line(sx(6.808)+k*.16*esc,y,sx(6.808)+k*.34*esc,y,.175,.055,blanco)
     }
-    placa(8.426,oro)
-    label('A 300 m',8.426,y+.392,.178,.964,.146,tinta)
-    ring(8.426,y-.071,.182,.186,.186,.077,tinta)
+    placa(sx(8.426),oro)
+    label('A 300 m',sx(8.426),y+.392,.178,.964*esc,.146,tinta)
+    ring(sx(8.426),y-.071,.182,.16,.16,.07,tinta)
     for(const k of lados){
-      line(8.426,y-.561,8.426+k*.463,y-.087,.175,.044,tinta)
-      line(8.426,y+.346,8.426+k*.463,y-.087,.175,.044,tinta)
+      line(sx(8.426),y-.561,sx(8.426)+k*.42*esc,y-.087,.175,.04,tinta)
+      line(sx(8.426),y+.346,sx(8.426)+k*.42*esc,y-.087,.175,.04,tinta)
     }
-    ;['PLAZA','SEBASTIÁN','PAGADOR'].forEach(aviso(10.139,1.937,3))
-    flecha(W-1.799,true)
+    ;['PLAZA','SEBASTIÁN','PAGADOR'].forEach(aviso(sx(10.139),1.937,3))
+    flecha(W-1.42,true)
   }
 }
 
