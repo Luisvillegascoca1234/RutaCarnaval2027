@@ -1,0 +1,438 @@
+import * as T from 'three'
+import { isPhone } from './gpuMemory'
+import { random } from './path'
+import { laminaHojas, laminaSuelo, manchaSuelo } from './jardineriaLaminas'
+
+// Todo lo bajo que crece en Oruro: arbustos, setos y bolas recortadas, matas,
+// flores, cactus, agaves, césped y tierra. Una malla y un material por celda:
+// primero los cuerpos opacos, que dan la sombra, y detrás las hojas sueltas.
+const { sin, cos, PI, hypot, max, min, abs, floor, ceil, round, sqrt } = Math
+const TAU = 2 * PI
+const SUELO = 100
+const color = new T.Color()
+
+// Columna y fila de cada dibujo en la lámina de cuatro por cuatro.
+const LAMINA = {
+  cipres: [0, 0], hojaMata: [1, 0], ramaCipres: [2, 0], ramaCipres2: [3, 0],
+  brote: [0, 1], brote2: [1, 1], brote3: [2, 1], broteFino: [3, 1],
+  cesped: [0, 2], cesped2: [1, 2], paja: [2, 2], paja2: [3, 2],
+  flores: [0, 3], rosas: [1, 3], cactus: [2, 3],
+}
+const casilla = ([c, f]) => [c / 4 + 0.003, 0.75 - f / 4 + 0.003, 0.244]
+const madera = [0.753, 0.128, 0.119], penca = [0.878, 0.128, 0.119], seca = [0.753, 0.003, 0.119], lisa = [0.9, 0.04, 0.05]
+
+// Tonos medidos sobre las fotos: oliva y ciprés oscuro, nunca verde de selva.
+const ESPECIES = {
+  cipres: { cuerpo: 'cipres', ramas: ['ramaCipres', 'ramaCipres2'], tonos: [0xa19f80, 0x979878, 0xa9a481, 0x92946f], largo: 0.13, ancho: 0.11, lejos: 34, cerca: 90, tumbado: 1.25, hueco: 0.93 },
+  ligustro: { cuerpo: 'hojaMata', ramas: ['brote', 'brote2', 'brote3'], tonos: [0xafae8e, 0xb7b38f, 0xa5a789, 0xb9b594], largo: 0.24, ancho: 0.19, lejos: 26, cerca: 44, tumbado: 1.05, hueco: 0.86 },
+  boj: { cuerpo: 'hojaMata', ramas: ['broteFino', 'brote3'], tonos: [0xa9ab8a, 0xb2b290, 0x9fa488], largo: 0.15, ancho: 0.15, lejos: 34, cerca: 60, tumbado: 1.1, hueco: 0.9 },
+  tola: { cuerpo: 'cipres', ramas: ['broteFino', 'ramaCipres'], tonos: [0xaea68a, 0xa39f86, 0xb9ae93], largo: 0.2, ancho: 0.16, lejos: 20, cerca: 16, tumbado: 0.7, hueco: 0.84 },
+}
+
+// Bajo la tijera los brotes largos quedan a medio crecer.
+const especieLarga = (esp) => esp.largo > 0.22
+const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const unidad = (a) => {
+  const l = hypot(...a) || 1
+  return [a[0] / l, a[1] / l, a[2] / l]
+}
+
+export class Vivero {
+  p = []
+  n = []
+  c = []
+  u = []
+  i = []
+  hojas = []
+  cerca = []
+  punto(p, n, r, g, b, u, v) {
+    this.p.push(p[0], p[1], p[2])
+    this.n.push(n[0], n[1], n[2])
+    this.c.push(r, g, b)
+    this.u.push(u, v)
+    return this.p.length / 3 - 1
+  }
+
+  // Lo menudo sólo existe en el nivel de detalle cercano.
+  alAcercarse(dibujar) {
+    this.cerca.push(dibujar)
+  }
+
+  // Lámina curva de una hoja, un brote o una mata: nace en el pie, sigue la
+  // dirección y cae por su peso. La luz viene de la normal del conjunto.
+  lamina(pie, dir, largo, ancho, giro, normal, [u0, v0, l], tono, { caida = 0, tramos = 1, abajo = 0.62, punta = 1, traves } = {}) {
+    const lado = unidad(cruz(dir, abs(dir[1]) > 0.96 ? [1, 0, 0] : [0, 1, 0]))
+    const otro = cruz(dir, lado), cg = cos(giro), sg = sin(giro)
+    const w = [0, 1, 2].map((k) => (traves ? traves[k] : lado[k] * cg + otro[k] * sg) * ancho * 0.5)
+    let previo = -1
+    for (let k = 0; k <= tramos; k++) {
+      const t = k / tramos, s = largo * t, baja = caida * largo * t * t, f = abajo + (1.12 - abajo) * t
+      const q = [pie[0] + dir[0] * s, pie[1] + dir[1] * s - baja, pie[2] + dir[2] * s]
+      const e = 1 + (punta - 1) * t, v = v0 + l * t
+      const a = this.punto([q[0] - w[0] * e, q[1] - w[1] * e, q[2] - w[2] * e], normal, tono[0] * f, tono[1] * f, tono[2] * f, u0, v)
+      this.punto([q[0] + w[0] * e, q[1] + w[1] * e, q[2] + w[2] * e], normal, tono[0] * f, tono[1] * f, tono[2] * f, u0 + l, v)
+      if (previo >= 0) this.hojas.push(previo, previo + 1, a + 1, previo, a + 1, a)
+      previo = a
+    }
+  }
+
+  // Cuerpo cerrado entre esfera y caja, algo irregular. `forma` 2 es una
+  // bola; 5, un dado de cantos blandos. Los lados largos repiten el dibujo.
+  cuerpo(centro, medio, forma, giro, tile, tono, { rugoso = 0.05, semilla = 1, n = 3, oscuro = 0.5, base = -1 } = {}) {
+    const [u0, v0, l] = tile, cg = cos(giro), sg = sin(giro)
+    const caras = [[0, 1, 2, 1], [0, 1, 2, -1], [2, 1, 0, 1], [2, 1, 0, -1], [0, 2, 1, 1]]
+    for (const [a, b, c, signo] of caras) {
+      const na = max(1, min(14, round(medio[a] / max(0.3, min(medio[b], medio[c]))))), pasos = n * na
+      for (let q = 0; q < na; q++) {
+        const inicio = this.p.length / 3
+        const filas = n
+        for (let j = 0; j <= filas; j++) for (let i = 0; i <= n; i++) {
+          const d = [0, 0, 0]
+          d[a] = -1 + (2 * (q * n + i)) / pasos
+          d[b] = -1 + (2 * j) / filas
+          d[c] = signo
+          // Con lados largos el redondeo sólo afecta a los extremos.
+          const borde = na > 1 ? Math.sign(d[a]) * max(0, 1 - (1 - abs(d[a])) * na) : d[a]
+          const e = [d[0], d[1], d[2]]
+          e[a] = borde
+          const m = (abs(e[0]) ** forma + abs(e[1]) ** forma + abs(e[2]) ** forma) ** (1 / forma)
+          const o = [e[0] / m, e[1] / m, e[2] / m]
+          let normal = unidad(o.map((x, k) => (Math.sign(x) * abs(x) ** (forma - 1)) / medio[k]))
+          if (na > 1) o[a] = d[a] - (borde - borde / m) / na
+          const bulto = 1 + rugoso * (sin(o[0] * 5.1 + semilla) + sin(o[1] * 4.3 + semilla * 1.7) + sin(o[2] * 5.7 + semilla * 2.3)) * 0.6
+          const x = o[0] * medio[0] * (na > 1 && a === 0 ? 1 : bulto), y = max(base, o[1]) * medio[1] * bulto, z = o[2] * medio[2] * (na > 1 && a === 2 ? 1 : bulto)
+          const f = oscuro + (1 - oscuro) * (0.5 + 0.5 * o[1])
+          normal = [normal[0] * cg + normal[2] * sg, normal[1], -normal[0] * sg + normal[2] * cg]
+          this.punto([centro[0] + x * cg + z * sg, centro[1] + y, centro[2] - x * sg + z * cg], normal,
+            tono[0] * f, tono[1] * f, tono[2] * f, u0 + (l * i) / n, v0 + (l * j) / filas)
+        }
+        for (let j = 0; j < filas; j++) for (let i = 0; i < n; i++) {
+          const k = inicio + j * (n + 1) + i
+          this.i.push(k, k + 1, k + n + 2, k, k + n + 2, k + n + 1)
+        }
+      }
+    }
+  }
+
+  // Hojas que asoman por toda la superficie de un cuerpo y rompen su silueta.
+  // `parte` dice cuántas por metro cuadrado; las de cerca completan el follaje.
+  pelo(centro, medio, forma, giro, esp, tonos, densidad, r, talla = 1) {
+    const cg = cos(giro), sg = sin(giro)
+    const area = 4 * (medio[0] * medio[1] + medio[1] * medio[2] + 0.7 * medio[0] * medio[2]) * (forma > 3 ? 1.6 : 1.05)
+    const total = max(6, round(area * densidad))
+    const [A, B, C] = [medio[1] * medio[2], 0.8 * medio[0] * medio[2], medio[0] * medio[1]]
+    for (let k = 0; k < total; k++) {
+      // Reparto por el área de cada cara para no dejar calvas en los setos.
+      let o
+      if (forma > 3) {
+        const s = r() * (2 * A + B + 2 * C), a = 2 * r() - 1, b = 2 * r() - 1
+        o = s < 2 * A ? [s < A ? 1 : -1, a, b] : s < 2 * A + B ? [a, 1, b] : [a, b, s < 2 * A + B + C ? 1 : -1]
+        const e = [abs(o[0]), abs(o[1]), abs(o[2])].map((x, i) => max(0, 1 - (1 - x) * max(1, medio[i] / min(...medio))))
+        const m = (e[0] ** forma + e[1] ** forma + e[2] ** forma) ** (1 / forma)
+        o = o.map((x, i) => x - (Math.sign(x) * (e[i] - e[i] / m) * min(...medio)) / medio[i])
+      } else {
+        const y = 1 - 1.86 * ((k + r()) / total), a = k * 2.39996 + r(), q = sqrt(max(0, 1 - y * y))
+        o = [cos(a) * q, y, sin(a) * q]
+        const m = (abs(o[0]) ** forma + abs(o[1]) ** forma + abs(o[2]) ** forma) ** (1 / forma)
+        o = o.map((x) => x / m)
+      }
+      let n = unidad(o.map((x, i) => (Math.sign(x) * abs(x) ** (forma - 1)) / medio[i]))
+      const q = o.map((x, i) => x * max(medio[i] * (esp.hueco + 0.03), medio[i] - 0.035))
+      const P = [centro[0] + q[0] * cg + q[2] * sg, centro[1] + q[1], centro[2] - q[0] * sg + q[2] * cg]
+      n = [n[0] * cg + n[2] * sg, n[1], -n[0] * sg + n[2] * cg]
+      const t = unidad([r() - 0.5, r() * 0.9 - 0.12, r() - 0.5]), tum = esp.tumbado * (0.75 + 0.5 * r())
+      const dir = unidad([n[0] * 0.55 + t[0] * tum, n[1] * 0.55 + t[1] * tum + 0.1, n[2] * 0.55 + t[2] * tum])
+      const luz = unidad([n[0] + (r() - 0.5) * 0.5, n[1] + 0.32, n[2] + (r() - 0.5) * 0.5])
+      const largo = esp.largo * talla * (especieLarga(esp) ? 0.72 : 1) * (0.72 + 0.6 * r()), claro = (0.68 + 0.34 * (0.5 + 0.5 * o[1])) * (0.86 + 0.3 * r())
+      const tono = tonos[floor(r() * tonos.length)]
+      this.lamina(P, dir, largo, esp.ancho * talla * (0.8 + 0.4 * r()), r() * PI, luz,
+        casilla(LAMINA[esp.ramas[floor(r() * esp.ramas.length)]]), [tono[0] * claro, tono[1] * claro, tono[2] * claro], { abajo: 0.6 })
+    }
+  }
+
+  tallo(a, b, r0, r1, tono, lados = 4) {
+    const eje = unidad([b[0] - a[0], b[1] - a[1], b[2] - a[2]])
+    const x = unidad(cruz(eje, abs(eje[1]) > 0.96 ? [1, 0, 0] : [0, 1, 0])), z = cruz(eje, x)
+    const k0 = this.p.length / 3, l = hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    for (let k = 0; k <= lados; k++) {
+      const g = (k * TAU) / lados, n = [0, 1, 2].map((j) => x[j] * cos(g) + z[j] * sin(g))
+      for (const [q, w, v] of [[a, r0, 0], [b, r1, min(1, l * 2)]])
+        this.punto([q[0] + n[0] * w, q[1] + n[1] * w, q[2] + n[2] * w], n, ...tono, madera[0] + (madera[2] * k) / lados, madera[1] + madera[2] * v)
+      if (k < lados) this.i.push(k0 + 2 * k, k0 + 2 * k + 1, k0 + 2 * k + 3, k0 + 2 * k, k0 + 2 * k + 3, k0 + 2 * k + 2)
+    }
+  }
+
+  // Bola, cúpula o dado de tijera. `y` es el pie; el tallo asoma si `pie` > 0.
+  recortado(x, y, z, [rx, alto, rz], { especie = 'cipres', forma = 2.3, giro = 0, semilla = x * 7.3 + z * 3.1, pie = 0, talla = 1 } = {}) {
+    const esp = ESPECIES[especie], r = random(abs(round(semilla * 131)) + 7)
+    const base = tinte(esp.tonos[floor(r() * esp.tonos.length)], 0.9 + 0.2 * r())
+    const tonos = [base, matiz(base, 1.16, 0.96), matiz(base, 0.86, 1.02), matiz(base, 1.06, 0.8)]
+    const medio = [rx, alto / 2, rz], centro = [x, y + pie + alto / 2, z]
+    if (pie > 0.02) this.tallo([x, y - 0.03, z], [x, y + pie + alto * 0.3, z], 0.035 + rx * 0.05, 0.03, tinte(0x9a8468))
+    this.cuerpo(centro, medio.map((m) => max(m * esp.hueco, m - 0.05)), forma, giro, casilla(LAMINA[esp.cuerpo]), matiz(base, 0.95), { semilla: r() * 9, rugoso: forma > 3 ? 0.025 : 0.045, n: max(rx, alto / 2, rz) > 0.62 && forma < 5 ? 5 : 3 })
+    const s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
+    this.pelo(centro, medio, forma, giro, esp, tonos, esp.lejos, random(s1), talla)
+    this.alAcercarse((v) => v.pelo(centro, medio, forma, giro, esp, tonos, esp.cerca * (isPhone() ? 0.35 : 1), random(s2), talla))
+  }
+
+  // Seto entre dos puntos, con la tijera algo floja: ni la arista ni el
+  // costado son rectos del todo.
+  seto(a, b, ancho, alto, { especie = 'cipres', forma = 5, semilla = a[0] * 3.7 + a[2] * 5.3, talla = 1 } = {}) {
+    const l = hypot(b[0] - a[0], b[2] - a[2]), giro = Math.atan2(-(b[2] - a[2]), b[0] - a[0])
+    this.recortado((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, [l / 2, alto, ancho / 2], { especie, forma, giro, semilla, talla })
+  }
+
+  // Arbusto que abre en vaso desde varios pies, sin tijera: el de las
+  // jardineras de Potosí. Tres masas oscuras dentro y brotes hacia arriba.
+  vaso(x, y, z, alto, { ancho = alto * 0.92, especie = 'ligustro', semilla = x * 5.1 + z * 9.7, ralo = 0 } = {}) {
+    const esp = ESPECIES[especie], r = random(abs(round(semilla * 113)) + 3)
+    const base = tinte(esp.tonos[floor(r() * esp.tonos.length)], 0.92 + 0.2 * r())
+    const tonos = [base, matiz(base, 1.14, 0.92), matiz(base, 0.84, 1.05), matiz(base, 1.05, 0.78)]
+    const pies = 5 + floor(r() * 3), corteza = tinte(0xb09a7a), giro = r() * TAU, tallos = []
+    const esc = min(1.15, 0.62 + alto * 0.32)
+    for (let k = 0; k < pies; k++) {
+      const a = giro + (k * TAU) / pies + (r() - 0.5) * 0.7, abre = ancho * (0.2 + 0.2 * r())
+      const f = [x + cos(a) * 0.05 * alto, y - 0.02, z + sin(a) * 0.05 * alto]
+      const h = [x + cos(a) * abre, y + alto * (0.5 + 0.2 * r()), z + sin(a) * abre]
+      this.tallo(f, h, 0.02 * esc, 0.008, corteza, 3)
+      tallos.push([f, h, a])
+    }
+    for (let k = 0; k < 3; k++) {
+      const a = giro + k * 2.1 + r(), d = ancho * 0.12, s = ancho * (0.16 + 0.03 * r())
+      this.cuerpo([x + cos(a) * d, y + alto * (0.47 + 0.06 * k), z + sin(a) * d], [s, alto * (0.17 + 0.03 * r()), s], 2, r() * 6, casilla(LAMINA[esp.cuerpo]),
+        matiz(base, 0.7), { rugoso: 0.13, semilla: r() * 9, oscuro: 0.42 })
+    }
+    const brotes = (v, r, n) => {
+      for (let k = 0; k < n; k++) {
+        const [f, h, a0] = tallos[k % pies], t = 0.28 + 0.78 * sqrt(r()), a = a0 + (r() - 0.5) * 1.9
+        const fuera = ancho * 0.36 * r() ** 0.7 * t
+        const P = [x + (h[0] - x) * t * 0.55 + cos(a) * fuera, f[1] + (h[1] - f[1]) * t * (0.86 + 0.42 * r()), z + (h[2] - z) * t * 0.55 + sin(a) * fuera]
+        const abre = (0.12 + 0.66 * r()) * (0.45 + fuera / (0.3 * ancho)) + (1 - t) * 0.35
+        const dir = unidad([cos(a) * abre, 0.95, sin(a) * abre])
+        const e = [(P[0] - x) / ancho, (P[1] - y - alto * 0.42) / alto, (P[2] - z) / ancho]
+        const n1 = unidad([e[0] * 1.7 + (r() - 0.5) * 0.4, e[1] + 0.5, e[2] * 1.7 + (r() - 0.5) * 0.4])
+        const claro = (0.58 + 0.5 * min(1, (P[1] - y) / alto)) * (0.84 + 0.32 * r()), tono = tonos[floor(r() * 4)]
+        const sube = min(1, (y + alto * 1.02 - P[1]) / (alto * 0.3))
+        const largo = esp.largo * esc * (1.15 + 0.6 * r()) * max(0.45, sube)
+        v.lamina(P, dir, largo, esp.ancho * esc * (1 + 0.4 * r()), r() * PI, n1, casilla(LAMINA[esp.ramas[floor(r() * esp.ramas.length)]]),
+          tono.map((q) => q * claro), { caida: 0.08 * r(), abajo: 0.55 })
+      }
+    }
+    const cuantos = (1 - ralo) * (54 + 46 * ancho * alto), s1 = floor(r() * 1e6), s2 = floor(r() * 1e6)
+    brotes(this, random(s1), round(cuantos))
+    this.alAcercarse((v) => brotes(v, random(s2), round(cuantos * (isPhone() ? 0.35 : 1.1))))
+  }
+
+  // Mata de hierba o de paja brava: láminas en abanico desde el mismo pie.
+  mata(x, y, z, alto, { paja = false, hojas = paja ? 9 : 3, tono = paja ? 0xcfc4a2 : 0xaeb08a, r = random(abs(round((x * 17 + z * 31) * 10))) } = {}) {
+    const base = tinte(tono, 0.85 + 0.3 * r()), g = r() * TAU
+    const dibujos = paja ? [LAMINA.paja, LAMINA.paja2] : [LAMINA.cesped, LAMINA.cesped2]
+    for (let k = 0; k < hojas; k++) {
+      const a = g + (k * TAU) / hojas + (r() - 0.5) * 0.6, abre = paja ? 0.15 + 0.5 * r() : 0.08 + 0.16 * r()
+      const dir = unidad([cos(a) * abre, 1, sin(a) * abre]), f = 0.85 + 0.3 * r()
+      this.lamina([x + cos(a) * alto * 0.06, y - 0.012, z + sin(a) * alto * 0.06], dir, alto * (0.8 + 0.35 * r()), alto * (paja ? 0.95 : 1.5), paja ? (r() - 0.5) * 0.8 + PI / 2 * (k % 2) : r() * 0.5,
+        unidad([cos(a) * 0.25, 1, sin(a) * 0.25]), casilla(dibujos[k % 2]), base.map((q) => q * f), { caida: paja ? 0.16 : 0.05, tramos: paja ? 2 : 1, abajo: 0.5 })
+    }
+  }
+
+  // Macizo bajo de flor: un cojín de hoja menuda con las corolas encima,
+  // vueltas hacia fuera. Los rosales llevan menos flores y más grandes.
+  flores(x, y, z, radio, alto, tono, { semilla = x * 3 + z * 7, rosas = false, densidad = 1 } = {}) {
+    const r = random(abs(round(semilla * 97)) + 5), esp = ESPECIES.boj, base = tinte(0xb4b795, 0.9 + 0.2 * r())
+    const tonos = [base, matiz(base, 1.15, 0.9), matiz(base, 0.82, 1.05)], flor = tinte(tono)
+    const centro = [x, y + alto * 0.34, z], medio = [radio, alto * 0.52, radio]
+    this.cuerpo(centro, [radio * 0.8, alto * 0.4, radio * 0.8], 2, r() * 6, casilla(LAMINA.hojaMata), matiz(base, 0.75), { rugoso: 0.1, semilla: r() * 9, oscuro: 0.45 })
+    this.pelo(centro, medio, 2, 0, esp, tonos, 60, r, 1.05)
+    const n = max(3, round(radio * radio * (rosas ? 70 : 120) * densidad))
+    for (let k = 0; k < n; k++) {
+      const h = 1 - 0.86 * ((k + r()) / n), a = k * 2.39996 + r(), q = sqrt(1 - h * h), N = unidad([cos(a) * q + (r() - 0.5) * 0.4, h + 0.15, sin(a) * q + (r() - 0.5) * 0.4])
+      const dir = unidad(cruz(N, [cos(k * 5), 0.2, sin(k * 5)])), s = (rosas ? 0.15 : 0.155) * (0.8 + 0.5 * r()), f = 0.66 + 0.3 * r()
+      const w = radio * 0.98 + 0.03, P = [x + cos(a) * q * w - dir[0] * s / 2, centro[1] + h * (medio[1] + 0.045) - dir[1] * s / 2, z + sin(a) * q * w - dir[2] * s / 2]
+      this.lamina(P, dir, s, s, 0, unidad([N[0], N[1] + 0.3, N[2]]), casilla(rosas ? LAMINA.rosas : LAMINA.flores), flor.map((c) => c * f), { abajo: 0.95, traves: cruz(N, dir) })
+    }
+  }
+
+  // Cardón: columna acanalada de cabeza redonda, con brazos que doblan.
+  cactus(x, y, z, alto, { radio = 0.075 + alto * 0.028, brazos = 2, giro = x + z, tono = 0xa9b09a } = {}) {
+    const [u0, v0, l] = casilla(LAMINA.cactus), base = tinte(tono), lomos = 9
+    const columna = (tramos, eje, r0, cierra) => {
+      const inicio = this.p.length / 3, m = lomos * 2, n = eje.length
+      let largo = 0
+      for (let j = 0; j < n; j++) {
+        if (j) largo += hypot(...[0, 1, 2].map((k) => eje[j][k] - eje[j - 1][k]))
+        const t = unidad([0, 1, 2].map((k) => eje[min(n - 1, j + 1)][k] - eje[max(0, j - 1)][k]))
+        const a = unidad(cruz(t, abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), b = cruz(t, a)
+        const c = cierra(tramos[j]), f = 0.75 + (0.35 * j) / n
+        for (let k = 0; k <= m; k++) {
+          const g = (k * TAU) / m, w = r0 * c * (k % 2 ? 0.8 : 1), q = [0, 1, 2].map((s) => a[s] * cos(g) + b[s] * sin(g))
+          this.punto([0, 1, 2].map((s) => eje[j][s] + q[s] * w), unidad(q.map((s, i) => s * (0.25 + c) + t[i] * (1 - c))), base[0] * f, base[1] * f, base[2] * f,
+            u0 + (l * k) / m, v0 + l * abs(((largo * 1.7) % 2) - 1))
+          if (j && k) {
+            const d = inicio + j * (m + 1) + k
+            this.i.push(d - m - 2, d - m - 1, d, d - m - 2, d, d - 1)
+          }
+        }
+      }
+    }
+    const cabeza = (t) => (t < 0.86 ? 0.88 + 0.12 * sin(t * 3.4) : sqrt(max(0.002, 1 - ((t - 0.86) / 0.14) ** 2)))
+    const T0 = [0, 0.2, 0.42, 0.62, 0.78, 0.88, 0.94, 0.98, 1]
+    columna(T0, T0.map((t) => [x, y + alto * t, z]), radio, cabeza)
+    for (let k = 0; k < brazos; k++) {
+      const a = giro + k * 2.5, h = alto * (0.34 + 0.13 * k), s = radio * 2.5, sube = alto * (0.34 - 0.06 * k)
+      const e = [[0, 0], [0.55, 0.02], [0.92, 0.12], [1, 0.3], [1, 0.6], [1, 0.84], [1, 0.95], [1, 1]]
+      columna([0, 0.1, 0.2, 0.4, 0.7, 0.88, 0.97, 1], e.map(([d, v]) => [x + cos(a) * s * d, y + h + sube * v, z + sin(a) * s * d]), radio * 0.72, cabeza)
+    }
+  }
+
+  // Roseta de pencas acanaladas, con las secas caídas al pie.
+  agave(x, y, z, radio, { tono = 0xaeb3a2, semilla = x * 11 + z, hojas = 20 } = {}) {
+    const r = random(abs(round(semilla * 53)) + 11), base = tinte(tono, 0.92 + 0.16 * r())
+    for (let k = 0; k < hojas; k++) {
+      const q = k / hojas, a = k * 2.39996, alza = 0.12 + 1.25 * q ** 0.8, largo = radio * (1.08 - 0.32 * q) * (0.9 + 0.2 * r()), w = radio * 0.115 * (1.1 - 0.3 * q)
+      const vieja = k < 3, [u0, v0, l] = vieja ? seca : penca, d = [cos(a), sin(a)], lado = [-sin(a), cos(a)], f0 = 0.55 + 0.45 * q
+      const inicio = this.p.length / 3
+      for (let j = 0; j <= 4; j++) {
+        const t = j / 4, c = alza * (1 - 0.34 * t) - (vieja ? 0.25 : 0), s = largo * t
+        const e = w * (t < 0.3 ? 0.72 + t : 1.02 * (1 - ((t - 0.3) / 0.7) ** 1.7)) + 0.002
+        const cx = x + d[0] * (0.05 * radio + s * cos(c)), cz = z + d[1] * (0.05 * radio + s * cos(c)), cy = max(y + 0.02, y + 0.06 * radio + s * sin(c))
+        const f = f0 * (0.72 + 0.4 * t), N = [d[0] * -sin(c) * 0.5, 1, d[1] * -sin(c) * 0.5]
+        for (const m of [-1, 0, 1]) this.punto([cx + lado[0] * e * m, cy + (m ? e * 0.42 : 0), cz + lado[1] * e * m], unidad([N[0] - lado[0] * m * 0.6, 1, N[2] - lado[1] * m * 0.6]), base[0] * f, base[1] * f, base[2] * f, u0 + (l * (m + 1)) / 2, v0 + l * t)
+        if (j) for (const m of [0, 1]) {
+          const b = inicio + j * 3 + m
+          this.i.push(b - 3, b - 2, b + 1, b - 3, b + 1, b)
+        }
+      }
+    }
+  }
+
+  // Suelo de jardín. El fragmento funde césped y tierra con el ruido de la
+  // lámina: el vértice sólo dice cuánto se pisa (0 césped, 1 tierra), cuánto
+  // se seca y cuánta luz recibe.
+  tierra(puntos, caras, { desgaste = 0.25, seco = 0.4, luz = 1 } = {}) {
+    const k = this.p.length / 3
+    for (const p of puntos) {
+      const w = typeof desgaste === 'function' ? desgaste(p) : desgaste
+      this.punto(p, [0, 1, 0], max(0, min(1, w)), 0.5 * luz, seco, SUELO, 0)
+    }
+    for (const [a, b, c] of caras) {
+      const [A, B, C] = [puntos[a], puntos[b], puntos[c]]
+      const arriba = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]) > 0
+      if (arriba) this.hojas.push(k + a, k + b, k + c)
+      else this.hojas.push(k + a, k + c, k + b)
+    }
+  }
+
+  // Hierba suelta sobre un suelo ya puesto, donde la tierra no asoma.
+  hierba(puntos, caras, { desgaste = 0.25, seco = 0.4, densidad = 3.5, alto = 0.085, maleza = 0.02 } = {}) {
+    this.alAcercarse((v) => {
+      const factor = isPhone() ? 0.3 : 1
+      for (const [a, b, c] of caras) {
+        const [A, B, C] = [puntos[a], puntos[b], puntos[c]]
+        const area = abs((B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0])) / 2
+        const r = random(abs(round((A[0] * 7 + B[2] * 13 + C[0] * 3) * 10)) + 1)
+        const n = min(900, floor(area * densidad * factor + r()))
+        for (let k = 0; k < n; k++) {
+          let s = r(), t = r()
+          if (s + t > 1) [s, t] = [1 - s, 1 - t]
+          const P = [0, 1, 2].map((q) => A[q] + (B[q] - A[q]) * s + (C[q] - A[q]) * t)
+          const w = pisado(typeof desgaste === 'function' ? desgaste(P) : desgaste, P[0], P[2])
+          if (w > 0.2 + 0.5 * r()) continue
+          const alta = r() < maleza, h = alto * (0.65 + 0.8 * r()) * (alta ? 2.1 : 1), a = r() * TAU, f = 0.8 + 0.3 * r()
+          const sec = r() < seco * 0.6, tono = tinte(sec ? 0xc2b495 : [0xa29f7e, 0xaca784, 0x98987a][k % 3], f)
+          for (let j = 0; j < 3; j++) {
+            const g = a + j * 2.1 + r() * 0.5, ab = 0.35 + 0.7 * r()
+            v.lamina([P[0], P[1] - 0.006, P[2]], unidad([cos(g) * ab, 1, sin(g) * ab]), h * (0.8 + 0.4 * r()), h * 1.25, (r() - 0.5) * 0.5, [0, 1, 0], casilla(k % 2 ? LAMINA.cesped : LAMINA.cesped2), tono, { abajo: 0.7, caida: 0.12 })
+          }
+        }
+      }
+    })
+  }
+
+  mesh(material) {
+    const g = new T.BufferGeometry(), sombra = this.i.length
+    g.setIndex(this.i.concat(this.hojas))
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3))
+    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
+    const mesh = new T.Mesh(g, material)
+    mesh.name = 'Jardín'
+    mesh.receiveShadow = true
+    mesh.castShadow = sombra > 0
+    // La sombra la da el cuerpo opaco; las hojas sueltas saldrían como tarjetas.
+    mesh.onBeforeShadow = () => g.setDrawRange(0, sombra)
+    mesh.onAfterShadow = () => g.setDrawRange(0, Infinity)
+    return mesh
+  }
+}
+
+function tinte(hex, f = 1) {
+  color.set(hex)
+  return [color.r * f, color.g * f, color.b * f]
+}
+// Más claro o más oscuro, y más o menos azulado.
+const matiz = ([r, g, b], f, frio = 1) => [r * f, g * f, b * f * frio]
+
+// Cuánta tierra asoma en un punto: la misma cuenta que hace el fragmento.
+export function pisado(w, x, z) {
+  const m = manchaSuelo(x * 0.121, z * 0.121) * 0.62 + manchaSuelo(z * 0.41 + 3.1, x * 0.41) * 0.38
+  const t = max(0, min(1, (w + (m - 0.5) * 1.25 - 0.36) / 0.28))
+  return t * t * (3 - 2 * t)
+}
+
+let compartido = null
+let usos = 0
+export function tomarVerde() {
+  usos++
+  if (compartido) return compartido
+  const hojas = laminaHojas(isPhone() ? 0.5 : 1), suelo = laminaSuelo(isPhone() ? 256 : 512)
+  const mat = new T.MeshLambertMaterial({ vertexColors: true, map: hojas, alphaTest: 0.42, side: T.DoubleSide, alphaToCoverage: true })
+  mat.userData.suelo = suelo
+  const lado = isPhone() ? 512 : 1024
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.laminaSuelo = { value: suelo }
+    s.vertexShader = 'varying vec3 enMundo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nenMundo=(modelMatrix*vec4(position,1.)).xyz;')
+    s.fragmentShader = 'varying vec3 enMundo;\nuniform sampler2D laminaSuelo;\n' + s.fragmentShader
+      .replace('#include <color_fragment>', '')
+      .replace('#include <map_fragment>', `
+      vec2 uvX=dFdx(vMapUv),uvY=dFdy(vMapUv);
+      vec2 q=enMundo.xz,qX=dFdx(q),qY=dFdy(q);
+      if(vMapUv.x>50.){
+        vec3 a=textureGrad(laminaSuelo,q*.61,qX*.61,qY*.61).rgb;
+        vec3 b=textureGrad(laminaSuelo,vec2(q.y,-q.x)*.271+.37,qX.yx*.271,qY.yx*.271).rgb;
+        float m1=textureGrad(laminaSuelo,q*.121,qX*.121,qY*.121).b,m2=textureGrad(laminaSuelo,q.yx*.41+vec2(3.1,0.),qX.yx*.41,qY.yx*.41).b;
+        float m=m1*.62+m2*.38;
+        float briznas=mix(a.r,b.r,.34),grano=mix(a.g,b.g,.4);
+        float w=smoothstep(.36,.64,vColor.r+(m-.5)*1.25+(.5-briznas)*.34);
+        float sequia=smoothstep(.2,.85,vColor.b*.9+(m2-.5)*.9+(b.r-.5)*.5);
+        vec3 verde=mix(vec3(.045,.052,.018),vec3(.27,.275,.112),briznas*briznas*1.2);
+        vec3 paja=mix(vec3(.085,.062,.027),vec3(.44,.345,.165),briznas*briznas*1.1);
+        vec3 hierba=mix(verde,paja,sequia*.8);
+        vec3 tierra=mix(vec3(.09,.06,.037),vec3(.36,.268,.18),grano)*(.82+.36*m1);
+        tierra=mix(tierra,paja*.8,.22*smoothstep(.62,.8,b.r));
+        diffuseColor.rgb=mix(hierba,tierra,w)*vColor.g*2.;
+      }else{
+        vec4 h=textureGrad(map,vMapUv,uvX,uvY);
+        // Al alejarse, el promedio de la lámina adelgaza las hojas: se compensa.
+        float nivel=max(0.,.5*log2(max(dot(uvX,uvX),dot(uvY,uvY))*${lado * lado}.));
+        h.a*=1.+.27*min(nivel,4.);
+        // La hierba suelta se retira poco a poco antes de que su celda pierda el detalle.
+        if(vMapUv.y>.25&&vMapUv.y<.5&&vMapUv.x<.5)h.a*=1.-smoothstep(${isPhone() ? '26.,52.' : '48.,92.'},distance(enMundo,cameraPosition));
+        diffuseColor.rgb*=h.rgb*vColor.rgb;
+        diffuseColor.a*=h.a;
+      }`)
+      .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
+  }
+  mat.customProgramCacheKey = () => 'jardin-v1-' + lado
+  return (compartido = mat)
+}
+export function soltarVerde(mat) {
+  if (!mat || mat !== compartido || --usos > 0) return
+  usos = 0
+  mat.map.dispose()
+  mat.userData.suelo.dispose()
+  mat.dispose()
+  compartido = null
+}
+
+export { lisa }
