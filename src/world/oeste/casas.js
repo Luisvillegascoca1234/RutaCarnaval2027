@@ -5,6 +5,7 @@ import { garabato } from '../potosiNorteCasas'
 import { tinte } from '../piezasBolivarEste'
 import { mata } from '../fachadasMurguiaColegios'
 import { isPhone } from '../gpuMemory'
+import { CHAPA, HIERRO, MADERA } from '../materia'
 import { ADOBE, CALAMINA, HORMIGON, LADRILLO, MORTERO, PIEDRA, ROCA, TEJA, TIERRA, cara } from './materia'
 
 // Casas de las laderas del oeste. Cada lote llega de tabla.js con su tipo,
@@ -65,7 +66,7 @@ export const pano = (g, a0, a1, y0, y1, c, d, tile) => g.panel((a0 + a1) / 2, (y
 export const piel = (g, a0, a1, y0, y1, c, d, clase) => { const q = g.sube ?? 0; if (y1 - y0 > .04 && a1 - a0 > .04) cara(g.pt(a0, y0 + q, d), g.pt(a1, y0 + q, d), g.pt(a1, y1 + q, d), g.pt(a0, y1 + q, d), c, clase) }
 const pielQuad = (g, p, q, s, t, c, clase, sube = 0) => { const y = (g.sube ?? 0) + sube; cara(...[p, q, s, t].map((v) => g.pt(v[0], v[1] + y, v[2])), c, clase) }
 // Ladrillo pardo de la ladera, uno por casa.
-const cocidos = [0xb27450, 0xa86a48, 0xb97f5a, 0xa57252]
+export const cocidos = [0xb27450, 0xa86a48, 0xb97f5a, 0xa57252]
 const revoques = { a: ADOBE, z: ADOBE, g: MORTERO }
 
 // Planta del cuerpo: en las esquinas se recorta por la bisectriz para no
@@ -85,8 +86,14 @@ export function planta(g, a0, a1, fondo) {
 }
 
 // Vanos ───────────────────────────────────────────────────────────────
+// La misma mano de dibujo con cada pieza marcada de su materia (../materia.js).
+const de = (g, m) => ({
+  panel: (a, y, d, b, h, c, tile) => g.panel(a, y, d, b, h, tile ? c : m | c, tile),
+  box: (a, y, d, b, h, f, c) => g.box(a, y, d, b, h, f, m | c),
+})
 export function porton(g, detalle, x, y0, b, h, c) {
-  const { panel, box } = g, y = y0 + h / 2
+  if (g.espia) return
+  const { panel, box } = de(g, CHAPA), y = y0 + h / 2
   if (!detalle) { panel(x, y, .066, b + .16, h + .1, sombra); panel(x, y - .02, .074, b, h - .04, c); panel(x, y0 + h * .82, .078, b, .05, tinte(c, .7)); return }
   const n = max(4, round(b / .3)), m = tinte(c, .74)
   for (let k = 1; k < n; k++) panel(x - b / 2 + k * b / n, y0 + h * .4, .08, .035, h * .78, m)
@@ -95,7 +102,8 @@ export function porton(g, detalle, x, y0, b, h, c) {
   box(x + .16, y0 + 1.05, .11, .05, .16, .05, 0xc8b98c)
 }
 export function puerta(g, detalle, x, y0, b, h, c) {
-  const { panel, box } = g, y = y0 + h / 2
+  if (g.espia) return
+  const { panel, box } = de(g, MADERA), y = y0 + h / 2
   if (!detalle) { panel(x, y, .066, b + .18, h + .12, sombra); panel(x, y, .074, b, h, c); return }
   const m = tinte(c, .72)
   for (const s of [-1, 1]) box(x + s * (b / 2 + .03), y, .08, .07, h + .06, .08, m)
@@ -104,7 +112,7 @@ export function puerta(g, detalle, x, y0, b, h, c) {
   box(x + b * .36, y0 + 1, .1, .04, .14, .05, 0xc9b27a)
 }
 function tienda(g, detalle, x, y0, b, h, c, abierta, r) {
-  const { panel } = g, y = y0 + h / 2
+  const { panel } = de(g, CHAPA), y = y0 + h / 2
   if (!detalle) { panel(x, y, .066, b + .14, h + .1, sombra); panel(x, y, .074, b, h, abierta ? 0xffffff : c, abierta ? 'abarrotes' : 'cortinaMetal'); return }
   if (abierta) for (const s of [-1, 1]) panel(x + s * b * .47, y, .1, .12, h, tinte(c, .8))
   panel(x, y0 + h + .02, .1, b + .1, .16, tinte(c, .7)); if (!abierta && r() < .3) garabato(g, x - b * .35, x + b * .3, y0 + 1.2, 0x3b3d45, .09)
@@ -114,7 +122,7 @@ function corredor(g, detalle, x, y0, b, h, marco, barra) {
   ventana(g, detalle, x, y0 + h / 2, min(1.5, b * .7), h, marco, 'visillo', .05, 2)
   if (!detalle) { caja(g, x - b / 2, x + b / 2, y0 - .22, y0 - .06, 0, .85, hormigon); pano(g, x - b / 2, x + b / 2, y0 - .06, y0 + .1, tinte(barra, 1.1), .84); return }
   g.railing(x, y0 - .02, .82, b, .88, barra)
-  for (const s of [-1, 1]) for (let k = .15; k < .8; k += .2) g.box(x + s * b / 2, y0 + .42, k, .03, .84, .03, barra)
+  for (const s of [-1, 1]) for (let k = .15; k < .8; k += .2) g.box(x + s * b / 2, y0 + .42, k, .03, .84, .03, HIERRO | barra)
 }
 // Anchos relativos de cada vano y su medida máxima en metros.
 const peso = { L: .9, P: 1.35, G: 1.7, D: .62, T: 1.15, A: 1.15, V: 1, W: 1.45, v: .6, B: 1.2, '.': .7, _: 1.4, R: 1, C: 1.3 }
@@ -345,7 +353,8 @@ const tramos = (W, paso) => { const n = max(1, round(W / paso)); return Array.fr
 // Mampostería de piedra sin labrar: cantos menudos y desiguales, rojizos,
 // sobre un mortero oscuro.
 const piedras = [0x8d715b, 0x9c8067, 0xae9477, 0x7b6250, 0xbda488, 0x957660, 0xa58c74, 0x86705f]
-const mortero = 0x7d6955, tonosPiedra = [0xa58a72, 0xa98f7c, 0x9c8672, 0xaf957c]
+const mortero = 0x7d6955
+export const tonosPiedra = [0xa58a72, 0xa98f7c, 0x9c8672, 0xaf957c]
 export function cantos(g, r, a0, a1, y0, y1, s) { piel(g, a0, a1, y0, y1, tonosPiedra[floor(r() * 4)], s, PIEDRA) }
 
 export function tapiaOe(g, detalle) {
@@ -399,6 +408,7 @@ export function muroOe(g, detalle) {
 
 // Corte de roca al pie de la avenida, con arbustos en las repisas.
 export function taludOe(g, detalle) {
+  if (g.espia) return
   const { W, p, quad } = g, o = p.oe, r = random(o.s), T = terreno(g), alto = o.n || 2.5, roca = alto >= 3, n = max(2, round(W / (roca ? 1.15 : 1.7))), F = roca ? 6 : 4, cae = roca ? .15 : .42
   const P = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: F + 1 }, (_, j) => { const f = j / F, borde = i === 0 || i === n ? 0 : 1; return [W * i / n + borde * (r() - .5) * .7, f * alto * (.86 + .28 * r()), -.1 - f * alto * cae - (j ? borde * r() * (roca ? .5 : .55) : 0)] }))
   const q = P.map((l, i) => l.map(([a, y, d]) => [a, T(W * i / n) - .15 + y, d])), rocas = roca ? [0x96785c, 0x7d624b, 0xad8e6d, 0x6a5341, 0x8c7360, 0xb79a78] : [0x9a8265, 0x87715a, 0xab9070, 0x7a6752, 0xa28b71]
