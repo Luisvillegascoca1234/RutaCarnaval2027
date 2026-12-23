@@ -30,7 +30,7 @@ const adobePortadaBalS = medido(9.6, 16.4, (e) => {
 
 // Casa blanca de dos cuerpos con franjas y hastial de color rojo teja.
 const rojiblancaBalS = medido(16.4, 23.8, (e) => {
-  const rojo = 0xb5514a, blanco = 0xeceae4, laja = 0x857c6c
+  const rojo = 0xb5514a, blanco = 0xdeddd7, laja = 0x857c6c
   e.caja(16.4, 20.4, 0, 6.6, -7, 0, blanco); e.caja(20.4, 23.8, 0, 4.1, -7, 0, blanco); e.cara([[20.4, 4.1, .004], [23.8, 4.1, .004], [22.1, 6.15, .004], [22.1, 6.15, .004]], rojo); e.cara([[20.4, 4.1, -7], [23.8, 4.1, -7], [22.1, 6.15, -7], [22.1, 6.15, -7]], blanco)
   for (const [p, y] of [[20.2, 3.9], [24, 3.9]]) { e.cara([[p, y, .5], [22.1, 6.3, .5], [22.1, 6.3, -7.2], [p, y, -7.2]], 0x9aa8a4); e.cara([[p, y - .28, .51], [22.1, 6, .51], [22.1, 6.34, .51], [p, y + .04, .51]], rojo); e.cara([[p, y - .04, 0], [22.1, 6.24, 0], [22.1, 6.24, .5], [p, y - .04, .5]], tinte(rojo, .75)) }
   e.caja(16.3, 20.4, 6.5, 6.72, -.3, .12, rojo); e.caja(16.4, 20.4, 2.95, 3.35, 0, .1, rojo); e.caja(16.4, 16.62, 0, 6.5, 0, .06, rojo); e.caja(20.4, 23.8, 2.45, 2.7, 0, .16, rojo); for (const s of [20.4, 23.55]) e.caja(s, s + .25, 0, 4, 0, .12, rojo)
@@ -58,7 +58,7 @@ const casonaArcosBalS = medido(23.8, 41.3, (e) => {
 const jardinRejaBalS = medido(41.3, 52.6, (e) => {
   const muro = 0xe3e1da, F = -4.2
   e.caja(43.2, 49, 0, 2.95, -9, F, muro); e.caja(43, 49.2, 2.95, 3.1, -9.2, F + .5, 0x4a4643); e.caja(49, 52.6, 0, 3, -9, F + 1.2, 0xc9c3b6); e.caja(41.3, 43.2, 0, 2.7, -8, F + 1.6, 0xb5a68f); e.cara([[41.2, 2.6, F + 2], [43.4, 2.6, F + 2], [43.4, 3.5, F - 2], [41.2, 3.5, F - 2]], 0xb9aba0)
-  e.en(F, (m) => { for (const [a, b] of [[43.9, 45.4], [46, 47.4]]) m.ventana(a, b, 1.4, 2.35, 0x3a3634, { hojas: 3, tile: 'cristal' }); m.puerta(47.8, 48.6, 2.4, 0x4d3029, { hojas: 1 }); m.pano(45.45, 45.95, 1.3, 2.3, 0xf2f1ec, .02) }); e.en(F + 1.2, (m) => { m.pano(49.3, 51.2, .1, 2.6, 0x7d4a38, .02, 'cochera') })
+  e.en(F, (m) => { for (const [a, b] of [[43.9, 45.4], [46, 47.4]]) m.ventana(a, b, 1.4, 2.35, 0x3a3634, { hojas: 3, tile: 'cristal' }); m.puerta(47.8, 48.6, 2.4, 0x4d3029, { hojas: 1 }); m.pano(45.45, 45.95, 1.3, 2.3, 0xdfdeda, .02) }); e.en(F + 1.2, (m) => { m.pano(49.3, 51.2, .1, 2.6, 0x7d4a38, .02, 'cochera') })
   e.cara([[41.3, .04, 0], [52.6, .04, 0], [52.6, .04, F], [41.3, .04, F]], 0x9b9688); e.laja(43.2, 48.9, .05, .55, 0x8f7f6b, 0x6d6152, .02); tapia(e, 43, 49.2, .5, 0x9b6250); verjaCorrida(e, 41.4, 49.2, .55, 1.95, 0x3d3a3a, -.16, .15); for (const s of [41.4, 43, 46, 49.2]) pie(e, s, 0, 2, -.17, 0x3d3a3a, .04); pie(e, 52.5, 0, 2.7, -.1, 0xbdb5a6, .1)
   for (const s of [44, 45.7, 47.4, 48.5]) mata(e.g, e.detalle, e.X(s), .45, -.9, .42, .75)
 })
@@ -80,7 +80,7 @@ const tapiaBajaBalS = medido(74, 76.9, (e) => { adobes(e, 74, 76.9, .4, 2.85, 0x
 
 // Esquina de Ballivián: planta alta anaranjada sobre gravilla y piedra careada.
 export const corteBallivian = 2.6
-const naranja = 0xcf7450, blanco = 0xebe8e0, altoNaranja = 6.2
+const naranja = 0xcf7450, blanco = 0xdedbd4, altoNaranja = 6.2
 const base = (e, a, b) => { e.trama(a, b, 1.05, 2.9, 0xcdc1ab, 'cemento', 1.4, 1.4, .01); zocaloJunta(e, a, b, .05, 1.05, 0x9d9382); e.pano(a, b, 2.9, altoNaranja, naranja, .008) }
 const tejas = (e, a, b, y = altoNaranja) => { e.cara([[a, y - .05, .4], [b, y - .05, .4], [b, y + .5, -1.4], [a, y + .5, -1.4]], teja); e.caja(a, b, y - .2, y - .05, 0, .3, blanco); e.fino(() => { for (let s = a + .1; s < b; s += .27) e.caja(s, s + .15, y - .1, y + .03, .1, .44, tinte(teja, 1.06)) }) }
 const naranjaMontesBalS = medido(76.9, 82.6, (e) => {
@@ -144,7 +144,7 @@ const cementoAguaBalS = medido(32.2, 43.4, (e) => {
   const verdoso = 0xa39c8a, gris = 0x988e82, F = -7
   e.caja(32.2, 34.5, 0, 4.5, F, 0, verdoso); e.caja(32.2, 34.5, 4.45, 4.58, F, .06, 0x8b8375); e.caja(34.5, 37, 0, 7.2, F, 0, verdoso); ladrillo(e, 34.5, 37, 6.95, 7.2, .012); e.caja(37, 43.4, 0, 7.4, F, 0, gris)
   for (const d of [.004, F]) e.cara([[37, 7.35, d], [43.4, 7.35, d], [43.4, 7.55, d], [37, 8.7, d]], gris); e.cara([[37, 7.3, 0], [37, 7.3, F], [37, 8.7, F], [37, 8.7, 0]], tinte(gris, .92)); e.cara([[36.9, 8.8, .12], [43.5, 7.65, .12], [43.5, 7.65, F], [36.9, 8.8, F]], 0x8d8a84); e.cara([[36.9, 8.66, .121], [43.5, 7.5, .121], [43.5, 7.65, .121], [36.9, 8.8, .121]], 0x6d6a64); e.trama(37, 43.4, .6, 7.3, 0xb3a99c, 'cemento', 3, 3, .01)
-  e.pano(33, 33.95, .1, 2.75, 0x2a2521, .016); e.puerta(33.05, 33.9, 2.6, 0x4a3a33, { hojas: 1 }); e.ventana(35.35, 36.4, 3.9, 5.05, 0x6d6253, { hojas: 2, cuadros: 2, tile: 'visillo' }); e.pano(35.45, 35.95, 3.95, 4.45, 0xe6e4dd, .13)
+  e.pano(33, 33.95, .1, 2.75, 0x2a2521, .016); e.puerta(33.05, 33.9, 2.6, 0x4a3a33, { hojas: 1 }); e.ventana(35.35, 36.4, 3.9, 5.05, 0x6d6253, { hojas: 2, cuadros: 2, tile: 'visillo' }); e.pano(35.45, 35.95, 3.95, 4.45, 0xdedcd5, .13)
   e.marco(38.7, 41.4, 5.85, 6.9, .1, 0xb9ab8c, .06, true); e.ventana(38.7, 41.4, 5.85, 6.9, 0x5a4a3e, { hojas: 4, tile: 'cortina' }); e.fino(() => e.pano(38.75, 41.35, 5.9, 6.85, 0x3f55a0, .05, 'cortina')); e.marco(39.2, 41.3, 2.5, 3.6, .08, 0x7a6a55, .05, true); e.ventana(39.2, 41.3, 2.5, 3.6, 0x4d3a2e, { hojas: 3, tile: 'visillo' }); e.fino(() => { for (let s = 39.25; s < 41.3; s += .17) e.pano(s, s + .025, 2.5, 3.6, 0xc9c6bc, .15) })
   e.base(() => { const r = e.g.r; for (let s = 37; s < 43.2; s += .55) e.caja(s, s + .35 + r() * .35, 0, .5 + r() * .8, 0, .06 + r() * .22, tinte(0x9a7f62, .85 + r() * .3)) }); e.garabato(41.6, 43.2, 1.95, 0x4a4643); e.garabato(35.6, 36.4, 2.5, 0x55504a)
 })
@@ -168,7 +168,7 @@ const litigioLargaBalS = medido(56.5, 78, (e) => {
   // Medianera de adobe que quedó en pie detrás.
   for (const d of [-4.6, -5]) { e.cara([[59.6, 4, d], [76, 4, d], [74.6, 5, d], [59.6, 7.3, d]], 0x9a785e) } e.cara([[59.6, 7.3, -4.6], [74.6, 5, -4.6], [74.6, 5, -5], [59.6, 7.3, -5]], 0xb08e70); e.caja(59.4, 59.8, 3, 7.4, -5.1, -4.5, 0x8f7057); e.caja(75, 77.4, 4, 5.6, -5, -4.6, 0x9a785e)
   e.laja(59.4, 78, .02, .45, 0x8f8069, 0x7a6d59, .02); manchas(e, [[60.7, 1.6, 1, .5, tierra], [61, 2.7, .4, .3, tierra], [64.6, 1.1, 1, .35, tierra], [63.9, 2.2, .35, .3, tierra], [66.1, 1.6, .5, .5, tierra], [68.6, 1.8, .7, .8, tierra], [69.2, .9, .9, .5, 0x94806a], [70.5, 1.6, .4, .9, tierra], [74.4, 1, 1.5, .5, tierra], [73.4, 2, .35, .25, tierra], [76.7, 2.3, .7, .6, tierra], [77.4, 1, .5, .6, 0x94806a], [70.3, 2.7, .3, .3, 0xb9c0c0]])
-  for (const [a, b, y, c] of [[61.9, 63.2, 2.75, 0x7a3434], [66.7, 67.7, 3, 0x2f6284], [71, 72.5, 2.75, 0x7d5544]]) { e.marco(a, b, .1, y, .12, 0x9a8a72, .05); e.pano(a, b, .1, y, 0x2d2520, .016); e.vano('tablas', a, b, .1, y - .35, c, { hojas: 2 }); e.pano(a + .05, b - .05, y - .28, y - .03, 0x8a9a94, .03, 'cristal') } e.pano(66.95, 67.45, 2.3, 2.85, 0xc9cfe0, .13)
+  for (const [a, b, y, c] of [[61.9, 63.2, 2.75, 0x7a3434], [66.7, 67.7, 3, 0x2f6284], [71, 72.5, 2.75, 0x7d5544]]) { e.marco(a, b, .1, y, .12, 0x9a8a72, .05); e.pano(a, b, .1, y, 0x2d2520, .016); e.vano('tablas', a, b, .1, y - .35, c, { hojas: 2 }); e.pano(a + .05, b - .05, y - .28, y - .03, 0x8a9a94, .03, 'cristal') } e.pano(66.95, 67.45, 2.3, 2.85, 0xc6ccdd, .13)
   litigio(e, 63.6, 2.95, .85); litigio(e, 73.1, 2.95, 1); for (const s of [63.35, 72.8]) e.pano(s, s + .22, 2.72, 2.82, 0x55504a, .03); e.garabato(57, 58.7, 1.75, 0xc9c0ae); e.fino(() => { for (let s = 60; s < 77.5; s += 1.4) { const y = s < 69.9 ? alto : 3.35; e.caja(s, s + .09, y - .28, y - .17, 0, .42, 0x6d5339) } })
 })
 const litigioMontesBalS = medido(78, 86, (e) => {

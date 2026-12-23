@@ -1,6 +1,7 @@
 import { random } from './path'
 import { tinte } from './piezasBolivarEste'
 import { isPhone } from './gpuMemory'
+import { prenda } from './prendas'
 import { balde, banquito, bolsa, botella, carton, estuche, golosinas, java, lata, panes, refrescos, ristra } from './generoCalle'
 
 // Lo que cada tienda saca a la puerta: la estampa del fondo sigue siendo la
@@ -8,7 +9,7 @@ import { balde, banquito, bolsa, botella, carton, estuche, golosinas, java, lata
 // rubro. Se dibuja sólo de cerca y nada pasa de 40 cm sobre la acera.
 const { cos, sin, PI, floor, max, min } = Math, lados = [-1, 1], fino = !isPhone()
 const una = (r, l) => l[floor(r() * l.length)]
-const telasRopa = [0x7d2f44, 0x2f4c78, 0xb9a27e, 0x406a58, 0x8a5a86, 0xd8d2c4, 0x2b2d33, 0xc25a4a, 0x5f86a8, 0xd9a24a, 0xb9476a, 0x3f7f8a]
+const telasRopa = [0x74384a, 0x3b5273, 0xb09c7d, 0x4c6b5c, 0x7d5d7a, 0xcbc5b8, 0x34363b, 0xad6153, 0x6c879f, 0xc29a55, 0xa3546c, 0x4d7a82]
 const plasticos = [0xb8433f, 0x2d6f9f, 0xcf9a3a, 0x3d7d57, 0xd8d3c4, 0xc06a35, 0xc66f92, 0x4aa0a8]
 
 // Dibujante de género sobre los ejes del alzado, centrado en (x, y0, z).
@@ -32,17 +33,9 @@ export function sobreMuro({ box, quad }, x = 0, y0 = 0, z = 0) {
   }
 }
 
-// Prendas en percha: cuerpo en dos paños, mangas, cuello y una franja.
-export function polera({ paño }, s, y, d, w, h, c, { manga = .42, franja, frente = 1 } = {}) {
-  const b = w * .3, q = (k, t, e = 0) => [s + k * w / 2, y - h * t, d + (e + (1 - Math.abs(k)) * .035) * frente]
-  for (const k of lados) {
-    const m = (a, b2, t0, t1, u0, u1, col, e) => k < 0 ? paño(q(-b2, t1, e), q(-a, u1, e), q(-a, u0, e), q(-b2, t0, e), col) : paño(q(a, u1, e), q(b2, t1, e), q(b2, t0, e), q(a, u0, e), col)
-    m(0, .62, .06, 1, .04, 1, tinte(c, k < 0 ? .9 : 1.04)); m(.6, 1.04, .16, manga, .05, manga + .07, tinte(c, k < 0 ? .8 : .92))
-    if (franja) m(0, .62, .34, .5, .34, .5, franja, .006)
-  }
-  if (fino) paño(q(-.2, .11, .008), q(.2, .11, .008), q(.24, .03, .008), q(-.24, .03, .008), tinte(c, .5))
-  void b
-}
+// Prendas en percha (prendas.js): el gancho sube 7,5 cm sobre `y`.
+export const polera = (g, s, y, d, w, h, c, { manga = .42, franja, frente = 1, semilla = Math.round(s * 97) } = {}) =>
+  prenda(g, s, y - .075, d, w, h, c, { tipo: manga > .6 ? 'chompa' : 'polera', franja, frente, semilla })
 export function pantalon({ paño }, s, y, d, w, h, c) {
   for (const k of lados) paño([s + k * w * .27 - w * .2, y - h, d + .015], [s + k * w * .27 + w * .2, y - h, d + .015], [s + k * w * .24 + w * .24, y, d + .02], [s + k * w * .24 - w * .24, y, d + .02], tinte(c, k < 0 ? .88 : 1.05))
   paño([s - w * .48, y - .06, d + .028], [s + w * .48, y - .06, d + .028], [s + w * .48, y, d + .028], [s - w * .48, y, d + .028], tinte(c, .6))
@@ -55,7 +48,8 @@ export function perchero(g, r, s0, s1, y, d, alto = .66) {
   const n = max(1, Math.round((s1 - s0) / .3))
   for (let i = 0; i < n; i++) {
     const s = s0 + (i + .5) * (s1 - s0) / n, w = min(.44, (s1 - s0) / n * 1.2), c = una(r, telasRopa), t = r(), e = d + .015 * (i % 2)
-    if (t < .62) polera(g, s, y, e, w, alto * (.85 + r() * .25), c, { manga: r() < .4 ? .8 : .4, franja: r() < .4 ? una(r, telasRopa) : undefined })
+    const tipo = t < .3 ? 'polera' : t < .45 ? 'chompa' : t < .62 ? 'camisa' : t < .7 ? 'vestido' : ''
+    if (tipo) prenda(g, s, y - .075, e + .05, w, alto * { polera: .88, chompa: .86, camisa: .98, vestido: 1.3 }[tipo], c, { tipo, franja: r() < .45 ? una(r, telasRopa) : undefined, semilla: Math.round(r() * 999) })
     else if (t < .84) pantalon(g, s, y, e, w * .72, alto * 1.35, una(r, [0x2c3f63, 0x3a4d74, 0x2b2d33, 0x6b5a45])); else pollera(g, s, y, e, w * 1.1, alto * .85, c)
   }
 }

@@ -10,7 +10,7 @@ import { lados, cal, hierro, tinte, pano, caja, zocalo, vano, hoja, recuadro, fa
 // Petot. Medidos sobre los alzados rectificados de las panorámicas de
 // agosto de 2015 (ver fuentes-centro.md). `a` va de izquierda a derecha
 // mirando desde la calle y d es positivo hacia ella.
-const ladrillo = 0xa8705a, hormigon = 0xb3aa9d, crema = 0xe9dfc8, blanco = 0xf1eee6
+const ladrillo = 0xa8705a, hormigon = 0xb3aa9d, crema = 0xded4bf, blanco = 0xdfdcd5
 const cristal = 0x5f6f79, visillo = 0xc9c8c0, tejas = 0xa9664b
 
 // Prisma de planta poligonal: P son los vértices [a, d] de su frente.
@@ -298,7 +298,7 @@ function persianasSuc(g, detalle) {
     volumen(g, lateral ? W - .3 : 0, lateral ? W : .3, 0, -.3, 0, 2.3, blanco)
     volumen(g, 0, W, 0, -.55, 2.3, 2.6, blanco)
     volumen(g, 0, W, 0, -.55, H - .75, H, blanco)
-    if (!lateral) { volumen(g, 0, 4.35, 0, -.55, 2.3, H, blanco); volumen(g, 12.1, W, 0, -.55, 0, H - .75, 0xe9e4d8); panel(2.2, 9.2, .012, .03, 1.2, 0xb9b4a8) }
+    if (!lateral) { volumen(g, 0, 4.35, 0, -.55, 2.3, H, blanco); volumen(g, 12.1, W, 0, -.55, 0, H - .75, 0xded9ce); panel(2.2, 9.2, .012, .03, 1.2, 0xb9b4a8) }
     const bordes = [0, ...ejes.flat(), W]
     for (let i = 0; i < bordes.length; i += 2) if (bordes[i + 1] - bordes[i] > .05) volumen(g, bordes[i], bordes[i + 1], .04, -.55, 2.3, H, blanco)
     for (const y of plantas) for (const [a0, a1] of ejes) {
@@ -363,7 +363,7 @@ function sillaresSuc(g, detalle) {
 // Edificio blanco de miradores quebrados que alternan de planta a planta,
 // ático ciego volado y antejardín de cactos tras una verja granate.
 function miradoresSuc(g, detalle) {
-  const { W, H, panel, box, line } = g, tiza = 0xf0ece4, junta = 0xa9a59d, marron = 0x5a3230, fondo = -1.7
+  const { W, H, panel, box, line } = g, tiza = 0xdfdbd4, junta = 0xa9a59d, marron = 0x5a3230, fondo = -1.7
   const base = .55, piso = (k) => 2.75 + k * 3.05
   const D = (P) => P.map(([a, d]) => [a, d + fondo])
   const alas = [[1.9, 7.2], [7.4, 13.8], [14, 19]]
@@ -556,9 +556,9 @@ function espejoSuc(g, detalle) {
   const { W, H, panel, mosaico, box } = g, salmon = 0xe2b48f, naranja = 0xd08a3e, azul = 0x2c5aa6, madera = 0x7a5636
   if (!detalle) {
     volumen(g, 0, W, 0, -9, 0, H, salmon)
-    volumen(g, 0, W, .95, 0, 6.6, H, 0xeedfc9)
+    volumen(g, 0, W, .95, 0, 6.6, H, 0xdfd1bc)
     for (const x of [0, W]) { const s = x ? 1 : -1; for (let k = 0; k < 4; k++) volumen(g, x - .02, x + .02 * (1 + (s > 0)), 0, -9, k * 2.6 + .1, k * 2.6 + 2.45, ladrillo) }
-    volumen(g, 0, W, 1, 0, 6.45, 6.65, 0xf3ead9)
+    volumen(g, 0, W, 1, 0, 6.45, 6.65, 0xdfd7c8)
     volumen(g, 0, W, 1.02, .9, 8.4, 8.55, madera); volumen(g, 0, W, 1.02, .9, 8.75, 8.85, madera)
     volumen(g, -.1, W + .1, 1.25, -9, H, H + .16, madera)
     pano(g, .1, .85, 4.7, 6.45, naranja, .02); pano(g, 7.1, W, 3.9, 6.45, naranja, .02)
@@ -634,7 +634,7 @@ function esmeraldaBap(g, detalle) {
 // Escuelita entre árboles: portón verde, verja sobre murete de piedra con
 // machones y el pabellón blanco de cuatro aguas al fondo del jardín.
 function jardinMur(g, detalle) {
-  const { W, box, panel } = g, verde = 0x2f8a55, piedra = 0xa58a78, claro = 0xe9ece4
+  const { W, box, panel } = g, verde = 0x2f8a55, piedra = 0xa58a78, claro = 0xdcded7
   const machones = [3.55, 6.9, 9.15, 11.4, 13.7, W - .25]
   if (!detalle) {
     suelo(g, 3.5, W, -.3, -7, .05, 0x7c8a54); suelo(g, 0, 3.4, -.2, -14, .05, 0x9b917e)
@@ -681,7 +681,7 @@ function dienteMur(g, detalle) {
       quad([a0, y0, .85], [a1, y1, .85], [a1, y1, -8], [a0, y0, -8], 0xd9cdb4)
       for (const [a, y] of [[a0, y0], [a1, y1]]) quad([a, 2.45, .75], [a, 2.45, -8], [a, y, -8], [a, y, .75], tiza)
     }
-    volumen(g, 3.2, 4.9, 0, -8, 2.45, H, 0xe3d9c0); volumen(g, 3.1, 5, .9, 0, H, H + .16, 0xd9b98a)
+    volumen(g, 3.2, 4.9, 0, -8, 2.45, H, 0xddd3bb); volumen(g, 3.1, 5, .9, 0, H, H + .16, 0xd9b98a)
     volumen(g, 3.2, 4.9, .75, 0, 2.4, 2.6, tiza); volumen(g, 3.2, 4.9, .75, .65, 2.6, 3.4, tiza)
   }
   hoja(g, detalle, .3, 2.75, 2.25, caoba, { marco: 0x33201f, hojas: 4 })
@@ -694,7 +694,7 @@ function dienteMur(g, detalle) {
 function balconMur(g, detalle) {
   const { W, H, box } = g, amarillo = 0xe9c98a, granate = 0x7c4038, blanca = 0xf2f0e9
   if (!detalle) {
-    volumen(g, 0, W, 0, -8, 0, 3.4, 0xeadfcb); volumen(g, 0, W, -1.1, -8, 3.4, H, amarillo)
+    volumen(g, 0, W, 0, -8, 0, 3.4, 0xded4c1); volumen(g, 0, W, -1.1, -8, 3.4, H, amarillo)
     volumen(g, 0, 4.4, .75, -1.1, 3.4, H, amarillo)
     pano(g, 0, W, 0, 1.35, granate, .014)
     volumen(g, 0, W, .85, 0, 3.25, 3.45, granate); volumen(g, -.1, W + .1, 1.05, -8.2, H, H + .26, 0xa04c40)
@@ -723,7 +723,7 @@ function pergolaMur(g, detalle) {
     // Aleta alta y casetones del remate.
     volumen(g, 2.2, 2.5, .75, -1.4, 5.9, 8.3, crema2); volumen(g, 2.5, 3.6, .1, -1.4, 6.4, 6.55, tiza)
     for (const x of [2.8, 3.4]) { panel(x, 6.1, .61, .36, .32, 0x4b433c) }
-    panel(7.9, 5.85, .61, 2, .36, 0x9a7f68); volumen(g, 5.8, W + .05, .7, .55, 5.4, 5.5, 0xddd8cc)
+    panel(7.9, 5.85, .61, 2, .36, 0x9a7f68); volumen(g, 5.8, W + .05, .7, .55, 5.4, 5.5, 0xdcd7cb)
     for (const [x, y] of [[2.1, 4.4], [2.1, 4.75], [2.1, 5.1], [5.2, 4], [5.2, 4.35], [5.2, 4.7]]) box(x, y, x < 3 ? .64 : .04, 1, .12, .1, 0x3f3a36)
     panel(7.8, 5.85, .62, .05, .36, tiza)
   }

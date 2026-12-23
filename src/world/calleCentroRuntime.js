@@ -3,6 +3,7 @@ import { plantaBaja, banderola } from './localesCentro'
 import { senalesFlores } from './senalesFlores'
 import { relieveVanos } from './relieveVanos'
 import { bocasTeja } from './bocasTeja'
+import { alSur } from './bordeSur'
 import { createRetryTracker } from './chunkLoader'
 import idsNoreste from './noreste/ids'
 import idsEste from './este/ids'
@@ -222,7 +223,7 @@ export function menudoCentro(g) {
   const { estilo } = g.p, propio = singulares[estilo]?.menudo
   const comun = () => {
     if (otros.has(styleToChunk[estilo])) return
-    const sur = g.w.z > 1389 + (g.w.x + 581) * 0.29
+    const sur = alSur(g.w)
     if (sur) bocasTeja(g)
     relieveVanos(g, calleCentro, !sur)
   }

@@ -1,3 +1,4 @@
+import { encalado } from './encalado'
 import { plataLeon } from './plataLeon'
 import { plataAvaroa } from './plataAvaroa'
 import { prediosPresidente } from './prediosPresidente'
@@ -74,7 +75,7 @@ import { montesMercado } from './montesMercado'
 import { mercadoBordes } from './mercadoBordes'
 import { caroSur } from './caroSur'
 import { hospitalSur } from './hospitalSur'
-import { medianerasSur } from './bordeSur'
+import { alSur, medianerasSur } from './bordeSur'
 import { camachoMercado } from './camachoMercado'
 import { caroCochabambaOeste } from './caroCochabambaOeste'
 import { plataMercado } from './plataMercado'
@@ -195,5 +196,6 @@ export function surveyedLots(ring,i,edge,seed) {
       m:n.meter,dist:n.dist,seed:(seed+14633*k)>>>0,
     }
   })
+  if(a) for(const w of lots) if(alSur(w)) w.front.color=encalado(w.front.color)
   return {lots,keep:j=>!!(keepStart && j<n || keepEnd && j>=edges.length-1-n)}
 }

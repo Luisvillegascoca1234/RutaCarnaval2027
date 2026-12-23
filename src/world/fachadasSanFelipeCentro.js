@@ -3,7 +3,7 @@ import { achaflanada, antepecho, C, calvas, cornisa, cubiertaEsquina, juntas, le
 
 // San Felipe entre Tarija y Potosí: consultorios, la torre de la clínica, la
 // casona verdegrís, la de piedra y la esquina azul. s=0 en Tarija.
-const blanco = 0xf0eee8, hierro = 0x2f3032, negro = 0x35322f
+const blanco = 0xdfddd8, hierro = 0x2f3032, negro = 0x35322f
 
 // ---------------------------------------------------- casa del alero negro
 const HA = 5.35, corteA = 2.2, marmol = 0xe9e6de
@@ -15,13 +15,13 @@ const aleroNegroSfeS = medido(-1.5, 10.2, (e) => {
   achaflanada(e, { ...o, H: HA, c: 0xe8e5de, fondo: 7, techo: null, dibuja: (m, L) => {
     murosAlero(m, 0, L); altaA(m, .35, 1.15)
     // Puerta de los consultorios con su reja plegada a un lado.
-    m.pano(1, L - .5, .05, 2.75, 0x2d2927, .03); m.pano(1.3, L - .75, .1, 2.6, 0x8a959a, .034, 'cristal'); m.fino(() => { m.vertical('ECOGRAFÍA', L - .28, .22, 2.08, .128, 0xb0323a, .06); m.pano(L - .4, L - .16, .16, 2.16, 0xf1efea, .04); m.pano(1.32, 1.72, .3, 2.2, 0x2f62a8, .045); m.vertical('RAYOS X', 1.52, .4, 2.1, .18, blanco, .055) }); rejaTijera(m, .78, 1.24, 2.7, 0x35332f, .1); m.caja(.9, L - .4, -.1, .12, 0, .35, 0xa79f92)
+    m.pano(1, L - .5, .05, 2.75, 0x2d2927, .03); m.pano(1.3, L - .75, .1, 2.6, 0x8a959a, .034, 'cristal'); m.fino(() => { m.vertical('ECOGRAFÍA', L - .28, .22, 2.08, .128, 0xb0323a, .06); m.pano(L - .4, L - .16, .16, 2.16, 0xdfddd9, .04); m.pano(1.32, 1.72, .3, 2.2, 0x2f62a8, .045); m.vertical('RAYOS X', 1.52, .4, 2.1, .18, blanco, .055) }); rejaTijera(m, .78, 1.24, 2.7, 0x35332f, .1); m.caja(.9, L - .4, -.1, .12, 0, .35, 0xa79f92)
   } })
   cubiertaEsquina(e, o); murosAlero(e, ini, 10.2)
   for (const [a, b] of [[2.6, 3.5], [5.15, 5.6], [6.4, 7.5], [8.4, 9.5]]) altaA(e, a, b)
   for (const [a, b] of [[2.7, 3.7], [5.15, 5.6]]) { e.ventana(a, b, 1.7, 2.65, 0x3a3531, { hojas: 2, tile: 'visillo', reja: 0x4a4643 }); e.caja(a - .1, b + .1, 1.56, 1.68, 0, .14, 0x9a5f43) }
   e.pano(6.6, 7.6, .08, 2.95, 0x37322e, .03); e.vano('porton', 6.9, 7.5, .1, 2.2, 0x8b8f8c, { hojas: 1, vidrio: .7, cuart: 1 }); e.caja(6, 7.8, 3.2, 3.36, 0, .5, 0xa1663f)
-  e.vertical('DENTISTA', 5.9, 1.45, 2.75, .13, 0x3a6fa5, .03); e.fino(() => { e.pano(1.55, 1.9, 2.1, 2.42, 0xf2f0ea, .03); e.linea(1.58, 2.32, 1.87, 2.32, .03, 0x6a7a8c, .034) }); e.caja(6.4, 7.4, .5, 1.85, .05, .12, 0x2a439a); e.pano(6.4, 7.4, 1.35, 1.85, 0xd6b93a, .124); e.texto('tigo', 6.5, 7.3, 1.05, .3, blanco, .13); e.texto('MONEY', 6.5, 7.3, .75, .16, blanco, .13)
+  e.vertical('DENTISTA', 5.9, 1.45, 2.75, .13, 0x3a6fa5, .03); e.fino(() => { e.pano(1.55, 1.9, 2.1, 2.42, 0xdfddd8, .03); e.linea(1.58, 2.32, 1.87, 2.32, .03, 0x6a7a8c, .034) }); e.caja(6.4, 7.4, .5, 1.85, .05, .12, 0x2a439a); e.pano(6.4, 7.4, 1.35, 1.85, 0xd6b93a, .124); e.texto('tigo', 6.5, 7.3, 1.05, .3, blanco, .13); e.texto('MONEY', 6.5, 7.3, .75, .16, blanco, .13)
   e.tienda(8.4, 9.5, 2.95, negro, 'celulares'); rejaTijera(e, 8.36, 8.62, 2.9, 0x35332f, .1); e.fino(() => { e.g.ring(e.X(9.7), 2.85, .1, 0, 0, .2, 0xd6b93a, 14); e.g.ring(e.X(9.7), 2.85, .106, 0, 0, .13, 0x2a439a, 14) }); e.tubo(10.1, .1, 5.2, 0x8f6a55, .08)
 })
 const aleroNegroTarSfeS = medido(0, 11.5, (e) => {
@@ -34,23 +34,23 @@ const aleroNegroTarSfeS = medido(0, 11.5, (e) => {
 const HV = 23.3, gran = 0x662d3a, claroV = 0xe9e6e1
 const clinicaSfeS = medido(24.9, 35.5, (e) => {
   const fondo = 13, pil = [[25, 26.5], [34.35, 35.4]], filas = [[8.2, 9.6], [11.25, 12.6], [14.4, 15.85], [17.65, 19.05], [21.1, 22.45]]
-  e.base(() => { e.caja(25, 35.4, -.3, 3.55, -fondo, -.05, 0xdcd8d1); e.caja(25, 35.4, 3.55, HV, -fondo, 0, claroV); e.caja(26.5, 34.4, 6.4, HV - .4, 0, .3, claroV); for (const [a, b] of pil) e.caja(a, b, 3.5, HV + .1, 0, .16, 0xf0ede8); e.caja(24.95, 35.45, HV - .05, HV + .12, -fondo, .2, 0xc9c4bb); e.caja(27, 32, HV, HV + 2.2, -10, -5, claroV) })
+  e.base(() => { e.caja(25, 35.4, -.3, 3.55, -fondo, -.05, 0xdcd8d1); e.caja(25, 35.4, 3.55, HV, -fondo, 0, claroV); e.caja(26.5, 34.4, 6.4, HV - .4, 0, .3, claroV); for (const [a, b] of pil) e.caja(a, b, 3.5, HV + .1, 0, .16, 0xdfdcd8); e.caja(24.95, 35.45, HV - .05, HV + .12, -fondo, .2, 0xc9c4bb); e.caja(27, 32, HV, HV + 2.2, -10, -5, claroV) })
   e.trama(25, 26.5, 3.6, HV, tono(0xefece6, 'cemento'), 'cemento', 4, 4, .17)
   e.en(.3, (m) => {
     for (const [y0, y1] of filas) { for (const [a, b] of [[26.7, 28.2], [28.7, 31.1], [31.9, 34.2]]) { m.ventana(a, b, y0, y1, 0x3a5876, { hojas: 2, tile: 'cristal' }); m.pano(a + .06, b - .06, y0 + .05, y1 - .42, 0xc9ccd0, .036, 'cortina'); m.fino(() => m.pano(a, b, y1 - .4, y1 - .35, 0x3a5876, .1)) } m.pano(26.5, 34.4, y0 - .16, y0 - .12, 0xc7c2b9, .012) }
-    for (const [y0, y1] of [[7, 7.9], [10.1, 11], [13.4, 14.2], [16.6, 17.5], [19.95, 20.85]]) { m.pano(26.5, 34.4, y0, y1, gran, .014); m.fino(() => { m.pano(26.95, 27.2, (y0 + y1) / 2 - .13, (y0 + y1) / 2 + .13, 0xe4e0da, .02); m.pano(27, 27.15, (y0 + y1) / 2 - .08, (y0 + y1) / 2 + .08, 0x3a3230, .024) }) }
+    for (const [y0, y1] of [[7, 7.9], [10.1, 11], [13.4, 14.2], [16.6, 17.5], [19.95, 20.85]]) { m.pano(26.5, 34.4, y0, y1, gran, .014); m.fino(() => { m.pano(26.95, 27.2, (y0 + y1) / 2 - .13, (y0 + y1) / 2 + .13, 0xddd9d3, .02); m.pano(27, 27.15, (y0 + y1) / 2 - .08, (y0 + y1) / 2 + .08, 0x3a3230, .024) }) }
     m.caja(27.9, 32.5, 7, 7.85, 0, .1, 0xc0313a); m.texto('MEDICINA ESTÉTICA', 28, 32.4, 7.58, .32, blanco, .115); m.texto('Y ANTIENVEJECIMIENTO', 28.1, 32.3, 7.2, .22, blanco, .115)
   })
   // Vidriera del primer piso con sus avisos.
-  vidriera(e, 26.6, 34.4, 3.75, 6.2, 7, [5.5], 0x8d97a0, 0x5a7686, .16); e.caja(26.5, 34.4, 3.3, 3.75, 0, .32, 0xf1eee9); e.caja(26.5, 34.4, 6.2, 6.5, 0, .34, 0xf1eee9)
-  e.pano(28.75, 31.05, 4, 6.05, 0x5fa0c4, .22); e.fino(() => { e.texto('TRATAMIENTOS', 28.85, 30.95, 5.75, .17, blanco, .23); for (let y = 5.45, i = 0; y > 4.3; y -= .15, i++) e.pano(28.95, 30.85 - .5 * ((i * 7) % 4) / 4, y, y + .06, i % 3 ? 0xe9f1f4 : 0xd9c95a, .23); for (const s of [28.85, 30.5]) e.pano(s, s + .42, 4.1, 4.5, 0xc99d84, .232); e.pano(27.4, 28.4, 4.6, 5.3, 0xf0efec, .23); for (const y of [5.1, 4.9, 4.72]) e.pano(27.5, 28.3, y, y + .07, 0x3c6da3, .236) })
+  vidriera(e, 26.6, 34.4, 3.75, 6.2, 7, [5.5], 0x8d97a0, 0x5a7686, .16); e.caja(26.5, 34.4, 3.3, 3.75, 0, .32, 0xdfdcd8); e.caja(26.5, 34.4, 6.2, 6.5, 0, .34, 0xdfdcd8)
+  e.pano(28.75, 31.05, 4, 6.05, 0x5fa0c4, .22); e.fino(() => { e.texto('TRATAMIENTOS', 28.85, 30.95, 5.75, .17, blanco, .23); for (let y = 5.45, i = 0; y > 4.3; y -= .15, i++) e.pano(28.95, 30.85 - .5 * ((i * 7) % 4) / 4, y, y + .06, i % 3 ? 0xe9f1f4 : 0xd9c95a, .23); for (const s of [28.85, 30.5]) e.pano(s, s + .42, 4.1, 4.5, 0xc99d84, .232); e.pano(27.4, 28.4, 4.6, 5.3, 0xdfdedb, .23); for (const y of [5.1, 4.9, 4.72]) e.pano(27.5, 28.3, y, y + .07, 0x3c6da3, .236) })
   // Bajo: farmacia, consulta y portal granate.
   e.pano(25, 35.4, .05, 3.3, claroV, .0); e.pano(25, 35.4, .05, 1.35, 0x4a2a2c, .012); juntas(e, 25, 35.4, .05, 1.35, .42, .33, 0x6c4a4a, .016)
-  for (const [a, b] of [[25.25, 27.95], [32, 33.8]]) { e.pano(a, b, .15, 2.65, 0x4b5558, .03); e.pano(a + .06, b - .06, .3, 2.5, 0xe9e8e2, .034, 'abarrotes') } e.fino(() => { for (let s = 25.35; s < 28; s += .15) e.pano(s, s + .025, .15, 2.65, 0xcfd1d0, .1); for (const y of [.2, .95, 1.7, 2.6]) e.pano(25.25, 27.95, y, y + .04, 0xcfd1d0, .104); for (let y = 1.4; y < 2.62; y += .11) e.pano(32, 33.8, y, y + .05, 0xd9d8d2, .06) }); papeles(e, 25.4, 26.3, 1.3, 1.9, 4, .11)
+  for (const [a, b] of [[25.25, 27.95], [32, 33.8]]) { e.pano(a, b, .15, 2.65, 0x4b5558, .03); e.pano(a + .06, b - .06, .3, 2.5, 0xdeddd7, .034, 'abarrotes') } e.fino(() => { for (let s = 25.35; s < 28; s += .15) e.pano(s, s + .025, .15, 2.65, 0xcfd1d0, .1); for (const y of [.2, .95, 1.7, 2.6]) e.pano(25.25, 27.95, y, y + .04, 0xcfd1d0, .104); for (let y = 1.4; y < 2.62; y += .11) e.pano(32, 33.8, y, y + .05, 0xd9d8d2, .06) }); papeles(e, 25.4, 26.3, 1.3, 1.9, 4, .11)
   e.pano(28.4, 30.2, .1, 2.65, 0x35302e, .026); e.pano(29.3, 30.1, .15, 2.55, 0xc9c1a4, .03); e.fino(() => { e.pano(28.95, 29.25, .6, 2.2, 0x4e8c4c, .04); e.pano(33.1, 33.45, 1.45, 2.65, 0x2f78ad, .07); e.vertical('PODOLOGÍA', 33.28, 1.5, 2.6, .1, blanco, .08) })
   oblicuo(e, 29.6, .62, 30.6, .2, 2.45, 3.45, 0xd9d2cf, (m) => { m.fino(() => { for (let y = 3.3; y > 2.5; y -= .13) m.pano(29.7, 30.5, y, y + .05, 0xa04b52, .02) }) })
   oblicuo(e, 25.35, .95, 26.55, .3, 3.45, 4.5, 0xe8ecec, (m) => { m.texto('Farmacia', 25.4, 26.5, 4.18, .3, 0x2f9a5a, .02); m.texto('Venezia', 25.5, 26.4, 3.75, .22, 0x3a7fae, .02) })
-  e.vano('porton', 34.3, 35.1, .3, 2.35, 0x6e2b30, { hojas: 1, cuart: 4 }); e.pano(34.3, 35.1, 2.38, 2.95, 0x4b5558, .03, 'cristal'); e.caja(34.05, 35.3, 0, .28, 0, .35, 0xded9d1); e.medidor(33.95, 1.75); e.persiana(30.5, 31.7, 2.6, 0xcfcdc6)
+  e.vano('porton', 34.3, 35.1, .3, 2.35, 0x6e2b30, { hojas: 1, cuart: 4 }); e.pano(34.3, 35.1, 2.38, 2.95, 0x4b5558, .03, 'cristal'); e.caja(34.05, 35.3, 0, .28, 0, .35, 0xdcd7cf); e.medidor(33.95, 1.75); e.persiana(30.5, 31.7, 2.6, 0xcfcdc6)
   // Medianeras blancas; a la que mira a Tarija dan los baños.
   e.izquierda(24.99, fondo, 0, (m) => { m.trama(0, fondo, 5.5, HV, tono(0xf0eee9, 'cemento'), 'cemento', 5, 5); for (const y of [8.6, 11.7, 14.8, 18, 21.4]) for (const s of [10.2, 11.7]) m.ventana(s, s + .5, y, y + .6, 0x4a5560, { hojas: 1, tile: 'cristal' }) }); e.derecha(35.41, fondo, 0, (m) => m.trama(0, fondo, 9, HV, tono(0xf0eee9, 'cemento'), 'cemento', 5, 5))
 })
@@ -69,7 +69,7 @@ const casonaVerdeSfeS = medido(35.6, 44.8, (e) => {
   // Portadas de piedra encalada: puerta, ventana enrejada y portón.
   for (const [a, b, y] of [[36.95, 38, 2.5], [39.6, 40.6, 2.65], [41.95, 43.45, 3.4]]) { e.base(() => { for (const s of [a - .36, b]) e.caja(s, s + .36, 0, y + .1, 0, .1, pie); e.caja(a - .48, b + .48, y + .1, y + .72, 0, .13, pie); e.caja(a - .55, b + .55, y + .64, y + .76, 0, .2, pie) }) }
   e.numero(37.5, 2.95, '460', .14); e.numero(42.7, 3.85, '468', .14); e.vano('porton', 36.95, 38, .12, 2.5, 0x3a2a26, { hojas: 2, cuart: 4, mont: .35 }); e.vano('porton', 41.95, 43.45, .12, 3.4, 0x74353a, { hojas: 2, cuart: 1, mont: .4 }); e.ventana(39.6, 40.6, .7, 2.65, 0x5a3a34, { hojas: 2, cuadros: 4, tile: 'cortina', reja: 0x4a3a36 }); e.pano(39.6, 40.6, .1, .68, tinte(c, .92), .03)
-  e.caja(38.02, 38.3, .55, 2.15, .1, .2, 0xf0eee9); e.vertical('RAYOS X', 38.16, .65, 2.05, .17, 0xb5353c, .21)
+  e.caja(38.02, 38.3, .55, 2.15, .1, .2, 0xdfddd8); e.vertical('RAYOS X', 38.16, .65, 2.05, .17, 0xb5353c, .21)
   calvas(e, 35.8, 44.6, 1, 8, 16, 0xa9a48f, .012); calvas(e, 37.3, 37.8, .8, 2.4, 5, 0xa88a78, .11); pintada(e, 43.8, 44.5, .55, 0x4a5550, 1); e.tubo(44.7, 1, 9, 0x8a8478, .06)
   e.fino(() => { for (const [p, q, y] of [[36, 44.5, 5.9], [36, 44.5, 6.3]]) e.linea(p, y + .3, q, y, .02, 0x2a2a2a, .3) })
 })

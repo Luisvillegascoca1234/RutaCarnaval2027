@@ -7,7 +7,7 @@ import { barrotes, flanco, gradas, hormigon, tinte, tono } from './piezasLinares
 // primeros predios de cada esquina se midieron desde los cruces (agosto de
 // 2015) y el resto se estima con esas vistas oblicuas y la cubierta de la
 // ortofoto. Acera norte: s=0 en Linares; acera sur: s=0 en Petot.
-const verde = 0x97c971, crema = 0xe6ddd2, pardo = 0x6f3a2c
+const verde = 0x97c971, crema = 0xded5ca, pardo = 0x6f3a2c
 
 // ------------------------------------------------------------- acera norte
 // Esquina de Linares: gradas y jardinera con un pino delante de la casa ocre
@@ -72,7 +72,7 @@ const dosCuerposLinM = medido(48.8, 66.5, (e) => {
   e.en(v, (m) => { for (const y of [3.4, 6.4]) hoja(m, 57.4, 61.5, y, y + 1.8, 4) })
   // Planta baja: puertas y el garaje de reja blanca.
   e.pano(48.8, 66.5, .02, 2.65, 0xd9d2c4, .008); e.zocalo(.4, 0x9a9488, 'liso'); e.persiana(49.6, 52, 2.4, 0xb5aa94); e.ventana(56.7, 58.6, 1.1, 2.3, 0x8a3f30, { hojas: 3, reja: 0x5a4a40 }); e.puerta(59.1, 60.2, 2.4, 0x7a3a2c); e.puerta(53.3, 54.4, 2.35, 0x5a3a30)
-  e.pano(61, 64.4, .1, 2.45, 0x55483f, .014); e.pano(61.05, 64.35, .1, .9, 0x7a5a4a, .02); barrotes(e, 61, 64.4, .1, 2.45, 0xe6e3d8, .1, .2); e.fino(() => { for (let s = 61.15; s < 64.3; s += .4) e.pano(s, s + .22, 1.35, 1.75, 0xe6e3d8, .105) })
+  e.pano(61, 64.4, .1, 2.45, 0x55483f, .014); e.pano(61.05, 64.35, .1, .9, 0x7a5a4a, .02); barrotes(e, 61, 64.4, .1, 2.45, 0xe6e3d8, .1, .2); e.fino(() => { for (let s = 61.15; s < 64.3; s += .4) e.pano(s, s + .22, 1.35, 1.75, 0xdedbd0, .105) })
   // Tanque blanco de la azotea.
   e.base(() => { e.g.round(e.X(62.6), H - .2, H + .9, -3, .7, 0xe0d9cc, .75, 12); e.g.round(e.X(62.6), H + .9, H + 1.1, -3, .75, 0xd2cabb, .2, 12) })
 })
@@ -102,7 +102,7 @@ const vivaLinM = medido(66.5, 84.84, (e) => {
   logoViva(e, 70.25, 2.3, .74)
   // Planta baja: garaje rojo, puerta y ventanas de reja blanca.
   e.zocalo(1.15, 0xb09a80, 'sillar', 80, 84.84); e.puerta(66.7, 69.4, 2, 0x8a3a30, { hojas: 4, marco: 0x6a2c26 }); e.puerta(70.2, 71.5, 2.1, 0x8a3a30, { marco: 0x6a2c26 })
-  for (const [a, b] of [[73.4, 75.6], [77.6, 79.2]]) { e.ventana(a, b, .85, 1.75, 0x6a3a2c, { hojas: 3, tile: 'visillo' }); e.fino(() => { for (let q = .9; q < 1.75; q += .13) e.pano(a - .05, b + .05, q, q + .03, 0xe6e1d6, .13); for (let s = a + .3; s < b; s += .5) e.pano(s, s + .03, .82, 1.78, 0xe6e1d6, .135) }) }
+  for (const [a, b] of [[73.4, 75.6], [77.6, 79.2]]) { e.ventana(a, b, .85, 1.75, 0x6a3a2c, { hojas: 3, tile: 'visillo' }); e.fino(() => { for (let q = .9; q < 1.75; q += .13) e.pano(a - .05, b + .05, q, q + .03, 0xded9ce, .13); for (let s = a + .3; s < b; s += .5) e.pano(s, s + .03, .82, 1.78, 0xded9ce, .135) }) }
   e.tubo(80, .2, 5.3, 0x9a9a90, .14); e.fino(() => { e.linea(80, 5.3, 79.8, 5.65, .1, 0x9a9a90, .2); e.garabato(76.2, 77, .9, 0x24282a) })
   // La puerta 1296 está en la ochava de Petot, que dibuja ochavas.js.
   e.fino(() => { const r = e.g.r; for (let i = 0; i < 26; i++) { const s = 80.4 + 4.2 * r(), y = 1.3 + 2.1 * r(), w = .05 + .12 * r(), h = .06 + .2 * r(); e.cara([[s - w, y, .022], [s, y - h, .022], [s + w, y, .022], [s, y + h, .022]], i % 5 ? 0xe2dccd : 0xc9b8a8) } })
@@ -113,7 +113,7 @@ const vivaLinM = medido(66.5, 84.84, (e) => {
 const esquinaVidrioLinM = medido(0, 8.6, (e) => {
   const c = 0xe9e8e3, v = .55, H = 5.75
   e.caja(0, 8.6, 2.35, H - .05, 0, v, c); e.caja(-.02, 8.62, H - .1, H + .06, -.4, v + .08, 0x33509c); e.caja(0, 8.6, 2.28, 2.4, 0, v + .03, tinte(c, .84))
-  const bloques = (m, a, b, y0, y1) => { m.pano(a, b, y0, y1, 0xa9b9b2, .02); m.fino(() => { for (let y = y0; y < y1 + .01; y += .2) m.pano(a, b, y - .012, y + .012, 0xe6ebe6, .03); for (let s = a; s < b + .01; s += .2) m.pano(s - .012, s + .012, y0, y1, 0xe6ebe6, .03) }) }
+  const bloques = (m, a, b, y0, y1) => { m.pano(a, b, y0, y1, 0xa9b9b2, .02); m.fino(() => { for (let y = y0; y < y1 + .01; y += .2) m.pano(a, b, y - .012, y + .012, 0xdadeda, .03); for (let s = a; s < b + .01; s += .2) m.pano(s - .012, s + .012, y0, y1, 0xdadeda, .03) }) }
   e.en(v, (m) => { m.ventana(2.5, 4.8, 3.1, 4.05, 0x232323, { hojas: 4, tile: 'cortina' }); m.fino(() => m.pano(2.5, 4.8, 3.72, 3.77, 0x232323, .115)); m.caja(2.4, 4.95, 2.96, 3.04, 0, .1, tinte(c, .88)); bloques(m, 6.1, 7.6, 3.1, 3.9) })
   bloques(e, 2.1, 3.8, .8, 1.5); e.puerta(4.8, 7, 2.05, 0x4a3a34, { hojas: 5, marco: 0x3a2c28 }); e.zocalo(.5, 0xb0a08a, 'mamposteria', 0, 4.7); e.zocalo(.5, 0xb0a08a, 'mamposteria', 7.1, 8.6); e.medidor(7.5, 1.7)
 })
@@ -122,7 +122,7 @@ const aleroOcreLinM = medido(8.6, 14.8, (e) => {
   const c = 0xe6dccb, mad = 0x7a4a26
   e.tejado({ tipo: 'chapa', sube: .75, vuelo: .55, color: 0xa7adac, fondo: 6, fascia: [.16, 0xb98a4a] })
   for (const [a, b] of [[9.1, 11], [11.9, 13.7]]) { e.ventana(a, b, 3.1, 4.1, mad, { hojas: 4, tile: 'cortina' }); e.caja(a - .1, b + .15, 2.94, 3.03, 0, .12, tinte(c, .85)) }
-  e.caja(8.6, 14.8, 2.2, 2.4, 0, .5, 0xe9e7df); e.pano(8.6, 14.8, .02, 2.2, 0xddd5c6, .01); e.puerta(9.3, 10.3, 2.1, 0x5a3a30, { hojas: 1 }); e.pano(11.5, 13.9, .1, 2.1, 0x8f8f86, .014); barrotes(e, 11.5, 13.9, .1, 2.1, 0x26282a, .08, .16); e.tubo(14.6, .1, 4.5, 0x3a3c3c, .12); e.medidor(10.75, 1.6); e.medidor(8.9, 1.6)
+  e.caja(8.6, 14.8, 2.2, 2.4, 0, .5, 0xdedcd4); e.pano(8.6, 14.8, .02, 2.2, 0xdcd4c5, .01); e.puerta(9.3, 10.3, 2.1, 0x5a3a30, { hojas: 1 }); e.pano(11.5, 13.9, .1, 2.1, 0x8f8f86, .014); barrotes(e, 11.5, 13.9, .1, 2.1, 0x26282a, .08, .16); e.tubo(14.6, .1, 4.5, 0x3a3c3c, .12); e.medidor(10.75, 1.6); e.medidor(8.9, 1.6)
 })
 // Bloque naranja de fajas blancas, retirado tras un cierre bajo.
 const naranjaFajasLinM = medido(42.7, 54, (e) => {

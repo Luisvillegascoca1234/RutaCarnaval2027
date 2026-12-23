@@ -44,7 +44,7 @@ const salmonFelipeSfeS = medido(-4.5, 8.6, (e) => {
   } }); cubiertaEsquina(e, o)
   muroS(e, ini, 8.6, .9, HS); e.zocalo(1.12, verdosa, 'piedra', ini, 8.15); e.caja(8.15, 8.6, 0, HS, 0, .05, 0xc9c5ba)
   huecoS(e, -.5, 1.25, 3.4, 4.5); huecoS(e, 4.6, 6.4, 3.4, 4.5, { hojas: 4 }); huecoS(e, -.45, 1.25, 1.25, 2.4, { reja: true }); persianaS(e, 4.65, 6.45, 2.25)
-  e.fino(() => { [[-.2, .3], [.2, .22], [.62, .3], [.95, .26]].forEach(([s, w], i) => e.pano(s, s + w, 1.3, 1.62, [0xe9e4d2, 0xd3c9a8, 0xe6e8ea, 0xb9c4cf][i], .036)) })
+  e.fino(() => { [[-.2, .3], [.2, .22], [.62, .3], [.95, .26]].forEach(([s, w], i) => e.pano(s, s + w, 1.3, 1.62, [0xded9c8, 0xd3c9a8, 0xe6e8ea, 0xb9c4cf][i], .036)) })
   cornisaSalmon(e, ini, 8.15, yS, { huecos: [[-.6, 1.35], [4.5, 6.5]], mensulas: [ini + .12, -.72, 1.48, 2.9, 4.38, 6.62, 7.95], canes: .55 })
   caido(e, -2, -.55, 1.1, [.2, .5, .42, .55, .48, .3, .1]); caido(e, 1.35, 3.1, 1.1, [1.2, 1.35, .9, 1, .5, .62, .2, 0]); caido(e, 3.2, 4.55, 1.1, [.1, .5, .4, .62, .35, .7, .3]); caido(e, 6.55, 8.15, 1.1, [.4, .55, .5, .9, 1.35, 1.5, 1.2])
   pintada(e, -1.9, .1, .5, 0x4a4a46, 2); pintada(e, .1, 2, .6, 0x4a4a46, 2); pintada(e, 7.2, 7.8, 1.55, 0x5a5a60, 1); e.fino(() => { e.linea(-1.6, 4.5, -1.6, 3, .05, 0x6a4a40, .05); e.pano(-2.3, -2.18, 2.62, 2.74, 0x8a8578, .04) }); e.tubo(7.9, 4, 5, 0xe6e2d8, .3)

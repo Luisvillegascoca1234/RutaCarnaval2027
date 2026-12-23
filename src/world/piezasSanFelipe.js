@@ -2,6 +2,8 @@ import { casaCochaM } from './piezasCochabambaMercado'
 import { medido, tinte } from './piezasAyacuchoMercado'
 import { prisma } from './piezasSucreMontes'
 import { letraTigo } from './piezasPetotMercado'
+import { desconches, laguna, parche } from './desconche'
+import { random } from './path'
 import ciudad from './startBlocks'
 import { originalRing } from './lineaMunicipal'
 
@@ -9,21 +11,31 @@ import { originalRing } from './lineaMunicipal'
 // de medido(): abscisas en metros desde el extremo izquierdo de la acera,
 // mirando desde la calle, tomadas de los alzados rectificados de 2015.
 export { medido, tinte } from './piezasAyacuchoMercado'
-export { almenas, calvas, cartela, cerco, chapas, cornisa, espigaAncha, juntas, letraTigo, medianera, papeles, paves, recercado, rejaLabrada, rejaTijera, tono, trapecio, verja, vidriera } from './piezasPetotMercado'
+export { almenas, cartela, cerco, chapas, cornisa, espigaAncha, juntas, letraTigo, medianera, papeles, paves, recercado, rejaLabrada, rejaTijera, tono, trapecio, verja, vidriera } from './piezasPetotMercado'
 export { arcoLadrillo, bloques, ola } from './piezasCocW'
 export { tejadillo } from './piezasCamachoMercado'
 export { prisma } from './piezasSucreMontes'
 
+// Revoque caído en un tramo del frente: pocas lagunas de borde natural.
+export const calvas = (e, a, b, y0, y1, n, c, d = .013) => e.fino(() =>
+  desconches({ r: e.g.r, quad: (...q) => e.cara(q.slice(0, 4), q[4]) }, a, b, y0, y1, n * 1.3, c, d))
+// Cuerpo de ladrillo a la vista bajo una laguna: hiladas dentro del óvalo.
+export function calvaLadrillo(g, a0, a1, y0, y1, c = 0xa87a62, d = .014) {
+  const x = (a0 + a1) / 2, y = (y0 + y1) / 2, b = a1 - a0, h = y1 - y0, r = random(Math.round((x * 31 + y * 17) * 9) + 3)
+  laguna(g, r, x, y, b * 1.12, h * 1.12, 0xb9a58c, d)
+  laguna(g, r, x, y - h * .02, b * .98, h * .96, tinte(c, .72), d + .003, false)
+  for (let v = -h * .36, k = 0; v < h * .36; v += .085, k++) {
+    const m = b * .37 * Math.sqrt(Math.max(0, 1 - (v / (h * .42)) ** 2)) * (.86 + .2 * r())
+    for (let s = -m + .12 * (k % 2); s < m - .08; s += .265) if (r() < .92) g.panel(x + Math.min(s + .125, m), y + v, d + .007, .24, .066, tinte(c, .88 + .3 * r()))
+  }
+}
+
 // La casa corriente por datos. Con nombre propio se queda en el bloque sur
 // y no obliga a cargar el del mercado.
-// Los parches de revoque salen de contorno mordido, no como rectángulos.
 export function casaSfeS(g, detalle) {
   casaCochaM(g, detalle)
   if (!detalle) return
-  for (const [f, y, w, h, c] of g.p.parches || []) {
-    const a = f * g.W, n = 14, q = (i) => { const t = Math.PI * 2 * i / n, k = Math.sin((i % n) * 7.3 + a * 3.1 + y * 5.7) * 43758.5, o = .78 + .3 * (k - Math.floor(k)), s = (v) => Math.sign(v) * Math.abs(v) ** .6; return [Math.min(g.W, Math.max(0, a + s(Math.cos(t)) * w * .52 * o)), Math.max(.06, y + s(Math.sin(t)) * h * .52 * o), .014] }
-    for (let i = 0; i < n; i++) g.quad([a, y, .014], [a, y, .014], q(i), q(i + 1), c)
-  }
+  for (const [f, y, w, h, c] of g.p.parches || []) parche(g, f * g.W, y, w * 1.1, h * 1.1, c, .014, f * 3 + y)
   // Grietas quebradas y adhesivos redondos de recarga.
   for (const L of g.p.grietas || []) for (let i = 1; i < L.length; i++) g.line(L[i - 1][0] * g.W, L[i - 1][1], L[i][0] * g.W, L[i][1], .02, i % 2 ? .022 : .014, 0x7d7364)
   for (const [f, y, rad, txt, c] of g.p.pegatinas || []) { g.ring(f * g.W, y, .13, 0, 0, rad, c, 14); g.label(txt, f * g.W, y - .04, .14, rad * 1.5, rad * .5, 0xf2f2ee) }

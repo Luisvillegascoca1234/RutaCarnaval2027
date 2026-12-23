@@ -1,3 +1,4 @@
+import { REVOQUE_VIEJO } from './materia'
 import { aNivel } from './puertasEnCuesta'
 import { casaJunM, eje } from './piezasJuninMercado'
 import { tinte, vano } from './mierPetotPiezas'
@@ -7,7 +8,7 @@ import { caja } from './piezasBolivarEste'
 // fuentes-centro.md). `a` va de izquierda a derecha mirando desde la calle y
 // d es positivo hacia ella.
 const lados = [-1, 1]
-const hierro = 0x2f2e2d, hueso = 0xeeebe2, ladrillo = 0xb08672, visillo = 0xcfcfc8
+const hierro = 0x2f2e2d, hueso = 0xdfdcd3, ladrillo = 0xb08672, visillo = 0xcfcfc8
 
 // El mismo alzado con el origen movido: sirve para dibujar vanos en un
 // cuerpo volado o en un muro retranqueado.
@@ -218,19 +219,16 @@ export function baranda(g, a0, a1, cota, d, { c = 0xd9a83a, alto = .95, paso = 1
 // de granulado rosa viejo y losa de alero rojiza. `vuelta` dice en qué
 // extremo está la esquina para cerrar el vuelo con el de la otra calle.
 function voladaArcS(g, detalle) {
-  const { W, p, box, panel, quad } = g, S = eje(g), d = .8, blanco = 0xf0eee8
+  const { W, p, box, panel, quad } = g, S = eje(g), d = .8, blanco = 0xdfddd8
   casaArcS(g, detalle)
   const [s0, s1] = p.vuelo, a0 = p.vuelta === 'izq' ? -d : S(s0), a1 = p.vuelta === 'der' ? W + d : S(s1), m = (a0 + a1) / 2, L = a1 - a0, n = Math.round(L / 2.9)
   if (!detalle) {
     caja(g, a0, a1, 2.95, 6, 0, d, blanco)
     caja(g, a0 - .1, a1 + .1, 5.92, 6.2, -.2, d + .22, 0xa9635a); panel(m, 6.02, d + .225, L + .2, .1, 0x8f4f48)
-    for (let i = 0; i < n; i++) panel(a0 + (i + .5) * L / n, 3.62, d + .012, L / n - .36, .82, 0x9a7a77)
+    for (let i = 0; i < n; i++) panel(a0 + (i + .5) * L / n, 3.62, d + .012, L / n - .36, .82, REVOQUE_VIEJO | 0x9a7a77)
     box(m, 4.2, d + .05, L, .12, .12, 0xf6f4ee)
     // Ménsulas en cuña bajo el vuelo.
     for (let a = S(s0) + .7; a < S(s1); a += 2.6) for (const e of lados) quad([a + e * .07, 2.95, .02], [a + e * .07, 2.95, d - .1], [a + e * .07, 2.62, .02], [a + e * .07, 2.62, .02], 0xb7ab92)
-  } else {
-    // Granulado del revoque.
-    for (let i = 0; i < n * 60; i++) panel(a0 + .3 + g.r() * (L - .6), 3.26 + g.r() * .7, d + .016, .05, .035, i % 2 ? 0xb58a86 : 0x85595a)
   }
   corrida(g, detalle, a0 + .12, a1 - .12, 4.32, 5.78, d, Math.round(L / .72), 0x8f4a42, { medio: .4 })
 }

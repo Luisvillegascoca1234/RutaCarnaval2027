@@ -73,7 +73,7 @@ function posteOeste(conjunto, x, z, dirX, dirZ, giro, h, color, luz = true, traf
       if (luz) {
         viga([0, h - 1.1, 0], [dirX * 1.55, h - .28, dirZ * 1.55], .062, 0x8f8e88)
         caja(dirX * 1.72, h - .26, dirZ * 1.72, .52, .12, .24, 0x6f7270, giro)
-        caja(dirX * 1.72, h - .33, dirZ * 1.72, .4, .05, .18, 0xf5eed6, giro)
+        caja(dirX * 1.72, h - .33, dirZ * 1.72, .4, .05, .18, 0xe0d9c3, giro)
       }
       if (trafo) {
         tubo(-dirX * .28, h - 2.35, -dirZ * .28, .28, .82, 0x868b8a)

@@ -1,3 +1,5 @@
+import { alSur } from './bordeSur'
+import { separarPlanos } from './separarPlanos'
 import { calzadaCuesta } from './calzadaCuesta'
 import { enBordePagador } from './pagadorSurDetalle'
 import { medianeras } from './medianeras'
@@ -376,6 +378,7 @@ function estructura(models, pt, a, b, c, d, h, seed) {
 function levantar(models, wall, fronts, sides, mier, market, center, w, centro) {
   const n = models.p.length / 3, m = center.p.length / 3
   streetDetails(models, wall, fronts, sides, mier, market, center, w, centro)
+  if (w.front?.calle && alSur(w)) separarPlanos(models, n, center, m)
   marcarRevoque(models, n, center, m, w.front ? w.front.color : wallPalette[w.style], w.front?.plaza || w.h > 10)
 }
 

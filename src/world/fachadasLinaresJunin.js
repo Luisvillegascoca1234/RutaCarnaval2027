@@ -23,10 +23,10 @@ function valla(e, a, b, y0, y1, d, fondo) {
 // Kiosco de la esquina: casa gris con la puerta en el chaflán.
 const kioscoLinM = medido(0, 6.3, (e) => {
   const gris = 0xa3a49a, H = 3.55
-  e.caja(0, 6.25, -.3, H, -5, 0, gris); e.caja(-.05, 6.3, H - .06, H + .08, -5.1, .5, 0x9fb0b4); e.caja(0, 6.25, 2.75, 3.2, 0, .02, 0xe4e4de); e.caja(0, 6.25, 2.6, 2.74, 0, .06, 0xdcdcd4); e.pano(0, 6.25, 3.2, 3.5, 0x7fa79b, .014)
-  e.pano(3.3, 5.3, .3, 2.45, 0x26282a, .014); e.caja(3.15, 3.3, .25, 2.55, 0, .1, 0xb03a34); e.pano(4.35, 5.25, .35, 2.4, 0xe4e6e8, .05, 'afiches'); e.pano(3.35, 4.3, .35, 1.5, 0x55606a, .03, 'abarrotes')
+  e.caja(0, 6.25, -.3, H, -5, 0, gris); e.caja(-.05, 6.3, H - .06, H + .08, -5.1, .5, 0x9fb0b4); e.caja(0, 6.25, 2.75, 3.2, 0, .02, 0xddddd7); e.caja(0, 6.25, 2.6, 2.74, 0, .06, 0xdcdcd4); e.pano(0, 6.25, 3.2, 3.5, 0x7fa79b, .014)
+  e.pano(3.3, 5.3, .3, 2.45, 0x26282a, .014); e.caja(3.15, 3.3, .25, 2.55, 0, .1, 0xb03a34); e.pano(4.35, 5.25, .35, 2.4, 0xdadcde, .05, 'afiches'); e.pano(3.35, 4.3, .35, 1.5, 0x55606a, .03, 'abarrotes')
   e.marco(3.3, 5.3, .3, 2.45, .08, 0xb03a34, .06); gradas(e, 3.1, 5.5, .28, 2, .5, 0x9a5a52)
-  e.caja(3.75, 4.6, 2.2, 2.7, .05, .12, 0xe9e9e6); tigo(e, 4.18, 2.45, .13, .28); e.pano(2.3, 3, 2.1, 2.45, 0xdfe6e2, .03); e.fino(() => { e.pano(2.35, 2.95, 2.3, 2.36, 0x5f8a72, .036); e.linea(.8, 1.8, 2, 3.3, .05, 0x4a3f38, .3); e.linea(1.1, 2.9, 2.6, 2.4, .04, 0x4a3f38, .28) })
+  e.caja(3.75, 4.6, 2.2, 2.7, .05, .12, 0xdededb); tigo(e, 4.18, 2.45, .13, .28); e.pano(2.3, 3, 2.1, 2.45, 0xd7deda, .03); e.fino(() => { e.pano(2.35, 2.95, 2.3, 2.36, 0x5f8a72, .036); e.linea(.8, 1.8, 2, 3.3, .05, 0x4a3f38, .3); e.linea(1.1, 2.9, 2.6, 2.4, .04, 0x4a3f38, .28) })
   e.tubo(5.75, 0, 3.4, 0x8fa9b0, .2); e.pano(5.4, 6.2, .2, 2.5, tinte(gris, .93), .012)
 })
 
@@ -36,8 +36,8 @@ const bandasNaranjasLinM = medido(6.3, 13.85, (e) => {
   const rojo = 0xcf5540, cre = 0xf0ece2, H = 16.3, fondo = 10.4, v = .35
   e.caja(6.35, 13.8, 3.5, H, -fondo, 0, cre); e.caja(6.35, 13.8, -.3, 3.5, -fondo, -1.7, 0xd9d3c5)
   // Hastiales: revoque claro delante y ladrillo al fondo.
-  e.izquierda(6.35, fondo, 0, (m) => { flanco(m, 0, fondo - 6.4, 3, H - 1, { piso: 2.7 }); m.pano(fondo - 6.4, fondo, 3, H, 0xefeeea, .014); m.fino(() => { for (const y of [6.2, 8.9, 11.6, 14.2]) m.linea(fondo - 6.4, y - .1, fondo, y + .1, .05, 0xc98a7a, .03) }) })
-  e.derecha(13.8, fondo, 0, (m) => { m.pano(0, 6.4, 3, H, 0xe3dcc4, .014); flanco(m, 6.4, fondo, 3, H - .4, { piso: 2.7 }); m.fino(() => { for (const y of [6.2, 8.9, 11.6, 14.2]) m.linea(0, y, 6.4, y, .05, 0xc0604e, .03) }) })
+  e.izquierda(6.35, fondo, 0, (m) => { flanco(m, 0, fondo - 6.4, 3, H - 1, { piso: 2.7 }); m.pano(fondo - 6.4, fondo, 3, H, 0xdfdeda, .014); m.fino(() => { for (const y of [6.2, 8.9, 11.6, 14.2]) m.linea(fondo - 6.4, y - .1, fondo, y + .1, .05, 0xc98a7a, .03) }) })
+  e.derecha(13.8, fondo, 0, (m) => { m.pano(0, 6.4, 3, H, 0xddd6bf, .014); flanco(m, 6.4, fondo, 3, H - .4, { piso: 2.7 }); m.fino(() => { for (const y of [6.2, 8.9, 11.6, 14.2]) m.linea(0, y, 6.4, y, .05, 0xc0604e, .03) }) })
   // Pretil roto y tanque.
   e.caja(6.35, 13.8, H, H + .5, -.4, -.1, cre); for (const [p, q, h] of [[-3, -.4, .55], [-5.5, -3, .9], [-7.5, -5.5, .4], [-fondo, -7.5, 1.1]]) e.caja(13.6, 13.8, H, H + h, p, q, 0xd9cdb4)
   e.base(() => { e.g.round(e.X(12.3), H + .6, H + 1.9, -2.2, .72, 0x1d1e20, .72, 12); e.g.round(e.X(12.3), H + 1.9, H + 2.2, -2.2, .72, 0x26272a, .3, 12) }); e.caja(11.4, 13.2, H, H + .6, -3, -1.4, 0xa89c88)
@@ -52,11 +52,11 @@ const bandasNaranjasLinM = medido(6.3, 13.85, (e) => {
   e.pano(6.4, 13.75, .02, 3.5, 0xd2c9b4, -1.68); for (const [a, b] of [[7, 8.6], [9, 11], [11.4, 13.3]]) { e.pano(a, b, .1, 2.6, 0x8c8678, -1.66, 'cristal'); e.fino(() => e.reticula(a, b, .1, 2.6, 5, [.9, 1.75], 0xe6e2d6, -1.62, .05)) }
   e.caja(6.35, 13.8, -.05, .04, -1.7, .02, 0xa89f8e); for (const s of [6.45, 13.65]) e.caja(s - .12, s + .12, 0, 3.5, -.3, -.02, cre)
   e.fino(() => {
-    for (let s = 6.6; s < 13.6; s += .19) e.pano(s - .018, s + .018, .15, 2.15, 0xf0ede4, .03); for (const y of [.25, 1.1, 1.95]) e.pano(6.5, 13.7, y - .025, y + .025, 0xf0ede4, .035)
+    for (let s = 6.6; s < 13.6; s += .19) e.pano(s - .018, s + .018, .15, 2.15, 0xdfdcd4, .03); for (const y of [.25, 1.1, 1.95]) e.pano(6.5, 13.7, y - .025, y + .025, 0xdfdcd4, .035)
     for (const s of [7.9, 10.1, 12.3]) for (const [a, y, b, z] of [[-.8, 1.1, 0, 1.75], [0, 1.75, .8, 1.1], [.8, 1.1, 0, .45], [0, .45, -.8, 1.1]]) e.linea(s + a, y, s + b, z, .06, 0xd9713a, .045)
     for (let i = 0; i < 9; i++) e.g.ring(e.X(6.95 + i * .8), 2.95, -1.55, .17, .17, .03, 0xe9e5da, 10)
   })
-  for (const s of [6.5, 9, 11.2, 13.65]) e.caja(s - .04, s + .04, 0, 2.3, 0, .06, 0xf0ede4)
+  for (const s of [6.5, 9, 11.2, 13.65]) e.caja(s - .04, s + .04, 0, 2.3, 0, .06, 0xdfdcd4)
 })
 
 // Casa de adobe crema con cuatro ventanas altas y la valla sobre el tejado.
@@ -86,18 +86,18 @@ const hotelSocavonLinM = medido(25.7, 36.1, (e) => {
   e.caja(25.75, 36.05, -.3, H, -fondo, -.02, cre); e.caja(27.2, 36.05, H, 22.5, -fondo, -atras, cre)
   // Hastial este con fajas inclinadas; al fondo, la cubierta curva roja.
   e.derecha(36.05, fondo, 0, (m) => {
-    m.pano(0, fondo, 3, H, 0xf3f1ea, .01); m.pano(atras, fondo, H, 22.5, 0xf3f1ea, .01)
+    m.pano(0, fondo, 3, H, 0xdfded7, .01); m.pano(atras, fondo, H, 22.5, 0xdfded7, .01)
     for (let j = 0; j < 7; j++) { const y = 4.4 + j * 2.75, a = y > H - .6 ? atras + .8 : .9; m.pano(a, fondo, y, y + 1.05, ocre, .016) }
     // Mirador curvo del fondo: vidrio oscuro con aro rojo y su propio CAFÉ.
     const p = (k) => [6.6 + k * .64, 20 + 3.6 * Math.cos(Math.PI * (k - 2.4) / 15.4)]
     for (let i = 0; i < 10; i++) { const [a, y] = p(i), [b, z] = p(i + 1), c = [.03, .06]; m.cara([[a, 19.7, c[0]], [b, 19.7, c[0]], [b, z, c[0]], [a, y, c[0]]], 0x3c4650); m.cara([[a, y - .05, c[1]], [b, z - .05, c[1]], [b, z + .35, c[1]], [a, y + .35, c[1]]], rojo); m.fino(() => m.linea(a, 19.8, a, y, .05, 0x8a8f92, .045)) }
     m.caja(6.5, 13, 19.5, 19.78, 0, .1, rojo); m.texto('CAFÉ', 8, 11.4, 21.4, .7, 0xe6e9e6, .07)
   })
-  e.izquierda(25.75, fondo, 0, (m) => m.pano(0, fondo, 3, H, 0xe9e4d4, .01))
+  e.izquierda(25.75, fondo, 0, (m) => m.pano(0, fondo, 3, H, 0xded9ca, .01))
   // Planta baja de piedra oscura.
   e.pano(25.7, 36.1, .02, 3.6, 0x3a302b, 0); e.trama(27.1, 36.1, .04, 3.55, 0x5a4a42, 'piedra', 2.4, 1.6, .008); e.pano(25.75, 27.05, 1.1, 3.6, 0xe0b428, .014); e.pano(25.75, 27.05, .02, 1.1, 0xb9b9b4, .014); tigo(e, 26.25, 2.3, .03, .3, true)
   e.pano(28.2, 30.3, .1, 2.65, 0x2a3034, .02); e.pano(28.25, 30.25, .15, 2.6, 0x9fb0b4, .026, 'cristal'); e.reticula(28.2, 30.3, .1, 2.65, 2, [2.2], 0xc9ccca, .05, .06)
-  e.pano(32.9, 35.1, .1, 2.95, 0x2a3034, .02); e.pano(32.95, 35.05, .15, 2.9, 0xaab6b4, .026, 'cristal'); e.reticula(32.9, 35.1, .1, 2.95, 2, [2.35], 0xc9ccca, .05, .06); e.caja(32.7, 35.3, 3.05, 3.55, 0, .3, 0xe4e0d4)
+  e.pano(32.9, 35.1, .1, 2.95, 0x2a3034, .02); e.pano(32.95, 35.05, .15, 2.9, 0xaab6b4, .026, 'cristal'); e.reticula(32.9, 35.1, .1, 2.95, 2, [2.35], 0xc9ccca, .05, .06); e.caja(32.7, 35.3, 3.05, 3.55, 0, .3, 0xddd9ce)
   e.fino(() => {
     // Afiches y género junto al minimarket.
     for (const [a, b, y0, y1, c] of [[27.15, 27.6, 1.9, 2.6, 0xc0392f], [27.65, 28.1, 1.9, 2.6, 0x3f6fae], [27.2, 27.65, 1.2, 1.8, 0xe08a2a], [27.7, 28.12, .9, 1.8, 0xd6d2c6], [30.4, 30.95, 1.7, 2.6, 0x4f86c0], [30.4, 30.95, .6, 1.6, 0xe2ded2]]) e.pano(a, b, y0, y1, c, .03, 'afiches')
@@ -125,7 +125,7 @@ const hotelSocavonLinM = medido(25.7, 36.1, (e) => {
     for (let s = 26; s < 36; s += 1.4) e.caja(s - .025, s + .025, y + .7, y + 1.45, v - .1, v - .05, rojo)
   }
   // Cornisa con el nombre y terraza.
-  e.caja(25.7, 36.1, 12.1, 12.85, -.2, v, ocre); e.caja(25.75, 36.05, 11.95, 12.12, 0, v - .1, 0xe4dfd0); e.fino(() => e.texto('Virgen del Socavón', 28, 33.2, 12.48, .46, 0x4f86b9, v + .02))
+  e.caja(25.7, 36.1, 12.1, 12.85, -.2, v, ocre); e.caja(25.75, 36.05, 11.95, 12.12, 0, v - .1, 0xddd8ca); e.fino(() => e.texto('Virgen del Socavón', 28, 33.2, 12.48, .46, 0x4f86b9, v + .02))
   for (let s = 25.9; s < 36.1; s += 1.27) e.caja(s - .025, s + .025, 12.85, 13.75, v - .12, v - .07, rojo); e.fino(() => { for (const y of [13, 13.25, 13.5, 13.74]) e.pano(25.9, 36, y - .018, y + .018, rojo, v - .08) })
   // Torre: cuerpo de arco, café acristalado, rótulo y tres ventanas.
   e.en(-atras, (m) => {
@@ -136,7 +136,7 @@ const hotelSocavonLinM = medido(25.7, 36.1, (e) => {
     for (const s of [30.3, 32.9]) m.caja(s - .09, s + .09, 19.4, 22.3, 0, .92, ocre)
     m.g.arch(m.X(31.6), 22.2, .9, m.X(32.75) - m.X(31.6), 1.25, .28, ocre, 0x6d7c84, 14, .2); m.base(() => { const c = m.X(31.6), R = m.X(32.95) - c, p = (k) => [c + Math.cos(Math.PI * k / 12) * R, 22.2 + Math.sin(Math.PI * k / 12) * 1.52]; for (let i = 0; i < 12; i++) { const [a, y] = p(i), [b, z] = p(i + 1); m.g.quad([a, y, .9], [a, y, -3], [b, z, -3], [b, z, .9], tinte(ocre, .92)) } })
     m.fino(() => { m.texto('CAFÉ', 30.6, 32.7, 20.15, .5, 0xe6e9e6, .87); for (const s of [31.15, 31.6, 32.05]) m.g.ring(m.X(s), 21.2, .86, .2, .2, .05, 0xc9a94a, 12) })
-    m.caja(32.95, 33.65, H, 22.5, 0, .3, 0xddd6bf); m.vertical('HOTEL', 33.3, 14.6, 21.8, .75, 0x4f86b9, .33)
+    m.caja(32.95, 33.65, H, 22.5, 0, .3, 0xdcd5be); m.vertical('HOTEL', 33.3, 14.6, 21.8, .75, 0x4f86b9, .33)
     for (const y of [14.2, 16.7, 19.2]) { m.marco(34.15, 35.45, y, y + 1.4, .16, ocre, .1, true); m.ventana(34.15, 35.45, y, y + 1.4, 0xd2cbb8, { hojas: 2, tile: 'cristal' }) }
     m.caja(33, 36.05, 22.4, 22.56, -.3, .1, 0xd9d4c4); m.cara([[27, 19.8, .4], [28.2, 20.4, .1], [28.2, 20.6, .1], [27, 20, .4]], 0xc9302f)
   })
@@ -157,7 +157,7 @@ const emisaLinM = medido(3.1, 15, (e) => {
   const azul = 0x24569c, H = 3.4, gran = 0x4f1f24
   e.tejado({ tipo: 'teja', sube: 1, vuelo: .35, color: 0x8f5a48, fondo: 6.8, fascia: [.12, 0xa8603a], parches: [[.02, .14, 0, .5, 0x9aa0a0]] })
   e.zocalo(.5, 0x9a907c, 'mamposteria')
-  e.pano(5, 5.22, .1, 2.6, 0xc9713a, .02); e.puerta(5.25, 7.7, 2.55, gran, { hojas: 5, marco: 0x3a171a }); e.fino(() => e.pano(6.3, 6.68, 1.3, 1.78, 0xe6e2da, .05, 'afiches'))
+  e.pano(5, 5.22, .1, 2.6, 0xc9713a, .02); e.puerta(5.25, 7.7, 2.55, gran, { hojas: 5, marco: 0x3a171a }); e.fino(() => e.pano(6.3, 6.68, 1.3, 1.78, 0xdedad2, .05, 'afiches'))
   e.puerta(10.35, 11.75, 2.42, 0xe4e6e2, { tile: 'cristal', marco: 0xd9dcd8 }); barrotes(e, 10.35, 11.75, .1, 2.42, 0xf0f0ec, .11, .13); e.ventana(11.85, 12.75, 1.05, 2.4, 0x4a2c26, { tile: 'visillo', reja: 0xe6e6e0 }); e.puerta(13.2, 14.2, 2.42, gran, { hojas: 2, marco: 0x3a171a })
   for (const s of [6.6, 11.6]) { e.texto('SÓLIDOS', s - 1.2, s + 1.2, 3.08, .3, blanco); e.texto('CIMIENTOS', s - 1.2, s + 1.2, 2.77, .19, blanco) }
   logoEmisa(e, 4.05, 1.4, .72, false); logoEmisa(e, 9.05, 1.55, 1, true); e.medidor(14.65, 1.75)
@@ -168,7 +168,7 @@ const emisaLinM = medido(3.1, 15, (e) => {
     const d = .125, r = e.g.r
     e.cara([[3.6, 5.2, d], [12, 5.2, d], [12, 6.6, d], [3.6, 6, d]], 0x4f9cc4); e.cara([[7, 6.05, d + .003], [12, 6.75, d + .003], [12, 6.9, d + .003], [7, 6.15, d + .003]], 0xe6eef0); e.cara([[3.6, 3.75, d], [12, 3.75, d], [12, 5.6, d], [3.6, 5.05, d]], 0x8a7f7a)
     for (let i = 0; i < 30; i++) { const s = 7.4 + 4.3 * r(), y = 3.85 + 1.2 * r(), h = .15 + .35 * r(); e.pano(s, s + .12 + .2 * r(), y, y + h, [0xd9d6cc, 0xb9b4a8, 0xe6e2d6, 0x9a8f86][i % 4], d + .006) }
-    for (const [a, b, y1] of [[7.6, 8, 5.55], [3.7, 4.1, 4.9]]) e.pano(a, b, 3.9, y1, 0xdfe2e0, d + .008)
+    for (const [a, b, y1] of [[7.6, 8, 5.55], [3.7, 4.1, 4.9]]) e.pano(a, b, 3.9, y1, 0xdadddb, d + .008)
     e.pano(5.7, 7.2, 4.35, 7.1, 0x9aa0a4, d + .01); for (let j = 0; j < 11; j++) e.pano(5.72, 7.18, 4.42 + j * .24, 4.53 + j * .24, 0x4a4f55, d + .014)
     // Obrero: casco, tapaboca y chaqueta parda.
     e.cara([[3.85, 3.75, d + .016], [5.4, 3.75, d + .016], [5.45, 6.25, d + .016], [4.15, 6.25, d + .016]], 0xa58f7c); e.cara([[5, 4.55, d + .02], [6.5, 4.25, d + .02], [6.5, 4.5, d + .02], [5.2, 5.1, d + .02]], 0x9a846f); e.g.ring(e.X(4.85), 6.62, d + .02, 0, 0, .36, 0xb58f78, 14); e.g.ring(e.X(4.85), 6.42, d + .024, 0, 0, .2, 0xe4e4e0, 12); e.cara([[4.42, 6.75, d + .026], [5.28, 6.75, d + .026], [5.1, 7.15, d + .026], [4.6, 7.15, d + .026]], 0xeceef0)
@@ -185,7 +185,7 @@ const camaimLinM = medido(15, 25, (e) => {
   e.pano(15, 25, .02, 1.95, 0x857b6a, .012); for (const [a, b] of [[15, 16.75], [17.75, 18.25], [19.25, 19.85], [20.75, 21.75], [23.75, 25]]) sillarPintado(e, a, b, .05, 1.95, 5, .5, 0xe6e2d8, .02, a); for (const [a, b] of [[18.25, 19.25], [21.75, 23.75]]) sillarPintado(e, a, b, .05, .95, 2, .5, 0xe6e2d8, .02, a)
   e.caja(15, 25, 1.95, 2.45, 0, .04, turq); e.fino(() => { for (let s = 15.4; s < 25; s += .5) e.linea(s, 1.97, s + ((s * 7 | 0) % 3 - 1) * .08, 2.43, .02, tinte(turq, .65), .046) })
   for (const [a, b, n] of [[15.55, 17.35, 5], [17.95, 18.95, 3], [19.55, 20.6, 3], [21.65, 23.8, 5]]) { e.marco(a, b, 3.75, 5.1, .13, turq, .1, true); e.ventana(a, b, 3.75, 5.1, mad, { hojas: n, tile: 'cortina' }); e.fino(() => e.pano(a, b, 4.68, 4.73, mad, .115)); e.caja(a - .15, b + .15, 3.56, 3.64, 0, .16, 0xd6d2c4) }
-  e.pano(16.75, 17.75, .05, 1.95, sombra, .014); e.puerta(16.78, 17.1, 1.93, mad, { hojas: 1 }); e.pano(17.1, 17.7, .2, 1.5, 0xffffff, .02, 'gastronomia'); e.fino(() => e.pano(17.4, 17.62, .5, 1.6, 0xe6e8ea, .05))
+  e.pano(16.75, 17.75, .05, 1.95, sombra, .014); e.puerta(16.78, 17.1, 1.93, mad, { hojas: 1 }); e.pano(17.1, 17.7, .2, 1.5, 0xe1e1e1, .02, 'gastronomia'); e.fino(() => e.pano(17.4, 17.62, .5, 1.6, 0xdadcde, .05))
   e.ventana(18.25, 19.2, .95, 1.93, mad, { tile: 'cristal', hojas: 2 }); e.fino(() => { for (const y of [1.1, 1.3, 1.5, 1.7]) e.pano(18.2, 19.25, y - .012, y + .012, 0x4a3a34, .16); for (const s of [18.45, 18.95]) e.pano(s - .012, s + .012, .95, 1.9, 0x4a3a34, .165); e.pano(18.28, 18.78, .8, 1.45, 0x1f2220, .18); e.texto('HOY', 18.3, 18.76, 1.3, .15, 0xcfd24a, .195); e.texto('ALMUERZO', 18.3, 18.76, 1.08, .09, 0xe08a5a, .195) })
   e.puerta(19.85, 20.7, 2, 0x4f2f2a, { hojas: 1 }); e.caja(20, 20.3, 2.52, 2.68, 0, .03, turq); e.fino(() => e.numero(20.15, 2.6, '1154', .04))
   e.ventana(21.8, 23.7, 1, 1.93, mad, { hojas: 4, tile: 'visillo' }); e.fino(() => { for (let k = 1; k < 7; k++) e.pano(21.75, 23.75, 1 + k * .14, 1.02 + k * .14, 0x4a3a34, .15); for (let s = 21.95; s < 23.7; s += .42) e.pano(s, s + .02, .98, 1.95, 0x4a3a34, .155) })
@@ -244,7 +244,7 @@ const garajeOnduladoLinM = medido(45.4, 50.4, (e) => {
   e.caja(45.45, 50.35, -.3, H, -7, -atras, c); e.caja(45.4, 50.4, H - .45, H, -7.05, -atras + .3, tinte(c, .93)); e.caja(45.45, 50.35, -.3, 2.95, -atras, 0, c)
   e.en(-atras, (m) => { m.marco(46.45, 47.95, 3.7, 4.95, .12, tinte(c, 1.08), .08, true); m.ventana(46.45, 47.95, 3.7, 4.95, 0x4f3f34, { hojas: 3, tile: 'cortina' }) })
   e.cara([[45.35, 2.95, .35], [50.4, 2.95, .35], [50.4, 3.5, -atras], [45.35, 3.5, -atras]], 0xa39a90); e.cara([[50.4, 2.93, .35], [45.35, 2.93, .35], [45.35, 3.48, -atras], [50.4, 3.48, -atras]], 0x7f776e); e.fino(() => { for (let s = 45.45; s < 50.4; s += .24) { e.cara([[s, 2.98, .36], [s + .1, 2.98, .36], [s + .1, 3.53, -atras], [s, 3.53, -atras]], 0x857c72); e.caja(s, s + .1, 2.9, 3.02, .3, .38, 0xb5aca0) } })
-  e.persiana(46.6, 48.95, 2.7, 0x7a4038); e.pano(45.4, 46.45, .02, .75, 0x9c8a7a, .014); e.pano(49.1, 50.4, .02, .75, 0x9c8a7a, .014); e.fino(() => { e.pano(49.3, 49.65, 1.5, 2, 0xe0dcd2, .02, 'afiches'); e.garabato(45.7, 46, 1.2, 0x4a4a4c) })
+  e.persiana(46.6, 48.95, 2.7, 0x7a4038); e.pano(45.4, 46.45, .02, .75, 0x9c8a7a, .014); e.pano(49.1, 50.4, .02, .75, 0x9c8a7a, .014); e.fino(() => { e.pano(49.3, 49.65, 1.5, 2, 0xddd9cf, .02, 'afiches'); e.garabato(45.7, 46, 1.2, 0x4a4a4c) })
 })
 
 // Casa de la esquina de Petot: dos plantas y, en el codo, una sola.

@@ -1,3 +1,5 @@
+import { parche } from './desconche'
+import { calvaLadrillo } from './piezasSanFelipe'
 import { cuatroAguas, dosAguas, volumen } from './colegiosPiezas'
 import { caja, hoja, tinte, vano } from './piezasBolivarEste'
 import { garabato } from './potosiNorteCasas'
@@ -10,21 +12,6 @@ const cielo = 0x3f4a55
 function bajante(g, detalle, a, y1, c, d = .1) {
   if (detalle) { g.line(a, y1, a, terreno(g, a, d) + .3, d, .1, c); g.box(a, y1 - .1, d, .2, .16, .16, tinte(c, .85)) }
 }
-// Calvas del revoque: hiladas de ladrillo de borde irregular entre un cerco
-// de mortero claro.
-function calva(g, a0, a1, y0, y1, c = 0xa87a62) {
-  const m = (a0 + a1) / 2, r = (a1 - a0) / 2, n = Math.max(3, Math.round((y1 - y0) / .1)), h = (y1 - y0) / n
-  let i = .8, d = .8
-  for (let k = 0; k < n; k++) {
-    const e = Math.sqrt(1 - Math.min(.92, Math.abs((k + .5) / n * 2 - 1)) ** 2.4)
-    i = Math.max(.25, Math.min(1, i + (g.r() - .5) * .34)); d = Math.max(.25, Math.min(1, d + (g.r() - .5) * .34))
-    const p = m - r * i * e, q = m + r * d * e, y = y0 + (k + .5) * h
-    if (q - p < .12) continue
-    g.panel((p + q) / 2, y, .014, q - p, h + .004, tinte(0xb9a58c, .92 + .14 * g.r()))
-    for (let x = p + .05 + .12 * (k % 2); x < q - .1; x += .27) if (g.r() < .86) g.panel(Math.min(x + .125, q - .08), y, .017, Math.min(.25, q - x), h * .74, tinte(c, .84 + .34 * g.r()))
-  }
-}
-
 // Tarija: s=0 en Arce y s=115,9 en San Felipe.
 const altasOcre = [[65.8, 1], [70.3, 1], [72.3, .8], [76.6, 1], [81.2, 1], [83.6, 1.05], [86.6, .74, 1], [88, 1.05], [89.4, .74, 1], [91.5, 1.05], [93.5, 1], [96.8, 1.1], [101.5, 1], [104, 1], [107.5, 1]]
 const bajasOcre = [[88.3, 1.05, 5.05, 6.05], [91.8, .9, 5.15, 6.2], [93.7, 1.05, 5, 6], [97, 1.05, 4.45, 6], [104, 1, 4.75, 6.05], [107.6, 1, 4.75, 6]]
@@ -41,7 +28,7 @@ function tarijaHosS(g, detalle) {
       zocaloCuesta(g, p, q, 0xbd9d86, { cota: c + .95, alto: .5 })
       caja(g, p, q, h, h + .24, -.3, .5, 0x8f9391); quad([p, h + .24, .5], [q, h + .24, .5], [q, h + 1.5, -5.2], [p, h + 1.5, -5.2], 0xcfd1cc); quad([q, h + .1, -10.5], [p, h + .1, -10.5], [p, h + 1.5, -5.2], [q, h + 1.5, -5.2], 0xbfc1bc)
       for (const x of [p, q]) quad([x, h, .3], [x, h, -10.3], [x, h + 1.5, -5.2], [x, h + 1.5, -5.2], blanco)
-      caja(g, p, q, h - 3.05, h - 2.85, 0, .09, 0xe6e3da)
+      caja(g, p, q, h - 3.05, h - 2.85, 0, .09, 0xdedbd2)
     })
     // Cuerpo antiguo, blanco y luego ocre, sobre el zócalo de sillares grises.
     for (const [a, b, h, c] of [[45.7, 63.9, 11.75, 0xe5e0d5], [63.9, 106.9, 11.6, ocre]]) paño(a, b, (p, q) => {
@@ -55,11 +42,11 @@ function tarijaHosS(g, detalle) {
     paño(0, 3.5, (p) => { panel(S(1.6), 14.6, .04, 1.1, .7, 0x3f7d55); for (const y of [14.75, 14.6, 14.45]) panel(S(1.6), y, .045, .85, .06, 0xdbe5dc) })
     paño(45.7, 113.5, (p, q) => { for (let a = p; a < q - 1; a += 3.4) garabato(g, a + g.r(), a + 1.8 + g.r(), Math.min(6.3, terreno(g, a, 0) + 1.5), [0x4b4b4d, 0x5e5a58, 0x8a4a48][Math.floor(g.r() * 3)], .034) })
     // Manchas y juntas del zócalo de cemento.
-    paño(45.7, 113.5, (p, q) => { for (let k = 0, n = (q - p) * 2.2; k < n; k++) { const x = p + .4 + g.r() * (q - p - .8), y = terreno(g, x, 0); panel(x, y + (7 - y) * g.r() * .92 + .1, .024 + k * .00004, .3 + .9 * g.r(), .1 + .5 * g.r() ** 2, tinte(0x9f9d95, .84 + .26 * g.r())) } for (let a = p + 1.6; a < q; a += 2.6 + g.r()) line(a, terreno(g, a, 0) + .1, a + (g.r() - .5) * .2, 6.9, .027, .02, 0x86847d); line(p, 5.9, q, 5.9, .027, .02, 0x8a8881) })
+    paño(45.7, 113.5, (p, q) => { for (let k = 0, n = (q - p) * .8; k < n; k++) { const b = .5 + 1.5 * g.r(), h = .25 + .7 * g.r(), x = p + b / 2 + g.r() * (q - p - b), y = terreno(g, x, 0); parche(g, x, y + .2 + h / 2 + (6.6 - y - h) * g.r(), b, h, tinte(0x9f9d95, .9 + .15 * g.r()), .024 + (k % 3) * .001, k + 1) } for (let a = p + 1.6; a < q; a += 2.6 + g.r()) line(a, terreno(g, a, 0) + .1, a + (g.r() - .5) * .2, 6.9, .027, .02, 0x86847d); line(p, 5.9, q, 5.9, .027, .02, 0x8a8881) })
     for (const [a, b, y, k] of [[6, 7.6, 11.2, 0], [10, 11.6, 11.05, 0], [12.2, 13.6, 11.1, 0], [14.2, 15.6, 11.2, 0], [17, 18.2, 10.75, 0], [18.8, 20, 10.9, 0], [32, 36.4, 8.9, 1]]) if (dentro(a) && dentro(b)) garabato(g, S(a), S(b), y, 0x46464a, .03)
-    for (const [a, b, y0, y1] of [[63.9, 65.6, 7.2, 8.2], [70.5, 73.5, 7.3, 8.1], [79, 80.8, 7.3, 9.6], [85.4, 87.2, 7.2, 9.8], [89.5, 91, 9.2, 10.2], [94.8, 96.4, 9.4, 11.3], [98.6, 100.4, 7.4, 9.7], [102.4, 103.6, 7.4, 10], [71, 73, 10.6, 11.2]]) paño(a, b, (p, q) => calva(g, p, q, y0, y1))
-    for (const [a, b] of [[46, 48], [52.6, 54], [56, 57], [61.6, 63.8]]) paño(a, b, (p, q) => calva(g, p, q, 7.2, 8.4, 0xb6a78f))
-    for (const [a, b] of [[27, 31], [33, 37], [38, 45.6], [3.6, 9]]) paño(a, b, (p, q) => { for (let k = 0; k < 16; k++) { const x = p + g.r() * (q - p); panel(x, terreno(g, x, 0) + .3 + g.r() * 1.3, .034, .3 + .5 * g.r(), .12 + .2 * g.r(), [0xd8d3c8, 0xa9907c, 0xc8b19c][k % 3]) } })
+    for (const [a, b, y0, y1] of [[63.9, 65.6, 7.2, 8.2], [70.5, 73.5, 7.3, 8.1], [79, 80.8, 7.3, 9.6], [85.4, 87.2, 7.2, 9.8], [89.5, 91, 9.2, 10.2], [94.8, 96.4, 9.4, 11.3], [98.6, 100.4, 7.4, 9.7], [102.4, 103.6, 7.4, 10], [71, 73, 10.6, 11.2]]) paño(a, b, (p, q) => calvaLadrillo(g, p, q, y0, y1))
+    for (const [a, b] of [[46, 48], [52.6, 54], [56, 57], [61.6, 63.8]]) paño(a, b, (p, q) => calvaLadrillo(g, p, q, 7.2, 8.4, 0xb6a78f))
+    for (const [a, b] of [[27, 31], [33, 37], [38, 45.6], [3.6, 9]]) paño(a, b, (p, q) => { for (let k = 0; k < 8; k++) { const b = .5 + .7 * g.r(), x = p + b / 2 + g.r() * (q - p - b); parche(g, x, terreno(g, x, 0) + .4 + g.r() * 1.2, b, .3 + .35 * g.r(), [0xcfc6b8, 0xb29c89, 0xc4b09d][k % 3], .034, k + 1) } })
     // Chorretes de óxido bajo los canalones.
     for (const [a, y1, y0] of [[26.8, 12, 8.6], [45.6, 8.4, 6.4], [56, 8, 7]]) if (dentro(a)) line(S(a), y1, S(a) + .08, y0, .033, .15, 0xb8907a)
   }
@@ -72,7 +59,7 @@ function tarijaHosS(g, detalle) {
   }
   // Pilastras del pabellón y resalte con vidrio de bloque.
   if (!detalle) {
-    for (const s of [3.7, 7.8, 9.5, 11.4, 13.4, 15.7, 17.9, 19.9, 21.9, 23.7, 25.9, 28.2, 30, 31.7, 33.6, 35.3, 36.9, 37.8, 39.3, 40.8, 42.3, 43.9, 45.5]) if (dentro(s)) { const h = s < 37 ? 14.2 : 12.7; caja(g, S(s) - .2, S(s) + .2, h - 5.3, h, 0, .16, 0xf6f5f0) }
+    for (const s of [3.7, 7.8, 9.5, 11.4, 13.4, 15.7, 17.9, 19.9, 21.9, 23.7, 25.9, 28.2, 30, 31.7, 33.6, 35.3, 36.9, 37.8, 39.3, 40.8, 42.3, 43.9, 45.5]) if (dentro(s)) { const h = s < 37 ? 14.2 : 12.7; caja(g, S(s) - .2, S(s) + .2, h - 5.3, h, 0, .16, 0xe0dfda) }
     for (const s of [34.4, 36.1]) if (dentro(s)) { panel(S(s), 12.35, .03, 1.3, 1.5, cielo, 'cristal'); panel(S(s), 9.65, .03, 1.35, 1.5, 0xa9b8b6) }
   } else for (const s of [34.4, 36.1]) if (dentro(s)) { frame(S(s), 12.35, .08, 1.3, 1.5, nogal, .06, .08); for (let k = 0; k <= 7; k++) { panel(S(s) - .67 + 1.34 * k / 7, 9.65, .04, .02, 1.5, 0x7f8c8a); panel(S(s), 8.9 + 1.5 * k / 7, .041, 1.34, .02, 0x7f8c8a) } }
   for (const s of [48.6, 55, 59.3]) if (dentro(s)) vano(g, detalle, S(s) - .52, S(s) + .52, 8, 9.9, nogal, { tile: 'cristal', hojas: 2 })
@@ -95,11 +82,11 @@ function octubreHosS(g, detalle) {
     volumen(g, r, W, -.02, -8, 2, 11.2, menta); volumen(g, r, 7.6, -.02, -2.4, 2, 11.2, menta)
     lienzo(g, r, W, 11.5, menta); zocaloCuesta(g, r, W, 0x6f3d32, { alto: .95 })
     g.quad([7.6, 11.2, -.2], [W, 11.2, -.2], [W, 10.9, -8], [7.6, 10.9, -8], chapaRoja)
-    caja(g, r, W, 10.36, 10.5, 0, .1, 0xd9ebe5); caja(g, r, W, 11.46, 11.58, -.22, .08, 0xc9ddd6); caja(g, r, r + .28, 4, 11.5, 0, .05, 0xe9f2ee)
+    caja(g, r, W, 10.36, 10.5, 0, .1, 0xcdded9); caja(g, r, W, 11.46, 11.58, -.22, .08, 0xc8dcd5); caja(g, r, r + .28, 4, 11.5, 0, .05, 0xd7dfdc)
     for (const a of [8.85, 13, 14.7]) caja(g, a - .1, a + .1, 5, 10.36, 0, .06, tinte(menta, .93)); caja(g, W - .3, W, 5, 11.5, 0, .08, tinte(menta, .95))
   } else {
-    line(13, 11.5, 13, 4.8, .12, .1, 0x8a7a70); calva(g, 14.9, 15.6, 8.2, 9.15); panel(4.9, 8.2, .02, .5, .24, 0xc8e0d8)
-    for (let k = 0; k < 22; k++) panel(3 + g.r() * (W - 3.6), 5.8 + g.r() * 5, .012, .2 + g.r() * .6, .06 + .1 * g.r(), tinte(menta, .93 + .13 * g.r()))
+    line(13, 11.5, 13, 4.8, .12, .1, 0x8a7a70); calvaLadrillo(g, 14.9, 15.6, 8.2, 9.15); panel(4.9, 8.2, .02, .5, .24, 0xc8e0d8)
+    for (let k = 0; k < 9; k++) parche(g, 3.6 + g.r() * (W - 4.8), 6 + g.r() * 4.6, .5 + g.r() * .9, .25 + .4 * g.r(), tinte(menta, .93 + .1 * g.r()), .012 + (k % 2) * .004, k + 1)
     for (let k = 0; k < 12; k++) { const x = 3 + g.r() * (W - 3.6); panel(x, terreno(g, x, 0) + .2 + .6 * g.r(), .03, .3, .08, 0x9a6a5c) }
     line(r, 10.2, W, 10.05, .16, .03, 0x2b2c2e); line(r, 9.95, W, 9.9, .18, .025, 0x2b2c2e)
   }
@@ -112,7 +99,7 @@ function emergenciasHosS(g, detalle) {
   if (!detalle) {
     volumen(g, 0, W, -.02, -6.8, 2, h - .1, menta); lienzo(g, 0, W, h, menta); zocaloCuesta(g, 0, W, 0x6f3d32, { cota: 6.25, alto: .75 })
     caja(g, 0, W, h, h + .22, -.3, .55, 0x8c7f78); g.quad([0, h + .22, .55], [W, h + .22, .55], [W, h + 1.1, -6.9], [0, h + 1.1, -6.9], 0xdfe0dc)
-    caja(g, 0, W, h - 3.2, h - 3.02, 0, .08, 0xd9ebe5)
+    caja(g, 0, W, h - 3.2, h - 3.02, 0, .08, 0xcdded9)
     const f = plano(W, -6.8, 0, -6.8); lienzo(f, 0, f.W, h + 1.05, menta)
     if (s0 < 21) { caja(g, .1, .24, 5, h, .05, .18, 0x9a8d84) }
   }
@@ -129,7 +116,7 @@ function emergenciasHosS(g, detalle) {
   if (dentro(21.8)) {
     const x = S(21.9)
     hoja(g, detalle, x - .5, x + .5, 7.4, 0x4a2b27, { y0: terreno(g, x) + .14, d: .05, hojas: 2 })
-    if (!detalle) { box(x + 1.6, 9.02, .6, .09, .09, 1.3, 0x5b5d5e); box(x + 1.6, 8.4, 1.3, .05, 1.05, 2.1, 0xf3f3ef); caja(g, x - .4, x + .5, 8.75, 8.86, .1, .2, 0xe9e6d2) }
+    if (!detalle) { box(x + 1.6, 9.02, .6, .09, .09, 1.3, 0x5b5d5e); box(x + 1.6, 8.4, 1.3, .05, 1.05, 2.1, 0xf3f3ef); caja(g, x - .4, x + .5, 8.75, 8.86, .1, .2, 0xdedbc8) }
     else {
       // Rótulo de dos caras sobre la acera y la tricolor bajo el alero.
       for (const [q, z] of [[1.57, -1], [1.63, 1]]) {
