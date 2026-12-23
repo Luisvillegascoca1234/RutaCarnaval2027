@@ -546,7 +546,7 @@ let ALTO = 0
 }
 
 export function bolivarSigns(scene, coarse) {
-  const k = (isPhone() ? 768 : coarse ? 1024 : 2048) / ANCHO
+  const k = (isPhone() ? 736 : coarse ? 1024 : 2048) / ANCHO
   const vertices = [],
     indices = [],
     uv = []
