@@ -1,6 +1,6 @@
 // Pisos de la segunda mitad del recorrido: plaza, Presidente Montes, Petot, Cívica, Junín y Santuario.
 // Según las panorámicas de agosto de 2015: toda la calzada es asfalto viejo menos la Linares.
-import { plazaPoint } from '../frentePlaza'
+import { AMBAR, plazaPoint } from '../frentePlaza'
 import { ACEITE, GRIETA, PARCHE, PARCHE_VIEJO, PIEL, REGISTRO, SUMIDERO, TAPA, tonoDeParche } from './pintura'
 import { CEMENTO, HEXAGONAL, LOSETA, MOSAICO } from './tipos'
 import { pasoPeatonal, tramo, usoDeCalle } from './uso'
@@ -40,7 +40,7 @@ const CIVICA = [-1372.122, 1037.372], RUMBO = 2.857026
 const civica = (x, z) => [CIVICA[0] + cos(RUMBO) * x + sin(RUMBO) * z, CIVICA[1] - sin(RUMBO) * x + cos(RUMBO) * z]
 const recta = (punto, a, b, c, d, semi, semilla) => tramo(...punto(a, b), ...punto(c, d), semi, semilla)
 
-const BLANCO = 0xe9e5da, AMARILLO = 0xdfa94a
+const BLANCO = 0xe9e5da
 
 export function marcas(e, stamp) {
   esquinasDePlaza(e)
@@ -72,7 +72,7 @@ function esquinasDePlaza(e) {
   for (const t of [[-33.6, -40.4, -38.4, -40.6, -33.8, -45.2], [42.6, 39.2, 47.4, 39.3, 42.7, 43.8]])
     for (let i = 0; i < 6; i += 2) {
       const [x, z] = punto(t[i], t[i + 1]), [X, Z] = punto(t[(i + 2) % 6], t[(i + 3) % 6])
-      e.poner(2, (x + X) / 2, (z + Z) / 2, girar(X - x, Z - z), 0.42, hypot(X - x, Z - z) + 0.2, AMARILLO)
+      e.poner(2, (x + X) / 2, (z + Z) / 2, girar(X - x, Z - z), 0.42, hypot(X - x, Z - z) + 0.2, AMBAR)
     }
   // Estacionamiento en fila frente a la recova y en la acera norte de Mier.
   for (let v = -29; v < 30; v += 5.6) e.poner(3, ...punto(-43.1, v), -0.3, 0.1, 2.4, BLANCO)
