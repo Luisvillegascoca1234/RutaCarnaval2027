@@ -153,6 +153,11 @@ fijo|-44.5|568|5|casa de adobe ochavada de León y Raika Bakovic, medida a pie d
 fijo|-528|300|14|costado del parque de la Unión Nacional, levantado aparte
 fijo|-532|328|14|costado del parque de la Unión Nacional, levantado aparte
 fijo|-536|356|14|costado del parque de la Unión Nacional, levantado aparte
+fijo|-7.4|48.0|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|-0.3|20.0|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|8.3|-13.7|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|16.8|-47.3|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|25.4|-81.0|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
 fijo|-8|-177|13|paso estrecho entre la punta del Barrio Jardín y el muro de la vía, ya casa con la foto; Bing z19
 fijo|-1058|1776|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
 fijo|-1046|1778|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
