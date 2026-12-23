@@ -472,21 +472,17 @@ float westGradeAlt(vec2 p){
     +${polyGL(altoTob, planosTob, 'p')};
 }
 `
-const commonGrade = `#include <common>\n${gradeFnGL}`
-const commonFixed = `#include <common>\nuniform float uGradeDatum;\n${gradeFnGL}`
+// La cota fija y la del terreno van en el mismo programa: compilar dos por cada
+// material costaba el doble de espera. Sin cota propia manda el terreno.
+const DEL_TERRENO = { value: -1e4 }
+const commonGrade = `#include <common>\nuniform float uGradeDatum;\n${gradeFnGL}`
 const projectGrade = T.ShaderChunk.project_vertex.replace(
   'mvPosition = modelViewMatrix * mvPosition;',
   `
-  vec2 roadPoint=(modelMatrix*mvPosition).xz;
+  float cotaSuelo=uGradeDatum;
+  if(uGradeDatum<-9e3)cotaSuelo=westGradeAlt((modelMatrix*mvPosition).xz);
   mvPosition=modelViewMatrix*mvPosition;
-  mvPosition.xyz+=viewMatrix[1].xyz*(westGradeAlt(roadPoint)-westGradeAlt(cameraPosition.xz));
-`,
-)
-const projectFixed = T.ShaderChunk.project_vertex.replace(
-  'mvPosition = modelViewMatrix * mvPosition;',
-  `
-  mvPosition=modelViewMatrix*mvPosition;
-  mvPosition.xyz+=viewMatrix[1].xyz*(uGradeDatum-westGradeAlt(cameraPosition.xz));
+  mvPosition.xyz+=viewMatrix[1].xyz*(cotaSuelo-westGradeAlt(cameraPosition.xz));
 `,
 )
 
@@ -533,12 +529,12 @@ function prepare(mat) {
   mat.onBeforeCompile = function (shader, renderer) {
     previous.call(this, shader, renderer)
     shader.uniforms.uRelieve = { value: mallaGL }
-    if (fixed) shader.uniforms.uGradeDatum = datumUniform
+    shader.uniforms.uGradeDatum = datumUniform || DEL_TERRENO
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', fixed ? commonFixed : commonGrade)
-      .replace('#include <project_vertex>', fixed ? projectFixed : projectGrade)
+      .replace('#include <common>', commonGrade)
+      .replace('#include <project_vertex>', projectGrade)
   }
-  mat.customProgramCacheKey = () => cache + (fixed ? '-fixedGrade' : '-westGrade')
+  mat.customProgramCacheKey = () => cache + '-westGrade'
 }
 // Red de seguridad para las mallas estáticas que ningún módulo cortó. Las
 // celdas de casas y las terrazas ya vienen ajustadas (userData.sinCortes). Un
