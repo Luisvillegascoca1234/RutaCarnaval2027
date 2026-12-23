@@ -1,6 +1,7 @@
 import { rejas } from './edificiosPagador'
 import { casaMierO, tinte, lados } from './mierPetotPiezas'
 import { banderaBolivia, colgante } from './piezasBolivarEste'
+import { desconches, laguna } from './desconche'
 
 // Piezas de Washington entre Junín y Caro, el flanco oeste del mercado
 // Fermín López: marquesinas de chapa de las tiendas de electrodomésticos,
@@ -15,20 +16,6 @@ export function caja(g, a0, a1, y0, y1, d0, d1, c) {
   g.box((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2, a1 - a0, y1 - y0, d1 - d0, c)
 }
 
-// Mancha de contorno irregular alrededor de (x, y): revoque caído o parche.
-function mancha({ quad }, r, x, y, b, h, c, d, n = 12) {
-  const p = Array.from({ length: n }, (_, i) => { const t = 2 * Math.PI * i / n, k = .34 + r() * .2; return [x + Math.cos(t) * b * k, y + Math.sin(t) * h * k, d] })
-  for (let i = 0; i < n; i += 2) quad([x, y, d], p[i], p[i + 1], p[(i + 2) % n], c)
-}
-// Desconchones menudos, agrupados como caen de verdad.
-function calichera(g, a0, a1, y0, y1, n, c, d = .012) {
-  const { r } = g, focos = Array.from({ length: Math.max(2, Math.round(n / 9)) }, () => [a0 + r() * (a1 - a0), y0 + r() * (y1 - y0)])
-  for (let i = 0; i < n; i++) {
-    const [u, v] = focos[i % focos.length], k = r() * r(), t = r() * 6.28
-    const x = u + Math.cos(t) * k * 1.7, y = v + Math.sin(t) * k * (y1 - y0) * .5, b = .07 + r() * .26, h = .05 + r() * .19
-    if (x - b / 2 > a0 && x + b / 2 < a1 && y > y0 && y < y1) mancha(g, r, x, y, b, h, c, d, 6)
-  }
-}
 
 // Ventana por sus bordes, con el vidrio teñido y recerco pintado opcional.
 export function ventanal(g, detalle, a0, a1, y0, y1, marco, o = {}) {
@@ -276,8 +263,8 @@ export function casaWashN(g, detalle) {
   const { W, p, box, label } = g
   if (!detalle) for (const [f0, f1, y0, y1, d0, d1, c] of p.cuerpos || []) caja(g, f0 * W, f1 * W, y0, y1, d0, d1, c)
   casaMierO(g, detalle)
-  if (!detalle) for (const [f, y, b, h, c] of p.parches || []) mancha(g, g.r, f * W, y, b, h, c, .0095)
-  else for (const [f0, f1, y0, y1, n, c] of p.caliches || []) calichera(g, f0 * W, f1 * W, y0, y1, n, c)
+  if (!detalle) for (const [f, y, b, h, c] of p.parches || []) laguna(g, g.r, f * W, y, b, h, c, .0095)
+  else for (const [f0, f1, y0, y1, n, c] of p.caliches || []) desconches(g, f0 * W, f1 * W, y0, y1, n, c, .014)
   for (const [pts, y0, y1, c, o] of p.miradores || []) mirador(g, detalle, pts.map(([f, d]) => [f * W, d]), y0, y1, c, o)
   for (const [f0, f1, y0, y1, marco, o] of p.vent || []) ventanal(g, detalle, f0 * W, f1 * W, y0, y1, marco, o)
   for (const [f, b, h, c, y0 = .06] of p.electros || []) electro(g, detalle, f * W, b, h, c, y0)

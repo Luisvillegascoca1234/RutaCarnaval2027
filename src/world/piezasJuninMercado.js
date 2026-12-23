@@ -1,6 +1,7 @@
 import { casaMierO, lados, tinte } from './mierPetotPiezas'
 import { caja, colgante, letrero } from './piezasBolivarEste'
 import { aNivel } from './puertasEnCuesta'
+import { desconches } from './desconche'
 
 // Piezas de las fachadas de Junín entre Camacho y La Plata. La casa
 // corriente reúne la descripción de casaMierO y lo que esta calle tiene de
@@ -62,23 +63,6 @@ export function fronton(g, x, y, b, alto, c) {
   panel(x, y + 0.035, d + 0.016, b * 0.9, 0.02, tinte(c, 0.55))
 }
 
-// Desconchones: racimos de escamas menudas de contorno irregular, que dejan
-// ver el revoque sin formar parches rectos.
-function desconchones({ quad, r }, a0, a1, y0, y1, n, c) {
-  const dentro = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
-  for (let k = 0; k < n; k++) {
-    const x = a0 + r() * (a1 - a0), y = y0 + r() * (y1 - y0), m = 3 + Math.floor(r() * 4)
-    for (let i = 0; i < m; i++) {
-      const u = x + (r() - 0.5) * 0.42, v = y + (r() - 0.5) * 0.3, giro = r() * 1.5
-      const q = [0, 1, 2, 3].map((j) => {
-        const t = giro + (j * Math.PI) / 2 + r() * 0.7, s = 0.03 + r() * 0.1
-        return [dentro(u + Math.cos(t) * s, a0, a1), dentro(v + Math.sin(t) * s, y0, y1), 0.022 + i * 0.0006]
-      })
-      quad(...q, c)
-    }
-  }
-}
-
 // Puerta abierta a un pasaje: sombra, luz del patio al fondo y una hoja
 // recogida contra la jamba.
 function zaguan({ panel, box }, x, b, h, c) {
@@ -101,7 +85,7 @@ export function casaJunM(g, detalle) {
   for (const [f0, f1, ...resto] of p.toldos || []) toldo(g, detalle, f0 * W, f1 * W, ...resto)
   for (const [f, ...resto] of p.colgantes || []) colgante(g, detalle, f * W, ...resto)
   if (detalle) {
-    for (const [f0, f1, ...resto] of p.desconchones || []) desconchones(g, f0 * W, f1 * W, ...resto)
+    for (const [f0, f1, ...resto] of p.desconchones || []) desconches(g, f0 * W, f1 * W, ...resto, .022)
     for (const [puntos, c, grosor = 0.04] of p.trazos || []) puntos.slice(1).forEach(([f, y], i) => line(puntos[i][0] * W, puntos[i][1], f * W, y, 0.03, grosor, c))
     // Tricolor en un asta apoyada contra el muro.
     for (const [f, y] of p.banderas || []) {

@@ -4,6 +4,7 @@ import { cal, lados, hierro, vano, nogal, zocalo, garabato } from './potosiNorte
 import { cajaLuz } from './potosiCasas'
 import { puertaVieja, vidrios } from './octubreNortePiezas'
 import { saliente } from './rodriguezPiezas'
+import { desconches } from './desconche'
 
 const crema=0xe9dfc8, acero=0x313034, carmin=0x9c2633, cristales=0x595864
 
@@ -111,15 +112,7 @@ function residencialHinojosa(g,detalle) {
 
 // La pérdida de pintura se concentra en el borde de la cornisa, la cara
 // inferior del vuelo y los paños menos cubiertos por los ventanales.
-function descascarado(g,x,y,d,b,h,n) {
-  const {r,quad}=g
-  for(let i=0;i<n;i++){
-    const a=x+(r()-.5)*b,u=y+(r()-.5)*h,v=.038+r()*.13,w=.049+r()*.209
-    const c=i%3?0xb3a492:0xc2ab97
-    quad([a-w,u,d],[a+.25*w,u-.64*v,d],[a+w,u+.31*v,d],[a-.29*w,u+v,d],c)
-    quad([a,u,d],[a+.611*w,u-1.38*v,d],[a+1.16*w,u-.626*v,d],[a+.95*w,u,d],c)
-  }
-}
+const descascarado=(g,x,y,d,b,h,n)=>desconches(g,x-b/2,x+b/2,y-h/2,y+h/2,n*.7,0xb3a492,d)
 
 function zxaPagador(g,detalle) {
   const {W,H,box,panel,label}=g

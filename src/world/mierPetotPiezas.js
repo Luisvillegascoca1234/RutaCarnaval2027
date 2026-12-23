@@ -1,9 +1,11 @@
 import { medianeras } from './medianeras'
 import { escalonar } from './escalonar'
 import { Color } from 'three'
-import { ventana } from './carpinteria'
+import { marca, pasta, ventana } from './carpinteria'
+import { CHAPA, HIERRO, MADERA } from './materia'
 import { rejas } from './edificiosPagador'
 import { garabato } from './potosiNorteCasas'
+import { desconches } from './desconche'
 
 // Piezas de las fachadas de Adolfo Mier entre Washington y la Cívica:
 // carpintería pintada, portales, zócalos, cubiertas y pintura mural. Las
@@ -17,7 +19,7 @@ const tricolor = [0xc22b32, 0xf2c230, 0x1e7d4b]
 const tintes = new Map(), color = new Color()
 export function tinte(c, k) {
   const id = c * 4 + k
-  if (!tintes.has(id)) tintes.set(id, color.set(c).multiplyScalar(k).getHex())
+  if (!tintes.has(id)) tintes.set(id, (c >>> 24 << 24) + color.set(c).multiplyScalar(k).getHex())
   return tintes.get(id)
 }
 
@@ -126,6 +128,7 @@ export function vano(g, detalle, [tipo, f, b, h, c = 0x5e3f2e, y0, o = {}]) {
       }
       return
     case 'tijera':
+      c = marca(HIERRO, c)
       if (!detalle) {
         panel(x, y, .016, b + .06, h + .05, 0x211d1b)
         panel(x, base + h * .3, .022, b * .9, h * .56, 0x4c4038)
@@ -170,6 +173,7 @@ function rombos({ panel, frame, line, ring }, x, y, b, h, c) {
 function hojas(g, detalle, tipo, x, base, b, h, c, o) {
   const { panel, box, frame, line } = g
   const mont = o.mont ?? 0, alto = h - mont, y = base + alto / 2, techo = base + h
+  c = marca(tipo === 'chapa' ? CHAPA : pasta(c), c)
   const n = o.hojas ?? (tipo === 'porton' ? 4 : b > 1.15 ? 2 : 1), q = b / n
   const oscuro = tinte(c, .5)
   if (!detalle) {
@@ -230,6 +234,7 @@ function hojas(g, detalle, tipo, x, base, b, h, c, o) {
 function portal(g, detalle, x, base, b, h, c, o) {
   const { panel, box, arch, line, p } = g
   const m = o.marco ?? p.moldura ?? cal, y = base + h, R = b / 2
+  c = marca(MADERA, c)
   if (!detalle) {
     panel(x, base + h / 2, .02, b, h, c)
     arch(x, y, .13, R, R, .24, m, tinte(c, .3), 20, .11)
@@ -391,16 +396,7 @@ export function tigoMural(g, x, y, r, { aro = true, burbujas = 'izq', d = .03, c
   }
 }
 
-// Desconchones: cuadriláteros irregulares que dejan ver el revoque.
-export function roturas(g, a0, a1, y0, y1, n, c, d = .034) {
-  const { quad, r } = g
-  for (let k = 0; k < n; k++) {
-    const x = a0 + r() * (a1 - a0), y = y0 + r() * (y1 - y0), b = .08 + r() * .3, h = .05 + r() * .2
-    const v = () => (r() - .5) * .16
-    quad([Math.max(a0, x - b + v()), Math.max(y0, y - h), d], [Math.min(a1, x + b + v()), Math.max(y0, y - h + v()), d],
-      [Math.min(a1, x + b), Math.min(y1, y + h), d], [Math.max(a0, x - b), Math.min(y1, y + h + v()), d], c)
-  }
-}
+export const roturas = (g, a0, a1, y0, y1, n, c, d = .034) => desconches(g, a0, a1, y0, y1, n * .9, c, d)
 
 // Dibujos pintados junto a los rótulos: [nombre, f, y, escala].
 const dibujos = {

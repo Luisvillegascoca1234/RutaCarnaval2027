@@ -1,4 +1,5 @@
 import { garabato } from './potosiNorteCasas'
+import { parche } from './desconche'
 import { volumen, cuatroAguas, suelo } from './colegiosPiezas'
 import { lados, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { vidriera, cierro, ventanas } from './fachadasSucreColegios'
@@ -60,10 +61,7 @@ function faldon({ quad, line }, [x0, y0], [x1, y1], d0, d1, c, canto = 0xe9e4d8)
 }
 
 // Remiendo de revoque: mancha de contorno irregular en lugar de un paño recto.
-export function remiendo({ quad }, x, y, b, h, c, d = .014, k0 = x * 3 + y) {
-  const n = 9, P = Array.from({ length: n }, (_, k) => { const t = k * 2 * Math.PI / n, q = .32 + .2 * azar(k0 + k * 2.3); return [x + Math.cos(t) * b * q, y + Math.sin(t) * h * q, d] })
-  for (let k = 1; k < n - 1; k += 2) quad(P[0], P[k], P[k + 1], P[Math.min(n - 1, k + 2)], c)
-}
+export const remiendo = (g, x, y, b, h, c, d = .014, k0 = x * 3 + y) => parche(g, x, y, b, h, c, d, k0)
 
 const bandera = (g, x, y, d) => { g.line(x, y - .9, x + .35, y + .5, d, .035, 0x8a8a84); for (const [k, c] of [0xc22f2c, 0xe3bd2e, 0x2f7d42].entries()) g.quad([x + .3 - .02 * k, y + .42 - .3 * k, d], [x + .72 - .04 * k, y + .2 - .36 * k, d + .1], [x + .7 - .04 * k, y - .14 - .36 * k, d + .1], [x + .28 - .02 * k, y + .12 - .3 * k, d], c) }
 
