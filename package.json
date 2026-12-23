@@ -13,6 +13,7 @@
     "gallery": "npm run test:references && npm run test:references -- izquierda && npm run test:references -- derecha && npm run test:references -- atras && node scripts/gallery.js",
     "test:heritage": "node scripts/test-heritage.js",
     "test:map": "node scripts/test-map.js",
+    "test:cuadras": "node scripts/test-cuadras.js",
     "test:centro": "node scripts/test-centro.js && node scripts/test-vistas-centro.js",
     "test:phone-memory": "node scripts/test-phone-memory.js",
     "test:walk": "node scripts/test-walk.js"
