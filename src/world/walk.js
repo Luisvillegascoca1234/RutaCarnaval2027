@@ -563,6 +563,9 @@ export function startWalk(
   )
   const initialHash = location.hash
   const hasInitialView = isViewHash(initialHash)
+  // Con un enlace a una vista no se dibuja nada hasta estar en su sitio: si no,
+  // se ve la plaza un momento y luego el salto.
+  let esperaVista = hasInitialView
   let firstFrame = true,
     urgent = false
   const poke = () => {}
@@ -1292,7 +1295,7 @@ export function startWalk(
     raf = requestAnimationFrame(frame)
     const elapsed = (now - t0) / 1000
     t0 = now
-    if ((paused && !dibujar) || document.hidden) return
+    if ((paused && !dibujar) || document.hidden || esperaVista) return
     if (elapsed > 0 && elapsed < 1) fps += (1 / elapsed - fps) * 0.05
     const dt = Math.min(0.075, elapsed)
     if (++frames > 40 && elapsed < 0.2) {
@@ -1433,6 +1436,8 @@ export function startWalk(
       if (disposed || !loaded) return
       const v = loaded.linkedView(initialHash)
       if (v) matchView(v, initialHash)
+    }).finally(() => {
+      esperaVista = false
     })
   } else if (['#mercado', '#velasco'].includes(location.hash)) {
     const cross = location.hash === '#velasco'

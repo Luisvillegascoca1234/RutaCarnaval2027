@@ -138,19 +138,6 @@ export function chacoPaint(
           )
         }
     }
-    for (let i = 0; i < 1300; i++)
-      rect(rand() * 512, 510 - rand() ** 3 * 118, rand() * 4, rand() * 14, '#5a3c2852')
-    for (let i = 0; i < 17; i++) {
-      let x = rand() * 505,
-        y = rand() * 420
-      for (let j = 0; j < 9; j++) {
-        const a = x + 14 * rand() - 7,
-          b = y + rand() * 12
-        line(x, y, a, b, '#5f554b69', 0.92)
-        x = a
-        y = b
-      }
-    }
     rect(404, 151, 44, 44, 0x372f23)
     for (const a of [411, 434]) rect(a, 151, 8, 44, 0xb6a48d)
     for (const x of [407, 426])
