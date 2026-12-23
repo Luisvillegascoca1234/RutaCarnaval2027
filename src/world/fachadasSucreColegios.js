@@ -1,5 +1,6 @@
 import { ventana } from './carpinteria'
 import { garabato } from './potosiNorteCasas'
+import { jirones, pegada } from './cercosCalle'
 import { volumen, cuatroAguas, dosAguas, arbolLote, suelo } from './colegiosPiezas'
 import { lados, cal, hierro, tinte, pano, caja, zocalo, vano, hoja, recuadro, faldon, canales } from './piezasBolivarEste'
 
@@ -751,15 +752,18 @@ function pergolaMur(g, detalle) {
 // Cierre de chapa de un solar: tableros pardos y planchas grises con restos
 // de carteles. El portón amarillo queda en el chaflán (fachadasPetotSur.js).
 function chapasMur(g, detalle) {
-  const { W, panel, box } = g, r = [.3, .8, .1, .6, .45, .9, .2, .7]
+  const { W, panel, box } = g
   if (!detalle) {
     suelo(g, 0, W, -.2, -9, .04, 0xa0967f)
     for (const [a0, a1, h, c] of [[0, 7.4, 2.35, 0x6f5a50], [7.4, 9.9, 2.2, 0x8a7060], [9.9, 10.7, 1.9, 0x4d3a36], [10.7, 13.3, 2.8, 0x8d9aa5], [13.3, W, 2.9, 0x83909b]]) volumen(g, a0, a1, .03, -.03, 0, h, c)
     for (const x of [0, 3.3, 6.6, 9.9, 13.3]) box(x, 1.35, -.1, .12, 2.7, .12, 0x5d5148)
-    for (let k = 0; k < 17; k++) panel(4 + k * .34, 1.1 + .35 * r[k % 8], .04 + .001 * (k % 3), .42, .55, [0xcfd8e2, 0x6f9cc6, 0xe9e5dc, 0xb9c9d8][k % 4])
-    // Afiches pegados en dos hileras sobre las planchas de la esquina.
-    for (let k = 0; k < 16; k++) { const x = 11 + (k % 8) * .6, y = .55 + Math.floor(k / 8) * .68; panel(x, y, .045, .54, .6 - .1 * r[k % 7], k % 5 ? 0xe6ebee : 0x8fbbd8); panel(x, y - .16, .05, .46, .13, 0x3f8abf); panel(x + .1, y + .09, .05, .22, .2, [0x9fb6c6, 0x5a93b8, 0xc9d3d8][k % 3]); panel(x - .13, y + .12, .05, .12, .05, 0x2f6f9c) }
-  } else for (let x = .2; x < W; x += .2) panel(x, 1.12, .034, .03, x < 10.7 ? 1.7 : 2.1, x < 7.4 ? 0x574740 : x < 10.7 ? 0x6d5648 : 0x6d7985)
+  } else {
+    for (let x = .2; x < W; x += .2) panel(x, 1.12, .034, .03, x < 10.7 ? 1.7 : 2.1, x < 7.4 ? 0x574740 : x < 10.7 ? 0x6d5648 : 0x6d7985)
+    // Una hilera rala en las planchas pardas y dos completas en las de la esquina.
+    pegada(g, 3.9, 9.8, .85, 1, .042, [[0x6d95b8, 0xeceae2, 0xb9c9d8], [0xd9d3c4, 0x4d5a66]], { semilla: 51, b: .44, h: .6, falta: .3 })
+    jirones(g, 3.6, 9.9, 1.2, .8, .056, { semilla: 52, densidad: 26 })
+    pegada(g, 10.8, W - .1, .3, 2, .042, [[0xdfe5e8, 0x3f8abf, 0x9fb6c6], [0x6d9fc4, 0xf0efe8]], { semilla: 53, b: .5, h: .66, falta: .08 })
+  }
 }
 
 // Petot y Camacho al sur de Sucre ─────────────────────────────────────

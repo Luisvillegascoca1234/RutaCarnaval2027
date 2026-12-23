@@ -4,6 +4,7 @@ import { Color } from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { garabato } from './potosiNorteCasas'
+import { calaminas, jirones, pegada } from './cercosCalle'
 
 // Piezas de las fachadas de Adolfo Mier entre Washington y la Cívica:
 // carpintería pintada, portales, zócalos, cubiertas y pintura mural. Las
@@ -392,13 +393,16 @@ export function tigoMural(g, x, y, r, { aro = true, burbujas = 'izq', d = .03, c
 }
 
 // Desconchones: cuadriláteros irregulares que dejan ver el revoque.
+// Contorno roto alrededor de un punto, recortado a su paño: diez puntas, cinco caras.
+function mordida(quad, x, y, b, h, c, d, [a0, a1, y0, y1], semilla) {
+  const p = (i) => { const k = Math.sin((i % 10) * 7.13 + semilla) * 43758.5453, q = .55 + .5 * (k - Math.floor(k)), t = Math.PI * i / 5; return [Math.min(a1, Math.max(a0, x + Math.cos(t) * b * q)), Math.min(y1, Math.max(y0, y + Math.sin(t) * h * q)), d] }
+  for (let i = 0; i < 10; i += 2) quad([x, y, d], p(i), p(i + 1), p(i + 2), c)
+}
 export function roturas(g, a0, a1, y0, y1, n, c, d = .034) {
   const { quad, r } = g
   for (let k = 0; k < n; k++) {
     const x = a0 + r() * (a1 - a0), y = y0 + r() * (y1 - y0), b = .08 + r() * .3, h = .05 + r() * .2
-    const v = () => (r() - .5) * .16
-    quad([Math.max(a0, x - b + v()), Math.max(y0, y - h), d], [Math.min(a1, x + b + v()), Math.max(y0, y - h + v()), d],
-      [Math.min(a1, x + b), Math.min(y1, y + h), d], [Math.max(a0, x - b), Math.min(y1, y + h + v()), d], c)
+    mordida(quad, x, y, b * 1.12, h * 1.2, c, d, [a0, a1, y0, y1], r() * 40 + r() + r() + r())
   }
 }
 
@@ -525,6 +529,12 @@ export function casaMierO(g, detalle) {
     }
     if (p.bandera != null) g.flag(p.bandera * W, 4.2, .75, 1.0, .72, tricolor)
   }
+  // Solar cerrado con calaminas y afiches de una misma campaña.
+  if (p.calaminaAfichada) {
+    const { tonos, campanas, filas = 3, y0 = .35 } = p.calaminaAfichada, semilla = g.w.seed
+    calaminas(g, detalle, .3, W - .3, H - .02, .03, { semilla, tonos, desnivel: .12, rojas: .15 })
+    if (detalle) { pegada(g, .4, W - .4, y0, filas, .075, campanas, { semilla, b: .46, h: .64, falta: .1 }); jirones(g, .4, W - .4, y0 + filas * .5, filas * .55, .095, { semilla, densidad: 22 }) }
+  }
   for (const [f0, f1, h, c, tipo, junta] of p.zocs || []) zocalo(g, detalle, f0 * W, f1 * W, h, c, tipo, junta)
   if (p.zoc) zocalo(g, detalle, 0, W, ...p.zoc)
   for (const v of p.vanos || []) vano(g, detalle, v)
@@ -549,5 +559,5 @@ export function casaMierO(g, detalle) {
 
 // Parche de revoque o de cal de contorno torcido.
 function roturasFijas({ quad }, x, y, b, h, c) {
-  quad([x - b / 2, y - h * .46, .009], [x + b * .47, y - h / 2, .009], [x + b / 2, y + h * .42, .009], [x - b * .44, y + h / 2, .009], c)
+  mordida(quad, x, y, b * .66, h * .66, c, .009, [x - b * .6, x + b * .6, y - h * .55, y + h * .6], x * 3.1 + y)
 }

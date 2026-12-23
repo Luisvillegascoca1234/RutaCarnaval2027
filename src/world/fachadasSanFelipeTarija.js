@@ -1,9 +1,24 @@
 import { achaflanada, C, calvas, cubiertaEsquina, juntas, losaCrema, medido, pintada, rejaTijera, tinte, tono, V } from './piezasSanFelipe'
+import { botella, estuche, golosinas, plancha, refrescos, ristra } from './generoCalle'
+import { balda, filas } from './puestosHospital'
+import { sobreMuro } from './surtidoTiendas'
+import { random } from './path'
 
 // Manzana al este del hospital: San Felipe, Tarija, Arce y Potosí. San
 // Felipe y Potosí se midieron con s=0 en la esquina común de las dos calles o
 // en Arce; Tarija, de San Felipe a Arce; Arce, desde Tarija.
 const blanco = 0xf0eee8, hierro = 0x2f3032, verdeP = 0x23695a
+
+// Mostrador del puesto rojo: refrescos, golosinas y ristras colgadas.
+function generoPuesto(e) {
+  const m = sobreMuro(e.g), r = random(29), a = e.X(35.66), b = e.X(37.2), rojo = 0x9c2f2f
+  plancha(m, [e.X(35.6), .505], [e.X(37.3), .505], .06, .84, rojo, { paso: .16 })
+  for (let s = a + .06, i = 0; s < a + .66; s += .09, i++) botella(m, s, .92, .2 + .05 * (i % 2), .032, .26, refrescos[i % refrescos.length])
+  for (let s = a + .84; s < b - .06; s += .24) estuche(m, s, .925, .36, .2, .16, golosinas[Math.floor(r() * golosinas.length)], 5)
+  for (const [y, d] of [[1.28, .2], [1.6, .2]]) balda(m, a, b, y, d, .18, 0xb9b0a0, r)
+  filas(m, r, a, b, 1.285, .22, .12, .2, golosinas, { capas: 1 }); filas(m, r, a, b, 1.605, .22, .14, .2, golosinas, { capas: 1 })
+  for (let s = a + .1; s < b; s += .3) ristra(m, s, 2.12, .5, 3, .1, .13, golosinas[Math.floor(r() * golosinas.length)], r)
+}
 
 // Arco de medio punto con jambas: tímpano, rosca y hojas hasta la imposta.
 function arcoPlano(e, a, b, y0, ya, c, rosca, { t = .24, d = .1, f = 1, n = 10, tim = tinte(c, .7) } = {}) {
@@ -43,7 +58,7 @@ const amarillaSfeS = medido(33.5, 41.3, (e) => {
   } }); cubiertaEsquina(e, o)
   e.trama(33.5, fin, .7, HY, tono(amar, 'estuco'), 'estuco', 2.4, 2.4, .006); e.pano(33.5, fin, .04, .75, 0xe6e2d8, .012); e.ventana(34.1, 35, 1.55, 2.9, 0xe9e6de, { hojas: 3, cuadros: 4, tile: 'cristal' }); e.fino(() => { for (let k = 0; k <= 4; k++) e.pano(34.1 + k * .225 - .02, 34.1 + k * .225 + .02, 1.55, 2.9, 0xefece4, .13) })
   // Puesto de comidas: caseta roja abierta y toldo azul sobre palos.
-  e.base(() => { e.cara([[35.4, 2.35, .06], [37.4, 2.35, .06], [37.4, 2.15, .58], [35.4, 2.15, .58]], 0x3f55a5); e.caja(35.4, 37.4, 2.02, 2.16, .56, .59, 0x35498f); e.caja(35.6, 37.3, .05, .85, .05, .5, 0x9c2f2f); e.caja(35.55, 37.35, .85, .92, .03, .55, 0xc9c3b6); e.caja(37.25, 37.4, .05, 2.1, .05, .5, 0xb23434) }); e.fino(() => { for (const s of [35.45, 37.35]) e.caja(s - .025, s + .025, 0, 2.2, .52, .57, 0x7a6a54); for (let i = 0; i < 6; i++) e.caja(35.7 + i * .26, 35.88 + i * .26, .92, 1.08 + .05 * (i % 3), .15, .4, [0xd98a34, 0xc9b23a, 0x9a4a34][i % 3]) })
+  e.base(() => { e.cara([[35.4, 2.35, .06], [37.4, 2.35, .06], [37.4, 2.15, .58], [35.4, 2.15, .58]], 0x3f55a5); e.caja(35.4, 37.4, 2.02, 2.16, .56, .59, 0x35498f); e.caja(35.6, 37.3, .05, .85, .05, .5, 0x9c2f2f); e.caja(35.55, 37.35, .85, .92, .03, .55, 0xc9c3b6); e.caja(37.25, 37.4, .05, 2.1, .05, .5, 0xb23434) }); e.fino(() => { for (const s of [35.45, 37.35]) e.caja(s - .025, s + .025, 0, 2.2, .52, .57, 0x7a6a54); generoPuesto(e) })
 })
 const amarillaTarSfeS = medido(0, 18.8, (e) => {
   const ini = corteY / e.k, o = { lado: 'izq', ...cubY, Q: C.potosiS, chaflan: false }

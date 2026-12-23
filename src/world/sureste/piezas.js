@@ -254,13 +254,15 @@ function trazado({ W, p }) {
   // Un cerco de ladrillo sólo cuenta si lleva un paño encima; suelto queda en su sitio.
   const lleva = (q, i) => piezas.some(([u, e], k) => k > i && u === '#' && Math.min(q[1], e[1]) > Math.max(q[0], e[0]) && Math.min(q[3], e[3]) > Math.max(q[2], e[2]))
   const fondos = escalonar(piezas.map(([t, q], i) => (t === '#' || (t === 'L' && lleva(q, i)) ? q : null)), .012)
-  return { f, X, Z, piezas, fondos }
+  // Un letrero o cuadro pintado va sobre revoque sano: ahí no se desconcha.
+  const pintados = piezas.filter(([t, q, c, o]) => t === '#' && c != null && !o && q[2] > .6 && q[3] - q[2] > .5 && q[1] - q[0] < 6).map(([, q]) => [X(q[0]), X(q[1]), q[2], q[3]])
+  return { f, X, Z, piezas, fondos, pintados }
 }
 
 // Lo menudo: molduras de puertas y portones, candados, género y canto de los
 // desconchados. Sólo se dibuja a unos pasos (ver buildMenudo en cityCore.js).
 casaSe.menudo = (g) => {
-  const { f, X, Z, piezas, fondos } = trazado(g)
+  const { f, X, Z, piezas, fondos, pintados } = trazado(g)
   for (const [i, [t, q, c, o]] of piezas.entries()) {
     const [s, b0, h, y0 = base(t)] = q, x = X(s), b = b0 * Math.min(1.04, f), k = suerte(g, x)
     if ('PDGCT'.includes(t)) {
@@ -274,12 +276,12 @@ casaSe.menudo = (g) => {
     const a = X(q[0]), e = X(q[1])
     if (t === '%' && o[0] !== 'l') mercancias[o[0]]?.(g, true, a, e, q[2] ?? 1.7)
     else if (t === '~' && o.includes('p')) ondas(g, a, e, q[2], q[3] ?? .9, c ?? 0x3f6fae)
-    else if (t === '#' && o.includes('d')) desconches(g, a, e, q[2], q[3], c ?? 0xa08b72, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - Math.max(0, .012 - fondos[i]), true)
+    else if (t === '#' && o.includes('d')) desconches(g, a, e, q[2], q[3], c ?? 0xa08b72, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - Math.max(0, .012 - fondos[i]), true, pintados)
   }
 }
 
 export function casaSe(g, detalle) {
-  const { W, p, box, panel, mosaico, quad, line, railing, r } = g, { f, X, Z, piezas, fondos } = trazado(g)
+  const { W, p, box, panel, mosaico, quad, line, railing, r } = g, { f, X, Z, piezas, fondos, pintados } = trazado(g)
   let i = 0
   for (const [t, q, c, o] of piezas) {
     const hundido = Math.max(0, (t === 'L' ? .008 : .012) - fondos[i])
@@ -291,7 +293,7 @@ export function casaSe(g, detalle) {
     }
     const a = X(q[0]), b = X(q[1]), m = (a + b) / 2, L = b - a
     if (t === '=') { if (!detalle) { const [, , y0, y1, d = .06] = q, z = Z((q[0] + q[1]) / 2, (y0 + y1) / 2); box(m, (y0 + y1) / 2, z + d / 2, L, y1 - y0, d, c ?? hueso) } }
-    else if (t === '#') pano(g, detalle, a, b, q[2], q[3], c, o, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - hundido)
+    else if (t === '#') pano(g, detalle, a, b, q[2], q[3], c, o, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - hundido, pintados)
     else if (t === 'U') {
       if (detalle) continue
       const [, , y0, y1, d] = q, k = c ?? p.color, y = (y0 + y1) / 2, h = y1 - y0
@@ -344,7 +346,7 @@ export function casaSe(g, detalle) {
 }
 
 // Paños pintados o aplacados sobre el muro.
-function pano(g, detalle, a, b, y0, y1, c, o, z) {
+function pano(g, detalle, a, b, y0, y1, c, o, z, pintados) {
   const { panel, mosaico, quad, r } = g, m = (a + b) / 2, y = (y0 + y1) / 2, L = b - a, h = y1 - y0
   if (!detalle) {
     if (o.includes('l')) mosaico(m, y, z + .012, L, h, c ?? obra, 'ladrillo', ...pieza)
@@ -359,17 +361,18 @@ function pano(g, detalle, a, b, y0, y1, c, o, z) {
   const k = tinte(c ?? hueso, .72)
   if (o.includes('c') || o.includes('h')) for (let t = .45; t < h - .1; t += .45) panel(m, y0 + t, z + .018, L, .022, k)
   if (o.includes('c') || o.includes('v')) for (let t = .6; t < L - .1; t += .6) panel(a + t, y, z + .018, .022, h, k)
-  if (o.includes('d')) desconches(g, a, b, y0, y1, c ?? 0xa08b72, z, false)
+  if (o.includes('d')) desconches(g, a, b, y0, y1, c ?? 0xa08b72, z, false, pintados)
 }
 
 // Revoque caído: pocas manchas grandes, casi todas al pie, bajo la cornisa o
 // en los extremos del paño, que es por donde entra el agua.
-function desconches(g, a, b, y0, y1, c, z, fino) {
+function desconches(g, a, b, y0, y1, c, z, fino, pintados = []) {
   const L = b - a, h = y1 - y0, base = suerte(g, a) + Math.round(y0 * 7), n = Math.max(1, Math.min(9, Math.round(L * h * .17)))
   const al = (k) => { const t = Math.sin((base + k) * 12.9898) * 43758.5453; return t - Math.floor(t) }
   for (let i = 0; i < n; i++) {
     const w = Math.min(L * .9, .6 + 2.2 * al(i * 5) ** 2), t = Math.min(h * .85, w * (.4 + .6 * al(i * 5 + 1))), pie = al(i * 5 + 2)
     const x = a + w * .56 + (L - w * 1.12) * ((i + al(i * 5 + 3)) / n), v = pie < .5 ? y0 + t * .56 + (h - t * 1.12) * .3 * al(i * 5 + 4) : pie < .8 ? y1 - t * .56 - (h - t * 1.12) * .2 * al(i * 5 + 4) : y0 + t * .56 + (h - t * 1.12) * al(i * 5 + 4)
+    if (pintados.some(([p0, p1, v0, v1]) => x + w * .4 > p0 && x - w * .4 < p1 && v + t * .4 > v0 && v - t * .4 < v1)) continue
     desconche(g, x, v, w, t, c, z + .018, base + i * 31, { hiladas: w > .6, fino, tope: [a, b, y0, y1] })
   }
 }

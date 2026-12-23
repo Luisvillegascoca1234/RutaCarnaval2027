@@ -50,13 +50,16 @@ export function afiche({ quad }, x, y, b, h, z, [c, tinta = 0xf0eee6, figura = 0
   q(-.5, .5, -.44, -.33, tinta, .006); q(-.4, .4, -.41, -.37, c, .009)
 }
 
-// Filas de afiches de una misma campaña, alguno torcido, roto o tapado.
-export function pegada(g, a0, a1, y0, filas, z, colores, { semilla = 1, b = .44, h = .6, falta = .12 } = {}) {
+// Filas de afiches, alguno torcido, roto o ausente: de una misma campaña o, con
+// mezcla, de varias por rachas.
+export function pegada(g, a0, a1, y0, filas, z, colores, { semilla = 1, b = .44, h = .6, falta = .12, mezcla = false } = {}) {
   const r = random(semilla)
+  let racha = 0, cual = 0
   for (let j = 0; j < filas; j++) for (let s = a0 + b / 2; s < a1 - b * .4; s += b * (.96 + .1 * r())) {
     const x = min(s, a1 - b / 2), v = r()
+    if (mezcla && racha-- <= 0) { racha = 1 + floor(r() * 4); cual = floor(r() * colores.length) }
     if (r() < falta) continue
-    afiche(g, x, y0 + h * (j + .5) * .98 + (r() - .5) * .05, b, h, z + .004 * floor(r() * 3), colores[v < .82 ? 0 : 1 + floor(r() * (colores.length - 1))], { giro: (r() - .5) * .07, roto: r() < .3 ? .15 + .5 * r() : 0, r })
+    afiche(g, x, y0 + h * (j + .5) * .98 + (r() - .5) * .05, b, h, z + .004 * floor(r() * 3), colores[mezcla ? cual : v < .82 ? 0 : 1 + floor(r() * (colores.length - 1))], { giro: (r() - .5) * .07, roto: r() < .3 ? .15 + .5 * r() : 0, r })
   }
 }
 

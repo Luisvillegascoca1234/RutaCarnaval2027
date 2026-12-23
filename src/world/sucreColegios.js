@@ -148,8 +148,7 @@ export const sucreColegios = [
         vanos: [['balconera', 23.95, 1.1, 2.1, 0x3c3836, .2, { marco: 0xd8cfc0, ancho: .3 }]],
       }),
       casa(14.6, 19.6, 3.5, 0x8fa3a2, {
-        fondo: .3, lineas: [[14.6, 19.6, .05, 3.45, .17, 0x718584, true]], pilastras: [[14.72, .24, 0xa9795c, .12], [19.5, .22, 0x8a7662, .1]],
-        pinta: [[15, 16.6, .9, 2.4, 0x86b2d4], [16.5, 18.2, 1, 2.6, 0xc6d8e4], [18.1, 19.2, .8, 2.3, 0x76a5cc], [15.2, 16.2, 1.8, 2.5, 0xdfe6ea], [17, 17.8, .6, 1.2, 0xb4cede]],
+        fondo: .3, calaminaAfichada: { tonos: [0x93a5a3, 0x86999a, 0x9dadaa], campanas: [[0x3f86bd, 0xeef1f0, 0xb9cbd6], [0x6fa3cb, 0xf0efe8], [0xdfe6ea, 0x3f7fb4]] }, pilastras: [[14.72, .24, 0xa9795c, .12], [19.5, .22, 0x8a7662, .1]],
       }),
       hito(14.6, 'persianasSuc', 11.1, 0xf1eee6),
     ], { colegio: true, aparcar: [24.6, 38.2, 51.4], postes: [2.1, 5.8, 42.6, 80.1], arboles: [] }),
