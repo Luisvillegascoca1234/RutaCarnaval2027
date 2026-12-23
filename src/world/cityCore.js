@@ -358,7 +358,10 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
       if (mierMod) mierMod.mierFacade(mier, models, w, pt, box)
     } else {
       const key = frontKey(w)
-      if (isZoneLoaded(key)) frontFace((fronts[key] ??= new Batch()), pt, w)
+      if (isZoneLoaded(key)) {
+        frontFace((fronts[key] ??= new Batch()), pt, w)
+        if (w.front.market && w.front.tile > 7) getPagador()?.marketBackdrop(market, w, pt)
+      }
     }
     if (w.front.customBlock) return
     const { dz, inicio: corteA, fin: corteB } = medianeras(w)
@@ -1473,8 +1476,14 @@ export function createCityCore(scene, options = {}) {
         const toca = (px, pz) => px >= c.x === !!este && pz >= c.z === !!sur
         for (const [px, pz, dibujar] of c.menudos || []) if (toca(px, pz)) dibujar(fino, cylinder, leaves)
         for (const w of c.items) {
-          if (!w.front?.calle || !toca(w.x, w.z)) continue
+          const mercado = w.front?.pagador && getPagador()
+          if (!(w.front?.calle || mercado) || !toca(w.x, w.z)) continue
           const marcas = seAsienta(w) && marcarCapas(capas), g = centro.alzado(w, fino)
+          if (mercado) {
+            mercado.marketGoods(w, g)
+            if (marcas) asentarPredio(capas, marcas, w)
+            continue
+          }
           if (w.front.nivelar) enLadera(w, capas, () => centro.menudoCentro(g))
           else centro.menudoCentro(g)
           if (marcas) asentarPredio(capas, marcas, w)

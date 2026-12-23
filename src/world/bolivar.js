@@ -1,5 +1,6 @@
 import { mercaderia } from './mercaderia'
 import { random, nodes } from './path'
+import { CHAPA, HIERRO, MADERA, TELA } from './materia'
 import { boulevard, upperFloor } from './bolivarFronts'
 import { retail } from './bolivarRetail'
 import { bolivarStudy, calleBolivar } from './bolivarPintura'
@@ -828,9 +829,9 @@ export function detail({ w, profile: p, box, quad }) {
 const pigments = [
   0xd53854, 0xb93a87, 0xdda72d, 0x275980, 0x318271, 0x6c408a, 0xed6847, 0x5aa3b1, 0xdbcea3,
 ]
-const iron = 0x39353a,
-  wood = 0x915736,
-  paleWood = 0xc48854
+const iron = HIERRO | 0x39353a,
+  wood = MADERA | 0x915736,
+  paleWood = MADERA | 0xc48854
 function face(q, x, y, z, w, h, c) {
   q(
     [x - w * 0.5, y - h * 0.5, z],
@@ -840,13 +841,26 @@ function face(q, x, y, z, w, h, c) {
     c,
   )
 }
+// Qué lámina va detrás de cada puesto, según lo que tiene sobre la mesa. Los de
+// flores conservan sus ramos pintados.
+export function fondosMercado(w) {
+  const p = w.front, n = Math.max(1, Math.round(w.width / 3.58)), span = w.width / n, lista = []
+  if (w.dist >= 16 || w.m < 1522 || p.flowerAvenue) return lista
+  const start = Math.max(0, p.index + (p.deep ? 0 : 2))
+  for (let j = 0; j < n; j++) {
+    const key = Math.round(w.m * 1.781) + j * 7 + (p.deep ? 11 : 0), id = (key + start) % 5
+    const gama = id === 1 || id === 4 ? [12, 9, 14, 13] : id === 2 ? [13, 9] : [21, 11, 10, 0]
+    lista.push([-w.width / 2 + (j + 0.5) * span, span, gama[(key + j) % gama.length]])
+  }
+  return lista
+}
 function market(w, p, box, q) {
   const r = random(w.seed + 735),
     length = p.deep ? 2.76 : 1.17
   const s = w.width / 2
   const n = Math.max(1, Math.round(w.width / 3.58))
   const span = w.width / n
-  const zinc = 0xb1aea6
+  const zinc = CHAPA | 0xb1aea6
   const red = 0xcd2833
   const c = [red, 0x325d9d, 0xe6d9bf, 0xd95632, red, 0x254b8c, 0xfbebe2, 0xb72634]
   const start = Math.max(0, p.index + (p.deep ? 0 : 2))
@@ -915,7 +929,7 @@ function market(w, p, box, q) {
     const a = -s + (w.width * i) / folds,
       b = a + w.width / folds
     const group = Math.floor(i / 7)
-    const shade = [0xc2cac8, 0xdddcd4, 0xd9d6cf, 0xa9b4bc, 0xd6d8d3, 0xc6c7bd][(group + start) % 6]
+    const shade = CHAPA | [0xc2cac8, 0xdddcd4, 0xd9d6cf, 0xa9b4bc, 0xd6d8d3, 0xc6c7bd][(group + start) % 6]
     const point = (x, d, y) => [
       x,
       zTop - (zTop - lip) * d + y,
@@ -928,14 +942,14 @@ function market(w, p, box, q) {
       ridgePoint(b - 0.021, 0.048),
       point(b - 0.021, 0, 0.048),
       point(b - 0.041, 0, 0),
-      0x9b9f9e,
+      CHAPA | 0x9b9f9e,
     )
     q(
       ridgePoint(b - 0.021, 0.048),
       ridgePoint(b, 0),
       point(b, 0, 0),
       point(b - 0.021, 0, 0.048),
-      0xdeddda,
+      CHAPA | 0xdeddda,
     )
     q(point(a, 0, 0), point(b - 0.042, 0, 0), point(b - 0.042, 1, 0), point(a, 1, 0), shade)
     q(
@@ -950,7 +964,7 @@ function market(w, p, box, q) {
       point(b, 0, 0),
       point(b, 1, 0),
       point(b - 0.02, 1, 0.051),
-      0xa0a39e,
+      CHAPA | 0xa0a39e,
     )
   }
   for (let j = 0; j < n; j++) {
@@ -999,7 +1013,7 @@ function market(w, p, box, q) {
     )
     box(x, y - 0.049, d - 0.136, span, 0.039, 0.043, 0x594d42)
     if (j === n - 1) box(x + span * 0.48, y * 0.5, d - 0.14, 0.052, y, 0.052, iron)
-    marketCanvas(q, box, x, y, d, span + 0.054, lip, reach, shade, highlight, key, closed)
+    marketCanvas(q, box, x, y, d, span + 0.054, lip, reach, TELA | shade, TELA | highlight, key, closed)
     if (p.deep && !closed && ((j === 0 && start % 2 === 0) || (j === 2 && start % 2)))
       marketUmbrella(box, q, x + 0.153, d - 0.231, 2.762 + r() * 0.089, 1.207 + r() * 0.167, key)
     if (closed === 1) {
@@ -1081,7 +1095,7 @@ function market(w, p, box, q) {
     }
     box(x, h, front - depth * 0.5, width, 0.086, depth, paleWood)
     if (flowers || id === 4 || id === 2) {
-      const col = flowers ? [0x23375a, 0xd8d8ca, 0x35486c][j % 3] : id === 4 ? 0x284364 : 0x893841
+      const col = TELA | (flowers ? [0x23375a, 0xd8d8ca, 0x35486c][j % 3] : id === 4 ? 0x284364 : 0x893841)
       for (let k = 0; k < 21; k++) {
         const p = (k, t) => [
           x + width * (k / 21 - 0.5),
@@ -1132,7 +1146,7 @@ function market(w, p, box, q) {
             width * 0.169,
             0.067,
             depth * 0.84,
-            hue,
+            TELA | hue,
           )
           face(q, xx, h + 0.095 + k * 0.071, front - depth * 0.023, width * 0.108, 0.017, 0xfbc592)
         }
@@ -1148,7 +1162,7 @@ function market(w, p, box, q) {
           const col = [0xd84425, 0xf39325, 0xb0ba35, 0x88a948, 0xebc536, 0x902744][
             (l + j + start) % 6
           ]
-          box(xx, h + 0.125, front - depth * 0.496, width * 0.221, 0.173, depth * 0.88, 0x9d663d)
+          box(xx, h + 0.125, front - depth * 0.496, width * 0.221, 0.173, depth * 0.88, MADERA | 0x9d663d)
           face(q, xx, h + 0.132, front - depth * 0.048, width * 0.19, 0.026, 0xda9a5a)
           for (let i = 0; i < 4; i++)
             for (let k = 0; k < 3; k++) {
@@ -1166,6 +1180,7 @@ function market(w, p, box, q) {
 }
 function shirt(q, x, y, z, w, c) {
   const point = (u, v, d = 0) => [x + u * w, y - v * w, z + d * w]
+  c |= TELA
   q(
     point(-0.402, 0.12),
     point(0.402, 0.12),
@@ -2061,7 +2076,7 @@ export function marketUmbrella(box, q, x, d, h, rad, seed) {
     return [x + rad * r * Math.sin(t), h - y + Math.cos(t) * 0.116 * r, d + rad * r * Math.cos(t)]
   }
   for (let i = 0; i < count; i++) {
-    const color = colors[i % 2],
+    const color = TELA | colors[i % 2],
       top = point(i, 0.02, 0.014),
       lip = point(i, 1, 0.526),
       next = point(i + 1, 1, 0.526)

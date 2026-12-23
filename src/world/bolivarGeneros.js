@@ -235,7 +235,8 @@ function cortinaMetalica(g, r, w, h, c, { alto = 15, uso = 0.5 } = {}) {
   }
   for (let i = 0; i < 46 * uso; i++) {
     const x = r() * w, y = r() * h, l = 20 + r() * 120
-    degradado(g, x, y, 1 + r() * 5, l, [una(r, ['#5b341c70', '#2a211b59', '#efe5cf40']), '#00000000'])
+    const c = una(r, ['#5b341c', '#2a211b', '#efe5cf'])
+    degradado(g, x, y, 1 + r() * 5, l, [c + '00', c + '52', c + '2e', c + '00'])
   }
   for (let i = 0; i < 150 * uso; i++) {
     const y = Math.floor((r() * h) / alto) * alto + alto * (0.35 + r() * 0.4)
@@ -1019,4 +1020,4 @@ export function pintarGeneros(g, lado) {
   })
   g.restore()
 }
-export { hoja }
+export { hoja, pinta as cuadros, vidrio, estante, colgadas, doblada, gondola, clavijero, cortinaMetalica, revoque, filaCajas, filaFrascos, filaZapatos }
