@@ -131,7 +131,7 @@ const muestra = {
     return (x, y, p) => {
       const f = floor(y / .125), X = x + (f % 2) * .125, k = floor(X / .25), d = min(X - k * .25, (k + 1) * .25 - X, y - f * .125, (f + 1) * .125 - y) - .006 + .008 * (canto[p] - .5)
       const cara = suave(0, .006, d), g = grano[p] - .5, q = picado[p] - .5, tono = dado(f, k % 8, 165)
-      const barro = .84 + .3 * tono + .14 * g + .26 * q - (tono > .93 ? .3 : 0)
+      const barro = .72 + .5 * tono + .14 * g + .26 * q - (tono > .9 ? .5 : 0)
       return [(barro * cara + (1.02 + .16 * g + .1 * q) * (1 - cara)) * (1 + .12 * (ancha[p] - .5)), cara * (.62 + .24 * q + .1 * g) + .12 + .1 * g * (1 - cara)]
     }
   },
@@ -267,7 +267,8 @@ export function conNorte(mat) {
       if(capa>1.5&&capa<2.5)tinte*=mix(vec3(1.05,1.,.93),vec3(.95,1.,1.08),media.g);
       if(capa>6.5&&capa<7.5)tinte=mix(tinte,tinte*vec3(1.02,.68,.5),smoothstep(.56,.8,ancha.b*.7+media.r*.3)*.5);
       float paredes=capa<2.5||(capa>4.5&&capa<5.5)||capa>7.5?1.:0.;
-      // El mortero del ladrillo es gris, no del color del barro.
+      // Barro cocido terroso, como la celda del centro; el mortero es gris.
+      if(capa>7.5)tinte=mix(tinte,dot(tinte,vec3(.3,.55,.15))*vec3(1.62,.89,.61),.55)*(.8+.42*media.g)*mix(vec3(1.08,.97,.9),vec3(.92,1.03,1.12),ancha.b);
       if(capa>7.5)tinte=mix(vec3(dot(tinte,vec3(.36,.4,.24)))*vec3(1.12,1.04,.94),tinte,${isPhone() ? '.9' : 'smoothstep(.2,.42,pieza.g)'});
       tinte*=pieza.r*1.992;
       tinte*=.93+.14*ancha.r;

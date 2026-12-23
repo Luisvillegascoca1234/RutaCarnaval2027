@@ -3,6 +3,7 @@
 // Potosí norte y la franja ferroviaria de Av. Héroes del Chaco.
 import { isPhone } from './gpuMemory'
 import { M, piezas } from './noreste/acabados'
+import { HIERRO, CHAPA, CARTEL } from './materia'
 
 const { sin, cos, PI, hypot, atan2, max, min, round, ceil } = Math
 const lados = [-1, 1]
@@ -89,11 +90,11 @@ function tonoJardin(sm, dm, pies, semilla, sesgoTierra = 0) {
 
 // Luminaria doble alta de avenida, mástil rojo hasta media altura.
 function mastilDoble({ caja, tubo, viga, paño }, s, d, alto = 9.2) {
-  tubo(s, alto * 0.24, d, 0.1, alto * 0.48, 0xb3242c)
-  tubo(s, alto * 0.72, d, 0.07, alto * 0.52, acero)
+  tubo(s, alto * 0.24, d, 0.1, alto * 0.48, HIERRO | 0xb3242c)
+  tubo(s, alto * 0.72, d, 0.07, alto * 0.52, HIERRO | acero)
   for (const k of lados) {
-    viga([s, alto - 0.16, d], [s, alto + 0.12, d + k * 1.45], 0.06, acero)
-    caja(s, alto + 0.11, d + k * 1.65, 0.32, 0.13, 0.75, 0xdadbd6)
+    viga([s, alto - 0.16, d], [s, alto + 0.12, d + k * 1.45], 0.06, HIERRO | acero)
+    caja(s, alto + 0.11, d + k * 1.65, 0.32, 0.13, 0.75, CHAPA | 0xdadbd6)
     const y = alto + 0.04, z = d + k * 1.68
     paño([s - 0.13, y, z - 0.27], [s + 0.13, y, z - 0.27], [s + 0.13, y, z + 0.27], [s - 0.13, y, z + 0.27], 0xf6f0d2)
   }
@@ -228,22 +229,22 @@ function porticoLaPaz(conjunto) {
       return ({ caja, tubo }) => {
         // Tres pilares metálicos: acera oeste, mediana y acera este
         for (const d of [-W * 0.5, 0, W * 0.5]) {
-          tubo(0, 3.55, d, 0.13, 7.1, 0xb8b6ab)
+          tubo(0, 3.55, d, 0.13, 7.1, HIERRO | 0xb8b6ab)
           tubo(0, 0.42, d, 0.17, 0.84, 0x86827a)
         }
         // Celosía horizontal
-        for (const k of lados) caja(0, y + k * 0.44, 0, 0.12, 0.07, W + 0.3, 0xb8b6ab)
-        for (let i = -7; i <= 7; i++) caja(0, y, i * (W / 15), 0.05, 0.9, 0.05, 0xb8b6ab)
+        for (const k of lados) caja(0, y + k * 0.44, 0, 0.12, 0.07, W + 0.3, HIERRO | 0xb8b6ab)
+        for (let i = -7; i <= 7; i++) caja(0, y, i * (W / 15), 0.05, 0.9, 0.05, HIERRO | 0xb8b6ab)
         // Cara sur (-s, tráfico que sube hacia el norte por la calzada este, d > 0):
         // señal amarilla 3.5 m + cartel verde CIUDADELAS
-        caja(-0.12, y, 0.65, 0.08, 1.05, 1.05, tinta)
-        caja(-0.15, y, 0.65, 0.04, 0.96, 0.96, oro)
-        caja(-0.1, y, 3.35, 0.08, 1.15, 4.1, blanco)
-        caja(-0.14, y, 3.35, 0.04, 1.05, 3.98, verdeSenal)
+        caja(-0.12, y, 0.65, 0.08, 1.05, 1.05, CARTEL | tinta)
+        caja(-0.15, y, 0.65, 0.04, 0.96, 0.96, CARTEL | oro)
+        caja(-0.1, y, 3.35, 0.08, 1.15, 4.1, CARTEL | blanco)
+        caja(-0.14, y, 3.35, 0.04, 1.05, 3.98, CARTEL | verdeSenal)
         // Cara norte (+s, tráfico que baja hacia el sur por la calzada oeste, d < 0):
         // carteles verdes TERMINAL/AEROPUERTO, RANCHERIA, C. SAN JOSE
-        caja(0.1, y, -3.55, 0.08, 1.28, 6.4, blanco)
-        caja(0.14, y, -3.55, 0.04, 1.18, 6.28, verdeSenal)
+        caja(0.1, y, -3.55, 0.08, 1.28, 6.4, CARTEL | blanco)
+        caja(0.14, y, -3.55, 0.04, 1.18, 6.28, CARTEL | verdeSenal)
       }
     },
     {
@@ -270,8 +271,8 @@ function garitaNorteLaPaz(conjunto) {
       const { caja, tubo } = g
       piezas(g).prisma(0, 0, 0, 1.7, 2.3, 1.7, M.camuRevoque, ocre, { caras: 'fdlr' })
       caja(0, 2.36, 0, 1.9, 0.14, 1.9, 0x4a3a2c)
-      caja(0.2, 2.8, 0, 1.3, 0.7, 0.1, 0xc8b030)
-      for (const s of [-0.3, 0.7]) tubo(s, 1.4, 0, 0.04, 2.8, acero)
+      caja(0.2, 2.8, 0, 1.3, 0.7, 0.1, CHAPA | 0xc8b030)
+      for (const s of [-0.3, 0.7]) tubo(s, 1.4, 0, 0.04, 2.8, HIERRO | acero)
     }
   })
 }
@@ -468,9 +469,9 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
         for (const k of lados) {
           const d = k * 1.03
           prisma(c, 0.14, d, f, 0.172, 0.11, M.losa, acera, { colTapa: aceraSol, abajo: 0.8, caras: 'fdt' })
-          for (const h of [0.4, 0.86]) caja(c, h, d, f, 0.018, 0.018, reja)
+          for (const h of [0.4, 0.86]) caja(c, h, d, f, 0.018, 0.018, HIERRO | reja)
           const n = max(1, ceil(f / 1.56))
-          for (let j = 0; j <= n; j++) caja(t0 + (j * f) / n, 0.65, d, 0.024, 0.7, 0.024, reja)
+          for (let j = 0; j <= n; j++) caja(t0 + (j * f) / n, 0.65, d, 0.024, 0.7, 0.024, HIERRO | reja)
           prisma(c + k * f * 0.5, 0.14, 0, 0.13, 0.172, 2.04, M.losa, acera, { colTapa: aceraSol, caras: 'lrt' })
         }
       }
@@ -485,12 +486,12 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
         }
       }
       for (const x of luces) {
-        tubo(x, 4.5, 0, 0.088, 8.84, 0xa6322c)
-        tubo(x, 0.72, 0, 0.132, 1.27, 0x8d2d2e)
+        tubo(x, 4.5, 0, 0.088, 8.84, HIERRO | 0xa6322c)
+        tubo(x, 0.72, 0, 0.132, 1.27, HIERRO | 0x8d2d2e)
         for (const k of lados) {
-          viga([x, 8.74, 0], [x, 9.03, k * 0.62], 0.08, 0x9b4835)
-          caja(x, 9.01, k * 0.73, 0.35, 0.14, 0.57, metal)
-          caja(x, 8.93, k * 0.79, 0.31, 0.07, 0.4, blanco)
+          viga([x, 8.74, 0], [x, 9.03, k * 0.62], 0.08, HIERRO | 0x9b4835)
+          caja(x, 9.01, k * 0.73, 0.35, 0.14, 0.57, CHAPA | metal)
+          caja(x, 8.93, k * 0.79, 0.31, 0.07, 0.4, CARTEL | blanco)
         }
       }
     }
@@ -744,10 +745,10 @@ function medianaHeroesDelChaco(conjunto) {
             if (ponerLuz) {
               const lx = (lea[0] + leb[0]) * 0.5
               const lz = (lea[1] + leb[1]) * 0.5 + 0.35
-              tubo(lx, 4.25, lz, 0.085, 8.5, 0xb3242c)
-              tubo(lx, 0.6, lz, 0.12, 1.2, 0x8d2d2e)
-              viga([lx, 8.3, lz], [lx, 8.65, lz - 1.65], 0.06, 0xb3242c)
-              caja(lx, 8.64, lz - 1.85, 0.32, 0.13, 0.72, 0xdadbd6)
+              tubo(lx, 4.25, lz, 0.085, 8.5, HIERRO | 0xb3242c)
+              tubo(lx, 0.6, lz, 0.12, 1.2, HIERRO | 0x8d2d2e)
+              viga([lx, 8.3, lz], [lx, 8.65, lz - 1.65], 0.06, HIERRO | 0xb3242c)
+              caja(lx, 8.64, lz - 1.85, 0.32, 0.13, 0.72, CHAPA | 0xdadbd6)
               caja(lx, 8.57, lz - 1.88, 0.26, 0.05, 0.5, 0xf6f0d2)
             }
           }

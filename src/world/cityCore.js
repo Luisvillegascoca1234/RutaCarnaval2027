@@ -16,7 +16,7 @@ import { splitFrontage } from './frontage'
 import { seguirMuro } from './seguirMuro'
 import { locateStores, shopLettering, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
-import { Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
+import { LADRILLO, Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
 import { acabadoGenero } from './acabadoGenero'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
@@ -377,7 +377,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
       (visto ||
         ((w.seed % 3 || w.zone === 0) &&
           (!w.front.calle || ['oficinas', 'galeria', 'cinta', 'mirador'].includes(w.front.estilo))))
-    const fill = stone.set(raw ? [0xce7758, 0xe09c81, 0xc0785c, 0xe09670][seed % 4] : w.front.color)
+    const fill = stone.set(raw ? [0xce7758, 0xe09c81, 0xc0785c, 0xe09670][seed % 4] : w.front.tipo === 'L' ? LADRILLO | w.front.color : w.front.color)
     for (let i = 0; i < 4; i++) {
       const [a, b] = footprint[i],
         [c, d] = footprint[(i + 1) % 4]

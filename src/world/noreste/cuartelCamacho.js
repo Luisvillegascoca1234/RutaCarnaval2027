@@ -1,6 +1,7 @@
 import { altitude } from '../grade'
 import { moverEntero } from '../moverEntero'
 import { M, piezas } from './acabados'
+import { HIERRO, CHAPA, TELA, MOLDURA, CARTEL } from '../materia'
 
 // Regimiento de Artillería RA-1 «Mayor General Eliodoro Camacho»:
 // planta real según satélite (Bing z19, Esri 21-06-2025) y aéreas de Mapillary
@@ -36,7 +37,7 @@ function disco(g, s, y, d, r, giro, color, n = 10) {
 
 function garitaCamuflada(g, s, d, l, f, y1, filosNaranja = true) {
   piezas(g).garita(s, d, l, f, y1, M.camuRevoque, ocre)
-  if (filosNaranja) for (const u of [s - l / 2, s + l / 2]) for (const v of [d - f / 2, d + f / 2]) g.caja(u, y1 / 2, v, .09, y1, .09, 0xc8622a)
+  if (filosNaranja) for (const u of [s - l / 2, s + l / 2]) for (const v of [d - f / 2, d + f / 2]) g.caja(u, y1 / 2, v, .09, y1, .09, MOLDURA | 0xc8622a)
 }
 
 function cotasBloque(x, z, giro, L, W) {
@@ -88,7 +89,7 @@ function bloque(conjunto, x, z, giro, L, W, h, muro, techo, { forma = 'dos', sub
     if (galeria) {
       const gg = galeria * (W / 2 + 1.8)
       cara([-L / 2, y - .65, gg], [L / 2, y - .65, gg], [L / 2, y - .15, galeria * W / 2], [-L / 2, y - .15, galeria * W / 2], cubre, techo)
-      for (let s = -L / 2 + 1.5; s <= L / 2 - 1; s += 3.6) g.caja(s, (base + y - .7) / 2, gg - galeria * .2, .22, y - .7 - base, .22, 0xd9d2c2)
+      for (let s = -L / 2 + 1.5; s <= L / 2 - 1; s += 3.6) g.caja(s, (base + y - .7) / 2, gg - galeria * .2, .22, y - .7 - base, .22, MOLDURA | 0xd9d2c2)
     }
   }, cota ? { cotaAbsoluta: true } : { entero: true })
 }
@@ -158,13 +159,13 @@ function cuadrilateroYComando(conjunto) {
       for (let i = 0; i < 4; i++) caja(3.4 + i * .4, (base + y0 + 1.0 - i * .22) / 2, 0, .44, y0 + 1.0 - i * .22 - base, 8, 0xc8c3b6)
       // Muro de fondo, pilares blancos y cubierta inclinada oscura/teja.
       C(-2.6, y0 + 2.8, 0, .45, 3.5, 19, crema)
-      for (let z = -8.5; z <= 8.5; z += 4.25) caja(2.6, y0 + 2.7, z, .28, 3.3, .28, 0xeae6dc)
+      for (let z = -8.5; z <= 8.5; z += 4.25) caja(2.6, y0 + 2.7, z, .28, 3.3, .28, MOLDURA | 0xeae6dc)
       cara([-3.2, y0 + 4.3, -10], [-3.2, y0 + 4.3, 10], [3.4, y0 + 4.85, 10], [3.4, y0 + 4.85, -10], M.calamina, 0x6a625c)
       // Tres mástiles altos frente a la tribuna (tricolor boliviana al centro).
       for (const [dz, hM, cols] of [[0, 12.5, [0xc42a2e, 0xe8bc28, 0x1d7c46]], [-5.5, 10.5, [0xc42a2e, 0xc42a2e, 0xc42a2e]], [5.5, 10.5, [0xc85428, 0x26221e, 0xc85428]]]) {
-        tubo(5.4, y0 + hM / 2, dz, .065, hM, 0xe8e8e2)
+        tubo(5.4, y0 + hM / 2, dz, .065, hM, HIERRO | 0xe8e8e2)
         caja(5.4, y0 + .4, dz, .9, .8, .9, 0xd8d4c8)
-        for (let k = 0; k < 3; k++) caja(6.45, y0 + hM - .4 - k * .36, dz, 2.0, .35, .04, cols[k])
+        for (let k = 0; k < 3; k++) caja(6.45, y0 + hM - .4 - k * .36, dz, 2.0, .35, .04, TELA | cols[k])
       }
     }, { cotaAbsoluta: true })
   }
@@ -200,12 +201,12 @@ function cuadrilateroYComando(conjunto) {
       for (const s of [-25, 0, 25]) {
         const a = s ? 5.4 : 9.2, b = s ? 7.8 : 8.8
         C(s, (base + y0 + b) / 2, e - .65, a, y0 + b - base, 1.7, ocre, M.camuRevoque)
-        caja(s, y0 + b - .55, e - .65, a + .35, 1.05, 1.95, 0xc8c7bd)
-        for (let q = -a / 2 + .35; q < a / 2; q += .95) caja(s + q, y0 + b + .24, e - 1.42, .52, .5, .42, 0xc8c7bd)
+        caja(s, y0 + b - .55, e - .65, a + .35, 1.05, 1.95, MOLDURA | 0xc8c7bd)
+        for (let q = -a / 2 + .35; q < a / 2; q += .95) caja(s + q, y0 + b + .24, e - 1.42, .52, .5, .42, MOLDURA | 0xc8c7bd)
       }
       // Portada central del Comando: arco/vano de ingreso hacia el Patio de Honor y gran ventanal superior.
       caja(0, y0 + 1.7, e - 1.52, 3.2, 3.4, .12, 0x1e1d1c)
-      caja(0, y0 + 3.55, e - 1.55, 3.8, .65, .14, 0xc04a2c)
+      caja(0, y0 + 3.55, e - 1.55, 3.8, .65, .14, MOLDURA | 0xc04a2c)
       caja(0, y0 + 5.3, e - 1.54, 3.8, 1.7, .12, 0xd8dad2)
       caja(0, y0 + 5.3, e - 1.58, 3.4, 1.45, .08, 0x363e44)
     }, {
@@ -216,8 +217,8 @@ function cuadrilateroYComando(conjunto) {
         disco(g, 0, y0 + 3.55, e - 1.66, .28, 0, 0xb82e2a, 12)
         for (const s of [-1.1, 0, 1.1]) g.caja(s, y0 + 5.3, e - 1.62, .07, 1.45, .04, 0xd8dad2)
         // Galería trasera hacia el Patio de Honor.
-        for (let s = -28; s <= 28; s += 4) g.caja(s, y0 + 1.8, W / 2 + 1.4, .22, 3.6, .22, 0xdad4c6)
-        g.caja(0, y0 + 3.65, W / 2 + .75, L, .24, 1.7, 0xc8c2b4)
+        for (let s = -28; s <= 28; s += 4) g.caja(s, y0 + 1.8, W / 2 + 1.4, .22, 3.6, .22, MOLDURA | 0xdad4c6)
+        g.caja(0, y0 + 3.65, W / 2 + .75, L, .24, 1.7, MOLDURA | 0xc8c2b4)
       },
     })
   }
@@ -230,7 +231,7 @@ function cuadrilateroYComando(conjunto) {
       garitaCamuflada(g, k * 4.7, 0, 2.1, 2.3, 6.5)
       for (const a of [-.75, 0, .75]) for (const b of [-.85, .85]) {
         caja(k * 4.7 + a, 6.72, b, .48, .48, .48, a ? ocre : pardo)
-        caja(k * 4.7 + a, 6.98, b, .52, .06, .52, 0xc8582c)
+        caja(k * 4.7 + a, 6.98, b, .52, .06, .52, MOLDURA | 0xc8582c)
       }
       // Garitas delanteras con vitrina acristalada de madera y cañones decorativos encima.
       garitaCamuflada(g, k * 4.9, -2.55, 2.25, 1.95, 2.65)
@@ -247,16 +248,16 @@ function cuadrilateroYComando(conjunto) {
         disco(g, k * 4.9 + j * .81, 3.42, -2.55, .36, PI / 2, 0xeae6dc, 12)
         disco(g, k * 4.9 + j * .82, 3.42, -2.55, .20, PI / 2, 0x62503c, 10)
       }
-      viga([k * 4.9, 3.35, -1.55], [k * 4.9, 4.18, -4.65], .20, 0x8d6c3e)
-      viga([k * 4.9, 3.16, -1.65], [k * 4.9, 3.72, -3.65], .13, 0x5c4a32)
+      viga([k * 4.9, 3.35, -1.55], [k * 4.9, 4.18, -4.65], .20, HIERRO | 0x8d6c3e)
+      viga([k * 4.9, 3.16, -1.65], [k * 4.9, 3.72, -3.65], .13, HIERRO | 0x5c4a32)
       caja(k * 4.9, 3.45, -2.45, 1.48, .58, .85, pardo)
-      caja(k * 4.9, 3.55, -2.95, 1.35, .72, .08, 0x7c623a)
+      caja(k * 4.9, 3.55, -2.95, 1.35, .72, .08, CHAPA | 0x7c623a)
       // Rejas negras abatibles en el vano del pórtico.
-      caja(k * 3.4, 1.4, .25, .12, 2.7, 2.0, 0x22201e)
+      caja(k * 3.4, 1.4, .25, .12, 2.7, 2.0, HIERRO | 0x22201e)
     }
     // Gran viga/dintel naranja con doble marco negro y escudos de cañones cruzados.
-    caja(0, 5.55, 0, 7.6, 1.65, .52, 0x24201e)
-    caja(0, 5.55, -.28, 7.36, 1.44, .04, 0xd45a30)
+    caja(0, 5.55, 0, 7.6, 1.65, .52, CARTEL | 0x24201e)
+    caja(0, 5.55, -.28, 7.36, 1.44, .04, CARTEL | 0xd45a30)
     for (const k of lados) {
       disco(g, k * 3.05, 5.55, -.32, .48, 0, 0x1f1c1a, 14)
       disco(g, k * 3.05, 5.55, -.335, .40, 0, 0xb84828, 14)
@@ -270,12 +271,12 @@ function cuadrilateroYComando(conjunto) {
       C(k * 3.6, .42, 17, .32, .82, 32, 0xcfc7b4, M.murete)
       for (let d = 3; d < 32; d += 3.8) {
         C(k * 3.6, .8, d, .58, 1.55, .58, ocre, M.camuRevoque)
-        caja(k * 3.6, 1.62, d, .74, .12, .74, 0xc8582c)
+        caja(k * 3.6, 1.62, d, .74, .12, .74, MOLDURA | 0xc8582c)
       }
     }
     // Barrera roja-blanca de control junto a la guardia.
-    tubo(-1.4, .85, 4.4, .05, 1.5, 0xc84028)
-    caja(0, 1.15, 4.4, 2.4, .22, .08, 0xd85a30)
+    tubo(-1.4, .85, 4.4, .05, 1.5, CHAPA | 0xc84028)
+    caja(0, 1.15, 4.4, 2.4, .22, .08, CHAPA | 0xd85a30)
   }, {
     entero: true,
     inscripciones: (escribir) => {
@@ -285,9 +286,9 @@ function cuadrilateroYComando(conjunto) {
     cercano: ({ caja, tubo, viga }) => {
       // Farolitos sobre las pilastras laterales y cadena entre los pilares del acceso.
       for (const k of lados) {
-        tubo(k * 7.5, 4.05, -1.6, .06, .5, 0x262422)
+        tubo(k * 7.5, 4.05, -1.6, .06, .5, HIERRO | 0x262422)
         caja(k * 7.5, 4.35, -1.6, .34, .34, .34, 0xdce0d8)
-        for (let d = 3; d < 28; d += 3.8) viga([k * 3.6, 1.1, d], [k * 3.6, 1.1, d + 3.8], .03, 0x262422)
+        for (let d = 3; d < 28; d += 3.8) viga([k * 3.6, 1.1, d], [k * 3.6, 1.1, d + 3.8], .03, HIERRO | 0x262422)
         // Cañones cruzados dorados en los escudos del dintel.
         viga([k * 3.05 - .22, 5.4, -.355], [k * 3.05 + .22, 5.7, -.355], .04, 0xdca834)
         viga([k * 3.05 + .22, 5.4, -.355], [k * 3.05 - .22, 5.7, -.355], .04, 0xdca834)
@@ -325,7 +326,7 @@ function cuadrilateroYComando(conjunto) {
       caja(0, .21, 0, 8.4, .06, 1.25, 0xe8c434, -.58)
       caja(0, .23, 0, 2.2, .08, 2.2, 0xd8a828)
       // Fuente redonda al sur y busto al norte.
-      caja(24, .55, 2, 3.6, .9, 3.6, 0xcfc7b4); caja(24, 1.05, 2, .9, 1.5, .9, 0xdad4c6)
+      caja(24, .55, 2, 3.6, .9, 3.6, 0xcfc7b4); caja(24, 1.05, 2, .9, 1.5, .9, MOLDURA | 0xdad4c6)
       caja(-24, 1.0, 2, 1.1, 2.0, 1.1, 0x86847c); globo(-24, 2.35, 2, .32, 0x4f493e, .42)
     }
   }, {
@@ -349,7 +350,7 @@ function cuadrilateroYComando(conjunto) {
     piezas(g).piso([[-16, -10.5], [16, -10.5], [16, 10.5], [-16, 10.5]], .155, M.tierra, arcilla)
     for (const k of lados) {
       paño([-14, .165, k * 8.5 - .1], [14, .165, k * 8.5 - .1], [14, .165, k * 8.5 + .1], [-14, .165, k * 8.5 + .1], 0xeae8e0)
-      caja(k * 13.8, 1.1, 0, .1, 2.2, 3.2, 0xeae8e0)
+      caja(k * 13.8, 1.1, 0, .1, 2.2, 3.2, CHAPA | 0xeae8e0)
     }
   }, { entero: true })
 }
@@ -388,7 +389,7 @@ function serviciosYFutbol(conjunto) {
     for (const k of lados) {
       paño([-9.5, .17, k * 14 - .12], [9.5, .17, k * 14 - .12], [9.5, .17, k * 14 + .12], [-9.5, .17, k * 14 + .12], 0xf0eee8)
       paño([k * 9.5 - .12, .17, -14], [k * 9.5 + .12, .17, -14], [k * 9.5 + .12, .17, 14], [k * 9.5 - .12, .17, 14], 0xf0eee8)
-      caja(0, 1.1, k * 13.8, 3.0, 2.2, .12, 0xeae8e0)
+      caja(0, 1.1, k * 13.8, 3.0, 2.2, .12, CHAPA | 0xeae8e0)
     }
     paño([-9.5, .17, -.1], [9.5, .17, -.1], [9.5, .17, .1], [-9.5, .17, .1], 0xf0eee8)
   }, { entero: true })
@@ -500,11 +501,11 @@ function barrioMilitarSurEste(conjunto) {
       C(0, .5, k * (W / 2 + .6), L + 1.8, .75, .75, 0xdcd7ca, M.murete)
       C(k * (L / 2 + .6), .5, 0, .75, .75, W + 1.8, 0xdcd7ca, M.murete)
       // Postes y tableros de básquet + arcos de futsal.
-      tubo(k * 14.6, 1.85, 0, .09, 3.3, 0x7c8286)
-      caja(k * 13.8, 3.25, 0, .1, 1.15, 1.85, 0xf0eee8)
+      tubo(k * 14.6, 1.85, 0, .09, 3.3, HIERRO | 0x7c8286)
+      caja(k * 13.8, 3.25, 0, .1, 1.15, 1.85, CHAPA | 0xf0eee8)
       caja(k * 13.65, 2.95, 0, .42, .05, .42, 0xc84a28)
-      caja(k * 14.3, 2.05, 0, .08, .08, 3.1, 0xeae8e0)
-      for (const d of [-1.55, 1.55]) caja(k * 14.3, 1.05, d, .08, 2.05, .08, 0xeae8e0)
+      caja(k * 14.3, 2.05, 0, .08, .08, 3.1, CHAPA | 0xeae8e0)
+      for (const d of [-1.55, 1.55]) caja(k * 14.3, 1.05, d, .08, 2.05, .08, CHAPA | 0xeae8e0)
     }
     // Graderías verdes escalonadas sobre el lado oeste y norte de la cancha (sv_cuartel_lapaz_sur.jpg).
     for (let j = 0; j < 4; j++) {
@@ -516,8 +517,8 @@ function barrioMilitarSurEste(conjunto) {
     cercano: ({ caja, viga }) => {
       // Malla protectora metálica de postes altos tras los fondos de la cancha (sv_cuartel_lapaz_sur.jpg).
       for (const k of lados) {
-        for (let d = -10; d <= 10; d += 4) caja(k * 17.5, 2.6, d, .07, 4.6, .07, 0x626668)
-        for (const y of [2.4, 3.6, 4.8]) viga([k * 17.5, y, -10], [k * 17.5, y, 10], .035, 0x626668)
+        for (let d = -10; d <= 10; d += 4) caja(k * 17.5, 2.6, d, .07, 4.6, .07, HIERRO | 0x626668)
+        for (const y of [2.4, 3.6, 4.8]) viga([k * 17.5, y, -10], [k * 17.5, y, 10], .035, HIERRO | 0x626668)
       }
     },
   })

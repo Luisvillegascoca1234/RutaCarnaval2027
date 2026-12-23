@@ -1,5 +1,6 @@
 import { altitude } from '../grade'
 import { M, piezas } from './acabados'
+import { HIERRO, CHAPA, TELA, MOLDURA } from '../materia'
 
 // Hospital Obrero Nº 4 (Caja Nacional de Salud), entre Av. Sargento Flores,
 // Av. La Paz, calle Lira y la callejuela oeste. Planta, cubiertas y patios de
@@ -13,7 +14,8 @@ const verdeCns = 0x26624d, verdeClaro = 0x3b8a64, techoVerde = 0x25685a
 const techoAzul = 0x3a7cd0, techoGris = 0xbac2c6, techoClaro = 0xcfd4d4, techoOxido = 0x7c4f40
 const marcoOsc = 0x344842
 // Cortinas vistas en las fotos: azulonas en La Paz y cálidas hacia Lira.
-const cortinas = [0x9fb4c8, 0xc99aa0, 0xe6dfcc, 0xa9bdb8, 0xdccf9f]
+// Cortinas y vidrios pintados: rosa, crema, ámbar y azul (Street View, Lira y Sargento Flores).
+const telas = [['cristal', 0xd5dee4], ['cortina', 0xe88f98], ['visillo', 0xf0e6cc], ['cortina', 0xe9b968], ['cristal', 0xd5dee4], ['cortina', 0xa9c3dc], ['visillo', 0xe9a9a4]]
 const acera = 0xd2cdc2, cesped = 0x56753f, piedra = 0x9c927d
 
 // Polígono horizontal que sigue el relieve natural del suelo; el césped va liso.
@@ -36,7 +38,7 @@ function cotasBloque(x, z, giro, L, W) {
 // Ventana del hospital sobre el plano de un muro: marco verde, vidrio con su
 // cortina, la sombra del dintel y el alféizar. eje y k dicen hacia dónde mira.
 function ventana(p, eje, k, plano, c, y, ancho, alto, { marco = marcoOsc, tela = 0, hojas = 2 } = {}) {
-  const { lamina } = p, celda = ['cristal', 'cortina', 'visillo', 'cristal', 'oficina'][tela % 5], tono = celda === 'cristal' ? 0xd5dee4 : cortinas[tela % 5]
+  const { lamina } = p, [celda, tono] = telas[tela % 7]
   const sombra = [16, 8, 0].reduce((s, q) => s | round((tono >> q & 255) * .55) << q, 0)
   lamina(eje, k, plano, c, y, ancho + .16, alto + .16, .025, M.revoque, marco)
   lamina(eje, k, plano, c, y, ancho, alto, .04, celda, [tono, tono, sombra, sombra])
@@ -59,30 +61,30 @@ function cubiertaDosAguas(g, L, W, y, sube, color, { muro = blanco, vuelo = .45,
   cara([a, y, -b], [-a, y, -b], [-a, t, 0], [a, t, 0], M.calamina, c2)
   for (const k of lados) {
     cara([k * L / 2, y, k * W / 2], [k * L / 2, y, -k * W / 2], [k * L / 2, t - .08, 0], [k * L / 2, t - .08, 0], M.revoque, muro)
-    caja(0, y - .04, k * (W / 2 + vuelo * .6), L + vuelo * 2, .22, .16, alero)
-    caja(k * (L / 2 + .06), y - .06, 0, .18, .22, W + vuelo * 2, alero)
+    caja(0, y - .04, k * (W / 2 + vuelo * .6), L + vuelo * 2, .22, .16, MOLDURA | alero)
+    caja(k * (L / 2 + .06), y - .06, 0, .18, .22, W + vuelo * 2, MOLDURA | alero)
   }
-  caja(0, t + .04, 0, L + vuelo * 2, .12, .26, alero)
+  caja(0, t + .04, 0, L + vuelo * 2, .12, .26, MOLDURA | alero)
 }
 
 // Extractor eólico / ventilador de techo y equipo de aire acondicionado (LOD cercano).
 function extractor(g, s, y, d) {
-  g.caja(s, y + .22, d, .58, .44, .58, 0x9aa0a4)
-  g.tubo(s, y + .62, d, .34, .38, 0xc9ced0)
+  g.caja(s, y + .22, d, .58, .44, .58, CHAPA | 0x9aa0a4)
+  g.tubo(s, y + .62, d, .34, .38, CHAPA | 0xc9ced0)
   g.globo(s, y + .84, d, .34, 0xd8dcde, .16)
 }
 function equipoAC(g, s, y, d, k) {
-  g.caja(s, y, d + k * .26, .82, .56, .34, 0xd9d8d0)
+  g.caja(s, y, d + k * .26, .82, .56, .34, CHAPA | 0xd9d8d0)
   g.caja(s - .16, y, d + k * .44, .38, .38, .03, 0x3b4042)
 }
 
 // Ambulancia blanca de la CNS con franja verde y cruz verde.
 function ambulancia(conjunto, x, z, giro) {
   conjunto(x, z, giro, () => ({ caja }) => {
-    caja(0, .92, 0, 5.1, .92, 1.92, 0xf2f4f0)
-    caja(-.5, 1.82, 0, 3.8, .92, 1.86, 0xf2f4f0)
+    caja(0, .92, 0, 5.1, .92, 1.92, CHAPA | 0xf2f4f0)
+    caja(-.5, 1.82, 0, 3.8, .92, 1.86, CHAPA | 0xf2f4f0)
     caja(1.75, 1.62, 0, .9, .62, 1.72, 0x2d3a42)
-    caja(-.5, 1.18, 0, 3.84, .18, 1.95, verdeCns)
+    caja(-.5, 1.18, 0, 3.84, .18, 1.95, CHAPA | verdeCns)
     caja(0, 2.34, 0, .28, .14, .95, 0x2456c4)
     for (const s of [-1.5, 1.55]) for (const d of lados) caja(s, .38, d * .88, .66, .66, .22, 0x1e2022)
   }, {
@@ -90,13 +92,13 @@ function ambulancia(conjunto, x, z, giro) {
     cercano: ({ caja }) => {
       // Cruces verdes en ambos costados y en el techo, faros y parabrisas.
       for (const k of lados) {
-        caja(-.5, 1.72, k * .95, .72, .22, .03, verdeCns)
-        caja(-.5, 1.72, k * .95, .22, .72, .03, verdeCns)
+        caja(-.5, 1.72, k * .95, .72, .22, .03, CHAPA | verdeCns)
+        caja(-.5, 1.72, k * .95, .22, .72, .03, CHAPA | verdeCns)
         caja(-1.6, 1.76, k * .94, .9, .54, .03, 0x2c3c44)
       }
-      caja(-.5, 2.3, 0, .82, .03, .26, verdeCns)
-      caja(-.5, 2.3, 0, .26, .03, .82, verdeCns)
-      caja(2.56, .88, 0, .06, .26, 1.5, 0xd8dce0)
+      caja(-.5, 2.3, 0, .82, .03, .26, CHAPA | verdeCns)
+      caja(-.5, 2.3, 0, .26, .03, .82, CHAPA | verdeCns)
+      caja(2.56, .88, 0, .06, .26, 1.5, CHAPA | 0xd8dce0)
       caja(-2.56, 1.3, 0, .06, .16, 1.7, 0xb82e2c)
     },
   })
@@ -134,8 +136,8 @@ export function hospitalObrero(conjunto) {
       const isla = P([[-829.5, -195.5], [-824, -195.5], [-819.5, -163], [-823, -160], [-828.5, -168]])
       suelo(g, isla, .34, 0x708552)
       tramos([...isla, isla[0]], (s, d, L, giro) => {
-        g.caja(s, .28, d, L + .18, .28, .48, 0xe8e5dc, giro)
-        g.caja(s, .43, d, L + .22, .06, .54, 0xf2f0e8, giro)
+        g.caja(s, .28, d, L + .18, .28, .48, MOLDURA | 0xe8e5dc, giro)
+        g.caja(s, .43, d, L + .22, .06, .54, MOLDURA | 0xf2f0e8, giro)
       })
       // Patio jardín interior entre las alas norte.
       suelo(g, P([[-788, -204], [-771, -201.5], [-771, -182], [-788, -182]]), .15, cesped)
@@ -157,7 +159,7 @@ export function hospitalObrero(conjunto) {
     // Pared trasera oeste y cubierta inclinada oxidada hacia el patio.
     piezas(g).caja(0, (base + y0 + h) / 2, Wting / 2 - .18, Lting, y0 + h - base, .32, 0xa89b88, M.bloque)
     piezas(g).cara([-Lting / 2, y0 + h + .3, Wting / 2], [Lting / 2, y0 + h + .3, Wting / 2], [Lting / 2, y0 + h - .5, -Wting / 2], [-Lting / 2, y0 + h - .5, -Wting / 2], M.calamina, techoOxido)
-    for (let s = -Lting / 2 + 2; s <= Lting / 2 - 2; s += 6.2) g.caja(s, (base + y0 + h - .5) / 2, -Wting / 2 + .2, .16, y0 + h - .5 - base, .16, 0x5c5854)
+    for (let s = -Lting / 2 + 2; s <= Lting / 2 - 2; s += 6.2) g.caja(s, (base + y0 + h - .5) / 2, -Wting / 2 + .2, .16, y0 + h - .5 - base, .16, HIERRO | 0x5c5854)
   }, { cotaAbsoluta: true })
 
   // Cobertizo noroeste de calamina gris (visto sobre el muro de piedra en sv_hosp_flores_oeste)
@@ -180,13 +182,13 @@ export function hospitalObrero(conjunto) {
       const { y0 } = cotasBloque(-817.5, -206.8, .145, 7.6, 5.2)
       // Subestación / racks de aisladores y canecillos del tejado vistos sobre la tapia en Street View.
       for (const s of [-5.2, -4.4, -3.6]) {
-        g.tubo(s, y0 + 2.4, -.5, .07, 4.8, 0x7a7872)
-        g.caja(s, y0 + 3.4, -.5, .36, .16, .9, 0x5c5f62)
+        g.tubo(s, y0 + 2.4, -.5, .07, 4.8, HIERRO | 0x7a7872)
+        g.caja(s, y0 + 3.4, -.5, .36, .16, .9, CHAPA | 0x5c5f62)
       }
-      g.caja(-4.4, y0 + 3.1, -.5, 2.2, .12, .12, 0x5c5f62)
-      for (let s = -3.4; s <= 3.4; s += .85) g.caja(s, y0 + 4.34, -2.72, .12, .18, .38, 0x6c685e)
+      g.caja(-4.4, y0 + 3.1, -.5, 2.2, .12, .12, CHAPA | 0x5c5f62)
+      for (let s = -3.4; s <= 3.4; s += .85) g.caja(s, y0 + 4.34, -2.72, .12, .18, .38, HIERRO | 0x6c685e)
       // Juntas horizontales de encofrado y leve pátina en la caseta.
-      for (const y of [y0 + 2.4, y0 + 3.4]) g.caja(0, y, -2.62, 7.6, .04, .03, 0x8d887c)
+      for (const y of [y0 + 2.4, y0 + 3.4]) g.caja(0, y, -2.62, 7.6, .04, .03, HIERRO | 0x8d887c)
     },
   })
 
@@ -211,23 +213,23 @@ export function hospitalObrero(conjunto) {
       for (let p = 0; p < 3; p++) {
         const y = y0 + 2.0 + p * 3.05, b = p === 0 ? 5.6 : 8.6, al = 2.15
         // Fondo claro rehundido + 4 perfiles del marco verde perimetral (sin tapar los vidrios).
-        g.caja(fn - .04, y, 0, .08, al, b, 0xddd9cc)
+        g.caja(fn - .04, y, 0, .08, al, b, MOLDURA | 0xddd9cc)
         for (const k of lados) {
-          g.caja(fn - .14, y + k * (al / 2 + .09), 0, .28, .18, b + .36, verdeCns)
-          g.caja(fn - .14, y, k * (b / 2 + .09), .28, al + .36, .18, verdeCns)
+          g.caja(fn - .14, y + k * (al / 2 + .09), 0, .28, .18, b + .36, MOLDURA | verdeCns)
+          g.caja(fn - .14, y, k * (b / 2 + .09), .28, al + .36, .18, MOLDURA | verdeCns)
         }
         // Tres vanos acristalados separados por machones claros; en planta baja, puerta rojiza a la izquierda.
         const vanos = p === 0 ? [-1.35, 1.35] : [-2.8, 0, 2.8]
         for (const d of vanos) {
           if (p === 0 && d > 0) piezas(g).lamina('s', -1, fn - .08, d, y - .06, 2, 2.02, .05, 'madera', 0xe08a7c)
-          else ventana(piezas(g), 's', -1, fn - .08, d, y + .12, 2.1, 1.68, { marco: verdeCns, tela: p * 2 + round(abs(d)) })
+          else ventana(piezas(g), 's', -1, fn - .08, d, y + .12, 2.1, 1.68, { marco: verdeCns, tela: [1, 3, 6, 2, 3, 1, 3][p * 3 + round(d / 2.8) + 1 & 7] ?? 2 })
         }
-        if (p > 0) for (const d of [-1.4, 1.4]) g.caja(fn - .12, y, d, .14, al, .34, 0xebe8df)
+        if (p > 0) for (const d of [-1.4, 1.4]) g.caja(fn - .12, y, d, .14, al, .34, MOLDURA | 0xebe8df)
       }
       // Ventanita cuadrada del tímpano norte y marquesina del acceso norte.
       g.caja(fn - .06, y0 + h + 1.25, 0, .12, 1.15, 1.35, 0x343a3c)
-      g.caja(fn - 1.4, y0 + 3.15, -1.6, 2.8, .22, 6.2, verdeCns)
-      for (const d of [-4.2, -1.6, 1.1]) g.caja(fn - 2.4, (base + y0 + 3.1) / 2, d, .24, y0 + 3.1 - base, .24, verdeCns)
+      g.caja(fn - 1.4, y0 + 3.15, -1.6, 2.8, .22, 6.2, MOLDURA | verdeCns)
+      for (const d of [-4.2, -1.6, 1.1]) g.caja(fn - 2.4, (base + y0 + 3.1) / 2, d, .24, y0 + 3.1 - base, .24, MOLDURA | verdeCns)
     }, {
       cotaAbsoluta: true,
       cercano: (g) => {
@@ -235,8 +237,8 @@ export function hospitalObrero(conjunto) {
         const fn = -L / 2
         for (let p = 1; p < 3; p++) {
           const y = y0 + 1.4 + p * 3.05
-          g.caja(fn - .34, y, 0, .05, .85, 8.2, 0x4a5250)
-          for (let d = -3.8; d <= 3.8; d += .95) g.caja(fn - .34, y, d, .04, .9, .04, 0x353b3a)
+          g.caja(fn - .34, y, 0, .05, .85, 8.2, HIERRO | 0x4a5250)
+          for (let d = -3.8; d <= 3.8; d += .95) g.caja(fn - .34, y, d, .04, .9, .04, HIERRO | 0x353b3a)
         }
         for (const s of [-11, -3.5, 4, 11.5]) extractor(g, s, y0 + h + 2.35, 0)
       },
@@ -252,7 +254,7 @@ export function hospitalObrero(conjunto) {
       cubiertaDosAguas(g, L, W, y0 + h, 1.15, techoVerde, { clara: 0x215e51 })
       for (let p = 0; p < 2; p++) filaVentanas(g, -L / 2 + 1.8, L / 2 - 1.8, y0 + 1.8 + p * 3.0, -W / 2, -1, 5, { ancho: 1.7, alto: 1.35 })
       // Testero norte hacia Sargento Flores: tapado por los cipreses en las fotos; vanos supuestos.
-      g.caja(-L / 2 - .05, y0 + 3.45, 0, .1, .2, W + .1, verdeCns)
+      g.caja(-L / 2 - .05, y0 + 3.45, 0, .1, .2, W + .1, MOLDURA | verdeCns)
       for (let p = 0; p < 2; p++) for (const d of [-3.7, 0, 3.7]) {
         ventana(piezas(g), 's', -1, -L / 2, d, y0 + 1.8 + p * 3.0, 1.7, 1.35, { tela: p * 3 + round(d) + 4 })
       }
@@ -266,7 +268,7 @@ export function hospitalObrero(conjunto) {
     const { y0, base } = cotasBloque(cx, cz, giro, L, W)
     conjunto(cx, cz, giro, () => (g) => {
       piezas(g).caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco, M.revoque)
-      g.caja(0, y0 + 3.45, 0, L + .18, .22, W + .18, verdeCns)
+      g.caja(0, y0 + 3.45, 0, L + .18, .22, W + .18, MOLDURA | verdeCns)
       cubiertaDosAguas(g, L, W, y0 + h, 1.5, 0x43896c, { clara: 0x3c7d62 })
       // Cara este hacia Av. La Paz (d = -W/2): ventanas altas y acceso vidriado de emergencias.
       filaVentanas(g, -L / 2 + 1.6, L / 2 - 1.6, y0 + 5.0, -W / 2, -1, 5, { ancho: 1.75, alto: 1.3, tono: 2 })
@@ -274,7 +276,7 @@ export function hospitalObrero(conjunto) {
       // Entrada vidriada de emergencias + alero verde en la mitad norte.
       g.caja(5.8, y0 + 1.5, -W / 2 - .06, 3.6, 2.7, .12, 0xd8dfd8)
       ventana(piezas(g), 'd', -1, -W / 2 - .12, 5.8, y0 + 1.5, 3.1, 2.4, { marco: 0xd8dfd8, hojas: 4 })
-      g.caja(5.8, y0 + 3.05, -W / 2 - 1.1, 5.2, .22, 2.2, verdeCns)
+      g.caja(5.8, y0 + 3.05, -W / 2 - 1.1, 5.2, .22, 2.2, MOLDURA | verdeCns)
       // Cara norte hacia Sargento Flores (s = -L/2).
       for (const [d, y] of [[-1.75, 5], [1.75, 5], [-1.75, 1.8], [1.75, 1.8]]) ventana(piezas(g), 's', -1, -L / 2, d, y0 + y, 2.5, 1.4, { tela: round(d + y) + 2, hojas: 3 })
     }, {
@@ -282,8 +284,8 @@ export function hospitalObrero(conjunto) {
       cercano: (g) => {
         // Rampa con baranda metálica verde frente a la puerta de emergencias.
         g.caja(5.8, y0 + .25, -W / 2 - 1.2, 6.2, .5, 2.4, 0xd2cec4)
-        g.caja(5.8, y0 + 1.15, -W / 2 - 2.35, 6.2, .06, .06, verdeCns)
-        for (const s of [2.8, 4.3, 5.8, 7.3, 8.8]) g.caja(s, y0 + .7, -W / 2 - 2.35, .05, .9, .05, verdeCns)
+        g.caja(5.8, y0 + 1.15, -W / 2 - 2.35, 6.2, .06, .06, HIERRO | verdeCns)
+        for (const s of [2.8, 4.3, 5.8, 7.3, 8.8]) g.caja(s, y0 + .7, -W / 2 - 2.35, .05, .9, .05, HIERRO | verdeCns)
       },
     })
   }
@@ -308,13 +310,13 @@ export function hospitalObrero(conjunto) {
         const s0 = -10, s1 = 12, ym = y0 + hCuerpo, sub = 2.0
         piezas(g).cara([s0, ym, W / 2 + .4], [s1, ym, W / 2 + .4], [s1, ym + sub, 0], [s0, ym + sub, 0], M.calamina, techoClaro)
         piezas(g).cara([s1, ym, -W / 2 - .4], [s0, ym, -W / 2 - .4], [s0, ym + sub, 0], [s1, ym + sub, 0], M.calamina, techoGris)
-        for (const k of lados) g.caja(1, ym - .05, k * (W / 2 + .25), s1 - s0 + .4, .22, .16, verdeCns)
+        for (const k of lados) g.caja(1, ym - .05, k * (W / 2 + .25), s1 - s0 + .4, .22, .16, MOLDURA | verdeCns)
       }
       // Torre técnica / caja de ascensores y terraza de tanques (s=-20..-9).
       piezas(g).caja(-14.5, (base + y0 + hCuerpo + 1.8) / 2, 1.2, 11, y0 + hCuerpo + 1.8 - base, W + 2.4, crema, M.revoque)
       g.caja(-14.5, y0 + hCuerpo + 1.9, 1.2, 11.4, .24, W + 2.8, 0xb8bcb8)
       piezas(g).caja(-13.5, y0 + hCuerpo + 3.0, 2.5, 5.2, 2.2, 4.6, blanco, M.revoque)
-      g.caja(-13.5, y0 + hCuerpo + 4.15, 2.5, 5.6, .16, 5.0, verdeCns)
+      g.caja(-13.5, y0 + hCuerpo + 4.15, 2.5, 5.6, .16, 5.0, MOLDURA | verdeCns)
 
       // TORRE PRINCIPAL DE ACCESO SOBRE AV. LA PAZ (s = 12..22, cara este en s = 22).
       const sT = 17, fE = 22
@@ -324,7 +326,7 @@ export function hospitalObrero(conjunto) {
       piezas(g).cara([12, topTorre, W / 2 + .7], [fE + .5, topTorre, W / 2 + .7], [fE + .5, topTorre + subT, 0], [12, topTorre + subT, 0], M.calamina, techoClaro)
       piezas(g).cara([fE + .5, topTorre, -W / 2 - .7], [12, topTorre, -W / 2 - .7], [12, topTorre + subT, 0], [fE + .5, topTorre + subT, 0], M.calamina, techoGris)
       piezas(g).cara([fE, topTorre, -W / 2 - .3], [fE, topTorre, W / 2 + .3], [fE, topTorre + subT - .06, 0], [fE, topTorre + subT - .06, 0], M.revoque, crema)
-      g.caja(fE + .22, topTorre - .06, 0, .48, .3, W + 1.4, verdeCns)
+      g.caja(fE + .22, topTorre - .06, 0, .48, .3, W + 1.4, MOLDURA | verdeCns)
       // Ventanita cuadrada en el tímpano.
       g.caja(fE + .05, topTorre + 1.15, 0, .14, 1.1, 1.35, 0x3b4244)
       // Emblema circular CNS en relieve azul-verdoso encima del rótulo (sv_hosp_lapaz_frente.jpg).
@@ -337,10 +339,10 @@ export function hospitalObrero(conjunto) {
         ventana(piezas(g), 's', 1, fE, d, basePortada + 5.25, 1.22, 1.26, { marco: 0xb9c2c4, tela: 2 })
       }
       // Marquesina amplia en voladizo + 4 columnas verdes + vestíbulo vidriado.
-      g.caja(fE + 2.1, basePortada + 3.62, 0, 4.4, .28, 9.6, 0xdfe2dc)
-      g.caja(fE + 4.25, basePortada + 3.62, 0, .18, .32, 9.8, verdeCns)
-      for (const k of lados) g.caja(fE + 2.1, basePortada + 3.62, k * 4.82, 4.4, .32, .16, verdeCns)
-      for (const d of [-4.1, -1.5, 1.5, 4.1]) g.caja(fE + 3.4, basePortada + 1.8, d, .26, 3.55, .26, verdeCns)
+      g.caja(fE + 2.1, basePortada + 3.62, 0, 4.4, .28, 9.6, MOLDURA | 0xdfe2dc)
+      g.caja(fE + 4.25, basePortada + 3.62, 0, .18, .32, 9.8, MOLDURA | verdeCns)
+      for (const k of lados) g.caja(fE + 2.1, basePortada + 3.62, k * 4.82, 4.4, .32, .16, MOLDURA | verdeCns)
+      for (const d of [-4.1, -1.5, 1.5, 4.1]) g.caja(fE + 3.4, basePortada + 1.8, d, .26, 3.55, .26, MOLDURA | verdeCns)
       // Vestíbulo principal (puerta doble + ventanales a los lados).
       g.caja(fE + .06, basePortada + 1.6, 0, .12, 3.1, 8.2, 0x2c3436)
       g.caja(fE + .10, basePortada + 1.5, 0, .08, 2.8, 2.6, 0x1e2224)
@@ -365,14 +367,14 @@ export function hospitalObrero(conjunto) {
       },
       cercano: (g) => {
         // Pasamanos metálicos verdes en la escalinata, extractores eólicos y tanques en la terraza.
-        for (const d of [-2.85, 0, 2.85]) g.viga([24.2, basePortada + .95, d], [29.4, yPortada + 1.05, d], .055, verdeCns)
+        for (const d of [-2.85, 0, 2.85]) g.viga([24.2, basePortada + .95, d], [29.4, yPortada + 1.05, d], .055, HIERRO | verdeCns)
         for (const s of [-7, -2.5, 2, 6.5, 10.5]) extractor(g, s, y0 + hCuerpo + 1.95, 0)
         // Tanques de agua negros y equipos HVAC sobre la terraza central (Mapillary 19-07-2025).
         for (const [s, d] of [[-17.2, -1.6], [-17.2, 0.2], [-17.2, 2.0]]) {
           g.tubo(s, y0 + hCuerpo + 2.65, d, .62, 1.3, 0x222428)
           g.globo(s, y0 + hCuerpo + 3.32, d, .62, 0x2c3034, .18)
         }
-        for (const [s, d] of [[-12, -3.2], [-15.5, -3.5], [-10.5, 4.5]]) g.caja(s, y0 + hCuerpo + 2.4, d, 1.5, .9, 1.1, 0xd8d8d0)
+        for (const [s, d] of [[-12, -3.2], [-15.5, -3.5], [-10.5, 4.5]]) g.caja(s, y0 + hCuerpo + 2.4, d, 1.5, .9, 1.1, CHAPA | 0xd8d8d0)
       },
     })
   }
@@ -392,8 +394,8 @@ export function hospitalObrero(conjunto) {
       piezas(g).caja(1.5, (base + y0 + 9.4) / 2, -W / 2 - 2.6, 22, y0 + 9.4 - base, 5.2, blanco, M.revoque)
       piezas(g).cara([-9.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 9.4, -W / 2 - 5.4], [12.8, y0 + 10.3, -W / 2], [-9.8, y0 + 10.3, -W / 2], M.calamina, 0x4486d8)
       // Cornisa verde perimetral bajo el ático.
-      for (const k of lados) g.caja(0, y0 + h - .08, k * (W / 2 + .08), L + .3, .22, .18, verdeCns)
-      g.caja(L / 2 + .08, y0 + h - .08, 0, .18, .22, W + .3, verdeCns)
+      for (const k of lados) g.caja(0, y0 + h - .08, k * (W / 2 + .08), L + .3, .22, .18, MOLDURA | verdeCns)
+      g.caja(L / 2 + .08, y0 + h - .08, 0, .18, .22, W + .3, MOLDURA | verdeCns)
 
       // Cara oeste (d = +W/2, vista desde Lira oeste en sv_hosp_lira_oeste.jpg):
       // ventanas rectangulares anchas por piso con cortinas cálidas (rosadas/amarillas).
@@ -428,7 +430,7 @@ export function hospitalObrero(conjunto) {
         const fs = L / 2
         // Unidades exteriores de aire acondicionado en el hastial sur (sv_hosp_lira_este.jpg).
         for (const d of [-5.8, -.1, 5.2]) {
-          g.caja(fs + .26, y0 + h + .35, d, .36, .58, .85, 0xd8d6ce)
+          g.caja(fs + .26, y0 + h + .35, d, .36, .58, .85, CHAPA | 0xd8d6ce)
           g.caja(fs + .45, y0 + h + .35, d, .03, .38, .38, 0x3b4042)
         }
       },
@@ -442,8 +444,8 @@ export function hospitalObrero(conjunto) {
     const { y0, base } = cotasBloque(cx, cz, giro, L, W)
     conjunto(cx, cz, giro, () => (g) => {
       piezas(g).caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco, M.revoque)
-      g.caja(0, y0 + 3.3, 0, L + .16, .2, W + .16, verdeCns)
-      g.caja(0, y0 + 6.4, 0, L + .16, .2, W + .16, verdeCns)
+      g.caja(0, y0 + 3.3, 0, L + .16, .2, W + .16, MOLDURA | verdeCns)
+      g.caja(0, y0 + 6.4, 0, L + .16, .2, W + .16, MOLDURA | verdeCns)
       cubiertaDosAguas(g, L, W, y0 + h, 1.85, techoGris, { clara: 0xc2c8cc })
       // Franjas translúcidas amarillentas sobre la falda este (muy distintivas en Mapillary 2025).
       for (const s of [-9, -2.5, 4, 10]) {
@@ -456,7 +458,7 @@ export function hospitalObrero(conjunto) {
       }
       // Cuerpo bajo adelantado hacia Av. La Paz (sv_hosp_lapaz_sur.jpg).
       piezas(g).caja(4.5, (base + y0 + 6.0) / 2, -W / 2 - 2.6, 11, y0 + 6.0 - base, 5.2, blanco, M.revoque)
-      g.caja(4.5, y0 + 6.08, -W / 2 - 2.6, 11.4, .2, 5.5, verdeCns)
+      g.caja(4.5, y0 + 6.08, -W / 2 - 2.6, 11.4, .2, 5.5, MOLDURA | verdeCns)
       filaVentanas(g, -.4, 9.4, y0 + 4.4, -W / 2 - 5.2, -1, 3, { ancho: 2.0, alto: 1.4, tono: 2 })
     }, {
       cotaAbsoluta: true,
@@ -469,7 +471,7 @@ export function hospitalObrero(conjunto) {
     const { y0, base } = cotasBloque(cx, cz, giro, L, W)
     conjunto(cx, cz, giro, () => (g) => {
       piezas(g).caja(0, (base + y0 + h) / 2, 0, L, y0 + h - base, W, blanco, M.revoque)
-      g.caja(0, y0 + 4.15, 0, L + .18, .22, W + .18, verdeCns)
+      g.caja(0, y0 + 4.15, 0, L + .18, .22, W + .18, MOLDURA | verdeCns)
       piezas(g).caja(0, (base + y0 + 1.0) / 2, 0, L + .12, y0 + 1.0 - base, W + .12, piedra, M.sillar)
       cubiertaDosAguas(g, L, W, y0 + h, 1.3, 0xd8dce0, { clara: 0xc8cdd0 })
       // Fachada este (hacia La Paz, s = +L/2): 3 grandes ventanas por planta (sv_hosp_lapaz_sur.jpg).
@@ -498,7 +500,7 @@ export function hospitalObrero(conjunto) {
   // Tanque/estructura roja de servicios vista en Bing y Mapillary al oeste del bloque azul.
   conjunto(-816.2, -146.5, 0, () => (g) => {
     g.caja(0, 1.2, 0, 3.2, 2.4, 2.8, 0xb8382c)
-    g.tubo(0, 3.4, 0, .55, 2.6, 0xd8dce0)
+    g.tubo(0, 3.4, 0, .55, 2.6, CHAPA | 0xd8dce0)
   }, { entero: true })
 
   // 10) Ambulancias CNS y vehículos en el estacionamiento y atrio.
@@ -516,25 +518,25 @@ export function hospitalObrero(conjunto) {
   conjunto(-746.15, -142.5, 1.466, () => () => {}, {
     entero: true,
     cercano: ({ caja, tubo }) => {
-      caja(0, .52, 0, 1.9, .88, .78, 0xd8dce0)
+      caja(0, .52, 0, 1.9, .88, .78, CHAPA | 0xd8dce0)
       caja(0, .98, 0, 2.0, .06, .86, 0x42689a)
-      tubo(.3, 1.55, .05, .035, 1.9, 0x3b3d40)
-      caja(.3, 2.38, .05, 2.2, .12, 1.7, 0x263f78, .12, .14)
+      tubo(.3, 1.55, .05, .035, 1.9, HIERRO | 0x3b3d40)
+      caja(.3, 2.38, .05, 2.2, .12, 1.7, TELA | 0x263f78, .12, .14)
     },
   })
   conjunto(-733.3, -173.5, 1.466, () => () => {}, {
     entero: true,
     cercano: ({ caja, tubo }) => {
       caja(0, .62, 0, 1.55, .92, .72, 0xdcb848)
-      for (const s of [-.7, .7]) tubo(s, 1.45, .32, .025, .8, 0x4b4a46)
-      caja(0, 2.25, .28, 2.5, .08, 1.35, 0xe8d984, 0, .38)
+      for (const s of [-.7, .7]) tubo(s, 1.45, .32, .025, .8, HIERRO | 0x4b4a46)
+      caja(0, 2.25, .28, 2.5, .08, 1.35, TELA | 0xe8d984, 0, .38)
     },
   })
   // Señal blanca de «No Estacionar» junto a la portada central (sv_hosp_lapaz_frente.jpg).
   conjunto(-749.2, -172.0, -.10, () => () => {}, {
     entero: true,
     cercano: ({ caja, tubo }) => {
-      tubo(0, 1.15, 0, .035, 2.3, 0x626668)
+      tubo(0, 1.15, 0, .035, 2.3, HIERRO | 0x626668)
       caja(.04, 2.05, 0, .06, .62, .52, 0xf2f2ec)
       caja(.08, 2.12, 0, .02, .34, .34, 0xb82e2c)
     },
