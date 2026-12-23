@@ -1182,7 +1182,8 @@ export function createCivica(scene, project, festival = scene) {
     locals = null,
     paint = null,
     clocks = [],
-    all = []
+    all = [],
+    soltarArboles = null
 
   function ensureBuilt() {
     if (built) return
@@ -1224,7 +1225,7 @@ export function createCivica(scene, project, festival = scene) {
     westEnd(avenue, noop, texture)
     east(avenue, noop, texture, obelisk, flood)
     rearPromenade(avenue, noop)
-    civicaDetalles(avenue, noop, texture, (lx, lz) => {
+    soltarArboles = civicaDetalles(avenue, noop, texture, (lx, lz) => {
       const [wx, wz] = toWorld(lx, lz)
       return Math.max(0, rearDeckWorldY(lx, lz, wx, wz) - altitude(wx, wz))
     })
@@ -1281,6 +1282,7 @@ export function createCivica(scene, project, festival = scene) {
       for (const clk of clocks) clk.value = time
     },
     dispose() {
+      soltarArboles?.()
       for (const g of all) g.dispose()
     },
   }

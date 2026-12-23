@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { baldosaPlaza } from './bordePlaza'
 import { sample } from './path'
-import { acquireTreeMaterials, plazaTrees, marketTrees, releaseTreeMaterials } from './plazaTrees'
+import { plazaTrees, marketTrees } from './plazaTrees'
 import {
   PLAZA_COORD,
   PLAZA_ROT,
@@ -363,12 +363,12 @@ function gardenMaterials(rand) {
   }
 }
 
-function square(root, b, rand, block, rings, treeMats) {
+function square(root, b, rand, block, rings) {
   const { box, beam, bud, at, cylinder, sphere, panel } = b
   const mats = gardenMaterials(rand)
   const shade = (x, z, w, d, y = 0.133, a = 0) =>
     panel('shade', mats.ao, 0xffffff, x, y, z, w, d, a, -PI / 2)
-  const grove = plazaTrees(root, b, block, shade, treeMats)
+  const grove = plazaTrees(root, b, block, shade)
   function surface(material) {
     const pos = [],
       uv = [],
@@ -589,7 +589,6 @@ function square(root, b, rand, block, rings, treeMats) {
       box(0xfff1c6, 0, 8.912, 2.406, 0.337, 0.066, 0.68)
     })
   }
-  grove.finish()
   function foliage(x, y, z, r, h, color) {
     for (let k = 0; k < 4; k++)
       panel(
@@ -672,7 +671,7 @@ function square(root, b, rand, block, rings, treeMats) {
   lawn.finish()
   iron.finish()
   path.finish()
-  return grove.materials
+  return grove
 }
 
 // The east monument points toward the railway. Its base has three plaques,
@@ -951,7 +950,7 @@ export function createPlaza(scene, project) {
   let built = false,
     market = null,
     flow = null,
-    treeMats = null
+    grove = null
   function ensureBuilt() {
     if (built) return
     built = true
@@ -959,9 +958,8 @@ export function createPlaza(scene, project) {
     const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
     const b = kit(root)
     const noop = () => {}
-    treeMats = acquireTreeMaterials()
-    const materials = square(root, b, rand, noop, [], treeMats)
-    market = marketTrees([], materials)
+    grove = square(root, b, rand, noop, [])
+    market = marketTrees()
     marketHolder.add(market)
     monuments(b, noop)
     b.finish()
@@ -994,12 +992,11 @@ export function createPlaza(scene, project) {
         })
       geometries.forEach((g) => g.dispose())
       materials.forEach((m) => {
-        if (m.userData?.sharedTree) return
         m.map?.dispose()
         m.dispose()
       })
-      releaseTreeMaterials(treeMats)
-      treeMats = null
+      grove.soltar()
+      market.userData.soltar()
     },
   }
 }
