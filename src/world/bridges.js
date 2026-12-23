@@ -7,6 +7,7 @@ import { salidaPostes } from './salidaPostes'
 import * as T from 'three'
 import { nodes, sample, profileAt } from './path'
 import { createRetryTracker } from './chunkLoader'
+import { puenteCochabamba } from './puenteCochabamba'
 import { distribuidorVillarroel } from './distribuidorVillarroel'
 import { leonBridge } from './leonPuente'
 import { semaforosSeisAgosto } from './mobiliarioSeisAgosto'
@@ -58,10 +59,8 @@ export const track = [
   [-406.18, 1473.67],
 ]
 const concrete = 0xada99f,
-  edge = 0xe2d7c4,
   dark = 0x383d40,
-  blue = 0x175172,
-  yellow = 0xe8b443
+  blue = 0x175172
 const sides = [-1, 1]
 const noopMasonry = { box() {}, orb() {}, round() {}, beam() {} }
 const noopBlock = () => {}
@@ -181,72 +180,8 @@ export function createCrossings(scene, masonry, festival) {
       },
     )
   }
-  function viaduct(x, z, yaw, width, reach, dual) {
-    const deck = place({ x, z, yaw }, ({ box, round, beam }, block) => {
-      const h = 7.15,
-        n = dual ? 2 : 1
-      for (let lane = 0; lane < n; lane++) {
-        const c = dual ? (lane - 0.5) * 8.32 : 0,
-          half = width * 0.5
-        box(concrete, 0, h - 0.24, c, reach * 2, 0.48, width)
-        box(0x666569, 0, h + 0.01, c, reach * 2, 0.04, width - 0.38)
-        for (let i = -reach + 2; i < reach - 1; i += 5)
-          box(edge, i, h + 0.045, c, 2.74, 0.012, 0.12)
-        for (let j = -2; j <= 2; j++)
-          box(0x978f83, 0, h - 0.83, c + 0.37 * half * j, reach * 2, 0.89, 0.41)
-        for (const s of sides) {
-          const u = c + s * (half - 0.19)
-          box(edge, 0, h - 0.1, u, reach * 2, 0.39, 0.41)
-          box(0x767871, 0, h + 0.36, u, reach * 2, 0.73, 0.26)
-          for (let a = -reach + 0.875, i = 0; a < reach; i++, a += 1.75)
-            box(i % 2 ? dark : yellow, a, h + 0.33, u, 1.748, 0.64, 0.3)
-          for (let a = -reach + 1; a < reach; a += 2.3) round(dark, a, h + 0.94, u, 0.048, 0.59)
-          beam(dark, [-reach, h + 1.16, u], [reach, h + 1.16, u], 0.071)
-          if (dual && (lane ? s === -1 : s === 1)) continue
-          for (let a = -reach + 5; a < reach; a += 23) {
-            round(0x747776, a, h + 3.85, u, 0.09, 7.7, 0.048)
-            beam(dark, [a, h + 7.7, u], [a, h + 8.08, u - 1.69 * s], 0.049)
-            box(0xa6aba7, a, h + 8.08, u - 1.78 * s, 0.36, 0.16, 0.89)
-            box(0xffefcd, a, h + 8, u - 1.78 * s, 0.31, 0.045, 0.78)
-          }
-        }
-        for (const s of sides)
-          for (let a = 14.4; a <= reach; a += 21.3) {
-            const px = a * s
-            round(0x939187, px, 2.65, c, 1, 5.3, 1.1, 16)
-            round(concrete, px, 4.94, c, 1.05, 1.28, 2.2, 12)
-            box(concrete, px, 5.49, c, 2.14, 0.73, width - 0.8)
-            for (let j = 0; j < 4; j++)
-              round(j % 2 ? yellow : dark, px, 0.26 + j * 0.29, c, 1.06, 0.29, 1.06, 16)
-            block(px, c, 1.07)
-          }
-        // Retaining walls and approach ramps outside the central spans.
-        for (const s of sides) {
-          const run = 64,
-            angle = Math.atan(h / run)
-          box(
-            concrete,
-            s * (reach + run / 2),
-            h / 2 - 0.45,
-            c,
-            Math.hypot(h, run),
-            0.9,
-            width,
-            0,
-            0,
-            -s * angle,
-          )
-          for (let a = 0; a < run; a += 2) {
-            const height = h * (1 - (a + 1) / run)
-            box(0xaaa398, s * (reach + a + 1), height / 2, c, 2.01, height, width - 0.4)
-          }
-        }
-      }
-    })
-    deck.userData.viaduct = true
-  }
   distribuidorVillarroel(place)
-  viaduct(-285.7, 1058.1, -0.235, 9.9, 58, false)
+  puenteCochabamba(place)
   const market = sample(nodes[5].meter - 0.1)
   market.x += Math.sin(market.yaw) * 24
   market.z += Math.cos(market.yaw) * 24
@@ -569,7 +504,7 @@ export function createCrossings(scene, masonry, festival) {
         const { mesh, range, ordinary } = f
         const onTop =
           aerial &&
-          !mesh.userData.distribuidor &&
+          !mesh.userData.viaduct &&
           !ordinary &&
           Math.abs(mesh.position.z - z) < 10 &&
           Math.abs(mesh.position.x - x) < 15

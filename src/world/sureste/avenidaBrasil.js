@@ -158,11 +158,12 @@ const bandejas = [
 ]
 export function bandejasAvenidas(conjunto) {
   bandejas.forEach(([x0, z0, x1, z1, m, jardin], n) => {
+    if (n === 0) return // Aquí baja el ramal hacia la 6 de Agosto.
     const L = hypot(x1 - x0, z1 - z0), u = [(x1 - x0) / L, (z1 - z0) / L], k = max(1, round(L / 48)), D = L / k
     for (let i = 0; i < k; i++) conjunto(x0 + u[0] * D * i, z0 + u[1] * D * i, atan2(u[1], u[0]), (bloqueo, arbol) => {
       for (let s = m * .6; s < D; s += m * 1.3) bloqueo(s, 0, m)
       const arboles = []
-      if (!jardin) for (let s = 10; s < D; s += 21) arboles.push([s, .3, 5.2])
+      if (!jardin) for (let s = 12; s < D; s += 21) arboles.push([s, .3, 3.45])
       else if (m > 2) for (let s = 6; s < D; s += 13) arboles.push([s, -1.2, 5])
       for (const [s, d, h] of arboles) arbol(s, d, h, 'bare')
       return (g) => {
@@ -183,9 +184,6 @@ export function bandejasAvenidas(conjunto) {
           for (let s = 2.4; s < D; s += 4.4) { tubo(s, .7, .5, .05, .7, 0x5d4a3a); mata(g, s, .85, .5, .62, 1.05, 330, r() < .5 ? 0x5f7540 : 0x6a7d48, r) }
           for (const q of [-1, 1]) { for (const y of [.62, .85]) caja(D / 2, y, q * (m - .3), D, .03, .03, 0x5f8f5a); for (let s = .5; s < D; s += 2.4) caja(s, .65, q * (m - .3), .03, .5, .03, 0x5f8f5a) }
           for (let s = 9; s < D; s += 24) { tubo(s, 2.6, -.4, .06, 4.5, 0xd9d9d2); globo(s, 5, -.4, .25, 0xf0eee4) }
-        } else for (let s = 20; s < D; s += 34) {
-          tubo(s, 4.7, 0, .08, 8.8, 0xb8343a)
-          for (const q of [-1, 1]) { caja(s, 9.15, q * .9, .07, .07, 1.7, 0xb8343a); caja(s, 9.15, q * 2, .26, .13, .7, 0xd9d6cc) }
         }
       }
     })
