@@ -1952,19 +1952,12 @@ function chapelMaterial() {
     side: T.DoubleSide,
     emissive: 0x181419,
   })
+  // La posición llega en `vSitio`, que ya manda `M.acabar`.
   mat.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      'varying vec3 vNave;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvNave = position;',
-      )
-    shader.fragmentShader =
-      'varying vec3 vNave;\n' +
-      shader.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
-     vec3 p=vNave;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+     vec3 p=vSitio;
      float lateral=abs(p.x);
      float bay=abs(mod(p.z+21.2,6.8)-3.4);
      float lampZ=abs(mod(p.z+18.245,9.048)-4.524);
@@ -1992,14 +1985,16 @@ function chapelMaterial() {
        float soffit=smoothstep(8.82,9.52,p.y)*(1.-smoothstep(3.2,5.,lateral));
        lightColor=mix(lightColor,vec3(1.61,2.12,2.8)+vec3(.32,.47,.67)*spots,soffit);
      }
-     float grain=fract(52.982*fract(dot(floor(p*85.),vec3(.0671,.00583,.2117))));
-     outgoingLight*=lightColor*(.94+.105*grain);
+     outgoingLight*=lightColor*.99;
+     // Un muro blanco de cara al sol pasaba de blanco y perdía el encalado.
+     float pico=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+     if(pico>.42)outgoingLight*=(.42+.36*(1.-exp((.42-pico)/.36)))/pico;
      if(diffuseColor.r>diffuseColor.g*1.45 && diffuseColor.g>diffuseColor.b*2.3){
        outgoingLight+=vec3(.243,.168,.064)*pow(max(0.,dot(normal,normalize(vViewPosition))),9.)*diffuseColor.r;
      }
      #include <opaque_fragment>
    `,
-      )
+    )
   }
   return mat
 }
