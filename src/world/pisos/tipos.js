@@ -19,3 +19,12 @@ export const LAJA = [3, 0.62, 0.62, 0xa49b8f]
 export const AJEDREZ = [4, 0.33, 0.33, 0xc9c0b2]
 // Cemento con la franja roja junto al bordillo.
 export const FRANJA = [5, 1.25, 2.6, 0xaaa498]
+// Paños de cemento, uno sí y uno no teñidos de rojo con un marco gris. Con 1,3 m de fondo
+// salen dos filas al tresbolillo.
+export const RECUADRO = [6, 1.25, 2.6, 0xaaa498]
+// Los de la Av. 6 de Agosto: el rojo sólo en el centro de la acera.
+export const PANO_ROJO = [7, 1.3, 2.7, 0xb0aa9e]
+// Loseta de tacos amarilla con piezas pardas repartidas sin orden.
+export const AMARILLA = [8, 0.33, 0.33, 0xc9a667]
+// Ladrillo de hormigón de 10 × 20 trabado; en 6 de Octubre es rojizo, 0x9d5f55.
+export const ADOQUIN = [9, 0.2, 0.1, 0xb59a90]

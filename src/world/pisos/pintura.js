@@ -200,15 +200,19 @@ function lamina() {
     corrida(w, h, 5.5, 0.9, '#1d1a18d8', 0.5)
     for (let k = 0; k < 26; k++) mancha(r() * w, h / 2 + (r() - 0.5) * 5, 3 + 9 * r() ** 3, '#2a2520', 0.55)
   })
-  // Grieta sellada con brea: cordón delgado que serpentea, más cargado a trechos.
+  // Grieta sellada con brea: un hilo que serpentea, engorda donde se cargó y casi se corta
+  // donde ya saltó, con alguna gota fuera.
   en(BREA, (w, h) => {
-    const f = [1, 2, 3, 5, 8, 13].map((k) => [k, r() * 7, (4.4 * r() + 1.5) / k ** 0.7]), y = (x) => f.reduce((s, [k, q, a]) => s + a * Math.sin((x / w) * k * Math.PI * 2 + q), h / 2)
-    for (const [grueso, color] of [[8, '#2a262350'], [4.6, '#1a1716a8']])
-      for (let x = 0; x < w; x += 2) {
-        const g = grueso * (0.72 + 0.4 * Math.sin((x / w) * 44 + 9 * Math.sin((x / w) * Math.PI * 6)))
+    const onda = (q) => Array.from({ length: q }, (_, k) => [k + 1 + Math.floor(r() * 3) * (k > 2), r() * 7, 1 / (k + 1) ** 0.6])
+    const de = (f, x) => f.reduce((s, [k, q, a]) => s + a * Math.sin((x / w) * k * Math.PI * 2 + q), 0)
+    const eje = onda(14), gordo = onda(9), mella = onda(24)
+    for (const [parte, color] of [[1.9, '#2a262330'], [1, '#1a1716a0']])
+      for (let x = 0; x < w; x++) {
+        const g = Math.max(0.5, 2.3 + 0.85 * de(gordo, x) + 0.5 * de(mella, x)) * parte
         c.fillStyle = color
-        c.fillRect(x, y(x) - g / 2, 2, g)
+        c.fillRect(x, h / 2 + 2.6 * de(eje, x) + 0.35 * de(mella, x + 90) - g / 2, 1, g)
       }
+    for (let k = 0; k < 26; k++) mancha(r() * w, h / 2 + (r() - 0.5) * 24, 1.5 + 2.5 * r(), '#1a1716', 0.4)
   })
   en(CUNETA, mugre)
   // Badén de hormigón: losa clara con juntas cada tres metros y el fondo mojado de siempre.
