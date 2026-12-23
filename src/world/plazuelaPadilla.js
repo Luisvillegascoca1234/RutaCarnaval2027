@@ -157,7 +157,8 @@ function cisne(g,x,z){
   globo(x,2.442,z,.486,c,.372)
   for(const k of lados)globo(x+.355*k,2.742,z+.158,.223,c,.473)
   const cuello=[[2.537,-.237],[2.913,-.656],[3.292,-.512],[3.663,-.419],[3.825,-.584],[3.773,-.813]]
-  for(let j=1;j<cuello.length;j++)viga([x,...cuello[j-1]],[x,...cuello[j]],.213-j*.022,c)
+  const tramo=j=>[x,cuello[j][0],z+cuello[j][1]]
+  for(let j=1;j<cuello.length;j++)viga(tramo(j-1),tramo(j),.213-j*.022,c)
   globo(x,3.839,z-.704,.158,c,.138)
   viga([x,3.796,z-.788],[x,3.682,z-1.075],.066,c)
 }
