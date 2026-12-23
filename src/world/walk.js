@@ -16,7 +16,7 @@ import { createCrossings, track } from './bridges'
 import { createNorthPaint } from './norteSkins'
 import { muralJacha, medianVillarroel } from './jardinJacha'
 import { arbolesSeis } from './arbolesSeis'
-import { puestoMier } from './montes'
+import { ubicarPuestoMier } from './montes'
 import { flowerCarts } from './flowerCarts'
 import { estacionJacha, panelVillarroel, cartelCarnavalVillarroel, railLamps } from './nortePlazuela'
 import { createStreetSurface } from './textures'
@@ -206,15 +206,7 @@ function createProgressiveLandmarks(scene, proj, festival) {
   const northPaint = createNorthPaint(scene, { progressive: true })
   const lamps = railLamps(track, add)
   flowerCarts(add)
-  const pm = sample(2294.8)
-  add(
-    {
-      x: pm.x + cos(pm.yaw) * 0.43 + sin(pm.yaw) * 7.8,
-      z: pm.z - sin(pm.yaw) * 0.43 + cos(pm.yaw) * 7.8,
-    },
-    pm.yaw,
-    puestoMier,
-  )
+  ubicarPuestoMier(add)
   arbolesSeis(add)
   add({ x: -82.25, z: 238.91 }, -0.054, estacionJacha, false, (holder) => {
     cleanups.push(muralJacha(holder))

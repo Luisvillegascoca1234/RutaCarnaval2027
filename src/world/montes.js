@@ -1,3 +1,5 @@
+import { plazaPoint } from './frentePlaza'
+
 // Objetos de la intersección. Origen en la ochava del banco.
 export function montesFixtures({ box, beam, round }, block) {
   const iron = 0x283630,
@@ -69,7 +71,7 @@ export function montesFixtures({ box, beam, round }, block) {
   // Dos cabezales para el cruce de los peatones.
   for (const [u, v] of [
     [8.75, 9.429],
-    [10.828, 5.605],
+    [9.97, 5.72],
   ]) {
     round(0x234833, u, 1.964, v, 0.057, 3.774, 0.055)
     block(u, v, 0.091)
@@ -81,7 +83,7 @@ export function montesFixtures({ box, beam, round }, block) {
     }
   }
   // Poste del lado de la confitería y acometidas en varias direcciones.
-  const pole = [10.831, 10.74, 5.608]
+  const pole = [9.46, 10.74, 5.04]
   const [x, y, z] = pole
   round(0x6c4434, x, y / 2, z, 0.117, y, 0.088, 11)
   block(x, z, 0.15)
@@ -103,21 +105,30 @@ export function montesFixtures({ box, beam, round }, block) {
       prev = end
     }
   }
+  // Acometidas en las cornisas de la recova, el banco y la confitería.
+  // El haz cruza por delante de los arcos, sin atravesar la cubierta.
   for (let j = 0; j < 4; j++) {
-    const point = [x - 0.437, y - 1.196 + j * 0.338, z]
-    cable(point, [-30.27, 8.49 + j * 0.33, 25.467 - j * 0.27], 0.71 + j * 0.212)
-    cable(point, [-2.042, 6.56 + j * 0.046, 0.36], 0.52 + 0.12 * j)
-    cable(point, [-5.276, 11.72, -2.698 + j * 0.098], 0.72 + 0.18 * j)
-    cable([-2.042, 6.56 + j * 0.046, 0.36], [-16.943, 8.3 + 0.232 * j, 24.837], 0.54 + j * 0.091)
-    cable(point, [21, 8.1, -1 + 0.23 * j], 0.621)
+    const punto = [x - 0.437, y - 1.196 + j * 0.338, z]
+    const esquina = [-6.88, 8.72 + j * 0.23, 8.8]
+    cable(punto, [-29.05, 8.49 + j * 0.33, 26.96], 0.71 + j * 0.212)
+    cable(punto, [-1.77, 6.56 + j * 0.046, 1.02], 0.52 + 0.12 * j)
+    cable(punto, esquina, 0.61 + 0.14 * j)
+    cable(esquina, [-1.77, 6.56 + j * 0.046, 1.02], 0.31 + j * 0.091)
+    cable(punto, [15.22, 8.1 + 0.18 * j, 2.28], 0.621)
   }
   for (const k of [-1, 1]) {
-    cable([k * 1.66, 6.58, 0.38], [k * 2.57, k > 0 ? 3.69 : 5.092, 1.509], 0.28, 0.015)
-    cable([k * 1.66, 6.58, 0.38], [k * 9.6, 6.52, -5.663], 0.26)
+    const anclaje = k < 0 ? [-1.77, 6.58, 1.02] : [0.69, 6.58, 0.93]
+    cable(anclaje, [k * 2.57, k > 0 ? 3.69 : 5.092, 1.509], 0.28, 0.015)
   }
 }
 
-export function puestoMier({ box, beam, round, orb }, block) {
+// Bajo la recova y a un lado de la salida, sin ocupar la cebra de Mier.
+export function ubicarPuestoMier(add) {
+  const [x, z] = plazaPoint(-44.58, -40.47)
+  add({ x, z }, -1.87, puestoMier)
+}
+
+function puestoMier({ box, beam, round, orb }, block) {
   const steel = 0xb5b6b0,
     rim = 0x424549
   block(0, 0, 0.386)

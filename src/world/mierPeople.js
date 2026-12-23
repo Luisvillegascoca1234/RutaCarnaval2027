@@ -22,7 +22,7 @@ export const mierLocations = [
   [2298.4, -1.96, null, 0xc3a87c, true],
   [2306, -6.889, null, 0x373742],
   [2313.69, -6.504, null, 0x23293a],
-  [2312.18, 0.132, null, 0x322637, true],
+  [2312.18, 3.32, null, 0x322637],
 ]
 export function styleMier(list) {
   for (const [i, p] of list.entries()) {
