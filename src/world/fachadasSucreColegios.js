@@ -1,3 +1,4 @@
+import { muralCalavera } from './murales'
 import { ventana } from './carpinteria'
 import { garabato } from './potosiNorteCasas'
 import { calaminas, jirones, pegada } from './cercosCalle'
@@ -10,7 +11,7 @@ import { cespedVivo, mataViva, setoVivo } from './jardinFachada'
 // Petot. Medidos sobre los alzados rectificados de las panorámicas de
 // agosto de 2015 (ver fuentes-centro.md). `a` va de izquierda a derecha
 // mirando desde la calle y d es positivo hacia ella.
-const ladrillo = 0xa8705a, hormigon = 0xb3aa9d, crema = 0xe9dfc8, blanco = 0xf1eee6
+const ladrillo = 0xa8705a, hormigon = 0xb3aa9d, crema = 0xe6dcc6, blanco = 0xf1eee6
 const cristal = 0x5f6f79, visillo = 0xc9c8c0, tejas = 0xa9664b
 
 // Prisma de planta poligonal: P son los vértices [a, d] de su frente.
@@ -455,35 +456,19 @@ function esquinaPetotSuc(g, detalle) {
 
 // Sucre, acera norte, Petot–Camacho ───────────────────────────────────
 
-// Tapia de adobe con cresta de teja y el mural de la calavera: figura
-// central y a los lados manchas de trazo quebrado, sin letras legibles.
+// Tapia de adobe con cresta de teja y el mural de la calavera (murales.js).
 function calaveraSuc(g, detalle) {
-  const { W, H, panel, ring, line, quad, box } = g, adobe = g.p.color, X = 12.1, Y = 2.15
+  const { W, H, line, box } = g, adobe = g.p.color
   if (!detalle) {
     volumen(g, 0, W, 0, -.45, 0, H, adobe)
     volumen(g, 4.1, 7.3, 0, -.45, H, H + .55, adobe)
     pano(g, 4.7, 5.7, .1, 2, 0x8a3430, .012)
-    // Mancha de los murales: verde a la izquierda, azul a la derecha.
-    for (const [a0, a1, c] of [[7.3, 10.9, 0x7e8f3e], [13.1, W - .1, 0x4f86ad]]) for (let k = 0; k < 7; k++) {
-      const b = (a1 - a0) / 7, x = a0 + k * b, h = .75 + .45 * Math.abs(Math.sin(k * 1.9))
-      quad([x, .55, .01], [x + b * 1.25, .4 + .2 * (k % 2), .01], [x + b, .8 + h, .01], [x + b * .25, .6 + h, .01], k % 3 ? tinte(c, .5) : c)
-    }
-    ring(X, Y + .22, .014, 0, 0, .82, 0xd9d6cf, 24)
-    quad([X - .5, Y - .95, .014], [X + .5, Y - .95, .014], [X + .62, Y - .15, .014], [X - .62, Y - .15, .014], 0xd9d6cf)
-    for (const s of lados) { ring(X + s * .33, Y + .1, .02, 0, 0, .25, 0x23211f, 14); ring(X + s * .3, Y + .06, .026, 0, 0, .1, 0x6d6a66, 10) }
-    quad([X - .13, Y - .36, .02], [X + .13, Y - .36, .02], [X, Y - .1, .02], [X, Y - .1, .02], 0x23211f)
     for (const s of [0, 1]) for (let a = 0; a < W; a += .3) if ((a > 4.1 && a < 7.3) === !!s) box(a + .15, H + .06 + s * .55, 0, .2, .12, .62, a % .6 < .3 ? 0x9c5a45 : 0xb0705a)
   } else {
-    for (let k = -4; k <= 4; k++) panel(X + k * .105, Y - .68, .024, .02, .34, 0x3a3734)
-    panel(X, Y - .68, .025, .9, .03, 0x3a3734)
-    for (const s of lados) { line(X + s * .62, Y - .15, X + s * .42, Y - .4, .025, .05, 0x77736d); line(X + s * .2, Y + .75, X + s * .45, Y + .5, .024, .03, 0x8d8983) }
-    for (const [a0, a1, c, c2] of [[7.5, 10.7, 0x1f2320, 0xb9c94a], [13.2, W - .3, 0x1c2a3c, 0x8fd0e6]]) for (let k = 0; k < 9; k++) {
-      const b = (a1 - a0) / 9, x = a0 + k * b, y = .65 + .3 * ((k * 5) % 3)
-      line(x, y, x + b * 1.3, y + .8 - .5 * (k % 2), .02, .11, c); line(x + .04, y + .05, x + b * 1.25, y + .78 - .5 * (k % 2), .024, .035, c2)
-    }
-    garabato(g, 13.4, 14.6, 2.75, 0xd3cfc8, .022); garabato(g, 4.4, 6.4, 2.6, 0x7fc0cf, .02)
+    garabato(g, 4.4, 6.4, 2.6, 0x7fc0cf, .02)
     line(5, .5, 5.5, 1.5, .02, .05, 0xe5e2da)
   }
+  muralCalavera(g, detalle)
 }
 
 // Torre de ocho plantas: muro cortina ahumado escalonado, machón de

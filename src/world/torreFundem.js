@@ -1,3 +1,4 @@
+import { surtido } from './surtidoTiendas'
 import { bloque, cal, hueco, lados, lienzo, prisma, tono } from './piezasSucreMontes'
 
 // Torre de la esquina noroeste de Sucre y Presidente Montes (FUNDEM-Bolivia,
@@ -166,12 +167,10 @@ function torreMontesSucM(g, detalle) {
 
   // Comercios de la planta baja.
   const rojo = 0xc03034, verde = 0x2f6d58
-  const paleta = [0xd7453a, 0x3c6fb5, 0xeebf3a, 0xd76f9b, 0x55a06a, 0xf0ece2, 0x7a4ea0, 0x2f9fb8, 0xe07f2e]
   const tienda = (a0, a1, tile, o = {}) => hueco(g, detalle, ['t', en(a0) + .08, en(a1) - .08, .12, o.alto ?? 2.5, { tile, marco: o.marco ?? 0x55585a, tinte: 0xffffff }])
   // Juguetería: la mercadería cuelga por todo el vano.
   tienda(-.1, 2.7, 'abarrotes')
-  if (!detalle) panel(en(1.3), 1.36, .031, en(2.7) - en(-.1) - .3, 2.3, 0x3a3236)
-  if (!detalle) for (let i = 0; i < 110; i++) panel(en(-.1) + .2 + g.r() * (en(2.7) - en(-.1) - .4), .3 + g.r() * 2.15, .032 + i * .0006, .1 + g.r() * .16, .12 + g.r() * .18, paleta[Math.floor(g.r() * 9)])
+  if (detalle) surtido(g, 'juguetes', en(1.3), .12, en(2.7) - en(-.1) - .2, 2.36, .03, 41)
   tienda(3.2, 6.5, 'abarrotes', { alto: 2.35, marco: verde })
   tienda(6.7, 8, 'gastronomia', { alto: 2.35, marco: verde })
   tienda(8.3, 10.7, 'ropa', { marco: verde })
@@ -212,7 +211,6 @@ function torreMontesSucM(g, detalle) {
     for (const a of [-.1, 13.9]) for (let i = 0; i < 5; i++) panel(en(a) + .1 + i * .06, 1.35, .13, .025, 2.4, 0x2f7a5c)
     // Rejas rojas extensibles de los tres locales del norte.
     for (const [a0, a1] of [[17.6, 20.3], [21.6, 24.1]]) for (let a = en(a0) + .15; a < en(a1); a += .2) panel(a, 1.3, .115, .026, 2.35, rojo)
-    for (let i = 0; i < 16; i++) box(en(.1) + (i % 8) * .27, .55 + Math.floor(i / 8) * 1.35, .2, .22, .3, .2, paleta[(i * 5) % 6])
   }
 }
 

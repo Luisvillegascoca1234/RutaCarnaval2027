@@ -1,4 +1,5 @@
 import { ventana } from './carpinteria'
+import { cocaCola } from './murales'
 import { rejas } from './edificiosPagador'
 import { rotonda } from './esquinaCircular'
 import { toldo } from './localesCentro'
@@ -178,7 +179,7 @@ function tiendaSoriaAldana(g,detalle){
     }
   }
   if(p.ochava&&detalle)for(let k=0;k<3;k++)
-    g.label('Coca-Cola',W*(.219+k*.284),2.737,.987,.81,.143,cal)
+    cocaCola(g,W*(.219+k*.284)-.29,W*(.219+k*.284)+.29,2.65,2.83,.99,cal)
   const n=p.ochava?1:3
   for(let i=0;i<n;i++){
     const x=W*(i+.5)/n

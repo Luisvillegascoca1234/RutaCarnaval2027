@@ -119,7 +119,7 @@ function ochavaNaranjaLin(g, detalle) {
 // Casona blanca de alero pintado: friso de estarcidos, canes blancos y
 // guardapolvos granates que abrazan la cabeza de cada balcón.
 function frisoLin(g, detalle) {
-  const { W, H, panel, box } = g, blanco = 0xf2f0ea, granate = 0x7a3f38
+  const { W, H, panel, box } = g, blanco = 0xf0eee8, granate = 0x7a3f38
   if (!detalle) {
     pano(g, 0, W, .05, 1.25, 0xb9ad9d, .012, 'piedra'); caja(g, 0, W, 1.22, 1.34, 0, .1, 0xc9beae)
     pano(g, 0, W, 6.35, 6.95, 0xdfe3dc, .012); caja(g, 0, W, 6.25, 6.35, 0, .12, 0xcfd3ca)
@@ -239,7 +239,7 @@ function hastialLin(g, detalle) {
 // Casa de piedra laminada con balcón de esquina bajo aleros pardos y la
 // larga pestaña de teja que cubre los portones.
 function lajaLin(g, detalle) {
-  const { W, panel, box, railing } = g, laja = 0xa08c7c, crema = 0xecdfc4, pardo = 0x5b3a30
+  const { W, panel, box, railing } = g, laja = 0xa08c7c, crema = 0xe9dcc2, pardo = 0x5b3a30
   if (!detalle) {
     volumen(g, 0, W, -.15, -9, 0, 3.4, laja); volumen(g, .4, 7.6, -1.6, -9, 3.4, 5.9, crema); volumen(g, 7.6, W, -.3, -9, 3.4, 7.3, crema)
     volumen(g, .3, 7.8, -.1, -1.6, 3.35, 3.95, 0xb9a18e); volumen(g, 6.6, 7.7, -.4, -1.7, 3.9, 5.8, laja)

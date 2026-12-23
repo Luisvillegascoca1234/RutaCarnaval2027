@@ -1,5 +1,6 @@
 import { garabato } from './potosiNorteCasas'
 import { desconches, parche } from './desconche'
+import { chorretes } from './calvas'
 import { volumen, cuatroAguas, suelo } from './colegiosPiezas'
 import { lados, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { vidriera, cierro, ventanas } from './fachadasSucreColegios'
@@ -255,7 +256,7 @@ function oxidoMgu(g, detalle) {
     volumen(g, 7.7, W, 0, -.2, 0, 2.55, 0x9d9890); volumen(g, 3.05, 6.75, 0, -.08, .05, 2.45, oxido); suelo(g, 2.35, W, -.1, -9, .05, 0x9d927e)
   } else {
     for (const x of [3.1, 4.9, 6.7]) panel(x, 1.25, .012, .07, 2.4, tinte(oxido, .7)); for (const y of [.12, 1.6, 2.4]) panel(4.9, y, .012, 3.6, .06, tinte(oxido, .7))
-    desconches(g,3.3,6.6,.3,2.3,12,tinte(oxido,1.25),.014)
+    desconches(g, 3.2, 6.6, .3, 2.35, 16, tinte(oxido, 1.22), .013); for (const y of [2.37, 1.57]) chorretes(g, 3.15, 6.65, y, 18, .6, tinte(oxido, .62), .0225)
     for (const x of [.22, 2.12]) for (let k = 0; k < 4; k++) panel(x + (k % 2 ? .08 : -.05), .3 + k * .42, .02, .3, .34, 0x3a3c40)
   }
   hoja(g, detalle, .5, 1.95, 1.95, 0x5a443e, { marco: 0x3f302b, hojas: 4 })

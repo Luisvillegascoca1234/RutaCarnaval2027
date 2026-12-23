@@ -1,3 +1,6 @@
+// De la calle Bolívar hacia el sur.
+export const alSur = ({ x, z }) => z > 1389 + (x + 581) * .29
+
 // De San Felipe a la calle Santa Bárbara. La extracción de city.json acababa
 // en un corte oblicuo entre Ballivián y San Felipe: aquí siguen las mismas
 // manzanas hasta la calle, y después el Hospital General San Juan de Dios con

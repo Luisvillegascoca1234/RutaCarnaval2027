@@ -1,3 +1,5 @@
+import {desconches,laguna} from './desconche'
+import {REVOQUE_VIEJO} from './materia'
 import { garabato } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
 import { tinte } from './piezasBolivarEste'
@@ -91,14 +93,14 @@ function perfilTenis(p,x){
   return p[p.length-1][1]
 }
 function muroTenis(g,detalle){
-  const {W,box,quad,panel,ring,label}=g, h=5, z=1.15, e=W/37.4, claro=0xbfd6c4, verde=0x7fb28c
+  const {W,box,quad,panel,ring,label,line}=g, h=5, z=1.15, e=W/37.4, claro=0xb4cdb9, verde=0x69a277
   const franja=(a,b,alto,bajo,d,c,mas=0)=>{ for(let x=a;x<b-.01;x+=.4){ const q=Math.min(b,x+.4), y=t=>z+Math.min(h-z,perfilTenis(alto,t)+mas), y0=t=>z+(bajo&&t>bajo[0][0]?perfilTenis(bajo,t):0); quad([x*e,Math.min(y0(x),y(x)),d],[q*e,Math.min(y0(q),y(q)),d],[q*e,y(q),d],[x*e,y(x),d],c) } }
   if(!detalle){
     volumen(g,0,W,0,-.28,0,h,0xeeece8)
     box(W/2,h+.05,-.14,W,.1,.42,0x7d6a4c)
-    franja(0,16.7,bandaTenis,bajoTenis,.012,claro,.28); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.012,claro,.28)
-    franja(0,16.7,bandaTenis,bajoTenis,.018,verde); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.018,0xa6c9ad)
-    panel(W/2,z/2,.02,W,z,0x8d7c7e)
+    franja(0,16.7,bandaTenis,bajoTenis,.012,REVOQUE_VIEJO|claro,.28); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.012,REVOQUE_VIEJO|claro,.28)
+    franja(0,16.7,bandaTenis,bajoTenis,.018,REVOQUE_VIEJO|verde); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.018,REVOQUE_VIEJO|0x7bb089)
+    panel(W/2,z/2,.02,W,z,REVOQUE_VIEJO|0x8d7c7e)
     return
   }
   // Cintas quebradas de borde negro con su sol naranja.
@@ -111,6 +113,14 @@ function muroTenis(g,detalle){
   for(const [a,b,y,c] of [[8.4,11.4,1.38,0x2a2a2a],[13.4,15,1.4,0x2a2a2a],[15.6,19,1.7,0x303033],[19.4,21.4,1.75,0xd9ddd9],[21.8,25.6,1.75,0x2b2b2b],[1.2,4.4,1.06,0xd9d6d2],[5,9,1.02,0xe3e0e4],[17.4,21,1.02,0x4a6d9c],[31.6,34,1.75,0x5b97c4],[34.3,36.2,1.8,0x35353a]])
     garabato(g,a*e,b*e,y,c,.034)
   for(const [x,y,b,k] of [[2.5,.5,2.2,.88],[13,.4,2.6,1.1],[19,.7,2.4,.9],[30.5,.5,3,1.08]])panel(x*e,y,.022,b,.5,tinte(0x8d7c7e,k))
+  // La pintura escurrió desde la onda verde y salta en la junta con el zócalo,
+  // donde asoma el cemento; abajo, la humedad de la acera y grietas finas.
+  const r=g.r
+  for(let k=0;k<34;k++){ const x=W*(k+r())/34, alto=x/e<16?perfilTenis(bandaTenis,x/e):perfilTenis(bandaTenisAlta,x/e), y=z+alto-.1-.3*r(), l=Math.min(y-z,.35+1.3*r()), w=.02+.035*r(); if(l>.2)quad([x-w,y,.0225],[x-w*.3,y-l,.0225],[x+w*.4,y-l*.86,.0225],[x+w,y,.0225],tinte(verde,.8+.12*r())) }
+  for(let k=0;k<13;k++)laguna(g,r,W*(k+.15+.7*r())/13,z+(r()-.45)*.12,.35+.9*r(),.1+.16*r(),k%4?0x9b9187:0xd6cfc4,.039+(k%2)*.005)
+  desconches(g,.3,W-.4,.06,.95,34,0xa1978c,.039); desconches(g,.6,W-.6,z+.25,h-.4,20,0xbdb5a6,.039)
+  for(let k=0;k<9;k++){ let x=W*(k+r())/9, y=z+.3+r()*2.6; for(let j=0;j<5;j++){const u=x+(r()-.5)*.3, v=y-.12-.2*r(); line(x,y,u,v,.044,.009,0x6f6a60); x=u; y=v} }
+  for(let k=0;k<24;k++){ const a=W*k/24, b=W*(k+1)/24, p=k=>.1+.13*Math.abs(Math.sin(k*2.1)); quad([a,0,.0265],[b,0,.0265],[b,p(k+1),.0265],[a,p(k),.0265],0x6d6062) }
   // Medidor junto al pilar y postes altos de la malla atrapapelotas.
   box(W-1.35,1.38,.08,.32,.46,.16,0xe2dfd5)
   for(let x=4;x<W-2;x+=7)box(x,h+.85,-.14,.05,1.7,.05,0x5c5a54)

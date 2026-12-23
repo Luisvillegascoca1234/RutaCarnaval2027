@@ -1,6 +1,7 @@
 import { potosiSur } from './octubreSurPotosi'
 import { frenteRotonda, rotondaCurva, naveRotonda } from './octubreSurRotonda'
 import { ventana } from './carpinteria'
+import { desconches } from './desconche'
 import { rejas } from './edificiosPagador'
 import { banderola } from './localesCentro'
 import {
@@ -612,17 +613,7 @@ function muroSanFelipe(g, detalle) {
     }
   }
   if (!detalle) return
-  for (let j = 0; j < Math.ceil(W * 1.9); j++) {
-    const a = g.r() * W
-    panel(
-      a,
-      0.726 + g.r() * 0.096,
-      0.043,
-      0.097 + g.r() * 0.223,
-      0.073 + g.r() * 0.069,
-      j % 3 ? 0x968778 : 0xb2a595,
-    )
-  }
+  desconches(g, 0.05, W - 0.05, 0.6, 1.05, W * 3, 0x968778, 0.043)
   if (p.calle === 'TARIJA') {
     const x = W * 0.318
     panel(x, 1.232, 0.061, 1.461, 0.477, 0xd9c6ab)

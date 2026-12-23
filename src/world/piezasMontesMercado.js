@@ -1,6 +1,7 @@
 import { aleroChaflan, aleroOcre } from './aleroChaflan'
 import { balconada, calamina, lona } from './piezasCochabambaMercado'
 import { tinte } from './piezasAyacuchoMercado'
+import { calvas as caido } from './calvas'
 import { tono } from './piezasSucreMontes'
 
 export { tono }
@@ -57,15 +58,8 @@ export function trapecio(e, a, b, ch, d0, d1, y0, y1, c, dibuja) {
 // tono se acerca al del muro para que se lean como manchas y no como piezas.
 const mezcla = (a, b, k) => [16, 8, 0].reduce((s, q) => s | Math.round((a >> q & 255) * (1 - k) + (b >> q & 255) * k) << q, 0)
 export function calvas(e, a, b, y0, y1, n, c, d = .013) {
-  const base = e.g.p.color, tinta = d < .014 && typeof base === 'number' ? mezcla(c, base, .5) : c
-  e.fino(() => {
-    const r = e.g.r
-    for (let i = 0; i < n; i++) {
-      const s = a + (b - a) * r(), y = y0 + (y1 - y0) * r(), w = .12 + .42 * r() * r(), h = .1 + .3 * r(), col = tinte(tinta, .97 + .06 * r())
-      const p = Array.from({ length: 8 }, (_, k) => { const t = (k + .5 * r()) * Math.PI / 4, q = .55 + .6 * r(); return [Math.min(b, Math.max(a, s + Math.cos(t) * w * q)), Math.min(y1, Math.max(y0, y + Math.sin(t) * h * q)), d] })
-      for (const j of [1, 3, 5]) e.cara([p[0], p[j], p[j + 1], p[j + 2]], col)
-    }
-  })
+  const base = e.g.p.color
+  caido(e, a, b, y0, y1, n, d < .014 && typeof base === 'number' ? mezcla(c, base, .4) : c, d)
 }
 // Canales de la chapa en el faldón de limatesa que tejado() deja liso.
 export function canalesLima(e, t, lado, y = e.H) {

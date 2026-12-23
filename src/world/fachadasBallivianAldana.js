@@ -79,8 +79,8 @@ const cremaLargaBalS = medido(35.5, 52.8, (e) => {
 const cremaVoladaBalS = medido(52.8, 63.2, (e) => {
   const muro = 0xe3cda2, marco = 0x7d4a34, V = .6
   e.caja(53.1, 59.4, 2.75, 6.25, 0, V, muro); e.en(V, (m) => { m.ventana(53.7, 57.2, 4.05, 5.75, marco, { hojas: 6, cuadros: 3, tile: 'cortina' }); m.caja(53.3, 59.2, 3, 3.55, 0, .04, tinte(muro, .92)); m.fino(() => { for (const y of [3.12, 3.3]) m.pano(53.4, 59.1, y, y + .02, 0xb9a781, .046) }); m.ventana(57.9, 59.1, 4.05, 5.75, marco, { hojas: 2, tile: 'cristal' }) })
-  e.caja(52.7, 63.25, 6.2, 6.36, -.3, V + .08, 0xe9e3d4); e.ventana(60.2, 62.8, 3.75, 4.95, marco, { hojas: 5, cuadros: 2, tile: 'cortina' }); e.caja(59.6, 63.1, 2.95, 3.5, 0, .05, tinte(muro, .92))
-  for (const [a, b, n] of [[53.9, 56, 4], [60.4, 62.3, 4]]) { e.ventana(a, b, 1.15, 2.45, marco, { hojas: n, cuadros: 2, tile: 'cortina' }); e.caja(a - .1, b + .1, 1.02, 1.12, 0, .1, 0xe9e3d4) }
+  e.caja(52.7, 63.25, 6.2, 6.36, -.3, V + .08, 0xded8ca); e.ventana(60.2, 62.8, 3.75, 4.95, marco, { hojas: 5, cuadros: 2, tile: 'cortina' }); e.caja(59.6, 63.1, 2.95, 3.5, 0, .05, tinte(muro, .92))
+  for (const [a, b, n] of [[53.9, 56, 4], [60.4, 62.3, 4]]) { e.ventana(a, b, 1.15, 2.45, marco, { hojas: n, cuadros: 2, tile: 'cortina' }); e.caja(a - .1, b + .1, 1.02, 1.12, 0, .1, 0xded8ca) }
   for (const [a, b] of [[52.8, 57.3], [59.6, 63.2]]) zocaloJunta(e, a, b, .05, .95, 0x7c3a30, 0xe6e0d2, 2, .85); e.pano(57.4, 59.5, .1, 2.3, 0x8a3d33, .022, 'cochera'); e.tubo(52.95, .1, 6.1, 0xe8e6de, .12); e.tubo(63, .1, 6.1, 0xe8e6de, .12); e.medidor(56.5, .7, .08)
 })
 
