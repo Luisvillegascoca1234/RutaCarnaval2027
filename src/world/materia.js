@@ -34,12 +34,15 @@ function soltar() {
   this.array = null
 }
 // Con textura el tinte puede pasar de 1 para aclarar la muestra: ahí sólo es
-// marca lo que supera 26 (REVOQUE), y si algún tinte se sale del octeto el
+// marca lo que supera 27,5 (REVOQUE), y si algún tinte se sale del octeto el
 // color sube en media precisión en vez de recortarse.
 export function coloresConMateria(geometria, c, conMuestra = false) {
-  const marca = conMuestra ? 26 : 1.5
+  const marca = conMuestra ? 27.5 : 1.5
   let marcado = false, claro = false
   for (let i = 0; i < c.length; i++) {
+    // Con muestra sólo valen las marcas de revoque: otra materia se descarta
+    // aquí, porque leída como tinte saldría en rojo vivo.
+    if (conMuestra && i % 3 === 0 && c[i] > 2.001 && c[i] <= marca) c[i] %= 2
     if (i % 3 === 0 && c[i] > marca) {
       marcado = true
       if (c[i] % 2 > 1.001) claro = true
