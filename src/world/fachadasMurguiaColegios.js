@@ -289,7 +289,7 @@ function pizarraMgu(g, detalle) {
     marquesina(g, 6.2, 9, 2.55, 2.85, .6, 0x8d9c8a); marquesina(g, 12.3, W + .2, 2.55, 3.05, .7, 0xb87863); g.quad([W + .2, 3.05, 0], [12.3, 3.05, 0], [12.3, 2.6, -.9], [W + .2, 2.6, -.9], 0xb87863); caja(g, 12.4, W, 2.4, 2.56, -.8, .55, 0x55403a)
     volumen(g, 0, 1.2, 0, -.2, 0, 1.9, 0xb9b3a5); volumen(g, .35, .95, .16, 0, 1.2, 1.85, 0xcfccc2); pano(g, 13.2, 15.2, .1, 2.42, 0xeae8e1, 0)
     // Pino del jardín.
-    g.round(5.6, 0, 5, -2, .16, 0x5d4a3a, .09, 8)
+    g.arbol(5.6, -2, 6.9, 'pino', { radio: 1.35, cal: false })
   } else {
     for (const [a0, a1] of [[1.5, 6.3], [8.8, 12.5]]) pizarra(g, true, a0, a1, .06, .92, .012); for (const [a0, a1] of [[3.7, 4.1], [6.3, 6.8], [12.5, 13.2], [15.2, W]]) pizarra(g, true, a0, a1, .06, 2.6, .09)
     for (const [a0, a1] of [[1.5, 3.7], [4.1, 6.3], [8.8, 9.8], [10.3, 12.5]]) for (let x = a0 + .12; x < a1; x += .16) panel(x, 1.76, 0, .02, 1.46, tinte(verde, .7))
@@ -297,13 +297,6 @@ function pizarraMgu(g, detalle) {
     ring(14.2, 1.3, .02, .42, .4, .09, 0x4f9a58, 3 * 6); line(13.72, 1.05, 14.68, 1.05, .024, .14, 0x2a5f9c); label('TECNOART', 14.2, .82, .03, 1, .17, 0x2a5f9c)
     for (let x = 12.4; x < W + .15; x += .26) box(x, 2.57, .68, .15, .09, .1, tinte(0xb87863, .85 + .3 * azar(x))); bandera(g, 10.8, 3.9, f + 1.9); label('1163', 12.85, 2.2, .1, .4, .16, blanco)
     for (let k = -4; k <= 4; k++) panel(7.6 + k * .16, 1.5, .02, .025, 1.7, 0x4fa07a); for (let k = 0; k < 6; k++) ring(7.15 + (k % 3) * .45, 1.4 + Math.floor(k / 3) * .55, .026, .13, .13, .02, 0x4fa07a, 10)
-  }
-  for (const [k, [x, y, r, h]] of [[5.3, 2.7, 1.3, 1.5], [6.6, 3.5, 1.2, 1.4], [4.5, 4.1, 1.1, 1.3], [6.1, 4.8, 1.1, 1.4], [5.3, 5.6, .8, 1.3]].entries()) {
-    if (!detalle) { g.round(x, y, y + h * .45, -2, r * .55, 0x46562f, r, 7); g.round(x, y + h * .45, y + h, -2, r, 0x55683c, r * .25, 7); continue }
-    for (let i = 0; i < 95; i++) {
-      const t = azar(i + k * 50) * 6.3, v = azar(i * 3 + k), w = r * (1.1 - .75 * Math.abs(v - .45)), X = x + Math.cos(t) * w, D = -2 + Math.abs(Math.sin(t)) * w, Y = y + v * h, b = azar(i + 31) * 6.3, l = .16 + .14 * azar(i + 9)
-      for (const e of [0, .5, 1, 1.6]) { const c = Math.cos(b + e) * l, q = Math.sin(b + e) * l * .8 + .06; g.quad([X - .018, Y, D], [X + .018, Y - .02, D], [X + c + .01, Y + q, D + .05], [X + c - .02, Y + q + .02, D + .05], tinte(0x5f7444, .7 + .6 * azar(i * 7 + k))) }
-    }
   }
   if (!detalle) panel(7.6, .65, .012, 1.55, 1.1, verde)
   ventanas(g, detalle, [[2.6, 4.2, 3.6, 4.9], [5.6, 7.2, 3.6, 4.9]], 0x3f5a48, { d: f + .04, tile: 'cortina' }); ventanas(g, detalle, [[9.9, 11.4, 3.5, 4.8], [12.4, 14, 3.5, 4.8]], 0x3f5a48, { d: f + 1.14, tile: 'cortina' })

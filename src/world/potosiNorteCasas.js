@@ -109,21 +109,7 @@ export function caseta(g,detalle,x,fondo,b,c){
   panel(x,1.249,fondo+.021,b*.951,.766,c,'metal')
 }
 
-// Jardines dentro de la línea de edificación. Las ramas se abren en
-// pisos y ocultan sólo una parte de las ventanas del fondo.
+// Ciprés de jardín. Los bajos crecen en cono, sin tronco a la vista.
 export function cipres(g,x,d,h,r){
-  const {round,quad}=g
-  round(x,.127,h*.861,d,.132,0x614134,.063,7)
-  for(let j=0;j<6;j++){
-    const y=h*(.231+.117*j)
-    const radio=r*(1-j*.116)
-    round(x,y,y+h*.203,d,radio*.81,j%2?0x46583a:0x4e6141,radio*.098,8)
-    for(let k=0;k<7;k++){
-      const a=(k+j*.747)*Math.PI*2/7
-      const punto=(q,t,w)=>[x+Math.cos(a+t)*q*radio,y+h*w,d+Math.sin(a+t)*q*radio]
-      quad(punto(.284,0,.115),punto(.737,-.388,.044),
-        punto(.837+g.r()*.294,0,g.r()*.051),punto(.851,.37,.034),
-        [0x435637,0x596940,0x637044][(k+j)%3])
-    }
-  }
+  g.arbol(x,d,h,h<4.6?'cono':'cipres',{radio:r})
 }

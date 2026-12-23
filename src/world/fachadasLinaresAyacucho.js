@@ -28,7 +28,7 @@ const pinoLinM = medido(0, 13.6, (e) => {
   for (const [a, b] of [[0, 4.5], [7.7, 13.6]]) { e.caja(a, b, -.2, .62, -1.35, 0, 0xa3957e); e.trama(a, b, .02, .6, 0xb0a48e, 'piedra', 1.9, 1.1, .008); e.caja(a, b, .6, .7, -1.35, .04, 0xc9c0ae); e.caja(a + .15, b - .15, .68, .74, -1.2, -.12, 0x5a4a38) }
   for (const s of [4.5, 7.7, 13.45]) { e.caja(s - .16, s + .16, 0, 2.35, -.3, 0, bl); e.caja(s - .21, s + .21, 2.35, 2.5, -.35, .05, tinte(bl, .92)) }
   // Pino de la esquina y arbustos bajos.
-  e.base(() => e.g.box(e.X(2), 1.6, -.7, .22, 2, .22, 0x6a5442)); for (const [y, r, h] of [[1.3, .95, 2.4], [2.8, .8, 2.2], [4.2, .55, 1.9]]) mata(e.g, e.detalle, e.X(2), y, -.7, r, h, 0x3f6238)
+  e.base(() => e.g.arbol(e.X(2), -.7, 6.1, 'pino', { radio: 1.05, cal: false }, .7))
   for (const s of [9, 10.6, 12.2]) mata(e.g, e.detalle, e.X(s), .7, -.65, .42, .75, 0x5a7240)
 })
 

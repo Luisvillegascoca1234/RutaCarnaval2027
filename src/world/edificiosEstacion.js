@@ -198,6 +198,7 @@ function ferrocarril(g,detalle){
       panel(x,1.453,.083,2*a,2.651,ingreso?0x332a23:0xccb8ac,ingreso?'porton':i%3===0?'ropa':'cortinaMetal')
       arch(x,2.774,.254,a,.889,.228,blanco,ingreso?0x4b3e35:0x726459)
       if(alto){
+        if(i===1||i===5)g.arbol(x,2.26,2.35,'bola',{radio:.85,cal:false},.3)
         arch(x,5.399,.213,b*.331,1.219,.178,blanco,0x6f5641)
         panel(x,5.084,.068,b*.654,.691,0xb1a195,'visillo')
         box(x,4.677,.161,b*.791,.145,.29,cal)
@@ -227,10 +228,6 @@ function ferrocarril(g,detalle){
           box(X,.657,d,.027,.744,.037,color)
           if(k%2)g.ring(X-.105,.817,d,.096,.101,.016,color,8)
         }
-      }
-      if(i===1||i===5){
-        // Bola podada sobre un pie corto.
-        g.planta('recortado',[[x,.33,2.26]],[.82,1.55,.8],{especie:'ligustro',pie:.5})
       }
     }
   }

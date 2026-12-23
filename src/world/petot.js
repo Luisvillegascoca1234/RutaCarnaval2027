@@ -41,7 +41,7 @@ export function westLot(w) {
   const [, study, h, color, tile] = record
   return { study, h, color, tile, roof: 'flat', plainRoof: true }
 }
-export function westRelief(w, p, box, q, pollard) {
+export function westRelief(w, p, box, q) {
   const L = w.width,
     H = p.h,
     kind = p.study
@@ -58,7 +58,6 @@ export function westRelief(w, p, box, q, pollard) {
       { ...p, study: 'balcony' },
       (x, ...rest) => box(-x, ...rest),
       (a, b, c, d, color) => q(mirror(d), mirror(c), mirror(b), mirror(a), color),
-      pollard,
     )
   }
   if (kind === 'pair' || kind === 'redPair') {
@@ -74,7 +73,6 @@ export function westRelief(w, p, box, q, pollard) {
         { ...p, study, h, color: c },
         (x, ...args) => box(x + offset, ...args),
         (a, b, c, d, col) => q(at(a), at(b), at(c), at(d), col),
-        pollard,
       )
     }
     if (kind === 'redPair') {
@@ -205,7 +203,6 @@ export function westRelief(w, p, box, q, pollard) {
       stone,
       door,
       weather,
-      pollard,
       rail,
       stencil,
     })
@@ -236,7 +233,6 @@ export function westRelief(w, p, box, q, pollard) {
       for (const a of [0.148, 0.43]) door(a, a + 0.086, 2.492, 0x606563)
       weather(0, 1, 2.77, 1.04, 0xb7b3a4)
       stone(0, 1, 0.13, 0.426, 0.215)
-      pollard(q, box, X(0.888), w.m + 0.581)
       break
     case 'ribbon':
       band(0, 1, 0, 3.41, 0x817775, 0.049, 0.127)
@@ -631,8 +627,6 @@ export function westRelief(w, p, box, q, pollard) {
         )
       band(0, 1, H - 0.113, 0.12, 0x886c59, 0.323, 0.732)
       if (end) break
-      pollard(q, box, X(0.081), w.m + 0.35)
-      pollard(q, box, X(0.952), w.m + 0.53)
       break
     }
     case 'red':
@@ -950,18 +944,6 @@ export function westRelief(w, p, box, q, pollard) {
     }
   }
   // Trunks and service pipes are located relative to the doors of each lot.
-  const tree = {
-    ochre: 0.488,
-    plaster: 0.277,
-    ribbon: 0.036,
-    frame: 0.416,
-    turquoise: 0.204,
-    red: 0.969,
-    terrace: 0.916,
-  }[kind]
-  if (tree) pollard(q, box, X(tree), w.m)
-  if (kind === 'turquoise' || kind === 'terrace')
-    pollard(q, box, X(kind === 'turquoise' ? 0.718 : 0.066), w.m + 0.489)
   const drain = kind === 'balcony' ? 0.365 : kind === 'ochre' ? 0.701 : 0.025
   if (kind !== 'turquoise' && kind !== 'frame') {
     jamb(drain, 0.156, H - 0.213, 0x77695d, 0.261, 0.081)

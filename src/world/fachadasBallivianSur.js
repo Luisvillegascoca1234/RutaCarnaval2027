@@ -102,7 +102,7 @@ const curvaSalmonBalS = medido(18, 29, (e) => {
 const teja = 0xa3694f, revoque = 0xc9bca2
 const tapiaPiedra = (e, a, b, h, hp) => { e.caja(a, b, 0, h, -.45, 0, revoque); e.trama(a, b, .03, hp, 0xb5a78e, 'piedra', 1.8, 1.1, .02); e.cara([[a, h - .02, .24], [b, h - .02, .24], [b, h + .26, -.22], [a, h + .26, -.22]], teja); e.cara([[a, h - .02, -.7], [b, h - .02, -.7], [b, h + .26, -.22], [a, h + .26, -.22]], tinte(teja, .9)); e.fino(() => { for (let s = a + .12; s < b; s += .3) e.caja(s, s + .16, h - .06, h + .06, .06, .28, tinte(teja, 1.08)) }) }
 const tapiaArbolesBalS = medido(0, 17, (e) => {
-  tapiaPiedra(e, 0, 17, 3.4, 1.5); for (const [s, d, h, r] of [[3.4, -4.5, 5.6, 1.7], [8.6, -7, 6.4, 2], [13.8, -5, 5.2, 1.6]]) { pie(e, s, 0, h * .55, d, 0x6d5a48, .13); mata(e.g, e.detalle, e.X(s), h * .42, d, r, h * .62, 0x5d6f45) } manchas(e, [[4.6, 2.5, .9, .4, 0xb8a98c], [11.8, 2.2, 1.1, .5, 0xd6cab2]]); e.garabato(8, 9.6, 1.8, 0x8d8a80)
+  tapiaPiedra(e, 0, 17, 3.4, 1.5); for (const [s, d, h, r] of [[3.4, -4.5, 5.6, 1.7], [8.6, -7, 6.4, 2], [13.8, -5, 5.2, 1.6]]) e.base(() => e.g.arbol(e.X(s), d, h, 'frondoso', { radio: r })); manchas(e, [[4.6, 2.5, .9, .4, 0xb8a98c], [11.8, 2.2, 1.1, .5, 0xd6cab2]]); e.garabato(8, 9.6, 1.8, 0x8d8a80)
 })
 // Pabellón de dos plantas con cubierta granate a cuatro aguas.
 const pabellonGranateBalS = medido(0, 28, (e) => {

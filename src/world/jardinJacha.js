@@ -428,39 +428,6 @@ export function jardin(b, block, lamp) {
     }
   }
 
-  // Pequeños árboles ornamentales podados dentro de las jardineras.
-  for (const [u, v] of [
-    [uBordeEste(-36.5) - 0.81, -36.5],
-    [uBordeEste(-19.5) - 0.81, -19.5],
-    [uBordeEste(-9.2) - 0.81, -9.2],
-    [-3.35, -24.0],
-    [-3.35, -13.0],
-    [uBordeEste(8.5) - 0.8, 8.5],
-    [-3.4, 12.5],
-  ]) {
-    round(0x624837, u, y0 + 1.35, v, 0.14, 2.35, 0.06)
-    for (let k = 0; k < 22; k++) {
-      const ang = k * 2.4,
-        y = y0 + 1.48 + 0.065 * k
-      const dx = sin(ang),
-        dz = cos(ang)
-      beam(0x755335, [u, y - 0.85, v], [u + 0.72 * dx, y, v + 0.72 * dz], 0.03, 4)
-      orb(
-        [0x6e8048, 0x7f8852, 0x8d9b62][k % 3],
-        u + 0.62 * dx,
-        y,
-        v + 0.62 * dz,
-        0.32,
-        0.46,
-        0.32,
-        0.38,
-        ang,
-        0.12,
-      )
-    }
-    block(u, v, 0.26)
-  }
-
   // Faroles de globo blanco a lo largo de la vereda oeste y las jardineras este.
   for (const [lx, lz] of [
     [-4.35, -40.0],

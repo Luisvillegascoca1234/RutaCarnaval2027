@@ -64,7 +64,7 @@ function beiCamachoBolO(g,detalle){
 // Jardín arbolado entre el instituto y el chalé: verja verde de arquillos,
 // cipreses, matas grandes y una casa ocre muy retranqueada.
 function jardinCipresBolO(g,detalle){
-  const {W,box,round,plano}=g
+  const {W,box,plano}=g
   const f=-9.5, a0=3, a1=15.5, H=5.6
   const s=plano(0,f,W,f)
   if(!detalle){
@@ -78,11 +78,7 @@ function jardinCipresBolO(g,detalle){
     // Tapia de medianera hacia el chalé.
     volumen(g,W-.2,W,-.1,f-9,0,2.4,0xd6cbb4)
     for(const [a,d,r,h,c] of [[4.8,-4.2,1.5,3.2,0x3f5a33],[14.8,-4.4,1.7,3.4,0x47603a],[21.4,-4,1.9,3.8,0x3c5531],[17.6,-6,1.4,2.8,0x5a6a3a],[28.2,-3.4,1.6,3.6,0x44602f]])mata(g,a,d,r,h,c)
-    for(const [a,d,h] of [[20,-8.4,8.5],[25.6,-8.8,9.4]]){
-      round(a,0,1.4,d,.22,0x5f4c39,.2,7)
-      round(a,1,h*.55,d,1.5,0x35512d,1.15,9)
-      round(a,h*.55,h,d,1.15,0x3b5a31,.08,9)
-    }
+    for(const [a,d,h] of [[20,-8.4,8.5],[25.6,-8.8,9.4]])g.arbol(a,d,h,'cipres',{radio:1.6,cal:false})
   }else{
     verjaArcos(g,0,8.5,-.1)
     verjaArcos(g,10.1,W-.2,-.1)

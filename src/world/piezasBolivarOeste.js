@@ -123,26 +123,9 @@ export function vanosBolO(g,detalle){
   for(const v of p.vanos||[])abrir(g,detalle,[v[0],v[1]*k,...v.slice(2)],p,prof(v[1],v[2]+v[4]/2))
 }
 
-// Árbol podado de jardín, sin hojas como en agosto: pie encalado, ramas
-// cortadas en muñón y varas finas.
+// Árbol de jardín recortado cada invierno.
 export function arbolPodado(g,detalle,x,d,h=4.6){
-  const {round,quad}=g, tronco=0x6b5846, vara=0x8d7a5e
-  if(!detalle){
-    round(x,0,.95,d,.13,0xf1efe6,.12,7)
-    round(x,.95,h*.46,d,.12,tronco,.12,7)
-  }
-  const rama=(a,b,r,c)=>{
-    quad([a[0]-r,a[1],a[2]],[a[0]+r,a[1],a[2]],[b[0]+r*.7,b[1],b[2]],[b[0]-r*.7,b[1],b[2]],c)
-    quad([a[0],a[1],a[2]-r],[a[0],a[1],a[2]+r],[b[0],b[1],b[2]+r*.7],[b[0],b[1],b[2]-r*.7],c)
-  }
-  for(let i=0;i<5;i++){
-    const t=i*1.2566+x, cx=Math.cos(t), cd=Math.sin(t), q=[x+cx*.72,h*.68,d+cd*.6]
-    if(!detalle)rama([x,h*.42,d],q,.075,tronco)
-    else for(let j=0;j<6;j++){
-      const e=t+(j-2.5)*.55, l=.45+.2*((i*3+j*5)%4)/3
-      rama(q,[q[0]+Math.cos(e)*l,h*(.86+.14*((i+j*2)%3)/2),q[2]+Math.sin(e)*l],.013,vara)
-    }
-  }
+  if(!detalle)g.arbol(x,d,h+.8,'pruned',{radio:1.7})
 }
 
 const mezcla=(a,b,t)=>[16,8,0].reduce((q,k)=>q|Math.round(((a>>k)&255)*(1-t)+((b>>k)&255)*t)<<k,0)

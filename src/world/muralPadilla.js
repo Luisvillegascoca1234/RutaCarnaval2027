@@ -1036,91 +1036,6 @@ function buildWomanStatue(holder, x, baseY, z) {
   holder.add(g)
 }
 
-// Textura alfa de ramaje frondoso para el arbolito ornamental de la esquina NO de COTEOR
-function drawLeafSprig() {
-  const [canvas, c] = makeCanvas(256, 256)
-  c.strokeStyle = '#4e3e2d'
-  c.lineWidth = 4
-  c.beginPath()
-  c.moveTo(128, 246)
-  c.quadraticCurveTo(124, 152, 128, 42)
-  c.stroke()
-  const greens = ['#3c5a2f', '#4c6e38', '#5c7e42', '#334d27', '#6a8a4b']
-  for (let i = 0; i < 86; i++) {
-    const a = i * 2.39996
-    const rad = Math.sqrt((i + 0.5) / 86) * 98
-    const lx = 128 + Math.cos(a) * rad * 0.95
-    const ly = 124 + Math.sin(a) * rad * 0.96
-    c.save()
-    c.translate(lx, ly)
-    c.rotate(a + 0.6)
-    c.fillStyle = greens[i % greens.length]
-    c.beginPath()
-    c.ellipse(0, 0, 15 + (i % 4) * 2.8, 8.5 + (i % 3) * 1.8, 0, 0, Math.PI * 2)
-    c.fill()
-    c.restore()
-  }
-  const tex = new T.CanvasTexture(canvas)
-  tex.colorSpace = T.SRGBColorSpace
-  return tex
-}
-
-function buildPlanterTree(holder, x, baseY, z) {
-  const g = new T.Group()
-  g.position.set(x, baseY, z)
-
-  const barkMat = new T.MeshLambertMaterial({ color: 0x5c4a38 })
-  const branch = (pts, r) => {
-    const curve = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q)))
-    const m = new T.Mesh(new T.TubeGeometry(curve, 10, r, 7, false), barkMat)
-    m.castShadow = true
-    g.add(m)
-  }
-  // Tronco ligeramente orgánico y 4 ramas principales
-  branch(
-    [
-      [0, 0, 0],
-      [0.03, 0.55, -0.02],
-      [-0.02, 1.15, 0.02],
-      [0.01, 1.65, 0],
-    ],
-    0.072,
-  )
-  for (let k = 0; k < 4; k++) {
-    const a = k * 1.57 + 0.4
-    branch(
-      [
-        [0, 1.22, 0],
-        [Math.cos(a) * 0.28, 1.68, Math.sin(a) * 0.28],
-        [Math.cos(a) * 0.55, 2.08, Math.sin(a) * 0.55],
-      ],
-      0.034,
-    )
-  }
-
-  // Copa con planos frondosos alfa-recortados (coherente con los árboles de la plaza)
-  const leafTex = drawLeafSprig()
-  const leafMat = new T.MeshLambertMaterial({
-    map: leafTex,
-    alphaTest: 0.38,
-    side: T.DoubleSide,
-  })
-  const cardGeo = new T.PlaneGeometry(1.12, 1.12)
-  for (let i = 0; i < 24; i++) {
-    const a = i * 2.39996
-    const t = i / 24
-    const rad = 0.62 * Math.sqrt(1 - (t - 0.48) * (t - 0.48) * 2.2)
-    const m = new T.Mesh(cardGeo, leafMat)
-    m.position.set(Math.cos(a) * rad, 1.58 + t * 1.38, Math.sin(a) * rad)
-    m.rotation.set(0.32 * Math.sin(i * 1.7), a + 0.6, 0.28 * Math.cos(i * 1.3))
-    const sc = 0.78 + (i % 5) * 0.1
-    m.scale.set(sc, sc, sc)
-    m.castShadow = true
-    g.add(m)
-  }
-  holder.add(g)
-}
-
 export function attachMuralPadilla(holder, opts) {
   const {
     muralX,
@@ -1131,8 +1046,6 @@ export function attachMuralPadilla(holder, opts) {
     plaqueX,
     plaqueY,
     plaqueZ,
-    planterX,
-    planterZ,
   } = opts
 
   // Cara sur (hacia calle Bolívar): Mural «Oruro, ayer, hoy y mañana»
@@ -1187,7 +1100,6 @@ export function attachMuralPadilla(holder, opts) {
   plaque.position.set(plaqueX, plaqueY, plaqueZ - 0.515)
   holder.add(plaque)
 
-  // Escultura en bronce del Monumento a la Mujer Boliviana y arbolito de la jardinera
+  // Escultura en bronce del Monumento a la Mujer Boliviana
   buildWomanStatue(holder, plaqueX, 2.265, plaqueZ)
-  buildPlanterTree(holder, planterX, 0.46, planterZ)
 }

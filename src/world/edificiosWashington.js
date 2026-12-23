@@ -134,7 +134,7 @@ function iglesiaWashington(g, detalle) {
 // Casa del fondo del jardín, entre el templo y el edificio institucional:
 // verja y portón rojos, el molle y las buhardillas curvas.
 function jardinWashington(g, detalle) {
-  const { W, box, panel, round, ring, line } = g
+  const { W, box, panel, ring, line } = g
   const rojo = 0x8c3f36
   if (!detalle) {
     box(W / 2, 3.1, -8, W, 6.2, 6, 0xb78d78)
@@ -148,11 +148,7 @@ function jardinWashington(g, detalle) {
     caja(g, 0, 5.3, 0, 0.5, -0.3, 0, 0x9b8f84)
     for (const x of [0.2, 5.45, 7.3]) caja(g, x - 0.22, x + 0.22, 0, 2.5, -0.4, 0.05, 0xbcb3a0)
     // Molle.
-    round(1.4, 0, 2.6, -1.8, 0.16, 0x5c4a3a, 0.12, 7)
-    for (const [x, y, d, r, c] of [[1.5, 3.4, -1.8, 1.7, 0x6b7f45], [0.7, 4.7, -2, 1.4, 0x7a8d50], [2.6, 4.6, -1.9, 1.4, 0x5f743d], [1.7, 5.7, -1.9, 1.2, 0x74884c]]) {
-      round(x, y - r * 0.6, y, d, r * 0.75, c, r, 9)
-      round(x, y, y + r * 0.7, d, r, tinte(c, 1.1), r * 0.4, 9)
-    }
+    g.arbol(1.5, -1.8, 6.4, 'frondoso', { radio: 2, cal: false })
   } else {
     for (let x = 0.5; x < 5.2; x += 0.17) line(x, 0.5, x, 1.95, -0.12, 0.022, rojo)
     for (const y of [0.7, 1.8]) line(0.4, y, 5.2, y, -0.1, 0.04, rojo)

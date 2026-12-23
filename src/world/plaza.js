@@ -4,7 +4,7 @@ import { acabadoBaldosa, acabadoPlaza, fichaAcabado } from './acabadosPlaza'
 import { isCoarse } from './gpuMemory'
 import { sample } from './path'
 import { huerto } from './jardineria'
-import { acquireTreeMaterials, plazaTrees, marketTrees, releaseTreeMaterials } from './plazaTrees'
+import { plazaTrees, marketTrees } from './plazaTrees'
 import {
   PLAZA_COORD,
   PLAZA_ROT,
@@ -314,12 +314,12 @@ function gardenMaterials(rand) {
   }
 }
 
-function square(root, b, rand, block, rings, treeMats, verde) {
+function square(root, b, rand, block, rings, verde) {
   const { box, beam, bud, at, cylinder, sphere, panel } = b
   const mats = gardenMaterials(rand)
   const shade = (x, z, w, d, y = 0.133, a = 0) =>
     panel('shade', mats.ao, 0xffffff, x, y, z, w, d, a, -PI / 2)
-  const grove = plazaTrees(root, b, block, shade, treeMats)
+  const grove = plazaTrees(root, b, block, shade)
   function surface(material) {
     const pos = [],
       uv = [],
@@ -540,7 +540,6 @@ function square(root, b, rand, block, rings, treeMats, verde) {
       box(0xfff1c6, 0, 8.912, 2.406, 0.337, 0.066, 0.68)
     })
   }
-  grove.finish()
   function palm(x, z, h) {
     grove.yucca(x, z, h)
     for (let k = 0; k < 5; k++)
@@ -606,7 +605,7 @@ function square(root, b, rand, block, rings, treeMats, verde) {
   }
   iron.finish()
   path.finish()
-  return grove.materials
+  return grove
 }
 
 // The east monument points toward the railway. Its base has three plaques,
@@ -885,7 +884,7 @@ export function createPlaza(scene, project) {
   let built = false,
     market = null,
     flow = null,
-    treeMats = null,
+    grove = null,
     jardin = null
   function ensureBuilt() {
     if (built) return
@@ -894,10 +893,9 @@ export function createPlaza(scene, project) {
     const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
     const b = kit(root)
     const noop = () => {}
-    treeMats = acquireTreeMaterials()
     jardin = huerto(root)
-    const materials = square(root, b, rand, noop, [], treeMats, jardin.verde)
-    market = marketTrees([], materials)
+    grove = square(root, b, rand, noop, [], jardin.verde)
+    market = marketTrees()
     marketHolder.add(market)
     monuments(b, noop)
     b.finish()
@@ -932,13 +930,13 @@ export function createPlaza(scene, project) {
         })
       geometries.forEach((g) => g.dispose())
       materials.forEach((m) => {
-        if (m.userData?.sharedTree || m.userData?.suelo) return
+        if (m.userData?.suelo) return
         m.map?.dispose()
         m.dispose()
       })
       jardin.soltar()
-      releaseTreeMaterials(treeMats)
-      treeMats = null
+      grove.soltar()
+      market.userData.soltar()
     },
   }
 }

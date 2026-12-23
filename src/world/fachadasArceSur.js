@@ -24,6 +24,7 @@ export const correr = (g, dd, da = 0, dy = 0) => {
     label: (t, a, y, d, ...r) => g.label(t, a + da, y + dy, d + dd, ...r),
     planta: (que, p, ...r) => g.planta(que, p.map(([a, y, d]) => [a + da, y + dy, d + dd]), ...r),
     quad: (...q) => g.quad(...q.slice(0, 4).map(([a, y, d]) => [a + da, y + dy, d + dd]), q[4]),
+    arbol: (a, d, h, porte, o, y = 0) => g.arbol(a + da, d + dd, h, porte, o, y + dy),
   }
 }
 
@@ -84,31 +85,13 @@ export function corrida(g, detalle, a0, a1, y0, y1, d, n, marco, { tela = visill
 
 export const mata = (g, detalle, ...resto) => detalle || mataViva(g, ...resto)
 
-// Follaje de árbol: una masa interior en sombra y hojas sueltas alrededor.
-function follaje(g, detalle, x, y0, d, r, h, c = 0x56683a, flor) {
-  const { round, quad, r: al } = g, perfil = (v) => r * Math.sin(Math.PI * (.2 + .72 * v)) ** .7
-  if (!detalle) {
-    for (const [v0, v1, k] of [[0, .3, .62], [.3, .62, .74], [.62, .86, .84], [.86, 1, .92]]) round(x, y0 + v0 * h, y0 + v1 * h, d, perfil(v0) * .8, tinte(c, k), v1 === 1 ? r * .1 : perfil(v1) * .8, 9)
-    return
-  }
-  for (let k = 0, n = Math.min(420, Math.round(60 + r * h * 60)); k < n; k++) {
-    const t = al() * 6.283, v = al(), w = perfil(v) * (.8 + .34 * al()), q = .05 + .035 * Math.sqrt(r * h) + .05 * al(), b = al() * 6.3
-    const X = x + Math.cos(t) * w, Y = y0 + v * h, D = d + Math.sin(t) * w, e = (u, l) => [X + Math.cos(b + u) * q * l, Y + Math.sin(b + u) * q * l * 1.1, D + .5 * q * Math.sin(u + t)]
-    quad(e(0, 1.4), e(1.57, .8), e(3.14, 1.3), e(4.71, .8), flor != null && k % 6 === 0 ? flor : tinte(c, .74 + .4 * v + .3 * al()))
-  }
-}
 // Árbol frondoso de patio o de paseo.
-export function copa(g, detalle, x, y0, d, h, r, c = 0x5d7040) {
-  if (!detalle) {
-    g.round(x, y0, y0 + h * .5, d, .15, 0x6d5b49, .09, 7)
-    for (const s of lados) g.line(x, y0 + h * .34, x + s * r * .55, y0 + h * .62, d, .1, 0x6d5b49)
-  }
-  for (const [u, v, w, k, m, t] of [[0, 0, .42, .78, .58, 1], [.62, .28, .38, .55, .4, .92], [-.6, -.22, .4, .55, .42, 1.06], [.12, -.6, .46, .5, .38, .96], [-.24, .6, .36, .48, .36, 1.02]]) follaje(g, detalle, x + r * u, y0 + h * w, d + r * v, r * k, h * m, tinte(c, t))
+export function copa(g, detalle, x, y0, d, h, r) {
+  if (!detalle) g.arbol(x, d, h, h < 3.6 ? 'bola' : 'frondoso', { radio: r }, y0)
 }
-// Conífera alta de copa irregular, de verde oscuro.
-export function conifera(g, detalle, x, d, h, r, c = 0x42553a) {
-  if (!detalle) g.round(x, 0, h * .8, d, .34, 0x6a5747, .1, 8)
-  for (const [u, v, w, k, m] of [[.1, .1, .2, 1, .3], [-.5, .3, .32, .7, .3], [.5, -.3, .38, .72, .3], [0, 0, .45, .82, .32], [-.3, -.3, .58, .55, .26], [.26, .24, .64, .5, .26], [0, 0, .76, .4, .26]]) follaje(g, detalle, x + r * u, h * w, d + r * v, r * k, h * m, tinte(c, .9 + .25 * w))
+// Conífera alta de copa irregular.
+export function conifera(g, detalle, x, d, h, r) {
+  if (!detalle) g.arbol(x, d, h, 'cipres', { radio: r })
 }
 
 // Hiladas de ladrillo gambote con estructura de hormigón: [a0, a1, y0, y1].
