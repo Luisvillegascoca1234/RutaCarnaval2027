@@ -372,7 +372,7 @@ export function createBolivarPaint(scene) {
     built = true
     vaciarReparto()
     const coarse = isCoarse()
-    const size = isPhone() ? 812 : coarse ? 1248 : 2512
+    const size = isPhone() ? 812 : coarse ? 1248 : 2304
     const signs = bolivarSigns(scene, coarse)
     const sfArt = createSanFranciscoArt(scene, coarse)
     const positions = [],

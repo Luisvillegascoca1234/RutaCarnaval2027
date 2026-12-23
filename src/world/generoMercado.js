@@ -243,8 +243,8 @@ const mesa = {
   plasticos(g, r, a, b, y, D) {
     cada(a, b, 0.34, (s, w, i) => {
       const c = una(r, vivos)
-      if (i % 3 === 2) for (let j = fino ? 0 : 3; j < 6; j++) balde(g, s, y + j * 0.034, D, w * 0.46, 0.08, una(r, vivos), { base: 0.7 })
-      else for (let j = fino ? 0 : 2; j < 4; j++) balde(g, s, y + j * 0.065, D, w * 0.42 - j * 0.003, 0.2, j % 2 ? c : tinte(una(r, vivos), 0.95), { asa: j === 3 && fino })
+      if (i % 3 === 2) for (let j = fino ? 2 : 3; j < 6; j++) balde(g, s, y + j * 0.034, D, w * 0.46, 0.08, una(r, vivos), { base: 0.7 })
+      else for (let j = fino ? 1 : 2; j < 4; j++) balde(g, s, y + j * 0.065, D, w * 0.42 - j * 0.003, 0.2, j % 2 ? c : tinte(una(r, vivos), 0.95), { asa: j === 3 && fino })
     })
   },
   golosinas(g, r, a, b, y, D, F) {
@@ -296,17 +296,18 @@ const cuelga = {
   juguetes: (g, r, a, b, y, D) => cada(a, b, 0.38, (s, w, i) => { g.viga([s, y, D], [s, y - 0.14, D], 0.006, 0xd9d2c0); i % 2 ? pelota(g, s, y - 0.36, D, 0.11, una(r, vivos), 0xf3efe2) : oso(g, s, y - 0.5, D, 0.37, una(r, pelajes), una(r, vivos)) }),
   golosinas: (g, r, a, b, y, D) => cada(a, b, 0.2, (s) => ristra(g, s, y, D, 2 + floor(r() * 2), 0.16, 0.19, una(r, golosinas), r)),
   plasticos: (g, r, a, b, y, D) => cada(a, b, 0.33, (s) => { g.viga([s, y, D], [s, y - 0.1, D], 0.01, 0xd9d2c0); balde(g, s, y - 0.32, D, 0.12, 0.2, una(r, vivos), { asa: true }) }),
-  especias: (g, r, a, b, y, D) => cada(a, b, 0.36, (s) => { const c = una(r, [0xe9e0c8, 0xb23a2c, 0xe9e0c8]); for (let k = 0; k < 9; k++) g.globo(s + 0.03 * sin(k * 2.2), y - 0.08 - k * 0.055, D + 0.02 * cos(k * 2.2), 0.034, tinte(c, 0.88 + r() * 0.2), 0.03) }),
+  especias: (g, r, a, b, y, D) => cada(a, b, 0.36, (s) => { const c = una(r, [0xe9e0c8, 0xb23a2c, 0xe9e0c8]); for (let k = 0; k < 11; k++) casquete(g, s + 0.026 * sin(k * 2.2), y - 0.08 - k * 0.045, D + 0.02 * cos(k * 2.2), 0.032, tinte(c, 0.88 + r() * 0.2), 0.029) }),
 }
 Object.assign(cuelga, { zapatos: cuelga.gorras, perfumeria: cuelga.golosinas, abarrotes: cuelga.golosinas, frutas: cuelga.especias, verdura: cuelga.especias, ferreteria: cuelga.plasticos })
 export const rubros = Object.keys(mesa)
 
-// Las bolitas (fruta, ajos, peluches) sólo se ven desde el pasillo: en el
-// teléfono son un casquete de seis gajos, la cuarta parte de caras.
-const ligero = (g) => fino ? g : { ...g, globo(s, y, d, r, c, ry = r) {
-  const p = (i) => { const a = (PI * i) / 3, u = ry * sin(a); return [s + r * cos(a), y + u * 0.9, d - u * 0.42] }
-  for (let i = 0; i < 6; i += 2) g.paño([s, y + ry * 0.4, d + r * 0.86], p(i), p(i + 1), p(i + 2), c)
-} }
+// Lo que sólo se ve desde el pasillo no necesita la bola entera: un casquete
+// de gajos con la tercera parte de caras. En el teléfono, todas las bolitas.
+const casquete = (g, s, y, d, r, c, ry = r, n = fino ? 8 : 6) => {
+  const p = (i) => { const a = (2 * PI * i) / n, u = ry * sin(a); return [s + r * cos(a), y + u * 0.9, d - u * 0.42] }
+  for (let i = 0; i < n; i += 2) g.paño([s, y + ry * 0.4, d + r * 0.86], p(i), p(i + 1), p(i + 2), c)
+}
+const ligero = (g) => fino ? g : { ...g, globo: (...t) => casquete(g, ...t) }
 export function sobreMesa(g, rubro, a, b, y, d, f, semilla) {
   mesa[rubro](ligero(g), azar(semilla), a + 0.03, b - 0.03, y, d, f)
 }
