@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { rotonda } from './esquinaCircular'
 import { vano,garabato,zocalo } from './potosiNorteCasas'
 import { cal, hierro, puertaVieja } from './octubreNortePiezas'
@@ -38,10 +39,7 @@ function esquinaBaja(g,detalle){
     zocalo(g,y-.096,piedra,'piedra',.024)
     for(const [a,h,d,c] of fajas)g.band(a+h/2,h,d,c)
   }else{
-    for(let j=0;j<W*1.554;j++){
-      const x=.069+g.r()*(W-.138),h=.027+.311*g.r()
-      g.panel(x,H-h/2-.171,.027,.038+.103*g.r(),h,j%3?0x9a8e7e:0xab9d89)
-    }
+    desconches(g,.07,W-.07,H-.55,H-.17,W*1.6,0x9a8e7e,.027)
   }
 }
 

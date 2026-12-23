@@ -80,7 +80,7 @@ function tanques(g,detalle){
 
 function baño({este,norte,sur,oeste},detalle){
   const {W,box}=este,f=norte.W
-  const crema=0xddd0b6,piedra=[0x9b9688,0x76746d,0x948d7f,0x938376,0xa09485]
+  const crema=0xe4d6bc,piedra=[0x9b9688,0x76746d,0x948d7f,0x938376,0xa09485]
   if(!detalle){
     box(W/2,1.99,-f/2,W,3.791,f,crema)
     box(W/2,3.891,-f/2,W+.944,.107,f+1.068,0xb68350)

@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, lados, puertaVieja, tigo } from './octubreNortePiezas'
@@ -86,10 +87,7 @@ function letreroDel552(g,detalle){
     g.band(H-.131,.176,.917,0xceac7a)
     box(W*.67,2.818,.116,.741,1.044,.123,0xb1844f)
   }else{
-    for(let j=0;j<27;j++){
-      const a=.479*W+(r()-.51)*1.289,y=3.893+r()*2.346
-      g.quad([a-.074,y,.836],[a+.04,y-.053,.836],[a+.084,y+.036,.836],[a+.026,y+.074,.836],0xb26454)
-    }
+    desconches(g,.479*W-.7,.479*W+.7,3.86,6.28,14,0xb26454,.836)
     for(const f of [.086,.329,.934])cajaLuz(g,W*f,1.878,.073)
     const a=.67*W
     panel(a,2.814,.191,.717,.999,0xbe814d)

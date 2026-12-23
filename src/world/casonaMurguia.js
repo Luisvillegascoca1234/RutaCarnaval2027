@@ -1,6 +1,6 @@
+import { desconches } from './desconche'
 import { cal, lados, hierro, garabato } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
-import { desconches } from './desconche'
 import { cajaLuz } from './potosiCasas'
 
 const nogal=0x53352b, sombra=0x342521, ocre=0x8c6448, piedra=0xae9172
@@ -88,7 +88,7 @@ function cuerpoOchava(g,detalle){
     panel(W/2,4.941,.746,W*.461,.785,0x98ba96,'estuco')
   }else{
     for(let j=0;j<19;j++)panel(W*(.247+.028*j),3.021,.077,.058,.312,nogal)
-    desconches(g,W*.28,W*.72,4.76,5.34,34,repinte,.759)
+    desconches(g,W*.286,W*.722,4.75,5.36,20,repinte,.759)
   }
   maderaAlta(g,detalle,W/2,1.403,2.027,5.722)
 }
@@ -105,8 +105,7 @@ function casonaMurguia(g,detalle){
     g.mosaico(W/2,H/2,.008,W,H,p.color,'estuco',4.697,4.163)
   }else{
     for(let a=.263;a<W;a+=.512)box(a,H-.154,.309,.114,.162,.782,0x664534,-.146)
-    desconches(g,.05,W-.05,5.3,6.05,W*4,0x98a68e,.024)
-    desconches(g,.05,W-.05,5.3,6.05,W*2,0xceb898,.034)
+    desconches(g,.1,W-.1,5.28,6.02,W*2,0xceb898,.024)
   }
   if(p.ochava)return cuerpoOchava(g,detalle)
   if(lateral){
@@ -136,7 +135,7 @@ function casonaMurguia(g,detalle){
     box(W*.976,H+.167,-1.628,.604,1.522,.614,0x916249)
   }else{
     cajaLuz(g,.974*W,5.237)
-    desconches(g,.05,W-.05,1.35,1.85,W*2,0xad976e,.033)
+    desconches(g,.12,W-.12,1.38,1.8,12,0xad976e,.033)
   }
 }
 

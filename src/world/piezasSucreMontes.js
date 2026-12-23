@@ -11,7 +11,7 @@ import { garabato } from './firmasAerosol'
 // calle: p.o es la abscisa del extremo izquierdo del predio mirando desde la
 // calzada. Alzado: y altura sobre la acera, d positivo hacia la calle.
 export const lados = [-1, 1]
-export const cal = 0xdfddd5, blanco = 0xe0dfda, hierro = 0x2e2f31, nogal = 0x5c3424
+export const cal = 0xf3f0e8, blanco = 0xf6f5f0, hierro = 0x2e2f31, nogal = 0x5c3424
 export const bolivia = [0xc22b32, 0xf2c230, 0x1e7d4b]
 
 // Las muestras del atlas se multiplican por el color del vértice. Dividir por

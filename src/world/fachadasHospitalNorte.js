@@ -25,9 +25,9 @@ function alaEsteHosS(g, detalle) {
       lienzo(l, 0, l.W, remate, ocre, { y0: cornisa, tile: 'estuco' }); silleria(l, 0, l.W, cornisa)
       caja(l, 0, l.W, cornisa - .08, cornisa + .12, 0, .14, 0xc9bda8); caja(l, 0, l.W, remate - .02, remate + .12, 0, .1, 0xb79a72)
     })
-    caja(g, 2.4, W, cornisa - .08, cornisa + .12, 0, .16, 0xd3cabb); caja(g, 2.4, t0, remate, remate + .12, -.2, .1, 0xdddad2); caja(g, t1, W, remate + .06, remate + .16, -.2, .08, 0xdddad2)
+    caja(g, 2.4, W, cornisa - .08, cornisa + .12, 0, .16, 0xd3cabb); caja(g, 2.4, t0, remate, remate + .12, -.2, .1, 0xe3e0d8); caja(g, t1, W, remate + .06, remate + .16, -.2, .08, 0xe3e0d8)
     // Torreón y cubierta de chapa a dos aguas con el hastial al frente.
-    caja(g, t0, t1, cornisa, 13.2, -2.6, .16, 0xdfded8); caja(g, t0 - .06, t1 + .06, 13.2, 13.32, -2.7, .24, 0xd9d6cd)
+    caja(g, t0, t1, cornisa, 13.2, -2.6, .16, 0xefeee8); caja(g, t0 - .06, t1 + .06, 13.2, 13.32, -2.7, .24, 0xd9d6cd)
     dosAguas(g, .5, W - .1, -.4, d0, remate - .3, 1.9, chapaRoja, { paralela: false, vuelo: .1, hastial: 0xa06a55 })
     // Costado que mira al jardín.
     const c = plano(W, 0, W, d0)
@@ -145,9 +145,9 @@ function cuerpoHosS(g, detalle) {
       // Muretes escalonados con tapa encalada.
       for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
         const p = pie + .15 - (pie - d + .1) * i / 4, q = pie + .15 - (pie - d + .1) * (i + .86) / 4, y = y0 + (piso - y0) * (i + .9) / 4 + .5, e = gx + s * (w + .36)
-        caja(g, e - .36, e + .36, y0 - 1, y - .42, q, p, 0xa8a193); caja(g, e - .42, e + .42, y - .42, y, q - .05, p + .05, 0xdeddd6)
+        caja(g, e - .36, e + .36, y0 - 1, y - .42, q, p, 0xa8a193); caja(g, e - .42, e + .42, y - .42, y, q - .05, p + .05, 0xeceae3)
       }
-      for (const [p, q, y] of [[gx + w + .8, b, .95], [a, gx - w - .8, .62]]) caja(g, p, q, piso, piso + y, d - .5, d, 0xdfddd6)
+      for (const [p, q, y] of [[gx + w + .8, b, .95], [a, gx - w - .8, .62]]) caja(g, p, q, piso, piso + y, d - .5, d, 0xeeece5)
       // Portada bajo el balcón de ménsulas inclinadas.
       f.box(x, 8.68, .62, 3.4, .16, 1.24, 0xeceae2)
       for (const s of [-1, 1]) for (const e of [0, .22]) f.quad([x + s * (1.24 + e), piso, .02], [x + s * (1.24 + e), piso, .2], [x + s * (1.62 + e * .3), 8.6, 1.15], [x + s * (1.62 + e * .3), 8.6, .02], 0xe2ded2)
@@ -208,16 +208,16 @@ function alaOesteHosS(g, detalle) {
     for (const [i, [a, b, h, c]] of cuerpos.entries()) {
       const e = i === 0 ? 0 : i === 1 ? .12 : .06, p = S(a), q = S(b)
       volumen(g, p, q, e - .02, i ? d0 : -9.6, 2, h - .4, menta); lienzo(g, p, q, h, fino, { d: e })
-      caja(g, p, q, h - .02, h + .13, e - .24, e + .09, 0xd4ded8); caja(g, p, q, c, c + .11, e, e + .13, 0xd4dfd9)
+      caja(g, p, q, h - .02, h + .13, e - .24, e + .09, 0xdfeae4); caja(g, p, q, c, c + .11, e, e + .13, 0xe3eee8)
       zocaloCuesta(g, p, q, 0x9c8a7a, { alto: .42, d: e + .02 })
     }
     for (const [i, a] of [[1, 5.6], [1, 10.9], [2, 14.6]]) { const h = cuerpos[i][2], l = a === 5.6 ? plano(S(a), d0, S(a), .12) : plano(S(a), .12, S(a), d0); lienzo(l, 0, l.W, h, menta, { y0: 11 }) }
     // Costado encalado hacia el jardín, con la arista granate.
-    const m = plano(0, -9.6, 0, 0); lienzo(m, 0, m.W, 11.85, 0xeeeae1, { tile: 'estuco' }); caja(m, 0, m.W, 10.8, 10.92, 0, .12, 0xddd6c8); caja(m, 0, m.W, 11.8, 11.94, -.1, .12, 0xddd6c8)
+    const m = plano(0, -9.6, 0, 0); lienzo(m, 0, m.W, 11.85, 0xeeeae1, { tile: 'estuco' }); caja(m, 0, m.W, 10.8, 10.92, 0, .12, 0xe3dccd); caja(m, 0, m.W, 11.8, 11.94, -.1, .12, 0xe3dccd)
     caja(g, -.03, .5, 3.5, 11.9, -.4, .05, 0x74403a)
     quad([S(5.6), 13, .1], [S(10.9), 13, .1], [S(10.9), 12.4, d0], [S(5.6), 12.4, d0], chapaRoja); quad([0, 11.7, -.2], [S(5.6), 11.7, -.2], [S(5.6), 11.2, -9.6], [0, 11.2, -9.6], chapaRoja); quad([S(10.9), 11.9, -.2], [S(14.6), 11.9, -.2], [S(14.6), 11.4, d0], [S(10.9), 11.4, d0], chapaRoja)
     esquinaCurva(g, 2.4, 1, (l) => {
-      lienzo(l, 0, l.W, 11.5, fino, { tile: 'estuco' }); caja(l, 0, l.W, 10.36, 10.5, 0, .12, 0xd4dfd9); caja(l, 0, l.W, 11.46, 11.6, -.1, .1, 0xd4ded8)
+      lienzo(l, 0, l.W, 11.5, fino, { tile: 'estuco' }); caja(l, 0, l.W, 10.36, 10.5, 0, .12, 0xe3eee8); caja(l, 0, l.W, 11.46, 11.6, -.1, .1, 0xdfeae4)
     }, 8)
     volumen(g, S(14.6), W - 2.4, -.1, d0, 2, 11.2, menta); volumen(g, W - 2.4, W - .05, -2.4, d0, 2, 11.2, menta)
     quad([S(14.6), 11.2, -.1], [W - 2.4, 11.2, -.1], [W - 2.4, 11.2, d0], [S(14.6), 11.2, d0], chapaRoja); quad([W - 2.4, 11.2, -.1], [W - .8, 11.2, -.8], [W - .1, 11.2, -2.4], [W - 2.4, 11.2, -2.4], chapaRoja); quad([W - 2.4, 11.2, -2.4], [W - .1, 11.2, -2.4], [W - .1, 11.2, d0], [W - 2.4, 11.2, d0], chapaRoja)

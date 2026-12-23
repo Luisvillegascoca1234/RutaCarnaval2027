@@ -11,7 +11,7 @@ const tejas = 0xb06d55, pino = 0xc08a45, caoba = 0x5a2b28, piedra = 0xa99c8b, la
 const teselar = ({ mosaico }, a0, a1, y0, y1, d, c = 0xd3cfc6, t = 'ladrillo') => mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c, t, 1.9, .92)
 // Alero de teja sobre la vereda, con las bocas de las canales a la vista.
 function alero(g, detalle, a0, a1, y0, y1, vuelo, c = tejas) {
-  if (!detalle) { marquesina(g, a0, a1, y0, y1, vuelo, c); caja(g, a0, a1, y0 - .12, y0 - .02, 0, vuelo - .08, 0xddd5bf) } else for (let a = a0 + .1; a < a1; a += .26) {
+  if (!detalle) { marquesina(g, a0, a1, y0, y1, vuelo, c); caja(g, a0, a1, y0 - .12, y0 - .02, 0, vuelo - .08, 0xe5dcc6) } else for (let a = a0 + .1; a < a1; a += .26) {
     g.quad([a, y1 + .03, .02], [a + .11, y1 + .03, .02], [a + .11, y0 + .03, vuelo + .02], [a, y0 + .03, vuelo + .02], tinte(c, .78))
     g.box(a + .18, y0 + .03, vuelo, .15, .09, .06, tinte(c, 1.1))
   }
@@ -27,7 +27,7 @@ function pabellonesLin(g, detalle) {
     pano(g, 0, 4.9, .05, .95, z, .012, 'piedra'); pano(g, 4.9, 12.4, .05, .95, z, -.238, 'piedra'); pano(g, 12.4, W, .05, .95, z, .012, 'piedra')
     cuatroAguas(g, 0, 4.9, 0, -5.5, 4.5, 1.1, 0x9a7a68, .5); cuatroAguas(g, 12.4, W, 0, -5.5, 4.5, 1.1, 0x9a7a68, .5)
     for (const [a0, a1] of [[-.4, 5.3], [12, W + .4]]) caja(g, a0, a1, 4.36, 4.5, 0, .5, 0x4a2f28)
-    g.quad([4.9, 3.45, .35], [12.4, 3.45, .35], [12.4, 4.25, -2.9], [4.9, 4.25, -2.9], 0xa28a78); caja(g, 4.9, 12.4, 3.36, 3.48, .2, .4, 0xdedcd4)
+    g.quad([4.9, 3.45, .35], [12.4, 3.45, .35], [12.4, 4.25, -2.9], [4.9, 4.25, -2.9], 0xa28a78); caja(g, 4.9, 12.4, 3.36, 3.48, .2, .4, 0xe6e4dc)
     box(6.9, 1.9, -.16, .1, 3.2, .1, 0x5d5048)
   }
   vano(g, detalle, 1.9, 2.9, 1.15, 2.85, caoba, { tile: 'cortina', reja: hierro })
@@ -65,7 +65,7 @@ function portonLin(g, detalle) {
   if (!detalle) {
     volumen(g, 0, .45, .1, -.35, 0, 2.55, piedra); pano(g, .02, .43, 0, 2.5, 0xcabfa8, .11, 'piedra')
     volumen(g, .45, W, 0, -.06, .05, 2.35, chapa); suelo(g, 0, W, -.1, -8, .04, 0x9a9184)
-    volumen(g, .3, W, -8, -8.3, 0, 3.4, 0xdedad0)
+    volumen(g, .3, W, -8, -8.3, 0, 3.4, 0xe6e2d8)
   } else for (const x of [.5, 1.35, 2.15, W - .05]) panel(x, 1.2, .012, .05, 2.28, tinte(chapa, .7))
 }
 
@@ -75,7 +75,7 @@ function naranjaLin(g, detalle) {
   const { W, H, panel, railing, r } = g, salmon = 0xe3a57f, vivo = 0xd9854f, blanca = 0xf3f1ea, lateral = g.p.lateral
   const torre = lateral ? W : 5.2
   if (!detalle) {
-    volumen(g, 0, torre, 0, -9, 0, 3.1, vivo); volumen(g, 0, torre, .55, -9, 3.1, 6.95, salmon); volumen(g, -.02, torre, .8, -9, 6.95, 7.2, 0xdfd3be)
+    volumen(g, 0, torre, 0, -9, 0, 3.1, vivo); volumen(g, 0, torre, .55, -9, 3.1, 6.95, salmon); volumen(g, -.02, torre, .8, -9, 6.95, 7.2, 0xefe2cc)
     volumen(g, 0, torre, .6, .5, 6.2, 6.4, vivo); pano(g, 0, torre, .05, .8, 0xa9a08e, .012, 'piedra')
     if (!lateral) {
       volumen(g, 5.2, W, 0, -9, 0, H, salmon); volumen(g, 5.1, W + .1, .22, -9, H, H + .22, blanca)
@@ -109,7 +109,7 @@ function naranjaLin(g, detalle) {
 function ochavaNaranjaLin(g, detalle) {
   const { W } = g
   if (!detalle) {
-    volumen(g, 0, W, 0, -1.2, 0, 3.1, 0xd9854f); volumen(g, -.45, W + .45, .5, -1.2, 3.1, 6.95, 0xe3a57f); volumen(g, -.6, W + .6, .72, -1.2, 6.95, 7.2, 0xdfd3be); pano(g, 0, W, .05, .8, 0xa9a08e, .012, 'piedra')
+    volumen(g, 0, W, 0, -1.2, 0, 3.1, 0xd9854f); volumen(g, -.45, W + .45, .5, -1.2, 3.1, 6.95, 0xe3a57f); volumen(g, -.6, W + .6, .72, -1.2, 6.95, 7.2, 0xefe2cc); pano(g, 0, W, .05, .8, 0xa9a08e, .012, 'piedra')
   } else g.railing(W / 2, 7.2, .62, W + .9, .85, 0xf3f1ea, true)
 }
 
@@ -118,11 +118,11 @@ function ochavaNaranjaLin(g, detalle) {
 // Casona blanca de alero pintado: friso de estarcidos, canes blancos y
 // guardapolvos granates que abrazan la cabeza de cada balcón.
 function frisoLin(g, detalle) {
-  const { W, H, panel, box } = g, blanco = 0xdfddd8, granate = 0x7a3f38
+  const { W, H, panel, box } = g, blanco = 0xf0eee8, granate = 0x7a3f38
   if (!detalle) {
     pano(g, 0, W, .05, 1.25, 0xb9ad9d, .012, 'piedra'); caja(g, 0, W, 1.22, 1.34, 0, .1, 0xc9beae)
-    pano(g, 0, W, 6.35, 6.95, 0xd9ddd6, .012); caja(g, 0, W, 6.25, 6.35, 0, .12, 0xcfd3ca)
-    caja(g, 0, W, 6.95, 7.12, 0, 1, 0xded9cc); caja(g, 0, W, 7.12, 7.3, .9, 1.12, 0x8d9290)
+    pano(g, 0, W, 6.35, 6.95, 0xdfe3dc, .012); caja(g, 0, W, 6.25, 6.35, 0, .12, 0xcfd3ca)
+    caja(g, 0, W, 6.95, 7.12, 0, 1, 0xe9e4d6); caja(g, 0, W, 7.12, 7.3, .9, 1.12, 0x8d9290)
     for (let x = .7; x < W; x += 1.9) caja(g, x - .1, x + .1, 6.7, 6.95, 0, .85, blanco)
   } else {
     for (let x = .25; x < W; x += .5) { g.ring(x, 6.65, .03, .1, .13, .03, 0x9aa79c, 8); panel(x + .25, 6.65, .03, .06, .34, 0x9aa79c) }
@@ -147,7 +147,7 @@ function patioLin(g, detalle) {
     volumen(g, 4.2, W, .05, -.25, 0, 1.1, 0xb3a894)
     for (const x of [6.4, W - .4]) volumen(g, x, x + .4, .1, -.3, 0, 2.95, hormigon)
     pano(g, .5, 3.75, .05, 2.2, pardo, -.1); pano(g, .5, 3.75, 2.2, 2.6, 0x8b8f8e, -.1)
-    volumen(g, .5, W - .2, -8, -13, 0, 6.2, 0xddd5b9); volumen(g, 3.4, 7.2, -7.6, -13, 6.2, 8.4, 0xddd5b9)
+    volumen(g, .5, W - .2, -8, -13, 0, 6.2, 0xe5dcbf); volumen(g, 3.4, 7.2, -7.6, -13, 6.2, 8.4, 0xe5dcbf)
   } else {
     for (let k = 0; k < 44; k++) panel(4.35 + (k % 11) * .47 + .1 * r(), .18 + Math.floor(k / 11) * .27, .056, .36, .2, [0xc9bfaa, 0x9d927e, 0xb5aa95][k % 3])
     for (const x of [.5, 1.6, 2.7, 3.75]) panel(x, 1.35, -.08, .07, 2.6, tinte(pardo, .7))
@@ -161,10 +161,10 @@ function patioLin(g, detalle) {
 // Casa salmón moderna de dos plantas con paño corrido de ventanas y el
 // acceso retranqueado en su extremo.
 function salmonLin(g, detalle) {
-  const { W, H, box } = g, salmon = 0xdda27a, claro = 0xdebda3, marco = 0x5e332c
+  const { W, H, box } = g, salmon = 0xdda27a, claro = 0xecc9ad, marco = 0x5e332c
   if (!detalle) {
     volumen(g, 0, 5.7, 0, -8, 0, H, salmon); volumen(g, 5.7, W, -1.2, -8, 0, H - .9, salmon)
-    volumen(g, 0, 5.7, .5, 0, 2.95, H, salmon); pano(g, .9, 5.6, 3.15, 5.6, claro, .51); pano(g, .05, 5.65, .6, 2.9, 0xdec3a9, .012); pano(g, .05, 5.65, .05, .6, 0xb9957e, .014, 'piedra')
+    volumen(g, 0, 5.7, .5, 0, 2.95, H, salmon); pano(g, .9, 5.6, 3.15, 5.6, claro, .51); pano(g, .05, 5.65, .6, 2.9, 0xe6cbb0, .012); pano(g, .05, 5.65, .05, .6, 0xb9957e, .014, 'piedra')
     volumen(g, -.05, 5.8, .56, -8, H, H + .14, 0xc97f52); volumen(g, 5.7, W, -.9, -8, H - .9, H - .7, 0xd99468)
     box(5.45, 1.3, .06, .35, .5, .1, 0xcfcac0)
   }
@@ -215,12 +215,12 @@ function hastialLin(g, detalle) {
     volumen(g, 8, W, 0, -.7, 2.75, 4.35, rojo); teselar(g, 8, W, 2.95, 4.3, .012); round(9.8, 2.8, 4.35, -.1, .95, rojo, .95, 16); round(14.9, 2.8, 4.35, -.1, .55, rojo, .55, 14)
     volumen(g, 7.95, W + .05, .12, -.7, 4.35, 4.5, viga); round(9.8, 4.35, 4.5, -.1, 1.08, viga, 1.08, 16); volumen(g, 8.4, W, .14, -.3, 2.62, 2.85, viga)
     for (const x of [9.35, 12.75]) round(x, 0, 2.7, .1, .21, viga, .21, 12)
-    volumen(g, 6.2, 13.4, -.75, -9, 4.4, y0, 0xdecfa8)
+    volumen(g, 6.2, 13.4, -.75, -9, 4.4, y0, 0xe9d9b0)
     quad([6.2, y0, -.75], [13.4, y0, -.75], [m, y1, -.75], [m, y1, -.75], 0xe9d9b0)
     quad([5.3, y0 - .35, -.3], [m, y1 + .12, -.3], [m, y1 + .12, -9.4], [5.3, y0 - .35, -9.4], tejas); quad([m, y1 + .12, -.3], [14.2, y0 - .25, -.3], [14.2, y0 - .25, -9.4], [m, y1 + .12, -9.4], tejas)
     for (const [a, b] of [[5.3, y0 - .35], [14.2, y0 - .25]]) { line(a, b, m, y1 + .05, -.28, .24, viga); quad([a, b - .02, -.3], [m, y1 + .08, -.3], [m, y1 + .08, -.75], [a, b - .02, -.75], 0xe2d1a4) }
-    volumen(g, 1.5, 7, -2.4, -9, 0, 4.5, 0xddcfac); cuatroAguas(g, 1.5, 7, -2.4, -9, 4.5, 1, tejas, .6)
-    volumen(g, 14.6, 15.1, -.9, -1.4, 4.4, 6.2, rojo); volumen(g, 13.4, W, -2.6, -9, 0, 5.2, 0xddcfac)
+    volumen(g, 1.5, 7, -2.4, -9, 0, 4.5, 0xe2d4b0); cuatroAguas(g, 1.5, 7, -2.4, -9, 4.5, 1, tejas, .6)
+    volumen(g, 14.6, 15.1, -.9, -1.4, 4.4, 6.2, rojo); volumen(g, 13.4, W, -2.6, -9, 0, 5.2, 0xe2d4b0)
     for (const x of [8.55, 10.85]) volumen(g, x - .16, x + .16, -.55, -.76, 4.4, 6.6, rojo)
     panel(m, 6.95, -.73, 1.5, .9, 0x4b4a44); panel(14.2, 5, -2.58, 1.4, .8, 0x6d7a80)
   } else {
@@ -238,11 +238,11 @@ function hastialLin(g, detalle) {
 // Casa de piedra laminada con balcón de esquina bajo aleros pardos y la
 // larga pestaña de teja que cubre los portones.
 function lajaLin(g, detalle) {
-  const { W, panel, box, railing } = g, laja = 0xa08c7c, crema = 0xded2b9, pardo = 0x5b3a30
+  const { W, panel, box, railing } = g, laja = 0xa08c7c, crema = 0xe9dcc2, pardo = 0x5b3a30
   if (!detalle) {
     volumen(g, 0, W, -.15, -9, 0, 3.4, laja); volumen(g, .4, 7.6, -1.6, -9, 3.4, 5.9, crema); volumen(g, 7.6, W, -.3, -9, 3.4, 7.3, crema)
     volumen(g, .3, 7.8, -.1, -1.6, 3.35, 3.95, 0xb9a18e); volumen(g, 6.6, 7.7, -.4, -1.7, 3.9, 5.8, laja)
-    teselar(g, .3, 7.8, 3.35, 3.95, -.09, 0xd8c0b2, 'piedra'); teselar(g, 0, W, .05, 2.7, -.14, 0xcdb7a6, 'piedra'); pano(g, 7.8, 9, .1, 2.6, 0xddd3bd, -.12)
+    teselar(g, .3, 7.8, 3.35, 3.95, -.09, 0xd8c0b2, 'piedra'); teselar(g, 0, W, .05, 2.7, -.14, 0xcdb7a6, 'piedra'); pano(g, 7.8, 9, .1, 2.6, 0xe3d9c2, -.12)
     volumen(g, .1, 8, 0, -9.2, 5.9, 6.1, pardo); cuatroAguas(g, .2, 8, 0, -9.2, 6.1, .9, tejas, .1)
     volumen(g, 7.3, W + .2, .2, -9.2, 7.3, 7.5, pardo); cuatroAguas(g, 7.4, W + .1, .1, -9.2, 7.5, .9, tejas, .1)
     panel(1.6, 1.3, -.12, 2.8, 2.5, 0x4c3a26); box(.5, 4.7, -1.2, .16, 1.9, .16, crema); box(3.6, 4.9, -.4, .16, 2, .16, crema)
@@ -261,7 +261,7 @@ function lajaLin(g, detalle) {
 // Quinta neocolonial: dos portadas blancas de peineta con volutas a los
 // lados de un jardín de cerca baja, y la casa de teja y arcos al fondo.
 function quintaLin(g, detalle) {
-  const { W, panel, box, ring, quad, arch, r } = g, blanco = 0xdfddd7, sangre = 0x6f2c30, f = -3.2
+  const { W, panel, box, ring, quad, arch, r } = g, blanco = 0xf1efe8, sangre = 0x6f2c30, f = -3.2
   const portada = (a0, a1) => {
     const m = (a0 + a1) / 2, L = a1 - a0
     if (!detalle) {
@@ -269,7 +269,7 @@ function quintaLin(g, detalle) {
       for (const [k, h] of [[.42, .28], [.32, .52], [.2, .8]]) volumen(g, m - L * k, m + L * k, .05, -.3, 5.4, 5.4 + h, blanco)
       ring(m, 6.3, .06, 0, 0, .42, blanco, 18); ring(m, 6.3, .08, .24, .24, .07, 0xcfcac0, 16); ring(m, 6.3, .08, .06, .06, .08, 0xcfcac0, 12)
       for (const x of [a0 + .35, a1 - .35]) {
-        volumen(g, x - .4, x + .4, .2, -.3, 4.2, 5.85, blanco); volumen(g, x - .5, x + .5, .28, -.4, 5.85, 5.98, 0xddd9cf); volumen(g, x - .26, x + .26, .14, -.26, 5.98, 6.3, blanco)
+        volumen(g, x - .4, x + .4, .2, -.3, 4.2, 5.85, blanco); volumen(g, x - .5, x + .5, .28, -.4, 5.85, 5.98, 0xe2ded4); volumen(g, x - .26, x + .26, .14, -.26, 5.98, 6.3, blanco)
         quad([x - .26, 4.5, .21], [x + .26, 4.5, .21], [x, 5.3, .21], [x, 5.3, .21], 0xc9c4b8); quad([x - .4, 4.2, .2], [x + .4, 4.2, .2], [x, 3.6, .07], [x, 3.6, .07], 0xddd9ce)
       }
       arch(m, 2.95, .2, L * .4, .55, .13, blanco, null, 18, .1)
@@ -309,7 +309,7 @@ function quintaLin(g, detalle) {
 function cocheraLin(g, detalle) {
   const { W, quad } = g, arenisca = 0xc9ad82
   if (!detalle) {
-    volumen(g, 0, W, 0, -.3, 0, 2.6, arenisca); teselar(g, 0, W, .05, 2.6, .012, 0xe6cfa6, 'piedra'); volumen(g, 0, 4.6, .03, 0, 2.35, 2.7, 0xded7c5)
+    volumen(g, 0, W, 0, -.3, 0, 2.6, arenisca); teselar(g, 0, W, .05, 2.6, .012, 0xe6cfa6, 'piedra'); volumen(g, 0, 4.6, .03, 0, 2.35, 2.7, 0xe9e2cf)
     quad([4.9, 2.6, 0], [W, 2.6, 0], [W - .9, 3.5, 0], [4.9, 2.95, 0], arenisca); quad([W, 2.6, 0], [W, 2.6, -4], [W - .9, 3.5, -4], [W - .9, 3.5, 0], tejas)
     volumen(g, 0, W - .5, -3, -9.5, 0, 4.4, 0xe0a86a); quad([-.2, 4.35, -2.5], [W, 5.5, -2.5], [W, 5.5, -9.8], [-.2, 4.35, -9.8], tejas); quad([-.2, 4.35, -2.52], [W, 4.35, -2.52], [W, 5.45, -2.52], [W, 5.45, -2.52], 0xe9b77c)
     volumen(g, 6.3, 6.9, .04, 0, 1.5, 1.85, 0x55595a)
@@ -333,8 +333,8 @@ function parejaLin(g, detalle) {
       volumen(g, d0, d1, f + .95, f + .85, 2.6, 2.75, vivo)
       panel((d0 + d1) / 2, 1.3, f - .58, L - 3.6, 2.4, 0x3a2f2c)
       const pil = [...[.15, 1.7].map(X), X(3.35), X(L - .1)]
-      for (const [i, x] of pil.entries()) volumen(g, x - (i < 2 ? .5 : .16), x + (i < 2 ? .5 : .16), .1, -.2, 0, 1.75, 0xdfd4c2)
-      const [m0, m1] = rango(.15, 2.2); volumen(g, m0, m1, 0, -.14, 0, .7, 0xdfd4c2); 
+      for (const [i, x] of pil.entries()) volumen(g, x - (i < 2 ? .5 : .16), x + (i < 2 ? .5 : .16), .1, -.2, 0, 1.75, 0xeee3cf)
+      const [m0, m1] = rango(.15, 2.2); volumen(g, m0, m1, 0, -.14, 0, .7, 0xeee3cf); 
     }
     mata(g, detalle, X(.95), .5, -.35, .42, 1.2, 0x4c6a34)
     vidriera(g, detalle, [[d0 + .35, f + .9], [d1 - .35, f + .9]], 3.65, 5.15, marco, { paso: .6, tela: 0xd5cdbb }); vidriera(g, detalle, [[c0 + .4, f + .5], [c1 - .6, f + .5]], 3.5, 4.7, marco, { paso: .6, tela: 0xd5cdbb })
@@ -358,7 +358,7 @@ function machonesEsc(g, detalle, grupos, y0, y1, c, bajo) {
 
 function escuelaLin(g, detalle) {
   const { W, H, panel } = g, ocre = 0xc97b4c
-  if (!detalle) { volumen(g, 0, W, 0, -9, 0, H, 0xded8c7); caja(g, 0, W, H - .12, H + .05, 0, .12, 0x9ba09a); pano(g, 0, W, .05, .35, 0xb9b0a0, .012); panel(.55, 1.45, .02, .38, .5, 0xe2e0d8) }
+  if (!detalle) { volumen(g, 0, W, 0, -9, 0, H, 0xeae4d2); caja(g, 0, W, H - .12, H + .05, 0, .12, 0x9ba09a); pano(g, 0, W, .05, .35, 0xb9b0a0, .012); panel(.55, 1.45, .02, .38, .5, 0xe2e0d8) }
   else { garabato(g, 4.8, 6.9, .75, 0x3a7a58); garabato(g, 9.8, 11.8, .7, 0x8a7a5c); panel(.55, 1.45, .03, .22, .3, 0x3a3b3e) }
   machonesEsc(g, detalle, [[1.6, 3.4, [2.5]], [5, 8.5, [5.9, 7.6]], [8.9, 12.4, [9.9, 11.5]]], 4.7, 6.15, ocre)
   machonesEsc(g, detalle, [[1.6, 3.4, [2.5]], [4.8, 7.9, [5.7, 7]], [8.4, 12.4, [9.3, 11.2]]], 1.25, 2.8, ocre)
@@ -369,7 +369,7 @@ function curvaEscuelaLin(g, detalle) {
   if (!detalle) {
     volumen(g, 0, W - R, 0, -8, 0, H, salmon); volumen(g, W - R, W, -R, -8, 0, H, salmon); round(W - R, 0, H, -R, R, salmon, R, 18)
     for (const [y, h, v] of [[3.05, .16, .14], [3.9, .12, .1], [H - .08, .14, .12]]) { volumen(g, 0, W - R, v, 0, y, y + h, rojo); round(W - R, y, y + h, -R, R + v, rojo, R + v, 18) }
-    pano(g, 0, W - R, 3.2, H - .1, 0xdecfb6, .01); pano(g, 0, W - R, .05, .45, 0xa98f7c, .012, 'piedra'); caja(g, W - 3.2, W - R, H, H + .35, -R * 1.6, .02, salmon); caja(g, W - 3.2, W - R, H + .35, H + .48, -R * 1.6, .08, rojo)
+    pano(g, 0, W - R, 3.2, H - .1, 0xeadac0, .01); pano(g, 0, W - R, .05, .45, 0xa98f7c, .012, 'piedra'); caja(g, W - 3.2, W - R, H, H + .35, -R * 1.6, .02, salmon); caja(g, W - 3.2, W - R, H + .35, H + .48, -R * 1.6, .08, rojo)
   } else { garabato(g, 2.7, 4.3, .65, 0x4a4240); garabato(g, 7.3, 8.7, .7, 0x6a7a52) }
   machonesEsc(g, detalle, [[1, 2.4, []], [3.9, 6.6, [5.25]], [9.2, 12.2, [10.2, 11.2]]], 1, 2.7, rojo, true)
 }
@@ -437,7 +437,7 @@ function arcosLin(g, detalle) {
 // Edificio blanco de filetes pardos con miradores quebrados de carpintería
 // de pino; planta baja de piedra sin revocar.
 function filetesLin(g, detalle) {
-  const { W, H, panel, quad } = g, blanco = 0xdfdcd6, filete = 0x4e3a33
+  const { W, H, panel, quad } = g, blanco = 0xf0ede6, filete = 0x4e3a33
   const P = [[0, .55], [3.6, .55], [4.25, .2], [4.75, .2], [5.3, .75], [6.1, .75], [6.65, .2], [6.9, .3], [7.2, .55], [W, .55]]
   if (!detalle) {
     volumen(g, 0, W, 0, -9, 0, H, blanco); teselar(g, 0, W, .05, 3.15, .012, 0xc9baa6, 'piedra'); prisma(g, P, 3.35, H, blanco)
@@ -454,7 +454,7 @@ function filetesLin(g, detalle) {
 // Casa crema de la esquina de Murguía: torre de tres plantas a dos aguas,
 // tejadillo rojo, ventanas con frontón y mirador de vidrio azul.
 function miradorAzulLin(g, detalle) {
-  const { W, quad, panel, line } = g, crema = 0xded4bb, rojo = 0x9c3f38, azul = 0x2f69b8
+  const { W, quad, panel, line } = g, crema = 0xe9dfc4, rojo = 0x9c3f38, azul = 0x2f69b8
   if (!detalle) {
     volumen(g, 0, W, 0, -8, 0, 5.1, crema); volumen(g, 0, 3.7, .02, -7, 2.9, 7.5, crema)
     quad([-.2, 7.4, .3], [1.85, 8.3, .3], [1.85, 8.3, -7.2], [-.2, 7.4, -7.2], 0xd9d0bc); quad([1.85, 8.3, .3], [3.9, 7.4, .3], [3.9, 7.4, -7.2], [1.85, 8.3, -7.2], 0xd9d0bc)

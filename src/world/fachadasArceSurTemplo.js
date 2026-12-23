@@ -8,7 +8,7 @@ import { baranda, cantoPintado, casaArcS, copa, mata } from './fachadasArceSur'
 // muro de contención, el templo de torre rosada y el paseo de gradas de
 // Tarija. Todo se nivela por cotas absolutas (ver arceSur.js).
 const { cos, sin, PI, hypot } = Math, lados = [-1, 1]
-const blanco = 0xdfded7, crema = 0xded2b8, magenta = 0xa9566a, junta = 0xe9dfdc, ambar = 0xd3a040, amarillo = 0xdcc04a
+const blanco = 0xf3f1ea, crema = 0xe8dcc0, magenta = 0xa9566a, junta = 0xe9dfdc, ambar = 0xd3a040, amarillo = 0xdcc04a
 const solado = 0xbdb6a9, sillar = [0x85817a, 0x76726b, 0x928d84, 0x7e7a72]
 
 const lerp = (a, b, t) => a + (b - a) * t
@@ -120,7 +120,7 @@ function temploArcS(g, detalle) {
   const frente = plano(t1, -.1, W, -2.7), torreD = plano(t1, .35, t1, -2.2), torreI = plano(t0, -2.2, t0, .35), P = frente.W, m = P / 2
   if (!detalle) {
     // Casa blanca de la entrada con su lucernario amarillo.
-    caja(g, 0, n0, -.6, 6.3, -7, .12, 0xdeddd6); caja(g, -.05, n0 + .05, 6.3, 6.42, -7, .3, 0xd4cfc2)
+    caja(g, 0, n0, -.6, 6.3, -7, .12, 0xeceae3); caja(g, -.05, n0 + .05, 6.3, 6.42, -7, .3, 0xd4cfc2)
     caja(g, .3, 1.75, 6.42, 7.3, -1.7, -.2, 0xcfae4c); caja(g, .24, 1.81, 7.3, 7.38, -1.8, -.1, 0xb9b5aa)
     panel(1, 1.05, .13, .95, 2.1, 0x33211d); arch(1, 2.1, .14, .475, .42, .1, 0xd8d3c6, 0x2a1d1a, 14, .02)
     panel(1, 4.55, .13, 1.3, 1.15, 0x4a3a33); panel(1, 4.55, .136, 1.16, 1, 0x6b7478, 'cristal'); box(1, 3.92, .2, 1.45, .1, .2, 0xdedacd)
@@ -240,7 +240,7 @@ function paseoArcS(g, detalle) {
     // Estribo de piedra junto a la casa rosada, con su losa blanca.
     caja(g, 17.6, 21, 11.4, 14.3, 0, 2.2, 0x9b9078); caja(g, 17.6, 21, 14.3, 16.5, 0, 2.2, 0x8b8a86); caja(g, 17.5, 21.1, 16.5, 16.8, -.1, 2.3, blanco); caja(g, 20.9, 38, 12, 16.5, 0, 1.8, 0xa9a396)
     // Pedestal y placa de la figura alada.
-    caja(g, 27.4, 28.6, T3, T3 + 1.35, 8.1, 9.3, blanco); caja(g, 27.2, 28.8, T3 + 1.35, T3 + 1.52, 7.9, 9.5, 0xdedcd2); caja(g, 27.25, 28.75, T3, T3 + .2, 7.95, 9.45, 0xdedcd2); quad([27.38, T3 + .4, 8.35], [27.38, T3 + .4, 9.05], [27.38, T3 + 1.2, 9.05], [27.38, T3 + 1.2, 8.35], 0x23282b)
+    caja(g, 27.4, 28.6, T3, T3 + 1.35, 8.1, 9.3, blanco); caja(g, 27.2, 28.8, T3 + 1.35, T3 + 1.52, 7.9, 9.5, 0xe6e4da); caja(g, 27.25, 28.75, T3, T3 + .2, 7.95, 9.45, 0xe6e4da); quad([27.38, T3 + .4, 8.35], [27.38, T3 + .4, 9.05], [27.38, T3 + 1.2, 9.05], [27.38, T3 + 1.2, 8.35], 0x23282b)
     // Bancos de listones, jardineras redondas y parasol de la vendedora.
     for (const d of [2.6, 5.4, 8.2]) { for (let k = 0; k < 4; k++) box(-.55, T1 + .42 + k * .13, d, .05, .1, 2.2, 0x6f4630); for (let k = 0; k < 3; k++) box(-.32 + k * .15, T1 + .42, d, .12, .05, 2.2, 0x7d5236); for (const s of lados) box(-.2, T1 + .2, d + s * .9, .5, .4, .08, 0x4a4643) }
     for (const [a, d] of [[1.8, 9.2], [5.6, 6.9], [8.4, 9.8]]) { round(a, T1, T1 + .55, d, .62, 0xeeece4, .86, 16); for (let k = 0; k < 3; k++) round(a, T1 + .55 + k * .13, T1 + .68 + k * .13, d, .74 - k * .1, 0xdccfae, .8 - k * .1, 16) }

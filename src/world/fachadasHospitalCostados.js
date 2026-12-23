@@ -28,7 +28,7 @@ function tarijaHosS(g, detalle) {
       zocaloCuesta(g, p, q, 0xbd9d86, { cota: c + .95, alto: .5 })
       caja(g, p, q, h, h + .24, -.3, .5, 0x8f9391); quad([p, h + .24, .5], [q, h + .24, .5], [q, h + 1.5, -5.2], [p, h + 1.5, -5.2], 0xcfd1cc); quad([q, h + .1, -10.5], [p, h + .1, -10.5], [p, h + 1.5, -5.2], [q, h + 1.5, -5.2], 0xbfc1bc)
       for (const x of [p, q]) quad([x, h, .3], [x, h, -10.3], [x, h + 1.5, -5.2], [x, h + 1.5, -5.2], blanco)
-      caja(g, p, q, h - 3.05, h - 2.85, 0, .09, 0xdedbd2)
+      caja(g, p, q, h - 3.05, h - 2.85, 0, .09, 0xe6e3da)
     })
     // Cuerpo antiguo, blanco y luego ocre, sobre el zócalo de sillares grises.
     for (const [a, b, h, c] of [[45.7, 63.9, 11.75, 0xe5e0d5], [63.9, 106.9, 11.6, ocre]]) paño(a, b, (p, q) => {
@@ -59,7 +59,7 @@ function tarijaHosS(g, detalle) {
   }
   // Pilastras del pabellón y resalte con vidrio de bloque.
   if (!detalle) {
-    for (const s of [3.7, 7.8, 9.5, 11.4, 13.4, 15.7, 17.9, 19.9, 21.9, 23.7, 25.9, 28.2, 30, 31.7, 33.6, 35.3, 36.9, 37.8, 39.3, 40.8, 42.3, 43.9, 45.5]) if (dentro(s)) { const h = s < 37 ? 14.2 : 12.7; caja(g, S(s) - .2, S(s) + .2, h - 5.3, h, 0, .16, 0xe0dfda) }
+    for (const s of [3.7, 7.8, 9.5, 11.4, 13.4, 15.7, 17.9, 19.9, 21.9, 23.7, 25.9, 28.2, 30, 31.7, 33.6, 35.3, 36.9, 37.8, 39.3, 40.8, 42.3, 43.9, 45.5]) if (dentro(s)) { const h = s < 37 ? 14.2 : 12.7; caja(g, S(s) - .2, S(s) + .2, h - 5.3, h, 0, .16, 0xf6f5f0) }
     for (const s of [34.4, 36.1]) if (dentro(s)) { panel(S(s), 12.35, .03, 1.3, 1.5, cielo, 'cristal'); panel(S(s), 9.65, .03, 1.35, 1.5, 0xa9b8b6) }
   } else for (const s of [34.4, 36.1]) if (dentro(s)) { frame(S(s), 12.35, .08, 1.3, 1.5, nogal, .06, .08); for (let k = 0; k <= 7; k++) { panel(S(s) - .67 + 1.34 * k / 7, 9.65, .04, .02, 1.5, 0x7f8c8a); panel(S(s), 8.9 + 1.5 * k / 7, .041, 1.34, .02, 0x7f8c8a) } }
   for (const s of [48.6, 55, 59.3]) if (dentro(s)) vano(g, detalle, S(s) - .52, S(s) + .52, 8, 9.9, nogal, { tile: 'cristal', hojas: 2 })
@@ -82,7 +82,7 @@ function octubreHosS(g, detalle) {
     volumen(g, r, W, -.02, -8, 2, 11.2, menta); volumen(g, r, 7.6, -.02, -2.4, 2, 11.2, menta)
     lienzo(g, r, W, 11.5, menta); zocaloCuesta(g, r, W, 0x6f3d32, { alto: .95 })
     g.quad([7.6, 11.2, -.2], [W, 11.2, -.2], [W, 10.9, -8], [7.6, 10.9, -8], chapaRoja)
-    caja(g, r, W, 10.36, 10.5, 0, .1, 0xcdded9); caja(g, r, W, 11.46, 11.58, -.22, .08, 0xc8dcd5); caja(g, r, r + .28, 4, 11.5, 0, .05, 0xd7dfdc)
+    caja(g, r, W, 10.36, 10.5, 0, .1, 0xd9ebe5); caja(g, r, W, 11.46, 11.58, -.22, .08, 0xc9ddd6); caja(g, r, r + .28, 4, 11.5, 0, .05, 0xe9f2ee)
     for (const a of [8.85, 13, 14.7]) caja(g, a - .1, a + .1, 5, 10.36, 0, .06, tinte(menta, .93)); caja(g, W - .3, W, 5, 11.5, 0, .08, tinte(menta, .95))
   } else {
     line(13, 11.5, 13, 4.8, .12, .1, 0x8a7a70); calvaLadrillo(g, 14.9, 15.6, 8.2, 9.15); panel(4.9, 8.2, .02, .5, .24, 0xc8e0d8)
@@ -99,7 +99,7 @@ function emergenciasHosS(g, detalle) {
   if (!detalle) {
     volumen(g, 0, W, -.02, -6.8, 2, h - .1, menta); lienzo(g, 0, W, h, menta); zocaloCuesta(g, 0, W, 0x6f3d32, { cota: 6.25, alto: .75 })
     caja(g, 0, W, h, h + .22, -.3, .55, 0x8c7f78); g.quad([0, h + .22, .55], [W, h + .22, .55], [W, h + 1.1, -6.9], [0, h + 1.1, -6.9], 0xdfe0dc)
-    caja(g, 0, W, h - 3.2, h - 3.02, 0, .08, 0xcdded9)
+    caja(g, 0, W, h - 3.2, h - 3.02, 0, .08, 0xd9ebe5)
     const f = plano(W, -6.8, 0, -6.8); lienzo(f, 0, f.W, h + 1.05, menta)
     if (s0 < 21) { caja(g, .1, .24, 5, h, .05, .18, 0x9a8d84) }
   }
@@ -116,7 +116,7 @@ function emergenciasHosS(g, detalle) {
   if (dentro(21.8)) {
     const x = S(21.9)
     hoja(g, detalle, x - .5, x + .5, 7.4, 0x4a2b27, { y0: terreno(g, x) + .14, d: .05, hojas: 2 })
-    if (!detalle) { box(x + 1.6, 9.02, .6, .09, .09, 1.3, 0x5b5d5e); box(x + 1.6, 8.4, 1.3, .05, 1.05, 2.1, 0xf3f3ef); caja(g, x - .4, x + .5, 8.75, 8.86, .1, .2, 0xdedbc8) }
+    if (!detalle) { box(x + 1.6, 9.02, .6, .09, .09, 1.3, 0x5b5d5e); box(x + 1.6, 8.4, 1.3, .05, 1.05, 2.1, 0xf3f3ef); caja(g, x - .4, x + .5, 8.75, 8.86, .1, .2, 0xe9e6d2) }
     else {
       // Rótulo de dos caras sobre la acera y la tricolor bajo el alero.
       for (const [q, z] of [[1.57, -1], [1.63, 1]]) {

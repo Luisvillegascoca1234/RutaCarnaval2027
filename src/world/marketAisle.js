@@ -1,4 +1,10 @@
 import { sample } from './path'
+import { isPhone } from './gpuMemory'
+import { acabadoGenero } from './acabadoGenero'
+import { HIERRO, MADERA, TELA, conMateria } from './materia'
+import { lona } from './generoCalle'
+import { sobreMuro } from './surtidoTiendas'
+import { alPie, azar, cubo, enPercha, fardo, frente, sobreMesa, tinte } from './generoMercado'
 
 // Los dos bordes de la feria ocupan anchos distintos. Las lonas cuelgan
 // de la cubierta y de puntales sobre el cordón, sin cerrar el paso central.
@@ -26,101 +32,68 @@ export function marketBlocked(x, z) {
   return false
 }
 
+// Plástico blanco curado al sol, azul y naranja: los colores que cubren la
+// cuadra en las panorámicas de agosto de 2015.
+const lonas = [0xe9e4d6, 0x2f6ea8, 0xf0ece1, 0xd9772f, 0xdcd6c4, 0x2f6ea8, 0xb23f34, 0xeee9da, 0x3f8f8a, 0xe4dcc6, 0xcfc8b6]
+const tablas = [0x734132, 0x365263, 0x7d5a3a, 0x977952, 0x4f6b57]
+const manteles = [0x9b3432, 0x2f4c78, 0x33716f, 0xc5492f, 0x6b3a78]
+// Rubros por acera. Ningún puesto repite el del vecino ni el de enfrente.
+const ventas = ['verdura', 'ropa', 'plasticos', 'frutas', 'juguetes', 'especias', 'zapatos', 'golosinas', 'telas', 'mochilas', 'abarrotes', 'jeans', 'frutas', 'gorras', 'perfumeria', 'ferreteria']
+const fierro = HIERRO | 0x5d564d, junto = 4
+
+let material = null
 export function marketAisle(place) {
-  const canvas = [
-    0xf4f1e9, 0xeae1cd, 0xf4efde, 0xecece8, 0xb94939, 0xe5d7b9, 0xf8f7ef, 0xe3e1d6, 0x868e9b,
-  ]
-  const produce = [0xb74b32, 0x909b42, 0xf1ad2d, 0x8c4538, 0xcf996b, 0xbb573a, 0x869f35, 0x723b49]
-  const steel = 0x534840
-  for (const { side, span, m, j } of frames) {
-    const sign = j * 5 + side + 1,
-      h = 2.49 + Math.sin(sign * 3) * 0.14
-    const outer = side > 0 ? 0.95 : 1.25,
-      post = side > 0 ? 2.65 : 3.55
-    const len = post - outer,
-      dz = span / 2 - 0.21,
-      cloth = canvas[sign % canvas.length]
-    const tent = place(
-      sample(m),
-      ({ box, beam, orb }) => {
-        const x = side * post
+  const phone = isPhone()
+  for (let n = 0; n < frames.length; ) {
+    const grupo = []
+    while (n < frames.length && grupo.length < junto && frames[n].side === (grupo[0] || frames[n]).side) grupo.push(frames[n++])
+    const eje = sample((grupo[0].m + grupo.at(-1).m) / 2)
+    const c0 = Math.cos(eje.yaw), s0 = Math.sin(eje.yaw)
+    // Ejes de cada puesto: s de izquierda a derecha y d hacia el pasillo.
+    const puesto = (f, paño) => {
+      const p = ([s, y, d]) => {
+        const X = -f.side * d, Z = f.side * s
+        const x = f.x + f.c * X + f.s * Z - eje.x, z = f.z - f.s * X + f.c * Z - eje.z
+        return [x * c0 - z * s0, y, x * s0 + z * c0]
+      }
+      const quad = (a, b, c, d, col) => paño(p(a), p(b), p(c), p(d), col)
+      const g = sobreMuro({ quad, box: (s, y, d, w, h, f, c) => cubo({ paño: quad }, s, y - h / 2, d, w, h, f, c) })
+      const i = f.j * 3 + (f.side > 0 ? 0 : 7)
+      return { g, i, h: 2.49 + Math.sin(i * 3) * 0.14, L: f.span - 0.41, vuelo: f.side > 0 ? 1.7 : 2.3 }
+    }
+    const malla = (lote) => lote.malla((material ??= conMateria(acabadoGenero())))
+    const armazon = place(eje, (b) => {
+      if (!b.mesh) return
+      const lote = fardo()
+      for (const f of grupo) {
+        const { g, i, h, L, vuelo } = puesto(f, lote.quad), e = f.span / 2
         for (const k of [-1, 1]) {
-          beam(steel, [x, 0.04, k * dz], [x, h + 0.32, k * dz], 0.022)
-          beam(steel, [x, h - 0.65, k * dz], [side * (outer + 0.15), h - 0.055, k * dz], 0.017)
-          beam(steel, [x, h + 0.17, k * dz], [side * outer, h - 0.063, k * dz], 0.022)
+          g.viga([k * (e - 0.21), 0.04, 0], [k * (e - 0.21), h + 0.3, 0], 0.044, fierro)
+          g.viga([k * (e - 0.21), h + 0.16, 0], [k * (e - 0.21), h - 0.04, vuelo], 0.036, fierro)
+          g.viga([k * (e - 0.21), h - 0.65, 0], [k * (e - 0.21), h - 0.03, vuelo - 0.3], 0.03, fierro)
         }
-        // Costura por paños con la flecha de la lona entre las varillas.
-        for (let k = 0; k < 8; k++) {
-          const u = k / 8,
-            v = u + 0.125
-          const sag = (t) => -0.115 * Math.sin(t * Math.PI)
-          const z = span * ((u + v) / 2 - 0.5),
-            y = h + (sag(u) + sag(v)) / 2
-          const a = -Math.atan2(sag(v) - sag(u), span / 8)
-          box(
-            cloth,
-            side * (post + outer) * 0.5,
-            y + 0.09,
-            z,
-            len + 0.05,
-            0.032,
-            span / 8 + 0.018,
-            a,
-            0,
-            (side * 0.19) / len,
-          )
-          box(
-            k === 0 || k === 7 ? 0xd6cfc1 : cloth,
-            side * outer,
-            y - 0.106,
-            z,
-            0.037,
-            0.22,
-            span / 8 + 0.019,
-            a,
-          )
-          if (k % 2 === 0)
-            box(0xb3a698, side * outer, y - 0.201, z, 0.046, 0.014, span / 8 + 0.019, a)
-        }
-        if (j % 3 === 1) {
-          beam(steel, [x, h + 0.26, 0], [x - side * 0.76, h - 0.33, 0], 0.01)
-          orb(0xffebc2, x - side * 0.76, h - 0.38, 0, 0.06, 0.078, 0.06)
-        }
-        box(0x875d43, x, 0.677, 0, 0.603, 0.087, span - 0.39)
-        for (const k of [-1, 1]) box(0x866443, x, 0.357, k * dz * 0.89, 0.5, 0.698, 0.061)
-        box(
-          [0x734132, 0x365263, 0x9b3432, 0x977952][sign % 4],
-          x - side * 0.287,
-          0.396,
-          0,
-          0.039,
-          0.63,
-          span - 0.41,
-        )
-        for (let k = 0; k < 5; k++) {
-          const w = (span - 0.45) / 5,
-            z = (k - 2) * w
-          box(0xc19257, x, 0.781, z, 0.58, 0.155, w - 0.019)
-          if ((j + k) % 3) {
-            for (let a = 0; a < 6; a++)
-              orb(
-                produce[(k + sign) % 8],
-                x + Math.cos(a * 4.16) * 0.13,
-                0.87 + (a % 2) * 0.07,
-                z + Math.sin(a * 4.16) * w * 0.31,
-                0.103,
-                0.091,
-                0.103,
-              )
-          } else {
-            for (let a = 0; a < 4; a++)
-              box(canvas[(a + sign) % 9], x, 0.888 + a * 0.073, z, 0.467, 0.07, w - 0.06)
-          }
-        }
-      },
-      106,
-      true,
-    )
-    tent.castShadow = true
+        lona(g, [[-e, h, vuelo], [e, h, vuelo], [e, h + 0.21, -0.12], [-e, h + 0.21, -0.12]], TELA | lonas[i % lonas.length], phone ? { nu: 8, nv: 2, costuras: 1, seed: i, cae: 0.17, polvo: 0.02 } : { nu: 14, nv: 4, costuras: 2, seed: i, cae: 0.17, polvo: 0.02 })
+        const c = MADERA | tablas[i % tablas.length]
+        cubo({ paño: g.paño }, 0, 0.12, 0, L, 0.56, 0.54, c)
+        g.paño([-L / 2, 0.12, -0.27], [L / 2, 0.12, -0.27], [L / 2, 0.68, -0.27], [-L / 2, 0.68, -0.27], tinte(c, 0.8))
+        cubo({ paño: g.paño }, 0, 0.68, 0, L + 0.06, 0.05, 0.62, MADERA | 0xa8845c)
+      }
+      return malla(lote)
+    }, 106, true)
+    armazon.castShadow = true
+    place(eje, (b) => {
+      if (!b.mesh) return
+      const lote = fardo()
+      for (const f of grupo) {
+        const { g, i, h, L } = puesto(f, lote.quad), venta = ventas[i % ventas.length], a = L / 2 - 0.02
+        const tipo = i % 3
+        frente(g, -a, a, tipo ? 0.1 : 0.13, 0.7, 0.3, tipo, tipo ? TELA | manteles[i % manteles.length] : MADERA | tablas[i % tablas.length], azar(i + 90))
+        sobreMesa(g, venta, -a, a, 0.732, 0, 0.58, i + 31)
+        enPercha(g, venta, -a, a, h - 0.12, 0.34, i + 5)
+        const r = azar(i * 7 + 3)
+        for (const k of [-1, 1]) if (r() < 0.42) alPie(g, k * (L / 2 - 0.3 - r() * 0.5), 0.52, i * 5 + k)
+      }
+      return malla(lote)
+    }, phone ? 38 : 56, true, null, true)
   }
 }

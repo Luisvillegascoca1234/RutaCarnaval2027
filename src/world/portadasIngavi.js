@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { puerta, medidor, nogal, piedra } from './octubreSurOficios'
@@ -155,10 +156,7 @@ function tapiaIngavi(g,detalle){
     box(x,h+.483,.294,b+.614,.117,.732,terracota,.116)
     return
   }
-  for(let i=0;i<W*1.4;i++){
-    const a=g.r()*W,y=g.r()>.41?.724:H-.313
-    g.line(a,y,a+g.r()*.191,y-.133*g.r(),.028,.044,i%2?0xac8e77:0xcab19a)
-  }
+  for(const y of [.5,H-.56])desconches(g,.1,W-.1,y,y+.34,W,0xac8e77,.028)
   if(!color)return
   for(const s of lados){
     for(const y of [.418,h-.204])panel(x+s*b*.401,y,.118,b*.178,.068,acero)

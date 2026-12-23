@@ -166,7 +166,7 @@ function galeriaAltaSucM(g, detalle) {
 // de recuadros. Abscisas desde Presidente Montes (a=0 al este).
 function migracionSucM(g, detalle) {
   const { W, H, box, panel, label } = g, en = abscisa(g)
-  const ceramica = 0x86503c, junta = 0xa98a78, marfil = 0xdfd8c9
+  const ceramica = 0x86503c, junta = 0xa98a78, marfil = 0xefe8d8
   if (!detalle) {
     lienzo(g, 0, W, 0, 4.45, .006, ceramica)
     lienzo(g, 0, W, 0, .5, .012, 0x74432f)
@@ -397,7 +397,7 @@ function esquinaLilaSucM(g, detalle) {
 function costadoLilaSucM(g, detalle) {
   const { W, H } = g, a0 = 2.35, x = (a0 + W) / 2
   if (!detalle) {
-    prisma(g, [[a0, 0], [W, 0], [W, -5], [a0, -5]], 0, H, 0xddd9d7, 0xa79f94)
+    prisma(g, [[a0, 0], [W, 0], [W, -5], [a0, -5]], 0, H, 0xe3dfdd, 0xa79f94)
     lienzo(g, a0, W, .9, H, .006, 0xe3dfdd, 'estuco')
     lienzo(g, a0, W, 0, .9, .014, piedraLila, 'piedra')
     cornisa(g, H - .75, H, .5, 0xe6e2dc, a0, W)
@@ -551,7 +551,7 @@ function casonaArcoSucM(g, detalle) {
 // columna azul que lo atraviesa. a=0 al sur; a=W junto al banco.
 function anexoBcpSucM(g, detalle) {
   const { W, box, panel, round, quad } = g, en = abscisa(g)
-  const azulBcp = 0x26408c, azulGris = 0x5f7d8c, granito = 0xb3a994, claro = 0xdedacf, F = -11
+  const azulBcp = 0x26408c, azulGris = 0x5f7d8c, granito = 0xb3a994, claro = 0xe8e4d9, F = -11
   const a0 = en(62.5), a1 = en(69.4), xm = (a0 + a1) / 2, R = (a1 - a0) / 2, Y = 18.6 - R * .92
   const oscuro = { marco: 0x57483c, tile: 'cristal', tinte: 0xffffff }
   if (!detalle) {

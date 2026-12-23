@@ -9,7 +9,7 @@ import { juntas, mata } from './fachadasMurguiaColegios'
 // Murguía entre Camacho y Washington, y las bocacalles que cruza, según las panorámicas de
 // agosto de 2015 (ver fuentes-centro.md). `a` va de izquierda a derecha
 // mirando desde la calle y d es positivo hacia ella.
-const blanco = 0xdfdcd4, teja = 0xb06d55
+const blanco = 0xf0ede4, teja = 0xb06d55
 const azar = (k) => ((Math.sin(k * 78.233) * 43758.5453) % 1 + 1) % 1
 
 // Portón de tablas en espiga, dos rombos concéntricos.
@@ -28,9 +28,9 @@ function espiga({ line, panel, frame }, detalle, a0, a1, y1, c) {
 // Casa de teja de la esquina con el mural de Carnaval: la puerta de dos hojas
 // es la boca del monstruo (murales.js).
 function muralMge(g, detalle) {
-  const { W, panel, quad, box } = g, blanco = 0xdfdedb, lima = 0x8cc63f, [p0, p1, q0, q1] = puertaCarnaval
+  const { W, panel, quad, box } = g, blanco = 0xf0efec, lima = 0x8cc63f, [p0, p1, q0, q1] = puertaCarnaval
   if (!detalle) {
-    volumen(g, 0, W, 0, -7, 0, 4.4, 0xded7c4); panel(.8, 2.15, .012, 1.6, 3.9, blanco); panel(.8, .2, .02, 1.6, .3, 0x6b4a3a)
+    volumen(g, 0, W, 0, -7, 0, 4.4, 0xe6dfcc); panel(.8, 2.15, .012, 1.6, 3.9, blanco); panel(.8, .2, .02, 1.6, .3, 0x6b4a3a)
     panel(.12, 1.1, .018, .24, 1.55, lima); quad([1.15, .34, .018], [1.6, .34, .018], [1.6, 2.72, .018], [1.15, 2.2, .018], lima)
     box(.72, 3.2, .06, 1.35, .12, .12, blanco); box(W / 2, 4.02, .04, W, .09, .1, 0xe9e2d0)
     quad([-.3, 4.4, .5], [W, 4.4, .5], [W, 5.6, -3.6], [-.3, 5.6, -3.6], 0xb8957a); quad([W, 5.6, -3.6], [-.3, 5.6, -3.6], [-.3, 4.4, -7.3], [W, 4.4, -7.3], 0xb8957a)
@@ -81,7 +81,7 @@ function espigaMge(g, detalle) {
   if (!detalle) {
     volumen(g, 0, W, .08, -.4, 3, 3.3, 0xd9d4c8); volumen(g, 0, .14, .06, -.35, 0, 3, 0xd9d4c8); volumen(g, W - .3, W, .06, -.35, 0, 3, 0xd9d4c8); suelo(g, 0, W, -.4, -10, .05, 0xa79f92)
     volumen(g, W - .5, W + .1, -1.5, -11, 0, 5.3, durazno); g.quad([W - 1, 5.2, -1.2], [W + .1, 6, -1.2], [W + .1, 6, -11.2], [W - 1, 5.2, -11.2], 0x9a7a68); volumen(g, 0, W - .5, -10, -10.4, 0, 4, 0xa5705c)
-    for (const d of [-3, -5.4, -7.8]) volumen(g, W - .54, W - .5, d - 1.6, d, 3.4, 4.6, 0xd7deda)
+    for (const d of [-3, -5.4, -7.8]) volumen(g, W - .54, W - .5, d - 1.6, d, 3.4, 4.6, 0xdfe6e2)
   }
   espiga(g, detalle, .14, W - .3, 2.95, 0x96562f)
 }
@@ -180,10 +180,10 @@ function rosaJardinMge(g, detalle) {
 // Casa republicana de una planta con pretil de pedestales, retirada tras
 // una verja verde y dos palmeras.
 function palmerasMge(g, detalle) {
-  const { W, panel, round, line, box, quad } = g, cal = 0xdedbd3, f = -3.6, verde = 0x3f6a58
+  const { W, panel, round, line, box, quad } = g, cal = 0xe9e6de, f = -3.6, verde = 0x3f6a58
   if (!detalle) {
-    suelo(g, 0, W, -.2, f, .2, 0x8a8a60); volumen(g, 1, W, f, -12, 0, 4, cal); volumen(g, .9, W + .05, f + .25, f, 3.55, 3.75, 0xe0ddd6); volumen(g, 1, W, f + .05, f - .3, 4, 4.65, cal); volumen(g, .9, W, f + .2, f - .4, 4.65, 4.78, 0xe0ddd6)
-    for (let x = 1.4; x < W; x += 3) volumen(g, x - .22, x + .22, f + .24, f - .44, 4, 4.98, 0xe0ddd6)
+    suelo(g, 0, W, -.2, f, .2, 0x8a8a60); volumen(g, 1, W, f, -12, 0, 4, cal); volumen(g, .9, W + .05, f + .25, f, 3.55, 3.75, 0xf4f1e9); volumen(g, 1, W, f + .05, f - .3, 4, 4.65, cal); volumen(g, .9, W, f + .2, f - .4, 4.65, 4.78, 0xf4f1e9)
+    for (let x = 1.4; x < W; x += 3) volumen(g, x - .22, x + .22, f + .24, f - .44, 4, 4.98, 0xf4f1e9)
     volumen(g, 0, W, .05, -.28, 0, .62, 0xa89c88); for (const x of [.25, 2.7, 5.2, 6.7, 9.2, 11.8, 14, W - .25]) { volumen(g, x - .25, x + .25, .12, -.38, 0, 1.85, 0xb5a892); volumen(g, x - .3, x + .3, .17, -.43, 1.85, 1.97, 0xc9beaa) }
     for (const x of [1.7, 5.1]) round(x, .2, 2.6, -1.7, .2, 0x8a735a, .16, 8)
   } else {
@@ -193,7 +193,7 @@ function palmerasMge(g, detalle) {
   }
   for (const [a0, a1] of [[.5, 2.45], [2.95, 4.95], [6.95, 8.95], [9.45, 11.55], [12.05, 13.75], [14.25, W - .5]]) { if (!detalle) { caja(g, a0, a1, .75, .85, -.14, -.06, verde); caja(g, a0, a1, 1.45, 1.55, -.14, -.06, verde) } else for (let x = a0 + .1; x < a1; x += .19) panel(x, 1.18, -.05, .1, 1.1, verde) }
   cierro(g, detalle, 5.45, 6.45, .1, 1.9, -.05, verde, { paso: .15 })
-  for (const x of [2.7, 7.4, 13]) { if (!detalle) caja(g, x - .75, x + .75, 3.08, 3.22, f, f + .15, 0xe0ddd6); hoja(g, detalle, x - .6, x + .6, 2.95, 0xe4e2da, { d: f + .03, marco: 0xcfcabc, montante: .4 }) } ventanas(g, detalle, [[3.8, 4.9, .75, 3], [8.6, 9.7, .75, 3], [10.3, 11.4, .75, 3], [14.3, 15.4, .75, 3]], 0xe4e2da, { d: f + .04, tile: 'cristal' })
+  for (const x of [2.7, 7.4, 13]) { if (!detalle) caja(g, x - .75, x + .75, 3.08, 3.22, f, f + .15, 0xf4f1e9); hoja(g, detalle, x - .6, x + .6, 2.95, 0xe4e2da, { d: f + .03, marco: 0xcfcabc, montante: .4 }) } ventanas(g, detalle, [[3.8, 4.9, .75, 3], [8.6, 9.7, .75, 3], [10.3, 11.4, .75, 3], [14.3, 15.4, .75, 3]], 0xe4e2da, { d: f + .04, tile: 'cristal' })
 }
 
 // Edificio verde de franja blanca de ventanas y bajos de comercio.

@@ -10,7 +10,7 @@ import { vidriera, cierro, ventanas } from './fachadasSucreColegios'
 // Petot, Camacho y Linares y el edificio naranja del parque. Panorámicas de agosto de 2015
 // (ver fuentes-centro.md). `a` va de izquierda a derecha mirando desde la
 // calle y d es positivo hacia ella.
-const teja = 0xb06d55, adobe = 0xa98c6d, cemento = 0x9b968c, blanco = 0xdfdcd4, verde = 0x1f5a40
+const teja = 0xb06d55, adobe = 0xa98c6d, cemento = 0x9b968c, blanco = 0xf0ede4, verde = 0x1f5a40
 const azar = (k) => ((Math.sin(k * 78.233) * 43758.5453) % 1 + 1) % 1
 
 // Mampostería de junta blanca: hiladas regulares con las llagas trabadas.
@@ -115,7 +115,7 @@ function ocreMgu(g, detalle) {
 function rampaMgu(g, detalle) {
   const { W } = g
   if (!detalle) {
-    suelo(g, 0, W, -.1, -14, .04, 0xb1aba0); pano(g, .05, W - .05, .08, 1.1, 0xdededb, 0); volumen(g, 0, W, -14, -14.3, 0, 4.2, 0xd8b98a)
+    suelo(g, 0, W, -.1, -14, .04, 0xb1aba0); pano(g, .05, W - .05, .08, 1.1, 0xe9e9e6, 0); volumen(g, 0, W, -14, -14.3, 0, 4.2, 0xd8b98a)
     for (const x of [.06, W - .06]) g.box(x, 1, 0, .12, 2, .12, 0xe9e9e6); caja(g, W - 1.1, W - 1, .05, .9, -13, -.4, blanco)
   } else garabato(g, .4, 1.6, .6, 0x3b3c40)
   cierro(g, detalle, .1, W - .1, 1.1, 1.95, 0, 0xe4e4e0, { paso: .17 })
@@ -124,7 +124,7 @@ function rampaMgu(g, detalle) {
 // Casa crema de bandas terracota bajo un gran faldón de chapa: portal de
 // celosía blanca, zócalo de piedra y cochera roja de cuarterones.
 function terracotaMgu(g, detalle) {
-  const { W, panel, quad, line } = g, crema = 0xdecba7, barro = 0xbd7a63, f = -.7, Y = (a) => 5.35 + a * .165
+  const { W, panel, quad, line } = g, crema = 0xead6b0, barro = 0xbd7a63, f = -.7, Y = (a) => 5.35 + a * .165
   if (!detalle) {
     volumen(g, 0, W, 0, -.2, 0, 2.75, crema); volumen(g, 0, W, f, -9, 0, 5.2, crema); suelo(g, 0, W, -.2, f, 2.6, crema)
     quad([0, 5.2, f], [W, 5.2, f], [W, Y(W) - .1, f], [0, Y(0) - .1, f], crema); quad([W, 5.2, f], [W, 5.2, -9], [W, Y(W) - .1, -9], [W, Y(W) - .1, f], crema)
@@ -199,7 +199,7 @@ function postesMgu(g, detalle) {
       volumen(g, W - 2.1, W - .2, .02, -.24, 0, 2.7, 0x8f8a80)
       panel(W - 1.15, 1.25, .035, 1.45, 2.35, 0x6f392d)
       // Casa crema completa de la esquina, con cubierta de chapa y cenefa blanca.
-      volumen(g, 1.9, W - .25, f, -9.2, 0, 5.45, 0xddcfb3)
+      volumen(g, 1.9, W - .25, f, -9.2, 0, 5.45, 0xe0d2b6)
       caja(g, 1.65, W - .15, 5.38, 5.56, -9.3, f + .32, 0xd8d2c6)
       quad([1.65, 5.56, f + .32], [W - .15, 5.56, f + .32], [W - .15, 6.22, -9.3], [1.65, 6.22, -9.3], 0x9ea29e)
       quad([1.9, 5.45, f], [1.9, 5.45, -9.2], [1.9, 6.18, -9.2], [1.9, 5.54, f], 0xe0d2b6)
@@ -230,7 +230,7 @@ function postesMgu(g, detalle) {
 // Casa blanca de mirador curvo y tablas simuladas, detrás de un muro de
 // cemento, ladrillo y laja negra a medio terminar.
 function curvaMgu(g, detalle) {
-  const { W, panel, round, railing, box, mosaico } = g, cal = 0xdfddd8, tejado = 0x8f5f52
+  const { W, panel, round, railing, box, mosaico } = g, cal = 0xf0eee8, tejado = 0x8f5f52
   const tramos = [[0, 2], [2.2, 6.1], [10.8, 14.8], [15, 18.9]]
   if (!detalle) {
     suelo(g, 0, W, -.2, -14, .05, 0x9d927e)
@@ -239,7 +239,7 @@ function curvaMgu(g, detalle) {
     volumen(g, 6.4, 7.2, 0, -.2, 0, 2.2, 0x8d8880); volumen(g, 19.1, W, 0, -.2, 0, 2.6, 0x9d9890)
     for (const [a0, a1] of [[7.2, 8], [10.1, 10.8]]) { volumen(g, a0, a1, .12, -.6, 0, 2.55, 0xb3a894); pano(g, a0, a1, .05, 2.5, 0xb9ae9a, .13, 'piedra'); volumen(g, a0 - .05, a1 + .05, .18, -.65, 2.55, 2.68, 0xa8604a) }
     // Casa: bloque de la izquierda, balcón y mirador curvo.
-    volumen(g, -1.4, 6.2, -2.2, -10.2, 0, 6.1, cal); cuatroAguas(g, -1.4, 6.2, -2.2, -10.2, 6.1, 1, tejado, .7); caja(g, -2, 6.8, 5.98, 6.12, -10.2, -1.55, 0xddd7cb)
+    volumen(g, -1.4, 6.2, -2.2, -10.2, 0, 6.1, cal); cuatroAguas(g, -1.4, 6.2, -2.2, -10.2, 6.1, 1, tejado, .7); caja(g, -2, 6.8, 5.98, 6.12, -10.2, -1.55, 0xe3ddd0)
     volumen(g, 6.2, 11, -3.8, -10.2, 0, 5.8, cal); volumen(g, 6.2, 11.4, -2.8, -3.8, 3, 3.18, cal); g.quad([6.2, 5.8, -4.5], [11, 5.8, -4.5], [11, 6.7, -8.5], [6.2, 6.7, -8.5], tejado); round(8.4, 0, 3, -3, .14, cal, .14, 10)
     round(13.6, 0, 5.8, -5.6, 2.9, cal, 2.9, 20); round(13.6, 5.8, 5.95, -5.6, 3.5, 0xe3ddd0, 3.5, 20); round(13.6, 5.95, 7.2, -5.6, 3.5, tejado, .1, 14)
     volumen(g, 15, 19.4, -6.4, -11.2, 0, 5.4, cal); g.quad([15, 5.4, -7.8], [19.8, 5.4, -7.8], [19.8, 6.2, -13.2], [15, 6.2, -13.2], tejado); volumen(g, -.2, .5, -1.9, -2.7, 3.4, 7.4, cal)
@@ -300,7 +300,7 @@ function pizarraMgu(g, detalle) {
     for (const [a0, a1] of [[1.2, 1.5], [3.7, 4.1], [6.3, 6.8], [8.4, 8.8], [9.8, 10.3], [12.5, 13.2], [15.2, W]]) volumen(g, a0, a1, .08, -.35, 0, 2.65, 0x30363a)
     for (const [a0, a1] of [[1.5, 3.7], [4.1, 6.3], [8.8, 9.8], [10.3, 12.5]]) volumen(g, a0, a1, -.02, -.06, 1.02, 2.5, verde)
     marquesina(g, 6.2, 9, 2.55, 2.85, .6, 0x8d9c8a); marquesina(g, 12.3, W + .2, 2.55, 3.05, .7, 0xb87863); g.quad([W + .2, 3.05, 0], [12.3, 3.05, 0], [12.3, 2.6, -.9], [W + .2, 2.6, -.9], 0xb87863); caja(g, 12.4, W, 2.4, 2.56, -.8, .55, 0x55403a)
-    volumen(g, 0, 1.2, 0, -.2, 0, 1.9, 0xb9b3a5); volumen(g, .35, .95, .16, 0, 1.2, 1.85, 0xcfccc2); pano(g, 13.2, 15.2, .1, 2.42, 0xdedcd6, 0)
+    volumen(g, 0, 1.2, 0, -.2, 0, 1.9, 0xb9b3a5); volumen(g, .35, .95, .16, 0, 1.2, 1.85, 0xcfccc2); pano(g, 13.2, 15.2, .1, 2.42, 0xeae8e1, 0)
     // Pino del jardín.
     g.round(5.6, 0, 5, -2, .16, 0x5d4a3a, .09, 8)
   } else {
@@ -363,14 +363,14 @@ function almenasPetotMgu(g, detalle) {
   const { W, panel, quad } = g, H = 8.2, naranja = 0xc4744f, ladrillo = 0xb1694a, n = 3, b = W / n
   const sur = g.plano(0, -9, 0, 0)
   if (!detalle) {
-    volumen(g, 0, W, 0, -9, 0, H, 0xdfdbd3); pano(g, 0, W, .05, 2.65, 0x9a5a44, .01); caja(g, 0, W, 2.65, 2.88, 0, .42, 0xdfdbd3); caja(g, 0, W, H - .06, H + .1, -9, .22, 0xdfdbd3)
+    volumen(g, 0, W, 0, -9, 0, H, 0xefebe2); pano(g, 0, W, .05, 2.65, 0x9a5a44, .01); caja(g, 0, W, 2.65, 2.88, 0, .42, 0xefebe2); caja(g, 0, W, H - .06, H + .1, -9, .22, 0xefebe2)
     for (let k = 0; k < n; k++) {
       const m = (k + .5) * b
       for (const [x, w] of [[m - b * .32, b * .22], [m + b * .32, b * .22]]) { panel(x, 4.55, .015, w, 3.1, naranja) }
       for (const x of [k * b, (k + 1) * b]) { const [u, v] = [Math.max(0, x - b * .34), Math.min(W, x + b * .34)]; quad([x, 6.25, .02], [x, 6.25, .02], [v, H - .1, .02], [u, H - .1, .02], 0xa8583f) }
       quad([m - .72, 6.55, .03], [m + .72, 6.55, .03], [m + .38, 7.48, .03], [m - .38, 7.48, .03], 0x59666c)
     }
-    for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .13), Math.min(W, k * b + .13), 0, 6.25, 0, .2, 0xdfdbd3)
+    for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .13), Math.min(W, k * b + .13), 0, 6.25, 0, .2, 0xefebe2)
     // Medianera sur de ladrillo con forjados de cemento y ventanucos altos.
     sur.mosaico(4.5, H / 2, .015, 9, H, 0xd8a892, 'ladrillo', 2.3, 2.1)
     for (const y of [2.75, 5.5, H - .15]) sur.panel(4.5, y, .022, 9, .22, 0xc7bfb2)
@@ -386,7 +386,7 @@ function flancoMgu(g, detalle) {
   if (!detalle) {
     suelo(g, 0, W, -.2, -9, .05, 0x9d927e); volumen(g, 0, 5.4, 0, -.22, 0, 2.55, 0x9d9890); mosaico(2.7, 1.25, .012, 5, 1.5, 0xc9d0ca, 'ladrillo', 2.3, 2.1); volumen(g, -.05, 5.5, .05, -.28, 2.55, 2.68, 0xb0aba1)
     volumen(g, 5.4, 11.4, 0, -5, 0, 3, blanco); quad([5.3, 3.9, .25], [11.6, 2.9, .25], [11.6, 2.9, -5.2], [5.3, 3.9, -5.2], 0x8f5f52); quad([5.4, 3, 0], [11.4, 3, 0], [5.4, 3.85, 0], [5.4, 3.85, 0], blanco)
-    volumen(g, 11.4, W, 0, -7, 0, 5.8, 0xded9ce); volumen(g, 11.2, W + .1, .3, -7.2, 5.8, 5.95, 0x8f5f52); box(5.45, 2.2, .06, .24, 4.4, .24, 0xb0aba1)
+    volumen(g, 11.4, W, 0, -7, 0, 5.8, 0xe9e4d8); volumen(g, 11.2, W + .1, .3, -7.2, 5.8, 5.95, 0x8f5f52); box(5.45, 2.2, .06, .24, 4.4, .24, 0xb0aba1)
   } else garabato(g, 1.6, 4.4, 1.3, 0x4a86a8, .03)
   if (W > 13) ventanas(g, detalle, [[12.2, 13.8, 3.6, 4.8], [12.2, 13.8, 1, 2.2]], 0x4a3b36, { tile: 'cortina' })
 }
@@ -407,7 +407,7 @@ function condominioMgu(g, detalle) {
     for (const [a0, a1, c, c2] of blocs) {
       volumen(g, a0, a1, f, -14, 0, 14.4, c); volumen(g, a0 - .2, a1 + .2, f + .3, -14.2, 14.4, 14.7, 0xd5d2ca); const L = a1 - a0
       for (const t of [.12, .5, .88]) volumen(g, a0 + L * t - .8, a0 + L * t + .8, f + .25, f, 0, 14.4, c2)
-      for (let k = 0; k < 5; k++) for (const t of [.31, .69]) { const x = a0 + L * t; volumen(g, x - 1.2, x + 1.2, f + 1, f, .9 + k * 2.8, 1.8 + k * 2.8, 0xdfddd8); panel(x, 2.35 + k * 2.8, f + .02, 2.1, 1.2, 0x53626a) }
+      for (let k = 0; k < 5; k++) for (const t of [.31, .69]) { const x = a0 + L * t; volumen(g, x - 1.2, x + 1.2, f + 1, f, .9 + k * 2.8, 1.8 + k * 2.8, 0xf0eee8); panel(x, 2.35 + k * 2.8, f + .02, 2.1, 1.2, 0x53626a) }
     }
   } else for (let x = .2; x < W; x += .32) quad([x - .06, .05, 0], [x + .06, .05, 0], [x + .06 + .1 * azar(x), 1.5 + .4 * azar(x), 0], [x - .06 + .1 * azar(x), 1.5 + .4 * azar(x), 0], 0x8a765c)
   if (!detalle) for (const y of [.6, 1.25]) caja(g, 0, W, y, y + .08, -.05, 0, 0x7a6850)
@@ -423,7 +423,7 @@ function naranjaPos(g, detalle) {
     // Chalé crema de cubierta amansardada parda (panorámica 2025).
     volumen(g, 0, 11.6, 0, -9.5, 0, 4.1, chale)
     volumen(g, 0, 11.6, -2.1, -9.5, 4.1, 7.9, chale)
-    caja(g, -.05, 11.65, 3.96, 4.12, 0, .34, 0xdfdad0)
+    caja(g, -.05, 11.65, 3.96, 4.12, 0, .34, 0xf0ebe0)
     quad([-.05, 4.12, .34], [11.65, 4.12, .34], [11.65, 7.9, -2.1], [-.05, 7.9, -2.1], mansarda)
     quad([-.05, 7.9, -2.1], [11.65, 7.9, -2.1], [11.65, 7.9, -9.6], [-.05, 7.9, -9.6], 0x7b5446)
     pano(g, 0, 11.6, .05, .82, 0x947c64, .014, 'piedra')
@@ -468,7 +468,7 @@ function blancaCam(g, detalle) {
 function rosadaCam(g, detalle) {
   const { W, H } = g, rosado = 0xc98f86, n = 4, b = W / n
   if (!detalle) {
-    volumen(g, 0, W, 0, -9, 0, H, 0xdfd6cd); for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .14), Math.min(W, k * b + .14), 0, H, 0, .16, rosado)
+    volumen(g, 0, W, 0, -9, 0, H, 0xefe6dc); for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .14), Math.min(W, k * b + .14), 0, H, 0, .16, rosado)
     for (let y = 2.85; y < H; y += 2.75) caja(g, 0, W, y, y + .2, 0, .22, rosado); caja(g, -.05, W + .05, H - .1, H + .12, -9, .3, rosado); pano(g, 0, W, .05, .6, 0x8f6a60, .012)
   }
   for (let k = 0; k < n; k++) { const m = (k + .5) * b; for (let y = 3.75; y + 1.3 < H; y += 2.75) vano(g, detalle, m - .85, m + .85, y, y + 1.35, 0x8a5a4c, { tile: 'cortina' }); if (k === 1) hoja(g, detalle, m - .55, m + .55, 2.5, 0x5a332c); else hoja(g, detalle, m - 1.05, m + 1.05, 2.45, 0x8f3a34, { marco: 0x5d2622, hojas: 4 }) }
@@ -479,7 +479,7 @@ function rosadaCam(g, detalle) {
 function verdeCam(g, detalle) {
   const { W, quad, label } = g, lima = 0x8cc63f
   if (!detalle) {
-    volumen(g, 0, W - .25, 0, -7, 0, 4.1, 0xdfdedb); volumen(g, W - .25, W - .02, 0, -.25, 0, 4.1, 0xdfdedb); quad([0, .05, .012], [W, .05, .012], [W, 1.5, .012], [0, 1, .012], lima); quad([0, .05, .014], [.7, .05, .014], [.5, 4, .014], [0, 4, .014], lima); caja(g, .9, W - .3, 3.35, 3.46, 0, .09, 0xdcd9d0)
+    volumen(g, 0, W - .25, 0, -7, 0, 4.1, 0xf0efec); volumen(g, W - .25, W - .02, 0, -.25, 0, 4.1, 0xf0efec); quad([0, .05, .012], [W, .05, .012], [W, 1.5, .012], [0, 1, .012], lima); quad([0, .05, .014], [.7, .05, .014], [.5, 4, .014], [0, 4, .014], lima); caja(g, .9, W - .3, 3.35, 3.46, 0, .09, 0xdedbd2)
     quad([-.05, 4.1, .5], [W + .3, 4.1, .5], [W - 3, 5.3, -3.6], [-.05, 5.3, -3.6], 0xb8957a)
   } else {
     for (let a = 0; a < W + .3; a += .26) g.box(a, 4.12, .48, .16, .1, .1, tinte(0xb8957a, .85 + .35 * azar(a))); label('VIVA', W * .3, 2.85, .02, 1.5, .5, 0x6fae2c); label('VIVA', W * .72, 2.85, .02, 1.7, .55, 0x6fae2c)

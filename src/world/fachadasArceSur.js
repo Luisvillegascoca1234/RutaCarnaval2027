@@ -10,7 +10,7 @@ import { caja } from './piezasBolivarEste'
 // fuentes-centro.md). `a` va de izquierda a derecha mirando desde la calle y
 // d es positivo hacia ella.
 const lados = [-1, 1]
-const hierro = 0x2f2e2d, hueso = 0xdfdcd3, ladrillo = 0xb08672, visillo = 0xcfcfc8
+const hierro = 0x2f2e2d, hueso = 0xeeebe2, ladrillo = 0xb08672, visillo = 0xcfcfc8
 
 // El mismo alzado con el origen movido: sirve para dibujar vanos en un
 // cuerpo volado o en un muro retranqueado.
@@ -221,7 +221,7 @@ export function baranda(g, a0, a1, cota, d, { c = 0xd9a83a, alto = .95, paso = 1
 // de granulado rosa viejo y losa de alero rojiza. `vuelta` dice en qué
 // extremo está la esquina para cerrar el vuelo con el de la otra calle.
 function voladaArcS(g, detalle) {
-  const { W, p, box, panel, quad } = g, S = eje(g), d = .8, blanco = 0xdfddd8
+  const { W, p, box, panel, quad } = g, S = eje(g), d = .8, blanco = 0xf0eee8
   casaArcS(g, detalle)
   const [s0, s1] = p.vuelo, a0 = p.vuelta === 'izq' ? -d : S(s0), a1 = p.vuelta === 'der' ? W + d : S(s1), m = (a0 + a1) / 2, L = a1 - a0, n = Math.round(L / 2.9)
   if (!detalle) {

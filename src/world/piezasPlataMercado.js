@@ -1,6 +1,6 @@
 import { banderaBolivia } from './piezasBolivarEste'
 import { medido, tinte } from './piezasAyacuchoMercado'
-import { capas } from './calvas'
+import { desconches } from './desconche'
 
 // Piezas comunes de La Plata entre Caro y Adolfo Mier. Las abscisas s son las
 // de los alzados rectificados de agosto de 2015 (metros desde la izquierda de
@@ -30,8 +30,12 @@ export function pretil(e, a, b, y, h, fondo, c, d = 0, suelo = 0x9a958b) {
   for (const [p, q] of [[a, a + .16], [b - .16, b]]) e.caja(p, q, y, y + h, d - fondo, d - .1, c)
 }
 
-// Desconchones: manchas irregulares del revoque dentro de un recuadro.
-export const desconchado = (e, a, b, y0, y1, tonos, n = 10, d = .014) => capas(e, a, b, y0, y1, n * 1.6, tonos, d)
+// Desconchones del revoque dentro de un recuadro, en los dos primeros tonos.
+export function desconchado(e, a, b, y0, y1, tonos, n = 10, d = .014) {
+  e.fino(() => {
+    for (const [i, c] of tonos.slice(0, 2).entries()) desconches(e.g, e.X(a), e.X(b), y0, y1, n * .55, c, d + i * .01)
+  })
+}
 
 // Disco u óvalo lleno de semiejes A y B: el anillo del alzado crece hacia fuera.
 export const ovalo = (e, s, y, A, B, c, d, n = 22) => e.g.ring(e.X(s), y, d, Math.max(0, A - B), Math.max(0, B - A), Math.min(A, B), c, n)

@@ -21,7 +21,7 @@ function puestoIsleta(e) {
   e.base(() => {
     piso(P, .172, 0x7f8182); piso(T, .186, 0x9a8c79)
     caja(-818.7, 1804.5, 1.02, .95, .2, 2.05, 0x7a3033, 0x63383a); for (const [x, z] of [[-819.2, 1804.7], [-818.4, 1804.9]]) caja(x, z, .34, .22, .17, .28, 0x8c8478)
-    caja(-818.1, 1808.1, 1.5, .62, .17, .98, 0x3c2d28, 0x6d5a4c); caja(-818.3, 1807.9, .4, .4, .98, 1.3, 0xb9bcbd, 0xd4d6d6); caja(-817.7, 1808.4, .3, .3, .98, 1.22, 0xdedbd1); caja(-817.35, 1807.3, .3, .3, .17, .72, 0xc5803a, 0x9a6a3a); caja(-818.9, 1809.1, .26, .26, .17, .5, 0xdeddd7)
+    caja(-818.1, 1808.1, 1.5, .62, .17, .98, 0x3c2d28, 0x6d5a4c); caja(-818.3, 1807.9, .4, .4, .98, 1.3, 0xb9bcbd, 0xd4d6d6); caja(-817.7, 1808.4, .3, .3, .98, 1.22, 0xe7e4da); caja(-817.35, 1807.3, .3, .3, .17, .72, 0xc5803a, 0x9a6a3a); caja(-818.9, 1809.1, .26, .26, .17, .5, 0xe9e8e2)
     // Lona blanca combada sobre cuatro palos.
     const [a, d] = punto(g, -818, 1807.9), lona = [[a - 1.65, 2.2, d + 1.1], [a + 1.65, 2.1, d + 1.1], [a + 1.65, 2.32, d - 1.1], [a - 1.65, 2.42, d - 1.1]], m = [a, 2.12, d]
     for (let i = 0; i < 4; i++) { const p = lona[i], q = lona[(i + 1) % 4], b = (r) => [r[0], r[1] - .02, r[2]]; g.quad(m, p, q, q, i % 2 ? 0xe4e4e0 : 0xefeeea); g.quad(b(m), b(q), b(p), b(p), 0xc4c3bd) }
@@ -29,7 +29,7 @@ function puestoIsleta(e) {
     for (const s of [1, -1]) { const r = [[a + 1.1, 2.12, d + 1.11], [a + 1.65, 2.1, d + 1.11], [a + 1.65, 1.6, d + 1.11], [a + 1.2, 1.5, d + 1.11]]; g.quad(...(s > 0 ? r.reverse() : r), 0xd8b9a4) }
     // Banquetas de plástico y mesita con mantel.
     for (const [x, z, c] of [[-817, 1805.9, 0x27409a], [-816.95, 1806.5, 0x27409a], [-817.05, 1809.3, 0x27409a], [-817.4, 1810, 0xb5322f], [-819.4, 1808.6, 0x27409a], [-819.5, 1807.8, 0xb5322f]]) { caja(x, z, .32, .32, .56, .62, c); for (const [i, j] of [[-.12, 0], [.12, 0], [0, .12], [0, -.12]]) caja(x + i, z + j, .06, .06, .17, .56, tinte(c, .8)) }
-    caja(-818.6, 1810.2, .75, .6, .17, .8, 0xdedcd6)
+    caja(-818.6, 1810.2, .75, .6, .17, .8, 0xe9e7e1)
   })
   // Nervios de la chapa, restos de carteles y juntas entre losas.
   {
@@ -96,10 +96,10 @@ const sillaresPotosiSfeS = medido(0, 8.6, (e) => {
   e.trama(0, 8.6, .04, H, tono(c, 'piedra'), 'piedra', 2.6, 1.7, .008); e.caja(0, 8.6, H - .06, H + .12, -.3, .12, 0x8f7a58); e.zocalo(.5, 0x8d7a5c, 'piedra')
   for (const [a, b] of [[.35, 2.35], [5.45, 7.2]]) { const w = b - a; e.ventana(a, b, 1.3, 2.75, 0x5b4436, { hojas: 6, cuadros: 3, tile: 'cortina', reja: hierroG }); e.caja(a - .12, b + .12, 1.14, 1.29, 0, .16, claro); for (const f of [.21, .79]) e.caja(a + w * f - .1, a + w * f + .1, 1.3, 2.75, 0, .13, tinte(c, 1.08)) }
   e.caja(3.05, 4.75, 0, H + .75, -.3, .14, tinte(c, 1.05)); e.caja(2.95, 4.85, H + .7, H + .86, -.35, .22, 0x8f7a58); e.caja(3.05, 4.75, 2.85, 2.97, .14, .4, 0x8d7a5c)
-  e.en(.14, (m) => { m.trama(3.05, 4.75, .1, H + .7, tono(c, 'cemento'), 'cemento', 3, 3, .006); m.pano(3.05, 3.5, .1, 2.8, 0xc7c0b4, .01); m.vano('porton', 3.55, 4.4, .12, 2.5, azul, { hojas: 1, cuart: 2 }); m.fino(() => { m.g.ring(m.X(3.97), 1.95, .13, .2, .2, .03, 0xe3ebf2, 18); for (const y of [2.02, 1.86]) m.pano(3.86, 4.08, y, y + .06, 0xd1d9df, .13); m.pano(3.72, 4.24, 1.2, 1.32, 0xd1d9df, .13); m.marco(3.85, 4.1, .72, .98, .03, 0xe3ebf2, .13, true); m.linea(3.32, 2.9, 3.36, 4.5, .04, 0x6a5a48, .03) }); m.marco(3.12, 3.42, .75, 1.2, .04, 0x9f9f96, .05, true) })
+  e.en(.14, (m) => { m.trama(3.05, 4.75, .1, H + .7, tono(c, 'cemento'), 'cemento', 3, 3, .006); m.pano(3.05, 3.5, .1, 2.8, 0xc7c0b4, .01); m.vano('porton', 3.55, 4.4, .12, 2.5, azul, { hojas: 1, cuart: 2 }); m.fino(() => { m.g.ring(m.X(3.97), 1.95, .13, .2, .2, .03, 0xe3ebf2, 18); for (const y of [2.02, 1.86]) m.pano(3.86, 4.08, y, y + .06, 0xe3ebf2, .13); m.pano(3.72, 4.24, 1.2, 1.32, 0xe3ebf2, .13); m.marco(3.85, 4.1, .72, .98, .03, 0xe3ebf2, .13, true); m.linea(3.32, 2.9, 3.36, 4.5, .04, 0x6a5a48, .03) }); m.marco(3.12, 3.42, .75, 1.2, .04, 0x9f9f96, .05, true) })
   // Vallas de campaña, sin nombres.
-  e.pano(2.42, 3.02, 1.05, 2.4, 0x9db4cf, .016); e.fino(() => { for (const [y, h] of [[2, .22], [1.45, .3]]) for (let i = 0; i < 3; i++) e.pano(2.5 + i * .17, 2.61 + i * .17, y, y + h, 0xd1d7df, .02) })
-  e.pano(7.32, 8.6, .75, 2.55, azul, .016); e.fino(() => { for (const [y, a, b, h] of [[2.12, 7.72, 8.5, .22], [1.72, 7.78, 8.52, .26], [1.36, 7.72, 8.5, .16], [1.02, 7.9, 8.4, .2]]) for (let s = a; s < b - .05; s += .15) e.pano(s, s + .11, y, y + h, 0xd0d9df, .022); e.pano(7.4, 7.62, 1, 2.42, 0x7fa6cf, .02) })
+  e.pano(2.42, 3.02, 1.05, 2.4, 0x9db4cf, .016); e.fino(() => { for (const [y, h] of [[2, .22], [1.45, .3]]) for (let i = 0; i < 3; i++) e.pano(2.5 + i * .17, 2.61 + i * .17, y, y + h, 0xdfe6ee, .02) })
+  e.pano(7.32, 8.6, .75, 2.55, azul, .016); e.fino(() => { for (const [y, a, b, h] of [[2.12, 7.72, 8.5, .22], [1.72, 7.78, 8.52, .26], [1.36, 7.72, 8.5, .16], [1.02, 7.9, 8.4, .2]]) for (let s = a; s < b - .05; s += .15) e.pano(s, s + .11, y, y + h, 0xdfe9ef, .022); e.pano(7.4, 7.62, 1, 2.42, 0x7fa6cf, .02) })
   pintada(e, 4.85, 5.35, 1.9, 0x4a4038, 1); pintada(e, 5.6, 7.1, .8, 0x3a3a42, 2)
 })
 

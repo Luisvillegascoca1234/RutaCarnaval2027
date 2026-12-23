@@ -93,7 +93,7 @@ function muroTenis(g,detalle){
   const {W,box,quad,panel,ring,label}=g, h=5, z=1.15, e=W/37.4, claro=0xbfd6c4, verde=0x7fb28c
   const franja=(a,b,alto,bajo,d,c,mas=0)=>{ for(let x=a;x<b-.01;x+=.4){ const q=Math.min(b,x+.4), y=t=>z+Math.min(h-z,perfilTenis(alto,t)+mas), y0=t=>z+(bajo&&t>bajo[0][0]?perfilTenis(bajo,t):0); quad([x*e,Math.min(y0(x),y(x)),d],[q*e,Math.min(y0(q),y(q)),d],[q*e,y(q),d],[x*e,y(x),d],c) } }
   if(!detalle){
-    volumen(g,0,W,0,-.28,0,h,0xdfddd9)
+    volumen(g,0,W,0,-.28,0,h,0xeeece8)
     box(W/2,h+.05,-.14,W,.1,.42,0x7d6a4c)
     franja(0,16.7,bandaTenis,bajoTenis,.012,claro,.28); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.012,claro,.28)
     franja(0,16.7,bandaTenis,bajoTenis,.018,verde); franja(15.4,37.4,bandaTenisAlta,bajoTenisAlto,.018,0xa6c9ad)
@@ -103,15 +103,15 @@ function muroTenis(g,detalle){
   // Cintas quebradas de borde negro con su sol naranja.
   for(const [a,b,y,q] of [[5.7,8.3,.85,.3],[14,18.2,2.9,.55],[27.6,30,1.4,.3],[31.8,34.4,2.6,.34]]){
     const n=5, pt=k=>[(a+(b-a)*k/n)*e,z+y+(k%2?-q:q)*(1-.09*k)], m=k=>{const [x0,y0]=pt(Math.floor(k)),[x1,y1]=pt(Math.min(n,Math.floor(k)+1)),t=k%1,s=t*t*(3-2*t);return [x0+(x1-x0)*t,y0+(y1-y0)*s]}
-    for(const [d,w,c] of [[.024,.4,0x34343c],[.028,.27,0xdddadc]])for(let k=0;k<n*5;k++){const [x0,y0]=m(k/5),[x1,y1]=m((k+1)/5);quad([x0,y0-w/2,d],[x1,y1-w/2,d],[x1,y1+w/2,d],[x0,y0+w/2,d],c)}
+    for(const [d,w,c] of [[.024,.4,0x34343c],[.028,.27,0xe3e0e2]])for(let k=0;k<n*5;k++){const [x0,y0]=m(k/5),[x1,y1]=m((k+1)/5);quad([x0,y0-w/2,d],[x1,y1-w/2,d],[x1,y1+w/2,d],[x0,y0+w/2,d],c)}
     ring((a+b)/2*e,z+y+q+.3,.026,.13,.13,.05,0xd9a25c,14)
   }
   for(const [t,x,w,c] of [['HENRY',3.4,3.4,0x62aab2],['GOBERNADOR',10.6,8.6,0x62aab2],['DEMÓCRATAS',22,9.6,0x62aab2]])label(t,x*e,.52,.03,w,.9,c)
-  for(const [a,b,y,c] of [[8.4,11.4,1.38,0x2a2a2a],[13.4,15,1.4,0x2a2a2a],[15.6,19,1.7,0x303033],[19.4,21.4,1.75,0xd8dcd8],[21.8,25.6,1.75,0x2b2b2b],[1.2,4.4,1.06,0xd9d6d2],[5,9,1.02,0xdcd9dd],[17.4,21,1.02,0x4a6d9c],[31.6,34,1.75,0x5b97c4],[34.3,36.2,1.8,0x35353a]])
+  for(const [a,b,y,c] of [[8.4,11.4,1.38,0x2a2a2a],[13.4,15,1.4,0x2a2a2a],[15.6,19,1.7,0x303033],[19.4,21.4,1.75,0xd9ddd9],[21.8,25.6,1.75,0x2b2b2b],[1.2,4.4,1.06,0xd9d6d2],[5,9,1.02,0xe3e0e4],[17.4,21,1.02,0x4a6d9c],[31.6,34,1.75,0x5b97c4],[34.3,36.2,1.8,0x35353a]])
     garabato(g,a*e,b*e,y,c,.034)
   for(const [x,y,b,k] of [[2.5,.5,2.2,.88],[13,.4,2.6,1.1],[19,.7,2.4,.9],[30.5,.5,3,1.08]])panel(x*e,y,.022,b,.5,tinte(0x8d7c7e,k))
   // Medidor junto al pilar y postes altos de la malla atrapapelotas.
-  box(W-1.35,1.38,.08,.32,.46,.16,0xdddad0)
+  box(W-1.35,1.38,.08,.32,.46,.16,0xe2dfd5)
   for(let x=4;x<W-2;x+=7)box(x,h+.85,-.14,.05,1.7,.05,0x5c5a54)
 }
 

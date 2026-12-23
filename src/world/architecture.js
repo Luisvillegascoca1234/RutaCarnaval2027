@@ -4,6 +4,7 @@ import { Tinta } from './materia'
 import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { nearest, sample, nodes } from './path'
 import * as norte from './norte'
+import { feriaEn } from './feriaTrazo'
 import { createRetryTracker } from './chunkLoader'
 import {
   bolivarBottom,
@@ -136,6 +137,8 @@ export function dressLot(w) {
   w.warehouse = !!front.warehouse
   w.plainRoof = !!front.plainRoof || (w.zone === 3 && (front.tile === 7 || front.tile === 8))
   w.front = front
+  const feria = w.m > 1480 && w.m < 1495 && feriaEn(w.x, w.z, w.u)
+  if (feria) front.feria = feria
 }
 
 // Bake a single zone's strip at identical per-tile resolution (512px desktop / 320px iPad / 224px phone).

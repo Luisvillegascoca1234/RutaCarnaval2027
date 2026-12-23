@@ -1,7 +1,7 @@
 import { ventana } from '../carpinteria'
 import { random } from '../path'
 import { tinte } from '../piezasBolivarEste'
-import { mata, remiendo } from '../fachadasMurguiaColegios'
+import { mata } from '../fachadasMurguiaColegios'
 import { ladrillo } from './bordeBallivian'
 import { caja, elige, pano, porton, puerta, taludOe, terreno } from './casas'
 import { chapa, cuerpo } from './mirador'
@@ -22,7 +22,7 @@ function taludPanaCn(g, detalle) {
     pano(g, A(10), A(14.6), X + 2.4, X + 2.65, hormigon, -2.76); const l = g.plano(A(10), -7.5, A(10), -2.8); ladrillo(l, 0, 4.7, X - 1, X + 4.8, .02, 0xc6d0bf)
     for (let k = 0; k < 8; k++) { const a = A(.6 + 9.2 * r()), d = -1.6 - 1.6 * r(); mata(g, false, a, T(a) + 5 + .4 * r(), d, .55 + .5 * r(), .9 + 1 * r(), elige(r, matas)) }
     for (let k = 0; k < 6; k++) mata(g, false, A(15 + 13 * r()), Z - .5, -1.7, .4 + .3 * r(), .7 + .5 * r(), elige(r, matas))
-  } else { for (let k = 0; k < 10; k++) { const a = A(15 + 13 * r()); g.panel(a, Z + .5 + 2.3 * r(), -1.885, .3 + .5 * r(), .2 + .3 * r(), elige(r, [0x9c8268, 0xb0957a])) } }
+  }
   for (const a of [16.4, 20.6, 26.2]) ventana(g, detalle, A(a), Z + 1.9, 1.35, 1, 0x6b4b38, 'visillo', -1.87, 2)
   puerta({ ...g, box: (a, y, d, ...o) => g.box(a, y, d - 1.9, ...o), panel: (a, y, d, ...o) => g.panel(a, y, d - 1.9, ...o) }, detalle, A(18.4), Z + .15, .95, 2.15, 0xb0763f)
   for (const y of [1.4, 3.9]) ventana(g, detalle, A(12.6), X + y, 1.1, .95, 0x54443a, 'cristal', -2.75, 2)
@@ -94,9 +94,9 @@ function verjaMierCn(g, detalle) {
     for (const y of [7.6, 9.95, 12.5, 14.4]) g.box((x0 + x1) / 2, B + y, (e0 + e1) / 2, x1 - x0 + .1, .32, x1 - x0 + .1, faja)
     g.box((x0 + x1) / 2, B + 16.95, (e0 + e1) / 2, x1 - x0 + .1, .35, x1 - x0 + .1, V); g.box((x0 + x1) / 2, B + 17.2, (e0 + e1) / 2, x1 - x0 + .9, .16, x1 - x0 + .9, 0xc9bfa9)
     for (const l of [g.plano(x0, e0, x1, e0), g.plano(x0, e1, x0, e0)]) for (const y of [10.5, 13]) { l.panel(1.7, B + y + .4, .06, 1.15, .85, 0x3f5560); l.arch(1.7, B + y + .8, .06, .575, .6, .12, 0x8d6a58, 0x5d3f35, 10, .02); l.box(1.7, B + y - .06, .06, 1.35, .1, .12, 0xb8a994) }
-    for (const [a, d, h] of [[11, -16, 7], [17, -14.5, 8], [22, -20, 9.5], [-3, -15, 6.5], [27, -17, 7.5]]) { g.round(A(a), B - .3, B + h * .5, d, .16, 0x6b5743); mata(g, false, A(a), B + h * .32, d, h * .2, h * .42, 0x4d6236); mata(g, false, A(a) + .4, B + h * .6, d - .3, h * .15, h * .4, 0x56693a) }
+    // A la derecha del campanario ya empieza la nave: ahí no cabe ninguno.
+    for (const [a, d, h] of [[11, -16, 7], [4.5, -15.5, 8], [-3, -15, 6.5]]) { g.round(A(a), B - .3, B + h * .5, d, .16, 0x6b5743); mata(g, false, A(a), B + h * .32, d, h * .2, h * .42, 0x4d6236); mata(g, false, A(a) + .4, B + h * .6, d - .3, h * .15, h * .4, 0x56693a) }
   } else {
-    for (let k = 0; k < 26; k++) { const a = 9.4 + 8.6 * r(); remiendo(g, A(a), C + .3 + 2.5 * r(), .3 + .6 * r(), .15 + .3 * r(), elige(r, [0x8d6f55, 0xaa8a6c, 0xb39678]), .015, k * 5) }
     for (let k = 0; k < 10; k++) for (const [a, b] of [[24.2, 26.3], [26.9, 28.5], [29.1, 30.5]]) { const x = a + (b - a) * (k + .5) / 10; g.box(A(x), E + (a < 25 ? 1.35 : 1.85), -.2, .035, a < 25 ? 2.5 : 1.7, .035, 0x3b332d) }
     for (const y of [1.2, 2.5]) g.box(A(27.4), E + y, -.2, A(6.4), .05, .05, 0x3b332d)
   }

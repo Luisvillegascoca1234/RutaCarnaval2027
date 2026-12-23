@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { cal, hierro, lados, zocalo } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
@@ -88,10 +89,7 @@ function recargasLira(g,detalle){
     panel(x,1.774,.208,.836,1.371,0xdaa872,'afiches')
     for(const s of lados)panel(x,1.72+s*.557,.231,.764,.204,s<0?0x3763a7:0xc75e3e)
     panel(.244*W,3.016,.152,.174,.092,negro)
-    for(let j=0;j<14;j++){
-      const u=.181+(W-.361)*g.r(),y=3.331+g.r()*.582
-      g.line(u,y,u+.087,y-.108,.122,.037,0x9b9078)
-    }
+    desconches(g,.18,W-.18,3.28,3.95,12,0x9b9078,.122)
   }
   puertaVieja(g,detalle,W*.142,1.019,2.602,0x45312c,.064)
   ventana(g,detalle,W*.473,2.007,1.422,1.22,negro,'abarrotes',.042,4)

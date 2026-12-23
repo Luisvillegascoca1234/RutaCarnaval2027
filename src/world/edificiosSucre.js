@@ -5,7 +5,7 @@ import { plantaBaja } from './localesCentro'
 import { aleman } from './colegioAleman'
 import { calaminas, jirones, pegada } from './cercosCalle'
 
-const cal=0xe0dbd0,crema=0xddcaad, gris=0x948375,negro=0x2e2d2f, nogal=0x603d32, azul=0x183d62,rojo=0xb82b34
+const cal=0xf5f0e4,crema=0xe1ceb0, gris=0x948375,negro=0x2e2d2f, nogal=0x603d32, azul=0x183d62,rojo=0xb82b34
 const azulClaro=[0x5e93bd,0xeceae2,0xb9cbd6],avisos=[0xd9d3c4,0x6b6a66,0xc9794c]
 const lados=[-1,1],bolivia=[rojo,0xf2bd36,0x218459]
 

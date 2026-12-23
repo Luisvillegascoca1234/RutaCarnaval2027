@@ -3,7 +3,7 @@ import { C, hacia, juntas, losaS, losas, medido, pintada, punto, tinte, tono, tr
 // San Felipe entre Potosí y Pagador, con sus dos vueltas: la casa curva de
 // ladrillo, la verde de miradores, el Centro de Convenciones Centenario de la
 // Facultad de Ingeniería y su tapia. s=0 en Potosí.
-const blanco = 0xdfddd8, hierro = 0x2f3032, bandera = [0xc22b32, 0xf2c230, 0x1e7d4b]
+const blanco = 0xf0eee8, hierro = 0x2f3032, bandera = [0xc22b32, 0xf2c230, 0x1e7d4b]
 
 // ------------------------------------------- casa curva de ladrillo pintado
 const ladC = 0x935650, cremaL = 0xdccfae, zocL = 0x8a5a55, HL = 7.05, radio = 4.2
@@ -59,7 +59,7 @@ const verdeMiradoresSfeS = medido(20.1, 29.4, (e) => {
   vent(e, 23.45, 24.1, 4.7, 5.45, 1); cartucho(e, 23.15, 24.9, 3.3, 4.4)
   e.persiana(20.35, 22.6, 2.2, 0x7b3a35); e.pano(20.35, 22.6, 2.2, 2.6, 0x8a4a42, .04); e.fino(() => { for (let s = 20.42; s < 22.6; s += .13) e.pano(s, s + .05, 2.2, 2.6, 0x5f2f2b, .046) }); e.marco(20.35, 22.6, .1, 2.6, .07, tinte(verdeM, .8), .05)
   e.pano(23.1, 23.5, .3, 2.55, 0x7f978c, .03); e.fino(() => { for (let y = .55; y < 2.5; y += .24) e.pano(23.1, 23.5, y, y + .03, 0x4f6a5f, .034); e.pano(23.29, 23.31, .3, 2.55, 0x4f6a5f, .034) }); e.vano('porton', 23.85, 24.8, .25, 2.4, 0xb98549, { hojas: 1, cuart: 5 }); e.caja(23.65, 25, 0, .24, 0, .35, 0xa39b8f); e.base(() => { e.cara([[23.45, 2.98, .05], [25.15, 2.98, .05], [25.15, 2.78, .75], [23.45, 2.78, .75]], 0x8a9a8c); e.caja(23.45, 25.15, 2.66, 2.8, .68, .76, 0xb98a78); e.caja(23.45, 25.15, 2.6, 2.7, 0, .68, 0x6f5a4e) })
-  e.ventana(25.9, 28.2, .95, 2.45, roble, { hojas: 4, cuadros: 2, tile: 'cortina' }); e.marco(25.9, 28.2, .95, 2.45, .08, 0x24493f, .05, true); e.medidor(25.3, 1.65); e.marco(23.1, 23.5, .3, .8, .03, 0xb9b9b0, .05, true); e.fino(() => { e.pano(22.75, 23, 1.75, 2.15, 0xdedcd5, .03); e.pano(22.8, 22.95, 1.95, 2.08, 0xc0393b, .034) })
+  e.ventana(25.9, 28.2, .95, 2.45, roble, { hojas: 4, cuadros: 2, tile: 'cortina' }); e.marco(25.9, 28.2, .95, 2.45, .08, 0x24493f, .05, true); e.medidor(25.3, 1.65); e.marco(23.1, 23.5, .3, .8, .03, 0xb9b9b0, .05, true); e.fino(() => { e.pano(22.75, 23, 1.75, 2.15, 0xe9e7e0, .03); e.pano(22.8, 22.95, 1.95, 2.08, 0xc0393b, .034) })
   e.fino(() => { e.linea(24.55, 2.95, 24.95, 5.35, .04, 0xd9d4c8, .42); bandera.forEach((c, i) => { const q = i * .17; e.cara([[24.62 + q, 3.05 + q * .5, .44], [24.79 + q, 3.12 + q * .5, .5], [24.86 + q * .5, 5.15 - q, .46], [24.8 + q * .4, 5.25 - q, .43]], c) }) }); e.tubo(29.3, .1, 6.2, 0x8f4a3c, .1); e.derecha(29.39, 8, v, (m) => m.trama(0, 8 + v, 3, H, 0xb56a52, 'ladrillo', 2.3, 2.1))
 })
 
@@ -81,12 +81,12 @@ const centenarioSfeS = medido(29.4, 46, (e) => {
   const rotula = (txt, y, h, grados) => { const n = txt.length; [...txt].forEach((l, i) => { const t = (90 + grados * (.5 - (i + .5) / n)) * Math.PI / 180, q = r + .05, s = cs + Math.cos(t) * q / e.k, d = dc + Math.sin(t) * q, u = .16; if (l !== ' ') e.pliegue(s - Math.sin(t) * u / e.k, d + Math.cos(t) * u, s + Math.sin(t) * u / e.k, d - Math.cos(t) * u, (m) => m.texto(l, m.s0, m.s1, y, h, 0xf2f2f0, .01)) }) }
   rotula('CENTRO DE CONVENCIONES', 7.6, .36, 148); rotula('CENTENARIO', 7.05, .4, 78); e.en(dc + r + .03, (m) => { m.fino(() => { const x = m.X(cs), esc = (u, d, c) => { m.g.quad([x - .38 * u, 6.2, d], [x + .38 * u, 6.2, d], [x + .38 * u, 6.2 + .36 * u, d], [x - .38 * u, 6.2 + .36 * u, d], c); m.g.quad([x, 6.2 - .58 * u, d], [x + .38 * u, 6.2, d], [x, 6.21, d], [x - .38 * u, 6.2, d], c) }; esc(1, 0, 0xe4e6ea); esc(.86, .006, 0x3a4f86); m.g.ring(x, 6.14, .012, 0, 0, .2, 0xe4e6ea, 12); m.texto('FNI', cs - .3, cs + .3, 6.42, .13, 0xf2f2f0, .014) }) })
   // Verja de la calle con los escudos de la facultad.
-  e.base(() => { for (const s of [29.5, 35.3, 40.3, 45.9]) for (const t of [-.14, .14]) e.caja(s + t - .05, s + t + .05, 0, 2.7, -.2, -.1, 0xdcdad4); e.caja(29.4, 46, 0, .16, -.32, -.02, 0xb0aaa0); for (const y of [.35, 1.95, 2.4]) e.caja(29.5, 45.9, y, y + .06, -.18, -.12, hierro) })
+  e.base(() => { for (const s of [29.5, 35.3, 40.3, 45.9]) for (const t of [-.14, .14]) e.caja(s + t - .05, s + t + .05, 0, 2.7, -.2, -.1, 0xdedcd6); e.caja(29.4, 46, 0, .16, -.32, -.02, 0xb0aaa0); for (const y of [.35, 1.95, 2.4]) e.caja(29.5, 45.9, y, y + .06, -.18, -.12, hierro) })
   verja(e, 29.7, 45.8, .16, 2.45, hierro, -.14, .17); e.fino(() => { for (let s = 29.8; s < 45.7; s += .34) { e.linea(s, 1.95, s, 2.4, .02, hierro, -.11); e.linea(s, .4, s + .17, .9, .02, hierro, -.11) } })
   for (const s of [31.1, 33.9, 38, 42.1, 44.8]) { e.base(() => { const q = .27, D = -.06, f = (u) => [[s - q * u, 1.75, D], [s + q * u, 1.75, D], [s + q * u, 1.3, D], [s, 1.02 + .27 * (1 - u), D]]; e.cara([[s - q * 1.15, 1.8, D - .01], [s + q * 1.15, 1.8, D - .01], [s + q * 1.15, 1.26, D - .01], [s - q * 1.15, 1.26, D - .01]], 0xe6e8ea); e.cara([[s - q * 1.15, 1.27, D - .01], [s + q * 1.15, 1.27, D - .01], [s, .92, D - .01], [s, .92, D - .01]], 0xe6e8ea); e.cara(f(1), 0x2b62a8); e.cara([[s - q, 1.75, D], [s, 1.02, D], [s - q, 1.3, D], [s - q, 1.3, D]], 0x2b62a8) }); e.texto('FNI', s - .25, s + .25, 1.52, .22, blanco, -.05) }
   // Naves grises del fondo y costado blanco de ventanas cuadradas.
   e.base(() => { for (const [a, b, h] of [[30.2, 37.6, 12.2], [38.2, 45.6, 11.4]]) { const m = (a + b) / 2; e.cara([[a, h, -4], [m, h + 2.6, -4], [m, h + 2.6, -fondo], [a, h, -fondo]], 0x9ba0a2); e.cara([[m, h + 2.6, -4], [b, h, -4], [b, h, -fondo], [m, h + 2.6, -fondo]], 0x8b9092); e.cara([[a, h, -fondo], [b, h, -fondo], [m, h + 2.6, -fondo], [m, h + 2.6, -fondo]], 0xc9c4b8) } })
-  e.derecha(46.01, fondo, -3.1, (m) => { m.pano(0, fondo - 3.1, .1, y1, 0xdddbd4, .01); for (const y of [6.7, 9]) for (const s of [6, 8.2, 10.4]) m.pano(s, s + 1.5, y, y + 1.6, 0x2d2f33, .02) }); e.izquierda(29.89, fondo, -3.1, (m) => m.trama(0, fondo - 3.1, 6, y1, 0xc9b9a0, 'cemento', 4, 4))
+  e.derecha(46.01, fondo, -3.1, (m) => { m.pano(0, fondo - 3.1, .1, y1, 0xe3e1da, .01); for (const y of [6.7, 9]) for (const s of [6, 8.2, 10.4]) m.pano(s, s + 1.5, y, y + 1.6, 0x2d2f33, .02) }); e.izquierda(29.89, fondo, -3.1, (m) => m.trama(0, fondo - 3.1, 6, y1, 0xc9b9a0, 'cemento', 4, 4))
 })
 
 // Tapia de bloque con pilares crema y el portón de chapa.

@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, garabato, hierro, lados, vano, zocalo } from './potosiNorteCasas'
 import { puertaVieja } from './octubreNortePiezas'
 import { letrasVerticales } from './potosiCasas'
@@ -35,10 +36,7 @@ function galeria(g,detalle,terraza){
     }else{
       panel(x,5.986,1.039,b,.048,0x6c4737)
       if(terraza&&i%5===2)panel(x,5.647,1.036,b,1.884,0xe2d9c6,'cemento')
-      if(!terraza&&i<4)for(let k=0;k<35;k++){
-        const alto=g.r()*.198+.013
-        panel(x+(g.r()-.5)*b*.686,4.871+g.r()*1.376,1.029,.024+.122*g.r(),alto,0x64635c)
-      }
+      if(!terraza&&i<4)desconches(g,x-b*.35,x+b*.35,4.85,6.28,10,0x64635c,1.029)
     }
   }
 }
