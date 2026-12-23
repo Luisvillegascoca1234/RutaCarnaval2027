@@ -814,10 +814,10 @@ export function plataDetail({ w, profile: p, box, quad }) {
       cornice(y - 1.547, 0xdfded2)
     }
     block(0, 4.42, W, 0.246, white, 0.899, 0.884)
-    for (let j = 0; j < 36; j++) block(((j - 17.5) * W) / 36, 4.97, 0.028, 0.986, 0x1f504c, 0.873, 0.042)
+    for (let j = 0; j < 36; j++) block(((j - 17.5) * W) / 36, 4.97, 0.028, 0.986, HIERRO | 0x1f504c, 0.873, 0.042)
     for (let i = 0; i < 3; i++) {
       const x = ((i - 1) * W) / 3
-      block(x, 4.984, W / 3 - 0.026, 1.032, i === 1 ? 0x733c69 : 0x8f4c77, 0.933, 0.032)
+      block(x, 4.984, W / 3 - 0.026, 1.032, CARTEL | (i === 1 ? 0x733c69 : 0x8f4c77), 0.933, 0.032)
       for (const [txt, y, h] of [
         [i === 0 ? 'LEY 348' : i === 1 ? 'DENUNCIA' : 'NADA JUSTIFICA', 5.161, 0.317],
         [i === 0 ? 'LIBRES DE VIOLENCIA' : i === 1 ? 'FELCV' : 'LA VIOLENCIA', 4.78, 0.229],

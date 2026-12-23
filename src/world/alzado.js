@@ -1,4 +1,5 @@
-import { HIERRO, TELA, Tinta } from './materia'
+import { pasta } from './carpinteria'
+import { CHAPA, HIERRO, MADERA, TABLA, TELA, Tinta } from './materia'
 import { random } from './path'
 import { lantern } from './lantern'
 import { swatches } from './materialesCentro'
@@ -13,9 +14,25 @@ const sides = [-1, 1]
 const POR_HUECO = new Set(['cristal','visillo','cortina','oficina','verde','espejo',
   'libros','botica','telas','ropa','abarrotes','celulares','gastronomia','optica',
   'frutas','zapatos','ferreteria','repuestos','afiches'])
+// Materiales con pieza: ancho y alto de su muestra en la pared, y piezas por
+// hilada. Así un ladrillo mide lo mismo en un machón que en una medianera.
+const PIEZA = { ladrillo: [2.3, 2.1, 10], piedra: [2.4, 1.8, 4], azulejos: [1.2, 1.2, 6], baldosa: [1.5, 1.5, 6] }
 const suerte = (x, y, z) => {
   const t = sin(x * 12.9898 + y * 37.719 + z * 78.233) * 43758.5453
   return t - Math.floor(t)
+}
+
+// Un listón suelto se reconoce por su tamaño y su color: barra de hierro o
+// madera, con la veta a lo largo. Los claros quedan como los pida cada casa.
+const liston = (c, b, h, fondo = 0) => {
+  const largo = Math.max(b, h, fondo)
+  if (largo < .5 || b + h + fondo - largo - Math.min(b, h, fondo) > .17) return c
+  if (c < 1 << 24) {
+    const m = pasta(c)
+    if (m === CHAPA) return c
+    c |= m
+  }
+  return c >>> 24 === MADERA >>> 24 && h < largo ? c - MADERA + TABLA : c
 }
 
 // Coordenadas de alzado en metros. x=0 a la izquierda al mirar desde la
@@ -33,13 +50,23 @@ export function alzado(w, models, paint, signs, text) {
     return alzado({...w,start:false,end:false,limites:undefined,x,z,width,u:2*(a-x)/width,v:2*(b-z)/width,front:{...w.front,retiro:0}},models,paint,signs,text)
   }
   const box = (a, y, d, width, h, depth, c, pitch = 0) =>
-    models.box(...pt(a, y, d), width, h, depth, c, yaw, pitch)
+    models.box(...pt(a, y, d), width, h, depth, liston(c, width, h, depth), yaw, pitch)
   const quad = (a, b, c, d, col) => models.quad(pt(...a), pt(...b), pt(...c), pt(...d), tint.set(col))
   const panel = (a, y, d, width, h, col, tile) => {
     const l = a - width / 2, r = a + width / 2, lo = y - h / 2, hi = y + h / 2
-    if (!tile) return models.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(col))
+    if (!tile) return models.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(liston(col, width, h)))
+    const pieza = PIEZA[tile]
+    if (pieza && (width > pieza[0] * 1.2 || h > pieza[1] * 1.2)) return mosaico(a, y, d, width, h, col, tile, ...pieza)
     let [u0, u1, v0, v1] = swatches[tile]
     let n = 1
+    if (pieza) {
+      // Un paño chico enseña sólo las piezas que le caben, desde una entera.
+      const [X, , Z] = pt(a, y, 0), k = suerte(X, y, Z), U = u1 - u0, V = v1 - v0
+      const b = Math.min(1, width / pieza[0]), t = Math.min(1, h / pieza[1])
+      u0 += U * Math.floor((1 - b) * pieza[2] * k) / pieza[2]
+      u1 = u0 + U * b
+      v1 = v0 + V * t
+    }
     if (POR_HUECO.has(tile)) {
       const [X, , Z] = pt(a, y, 0), k = suerte(X, y, Z), forma = width / h
       if (tile === 'afiches') {
@@ -73,20 +100,23 @@ export function alzado(w, models, paint, signs, text) {
   }
   // Paño con la muestra repetida a un tamaño fijo en metros. La trama
   // sigue el origen del alzado, de modo que las hiladas continúan de un
-  // machón al dintel vecino. Las piezas del borde recortan la muestra.
+  // machón al dintel vecino. Las piezas del borde recortan la muestra. En los
+  // materiales con pieza cada altura corre unas cuantas piezas a un lado, para
+  // que una medianera alta no enseñe la muestra apilada.
   const mosaico = (a, y, d, width, h, col, tile, sw, sh) => {
-    const [u0, u1, v0, v1] = swatches[tile]
+    const [u0, u1, v0, v1] = swatches[tile], n = PIEZA[tile]?.[2]
     const l = a - width / 2, r = a + width / 2, lo = y - h / 2, hi = y + h / 2
-    for (let x = l; x < r - 1e-4;) {
-      const fx = x / sw - Math.floor(x / sw + 1e-6), X = Math.min(r, x + (1 - fx) * sw)
-      for (let b = lo; b < hi - 1e-4;) {
-        const fy = b / sh - Math.floor(b / sh + 1e-6), B = Math.min(hi, b + (1 - fy) * sh)
+    for (let b = lo; b < hi - 1e-4;) {
+      const j = Math.floor(b / sh + 1e-6), fy = b / sh - j, B = Math.min(hi, b + (1 - fy) * sh)
+      const corre = n ? Math.floor(n * suerte(w.seed, j, 1)) / n : 0
+      for (let x = l; x < r - 1e-4;) {
+        const q = x / sw + corre, fx = q - Math.floor(q + 1e-6), X = Math.min(r, x + (1 - fx) * sw)
         paint.quad(pt(x, b, d), pt(X, b, d), pt(X, B, d), pt(x, B, d), tint.set(col),
           u0 + (u1 - u0) * fx, u0 + (u1 - u0) * (fx + (X - x) / sw),
           v0 + (v1 - v0) * fy, v0 + (v1 - v0) * (fy + (B - b) / sh))
-        b = B
+        x = X
       }
-      x = X
+      b = B
     }
   }
   // turn orienta la cara hacia la calle. roll permite girar la palabra
