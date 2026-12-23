@@ -15,6 +15,7 @@ import { pintarGeneros, LADO, ALTO } from './bolivarGeneros'
 import { CHAPA, HIERRO, TELA, de } from './materia'
 import { feriaEn } from './feriaTrazo'
 import { montarTiendas, montarSueltas, anchoVano, vaciarReparto } from './bolivarTiendas'
+import { enSoria, montarSoria } from './bolivarSoria'
 
 const white = 0xeee9db,
   iron = HIERRO | 0x393334,
@@ -423,10 +424,11 @@ export function createBolivarPaint(scene) {
             const [refX, refZ] = origMid ? origMid(j) : [a, b]
             const { meter: m, dist } = nearest(refX, refZ)
             const feria = m > 1480 && m < 1495 && feriaEn(refX, refZ, u)
-            if (!feria && (m < 1695 || m > 2010 || dist > 12.01)) continue
+            if (!feria && (m < 1695 || m > 2080 || dist > 12.01)) continue
             const s = sample(m)
             const side = (refX - s.x) * Math.cos(s.yaw) - (refZ - s.z) * Math.sin(s.yaw) >= 0 ? 1 : -1
             const key = feria ? feria.clave : wallKey({ m, side })
+            if (m > 2010 && !enSoria(key)) continue
             const id = feria ? lookup.get(key) : locate({ m, side, dist })
             signs.attach(key, a, b, u, v, width)
             sfArt.attach(key, a, b, u, v, width)
@@ -441,6 +443,7 @@ export function createBolivarPaint(scene) {
               indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
             }
             montarSueltas(key, width, pon)
+            montarSoria(key, width, pon)
             if (id !== undefined) montarTiendas(plots[id], width, pon)
           }
         })

@@ -1,6 +1,6 @@
 // Prendas colgadas en percha para puestos y tiendas: polera, chompa, camisa y
 // vestido. El cuerpo es una malla que cae del hombro y se va plegando hacia el
-// bajo; las mangas son medio tubo. No depende de ningún otro género, para que
+// bajo; las mangas, medio tubo con la espalda plana. No depende de ningún otro género, para que
 // la usen por igual el mercado de la Bolívar y las tiendas del sur.
 // s corre a lo largo de la vara, y sube y d sale hacia quien mira.
 import { isPhone } from './gpuMemory'
@@ -101,6 +101,8 @@ export function prenda({ paño, viga }, s, y, d, w, h, c, { tipo = 'polera', fra
         const luz = (l < 0 ? 0.98 : 0.86) - 0.09 * (m > 2 ? abs(i - 1.2) : i)
         cara(aro(eje[n + 1], i, n + 1), aro(eje[n + 1], i + 1, n + 1), aro(eje[n], i + 1, n), aro(eje[n], i, n), tono(base, luz))
       }
+      // La espalda de la manga: sin ella se ve la calle a través al mirarla de lado.
+      cara(aro(eje[n + 1], 0, n + 1), aro(eje[n + 1], m, n + 1), aro(eje[n], m, n), aro(eje[n], 0, n), tono(base, 0.74))
     }
     if (fino) cara(aro(fin, 0, eje.length - 1), aro(fin, 2, eje.length - 1), aro(fin, 4, eje.length - 1), aro(fin, 4, eje.length - 1), tono(c, 0.35))
   }

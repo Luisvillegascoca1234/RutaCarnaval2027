@@ -4,6 +4,12 @@ import { CARTEL, CHAPA, HIERRO, MADERA, PERSIANA, PIEDRA, PULIDO, TABLA, TELA, V
 import { random } from './path'
 import { stencil } from './bolivar'
 import { cockade, hood, lantern, parasol, wiring } from './bolivarAccesorios'
+import { isPhone } from './gpuMemory'
+
+const fino = !isPhone()
+// Frentes cuyos vanos llena bolivarSoria.js con las piezas de la Bolívar.
+const pintados = new Set(['planetario', 'vidriera', 'farmacia', 'defensoria', 'fortaleza', 'coteor'])// Aclara u oscurece un color sin materia.
+const tono = (c, f) => [16, 8, 0].reduce((v, k) => v | (Math.min(255, Math.round(((c >> k) & 255) * f)) << k), 0)
 const lots = [
   [2025.42, 'planetario', 9.74, 0xece1d8, 4],
   [2037.06, 'vidriera', 23.4, 0xe8ddd2, 3],
@@ -80,6 +86,11 @@ export function plataDetail({ w, profile: p, box, quad }) {
       ink,
     )
   }
+  // Bastidor de los letreros que pinta bolivarRotulos.js.
+  const tablero = (x, y, b, h, d) => {
+    block(x, y, b + 0.04, h + 0.04, HIERRO | 0x676056, d, 0.09)
+    for (const k of [-1, 1]) block(x + k * b * 0.41, y, 0.06, h * 0.5, HIERRO | 0x57504a, d - 0.08, 0.16)
+  }
   function bladesign(x, y, b, h, txt, c, ink) {
     block(x, y, 0.118, h, CARTEL | c, b + 0.18, b)
     for (const a of [-1, 1])
@@ -147,7 +158,12 @@ export function plataDetail({ w, profile: p, box, quad }) {
         block(x, 0.842, b, 0.042, 0xb7bcb0, 0.627, 0.052)
       }
     }
-    if (style === 'open') {
+    if (style === 'open' && pintados.has(id)) {
+      if (id === 'farmacia') {
+        pane(x, 1.362, b, 0.096, CARTEL | green, 0.334)
+        for (const a of [-0.098, 0.098]) block(x + a, 1.331, 0.027, 0.426, CHAPA | 0xa5a097, 0.366, 0.056)
+      }
+    } else if (style === 'open') {
       for (const dir of [-1, 1]) {
         for (let j = 0; j < 6; j++) {
           for (let k = 0; k < 4; k++)
@@ -164,12 +180,6 @@ export function plataDetail({ w, profile: p, box, quad }) {
         block(x + dir * b * 0.184, y, 0.044, height, CHAPA | 0x92938e, 0.314, 0.053)
       }
       pane(x, y + 0.78, b, 0.073, 0xaaa494, 0.29)
-      if (id === 'farmacia') {
-        pane(x, 1.362, b, 0.096, green, 0.322)
-        for (let k = 0; k < 6; k++)
-          block(x + b * (0.489 - k * 0.016), y, 0.019, height, 0x8d8984, 0.321, 0.031)
-        for (const a of [-0.098, 0.098]) block(x + a, 1.331, 0.027, 0.426, 0xa5a097, 0.351, 0.056)
-      }
     }
     if (style === 'grate') {
       for (let i = 0; i < Math.floor(b / 0.182); i++) {
@@ -177,7 +187,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
         for (let j = 0; j < 7; j++) {
           const Y = 0.147 + (j * height) / 7
           for (const k of [-1, 1])
-            line(a + 0.09 * (1 - k), Y, a + 0.09 * (1 + k), Y + height / 7, HIERRO | 0xbdb49c, 0.293, 0.023)
+            line(a + 0.09 * (1 - k), Y, a + 0.09 * (1 + k), Y + height / 7, HIERRO | (id === 'coteor' ? 0xb8954f : 0xbdb49c), 0.293, 0.023)
         }
       }
     }
@@ -186,6 +196,29 @@ export function plataDetail({ w, profile: p, box, quad }) {
   const stall = (x, y, b, c) => {
     box(-x, y, 0.612, b, 0.082, 1.131, TELA | c, -0.211)
     block(x, y - 0.19, b, 0.173, TELA | c, 1.182, 0.063)
+  }
+  // Lona tensa en dos caídas, con vuelo recortado y el nombre al borde.
+  function toldo(x, y, b, vuelo, c, borde, txt, ink) {
+    const p = (k, t, h = 0) => [-x - (k - 0.5) * b, y + 0.34 * (1 - t) ** 1.4 - h - 0.03 * Math.sin(Math.PI * k) * t, 0.2 + vuelo * t]
+    const n = fino ? 8 : 4
+    for (let i = 0; i < n; i++) {
+      const [k, l] = [i / n, (i + 1) / n]
+      for (const [t, u] of [[0, 0.5], [0.5, 1]]) quad(p(k, u), p(l, u), p(l, t), p(k, t), TELA | (i % 2 ? c : tono(c, 0.96)))
+      quad(p(k, 1, 0.2 + 0.02 * (i % 2)), p(l, 1, 0.2 + 0.02 * ((i + 1) % 2)), p(l, 1), p(k, 1), TELA | borde)
+    }
+    for (const k of [0.02, 0.98]) {
+      const [a, h, d] = p(k, 1, 0.02)
+      quad([a - 0.014, h, d], [a + 0.014, h, d], [a + 0.014, y - 0.45, 0.2], [a - 0.014, y - 0.45, 0.2], HIERRO | 0x8d9190)
+      quad(p(k, 0), p(k, 1), p(k, 1, 0.2), p(k, 0, 0.1), TELA | tono(c, 0.86))
+    }
+    if (txt) for (const k of [-0.3, 0, 0.3]) stencil(quad, txt, 0.34, 0.13, (a, t) => [-x - k * b - a, y - 0.125 + t, 0.21 + vuelo], ink)
+  }
+  // Toldo de media cúpula con el nombre siguiendo la curva del vuelo.
+  function capota(x, y, r, c1, c2, borde, txt, ink, formas = {}, largo = 1.45) {
+    hood(quad, -x, y, r, TELA | c1, TELA | c2, { ...formas, borde: borde === undefined ? undefined : TELA | borde })
+    if (!txt) return
+    const h = formas.falda * 0.56, z = Math.min(1.22, r) + 0.008
+    stencil(quad, txt, Math.min(largo * r, h * txt.length * 0.62), h, (a, t) => [-x - r * Math.sin(a / r), y - formas.falda * 0.52 + t, 0.242 + z * Math.cos(a / r)], ink)
   }
   const tricolor = (y, d = 0.408) => {
     for (let j = 0; j < 3; j++) block(0, y + 0.213 * j, W, 0.216, TELA | [green, 0xfabe21, red][j], d, 0.24)
@@ -303,9 +336,18 @@ export function plataDetail({ w, profile: p, box, quad }) {
           0.265 + j * 0.457,
           W / 13 - 0.023,
           0.435,
-          [0xc9b99d, 0xd5c6ab, 0xdbcbb0, 0xd0c4b1][Math.floor(r() * 4)],
+          PIEDRA | [0xc9b99d, 0xd5c6ab, 0xdbcbb0, 0xd0c4b1, 0xc6b29a, 0xdccdb8][Math.floor(r() * 6)],
           0.15,
         )
+    // Cada sillar asoma con su canto alumbrado arriba y su sombra debajo.
+    if (fino)
+      for (let j = 0; j < 10; j++)
+        for (let i = 0; i < 13; i++) {
+          const x = ((i - 6) * W) / 13, y = 0.265 + j * 0.457, b = W / 13 - 0.023
+          pane(x, y + 0.2, b, 0.034, PIEDRA | 0xeadfc9, 0.157)
+          pane(x, y - 0.197, b, 0.04, PIEDRA | 0x9f917a, 0.157)
+          pane(x - b / 2 + 0.017, y, 0.034, 0.435, PIEDRA | 0xb7a88e, 0.162)
+        }
     cornice(4.59, white)
     for (let j = 0; j < 4; j++) {
       const x = ((j - 1.5) * W) / 4
@@ -345,7 +387,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
           stencil(
             quad,
             word[k],
-            0.28,
+            word[k] === 'I' ? 0.075 : 0.28,
             0.24,
             (u, v) => [-cx - u, 2.86 - k * 0.32 + v, 0.34],
             white,
@@ -356,14 +398,14 @@ export function plataDetail({ w, profile: p, box, quad }) {
         stencil(quad, "BRAVO'S PIZZA", W * 0.849, 1.096, (a, t) => [-a + (d < 0.2 ? -0.064 : 0), 8.639 + t + (d < 0.2 ? -0.093 : 0), d], d < 0.2 ? 0x46382d : 0xb35242)
       sign(-3.632, 3.962, 4.026, 0.501, 'EL PLANETARIO', 0xb5aaa0, 0x495b65)
       sign(-4.177, 3.223, 2.819, 0.831, 'CASA EN VENTA', white, iron)
-      sign(1.32, 3.632, 3.191, 0.982, 'CTI MOVIL  TIGO', blue)
+      tablero(1.4, 3.62, 3.3, 0.95, 0.385)
+      tablero(1.55, 2.975, 1.7, 0.31, 0.285)
+      tablero(5.367, 2.95, 0.42, 1.25, 0.37)
+      shop(4.071, 1.5, 'closed', 2.5)
       bladesign(4.15, 4.25, 1.35, 0.52, 'TEO DISENOS', 0x2f3b44, 0xf2c94c)
       parasol(box, quad, 3.963, 1.237, 2.109, 0xd47782, 0xb55d6b)
-      stall(1.4, 2.704, 2.805, white)
-      hood(quad, -4.071, 2.629, 0.914, 0xcc9084, 0xdb9d95)
-      for (let k = 0; k < 4; k++)
-        stencil(quad, 'BANO'[k], 0.214, 0.241, (u, v) => [-5.367 - u, 3.325 - 0.263 * k + v, 0.377], red)
-      pane(5.367, 2.905, 0.356, 1.214, white, 0.347)
+      toldo(1.75, 2.5, 3.1, 1.15, 0xe9e7e0, 0xf4f3ee, 'tigo', 0x2350a8)
+      capota(4.071, 2.69, 0.9, 0xd58c84, 0xe2a49b, 0xf1ece2, "Bravo's Pizza", 0xb5423c, { falda: 0.27 })
       for (const j of [2, 3]) {
         const a = ((j - 1.5) * W) / 4
         box(-a, 6.469, 0.552, 0.03, 2.028, 0.035, 0x64605b)
@@ -393,26 +435,8 @@ export function plataDetail({ w, profile: p, box, quad }) {
     for (let k = 0; k < 7; k++) block(-s + 0.14, 0.38 + k * 0.56, 0.28, 0.26, white, 0.26, 0.08)
     bladesign(-s + 2.85, 4.35, 1.35, 0.62, 'EL NEGRITO', 0x2e8555, 0xe84838)
     shop(-s + 1.83, 2.834)
-    stall(-s + 1.85, 2.91, 3.44, green)
-    sign(-s + 1.85, 2.639, 3.068, 0.366, 'EL NEGRITO', green, white, 1.224)
-    sign(-s + 1.86, 4.659, 3.378, 1.345, 'EL NEGRITO', 0xf4d4a1, green)
-    for (let k = -1; k <= 1; k++) {
-      const a = -s + 1.846 + k * 0.951
-      for (let i = 0; i < 12; i++) {
-        const p = (t) => [
-          -a + 0.398 * Math.cos((t * Math.PI) / 6),
-          3.576 + 0.302 * Math.sin((t * Math.PI) / 6),
-          0.409,
-        ]
-        quad(
-          p(i),
-          p(i + 1),
-          [-a, 3.576, 0.428],
-          [-a, 3.576, 0.428],
-          [0xdbba6d, 0xac7045, 0xd59c5b][k + 1],
-        )
-      }
-    }
+    capota(-s + 1.85, 2.98, 1.62, 0xc9665c, 0x2f8a5c, 0x1f7a4a, 'El Negrito', 0xf3e3b4, { falda: 0.33, gajo: 2, alza: 0.46 }, 1.15)
+    tablero(-s + 1.86, 4.659, 3.378, 1.345, 0.385)
     for (let j = 0; j < 4; j++) window(-s + 1.83, 6.62 + 4.317 * j, 2.58, 2.197, 4, 0x9c493d)
     const x = 1.86,
       b = W - 3.72
@@ -441,7 +465,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
           p(i + 1, 0.146),
           p(i + 1, 6.61),
           p(i, 6.61),
-          [0x667076, 0x7f9292, 0xacc1bb, 0x768382, 0x566260, 0x667076, 0x85958c][i % 7],
+          PULIDO | [0x2b2d30, 0x33363a, 0x3f4347, 0x34373b, 0x27292c, 0x2e3033, 0x383b3f][i % 7],
         )
       }
     }
@@ -451,11 +475,11 @@ export function plataDetail({ w, profile: p, box, quad }) {
       window(x, h + 1.914, b - 0.714, 2.823, 7, 0xa6a29e, 0x667579)
       for (let k = 0; k < 4; k++) pane(x, h + 1.357 + k * 0.127, b - 0.458, 0.041, 0xdbded2, 0.592)
     }
-    block(x, 0.536, 2.32, 0.84, red, 0.784, 0.507)
+    block(x, 0.536, 2.32, 0.84, CHAPA | red, 0.784, 0.507)
     block(x, 1.07, 2.31, 0.342, 0xe7e3de, 0.673, 0.391)
     for (let j = 0; j < 3; j++) block(x, 1.006 + j * 0.107, 2.308, 0.031, 0xacaeaa, 0.739, 0.076)
     for (const a of [-0.892, 0.891]) block(x + a, 1.82, 0.031, 2.298, 0xbbc1c0, 0.655, 0.031)
-    hood(quad, -x, 2.852, 1.093, 0xb52631, 0xd82f39)
+    capota(x, 2.852, 1.093, 0xb52631, 0xd82f39)
     for (let k = -3; k <= 3; k++) block(x + k * 0.964, 6.594, 0.137, 0.021, 0xffefc2, 0.695, 0.109)
     return
   }
@@ -491,13 +515,15 @@ export function plataDetail({ w, profile: p, box, quad }) {
     }
     if (id === 'farmacia') {
       for (const x of [-3.22, 0, 3.22]) shop(x, 2.145)
-      sign(0, 3.429, 9.974, 0.989, 'FARMACIA SANTA MARTA', white, 0x46443d)
+      tablero(0, 3.429, 9.974, 0.989, 0.385)
+      tablero(-1.61, 2.3, 0.36, 0.58, 0.185)
       bladesign(-2.4, 4.32, 1.48, 0.58, 'SANTA MARTA', 0x1e86c8, white)
       for (const a of [-3.22, 0, 3.22]) {
-        for (let i = 0; i < 6; i++)
-          block(a - 1.143 + i * 0.046, 1.573, 0.029, 2.512, 0x878782, 0.368, 0.061)
-        for (const j of [-1, 1])
-          pane(a + j * 0.679, 2.095, 0.432, 0.602, j < 0 ? 0xdeceb5 : 0xae5440, 0.337)
+        // Rejas plegadas a los dos lados: tablillas en zigzag y sus tijeras.
+        for (const k of [-1, 1]) {
+          for (let i = 0; i < 7; i++) block(a + k * (1.1 + i * 0.047), 1.55, 0.03, 2.72, CHAPA | (i % 2 ? 0x6d7276 : 0x868c90), i % 2 ? 0.33 : 0.372, 0.05)
+          if (fino) for (let i = 0; i < 9; i++) line(a + k * 1.09, 0.32 + i * 0.29, a + k * 1.39, 0.5 + i * 0.29, HIERRO | 0x565b5f, 0.379, 0.018)
+        }
       }
       block(0, 5.726, 0.047, 2.927, 0x76553c, 0.672, 0.048)
       for (let i = 0; i < 3; i++)
@@ -510,36 +536,36 @@ export function plataDetail({ w, profile: p, box, quad }) {
         )
     } else if (id === 'defensoria') {
       shop(-4.31, 2.31)
+      // Reja plegable corrida sobre la vitrina, como en la foto.
+      for (let i = 0; i < (fino ? 26 : 13); i++) {
+        const a = -4.31 + ((i + 0.5) / (fino ? 26 : 13) - 0.5) * 2.24
+        block(a, 1.5, 0.03, 2.62, CHAPA | (i % 2 ? 0x6d7276 : 0x868c90), i % 2 ? 0.335 : 0.372, 0.022)
+      }
+      for (const h of [0.5, 1.45, 2.4]) block(-4.31, h, 2.26, 0.035, CHAPA | 0x5b6064, 0.38, 0.02)
       shop(-0.345, 1.453, 'dark')
       shop(3.57, 2.957, 'glass')
-      block(-0.332, 3.113, 2.242, 1.046, white, 0.381, 0.075)
-      stencil(quad, 'DEFENSORIA DEL PUEBLO', 1.988, 0.152, (a, h) => [0.332 - a, 2.815 + h, 0.392], iron)
-      for (let k = 0; k < 24; k++) {
-        const pt = (i) => [
-          0.332 + 0.254 * Math.cos((i * Math.PI) / 12),
-          3.223 + 0.254 * Math.sin((i * Math.PI) / 12),
-          0.396,
-        ]
-        quad(
-          pt(k),
-          pt(k + 1),
-          [0.332, 3.223, 0.396],
-          [0.332, 3.223, 0.396],
-          [red, 0xdfb655, 0x70804a, 0x4a9e94][Math.floor(k / 6)],
-        )
+      tablero(-0.332, 3.113, 2.242, 1.046, 0.377)
+      // Escalera que sube en sombra, con su pasamanos.
+      for (let j = 0; j < 12; j++) {
+        const y = 0.17 + j * 0.155, b = 1.4 - j * 0.052
+        pane(-0.345, y + 0.05, b, 0.1, PIEDRA | tono(0x8a8076, 1 - j * 0.06), 0.27 + j * 0.0005)
+        pane(-0.345, y + 0.126, b, 0.05, PIEDRA | tono(0xb9ada0, 1 - j * 0.06), 0.27 + j * 0.0005)
       }
-      for (let j = 0; j < 13; j++)
-        pane(-0.347, 0.248 + j * 0.119, 1.398 - 0.043 * j, 0.037, j % 2 ? 0x59433b : 0x423738, 0.273)
-      pane(0.783, 1.183, 0.678, 0.907, 0xeeebe3, 0.24)
-      for (let k = 0; k < 8; k++) pane(0.783, 1.476 - k * 0.084, 0.498, 0.017, 0x4a5c76, 0.252)
-      for (let k = 0; k < 7; k++) pane(3.57, 2.731 - k * 0.079, 2.969, 0.073, 0xaaa59a, 0.373)
-      sign(3.938, 3.587, 3.764, 1.171, 'FORTALEZA', 0x1b3980, 0xf09062)
+      line(0.33, 0.95, -0.02, 2.35, HIERRO | 0x8c6a3c, 0.29, 0.035)
+      // Pendón morado junto a la puerta: franjas verdes, sin leyenda legible.
+      block(-0.9, 1.22, 0.3, 1.86, TELA | 0x5b2f7a, 0.35, 0.02)
+      for (let j = 0; j < 9; j++) pane(-0.9 + (j % 2 ? 0.02 : -0.03), 0.5 + j * 0.17, 0.2 - (j % 3) * 0.03, 0.05, TELA | (j % 4 === 3 ? 0xe9e4d8 : 0x3fae6a), 0.357)
+      // Aviso blanco de orla azul con las manos de colores al pie.
+      block(0.94, 1.5, 0.98, 0.68, CARTEL | 0x2b4fa0, 0.2, 0.05)
+      pane(0.94, 1.5, 0.94, 0.64, CARTEL | 0xf3f2ec, 0.206)
+      for (let k = 0; k < 5; k++) pane(0.72 + k * 0.11, 1.255, 0.085, 0.1, [0xc23a34, 0x2d6fb0, 0xf3f2ec, 0xc23a34, 0x2d6fb0][k], 0.212)
+      for (let k = 0; k < 3; k++) pane(0.9, 1.62 - k * 0.07, 0.5 - k * 0.12, 0.018, 0x5a6a86, 0.212)
+      tablero(3.938, 3.587, 3.764, 1.171, 0.385)
       bladesign(3.6, 4.48, 1.45, 0.72, 'Fortaleza', 0x1d58a8, white)
       bladesign(-2.84, 4.27, 0.948, 0.736, 'FARMACIA', white, red)
     } else if (id === 'fortaleza') {
       shop(-4.138, 2.064)
       shop(-1.437, 1.754, 'glass')
-      for (let k = 0; k < 8; k++) pane(-1.437, 2.763 - k * 0.086, 1.777, 0.078, 0xbfb6a7, 0.341)
       sign(-3.107, 3.567, 5.297, 1.038, 'SEGUROS', 0x1b3980)
       block(-2.936, 2.021, 5.865, 4.011, 0x505655, 0.186)
       block(1.623, 1.967, 3.166, 3.935, 0x23467b, 0.178)
@@ -690,17 +716,14 @@ export function plataDetail({ w, profile: p, box, quad }) {
       sign(0.751, 3.848, 5.163, 0.882, 'MULTICENTRO', white, 0x2386ae)
     } else {
       block(s - 1.35, 6.4, 2.7, 6.2, 0x0077c8, 0.25, 0.22)
-      sign(s - 1.35, 7.6, 2.1, 0.72, 'entel', 0x0077c8, white, 0.32)
+      tablero(s - 1.35, 7.6, 2.3, 0.72, 0.357)
     }
     if (!turn) {
       const a = s - 0.948
       block(a, 0.731, 1.393, 1.235, 0xe6dfce, 0.978, 0.684)
       block(a, 1.649, 1.291, 0.776, 0x416076, 0.936, 0.631)
-      sign(a, 0.772, 1.303, 0.723, 'ENTEL', 0x1e86a5, white, 1.038)
       for (const t of [-1, 1]) block(a + t * 0.626, 1.721, 0.058, 1.085, white, 1.043, 0.061)
       block(a, 2.213, 1.548, 0.109, white, 1.088, 0.857)
-      for (let i = 0; i < 6; i++)
-        pane(a + (i - 2.5) * 0.19, 1.693, 0.147, 0.221, i % 2 ? 0xe5ae56 : 0x9fc5bd, 0.988)
     }
     for (const y of [9.431, 13.945]) block(0, y, W, 0.41, p.color, 1.122, 1.269)
     window(0, 11.651, W - 0.453, 2.181, 12, p.color, 0x746963)
