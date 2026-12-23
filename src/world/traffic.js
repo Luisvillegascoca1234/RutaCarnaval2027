@@ -248,7 +248,8 @@ function batch(areas) {
     finishes = [],
     roads = [],
     uv = [],
-    indices = []
+    indices = [],
+    locales = []
   const rgb = new T.Color()
   let car, finishType, dir, m0, offset, cross, along, round
   function begin(v) {
@@ -273,6 +274,7 @@ function batch(areas) {
     along = u * v.s - w * v.c
   }
   function vertex([x, y, z], u, v) {
+    locales.push([x, y, z])
     // Roll the common outer shell at both extremities. The lights, bumper,
     // badges and panels share this transform so their seams stay together.
     if (y > 0.246) {
@@ -345,6 +347,31 @@ function batch(areas) {
       indices.push(n, n + 2, n + 3)
     }
   }
+  // El sesgo de la sombra sigue a la normal del vértice. Un costado trazado del
+  // revés se la proyecta a sí mismo en rayas, así que cada pieza de la
+  // carrocería se gira hasta que mira hacia fuera del coche.
+  const e1 = new T.Vector3(),
+    e2 = new T.Vector3(),
+    fuera = new T.Vector3()
+  const haciaFuera = (trazar) => (...args) => {
+    const desde = indices.length,
+      n = positions.length / 3
+    locales.length = 0
+    trazar(...args)
+    let suma = 0
+    for (let i = desde; i < indices.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((j) => locales[indices[i + j] - n])
+      e1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+      e2.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
+      const z = (a[2] + b[2] + c[2]) / 3,
+        tope = car.l - 0.9
+      fuera.set((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3 - 0.62, z - Math.max(-tope, Math.min(tope, z)))
+      suma += e1.cross(e2).dot(fuera)
+    }
+    if (suma < 0)
+      for (let i = desde; i < indices.length; i += 3)
+        [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]]
+  }
   function box(col, x, y, z, w, h, d) {
     const a = x - w / 2,
       b = x + w / 2,
@@ -414,7 +441,18 @@ function batch(areas) {
     mesh.castShadow = mesh.receiveShadow = true
     return mesh
   }
-  return { face, box, rod, end, flank, finish, begin, patch }
+  return {
+    face: haciaFuera(face),
+    patch: haciaFuera(patch),
+    // Piezas que ya se trazan alrededor de su propio centro.
+    cara: face,
+    box,
+    rod,
+    end,
+    flank,
+    finish,
+    begin,
+  }
 }
 
 function wheels(g, w, r, z, truck) {
@@ -615,12 +653,12 @@ function mirror(g, s, w, y, z, big, col) {
     ]
     for (let i = 0; i < 12; i++) {
       const band = (u, d, U, D, c) =>
-        g.face(point(i, u, d), point(i + 1, u, d), point(i + 1, U, D), point(i, U, D), c)
+        g.cara(point(i, u, d), point(i + 1, u, d), point(i + 1, U, D), point(i, U, D), c)
       band(0.847, -0.05, 1, -0.051, rubber)
       band(1, -0.051, 1.019, -0.009, black)
       band(1.019, -0.009, 0.887, 0.036, col)
-      g.face(point(i, 0.887, 0.036), point(i + 1, 0.887, 0.036), point(0, 0, 0.061), null, col)
-      g.face(
+      g.cara(point(i, 0.887, 0.036), point(i + 1, 0.887, 0.036), point(0, 0, 0.061), null, col)
+      g.cara(
         point(i, 0.847, -0.05),
         point(i + 1, 0.847, -0.05),
         point(0, 0, -0.053),
