@@ -5,6 +5,8 @@ import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { garabato } from './potosiNorteCasas'
 import { calaminas, jirones, pegada } from './cercosCalle'
+import { carpinteria, con } from './piezasBolivarEste'
+import { CARTEL, CHAPA, HIERRO, MADERA, MOLDURA, PIEDRA, de } from './materia'
 
 // Piezas de las fachadas de Adolfo Mier entre Washington y la Cívica:
 // carpintería pintada, portales, zócalos, cubiertas y pintura mural. Las
@@ -18,20 +20,21 @@ const tricolor = [0xc22b32, 0xf2c230, 0x1e7d4b]
 const tintes = new Map(), color = new Color()
 export function tinte(c, k) {
   const id = c * 4 + k
-  if (!tintes.has(id)) tintes.set(id, color.set(c).multiplyScalar(k).getHex())
+  if (!tintes.has(id)) tintes.set(id, color.set(c).multiplyScalar(k).getHex() | (c & ~0xffffff))
   return tintes.get(id)
 }
 
 // ---------------------------------------------------------------------
 // Molduras y recercados
 // ---------------------------------------------------------------------
-export function cornisaVano({ box }, x, y, b, c) {
+export function cornisaVano({ box }, x, y, b, color) {
+  const c = con(MOLDURA, color)
   box(x, y + .05, .06, b, .1, .12, c)
   box(x, y + .145, .1, b + .13, .09, .2, c)
   box(x, y + .22, .13, b + .26, .06, .27, c)
 }
 
-const lajas = [0xcabf9f, 0xb9a88c, 0xd8ccb6, 0xb39488, 0xa9a18d, 0xc2b08f]
+const lajas = de(PIEDRA, [0xcabf9f, 0xb9a88c, 0xd8ccb6, 0xb39488, 0xa9a18d, 0xc2b08f])
 // Aplacado de piedra en piezas de tonos mezclados alrededor de un vano.
 function enchape(g, detalle, x, base, b, h, m = .27, dintel = true) {
   const { panel, r } = g
@@ -57,7 +60,7 @@ export function numero({ panel, label }, x, y, txt, d = .05) {
 
 // Aviso de garaje: la E tachada sobre chapa blanca.
 export function garaje({ panel, label, ring, line }, x, y, d, h = .5) {
-  panel(x, y, d, h * .68, h, 0xf4f3ee)
+  panel(x, y, d, h * .68, h, CARTEL | 0xf4f3ee)
   ring(x, y - h * .02, d + .006, h * .2, h * .2, h * .045, 0xb8262a, 14)
   label('E', x, y - h * .02, d + .008, h * .3, h * .26, 0x20242c)
   line(x - h * .16, y - h * .2, x + h * .16, y + h * .16, d + .01, h * .04, 0xb8262a)
@@ -78,11 +81,11 @@ export function vano(g, detalle, [tipo, f, b, h, c = 0x5e3f2e, y0, o = {}]) {
   if (!detalle) {
     if (o.marco != null) {
       const m = o.ancho ?? .15
-      for (const s of lados) box(x + s * (b + m) / 2, y + m / 2, .03, m, h + m, .06, o.marco)
-      box(x, techo + m / 2, .03, b, m, .06, o.marco)
+      for (const s of lados) box(x + s * (b + m) / 2, y + m / 2, .03, m, h + m, .06, con(MOLDURA, o.marco))
+      box(x, techo + m / 2, .03, b, m, .06, con(MOLDURA, o.marco))
     }
     if (o.dintel) cornisaVano(g, x, techo + (o.sube ?? .28), b + .6, o.dintel === true ? p.moldura ?? cal : o.dintel)
-    if (o.poyo != null) box(x, base - .05, .09, b + .34, .11, .2, o.poyo)
+    if (o.poyo != null) box(x, base - .05, .09, b + .34, .11, .2, con(MOLDURA, o.poyo))
   } else if (o.num && tipo !== 'portal') numero(g, x + (o.dn ?? 0), techo + (o.yn ?? .15), o.num, .07)
   if (o.piedra) enchape(g, detalle, x, base, b, h, .27, o.arco == null)
   if (o.arco != null && !detalle) {
@@ -122,8 +125,8 @@ export function vano(g, detalle, [tipo, f, b, h, c = 0x5e3f2e, y0, o = {}]) {
         if (fija) panel(x, techo - fija / 2, .03, b, fija - .05, tinte(c, .8), 'metal')
         panel(x, techo - .06, .036, b, .12, tinte(c, .35))
       } else {
-        for (const s of lados) panel(x + s * (b / 2 - .03), y, .05, .06, h, tinte(c, .7))
-        box(x, base + .06, .05, b - .1, .08, .05, tinte(c, .6))
+        for (const s of lados) panel(x + s * (b / 2 - .03), y, .05, .06, h, con(CHAPA, tinte(c, .7)))
+        box(x, base + .06, .05, b - .1, .08, .05, con(CHAPA, tinte(c, .6)))
       }
       return
     case 'tijera':
@@ -132,6 +135,7 @@ export function vano(g, detalle, [tipo, f, b, h, c = 0x5e3f2e, y0, o = {}]) {
         panel(x, base + h * .3, .022, b * .9, h * .56, 0x4c4038)
         return
       }
+      c = con(HIERRO, c)
       frame(x, y, .12, b, h, c, .05, .06)
       for (let k = 0, n = Math.round(b / .13); k <= n; k++) {
         const a = x - b / 2 + k * b / n
@@ -155,7 +159,8 @@ export function vano(g, detalle, [tipo, f, b, h, c = 0x5e3f2e, y0, o = {}]) {
   }
 }
 
-function rombos({ panel, frame, line, ring }, x, y, b, h, c) {
+function rombos({ panel, frame, line, ring }, x, y, b, h, color) {
+  const c = con(HIERRO, color)
   frame(x, y, .15, b, h, c, .035, .05)
   panel(x, y, .13, .05, h, c)
   const n = Math.max(2, Math.round(b / .42)), m = Math.max(3, Math.round(h / .42)), q = b / n, k = h / m
@@ -168,14 +173,15 @@ function rombos({ panel, frame, line, ring }, x, y, b, h, c) {
 
 // Hojas de puerta y portón pintadas. No usan la muestra de madera del
 // atlas, que ennegrece los colores claros: un paño liso y los tableros.
-function hojas(g, detalle, tipo, x, base, b, h, c, o) {
+function hojas(g, detalle, tipo, x, base, b, h, color, o) {
+  const c = tipo === 'chapa' ? con(CHAPA, color) : tipo === 'tablas' || tipo === 'espiga' ? con(MADERA, color) : carpinteria(color)
   const { panel, box, frame, line } = g
   const mont = o.mont ?? 0, alto = h - mont, y = base + alto / 2, techo = base + h
   const n = o.hojas ?? (tipo === 'porton' ? 4 : b > 1.15 ? 2 : 1), q = b / n
   const oscuro = tinte(c, .5)
   if (!detalle) {
     panel(x, base + h / 2, .012, b + .1, h + .06, sombra)
-    panel(x, y, .026, b, alto, tipo === 'chapa' ? c : tinte(c, .96), tipo === 'chapa' ? 'metal' : undefined)
+    panel(x, y, .026, b, alto, tipo === 'chapa' ? color : tinte(c, .96), tipo === 'chapa' ? 'metal' : undefined)
     if (mont) panel(x, techo - mont / 2, .024, b, mont, 0x55585a, 'cristal')
     if (o.vidrio) panel(x, base + alto * (1 - o.vidrio / 2) - .06, .032, b - .16, alto * o.vidrio, 0x8b9092, 'cristal')
     if (o.pano) panel(x + b * .25, base + alto * .55, .032, b * .42, alto * .8, 0x9aa2a4, 'cristal')
@@ -228,9 +234,10 @@ function hojas(g, detalle, tipo, x, base, b, h, c, o) {
 
 // Portada de medio punto: hojas hasta la imposta, abanico de radios,
 // jambas con capitel y arquivolta doble. h es el alto de la imposta.
-function portal(g, detalle, x, base, b, h, c, o) {
+function portal(g, detalle, x, base, b, h, color, o) {
+  const c = con(MADERA, color)
   const { panel, box, arch, line, p } = g
-  const m = o.marco ?? p.moldura ?? cal, y = base + h, R = b / 2
+  const m = con(MOLDURA, o.marco ?? p.moldura ?? cal), y = base + h, R = b / 2
   if (!detalle) {
     panel(x, base + h / 2, .02, b, h, c)
     arch(x, y, .13, R, R, .24, m, tinte(c, .3), 20, .11)
@@ -257,7 +264,7 @@ function portal(g, detalle, x, base, b, h, c, o) {
 // mezclados), 'mamposteria' (cantos irregulares con mortero de cal) y
 // 'baldosa' (piezas pintadas con junta blanca).
 // ---------------------------------------------------------------------
-const cantos = [0xb3a68c, 0xc4b798, 0xa89a80, 0xd0c4a6, 0xb9a585, 0xbfb49f]
+const cantos = de(PIEDRA, [0xb3a68c, 0xc4b798, 0xa89a80, 0xd0c4a6, 0xb9a585, 0xbfb49f])
 export function zocalo(g, detalle, a0, a1, h, c, tipo, junta = 0xf0efea) {
   const { panel, mosaico, box, r } = g
   const m = (a0 + a1) / 2, L = a1 - a0, b = .04, d = .012
@@ -349,7 +356,7 @@ export function tejado(g, detalle, t, y = g.H, a0 = 0, a1 = g.W) {
 
 // Remates del muro sin cubierta a la vista.
 export function remate(g, detalle) {
-  const { W, H, p, band, box } = g, c = p.remateColor ?? cal
+  const { W, H, p, band, box } = g, c = con(MOLDURA, p.remateColor ?? cal)
   switch (p.remate) {
     case 'pretil':
       if (!detalle) band(H - .05, .12, .18, c, -.04)
@@ -489,8 +496,8 @@ export function casaMierO(g, detalle) {
       const x = (f0 + f1) / 2 * W, b = (f1 - f0) * W
       t ? mosaico(x, (y0 + y1) / 2, fondos[i], b, y1 - y0, c, t, sw, sh) : panel(x, (y0 + y1) / 2, fondos[i], b, y1 - y0, c)
     }
-    for (const [f, ancho, c, sale = .14] of p.pilastras || []) box(f * W, H / 2, sale / 2, ancho, H, sale, c)
-    for (const [y, h, c, sale = .14] of p.bandas || []) g.band(y, h, sale, c)
+    for (const [f, ancho, c, sale = .14] of p.pilastras || []) box(f * W, H / 2, sale / 2, ancho, H, sale, con(MOLDURA, c))
+    for (const [y, h, c, sale = .14] of p.bandas || []) g.band(y, h, sale, con(MOLDURA, c))
     for (const [f, y0, y1, c = 0x7d6a5c] of p.bajantes || []) box(f * W, (y0 + y1) / 2, .1, .11, y1 - y0, .11, c)
     for (const [f, y, b, h, c, d = .03] of p.placas || []) panel(f * W, y, d, b, h, c)
     for (const [f, d, y, r = .55, h = 1.15] of p.tanques || []) {
@@ -540,7 +547,7 @@ export function casaMierO(g, detalle) {
   for (const v of p.vanos || []) vano(g, detalle, v)
   if (!detalle) {
     for (const [txt, f, y, ancho, alto, , { fondo, d = .03 } = {}] of p.textos || [])
-      if (fondo != null && txt) panel(f * W, y, d, ancho + .2, alto + .16, fondo)
+      if (fondo != null && txt) panel(f * W, y, d, ancho + .2, alto + .16, con(CARTEL, fondo))
     for (const [f, y, b, h, c] of p.manchas || []) roturasFijas(g, f * W, y, b, h, c)
   } else {
     for (const [f0, f1, y0, y1, n, c] of p.roturas || []) roturas(g, f0 * W, f1 * W, y0, y1, n, c)

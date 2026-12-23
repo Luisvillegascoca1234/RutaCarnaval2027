@@ -2,6 +2,8 @@ import * as T from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { medias } from './mediasAtlas'
+import { carpinteria, con } from './piezasBolivarEste'
+import { CARTEL, HIERRO, MOLDURA } from './materia'
 import { garabato } from './firmasAerosol'
 
 // Piezas del corredor de Sucre (Camacho–Presidente Montes) y Presidente
@@ -66,7 +68,8 @@ export const bloque = (g, a0, a1, d0, d1, y0, y1, c) =>
 
 // Cornisa en caveto de las casas de adobe revocado: nace a plomo del muro y
 // se abre hacia la canaleta.
-export function cornisa(g, y0, y1, v, c, a0 = 0, a1 = g.W, d = 0) {
+export function cornisa(g, y0, y1, v, color, a0 = 0, a1 = g.W, d = 0) {
+  const c = con(MOLDURA, color)
   const n = 4, h = y1 - y0 - .1
   const p = i => {
     const t = i / n * Math.PI / 2
@@ -110,6 +113,7 @@ export function tejado(g, detalle, { c = 0xa08670, d0 = .42, d1 = -8, y = g.H, a
 // Vidriera metálica: paño, bastidor y montantes, con cortinas teñidas.
 export function vidriera(g, detalle, x, y, b, h, d, { marco = 0x9a9690, tile = 'visillo', tinte = 0xffffff, hojas = Math.max(2, Math.round(b / .6)), cruz = .24, alf } = {}) {
   const { panel, box } = g
+  marco = carpinteria(marco)
   if (!detalle) {
     panel(x, y, d, b + .1, h + .1, 0x3a3532)
     panel(x, y, d + .012, b, h, tinte, tile)
@@ -125,13 +129,15 @@ export function vidriera(g, detalle, x, y, b, h, d, { marco = 0x9a9690, tile = '
 }
 
 // Reja de barras horizontales, muy repetida en la cuadra.
-function barrotes(g, x, y, d, b, h, c) {
+function barrotes(g, x, y, d, b, h, color) {
+  const c = con(HIERRO, color)
   const n = Math.max(3, Math.round(h / .14))
   for (let i = 0; i <= n; i++) g.panel(x, y + h * (i / n - .5), d, b, .035, c)
   for (const f of [-.49, 0, .49]) g.panel(x + b * f, y, d + .004, .04, h, c)
 }
 // Antepecho ornamental de fundición en las puertaventanas.
-function balaustre(g, x, y0, b, h, d, c) {
+function balaustre(g, x, y0, b, h, d, color) {
+  const c = con(HIERRO, color)
   for (const y of [y0, y0 + h]) g.panel(x, y, d, b, .05, c)
   const n = Math.max(3, Math.round(b / .22))
   for (let i = 0; i < n; i++) {
@@ -146,7 +152,7 @@ function balaustre(g, x, y0, b, h, d, c) {
 export function hueco(g, detalle, [t, a0, a1, y0, y1, o = {}], p = g.p, d = 0) {
   const { panel, box, frame } = g
   const x = (a0 + a1) / 2, y = (y0 + y1) / 2, b = a1 - a0, h = y1 - y0
-  const marco = o.marco ?? p.marco ?? nogal, rec = o.rec === undefined ? p.recerco : o.rec, m = o.m ?? p.m ?? .2
+  const marco = o.marco ?? p.marco ?? nogal, rec = con(MOLDURA, o.rec === undefined ? p.recerco : o.rec), m = o.m ?? p.m ?? .2
   if (!detalle && rec != null) {
     const bajo = t === 'v' && !o.puertaventana ? y0 - (o.pie ?? 0) : y0
     for (const s of lados) box(x + s * (b + m) / 2, (bajo + y1) / 2, d + .03, m, y1 - bajo, .07, rec)
@@ -169,7 +175,7 @@ export function hueco(g, detalle, [t, a0, a1, y0, y1, o = {}], p = g.p, d = 0) {
     if (!detalle) {
       panel(x, y, d + .012, b + .1, h + .06, 0x211e1d)
       panel(x, y, d + .026, b, h, o.tinte ?? 0xffffff, o.tile ?? 'abarrotes')
-    } else frame(x, y, d + .09, b, h, marco, .06, .08)
+    } else frame(x, y, d + .09, b, h, carpinteria(marco), .06, .08)
     return
   }
   const mon = o.montante || 0, hp = h - mon, n = o.hojas ?? Math.max(1, Math.round(b / 1.35))
@@ -180,7 +186,7 @@ export function hueco(g, detalle, [t, a0, a1, y0, y1, o = {}], p = g.p, d = 0) {
     if (mon) panel(x, y1 - mon / 2, d + .03, b - .08, mon - .08, o.vidrio === 'visillo' ? 0xffffff : 0xdfe8ee, o.vidrio ?? 'cristal')
     return
   }
-  const cerco = o.cerco ?? col
+  const cerco = carpinteria(o.cerco ?? col)
   frame(x, y, d + .075, b, h, cerco, .06, .07)
   if (mon) panel(x, y1 - mon, d + .045, b, .07, cerco)
   if (tile === 'madera' || tile === 'porton') for (let i = 0; i < n; i++) for (const s of n > 1 || b < 1.1 ? [1] : lados)
@@ -291,7 +297,7 @@ export function casaSucM(g, detalle) {
     }
     for (const [A0, A1, y0, y1, c, , d = .1] of p.carteles || []) {
       const [a0, a1] = tramo(A0, A1), s = salida((a0 + a1) / 2, (y0 + y1) / 2)
-      bloque(g, a0, a1, s + .01, s + d, y0, y1, c)
+      bloque(g, a0, a1, s + .01, s + d, y0, y1, con(CARTEL, c))
     }
     if (p.canaleta != null) bloque(g, -.02, W + .02, (p.vueloCanaleta ?? .33) - .02, (p.vueloCanaleta ?? .33) + .12, H - .12, H + .03, p.canaleta)
     if (p.faldon) faldones(g, p.faldon)

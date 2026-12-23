@@ -5,13 +5,15 @@ import { escalonar } from '../escalonar'
 import { brazosToldo, cortinaRelieve, desconche, hojaRelieve, portonRelieve, toldoTela } from '../carpinteriasSur'
 import { surtido } from '../surtidoTiendas'
 import { mercancias } from './mercancias'
+import { carpinteria, con } from '../piezasBolivarEste'
+import { CARTEL, CHAPA, HIERRO, MOLDURA, PIEDRA } from '../materia'
 
 // Alzado por datos de la zona sureste. Cada predio trae sus piezas en una
 // cadena de fichas separadas por espacios, en metros medidos desde el extremo
 // izquierdo de la acera mirando desde la calle (ver notacion.js):
 //   V12.4,1.4,1.3,4:532*3+2.6^2+2.9!as
 //   tipo, eje, ancho, alto, base : color * repetición+paso ^ plantas+paso ! opciones
-const sombra = 0x2b2623, hueso = 0xece7da, hierro = 0x34322f, hormigon = 0xa9a298, obra = 0xdcd8b2
+const sombra = 0x2b2623, hueso = MOLDURA | 0xece7da, hierro = HIERRO | 0x34322f, hormigon = 0xa9a298, obra = 0xf1ede2
 // La muestra trae catorce hiladas de diez ladrillos de seis huecos (23 × 15 cm).
 const pieza = [2.3, 2.1]
 const ficha = /^([A-Z=#~|/%])([-\d.,]+)(?::([\da-f]+))?(?:\*(\d+)\+(-?[\d.]+))?(?:\^(\d+)\+([\d.]+))?(?:!(\w+))?$/
@@ -51,8 +53,8 @@ function tela(g, o, i) {
   for (const k in telas) if (o.includes(k)) return telas[k]
   return ['visillo', 'cortina', 'visillo', 'cristal', 'cortina'][(g.w.seed + i) % 5]
 }
-function vidriera(g, detalle, x, y0, b, h, c = 0x5b4a40, o, z, i, corrida) {
-  const { panel, box, p } = g, y = y0 + h / 2, n = corrida ? Math.max(2, Math.round(b / .95)) : b > 2.1 ? 4 : b > 1.35 ? 3 : b > .75 ? 2 : 1
+function vidriera(g, detalle, x, y0, b, h, color = 0x5b4a40, o, z, i, corrida) {
+  const c = carpinteria(color), { panel, box, p } = g, y = y0 + h / 2, n = corrida ? Math.max(2, Math.round(b / .95)) : b > 2.1 ? 4 : b > 1.35 ? 3 : b > .75 ? 2 : 1
   if (!detalle) {
     if (o.includes('a')) panel(x, y, z + .02, b + .36, h + .36, p.mc ?? hueso)
     panel(x, y, z + .028, b + .12, h + .12, o.includes('a') ? tinte(c, .8) : sombra)
@@ -67,15 +69,16 @@ function vidriera(g, detalle, x, y0, b, h, c = 0x5b4a40, o, z, i, corrida) {
   if (h > .9) panel(x, y0 + h * .7, z + .064, b, .045, c)
   if (o.includes('g')) reja(g, x, y0, b, h, z, p.rj ?? hierro)
 }
-function reja({ panel }, x, y0, b, h, z, c) {
+function reja({ panel }, x, y0, b, h, z, color) {
+  const c = con(HIERRO, color)
   const n = Math.max(3, Math.round(b / .15))
   for (let j = 0; j <= n; j++) panel(x + (j / n - .5) * b, y0 + h / 2, z + .13, .024, h, c)
   for (const t of [.06, .5, .94]) panel(x, y0 + h * t, z + .134, b, .035, c)
 }
 // Semilla de cada vano: la misma en las dos pasadas y distinta en el vecino.
 const suerte = (g, x) => g.w.seed + Math.round(x * 53)
-function hoja(g, detalle, x, y0, b, h, c = 0x5b4032, o, z, n) {
-  const { panel, box } = g, mont = o.includes('m') ? Math.min(.55, h * .2) : 0, alto = h - mont, y = y0 + alto / 2
+function hoja(g, detalle, x, y0, b, h, color = 0x5b4032, o, z, n) {
+  const c = carpinteria(color), { panel, box } = g, mont = o.includes('m') ? Math.min(.55, h * .2) : 0, alto = h - mont, y = y0 + alto / 2
   if (!detalle) {
     if (o.includes('a')) panel(x, y0 + h / 2 + .09, z + .018, b + .36, h + .18, g.p.mc ?? hueso)
     panel(x, y0 + h / 2, z + .024, b + .12, h + .06, tinte(c, .45))
@@ -87,11 +90,11 @@ function hoja(g, detalle, x, y0, b, h, c = 0x5b4032, o, z, n) {
   const q = b / n
   for (let i = 0; i < n; i++) for (const [t, k] of [[.24, .36], [.7, .44]]) panel(x - b / 2 + (i + .5) * q, y0 + alto * t, z + .042, q - .18, alto * k, tinte(c, .74))
 }
-function portonChapa(g, detalle, x, y0, b, h, c = 0x5d6468, o, z) {
-  const { panel } = g, y = y0 + h / 2
+function portonChapa(g, detalle, x, y0, b, h, color = 0x5d6468, o, z) {
+  const { panel } = g, c = con(CHAPA, color), y = y0 + h / 2
   if (!detalle) {
     panel(x, y, z + .02, b + .1, h + .05, sombra)
-    panel(x, y, z + .03, b, h, c, o.includes('w') ? 'cochera' : undefined)
+    panel(x, y, z + .03, b, h, o.includes('w') ? color : c, o.includes('w') ? 'cochera' : undefined)
     return
   }
   const n = Math.max(2, Math.round(b / 1.25)), k = tinte(c, .7)
@@ -125,8 +128,8 @@ const vanos = {
     }
     frame(x, y0 + h / 2, z + .08, b, h, c, .06, .08)
   },
-  M(g, detalle, x, y0, b, h, c = 0xb3b6b4, o, z) {
-    const { panel } = g, y = y0 + h / 2, n = Math.max(1, Math.round(b / 1.1))
+  M(g, detalle, x, y0, b, h, color = 0xb3b6b4, o, z) {
+    const { panel } = g, c = con(CHAPA, color), y = y0 + h / 2, n = Math.max(1, Math.round(b / 1.1))
     if (!detalle) {
       panel(x, y, z + .02, b + .1, h + .06, sombra)
       panel(x, y, z + .03, b, h, 0xffffff, genero(o) || (o.includes('e') ? 'espejo' : 'cristal'))
@@ -216,7 +219,8 @@ export function esperas({ line, box, r }, a0, a1, y, m, z = -.2) {
 }
 
 const caida = (o, vuelo) => o.includes('p') ? .12 : Math.min(.55, vuelo * .42)
-function ondas(g, a0, a1, y, vuelo, c) {
+function ondas(g, a0, a1, y, vuelo, color) {
+  const c = con(CHAPA, color)
   const cae = .12
   for (let a = a0 + .06; a < a1 - .04; a += .15) for (const [e, k] of [[0, .82], [.045, 1.14]]) g.quad([a + e, y + .012, .05], [a + e, y - cae + .012, vuelo], [a + e + .045, y - cae + .012, vuelo], [a + e + .045, y + .012, .05], tinte(c, k))
 }
@@ -224,8 +228,8 @@ function toldo(g, detalle, a0, a1, y, vuelo, c = 0x3f6fae, o) {
   const cae = caida(o, vuelo)
   if (!o.includes('p')) return detalle ? brazosToldo(g, a0, a1, y, vuelo, cae) : toldoTela(g, a0, a1, y, vuelo, cae, c, o.includes('r') ? 0xf1ece0 : null, suerte(g, a0))
   // Plancha: calamina plegada sobre dos tornapuntas.
-  if (!detalle) return g.quad([a0, y, .05], [a0, y - cae, vuelo], [a1, y - cae, vuelo], [a1, y, .05], c)
-  g.box((a0 + a1) / 2, y - cae - .02, vuelo - .02, a1 - a0, .05, .035, tinte(c, .6))
+  if (!detalle) return g.quad([a0, y, .05], [a0, y - cae, vuelo], [a1, y - cae, vuelo], [a1, y, .05], con(CHAPA, c))
+  g.box((a0 + a1) / 2, y - cae - .02, vuelo - .02, a1 - a0, .05, .035, con(HIERRO, tinte(c, .6)))
   for (const a of [a0 + .05, a1 - .05]) g.line(a, y - cae - .5, a, y - cae, .08, .04, 0x77736b)
 }
 
@@ -235,12 +239,12 @@ function rotulo(g, detalle, X, Z, [txt, s0, s1, y0, y1, fondo, tinta = 0xf6f3ea,
   const { box, label, panel } = g, a0 = X(s0)
   if (txt[0] === '>') {
     const y = (s1 + y0) / 2, h = y0 - s1, z = Z(s0, y) + .42
-    if (!detalle) { box(a0, y, z, .1, h, .62, y1); return }
+    if (!detalle) { box(a0, y, z, .1, h, .62, con(CARTEL, y1)); return }
     for (const s of lados) label(txt.slice(1), a0 + s * .058, y, z, h * .92, .36, fondo, -s * Math.PI / 2, Math.PI / 2)
     return
   }
   const a1 = X(s1), z = o.d ?? Z((s0 + s1) / 2, y0), m = (a0 + a1) / 2, L = Math.abs(a1 - a0), h = y1 - y0, grueso = o.g ?? .12
-  if (!detalle) { if (fondo != null) grueso ? box(m, (y0 + y1) / 2, z + grueso / 2 + .02, L, h, grueso, fondo) : panel(m, (y0 + y1) / 2, z + .03, L, h, fondo); return }
+  if (!detalle) { if (fondo != null) grueso ? box(m, (y0 + y1) / 2, z + grueso / 2 + .02, L, h, grueso, con(CARTEL, fondo)) : panel(m, (y0 + y1) / 2, z + .03, L, h, fondo); return }
   const lineas = txt.split('|'), pesos = o.p ?? lineas.map(() => 1), S = pesos.reduce((a, b) => a + b, 0), d = z + (fondo == null || !grueso ? .038 : grueso + .03)
   let y = y1 - h * .08
   lineas.forEach((t, i) => { const k = h * .84 * pesos[i] / S; if (t) label(t, m, y - k / 2, d, L * .92, k * .74, o.t?.[i] ?? tinta); y -= k })
@@ -292,7 +296,7 @@ export function casaSe(g, detalle) {
       continue
     }
     const a = X(q[0]), b = X(q[1]), m = (a + b) / 2, L = b - a
-    if (t === '=') { if (!detalle) { const [, , y0, y1, d = .06] = q, z = Z((q[0] + q[1]) / 2, (y0 + y1) / 2); box(m, (y0 + y1) / 2, z + d / 2, L, y1 - y0, d, c ?? hueso) } }
+    if (t === '=') { if (!detalle) { const [, , y0, y1, d = .06] = q, z = Z((q[0] + q[1]) / 2, (y0 + y1) / 2); box(m, (y0 + y1) / 2, z + d / 2, L, y1 - y0, d, con(MOLDURA, c ?? hueso)) } }
     else if (t === '#') pano(g, detalle, a, b, q[2], q[3], c, o, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - hundido, pintados)
     else if (t === 'U') {
       if (detalle) continue
@@ -352,7 +356,7 @@ function pano(g, detalle, a, b, y0, y1, c, o, z, pintados) {
     if (o.includes('l')) mosaico(m, y, z + .012, L, h, c ?? obra, 'ladrillo', ...pieza)
     else if (o.includes('p')) mosaico(m, y, z + .012, L, h, c ?? 0xb5a88f, 'piedra', 2.3, 1.7)
     // Mampostería de bloques desiguales.
-    else if (o.includes('s')) sillares(g, a, b, y0, h, [.84, .93, 1, 1.06, 1.12].map((k) => tinte(c ?? 0xb5a88f, k)), z + .012, .43)
+    else if (o.includes('s')) sillares(g, a, b, y0, h, [.84, .93, 1, 1.06, 1.12].map((k) => con(PIEDRA, tinte(c ?? 0xb5a88f, k))), z + .012, .43)
     else if (o.includes('d')) return
     else if (o.includes('a')) mosaico(m, y, z + .012, L, h, c ?? hueso, 'azulejos', 1.2, 1.2)
     else panel(m, y, z + .012, L, h, c ?? hueso)
