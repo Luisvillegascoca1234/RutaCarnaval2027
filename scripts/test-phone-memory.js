@@ -308,6 +308,18 @@ if (!url) {
   }
 }
 
+// Los lienzos se sueltan al subir cada textura: medir cuando dejan de cambiar.
+async function asentado(page) {
+  let mem = await page.evaluate(() => window.__READ_PHONE_MEM__())
+  for (let i = 0, quietas = 0; i < 10 && quietas < 2; i++) {
+    await page.waitForTimeout(1500)
+    const ahora = await page.evaluate(() => window.__READ_PHONE_MEM__())
+    quietas = ahora.live2DCount === mem.live2DCount ? quietas + 1 : 0
+    mem = ahora
+  }
+  return mem
+}
+
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || 'chrome',
   args: process.env.CHROME_ARGS?.split(' '),
@@ -378,7 +390,7 @@ try {
   await phone.locator('.cambiar-vista').click()
   await phone.waitForTimeout(800)
 
-  const afterTravel = await phone.evaluate(() => window.__READ_PHONE_MEM__())
+  const afterTravel = await asentado(phone)
   console.log('Phone after 4 travels + aerial:', afterTravel)
   await phoneCtx.close()
 
@@ -397,14 +409,7 @@ try {
   await ipad.goto(url, { waitUntil: 'domcontentloaded' })
   await ipad.locator('canvas.world').waitFor({ timeout: 30000 })
   await ipad.waitForTimeout(5000)
-  // Los lienzos se sueltan al subir cada textura: medir cuando dejan de cambiar.
-  let ipadMem = await ipad.evaluate(() => window.__READ_PHONE_MEM__())
-  for (let i = 0, quietas = 0; i < 10 && quietas < 2; i++) {
-    await ipad.waitForTimeout(1500)
-    const ahora = await ipad.evaluate(() => window.__READ_PHONE_MEM__())
-    quietas = ahora.live2DCount === ipadMem.live2DCount ? quietas + 1 : 0
-    ipadMem = ahora
-  }
+  const ipadMem = await asentado(ipad)
   console.log('iPad settled:', ipadMem)
   await ipadCtx.close()
 

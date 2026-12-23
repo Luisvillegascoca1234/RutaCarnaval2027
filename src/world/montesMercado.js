@@ -184,7 +184,7 @@ export const montesMercado = [
       propia(56.4, 62, 'ojosMonM', 8.55, 0xc08a48),
       propia(62, 75.4, 'balconMaderaMonM', 8.35, 0xf0eee8, techada),
       propia(75.4, 89, 'mileyMonM', 8.4, 0xe6e6e4, { ...esquina, nivelar: [-1026.5, 1050.4], sinPlaca: false, alturaPlaca: 3.9 }),
-    ), { retorno: 'fin', conservar: 2, aparcar: [], postes: [5.5, 36, 65], baldosas: true }),
+    ), { retorno: 'fin', conservar: 2, aparcar: [], postes: [5.5, 36, 65] }),
     // Acera este: s=0 en Junín; los primeros 4,6 m son el chaflán, que se
     // declara en ochavas.js con el alero común de aleroChaflan.js.
     acera(-1031.08, 1141.31, [
@@ -194,6 +194,6 @@ export const montesMercado = [
       propia(42.6, 60.2, 'manacoMonM', 10, 0xb9a582),
       propia(60.2, 69.2, 'laCasonaMonM', 9.8, 0xf1f0ec),
       propia(69.2, 83.9, 'dreamtoysMonM', 5.9, 0xe8cb8a),
-    ], { retorno: 'fin', conservar: 1, aparcar: [], postes: [10, 42, 68], baldosas: true }),
+    ], { retorno: 'fin', conservar: 1, aparcar: [], postes: [10, 42, 68] }),
   ),
 ]
