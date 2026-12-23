@@ -1,3 +1,4 @@
+import { isPhone } from './gpuMemory'
 import { sample } from './path'
 import { attachMuralPadilla } from './muralPadilla'
 
@@ -244,17 +245,27 @@ export function pasajes(place) {
       box(0x9e3926, x, 2.19, d, 2.14, 0.18, 1.31)
       box(0xdca032, x, 1.61, d - 0.38, 1.74, 1.12, 0.16)
       for (const s of [-1, 1]) box(0xdda33c, x + 0.827 * s, 1.63, d, 0.105, 1.07, 0.941)
-      for (let i = 0; i < 8; i++)
-        for (let j = 0; j < 3; j++)
-          box(
-            [red, blue, white, 0xeea233, 0x4e8349][(i + j * 2) % 5],
-            x - 0.695 + i * 0.199,
-            1.3 + j * 0.29,
-            d - 0.11,
-            0.174,
-            0.227,
-            0.198,
-          )
+      // Revistas de pie en tres gradas y otras prendidas del alero.
+      const tapas = [red, blue, 0xeeeadf, 0xeea233, 0x4e8349, 0x7a3f7c, 0x2f8f96]
+      const revista = (a, y, e, k, h = 0.215) => {
+        const c = tapas[k % 7], claro = k % 7 === 2 || k % 7 === 3
+        box(c, a, y, e, 0.165, h, 0.022)
+        box(claro ? 0xb3262e : 0xf4efe0, a, y + h * 0.36, e + 0.013, 0.135, h * 0.16, 0.012)
+        box([0xd9a884, 0x8fb3cc, 0xe8d9b4, 0xb9785a][(k * 3) % 4], a + 0.008 * ((k % 3) - 1), y - h * 0.05, e + 0.013, 0.1, h * 0.5, 0.01)
+        if (!isPhone()) box(claro ? 0x33363c : 0xf0d98a, a - 0.02, y - h * 0.39, e + 0.013, 0.085, h * 0.07, 0.012)
+      }
+      for (let j = 0; j < 3; j++) {
+        const y = 1.3 + j * 0.29, e = d + 0.13 - j * 0.12
+        box(0x8a5f3c, x, y - 0.125, e - 0.02, 1.56, 0.03, 0.17)
+        for (let i = 0; i < 8; i++) revista(x - 0.695 + i * 0.199, y, e, i * 3 + j * 5 + (i >> 2))
+      }
+      box(0xa87848, x, 1.165, d + 0.33, 1.82, 0.045, 0.4)
+      for (let i = 0; i < 5; i++) {
+        box(i % 2 ? 0xe9e6db : 0xd9d5c6, x - 0.62 + i * 0.31, 1.215, d + 0.36, 0.25, 0.05 + (i % 3) * 0.02, 0.3)
+        revista(x - 0.7 + i * 0.35, 1.96, d + 0.58, i * 2 + 1, 0.24)
+      }
+      for (const y of [0.32, 0.6, 0.88]) box(0x6b2a24, x, y, d + 0.468, 1.72, 0.02, 0.012)
+      for (let i = 0; i < 9; i++) box(i % 2 ? 0xf0e6d0 : 0xb23a2c, x - 0.95 + i * 0.2375, 2.05, d + 0.66, 0.2375, 0.14, 0.02)
       block(x - 0.41, d, 0.55)
       block(x + 0.41, d, 0.55)
     },

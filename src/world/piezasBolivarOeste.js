@@ -1,5 +1,7 @@
 import { ventana } from './carpinteria'
 import { vano } from './potosiNorteCasas'
+import { laguna } from './desconche'
+import { random } from './path'
 import { volumen, dosAguas } from './colegiosPiezas'
 
 // Piezas compartidas por las fachadas de la Bolívar entre Camacho y
@@ -125,17 +127,22 @@ export function arbolPodado(g,detalle,x,d,h=4.6){
   if(!detalle)g.arbol(x,d,h+.8,'pruned',{radio:1.7})
 }
 
-// Desconchado de contorno irregular: lóbulos menudos repartidos al azar
-// dentro del rectángulo indicado.
-export function mancha({quad,r},a,y,b,h,c,d=.014){
-  const lobulos=4+Math.round(b*h*3)
-  for(let k=0;k<lobulos;k++){
-    const x=a+(r()-.5)*b*.7, z=y+(r()-.5)*h*.7, R=(.12+.2*r())*Math.min(b,h), n=6, p=[]
-    for(let i=0;i<n;i++){
-      const t=2*Math.PI*i/n, q=R*(.55+.6*r())
-      p.push([x+Math.cos(t)*q*1.3,z+Math.sin(t)*q,d+k*.0006])
+const mezcla=(a,b,t)=>[16,8,0].reduce((q,k)=>q|Math.round(((a>>k)&255)*(1-t)+((b>>k)&255)*t)<<k,0)
+// Desconchado de contorno mordido (desconche.js): lo ancho se reparte en varias
+// lagunas y junto a cada una saltan un par de migas.
+export function mancha(g,a,y,b,h,c,d=.014){
+  const {r}=g, L=b*1.2, A=h*1.2, n=Math.max(1,Math.round(L/(A*1.5)))
+  for(let i=0;i<n;i++){
+    const x=a+((i+.5)/n-.5)*L, k=.75+.4*r(), B=Math.min(L,L/n*1.35)*k, C=A*k
+    const z=y+(r()-.5)*(A-C*.8)*.6
+    // El enlucido se adelgaza antes de faltar: mismo contorno, más claro y mayor.
+    const semilla=Math.round(r()*9999)
+    laguna(g,random(semilla),x,z,B,C,mezcla(c,0xdcd7ca,.55),d+i*.0045,false)
+    laguna(g,random(semilla),x+B*.02,z-C*.03,B*.74,C*.7,c,d+i*.0045+.0045)
+    for(let j=0;j<2;j++){
+      const t=j*3.1+r()*1.8, m=.07+.1*r()
+      laguna(g,r,x+Math.cos(t)*B*.52,z+Math.sin(t)*C*.5,m*1.6,m,c,d)
     }
-    for(let i=1;i<n-1;i++)quad(p[0],p[i],p[i+1],p[i+1],c)
   }
 }
 
