@@ -56,7 +56,7 @@ export const linaresMercado = [
       propia(6.3, 13.85, 'bandasNaranjasLinM', 16.3, 0xf0ece2, libre),
       propia(13.85, 25.7, 'adobeVallaLinM', 4, 0xd6c79c, { ...techada, fondo: 7.2 }),
       propia(25.7, 36.1, 'hotelSocavonLinM', 12.7, 0xf0ece0, libre),
-    ], { postes: [12.4], aparcar: [], baldosas: true }),
+    ], { postes: [12.4], aparcar: [] }),
     acera(-1285, 949.36, [
       propia(3.1, 15, 'emisaLinM', 3.4, 0x24569c, { ...techada, fondo: 6.8 }),
       propia(15, 25, 'camaimLinM', 7.4, 0xd9a45c, { ...techada, fondo: 7.4 }),
