@@ -1799,13 +1799,13 @@ function parking(city) {
   place(2294.8, -1.67, 'compact', 0xbebdb3, -0.036, 12.9)
   place(2294.8, -2.05, 'sedan', 0x7f7c72, -0.036, 21.8)
   place(2294.8, -2.35, 'hatch', white, -0.036, 28.3)
-  place(2294.8, -3.1, 'jeep', 0x5a3431, -0.036, 43.3)
+  place(2294.8, -2.68, 'jeep', 0x5a3431, -0.036, 43.3)
   place(2294.8, -3.42, 'compact', white, -0.036, 51.9)
   // La calle transversal al norte de Mier se ve desde la ochava del banco.
   for (const [dist, lateral, kind, tone, turn] of [
     [22.8, -2.29, 'sedan', 0xedeade, 0.011],
     [31.83, -1.43, 'micro', 0xa6211a, -0.055],
-    [38.26, 2.6, 'wagon', 0x8e9891, PI - 0.1],
+    [38.26, 2.14, 'wagon', 0x8e9891, PI - 0.1],
     [49.78, -0.46, 'compact', 0x8b6559, -0.05],
     [60.55, 4, 'jeep', white, PI - 0.07],
     [73.29, 0.68, 'compact', 0x38525f, -0.05],
@@ -2051,13 +2051,13 @@ function parking(city) {
     [1834.21, -2.21, 'sedan', 0x8b9a9e, PI],
     [2042.58, -2.531, 'micro', 0xcbb48c, PI, 0x257a5f],
     [2069.6, -2.217, 'wagon', white, PI],
-    [2076.04, -2.34, 'sedan', 0xacaead, PI],
-    [2081.85, -2.26, 'jeep', 0x983039, PI],
-    [2088.96, -2.34, 'micro', white, PI, 0x1a6a75],
-    [2095.55, -2.45, 'compact', 0x435164, PI],
-    [2407.5, 2.25, 'pickup', white, PI],
-    [2420.67, -2.14, 'wagon', 0xbcbfc2, PI],
-    [2424.3, 2.29, 'compact', white, PI],
+    [2076.04, -1.91, 'sedan', 0xacaead, PI],
+    [2081.85, -1.91, 'jeep', 0x983039, PI],
+    [2088.96, -1.94, 'micro', white, PI, 0x1a6a75],
+    [2095.55, -2.03, 'compact', 0x435164, PI],
+    [2407.5, 1.91, 'pickup', white, PI],
+    [2420.67, -1.82, 'wagon', 0xbcbfc2, PI],
+    [2424.3, 1.92, 'compact', white, PI],
     [2437.47, -2.18, 'wagon', 0x454d51, PI],
     [2444.44, -2.26, 'micro', white, PI, 0x2b5681],
     [2457.91, -2.31, 'compact', 0xb5a8a3, PI],
@@ -2137,7 +2137,7 @@ function parking(city) {
     plazaCar(start+step*i,41.894,angle+(i%4?0:PI)+sin(i)*.028,cityCars[(i*7)%10],cityPaint[(i*5+4)%12])
   }
   for(const [u,kind,tone] of [[-24,'jeep',0x52606c],[-16,'sedan',0xdbd6c9],[-7,'compact',0xa7a19e],[8,'sedan',white],[29,'pickup',white]])
-    plazaCar(u,50.165,PI*.5+.013*sin(u),kind,tone)
+    plazaCar(u,49.64,PI*.5+.013*sin(u),kind,tone)
   estacionarCentro(city,cars,place)
   arrimarCoches(cars)
   return cars

@@ -159,6 +159,9 @@ export function streetscape(scene, batch, cylinder, blocked) {
     batch.model(cylinder, cx, 0.019, cz, 0.356, 0.012, 0.356, 0x696769)
     for (let j = -2; j < 3; j++) batch.box(cx, 0.028, cz + j * 0.085, 0.43, 0.011, 0.025, iron)
     for (const side of [-1, 1]) {
+      // Al doblar junto a la plaza el perfil cae en plena bocacalle.
+      // Los sumideros de las ochavas van junto a la cuneta de cada recta.
+      if (meter > 2100 && meter < 2400) continue
       const profile = profileAt(meter + 4.8)
       const gutter = (side === 1 ? profile.left : profile.right) - 0.29
       const ux = side * gutter * Math.cos(yaw),

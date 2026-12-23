@@ -85,10 +85,31 @@ export function pintarPlaza(stamp) {
   }
   for(let j=0;j<5;j++) {
     mark(4,-26+j*14,46.512,2.682,15.56,0xfaf7ec,Math.PI/2)
-    mark(5,-26+j*14,51.091,1.076,15.36,0xf5f0e6,Math.PI/2)
+    mark(5,-26+j*14,50.34,1.076,15.36,0xf5f0e6,Math.PI/2)
   }
-  for(const a of [-31.36,39.538])for(let k=0;k<10;k++)
-    mark(k%4,a,40.32+k*1.126,.46,2.148,0xdfd9ca,Math.PI/2)
-  for(const u of [-26.8,-3,21,35.2])mark(7,u,51.203,.447,.867,0xb3aca4,Math.PI/2)
+  // Dos pasos por esquina. La última franja queda delante del rebaje,
+  // sin invadir la cuneta, las plazas en batería ni las columnas.
+  for (const [u, desde, hasta] of [
+    [-31.2, -51.15, -38.7], [46.05, -51.7, -39.5],
+    [-31.2, 38.1, 50.1], [40.15, 39.65, 50.1],
+  ]) {
+    const n = Math.round((hasta - desde) / 0.87)
+    for (let i = 0; i <= n; i++)
+      mark(i % 4, u, desde + (hasta - desde) * i / n, 0.45, 2.36, 0xeee5d8, Math.PI / 2)
+  }
+  for (const [v, desde, hasta] of [
+    [-37.4, -42.96, -32.85], [36.52, -44.54, -32.68],
+    [-38.1, 47.48, 59.68], [36.42, 43.96, 56.02],
+  ]) {
+    const n = Math.round((hasta - desde) / 0.87)
+    for (let i = 0; i <= n; i++)
+      mark(i % 4, desde + (hasta - desde) * i / n, v, 0.45, 2.36, 0xeee5d8)
+  }
+  for(const u of [-26.8,-3,21,35.2])mark(7,u,50.49,.447,.867,0xb3aca4,Math.PI/2)
+  for (const [u, v, giro] of [
+    [-27.75, -40.22, Math.PI / 2], [41.2, -40.73, Math.PI / 2],
+    [-33.76, -33.95, 0], [-33.76, 33.28, 0],
+    [48.48, -33.5, 0.052], [45.1, 32.42, 0.052],
+  ]) mark(7, u, v, 0.38, 0.91, 0x968f86, giro)
   mark(6,-16.31,46.15,.831,.831,0x958f85)
 }

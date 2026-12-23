@@ -713,6 +713,7 @@ export function createCityCore(scene, options = {}) {
       outBatch.quad(p(start, y, z1), p(end, y, z1), p(end, dy, z2), p(start, dy, z2), stone.set(col))
     // Donde la rasante quiebra a media cuadra, una sola pieza volaría
     // sobre la calzada: partir el caz en tramos cortos.
+    const rebaje = i % 2 && esPlaza(ring)
     const cota = (t) => altitude(x + u * t, z + v * t)
     const muestras = suelto ? Math.max(5, Math.ceil(d / 2)) : 5
     const quiebra = Array.from({ length: muestras - 1 }, (_, i) => (i + 1) / muestras).some((f) => Math.abs(cota(d * f) - cota(0) - (cota(d) - cota(0)) * f) > 0.03)
@@ -720,17 +721,17 @@ export function createCityCore(scene, options = {}) {
     for (let k = 0; k < piezas; k++) {
       const t = (d * k) / piezas,
         end = (d * (k + 1)) / piezas
-      strip(t, end, 0.001, 0.11, 0, 0, 0x60595a)
+      if (!rebaje) strip(t, end, 0.001, 0.11, 0, 0, 0x60595a)
       strip(t, end, 0.004, 0.003, 0.01, 0.41, 0x827a70)
       strip(t, end, 0.004, 0.004, 0.406, 0.43, 0x635d56)
     }
-    if (i % 2 && esPlaza(ring)) {
+    if (rebaje) {
       rebajePlaza(d, p, (a, b, c, e, color) => outBatch.quad(a, b, c, e, stone.set(color)))
       return
     }
     const mier =
       (n.meter > 2200 && n.meter < 2295 && u < -0.8 && n.dist < 8) ||
-      (x === ringside[0] && z === ringside[1])
+      (source[i][0] === ringside[0] && source[i][1] === ringside[1])
     const count = Math.max(1, Math.round(d / (suelto ? (quiebra ? 0.8 : 4) : mier ? 1.5 : 1.35))),
       step = d / count
     for (let k = 0; k < count; k++) {
