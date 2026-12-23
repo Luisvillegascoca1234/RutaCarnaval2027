@@ -1,3 +1,4 @@
+import { CHAPA, MOLDURA } from './materia'
 import { hierro, medido, tinte } from './piezasAyacuchoMercado'
 
 // Ayacucho entre Presidente Montes y La Plata, las dos aceras. Abscisas desde
@@ -239,17 +240,29 @@ const parqueoAyaM = medido(-1.3, 62, (e) => {
   }
   // Segunda planta: oficinas, rendijas y lamas de vidrio.
   for (const [a, b] of [[1.7, 6.7], [7.1, 10]]) banda(a, b, 5.2, 6.5, 0x8a93a0, 'espejo', ocre, 0xcfcabb)
-  for (const [a, b] of [[10.7, 13.9], [14.4, 17.6]]) { e.pano(a, b, 6.02, 6.42, 0x55533f, .016); e.caja(a - .08, b + .08, 5.86, 6, 0, .2, ocre); e.pano(a, b, 2.62, 3.12, 0x55533f, .016); e.caja(a - .08, b + .08, 2.46, 2.6, 0, .2, 0xf0e8c8) }
-  e.pano(7.1, 10, 2.78, 3.22, 0x4b4a44, .016); e.caja(7, 10.1, 2.62, 2.76, 0, .2, 0xf0e8c8)
+  const apaisada = (a, b, y0, y1, alfeizar) => {
+    e.pano(a, b, y0, y1, 0xa9b4b2, .016, 'espejo'); e.pano(a, b, y1 - .12, y1, 0x24221d, .021); e.caja(a - .08, b + .08, y0 - .16, y0 - .02, 0, .2, MOLDURA | alfeizar)
+    e.fino(() => { e.marco(a, b, y0, y1, .05, CHAPA | 0x8d8a7c, .05); for (const s of [.34, .67]) e.pano(a + (b - a) * s - .02, a + (b - a) * s + .02, y0, y1, CHAPA | 0x8d8a7c, .04) })
+  }
+  for (const [a, b] of [[10.7, 13.9], [14.4, 17.6]]) { apaisada(a, b, 6.02, 6.42, ocre); apaisada(a, b, 2.62, 3.12, 0xf0e8c8) }
+  apaisada(7.1, 10, 2.78, 3.22, 0xf0e8c8)
   banda(1.4, 6.8, 2.02, 3.32, 0x6d6a5c, 'cristal', 0xf0e8c8, 0xb7ae8e)
-  const lamas = (a, b, y0, y1, c, sill) => { banda(a, b, y0, y1, c, undefined, sill, tinte(c, 1.5)); e.fino(() => { for (let i = 1; i < 8; i++) e.pano(a, b, y0 + (y1 - y0) * i / 8 - .02, y0 + (y1 - y0) * i / 8 + .02, tinte(c, 1.6), .03) }) }
-  lamas(22.4, 29.8, 4.5, 5.85, 0x5c646e, ocre); lamas(30.5, 37.5, 4.5, 5.85, 0x5c646e, ocre)
-  lamas(46.2, 53.8, 3.9, 5.2, 0x3a7c66, vino); lamas(54.3, 61.5, 3.9, 5.2, 0x3a7c66, vino)
+  // Lamas de vidrio inclinadas sobre el hueco oscuro, que queda abierto abajo.
+  const lamas = (a, b, y0, y1, c, sill) => {
+    e.pano(a, b, y0, y1, 0x1d2421, .012); e.caja(a - .1, b + .1, y0 - .24, y0 - .02, 0, .22, MOLDURA | sill)
+    const n = Math.round((b - a) / 1.22), t = (y1 - y0) * .72 / 6
+    for (let i = 0; i < 6; i++) { const y = y1 - .06 - t * (i + 1); e.cara([[a, y, .085], [b, y, .085], [b, y + t * .86, .03], [a, y + t * .86, .03]], CHAPA | tinte(c, 1.05 + .16 * (i % 3))) }
+    for (let i = 0; i <= n; i++) { const s = a + (b - a) * i / n; e.caja(s - .035, s + .035, y0, y1, .02, .1, CHAPA | tinte(c, .8)) }
+  }
+  lamas(22.4, 29.8, 4.5, 5.85, 0x7f8c98, ocre); lamas(30.5, 37.5, 4.5, 5.85, 0x7f8c98, ocre)
+  lamas(46.2, 53.8, 3.9, 5.2, 0x3f9a78, 0xc98d86); lamas(54.3, 61.5, 3.9, 5.2, 0x3f9a78, 0xc98d86)
   for (const a of [38.35, 39.7]) { e.pano(a, a + 1.05, 5, 5.7, 0x6d6a56, .016); e.ventana(a, a + 1.05, 1.7, 2.3, 0xcfc7ab, { tile: 'cristal', reja: 0xc9c2a8 }) }
   // Puertas de lamas del estacionamiento.
   for (const [a, b, y0, y1] of [[21.2, 22.1, .5, 2.8], [22.5, 25.75, .5, 2.8], [25.95, 29.4, .5, 2.8], [30.5, 31.4, .1, 2.8]]) {
-    e.pano(a, b, y0, y1, 0x6d6551, .016); e.marco(a, b, y0, y1, .07, 0xd8cfb4, .06)
-    for (let y = y0 + .06; y < y1; y += .19) e.pano(a, b, y, y + .115, 0xd8cfb4, .03)
+    const ciega = b - a < 1, n = Math.max(1, Math.round((b - a) / 1.1))
+    e.pano(a, b, y0, y1, ciega ? CHAPA | 0xa89c78 : 0x14130f, .016); e.marco(a, b, y0, y1, .07, CHAPA | 0xd8cfb4, .075)
+    for (let y = y0 + .1; y < y1 - .08; y += .17) e.caja(a, b, y, y + .055, .02, .05, CHAPA | 0xd8cfb4)
+    for (let i = 1; i < n; i++) { const s = a + (b - a) * i / n; e.caja(s - .035, s + .035, y0, y1, .03, .065, CHAPA | 0xcfc5a8) }
   }
   // Rampas a la vista en el hueco abierto.
   for (const y of [2.9, 6.15, 9.75, 13.3]) { e.caja(40.9, 45.9, y, y + .85, -.35, 0, y > 9 ? blanco : crema); e.caja(40.9, 45.9, y, y + .2, -5, -.35, 0xb5ab88) }
@@ -257,7 +270,14 @@ const parqueoAyaM = medido(-1.3, 62, (e) => {
   for (const s of [40.9, 45.6]) e.caja(s, s + .3, 2.9, alto, -.4, 0, s > 42 ? 0xe6d7b0 : crema)
   // Zócalo gris y juntas horizontales del revoque.
   e.pano(-1.3, 21, .04, .92, 0x8b8a88, .018)
-  e.fino(() => { for (const y of [3.55, 4.15, 6.9, 7.35, 10.1, 10.95, 13.75, 14.3, 16.2]) { e.pano(-1.3, 40.9, y - .012, y + .012, y > 8 ? 0xc6c3b9 : 0xb9aa7a, .013); e.pano(45.9, 62, y - .012, y + .012, 0xb67a75, .013) } })
+  // Cada junta es una hendidura en sombra con el canto de abajo al sol, y baja a
+  // pares por los machones.
+  e.fino(() => {
+    const junta = (a, b, y, c) => { e.pano(a, b, y, y + .018, tinte(c, .56), .013); e.pano(a, b, y - .016, y, tinte(c, 1.07), .013) }
+    for (const y of [3.55, 4.15, 6.9, 7.35, 10.1, 10.95, 13.75, 14.3, 16.2]) { junta(-1.3, 40.9, y, y > 8 ? blanco : crema); junta(45.9, 62, y, rosa) }
+    for (const s of [6.98, 14.15, 22.55, 30.3]) for (const d of [-.2, .2]) for (const [y0, y1] of [[4.17, 4.24], [6.55, 6.9], [7.37, 8]]) e.pano(s + d - .009, s + d + .009, y0, y1, tinte(crema, .6), .013)
+    for (const s of [54.05]) for (const d of [-.3, .3]) for (const [y0, y1] of [[2.4, 3.62], [5.25, 6.9]]) e.pano(s + d - .009, s + d + .009, y0, y1, tinte(rosa, .6), .013)
+  })
   // Costado de La Plata por encima de la línea de casas.
   // Desde los 4,5 m de fondo sigue municipalRosaPlaM.
   medido(0, fondo, (m) => { for (const [y0, y1] of filas.slice(1)) { m.pano(20.1, 23.2, y0, y1, 0xa39a80, .016, 'cristal'); m.caja(20, 23.3, y0 - .24, y0 - .02, 0, .2, 0xdcd6c6) } })(e.g.plano(e.X(dentro), -fondo, e.X(-1.3), 0), e.detalle)
