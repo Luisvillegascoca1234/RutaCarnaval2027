@@ -1,6 +1,8 @@
 import { dosAguas, volumen } from './colegiosPiezas'
 import { caja, hoja, recuadro, tinte, vano } from './piezasBolivarEste'
 import { garabato } from './potosiNorteCasas'
+import { plancha } from './generoCalle'
+import { sobreMuro } from './surtidoTiendas'
 import { blanco, cercaMalla, cipresRedondo, chapaRoja, esquinaCurva, granate, hormigon, jardinera, lienzo, menta, nogal, ocre, silleria, sillar, sobre, solado, terreno, tramo, zocaloCuesta } from './piezasHospital'
 
 // Hospital General San Juan de Dios, frente a San Felipe: dos alas en línea
@@ -43,6 +45,11 @@ function alaEsteHosS(g, detalle) {
     label('VIVA', S(5.2), 4.05, .032, .62, .26, 0x4a4648, 0, -.04); label('EL CARNAVAL', S(6.05), 3.62, .034, 1.35, .25, 0x4a4648, 0, .03)
     panel(S(5.8), 5.35, .035, .5, .24, 0x5d7a6e)
     garabato(g, S(10.2), S(11.2), 4.2, 0x6d6a66, .035)
+    // Caseta azul de plancha nervada: dos hojas al frente, costados y techo.
+    const pie = terreno(g, W, 1), k0 = S(14.6), k1 = W + 1.5, km = (k0 + k1) / 2, m = sobreMuro(g), azul = 0x2a55a2
+    for (const [a, b] of [[[k0, 1.606], [km, 1.606]], [[km, 1.606], [k1, 1.606]], [[k0 - .006, .35], [k0 - .006, 1.6]], [[k1 + .006, 1.6], [k1 + .006, .35]]]) for (const [y0, y1] of [[.06, 1.16], [1.16, 2.05]]) plancha(m, a, b, pie + y0, pie + y1, azul, { paso: .15 })
+    for (const y of [.55, 1.6]) m.caja(km, pie + y, 1.65, .3, .05, .03, 0x23262b)
+    m.caja(km + .02, pie + 1.05, 1.655, .07, .09, .035, 0xb9a45a)
     line(2.5, 11.5, 2.5, 3, .1, .12, 0x9a6b52); line(2.4, 7.25, W, 7.3, .2, .03, 0x2c2c2c); line(2.4, 7.4, W, 7.18, .22, .025, 0x2c2c2c)
     ring(S(9.5), 6.45, .07, .13, .13, .04, 0x9d9a94, 12)
     for (const [a0, a1, y0, y1] of [[2.6, 3.4, 7.3, 8.2], [10.5, 11.2, 9.9, 10.6], [14.6, 15.6, 7.3, 7.9]]) for (let k = 0; k < 6; k++) panel(S(a0) + g.r() * (S(a1) - S(a0)), y0 + g.r() * (y1 - y0), .012, .3 + g.r() * .4, .1 + g.r() * .2, 0xd6cdbd)
