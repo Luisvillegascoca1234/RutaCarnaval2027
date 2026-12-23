@@ -178,7 +178,7 @@ function quioscos(g,detalle){
   if(!detalle){
     box(W/2,H-.077,-1.3,W,.107,4.13,0xc1afa1,.056)
     band(H-.192,.143,.564,0x9e988a)
-    if(p.feria){
+    if(p.quiosco){
       box(W/2,H+1.147,-3.913,W-.101,3.185,2.042,0xf1e7cd)
       box(W/2,H+2.739,-3.73,W,.112,3.231,0x887968,.161)
     }
@@ -191,7 +191,7 @@ function quioscos(g,detalle){
       box(x,H/2,.034,b-.021,H-.132,.151,chapa)
       panel(x,1.349,.125,b-.117,2.384,abiertoHoy?0xe6d7c6:c,abiertoHoy?(p.instrumentos?'madera':id%3?'abarrotes':'ropa'):'cortinaMetal')
       panel(x,H-.432,.126,b-.056,.535,c,'metal')
-      if(p.feria)panel(x,H+1.201,-2.871,b*.532,1.557,0xad9b85,'madera')
+      if(p.quiosco)panel(x,H+1.201,-2.871,b*.532,1.557,0xad9b85,'madera')
       box(x-b/2+.021,H/2,.161,.06,H-.06,.144,chapa)
       if(abiertoHoy){
         const lona=[0xe7e0d7,0x4a608b,0xa34d3c,0x29669b,0x8c6050][id%5]
@@ -219,8 +219,8 @@ function quioscos(g,detalle){
           box(a,1.916,.27,.078,.422,.051,0xa47348)
         }
       }else{
-        panel(x,1.773,.245,b*.771,.842,cal,p.feria?'afiches':id%2?'repuestos':'ropa')
-        if(p.feria&&id===11) {
+        panel(x,1.773,.245,b*.771,.842,cal,p.quiosco?'afiches':id%2?'repuestos':'ropa')
+        if(p.quiosco&&id===11) {
           panel(x,2.109,1.142,b,.409,cal)
           label('MEDICINA NATURAL',x,2.188,1.156,b*.93,.157,0x39865d)
           label('SUMAJ JAMPY',x,2.027,1.156,b*.741,.136,nogal)
