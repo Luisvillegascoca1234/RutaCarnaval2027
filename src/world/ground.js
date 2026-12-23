@@ -117,7 +117,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
   const comunes = { streetMap: { value: mask }, granules: { value: grain }, plano: { value: plano }, rumbos: { value: rumbos } }
   preparar(ground, CALZADA, { ...comunes, muestra: { value: muestraCalzada() } }, 'calzada-3')
   // La acera trae su muestra en `map`: necesita las coordenadas de sus piezas.
-  preparar(sidewalk, ACERA, comunes, 'acera-3')
+  preparar(sidewalk, ACERA, comunes, 'acera-4')
   return mask
 }
 
@@ -251,8 +251,11 @@ const ACERA = `
         vec3 suelo=vColor.rgb*relieve;
         if(vaciado){
           // Cada vecino vació su tramo: el tono cambia cada varios paños.
-          suelo*=.9+.2*azar(vec2(floor(losa.x/7.),7.)).x+.05*(suerte.z-.5);
-          float rojo=0.;
+          vec3 vecino=azar(vec2(floor(losa.x/7.),7.)),obra=azar(losa+37.);
+          suelo*=.9+.2*vecino.x+.05*(suerte.z-.5);
+          float rojo=0.,cana=max(fwidth(vMapUv.y),.004);
+          // Alguna losa partida de lado a lado.
+          if(obra.z>.87)suelo*=1.-.5*max(0.,1.-abs(en.y-.5+(en.x-.5)*(obra.x-.5)*1.6+.09*(pinta.r+costra.b-1.))/cana)*min(1.,.005/cana);
           if(tipo==5.)rojo=step(en.y,.19)*step(losa.y,.5);
           else if(tipo>5.5&&mod(losa.x+losa.y,2.)>.5&&(tipo<6.5||losa.y<.5)){
             // Paño teñido con su marco de cemento y la ranura de la llana alrededor.
@@ -260,6 +263,18 @@ const ACERA = `
             float dentro=min(d.x/max(aa.x,.012),d.y/max(aa.y,.012));
             rojo=clamp(dentro+.5,0.,1.);
             suelo*=1.-.3*max(0.,1.-abs(dentro))*min(1.,.012/aa.x);
+            // Vecinos que rehicieron su tramo sin teñirlo, paños nuevos, desteñidos o a medio tapar.
+            // Los del mercado se conservan mejor.
+            float falta=tipo<6.5?.35:1.;
+            if(vecino.y<.13*falta||obra.x<.1*falta){rojo=0.;suelo*=.86+.3*obra.y;}
+            else{
+              rojo*=mix(1.,.3+.4*obra.y,step(obra.x,.42*falta));
+              if(obra.y>.86+.08*step(tipo,6.5)){
+                float tapa=smoothstep(-cana,cana,en.y-.35-.3*obra.x+(en.x-.5)*(obra.z-.5)*1.1+.05*(grit-.5));
+                rojo*=tapa;
+                suelo*=mix(.84+.3*obra.z,1.,tapa);
+              }
+            }
           }
           suelo=mix(suelo,vec3(.225,.088,.073)*relieve,rojo*(.5+.4*grit));
         }else{

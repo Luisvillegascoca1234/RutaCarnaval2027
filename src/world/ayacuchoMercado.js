@@ -58,7 +58,7 @@ export const ayacuchoMercado = [
       casa(8, 'marshelAyaM', 6.5, 0xf0f0eb, llano),
       casa(8, 'hidalgoAyaM', 20, 0xdcc8c4, llano),
       casa(20, 'novedadesAyaM', 9, 0xe8f0eb, llano),
-    ], { aparcar: [], postes: [29.8, 62], baldosas: true }),
+    ], { aparcar: [], postes: [29.8, 62] }),
   ),
   ...cuadra(aya, montes, plata,
     // Acera norte: edificio Cóndor, casona de Tigo, edificio público, Centro

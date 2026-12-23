@@ -30,8 +30,8 @@ export class Estampas {
   color = new T.Color()
   cara(pieza, puntos, uv, color) {
     const { p, u, c, i } = this.capas[CAPA[pieza]], n = p.length / 3, y = ALTO[CAPA[pieza]], { r, g, b } = this.color.set(color)
-    puntos.forEach(([x, z, alto = y], k) => {
-      p.push(x, alto, z)
+    puntos.forEach(([x, z, h], k) => {
+      p.push(x, h ?? this.cota ?? y, z)
       u.push(...uv[k])
       c.push(r, g, b)
     })
@@ -42,7 +42,8 @@ export class Estampas {
   }
   // giro: atan2(dx, dz) del lado largo. ancho y largo en metros. sesgo: metros que se
   // adelanta un costado en cada punta, para que los cortes no salgan todos a escuadra.
-  poner(pieza, x, z, giro, ancho, largo, color = 0xffffff, [antes, luego] = [0, 0]) {
+  // trozo: qué parte del dibujo toma a lo largo; sin las puntas, varias piezas empalman.
+  poner(pieza, x, z, giro, ancho, largo, color = 0xffffff, [antes, luego] = [0, 0], [t0, t1] = [0, 1]) {
     const u = Math.cos(giro), v = Math.sin(giro), [a, b, w, h] = casilla[pieza], q = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
     this.cara(
       pieza,
@@ -50,9 +51,15 @@ export class Estampas {
         const l = (j * largo + i * (j < 0 ? antes : luego)) / 2
         return [x + (i * u * ancho) / 2 + l * v, z + l * u - (i * v * ancho) / 2]
       }),
-      q.map(([i, j]) => [(a + 0.5 + ((i + 1) / 2) * (w - 1)) / LADO, 1 - (b + 0.5 + ((1 - j) / 2) * (h - 1)) / FONDO]),
+      q.map(([i, j]) => [(a + 0.5 + ((i + 1) / 2) * (w - 1)) / LADO, 1 - (b + 0.5 + (1 - (j < 0 ? t0 : t1)) * (h - 1)) / FONDO]),
       color,
     )
+  }
+  // Lo mismo sobre la acera: tapas de medidores, tierra de los árboles.
+  enAcera(...datos) {
+    this.cota = 0.135
+    this.poner(...datos)
+    this.cota = null
   }
   // De p a q con el ancho dado, centrada en la línea. desde: metros de avance de la pieza.
   cinta(pieza, [x, z], [a, b], ancho, color = 0xffffff, desde = 0) {
@@ -69,6 +76,12 @@ export class Estampas {
       const [x, z] = linea[i - 1], [a, b] = linea[i], [p, q] = lado[i - 1], [u, v] = lado[i], d = Math.hypot(a - x, b - z)
       this.banda(pieza, [[x - p, z - q], [a - u, b - v], [a + u, b + v], [x + p, z + q]], desde, (desde += d), color)
     }
+  }
+  // Rampa de garaje: cuña de cemento al pie del bordillo. (u, v) apunta a la calzada.
+  rampa([x, z], [u, v], ancho, fondo = 0.5, color = 0xd8d2c6) {
+    const m = ancho / 2, q = (t, f, h) => [x - v * t + u * f, z + u * t + v * f, h], alto = 0.122, pie = 0.012
+    this.banda(BADEN, [q(-m, 0, alto), q(m, 0, alto), q(m + 0.12, fondo, pie), q(-m - 0.12, fondo, pie)], 0.4, 0.4 + ancho, color)
+    for (const k of [-1, 1]) this.banda(BADEN, [q(k * m, 0, alto), q(k * (m + 0.12), fondo, pie), q(k * (m + 0.14), 0, pie), q(k * m, 0, alto)], 1, 1.5, 0xaaa59b)
   }
   // Cuatro puntos: el canto cercano de principio a fin y el lejano de fin a principio.
   banda(pieza, puntos, s, t, color = 0xffffff) {

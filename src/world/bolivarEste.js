@@ -25,7 +25,7 @@ export const bolivarEste = [
       casa(19.9, 'arqueriaPoliciaBolE', 6.25, verde, liso),
       casa(28.1, 'felccBolE', 7.75, verde, liso),
       casa(3.26, 'gobernacionBolE', 10.93, 0xb1b1a8, { ...liso, sinPlaca: true }),
-    ], { aparcar: [], postes: [3.3, 24, 44.3, 61.7, 77.7], pintados: [0, 1, 2, 3, 4], baldosas: true }),
+    ], { aparcar: [], postes: [3.3, 24, 44.3, 61.7, 77.7], pintados: [0, 1, 2, 3, 4] }),
     // Acera sur: casona de Maukas, muro de alero de calamina, tienda
     // Porvenir, Viva y Tigo, la casa blanca y el BCP (se conserva).
     acera(-1156.2, 1217.02, [
@@ -34,7 +34,7 @@ export const bolivarEste = [
       casa(17.1, 'porvenirBolE', 7.1, 0xcaa19b, liso),
       casa(7.2, 'vivaTigoBolE', 6.4, 0xf0eee8, liso),
       casa(9.5, 'boutiqueBolE', 8.5, 0xf2f0ea, liso),
-    ], { retorno: 'fin', conservar: 1, aparcar: [], arboles: [63.4, 70.2, 81.8], poda: true, postes: [37.4], baldosas: true }),
+    ], { retorno: 'fin', conservar: 1, aparcar: [], arboles: [63.4, 70.2, 81.8], poda: true, postes: [37.4] }),
   ),
   ...cuadra(bol, cam, wash,
     // Acera norte: torre de Bravo's Pizza y del 948, casas de una y dos
@@ -49,7 +49,7 @@ export const bolivarEste = [
       casa(2.2, 'wkmBolE', 3.5, 0xe0d6c4, { ...liso, ...propia }),
       casa(11.5, 'mostazaBolE', 6.5, 0xdcb865, liso),
       casa(14.9, 'naranjaBolE', 9, 0xe59a58, liso),
-    ], { aparcar: [], postes: [22.7, 43, 82.5], pintados: [1], baldosas: true }),
+    ], { aparcar: [], postes: [22.7, 43, 82.5], pintados: [1] }),
     // Acera sur: esquina crema de Camacho, casas de dos plantas, L'Hexagone,
     // la tira de puertas y la casona del portal de piedra de Washington.
     acera(-1247.74, 1188.67, [
@@ -63,7 +63,7 @@ export const bolivarEste = [
       casa(2.55, 'portonGarajeBolE', 3, 0xe9e2d2, liso),
       casa(11.2, 'tiraPuertasBolE', 3.3, 0xefece4, { ...liso, ...propia }),
       casa(16.55, 'casonaArcoBolE', 3.9, 0xe4c68a, { ...liso, ...propia }),
-    ], { aparcar: [], postes: [9.2, 48.5, 84.9], baldosas: true }),
+    ], { aparcar: [], postes: [9.2, 48.5, 84.9] }),
   ),
   ...cuadra(wash, bol, 'SUCRE',
     // Acera este: costado de Maukas, El Ciudadano, la agencia, la casa del
@@ -76,7 +76,7 @@ export const bolivarEste = [
       casa(16.8, 'rojaRosaBolE', 5.4, 0xe6cbc6, liso),
       casa(13, 'ladrilloFranjasBolE', 9.1, 0xefe8d3, liso),
       casa(11.6, 'casonaRojaBolE', 5.4, 0xb9605a, { ...liso, ...propia }),
-    ], { aparcar: [27.5, 40, 53, 72], postes: [19, 50.4, 83.1], baldosas: true }),
+    ], { aparcar: [27.5, 40, 53, 72], postes: [19, 50.4, 83.1] }),
     // Acera oeste: casona ocre de la esquina, casa de alero pardo, aletas,
     // edificio de celosías, La Razón, SOBODAYCO y la esquina turquesa.
     acera(-1166.43, 1214.15, [
@@ -89,7 +89,7 @@ export const bolivarEste = [
       casa(13.7, 'sobodaycoBolE', 6.9, 0xd9975f, { ...liso, ...propia }),
       casa(8.9, 'balconRojoBolE', 9.7, 0xe9d3c6, liso),
       casa(13.1, 'tealEsquinaBolE', 7.85, 0x5f9388, liso),
-    ], { aparcar: [], postes: [2, 43.4], baldosas: true }),
+    ], { aparcar: [], postes: [2, 43.4] }),
   ),
   ...cuadra(cam, 'ADOLFO MIER', bol,
     // Acera este de Camacho: la funeraria de la esquina de Mier, la casa de

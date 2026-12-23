@@ -57,13 +57,57 @@ export function enLinea(puntos, s) {
   return { x: x + dx * s, z: z + dz * s, dx, dz }
 }
 
+// El plano trae calles que se cruzan sin compartir punto, como Bolívar y 6 de Octubre: aquí
+// se les pone, o ni las ruedas ni el asfalto sabrían que hay un cruce. Las sendas sin nombre
+// de las plazas y el paso a desnivel no cortan ninguna calle.
+function conCruces(roads) {
+  const vias = roads.map(([nombre, tipo, p]) => [nombre, tipo, p]), nuevos = new Map(), celdas = new Map()
+  vias.forEach(([nombre, , p], r) => {
+    if (nombre && !nombre.startsWith('Paso a Desnivel')) for (let i = 1; i < p.length; i++) {
+      const [x, z] = p[i - 1], [a, b] = p[i], s = { r, i, x, z, dx: a - x, dz: b - z, L: hypot(a - x, b - z) }
+      for (let u = Math.floor(min(x, a) / G); u <= Math.floor(max(x, a) / G); u++)
+        for (let v = Math.floor(min(z, b) / G); v <= Math.floor(max(z, b) / G); v++) {
+          const k = clave(u, v)
+          celdas.has(k) ? celdas.get(k).push(s) : celdas.set(k, [s])
+        }
+    }
+  })
+  const punta = (o, t) => (t < 0.6 ? vias[o.r][2][o.i - 1] : t > o.L - 0.6 ? vias[o.r][2][o.i] : null)
+  const poner = (o, t, q) => nuevos.has(o.r) ? nuevos.get(o.r).push([o.i, t, q]) : nuevos.set(o.r, [[o.i, t, q]])
+  for (const [k, l] of celdas) l.forEach((a, n) => {
+    for (let m = n + 1; m < l.length; m++) {
+      const b = l[m], c = a.dx * b.dz - a.dz * b.dx
+      if (a.r === b.r || abs(c) < 0.2 * a.L * b.L) continue
+      const s = (((b.x - a.x) * b.dz - (b.z - a.z) * b.dx) / c) * a.L, t = (((b.x - a.x) * a.dz - (b.z - a.z) * a.dx) / c) * b.L
+      if (s < -0.6 || t < -0.6 || s > a.L + 0.6 || t > b.L + 0.6) continue
+      const x = a.x + (a.dx * s) / a.L, z = a.z + (a.dz * s) / a.L, pa = punta(a, s), pb = punta(b, t)
+      if ((pa && pb) || clave(Math.floor(x / G), Math.floor(z / G)) !== k) continue
+      const q = pa || pb || [x, z]
+      if (!pa) poner(a, s, q)
+      if (!pb) poner(b, t, q)
+    }
+  })
+  for (const [r, l] of nuevos) {
+    const p = [...vias[r][2]]
+    for (const [i, , q] of l.sort((a, b) => b[0] - a[0] || b[1] - a[1])) if (!p.includes(q)) p.splice(i, 0, q)
+    vias[r][2] = p
+  }
+  // Las vueltas sin nombre son el contorno de una plaza o un estacionamiento, no una calle.
+  return vias.filter(([nombre, , p]) => {
+    if (nombre) return true
+    const largo = p.reduce((t, q, i) => t + (i ? hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0)
+    return hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) > 0.4 * largo
+  })
+}
+
 let hecha = null
 export function red() {
   if (hecha) return hecha
+  const calles = conCruces(data.roads)
   const id = ([x, z]) => Math.round(x * 5) + ',' + Math.round(z * 5), grado = new Map()
-  for (const [, , p] of data.roads) p.forEach((q, i) => grado.set(id(q), (grado.get(id(q)) || 0) + (i && i < p.length - 1 ? 2 : 1)))
+  for (const [, , p] of calles) p.forEach((q, i) => grado.set(id(q), (grado.get(id(q)) || 0) + (i && i < p.length - 1 ? 2 : 1)))
   const bordes = indiceDeBordillos(), arcos = [], nudos = new Map()
-  for (const [nombre, tipo, p] of data.roads) {
+  for (const [nombre, tipo, p] of calles) {
     let desde = 0
     for (let i = 1; i < p.length; i++) {
       if (i < p.length - 1 && grado.get(id(p[i])) < 3) continue
@@ -157,6 +201,27 @@ export function paralela({ puntos, largo, bocas, centro }, d, sobra = 0) {
     const p = enLinea(puntos, t), k = p.x - p.dz * (centro + d)
     return [k, p.z + p.dx * (centro + d)]
   })
+}
+
+// La cuadra entre sus dos bocas, con las medidas que piden las funciones de uso.js.
+export function cuadra(arco) {
+  const L = arco.largo - arco.bocas[0] - arco.bocas[1], { dx, dz } = enLinea(arco.puntos, arco.largo / 2)
+  return {
+    L, semi: arco.semi, giro: Math.atan2(dx, dz), semilla: abs(Math.round(arco.puntos[0][0] * 131 + arco.puntos[0][1] * 17)),
+    punto: (s, d) => {
+      const p = enLinea(arco.puntos, arco.bocas[0] + s)
+      return [p.x - p.dz * (arco.centro + d), p.z + p.dx * (arco.centro + d)]
+    },
+  }
+}
+
+// La entrada a una calle desde el cruce más cercano a (x, z), saliendo con ese rumbo en
+// grados: s crece desde la boca hacia dentro de la calle.
+export function boca(x, z, rumbo) {
+  const n = red().nudos.filter((q) => q.brazos.length > 2).reduce((a, b) => (hypot(b.x - x, b.z - z) < hypot(a.x - x, a.z - z) ? b : a))
+  const g = (rumbo * Math.PI) / 180, b = n.brazos.reduce((a, o) => (o.dx * Math.sin(g) - o.dz * Math.cos(g) > a.dx * Math.sin(g) - a.dz * Math.cos(g) ? o : a))
+  const c = cuadra(b.arco)
+  return b.fin ? { ...c, giro: c.giro + Math.PI, punto: (s, d) => c.punto(c.L - s, -d) } : c
 }
 
 // Por dónde cruza una rueda de un brazo a otro: sigue recta o gira cortando la esquina.

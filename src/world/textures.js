@@ -370,9 +370,11 @@ export function createStreetSurface(scene, marcasCentro) {
   for (let m = 31; m < 2830; m += 49 + r() * 33) {
     const { left, right } = profileAt(m)
     if ((m > 2190 && m < 2216) || (m > 2287 && m < 2308)) continue
-    const s = r() > 0.5 ? -1 : 1
+    const s = r() > 0.5 ? -1 : 1, tapa = r() > 0.41 && [r() * 8, r() * 6]
+    // De la Villarroel a La Plata los pone rutaEste.js en su sitio.
+    if (m > 200 && m < 2106) continue
     stamp(7, m, s * ((s > 0 ? left : right) - 0.42), 0.369, 0.749)
-    if (r() > 0.41) stamp(6, m + r() * 8, s * 1.14, 1.02, 1.02, 0xffffff, r() * 6)
+    if (tapa) stamp(6, m + tapa[0], s * 1.14, 1.02, 1.02, 0xffffff, tapa[1])
   }
   for (const [start, count, step, angle] of plazaBays) {
     for (let i = 0; i <= count; i++) {

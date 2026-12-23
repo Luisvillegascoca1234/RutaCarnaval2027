@@ -22,7 +22,7 @@ export const mercadoLopez = [
       nave(32.9, 'alaNorteWashMLop', 5.3),
       propio(11.1, 'portadaWashMLop', 7.65, crema),
       nave(37.4, 'alaSurWashMLop', 5.3),
-    ], { aparcar: [], postes: [28.5, 63.8], baldosas: true }),
+    ], { aparcar: [], postes: [28.5, 63.8] }),
   ),
   ...cuadra('AYACUCHO', 'WASHINGTON', 'PRESIDENTE MONTES',
     // Acera norte: las dos alas y la portada del mercado, el callejón de
@@ -35,7 +35,7 @@ export const mercadoLopez = [
       propio(10.1, 'edificioBlancoMLop', 12.5, 0xe6e2d5),
       propio(6.4, 'iglesiaDomingoMLop', 21, 0xcdb489),
       predio(7.3, 'bancoSolMLop', 9, 0xdcab62, [], { ...base, sinPlaca: false, nivelar: true, customRoof: false }),
-    ], { aparcar: [], arboles: [12.2, 16.9, 39.8, 52.8], copas: ['bare', 'bare', 'bare', 'bare'], postes: [36, 57.8], baldosas: true }),
+    ], { aparcar: [], arboles: [12.2, 16.9, 39.8, 52.8], copas: ['bare', 'bare', 'bare', 'bare'], postes: [36, 57.8] }),
   ),
   ...cuadra('COCHABAMBA', 'WASHINGTON', 'PRESIDENTE MONTES',
     // Acera sur: cierre de la esquina curva, alas y portada del mercado, boca
@@ -48,6 +48,6 @@ export const mercadoLopez = [
       propio(8.1, 'callejonCochaMLop', 3.1, 0x8a8279),
       propio(14.7, 'casaBeigeMLop', 6.25, 0xd2c6ac),
       predio(8.6, 'casaRepublicanaMLop', 7.8, 0xf1ead8, [], { ...base, sinPlaca: false, nivelar: true, customRoof: false }),
-    ], { aparcar: [], postes: [3.9, 51.5], pintados: [0, 1], baldosas: true }),
+    ], { aparcar: [], postes: [3.9, 51.5], pintados: [0, 1] }),
   ),
 ]

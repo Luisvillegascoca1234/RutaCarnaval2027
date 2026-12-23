@@ -32,6 +32,7 @@ import { islaEstacion, solarEstacion } from './playaEstacion'
 import { esUnion, esRancheria, esFaro } from './bordeOeste'
 import data, { recorteInicial } from './startBlocks'
 import { facades, masonrySurface } from './textures'
+import { bordilloAmarillo } from './pisos/rutaEste'
 import { muestraAcera } from './pisos/muestras'
 import { hueco, losaPorFrentes, mallaAceras } from './pisos/aceras'
 import { CUNETA, Estampas } from './pisos/pintura'
@@ -581,6 +582,9 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
   if (seed % 9 === 0) {
     const pos = pt(s - 1, 0, 1.34)
     plantar(models, pos[0], pos[2], 4.1, 'copa')
+    // Cuadro de tierra con su marco de cemento.
+    box(s - 1, 0.13, 1.34, 0.96, 0.016, 0.96, 0x8f897e)
+    box(s - 1, 0.14, 1.34, 0.78, 0.012, 0.78, 0x5d4c3c)
   }
 }
 
@@ -895,8 +899,12 @@ export function createCityCore(scene, options = {}) {
       step = d / count
     for (let k = 0; k < count; k++) {
       const t = k * step,
-        end = t + step - 0.011
-      const yellow = suelto
+        end = t + step - 0.011,
+        f = (k + 0.5) / count,
+        amarillo = bordilloAmarillo(x + (a - x) * f, z + (b - z) * f)
+      const yellow = amarillo != null
+        ? amarillo
+        : suelto
         ? false
         : isCentro
         ? !curva && (
