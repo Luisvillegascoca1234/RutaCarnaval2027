@@ -1,4 +1,5 @@
 import { rotonda } from '../esquinaCircular'
+import { escalonar } from '../escalonar'
 import { tinte } from '../mierPetotPiezas'
 
 // Esquina de planta curva. p.v son bandas de arriba abajo separadas por
@@ -11,17 +12,18 @@ export const curva = (v) => v.trim().split(/\s+/).map((t) => {
 })
 export function curvaSe(g, detalle) {
   const { paño, pasos, punto, losa } = rotonda(g), W = Math.hypot(punto(1)[0] - punto(0)[0], punto(1)[1] - punto(0)[1])
-  for (const [[y0, y1, a = 0, b = pasos], c, o] of curva(g.p.v)) {
-    const y = (y0 + y1) / 2, h = y1 - y0
+  const bandas = curva(g.p.v), fondos = escalonar(bandas.map(([[y0, y1, a = 0, b = pasos], , o]) => (!o || o === 'l' ? [a, b, y0, y1] : null)), .012)
+  for (const [k, [[y0, y1, a = 0, b = pasos], c, o]] of bandas.entries()) {
+    const y = (y0 + y1) / 2, h = y1 - y0, d = fondos[k]
     if (o === 'v') { if (!detalle) losa(y0, h, a || .4, c); continue }
     for (let i = a; i < b; i++) {
       const l = paño(i)
       if (!detalle) {
-        if (o === 'l') l.mosaico(W / 2, y, .012, W + .01, h, c, 'ladrillo', 1.9, 1.9)
+        if (o === 'l') l.mosaico(W / 2, y, d, W + .01, h, c, 'ladrillo', 1.9, 1.9)
         else if (o === 'w') l.panel(W / 2, y, .02, W, h, 0xffffff, i % 3 ? 'visillo' : 'cristal')
         else if (o === 'c') l.panel(W / 2, y, .02, W, h, c, 'cortinaMetal')
         else if (o === 't') l.panel(W / 2, y, .02, W, h, 0xffffff, 'abarrotes')
-        else l.panel(W / 2, y, .012, W + .01, h, c, 'cemento')
+        else l.panel(W / 2, y, d, W + .01, h, c, 'cemento')
       } else if (o === 'w') {
         for (const t of [0, .7, 1]) l.panel(W / 2, y0 + h * t, .05, W, .06, c)
         l.panel(0, y, .05, .06, h, c)

@@ -65,7 +65,7 @@ function casonaCochabamba(g,detalle){
   const {W,H,p,band,box,panel}=g
   const n=p.ejes||1,b=W/n
   if(!detalle){
-    band(.66,1.058,.039,0x93836e)
+    band(.66,1.058,.033,0x93836e)
     band(4.181,.153,.211,ceniza)
     for(let i=0;i<=n;i++){
       const x=.161+(W-.322)*i/n

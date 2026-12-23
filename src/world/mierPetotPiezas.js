@@ -1,4 +1,5 @@
 import { medianeras } from './medianeras'
+import { escalonar } from './escalonar'
 import { Color } from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
@@ -479,9 +480,10 @@ const dibujos = {
 export function casaMierO(g, detalle) {
   const { W, H, p, panel, mosaico, box, label, lamp, round, frame, line } = g
   if (!detalle) {
-    for (const [f0, f1, y0, y1, c, t, sw = 2.1, sh = 1.05] of p.pinta || []) {
+    const fondos = escalonar((p.pinta || []).map(([f0, f1, y0, y1]) => [f0 * W, f1 * W, y0, y1]), .01)
+    for (const [i, [f0, f1, y0, y1, c, t, sw = 2.1, sh = 1.05]] of (p.pinta || []).entries()) {
       const x = (f0 + f1) / 2 * W, b = (f1 - f0) * W
-      t ? mosaico(x, (y0 + y1) / 2, .007, b, y1 - y0, c, t, sw, sh) : panel(x, (y0 + y1) / 2, .007, b, y1 - y0, c)
+      t ? mosaico(x, (y0 + y1) / 2, fondos[i], b, y1 - y0, c, t, sw, sh) : panel(x, (y0 + y1) / 2, fondos[i], b, y1 - y0, c)
     }
     for (const [f, ancho, c, sale = .14] of p.pilastras || []) box(f * W, H / 2, sale / 2, ancho, H, sale, c)
     for (const [y, h, c, sale = .14] of p.bandas || []) g.band(y, h, sale, c)

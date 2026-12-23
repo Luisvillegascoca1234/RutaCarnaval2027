@@ -148,12 +148,12 @@ function muro(g, detalle, a0, a1, y0, F, H, n, o, color, r) {
     }
   } else if (o.m === 'a' || o.m === 'z' || o.m === 'g') {
     const manchas = o.m === 'a' ? [0x9b7f61, 0xc4ab8b, 0x8b7056] : o.m === 'z' ? [0xa68767, 0xb89b79] : [0x9c968b, 0xc1bbb0]
-    for (let k = 0, t = round(b * (o.m === 'g' ? .7 : 1.5)); k < t; k++) remiendo(g, a0 + .5 + (b - 1) * r(), F + .2 + (H - F - .5) * r(), .5 + r(), .3 + .6 * r(), elige(r, manchas), .015 + .001 * (k % 4), k * 5)
+    for (let k = 0, t = round(b * (o.m === 'g' ? .7 : 1.5)); k < t; k++) remiendo(g, a0 + .5 + (b - 1) * r(), F + .2 + (H - F - .5) * r(), .5 + r(), .3 + .6 * r(), elige(r, manchas), .021 + .001 * (k % 4), k * 5)
   } else if (o.m === 'r') {
     // Churretes bajo el alero y revoque caído junto al suelo.
     for (let k = 0, t = round(b * .8 * r()); k < t; k++) {
       const pie = r() < .6
-      remiendo(g, a0 + .5 + (b - 1) * r(), pie ? F + .1 + .5 * r() : H - .3 - .5 * r(), .4 + .8 * r(), .2 + .4 * r(), pie ? elige(r, [0xa68767, 0x9c8f7c, tinte(color, .8)]) : tinte(color, .86), .015 + .001 * (k % 4), k * 5)
+      remiendo(g, a0 + .5 + (b - 1) * r(), pie ? F + .1 + .5 * r() : H - .3 - .5 * r(), .4 + .8 * r(), .2 + .4 * r(), pie ? elige(r, [0xa68767, 0x9c8f7c, tinte(color, .8)]) : tinte(color, .86), .021 + .001 * (k % 4), k * 5)
     }
   }
 }

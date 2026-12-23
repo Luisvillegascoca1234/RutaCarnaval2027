@@ -357,11 +357,11 @@ export function casaNe(g, detalle) {
     else if (muro) {
       // Cerramiento sin casa: muro de doble cara con su albardilla.
       prisma(g, 0, W, 0, alto, -.02, -.24, tinte(colorBaseJ, .92))
-      lienzo(g, 0, W, 0, alto, tipo, colorBaseJ, .004)
+      lienzo(g, 0, W, 0, alto, tipo, colorBaseJ, -.004)
       if (tipo === 'T') { caidos(g, 0, W, alto, p.color, .008); box(W / 2, alto + .05, -.12, W, .12, .42, 0x8b765c) }
       if (tipo === 'M' || tipo === 'U') box(W / 2, alto + .03, -.12, W, .07, .32, hormigon)
     } else {
-      lienzo(g, 0, W, 0, o.vuelo ? o.vuelo[0] : H, tipo, p.color, .006)
+      lienzo(g, 0, W, 0, o.vuelo ? o.vuelo[0] : H, tipo, p.color, tipo === 'A' ? 0 : .006)
       if (tipo === 'A') caidos(g, 0, W, H, p.color, .009)
     }
   } else if (tipo === 'Z') {
