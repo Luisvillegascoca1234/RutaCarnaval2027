@@ -271,25 +271,26 @@ export function railway(track) {
     .reverse()
     .map(([x, y, k]) => [-x, y, k])
     .concat(half)
-  const makeSegment = (i, d) => {
+  const buildPiece = (pts, segAngles, i, d, tileOverride = null, y0 = 0, y1 = 0) => {
     const positions = [],
       colors = [],
       indices = [],
       uv = []
     const count = section.length
-    const from = i === 1 ? 0 : Math.tan((angles[i] - angles[i - 1]) * 0.5)
-    const to = i === track.length - 1 ? 0 : Math.tan((angles[i] - angles[i + 1]) * 0.5)
+    const from = i === 1 ? 0 : Math.tan((segAngles[i] - segAngles[i - 1]) * 0.5)
+    const to = i === pts.length - 1 ? 0 : Math.tan((segAngles[i] - segAngles[i + 1]) * 0.5)
     const pieces = Math.max(1, Math.round(d / 14))
     for (let j = 0; j < pieces; j++) {
       const t = (j + 0.5) / pieces
-      const z = track[i - 1][1] * (1 - t) + track[i][1] * t
-      const tile = surfaceAt(i, z, j)
+      const z = pts[i - 1][1] * (1 - t) + pts[i][1] * t
+      const tile = tileOverride ?? surfaceAt(i, z, j)
       const start = positions.length / 3
       for (let row = 0; row < 2; row++) {
         const q = (j + row) / pieces
         const offset = q === 0 ? from : q === 1 ? to : 0
+        const dy = y0 + (y1 - y0) * q
         for (const [x, y, shade] of section) {
-          positions.push(x, y, d * (q - 0.5) + x * offset)
+          positions.push(x, y + dy, d * (q - 0.5) + x * offset)
           colors.push(shade, shade, shade)
           uv.push((tile + 0.5 + (x * scale) / width) / 4, row)
         }
@@ -308,6 +309,11 @@ export function railway(track) {
     const mesh = new T.Mesh(g, material)
     mesh.receiveShadow = true
     return mesh
+  }
+  const makeSegment = (i, d) => buildPiece(track, angles, i, d)
+  makeSegment.segment = (pts, i, d, { tile = 0, y0 = 0, y1 = 0 } = {}) => {
+    const segAngles = pts.map(([x, z], k) => (k ? Math.atan2(x - pts[k - 1][0], z - pts[k - 1][1]) : 0))
+    return buildPiece(pts, segAngles, i, d, tile, y0, y1)
   }
   makeSegment.dispose = () => {
     tex.dispose()

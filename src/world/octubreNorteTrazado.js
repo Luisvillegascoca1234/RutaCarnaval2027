@@ -249,7 +249,7 @@ export function ajustarOctubreNorte(align, bisel) {
 // El predio deportivo ocupa el fondo de la manzana. El eje de la cancha
 // gira unos 6° respecto a la avenida, como en OSM way 93271208.
 export function enRoyal(x, z) {
-  if (x < -575 || x > -437 || z < -338 || z > -193) return false
+  if (x < -575 || x > -437 || z < -338 || z > -186) return false
   const a = x + 488.943,
     b = z + 313.192
   const oeste = -0.99858 * a - 0.05319 * b,
@@ -260,7 +260,7 @@ export function enRoyal(x, z) {
     x > -490 &&
     z > -264 &&
     x + 0.1575 * (z + 194.68) < -452.41 &&
-    z < -194.68 + 0.1432 * (x + 452.41)
+    z < -187.5 + 0.1256 * (x + 452.41)
   )
 }
 

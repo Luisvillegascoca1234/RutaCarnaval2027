@@ -179,3 +179,80 @@ Medidas en metros (entre muros / calzada). «Sin cambio» indica cuadras que ya 
 | Tarapacá – Este | 16,3 / 10,0 | ~14,4 / 9,5 | 14,4 / 9,5 | Descarta 18–19 m por aceras elevadas; Bing z19 + Esri 2025 + SV `3PMd1s4B40J_rb7eX41jkw` |
 
 En Velasco Galvarro – Av. 6 de Agosto, la distancia entre los frentes fijos de quioscos se midió directamente en la ortofoto (11,0 m); el reparto entre calzada libre (7,4 m) y aceras (1,8 m por lado) bajo las lonas y el ancho del pasillo entre puestos del juego se estimaron a partir de la panorámica `EewR9lo8q4jtHzW3dXwLqw` y las cuadras contiguas.
+
+## Avenidas del norte (`anchosNorte.js` y `medianasNorte.js`)
+
+En el norte se midieron cuatro avenidas con mediana o franja central y se revisaron las calles del barrio (`x -1100..150`, `z -480..60`). Las medidas se tomaron combinando:
+
+- Panorámicas de Street View (`scripts/anchos-medidas.txt`, `medidas_villarroel_flores.txt`, `medidas_zona.txt` y 22 vistas revisadas a pie de calle con fechas entre 2015 y 2024: La Paz 2015–2022, Sargento Flores 2015–2024, Potosí norte 2018–2024, Héroes del Chaco 2015–2022).
+- Ortografía aérea Bing Aerial z19 (~0,28 m/px), contrastada sobre los muros y bordillos del juego (observado un corrimiento sistemático de ~2,5 m al sur en el extremo oeste junto al Hospital Obrero, coherente con `noreste/plazas.js`).
+- Los ajustes de trazado viven en `src/world/anchosNorte.js` (sin modificar `anchosMedidos.json`) y las medianas en `src/world/medianasNorte.js`. No se tocó el empalme de Av. Villarroel (`x -130..-90, z 60..165`), el Regimiento Camacho ni el Hospital Obrero.
+
+### Av. La Paz norte (`z -244` a `-528`)
+
+Sin mediana al sur de `z -180` (comprobado en panorámica 2015). Entre el semáforo de Sargento Flores (`z -244`) y la garita del norte (`z -528`) los muros ya coincidían con la realidad (`21,2–24,8 m`), pero las aceras eran estrechas (~2 m) y faltaba la mediana de `z -244` a `-397`. Se acercaron los bordillos a las aceras arboladas reales (`3,4–4,3 m`), se añadió el pórtico señalizador verde en `z -243,5` (`3.5 m / CIUDADELAS` hacia el norte y `TERMINAL / AEROPUERTO`, `CENTRO / RANCHERIA`, `C. SAN JOSE` hacia el sur) y 5 tramos continuos de jardinera central con cortes reales en `z -336..-348`, Sotomayor (`-381..-395`), `z -426..-437` y pórtico del regimiento (`-485..-501`).
+
+| Sección (`z`) | Acera O | Calzada O | Mediana | Calzada E | Acera E | Entre muros (antes → después / real) | Fuente y año |
+|---|---:|---:|---:|---:|---:|---|---|
+| `-250` (junto al pórtico) | 3,6 m | 5,8 m | 2,45 m | 5,8 m | 3,4 m | 21,2 → 21,2 / ~21,5 m | SV 2015, 2017 · Bing z19 |
+| `-274` (captura 18, FCEFA) | 3,7 m | 6,1 m | 2,45 m | 6,1 m | 3,6 m | 21,8 → 21,8 / ~22,5 m | SV 2022 · Bing z19 |
+| `-310` | 3,8 m | 6,4 m | 2,45 m | 6,4 m | 3,8 m | 22,8 → 22,8 / 23,5–24,5 m | SV 2022 · `anchos-medidas` |
+| `-360` (al sur de Sotomayor) | 4,0 m | 6,7 m | 2,65 m | 6,7 m | 4,1 m | 24,1 → 24,1 / 24,0 m | SV 2022 · `anchos-medidas` |
+| `-410` (norte de Sotomayor) | 3,4 m | 6,8 m | 2,85 m | 6,8 m | 4,3 m | 24,2 → 24,2 / 24,4 m | SV 2019 · `anchos-medidas` |
+| `-460` (frente al regimiento) | 3,4 m | 7,0 m | 2,95 m | 7,0 m | 4,2 m | 24,6 → 24,6 / 24,5–24,8 m | SV 2019 · `anchos-medidas` |
+| `-515` (norte del pórtico) | 4,9 m | 8,0 m | 2,95 m | 8,0 m | 4,2 m | 28,1 → 28,1 / ~27 m (retranqueo O) | SV 2019 · Bing z19 |
+
+### Av. Sargento Flores (`x -1100` a `-130`)
+
+Entre La Paz (`x -737`) y Potosí (`x -360`) el juego tenía un ensanchamiento artificial de `25,8` a `32,5 m` entre muros (captura 17 en Vásquez–6 de Octubre) y sin mediana al oeste de 6 de Octubre. En realidad sigue un eje recto uniforme de **`22,4 m` entre muros y `16,8 m` entre bordillos** (`2,6 m` acera N + `7,15 m` calzada N + `2,50 m` alameda con reja verde + `7,15 m` calzada S + `3,0 m` acera S). Al oeste de La Paz se conserva el conjunto existente del parque y la plaza Flores y sólo se amplía el bordillo del Hospital Obrero a `3,0 m` sin tocar su muro. En la curva SE (`x -240..-130`) los muros (`26,1 m`) y parterres ya coincidían con `medidas_villarroel_flores.txt` (`26,4 m`) y las panorámicas 2021–2024. El mapa de manzanas del juego termina al oeste en `x ≈ -1122`, por lo que el tramo `x -2101..-1122` queda fuera del borde mapeado.
+
+| Sección (`x`) | Acera N | Calzada N | Mediana | Calzada S | Acera S | Entre muros (antes → después / real) | Fuente y año |
+|---|---:|---:|---:|---:|---:|---|---|
+| `-820` (Hospital Obrero / Plaza Flores) | 2,3 m | 13,3 m* | 6,50 m (plaza) | 13,3 m* | 3,0 m | 38,5 → 38,5 / ~38 m (plaza abierta) | SV 2024 · Bing z19 |
+| `-700` (La Paz – Vásquez) | 2,6 m | 7,15 m | 2,50 m | 7,15 m | 3,0 m | 25,8 → 22,4 / ~22,4 m | SV 2015 · Bing z19 |
+| `-640` (La Paz – Vásquez) | 2,6 m | 7,15 m | 2,50 m | 7,15 m | 3,0 m | 26,3 → 22,4 / ~22,4 m | SV 2015 · Bing z19 |
+| `-550` (Vásquez – 6 Oct, captura 17) | 2,6 m | 7,15 m | 2,50 m | 7,15 m | 3,0 m | 32,5 → 22,4 / ~22,4 m | SV 2015, 2019 · Bing z19 |
+| `-490` (Vásquez – 6 Oct, Royal/Arce) | 2,6 m | 7,15 m | 2,50 m | 7,15 m | 3,0 m | 32,5 → 22,4 / ~22,4 m | SV 2019 · Bing z19 |
+| `-400` (6 Oct – Potosí, Harasic) | 2,6 m | 7,15 m | 2,50 m | 7,15 m | 3,0 m | 31,5 → 22,4 / 22,4 m | SV 2019 · `medidas_villarroel_flores` |
+| `-320` (Potosí – Parque Achával) | 2,4 m | 11,2 m | 2,50 m | 11,2 m | 2,3 m | 29,6 → 29,6 / ~29 m (abertura parque) | SV 2019 · Bing z19 |
+| `-200` (curva SE, sin tocar Villarroel) | 2,5 m | 10,0 m | 2,40 m | 9,5 m | 2,2 m | 26,1 → 26,1 / 26,4 m | SV 2021, 2024 · `medidas_villarroel_flores` |
+
+*\*En `-820` el ancho libre varía por las plataformas circulares de Plaza Flores; se mantuvieron las piezas existentes.*
+
+### Potosí norte (`z -275` a `-585`)
+
+Entre Barrientos y Sotomayor los muros (`23,8 m`) ya eran correctos; se centró la mediana escalonada en el eje exacto de bordillos. Entre Sotomayor y Santa Cruz el bloque este estaba `2,5 m` al oeste (`20,4 m` en lugar de `~23 m` reales) y al norte de Santa Cruz (Facultad Técnica) ambos lados se cerraban a `16,3 m`; se ensancharon a `22,9 m` y `23,7 m` respectivamente y se unificó la jardinera escalonada roja con tapa blanca y luminarias dobles en los tres tramos.
+
+| Sección (`z`) | Acera O | Calzada O | Mediana | Calzada E | Acera E | Entre muros (antes → después / real) | Fuente y año |
+|---|---:|---:|---:|---:|---:|---|---|
+| `-295` (Barrientos – Sotomayor) | 4,0 m | 7,3 m | 1,52 m | 7,3 m | 3,7 m | 23,8 → 23,8 / 22,8–24,6 m | SV 2022 · `medidas_zona` |
+| `-350` (Sotomayor – Santa Cruz) | 2,0 m | 8,5 m | 1,52 m | 8,5 m | 2,3 m | 20,4 → 22,9 / ~23,0 m | SV 2018 · Bing z19 |
+| `-400` (Sotomayor – Santa Cruz) | 1,9 m | 8,5 m | 1,52 m | 8,5 m | 2,3 m | 20,4 → 22,9 / ~23,0 m | SV 2018 · Bing z19 |
+| `-440` (Sotomayor – Santa Cruz) | 1,9 m | 8,6 m | 1,52 m | 8,6 m | 2,3 m | 20,3 → 22,8 / ~23,0 m | SV 2018 · Bing z19 |
+| `-485` (Facultad Técnica) | 2,0 m | 9,1 m | 1,52 m | 9,1 m | 2,0 m | 16,3 → 23,7 / ~23,0 m | SV 2024 · Bing z19 |
+| `-540` (Facultad Técnica) | 2,0 m | 9,1 m | 1,52 m | 9,1 m | 2,0 m | 16,3 → 23,7 / ~23,0 m | SV 2024 · Bing z19 |
+
+### Av. Héroes del Chaco (`z -318` a `+154`)
+
+El juego mostraba `11,8–15,7 m` de asfalto continuo hasta el muro ferroviario oeste. En la realidad la calzada este asfaltada mide `8,0–9,0 m` (`medidas_zona.txt` y panorámicas 2015–2022) y el costado oeste lo ocupa una franja de tierra apisonada con la vía férrea de trocha métrica (`1,0 m`), bordillo bajo y luminarias rojas de brazo simple. Se añadió esa franja de `z -318` a `z +154` (con paso a nivel en `z -188..-176` y deteniéndose antes del empalme de Villarroel en `z +165`), dejando `8,4–8,55 m` de asfalto libre y conservando despejada la banda de la ruta del Carnaval (`m = 0..176`, `d = -3,9..+4,65 m`) y los vehículos de `northTraffic.js`. Se desactivó el aparcamiento automático pegado al muro ferroviario (`noreste/bordes.js`).
+
+| Sección (`z`) | Acera O | Franja tierra + vía | Calzada E asfalto (antes → después / real) | Acera E | Fuente y año |
+|---|---:|---:|---|---:|---|
+| `-315` | 2,3 m | 6,8 m | 15,7 → 8,4 / 8,2–9,1 m | 2,3 m | SV 2015 · `medidas_zona` |
+| `-255` | 2,3 m | 5,6 m | 13,3 → 8,4 / 8,0–8,8 m | 2,3 m | SV 2015 · `medidas_zona` |
+| `-195` | 2,3 m | 5,3 m | 13,7 → 8,4 / 8,1–8,8 m | 2,3 m | SV 2015 · `medidas_zona` |
+| `-155` | 2,3 m | 3,7 m | 12,1 → 8,4 / 8,0–8,8 m | 2,3 m | SV 2015 · `medidas_zona` |
+| `-95` | 2,3 m | 3,8 m | 12,4 → 8,4 / 7,9–8,7 m | 2,3 m | SV 2015 · `medidas_zona` |
+| `+30` (depósito ferroviario) | 1,0 m | 3,8 m | 12,3 → 8,55 / 8,1–8,9 m | 4,6 m | SV 2022 · `medidas_zona` |
+| `+105` (mural Bolivia) | 0,8 m | 4,7 m | 13,1 → 8,55 / 8,2–9,0 m | 2,0 m | SV 2022 · Bing z19 |
+| `+145` (antes de Villarroel) | 1,3 m | 5,1 m | 13,5 → 8,55 / 8,2–9,0 m | 2,0 m | SV 2022 · Bing z19 |
+
+### Repaso del barrio norte (`x -1100..150`, `z -480..60`)
+
+Se contrastó la mediana por cuadra de todas las lecturas fiables (`c2`/`c3`) de `scripts/anchos-medidas.txt`:
+
+- **Corregidas (> 0,7 m sistemático):**
+  - **Oblitas al oeste de La Paz (`x -815..-730`):** los muros se estrechaban de `12,8` a `10,1 m` frente a `11,8–12,7 m` reales; enderezado el extremo oeste a `11,5–12,9 m` conservando los bordillos (`7,0 m`).
+  - **Prolongación Velasco Galvarro norte (`z -455..-373`):** calzada demasiado ancha (`10,0–10,4 m` frente a `8,4–9,4 m` reales); bordillos ajustados a `8,7–9,3 m` conservando los muros (`14,5 m`).
+- **Comprobadas y ya dentro de ±0,7 m por mediana de cuadra:** 6 de Octubre, Sotomayor, Lira, Oblitas (al este de La Paz), Pagador, Santa Cruz, Pje. Barrientos, Pje. Arcilia Ortuño y La Paz al sur de Sargento Flores.
+- **Sin cobertura fotográfica suficiente:** **Vásquez** no tiene lecturas fiables de sección completa en `scripts/anchos-medidas.txt` (sólo 6 entradas en bocacalles o de un solo lado); se comprobó en Bing z19 que sus manzanas coinciden con los `~11 m` reales y se dejó sin cambios. Tampoco se movieron lotes abiertos o canchas (Raika Bakovic junto a la explanada norte y Prolongación Velasco Galvarro en `z -312`).

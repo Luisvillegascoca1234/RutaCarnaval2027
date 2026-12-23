@@ -11,7 +11,7 @@ import { pasarelaBelzu } from './pasarelaBelzu'
 import { islaPlayaEstacion } from './playaEstacion'
 import { plazaIngavi } from './octubreSurIngavi'
 import { alamedaVillarroel } from './potosiNorteAlameda'
-import { alamedasFlores } from './senalesFlores'
+import { medianasNorte } from './medianasNorte'
 import { altitude, alzaOeste, divideGrade } from './grade'
 import { paseoConchupata } from './conchupata'
 import { escalinataMontesinos } from './escalinataMontesinos'
@@ -159,10 +159,7 @@ export function jardinesNorte(cell,disco) {
   }
   conjunto(-222.792,-179.711,.125,torreCNS)
   conjunto(-352.49,-183.49,-1.3364,paseoPotosi)
-  conjunto(-329.66,-277.33,-1.276,paseoSotomayor(2))
-  // De Sotomayor a Santa Cruz siguen las mismas jardineras, con pinos.
-  conjunto(-314.3,-338,-1.321,paseoSotomayor(5,[5.2,7.6,56.8,58.9]))
-  alamedasFlores(conjunto)
+  medianasNorte(conjunto)
   parqueUnion(conjunto,banco,farol)
   plazaRancheria(conjunto,banco)
   escalinataMontesinos(conjunto)
@@ -571,35 +568,6 @@ function juegos(bloqueo,plantar){
         caja(x,.881+.514*k,k*1.309,.402,.087,.427,rojo,0,-.374)
       }
       viga([x,.203,-1.568],[x,1.436,1.568],.151,amarillo)
-    }
-  }
-}
-
-// Potosí cambia de sección en Sargento Flores. Al sur se puede cruzar
-// de acera a acera. Al norte, dos calzadas y una sucesión de jardineras
-// estrechas. Los muretes más altos tienen un segundo ribete blanco.
-const paseoSotomayor=(tramos,pinos=[])=>(obstaculo,arbol)=>{
-  for(let s=.11;s<22.41*tramos+.36;s+=.63)obstaculo(s,0,.951)
-  for(const s of pinos)arbol(s,0,6.4+s%2,'pine')
-  return g=>{
-    for(let i=0;i<tramos;i++){
-      const a=22.41*i
-      jardin(g,a+.713,a+21.653,0,.684,.42,.027,false,0x849c5c)
-      jardin(g,a+8.463,a+14.134,0,.653,.211,.417,false)
-      for(const k of lados)g.caja(a+11.313,.59,k*.663,6.126,.157,.138,cal)
-      for(let i=0;i<7;i++){
-        const s=a+2.387+i*3.025
-        if(pinos.some(p=>Math.abs(p-s)<1.3))continue
-        g.tubo(s,.788,0,.051,.681,0x735544)
-        g.globo(s,1.163,0,.58,0x607d32,.575)
-        for(const k of lados)g.globo(s+k*.18,1.416,k*.127,.412,0x829446,.45)
-      }
-      const x=a+5.774
-      g.tubo(x,4.125,0,.091,8.112,0xab5135)
-      for(const k of lados){
-        g.viga([x,8.112,0],[x,8.337,k*1.588],.072,0xaeaaa0)
-        g.caja(x,8.32,k*1.484,.333,.216,.765,0xd6cfc1)
-      }
     }
   }
 }

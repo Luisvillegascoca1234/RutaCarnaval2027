@@ -52,15 +52,15 @@ export const bordesNe = [
       ${blanco(0, 47.4)}
       51 2.6 P#e3e1da | q50:1x2.1#6a5a50
       55 2 M#a8907a |
-      138 .2 S |`, { eje: 10.2, arboles: [118], postes: [23.6, 44, 60, 88, 112] }),
+      138 .2 S |`, { eje: 10.2, arboles: [118], postes: [23.6, 44, 60, 88, 112], aparcar: [] }),
     der(38.36, -186.41, `
       ${blanco(0, 18.5)}
       29.5 3 A#c9a46a | rc:.4:.5#7d7468 f2.9#5a5048
-      ${blanco(29.5, 62.5)}`, { eje: 10, arboles: [], postes: [23.8, 48] }),
+      ${blanco(29.5, 62.5)}`, { eje: 10, arboles: [], postes: [23.8, 48], aparcar: [] }),
     der(26.17, -125.16, `
       ${blanco(0, 12.6)}
       19.4 2.8 C | g14.4:2.7x2.4#5a5852 g17.7:2.9x2.4#33506a k12.8,16,19.2
-      ${blanco(19.4, 39.3)}`, { eje: 10, arboles: [], postes: [26.8] })),
+      ${blanco(19.4, 39.3)}`, { eje: 10, arboles: [], postes: [26.8], aparcar: [] })),
   ...cuadra('SARGENTO FLORES', chaco, 'PROLONGACIÓN VELASCO GALVARRO',
     izq(-88.98, 80.49, rojizo(0, 54.2, 2.6), { eje: 12, arboles: [], postes: [10, 36] })),
 

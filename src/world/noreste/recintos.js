@@ -216,26 +216,6 @@ function cuartelLaPaz(conjunto) {
   arbolar(conjunto, [[4, 3, 11], [10, 5, 9], [14, 2.6, 8], [22, 3, 8], [40, 4, 10], [46, 3, 9], [52, 5, 11], [58, 3, 10], [65, 6, 9], [74, 4, 11], [86, 5, 10], [98, 4, 11], [112, 6, 9], [126, 4, 10]].map(([s, d, h], i) => [...alNorte(s, d), h, i % 3 ? 'copa' : 'pine']))
 }
 
-// Mediana de la Av. La Paz, cortada frente a la Sotomayor y frente al pórtico.
-function medianaLaPaz(conjunto) {
-  for (const [a, b, plantas, luces] of [
-    [[-758.5, -397], [-761, -425.5], [[5, 9, 'pine'], [21, 8.4, 'pine'], [26, 4, 'bare']], [13]],
-    [[-761.3, -436], [-765, -487], [[5, 7, 'bare'], [11, 9.6, 'pine'], [16, 5, 'bare'], [25.6, 6, 'bare'], [31, 5.4, 'bare'], [39, 3, 'bare'], [44, 9, 'bare']], [19, 48]],
-    [[-767, -505], [-769, -528], [[6, 5, 'bare'], [15.6, 12, 'pine']], [21]],
-  ]) {
-    const L = hypot(b[0] - a[0], b[1] - a[1])
-    conjunto(...a, atan2(b[1] - a[1], b[0] - a[0]), (bloqueo, plantar) => {
-      for (const [s, h, f] of plantas) plantar(s, 0, h, f)
-      return (g) => {
-        const p = [[0, -.55], [.5, -.95], [L - .5, -.95], [L, -.55], [L, .55], [L - .5, .95], [.5, .95], [0, .55]]
-        muro(g, cerrar(p), 0, .6, .2, 0xb0685f); muro(g, cerrar(p), .6, .65, .26, 0xc99184); suelo(g, p, .54, pasto)
-        for (const s of luces) mastil(g, s, 0, PI / 2, 9.4)
-      }
-    })
-  }
-  conjunto(-768.7, -531.6, PI / 2, () => (g) => { garita(g, 0, 0, 1.7, 1.7, 2.3, 4); g.caja(0, 2.36, 0, 1.9, .14, 1.9, 0x4a3a2c); g.caja(.2, 2.8, 0, 1.3, .7, .1, 0xc8b030); for (const s of [-.3, .7]) g.tubo(s, 1.4, 0, .04, 2.8, acero) })
-}
-
 // Frontón de adobe y ladrillo en la esquina poniente del regimiento, con su
 // torreón almenado, y la pared lateral que baja hacia el norte.
 function fronton(conjunto) {
@@ -391,14 +371,9 @@ function plazuelaAvion(conjunto) {
   })
 }
 
-// Facultad Técnica: arboleda de Potosí y mediana ajardinada de la calle.
+// Facultad Técnica: arboleda de Potosí (la mediana se dibuja en medianasNorte.js).
 function facultad(conjunto) {
-  arbolar(conjunto, [[-254, -556, 9, 'pine'], [-252, -563, 10], [-249, -570, 9, 'pine'], [-262, -515, 9], [-264, -508, 10, 'pine'], [-258, -527, 9], [-259, -500, 10], [-262, -494, 9, 'pine'], [-257, -487, 9], [-246, -478, 8], [-240, -470, 7, 'pine']])
-  const u = [.2184, -.9759]
-  for (const a of [10, 40, 70, 100]) {
-    const X = [-281.2 + u[0] * (a + 13), -462 + u[1] * (a + 13)]
-    conjunto(...X, atan2(u[1], u[0]), () => (g) => { parterre(g, [[-13, -.9], [13, -.9], [13, .9], [-13, .9]], .45); mastil(g, 0, 0, PI / 2, 8.6) })
-  }
+  arbolar(conjunto, [[-250.5, -556, 9, 'pine'], [-248.5, -563, 10], [-245.5, -570, 9, 'pine'], [-258.5, -515, 9], [-260.5, -508, 10, 'pine'], [-254.5, -527, 9], [-255.5, -500, 10], [-258.5, -494, 9, 'pine'], [-253.5, -487, 9], [-242.5, -478, 8], [-236.5, -470, 7, 'pine']])
 }
 
 // Postes, luminarias y árboles de vereda de las primeras cuadras. Cada fila sigue
@@ -437,7 +412,7 @@ function vereda(conjunto) {
 }
 
 export function recintosNoreste(conjunto) {
-  for (const f of [parqueFlores, regimiento, fronton, cuartelLaPaz, medianaLaPaz, hastialSoria, mural, plazuelaEsquinas, plazuelaAvion, facultad, vereda]) f(conjunto)
+  for (const f of [parqueFlores, regimiento, fronton, cuartelLaPaz, hastialSoria, mural, plazuelaEsquinas, plazuelaAvion, facultad, vereda]) f(conjunto)
 }
 
 // Coches parados del límite: extensión 30000 en adelante.
@@ -446,6 +421,6 @@ export function aparcadosRecintos(aparcado) {
   for (const [x, z, giro, tipo, color] of [
     [-893, -129.79, -1.625, 'hatch', 0xb9bcbe], [-934, -236.2, .13, 'sedan', 0xe4e4e0], [-921, -262.6, .14, 'jeep', 0xc9ccd0], [-928, -263.8, .14, 'hatch', 0x8e2f34], [-938, -265.2, .14, 'jeep', 0xb4b8bc],
     [-398.6, -536, 1.39, 'jeep', 0x3a4048], [-394.4, -561, 1.39, 'wagon', 0xe4e4e0], [-390.4, -583, 1.39, 'hatch', 0xb9bcbe], [-446.6, -520, 1.06, 'sedan', 0xe4e4e0], [-457.6, -539, 1.06, 'hatch', 0xb0b43a],
-    [-277.4, -478, 1.35, 'jeep', 0xa12c30], [-273.6, -494, 1.35, 'hatch', 0xdcdcd8],
+    [-268.0, -478, 1.35, 'jeep', 0xa12c30], [-264.4, -494, 1.35, 'hatch', 0xdcdcd8],
   ]) aparcado(x, z, giro, tipo, color, color, n++)
 }
