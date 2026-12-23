@@ -172,7 +172,8 @@ export function marketPaint(id, tools) {
       const x = i * b
       if (i === 0) door(x + 11, y + 6, b - 22, tone, 3, true)
       else if (i === 2) door(x + 19, y + 4, b - 38, doorColor, 3, true)
-      else shop(x + 13, y + 7, b - 26, tone)
+      // Las de cinco vanos quedan detrás de los puestos de la feria.
+      else shop(x + 13, y + 7, b - 26, tone, n === 5 ? null : undefined)
       trim(x + 1, y, 9, 510 - y, C, 0.17)
     }
   }
@@ -277,7 +278,7 @@ export function marketPaint(id, tools) {
     for (let i = 0; i < 4; i++) trim(i * 162 + 12, 19, 8, 186, C, 0.233)
     slab(202, 0xc3bdaa, 33, 0.566)
     sign('FERRETERÍA', 18, 249, 292, 49, 0x668733)
-    shop(31, 317, 253, 0x537b5e)
+    shop(31, 317, 253, 0x537b5e, 'ferreteria')
     door(328, 292, 164, iron, 3, true)
     for (let j = 0; j < 10; j++) text('FERRETERÍA'[j], 19, 66 + 21 * j, 25, 18, navy)
   }
@@ -387,7 +388,7 @@ export function marketPaint(id, tools) {
     slab(26, rust, 14)
     if (p === -1124) {
       door(55, 142, 233, brown, 3)
-      shop(337, 225, 117, 0x958157)
+      shop(337, 225, 117, 0x958157, 'repuestos')
       sign('TALLER', 76, 51, 166, 53, blue)
     } else {
       door(114, 161, 182, brown, 3)
@@ -408,7 +409,7 @@ export function marketPaint(id, tools) {
 
       window(31, 126, 69, 80, 3, true, cream)
       window(149, 126, 67, 80, 3, true, cream)
-      shop(83, 365, 85, 0x7191a3)
+      shop(83, 365, 85, 0x7191a3, 'lacteos')
       door(189, 367, 53, 0x724044, 2, true)
       trim(7, 219, 240, 134, 0xc6cf9c, 0.248)
       rect(9, 225, 234, 69, 0xece2be)
@@ -596,7 +597,7 @@ export function marketPaint(id, tools) {
     for (let y of [6, 25, 384]) trim(0, y, 512, 5, white, 0.347)
     stall(426, 0x554030, 0x503c3a)
     if (!side) {
-      shop(166, 421, 83, 0x734133)
+      shop(166, 421, 83, 0x734133, 'belleza')
       sign('COSMÉTICOS', 65, 394, 94, 22, 0x30403f, pale)
       sign('COMERCIAL', 266, 404, 183, 22, 0xede9dc, iron)
     }

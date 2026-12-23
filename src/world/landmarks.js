@@ -10,7 +10,7 @@ import { createCivica, civicaFloor } from './civica'
 import { createPlaza } from './plaza'
 import { createNorthPaint } from './norteSkins'
 import { createBolivarPaint } from './bolivarPintura'
-import { muralJacha, medianVillarroel } from './jardinJacha'
+import { muralJacha, medianVillarroel, revocarJardin } from './jardinJacha'
 import { huerto, sinJardin } from './jardineria'
 import { JACHA_POS, JACHA_YAW } from './plazuelaJacha'
 import { arbolesSeis } from './arbolesSeis'
@@ -503,14 +503,16 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
   flowerCarts(add)
   ubicarPuestoMier(add)
   arbolesSeis(add)
-  add(JACHA_POS, JACHA_YAW, estacionJacha, false, (holder) => {
-    cleanups.push(muralJacha(holder))
+  add(JACHA_POS, JACHA_YAW, estacionJacha, false, (holder, obra) => {
+    cleanups.push(revocarJardin(obra), muralJacha(holder))
   })
   const cruce = sample(187.22)
   add(
     { x: cruce.x - 24.35 * cos(cruce.yaw), z: cruce.z + 24.35 * sin(cruce.yaw) },
     cruce.yaw - PI / 2,
     medianVillarroel,
+    false,
+    (_, obra) => cleanups.push(revocarJardin(obra)),
   )
   const cartelCarnaval = add(
     { x: -72.92, z: 196.371 },
@@ -564,7 +566,7 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
         built.receiveShadow = true
         built.castShadow = true
         g.add(built)
-        item.onBuild?.(g)
+        item.onBuild?.(g, built)
         item.build = item.onBuild = null
       }
       if (visible) item.huerto.acercar(Math.hypot(g.position.x - x, g.position.z - z))

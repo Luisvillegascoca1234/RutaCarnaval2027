@@ -266,7 +266,7 @@ export function seisPaint(id, tools) {
     case 1:
       rect(0, 390, 512, 122, 0xad9583)
       door(44, 166, 77, 0x724438)
-      shop(260, 207, 129, 0xae462d)
+      shop(260, 207, 129, 0xae462d, 'abarrotes')
       sign('Tienda de Barrio', 243, 150, 164, 65, 0x9a3124, white, 0.279)
       rise(0, 1, 512, 12, 0xb39f8d, 0.197)
       break
@@ -308,7 +308,7 @@ export function seisPaint(id, tools) {
       rect(0, 0, 512, 512, 0xb9ae9b)
       rect(0, 0, 225, 512, 0xca9184)
       shop(10, 131, 86, 0x814042)
-      shop(106, 165, 104, 0xb4513a)
+      shop(106, 165, 104, 0xb4513a, 'comida')
       sign('ALOJAMIENTO', 8, 78, 91, 54, white, red)
       sign('ALMUERZOS', 110, 123, 102, 65, 0xb5482e, white, 0.293)
       door(256, 179, 55, brown)
@@ -336,7 +336,7 @@ export function seisPaint(id, tools) {
       rect(0, 356, 512, 156, 0xc56d64)
       for (const x of [14, 185, 363]) glass(x, 364, 114, 36, 4, white, 0x514e49, false, true)
       if (id === 5) {
-        shop(62, 421, 136, 0x963332)
+        shop(62, 421, 136, 0x963332, 'belleza')
         door(216, 423, 67, 0x754d39, 3, true)
         glass(369, 429, 99, 79, 3, iron, 0x332c28)
         sign('SALÓN DE BELLEZA', 353, 402, 140, 27, 0xdb6c85, 0x4a293b)
@@ -498,7 +498,7 @@ export function seisPaint(id, tools) {
       break
     case 16:
       sign('Coca-Cola', 4, 16, 497, 137, red, white, 0.147)
-      shop(69, 233, 146, red)
+      shop(69, 233, 146, red, 'refrescos')
       door(301, 193, 131, 0x933231, 5, true)
       text('Coca-Cola', 257, 338, 78, 23, white, 'Georgia')
       break
@@ -530,7 +530,7 @@ export function seisPaint(id, tools) {
         text('OLIMPO', 191, 208, 69, 15, white)
         rect(155, 267, 309, 10, 0xe5cdb3)
         door(76, 281, 104, 0x732922)
-        shop(228, 282, 194, 0xba3834)
+        shop(228, 282, 194, 0xba3834, 'comida')
         wash(192, 283, 100, 226, '#110f12', '#292223')
         for (const x of [320, 364]) {
           rect(x, 311, 39, 97, 0x4289a3)
@@ -597,7 +597,7 @@ export function seisPaint(id, tools) {
         for (const y of [41, 194]) glass(x, y, 204, 108, 4, brown, 0x726669, true)
       for (const y of [12, 167, 323]) rise(0, y, 512, 7, white, 0.21)
       sign('Farmacia', 11, 335, 248, 44, 0xe4dbce, 0x86513d)
-      shop(19, 382, 233, 0x714737)
+      shop(19, 382, 233, 0x714737, 'botica')
       rect(45, 382, 167, 21, 0x744737)
       text('FARMACIA', 128, 394, 159, 18, white)
       rect(228, 389, 30, 106, 0x783545)
@@ -612,7 +612,7 @@ export function seisPaint(id, tools) {
       rect(0, 338, 512, 174, 0x6d362e)
       door(22, 398, 167, 0x294587, 4, true)
       text('tigo', 109, 453, 97, 37, white)
-      shop(213, 392, 93, 0x3b578f)
+      shop(213, 392, 93, 0x3b578f, 'celulares')
       wash(324, 339, 182, 170, '#171316', '#56402e')
       rect(391, 398, 46, 89, 0xc1894c)
       for (let j = 0; j < 8; j++) rect(451 + j * 6.13, 353, 4, 156, 0xab5132)

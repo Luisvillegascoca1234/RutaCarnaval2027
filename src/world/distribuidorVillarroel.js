@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bridgeConcrete } from './textures'
+import { hormigonViejo, tonoPaño } from './textures'
 
 // Coordenadas locales en metros. El eje +x va de Velasco a Backovic y
 // -z apunta al costado de Sargento Flores. Los extremos se ajustan a las
@@ -79,9 +79,9 @@ function tablero(group) {
   const pos = [],
     colors = [],
     indices = [],
-    uv = [],
     reflejos = []
   const color = new T.Color()
+  let tono = 1
   function quad(tone, a, b, c, d) {
     // La cara superior recibe el sesgo de sombra hacia arriba también en
     // la salida, cuyo orden de recorrido se invierte respecto al tronco.
@@ -90,12 +90,11 @@ function tablero(group) {
       b = d
       d = tmp
     }
-    color.set(tone)
+    color.set(tone).multiplyScalar(tono)
     const i = pos.length / 3
     for (const [x, y, z] of [a, b, c, d]) {
       pos.push(x, y, z)
       colors.push(color.r, color.g, color.b)
-      uv.push((x + 0.61 * y) / 4, (z + 0.79 * y) / 4)
     }
     indices.push(i, i + 1, i + 2, i, i + 2, i + 3)
   }
@@ -112,7 +111,9 @@ function tablero(group) {
           const a = p(i, d, -0.38),
             b = p(i + 1, d, -0.38)
           const pared = (p, y, r) => [p[0] + (w === 4 ? r : 0) * s, y, p[2] + (w === 4 ? 0 : r) * s]
+          tono = tonoPaño(Math.floor(i / 5), s)
           quad(hormigon, a, b, pared(b, 0, 0), pared(a, 0, 0))
+          tono = 1
           if (Math.min(a[1], b[1]) > 0.28) {
             quad(
               0x928b80,
@@ -335,15 +336,11 @@ function tablero(group) {
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
-  const material = new T.MeshLambertMaterial({
-    vertexColors: true,
-    side: T.DoubleSide,
-    map: bridgeConcrete(),
-  })
-  material.color.setScalar(1.7)
+  const material = hormigonViejo()
+  // Los pilares llegan antes, en la malla común sin acabado.
+  for (const pila of group.children) pila.material = material
   const mesh = new T.Mesh(geometry, material)
   mesh.castShadow = mesh.receiveShadow = true
   group.add(mesh)

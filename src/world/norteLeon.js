@@ -1,6 +1,8 @@
 // 6 de Agosto from León to the footbridge. Signed chainage (east positive,
 // west negative), wall height and paint. Returns on the side streets are
 // registered separately so they keep their neighbour's roofline.
+import { CHAPA, MADERA } from './materia'
+
 const brick = 0xb37455,
   red = 0xa3302e,
   iron = 0x493931,
@@ -96,6 +98,8 @@ const sites = [
   [-1030, 5.97, 0xb9ada1],
   [-980, 0.22, 0x837a6c],
 ]
+// Quioscos de chapa sobre la acera, por su sitio a lo ancho de la fachada.
+export const quioscosLeon = (id) => ({ '-710': [0.17, 0.641], '-722': [0.151, 0.643], '-734': [0.213, 0.425, 0.617, 0.81] })[sites[id]?.[0]] || []
 export const leonLots = sites.map(([, h, c]) => [c, h, 'flat'])
 export function leonAt(m, side, dist) {
   if (m < 555 || m > 1050 || dist > 22) return
@@ -105,7 +109,7 @@ export function leonAt(m, side, dist) {
   return index < 0 ? undefined : index
 }
 export function leonPaint(id, tools) {
-  const { c, rand, rect, glass, rise, line, masonry, door, shop, sign, window, text, script, wash, cartel, disco, relleno } =
+  const { c, rand, rect, glass, rise, line, masonry, door, shop, sign, window, text, script, wash, cartel, disco, relleno, nubes, humedad, roce } =
     tools
   const [p, H, C] = sites[id]
   rect(0, 0, 512, 512, C)
@@ -184,7 +188,7 @@ export function leonPaint(id, tools) {
   if (p === 590) {
     rect(0, 0, 512, 512, 0xc51b23)
     for (let j = 0; j < 9; j++) line(0, 375 + j, 512, 302 + j, 0xe9c5aa, 2)
-    shop(79, 199, 104, 0x791320)
+    shop(79, 199, 104, 0x791320, 'refrescos')
     rect(339, 203, 63, 305, 0x322124)
     for (let i = 0; i < 3; i++) rect(343 + i * 17, 217, 12, 272, 0x241a1b)
     for (const x of [135, 377]) scriptLogo(x, 55, 181, 52)
@@ -455,7 +459,7 @@ export function leonPaint(id, tools) {
     rim(0, 112, 512, 11, red, 0.239)
     for (const x of [71, 239]) {
       rect(x, 147, 123, 362, red)
-      shop(x + 23, 233, 79, 0xe9dc9f)
+      shop(x + 23, 233, 79, 0xe9dc9f, 'comida')
     }
     door(383, 209, 123, 0x245d9f, 2, true)
     sign('', 9, 125, 493, 79, 0x27608d, cream, 0.349)
@@ -835,7 +839,7 @@ export function leonPaint(id, tools) {
     if (p === 1037) {
       for (let x of [4, 215, 439]) rim(x, 0, 21, 295, redWall, 0.361)
       sign('HELADOS', 19, 215, 170, 61, cream, red)
-      shop(346, 307, 128, 0x99ad75)
+      shop(346, 307, 128, 0x99ad75, 'golosinas')
     } else {
       sign('STARD', 0, 184, 237, 119, 0x163859, 0x69be92, 0.361)
       text('Escuela de Conducción', 119, 205, 211, 19, cream, 'Georgia')
@@ -844,6 +848,7 @@ export function leonPaint(id, tools) {
     }
   }
   if ([-912, -922, -933, -943, -955].includes(p)) {
+    humedad(0, 512, p === -922 ? 140 : 115)
     if (p === -943) {
       door(51, 162, 128, 0xb68c45)
       text('GARAJE', 351, 212, 179, 64, red)
@@ -858,6 +863,10 @@ export function leonPaint(id, tools) {
       text('Víctor Hugo', 232, 137, 386, 119, cream, 'Georgia')
       text('GOBERNADOR', 268, 260, 452, 89, cream)
       text('2020', 376, 354, 165, 77, cream)
+      // Azul comido por el sol, letras rozadas y pintura saltada junto al suelo.
+      nubes(0, 54, 512, 377, 9, '206,208,200', 0.17)
+      roce(10, 372, 490, 66, 7, 0xa89c88)
+      roce(60, 90, 390, 300, 13, 0x40608a, 1)
     }
   }
   if ([-966, -975, -985, -996, -1007, -1015].includes(p)) {
@@ -869,7 +878,12 @@ export function leonPaint(id, tools) {
     if (p === -966) {
       rect(0, 0, 238, 512, 0xd5ae67)
       text('GARAJE', 110, 211, 221, 78, brown)
+      nubes(0, 0, 238, 512, 6, '232,222,196', 0.16)
+      roce(6, 425, 226, 70, 4, 0xb3a893)
+      roce(12, 60, 214, 60, 2, 0xb3a893)
+      roce(14, 180, 205, 62, 9, 0xc9a35f, 1)
     }
+    humedad(0, 512, 150, 0.3)
     script(177, 365, 23, 18)
   }
   if (p === -1046) {
@@ -1146,33 +1160,30 @@ export function leonDetail(id, { w, profile, box, quad }) {
   if (p === 590) shed(X(0.271), 2.59, W * 0.317, 0xbc3529, 0.89)
   if (p === -710 || p === -722 || p === -734) {
     let t = 0
-    for (const a of p === -734
-      ? [0.213, 0.425, 0.617, 0.81]
-      : p === -722
-        ? [0.151, 0.643]
-        : [0.17, 0.641]) {
+    for (const a of quioscosLeon(id)) {
       const x = X(a),
         k = t++,
         color = [0xb57f47, 0x964932, 0x754f33, 0x466268][k]
       shed(x, 2.276, 2.18, color, 1.257)
-      box(x, 0.612, 0.638, 1.826, 0.826, 0.953, color)
-      box(x, 1.015, 0.649, 1.96, 0.068, 1.061, 0x9d9188)
+      box(x, 0.612, 0.638, 1.826, 0.826, 0.953, CHAPA | color)
+      box(x, 1.015, 0.649, 1.96, 0.068, 1.061, MADERA | 0x9d9188)
       for (let sign of [-1, 1]) {
         box(x + 0.864 * sign, 1.539, 0.948, 0.038, 1.33, 0.047, iron)
         box(x + 0.708 * sign, 0.31, 0.813, 0.216, 0.369, 0.091, 0x282324)
       }
       for (let i = 0; i < 4; i++) {
-        box(x, 1.04 + 0.258 * i, 0.511, 1.849, 0.033, 0.651, 0x766041)
+        box(x, 1.04 + 0.258 * i, 0.511, 1.849, 0.033, 0.651, MADERA | 0x766041)
+        // Al fondo de la balda; el género de cerca lo pone `tiendasAvenida.js`.
         for (let j = 0; j < 10; j++) {
           const size = 0.116 + 0.094 * Math.abs(Math.sin(i * 17 + j * 21 + k))
           box(
             x + 0.165 * (j - 4.5),
             1.058 + size / 2 + i * 0.258,
-            0.782,
+            0.49,
             0.136,
             size,
             0.121,
-            [0xe5b540, 0xb83a31, cream, 0x317f73, 0x356897][(i * 3 + j * 7 + k) % 5],
+            [0x8a6f34, 0x73302b, 0x8d8877, 0x2b554e, 0x2d4763][(i * 3 + j * 7 + k) % 5],
           )
         }
       }

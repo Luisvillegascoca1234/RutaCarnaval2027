@@ -12,16 +12,24 @@
 import { arriate, suelo } from './este/plazas'
 import { lienzo } from './este/piezas'
 import { parquesVillarroel } from './anchosVillarroel'
+import { desconches } from './desconche'
+import { isPhone } from './gpuMemory'
+import { REVOQUE, REVOQUE_VIEJO } from './materia'
+import { random } from './path'
 
 const rojo = 0xb23a36
-const muroRojo = 0xa94a40
-const remate = 0xe0d6ca
-const juntaBlanca = 0xe7dfd4
+// Revoque pintado: la pintura salta y la humedad sube del césped, y cada color
+// de la lista envejece a su manera.
+const rojosMuro = [0xa64c41, 0xb05a4c, 0x9f463d, 0xad5346].map((c) => REVOQUE_VIEJO | c)
+const muroRojo = rojosMuro[0]
+// El remate es cemento vaciado por piezas, cada una de su amasada.
+const remates = [0xbdb1a3, 0xb3a797, 0xc4b9ab, 0xaba091, 0xb9ac9b].map((c) => REVOQUE | c)
+const juntaBlanca = REVOQUE | 0xcfc5b8
 const acero = 0xa6a8a5
 const verdeSenal = 0x2f5a46
 const madera = 0x7a5b44
 const hierro = 0x2f3133
-const cordon = 0xb26256
+const cordon = REVOQUE_VIEJO | 0xa95f54
 const juntaPiso = 0xb49c92
 
 // Contornos achaflanados de las cuatro medianas ajardinadas del este para que
@@ -117,12 +125,41 @@ function remateContorno({ paño }, pts, h, cerrado = true, desfase = 0) {
     const b1 = [q0[0] + ux * hw, q0[1] + uz * hw]
     const a2 = [p0[0] - ux * hw, p0[1] - uz * hw]
     const b2 = [q0[0] - ux * hw, q0[1] - uz * hw]
-    lienzo(paño, a1, b1, y0, y1, remate)
-    lienzo(paño, b2, a2, y0, y1, remate)
-    lienzo(paño, a2, a1, y0, y1, remate)
-    lienzo(paño, b1, b2, y0, y1, remate)
-    suelo(paño, [a1, b1, b2, a2], y1, remate)
+    const tono = (k) => remates[(i * 2 + k * 3 + Math.floor(Math.abs(p[0]) * 1.7)) % 5]
+    const piezas = isPhone() ? 1 : Math.max(1, Math.round(l / 1.7))
+    const en = (a, b, k) => [a[0] + ((b[0] - a[0]) * k) / piezas, a[1] + ((b[1] - a[1]) * k) / piezas]
+    for (let k = 0; k < piezas; k++) {
+      const [c1, d1, c2, d2] = [en(a1, b1, k), en(a1, b1, k + 1), en(a2, b2, k), en(a2, b2, k + 1)]
+      lienzo(paño, c1, d1, y0, y1, tono(k))
+      lienzo(paño, d2, c2, y0, y1, tono(k))
+      suelo(paño, [c1, d1, d2, c2], y1, tono(k))
+    }
+    lienzo(paño, a2, a1, y0, y1, tono(0))
+    lienzo(paño, b1, b2, y0, y1, tono(piezas - 1))
   }
+}
+
+// Revoque caído al pie de las caras vistas de un arriate: patadas, riego y
+// salitre. El muro ocupa los 20 cm a la izquierda del contorno.
+function revoqueCaido({ paño }, contorno, h, semilla) {
+  if (isPhone()) return
+  const r = random(Math.round(semilla))
+  const centro = contorno.reduce((c, p) => [c[0] + p[0] / contorno.length, c[1] + p[1] / contorno.length], [0, 0])
+  contorno.forEach((p, i) => {
+    const q = contorno[(i + 1) % contorno.length]
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1])
+    if (l < 2) return
+    const t = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]
+    const dentro = (centro[0] - p[0]) * -t[1] + (centro[1] - p[1]) * t[0] > 0
+    // Cara vista: la del contorno o la opuesta, siempre de izquierda a derecha.
+    const [o, u, sale] = dentro ? [q, [-t[0], -t[1]], 0] : [p, t, 0.2]
+    caraCaida(paño, r, o, u, l, sale, 0.03, h)
+  })
+}
+function caraCaida(paño, r, o, u, l, sale, y0, h) {
+  const en = ([x, y, d]) => [o[0] + u[0] * x - u[1] * (sale + d), y, o[1] + u[1] * x + u[0] * (sale + d)]
+  const quad = (a, b, c, d, color) => paño(en(a), en(b), en(c), en(d), color)
+  desconches({ quad, r }, 0.2, l - 0.2, y0, h - 0.03, Math.min(26, l * (2.6 + r() * 2.4)), r() < 0.5 ? 0xa89c8c : 0x9a8b7a, 0.008)
 }
 
 // Muro simple de ladrillo rojo con llagas claras y remate superior fino.
@@ -161,6 +198,15 @@ function mureteAbierto(g, pts, h = 0.42) {
     }
   }
   remateContorno(g, pts, h, false)
+  if (isPhone()) return
+  const r = random(Math.round(Math.abs(pts[0][0] * 31 + pts[0][1] * 7)) + 5)
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p, q] = [pts[i], pts[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1])
+    if (l < 2) continue
+    const u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]
+    caraCaida(paño, r, p, u, l, w / 2, 0.15, h)
+    caraCaida(paño, r, q, [-u[0], -u[1]], l, w / 2, 0.15, h)
+  }
 }
 
 // Bloqueo continuo a lo largo de un segmento (evita atravesar cualquier murete).
@@ -343,12 +389,13 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
         const dentroS = [[a + 1.5, 1.75], [b - 1.5, 1.75]]
         arriate(g, fueraS, dentroS, {
           h: 0.44,
-          muro: muroRojo,
-          junta: muroRojo,
+          muro: rojosMuro[(i + semillas) % 4],
+          junta: rojosMuro[(i + semillas) % 4],
           llagas: juntaBlanca,
           siembra: { desgaste: 0.2 + ((i * 5 + semillas * 3) % 7) * 0.045, seco: 0.3 + ((i * 3 + semillas) % 5) * 0.1, flor: macizo(i + semillas), troncos: (i + semillas) % 2 ? [] : [[(a + b) / 2, m - 1.65, 1.1]] },
         })
         remateContorno(g, [...fueraS, ...[...dentroS].reverse()], 0.44, true, 0.1)
+        revoqueCaido(g, [...fueraS, ...[...dentroS].reverse()], 0.44, 611 + semillas * 53 + i * 7)
         mataCompuesta(g, a + (b - a) * 0.24, 0.39, m - 1.55, i)
         mataCompuesta(g, a + (b - a) * 0.76, 0.39, m - 1.65, i + 1)
 
@@ -367,12 +414,13 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
             const dentroN = [[aN + 1.5, -1.75], [bN - 1.5, -1.75]]
             arriate(g, fueraN, dentroN, {
               h: 0.44,
-              muro: muroRojo,
-              junta: muroRojo,
+              muro: rojosMuro[(i + semillas + 2) % 4],
+              junta: rojosMuro[(i + semillas + 2) % 4],
               llagas: juntaBlanca,
               siembra: { desgaste: 0.24 + ((i * 4 + semillas * 5) % 7) * 0.045, seco: 0.35 + ((i + semillas * 2) % 5) * 0.09, flor: macizo(i * 2 + semillas), troncos: arbolN ? [[(aN + bN) / 2, -m + 1.65, 1.1]] : [] },
             })
             remateContorno(g, [...fueraN, ...[...dentroN].reverse()], 0.44, true, 0.1)
+            revoqueCaido(g, [...fueraN, ...[...dentroN].reverse()], 0.44, 853 + semillas * 53 + i * 7)
             mataCompuesta(g, aN + (bN - aN) * 0.26, 0.39, -m + 1.55, i + 2)
             mataCompuesta(g, aN + (bN - aN) * 0.74, 0.39, -m + 1.45, i)
           }

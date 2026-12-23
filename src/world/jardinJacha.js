@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { conMateria } from './materia'
+import { surfaceFinish } from './patina'
 import {
   CONTORNO_PLAZUELA,
   YAW_BORDE_ESTE,
@@ -9,8 +11,11 @@ import {
 } from './plazuelaJacha'
 
 const { PI, sin, cos, abs } = Math
-const terracotta = 0xb85e4b,
-  stone = 0xefe4cb
+// Cada rojo envejece a su manera; el remate es cemento y el blanco, hierro pintado.
+const rojos = [0xb0594a, 0xa64e42, 0xb7654f, 0xa9543f],
+  terracotta = rojos[0],
+  remate = 0xbfb3a4,
+  stone = 0xe4d9c2
 
 // Mural curvo al norte de la pileta, abierto hacia el sur (theta ≈ π en CylinderGeometry).
 const arc = { x: 4.5, z: -21.4, r: 6.2, start: 2.22, length: 1.88 }
@@ -237,10 +242,10 @@ export function jardin(b, block, lamp) {
     const band = (d, y, w, h, color) =>
       box(color, x + d * sin(a), y, z + d * cos(a), (d * length) / 20 + 0.04, h, w, 0, a)
     band(r, 2.38, 0.28, 4.14, 0x564948)
-    band(r, 4.5, 0.36, 0.1, stone)
+    band(r, 4.5, 0.36, 0.1, remate)
     band(r, 0.25, 0.42, 0.28, terracotta)
     band(r + 1.25, y0 + 0.2, 0.18, 0.36, terracotta)
-    band(r + 1.25, y0 + 0.4, 0.24, 0.06, stone)
+    band(r + 1.25, y0 + 0.4, 0.24, 0.06, remate)
     for (let j = 0; j < 2; j++) {
       const u = a + ((j - 0.5) * length) / 40
       const p = (f, y) => [
@@ -270,10 +275,10 @@ export function jardin(b, block, lamp) {
   block(fx, fz, 3.85)
   for (const [radius, h, y, col] of [
     [3.85, 0.36, y0 + 0.18, terracotta],
-    [3.88, 0.07, y0 + 0.4, stone],
+    [3.88, 0.07, y0 + 0.4, remate],
     [3.64, 0.06, y0 + 0.43, 0x437788],
     [1.52, 0.44, y0 + 0.64, terracotta],
-    [1.55, 0.11, y0 + 0.9, stone],
+    [1.55, 0.11, y0 + 0.9, remate],
   ])
     round(col, fx, y, fz, radius, h, radius, 40)
   for (let i = 0; i < 56; i++) {
@@ -303,17 +308,18 @@ export function jardin(b, block, lamp) {
     box(stone, fx + s * 0.82, y0 + 1.98, fz, 0.08, 1.48, 0.94, 0, 0, s * 0.24)
     box(0x947543, fx + s * 0.86, y0 + 1.98, fz, 0.09, 1.3, 0.76, 0, 0, s * 0.24)
   }
-  round(stone, fx, y0 + 3.04, fz, 0.82, 0.1, 0.8, 4, PI / 4)
+  round(remate, fx, y0 + 3.04, fz, 0.82, 0.1, 0.8, 4, PI / 4)
 
   // Jardineras de murete rojo con remate claro y reja blanca de arcos.
+  let tramos = 0
   function strip(cx, cz, len, yaw, width = 1.32) {
     const p = (u, y, d = 0) => [
       cx + sin(yaw) * u + cos(yaw) * d,
       y,
       cz + cos(yaw) * u - sin(yaw) * d,
     ]
-    box(terracotta, cx, y0 + 0.2, cz, width, 0.38, len, 0, yaw)
-    box(stone, cx, y0 + 0.41, cz, width + 0.08, 0.065, len + 0.08, 0, yaw)
+    box(rojos[tramos++ % 4], cx, y0 + 0.2, cz, width, 0.38, len, 0, yaw)
+    box(remate, cx, y0 + 0.41, cz, width + 0.08, 0.065, len + 0.08, 0, yaw)
     // Cada jardinera lleva su riego: unas verdes, otras peladas.
     const riego = abs(sin(cx * 3.1 + cz * 1.7)), orilla = (d) => [-0.5, -0.17, 0.17, 0.5].map((k) => p(k * (len - 0.1), y0 + 0.46, d * (width / 2 - 0.07)))
     verde.lecho(orilla(-1), orilla(1), { desgaste: 0.16 + 0.3 * riego, seco: 0.25 + 0.5 * abs(sin(cz * 0.9)), troncos: CEPAS })
@@ -366,8 +372,8 @@ export function jardin(b, block, lamp) {
   const px = -4.1,
     pz = 33.4
   box(terracotta, px, y0 + 0.32, pz, 1.45, 0.64, 1.08)
-  box(stone, px, y0 + 0.68, pz, 1.56, 0.08, 1.18)
-  box(stone, px, y0 + 0.86, pz - 0.08, 1.22, 0.44, 0.86, 0.34, 0)
+  box(remate, px, y0 + 0.68, pz, 1.56, 0.08, 1.18)
+  box(remate, px, y0 + 0.86, pz - 0.08, 1.22, 0.44, 0.86, 0.34, 0)
   box(0x3a322c, px, y0 + 0.9, pz + 0.24, 0.88, 0.32, 0.08, 0.34, 0)
   block(px, pz, 0.85)
 
@@ -470,17 +476,43 @@ export function jardin(b, block, lamp) {
     lamp(lx, lz)
 }
 
+// Los muretes y sus remates pasan de la pintura lisa común al revoque viejo de
+// la ciudad: placas saltadas, humedad del riego y polvo al pie.
+export function revocarJardin(malla) {
+  const { color } = malla.geometry.attributes,
+    materia = new Uint8Array(color.count),
+    tono = new T.Color()
+  for (const [c, m] of [...rojos.map((c) => [c, 15]), [remate, 14]]) {
+    tono.set(c)
+    for (let i = 0; i < color.count; i++) {
+      const k = color.getX(i) / tono.r
+      if (Math.abs(color.getY(i) - k * tono.g) + Math.abs(color.getZ(i) - k * tono.b) > 2e-4) continue
+      // Un solo color por pieza: de él sale la edad del muro.
+      color.setXYZ(i, tono.r, tono.g, tono.b)
+      materia[i] = m
+    }
+  }
+  malla.geometry.setAttribute('materia', new T.BufferAttribute(materia, 1))
+  const acabado = surfaceFinish()
+  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  malla.material = conMateria(acabado.finish(material), acabado.texture)
+  return () => {
+    material.dispose()
+    acabado.dispose()
+  }
+}
+
 export function medianVillarroel({ box, round, verde }, block) {
   for (const s of [-1, 1]) {
     const z = s * 8.6
     round(0xb3a697, 0, 0.09, z, 4.78, 0.15, 4.78, 32)
     round(terracotta, 0, 0.216, z, 3.22, 0.168, 3.22, 32)
-    round(stone, 0, 0.326, z, 3.24, 0.064, 3.24, 32)
+    round(remate, 0, 0.326, z, 3.24, 0.064, 3.24, 32)
   }
   for (const [col, y, w, h] of [
     [0xb3a697, 0.092, 9.56, 0.15],
     [terracotta, 0.217, 6.44, 0.168],
-    [stone, 0.329, 6.48, 0.064],
+    [remate, 0.329, 6.48, 0.064],
   ])
     box(col, 0, y, 0, w, h, 17.21)
   // Césped con la forma del murete y macizos de arbusto que no se repiten.

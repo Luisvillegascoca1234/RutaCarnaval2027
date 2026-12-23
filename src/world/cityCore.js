@@ -1648,6 +1648,13 @@ export function createCityCore(scene, options = {}) {
         const toca = (px, pz) => px >= c.x === !!este && pz >= c.z === !!sur
         for (const [px, pz, dibujar] of c.menudos || []) if (toca(px, pz)) dibujar(fino, cylinder, leaves)
         for (const w of c.items) {
+          if (w.zone === 0 && w.front?.study >= 0 && toca(w.x, w.z)) {
+            const marcas = seAsienta(w) && marcarCapas(capas)
+            centro.tiendasAvenida(w, fino)
+            if (marcas) asentarPredio(capas, marcas, w)
+            continue
+          }
+          if (w.front?.flowerAvenue && toca(w.x, w.z)) centro.floresSeis(w, fino)
           const mercado = (w.front?.pagador || w.front?.feria) && getPagador()
           if (!(w.front?.calle || mercado) || !toca(w.x, w.z)) continue
           const marcas = seAsienta(w) && marcarCapas(capas), g = centro.alzado(w, fino)
