@@ -1,10 +1,11 @@
+import { CHAPA, HIERRO } from './materia'
 import { cockade, lantern, parasol, wiring } from './bolivarAccesorios'
 // The last full block of Bolívar before La Plata. Corners use the same
 // section on both street faces. The chapel occupies a single wide lot.
 const white = 0xf4efe4,
   ink = 0x31282a,
   brown = 0x663f32,
-  iron = 0x474745,
+  iron = HIERRO | 0x474745,
   red = 0xae3136,
   sand = 0xbaab92,
   slate = 0x374247
@@ -111,7 +112,6 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
     else {
       box(x, h - 0.196, 0.284, b, 0.365, 0.16, 0x342e2f)
       for (const s of [-1, 1]) box(x + s * b * 0.455, 1.268, 0.293, 0.137, 2.312, 0.16, 0x413433)
-      for (let i = 0; i < 3; i++) box(x, 0.668 + i * 0.592, 0.34, b * 0.873, 0.028, 0.055, 0x9a8470)
     }
     for (const s of [-1, 1]) {
       box(x + s * (b * 0.5 + 0.077), h / 2, 0.258, 0.137, h, 0.262, c)
@@ -198,7 +198,6 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
       for (let s of [-1, 1]) box(a + s * 0.728, 5.711, 0.14, 0.161, 3.001, 0.162, white)
       for (let j = 0; j < 2; j++) box(a, 7.184 + j * 0.11, 0.13, 1.937, 0.088, 0.287, 0xe6e1d7)
     }
-    for (let j = 0; j < 5; j++) strip(3.62 - j * 0.553, 0.023, 0.123, 0xa19d91)
     const a = reverse * (L - 1.56)
     for (let s of [-1, 1])
       for (let j = 0; j < 4; j++)
@@ -209,9 +208,7 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
     box(a, 1.825, 0.228, 0.686, 3.38, 0.36, 0x213a81)
     shopSign(box, q, a, 3.29, 1.134, 0.51, ['TIGO'], 0x233870, white)
     if (m === -1896) {
-      sign(X(0.53), 3.183, 3.44, 0.79, 'OPTICA', red, white)
-      sign(X(0.53), 2.708, 3.44, 0.343, 'NUEVA VISION', 0x8f2832, 0xffcf7c)
-      for (const s of [-1, 1]) box(X(0.53) + s * 1.402, 1.328, 0.306, 0.381, 2.382, 0.243, red)
+      for (const s of [-1, 1]) box(X(0.56) + s * 1.93, 1.31, 0.16, 0.36, 2.38, 0.243, red)
     }
   }
   if (m === -1915 || m === -1922 || m === -1936) {
@@ -233,7 +230,6 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
     strip(H - 0.43, 0.095, 0.305, sand)
     if (m === -1915) for (let t of [0.135, 0.383, 0.628, 0.884]) sunshade(X(t), W * 0.221)
     if (m === -1922) {
-      sign(X(0.151), 3.104, 2.776, 0.638, 'YUMI', 0x933e27, 0xf8ca67)
       sunshade(X(0.906), W * 0.173)
       const a = -L + 0.208
       box(a, 3.956, 0.425, 0.166, 1.826, 1.64, white)
@@ -257,7 +253,6 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
       awning(X(0.678), 2.484, W * 0.289, 0.682, 0x93ae42)
     }
     if (m === -1936) {
-      sign(X(0.601), 3.729, 2.87, 0.489, 'YANBAL', 0xca8472, white)
       for (const s of [-1, 1]) box(X(0.35) + s * 1.895, 1.326, 0.261, 0.357, 2.423, 0.169, 0x223779)
       for (let k = 0; k < 3; k++)
         box(X(0.35) + (k - 1) * 0.82, 2.03, 0.326, 0.273, 0.303, 0.029, [0x314e77, red, 0x425295][k])
@@ -304,7 +299,6 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
     }
     if (mirror) {
       // Glass marquee and projecting, chamfered bay above the Pinto portal.
-      sign(X(0.377), 3.826, 3.521, 0.576, 'EDIFICIO PINTO', 0xede8da, ink, 1.075)
       box(X(0.377), 4.167, 0.726, 3.777, 0.094, 0.939, white)
       box(X(0.377), 3.498, 0.748, 3.777, 0.107, 0.977, sand)
       cockade(q, X(0.377), 5.256, 0.94, 0.421)
@@ -330,19 +324,7 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
         }
         for (let i = 0; i < 4; i++) box(...pt(i, 1.513), 0.062, 3.012, 0.068, white)
       }
-      sign(X(0.1), 3.193, 2.578, 0.455, 'FOTO STUDIO', 0x6f2732, white, 0.476)
       for (let j = 0; j < 18; j++) bar(X(0.115), 0.192 + j * 0.139, 0.358, W * 0.196, 0.023, 0xb9b5ac)
-      for (let j = 0; j < 2; j++)
-        sign(
-          X(0.765 + j * 0.123),
-          5.182,
-          1.449,
-          0.907,
-          j ? 'DENTAL' : 'CENTRO',
-          0xb8ccc9,
-          0x12486b,
-          0.774,
-        )
       cockade(q, X(0.821), 6.052, 0.817, 0.226)
       awning(X(0.875), 2.965, W * 0.231, 0.761, 0xd4a482)
       shopSign(box, q, X(0.248), 3.46, 1.323, 0.563, ['TIGO'], 0x1d4790, white)
@@ -351,9 +333,6 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
       for (let k = 0; k < 8; k++) box(X((k + 0.5) / 8), 6.652, 0.801, 0.139, 0.024, 0.139, ink)
       if (m === 1922) {
         for (const t of [0.639, 0.856]) parasol(box, q, X(t), 1.131, 2.321, 0xe4e0d4, white)
-        sign(X(0.633), 3.034, 2.946, 0.829, 'PUNTO TIGO', 0xfad55d, 0x24438b)
-        sign(X(0.884), 3.066, 2.578, 0.739, 'ENTEL', white, 0x2c7b9e)
-        sign(X(0.884), 2.522, 2.469, 0.339, 'CELULARES', white, ink)
       }
       for (let s of [-1, 1]) box(s * (L - 0.196), 3.298, 0.387, 0.344, 6.371, 0.426, 0xba9978)
     }
@@ -372,26 +351,20 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
       shopSign(box, q, X(0.587), 4.333, 1.824, 0.958, ['ATHLETIC'], 0xe87b33, white)
       for (const s of [-1, 1])
         for (let k = 0; k < 18; k++)
-          bar(X(0.394) + s * 1.868, 0.241 + k * 0.128, 0.377, 1.065, 0.021, 0xc16b36)
+          bar(X(0.4) + s * (W * 0.182 - 0.31), 0.241 + k * 0.128, 0.377, 0.58, 0.021, HIERRO | 0xc16b36)
       box(X(0.808), 2.837, 0.311, 4.286, 0.326, 0.301, 0xb89234)
       for (let i = 0; i < 9; i++)
         box(X(0.808) + 0.446 * (i - 4), 1.588, 0.327, 0.041, 2.179, 0.042, 0xa88031)
     }
     if (m === 1959) {
       shopSign(box, q, X(0.35), 3.79, 1.641, 0.767, ['SPORT'], red, white)
-      const colors = [0xc24442, 0xec9738, 0x347b96, 0x72964e, 0xc45255, 0x35949d]
-      for (let i = 0; i < 6; i++)
-        sign(X(0.557 + i * 0.051), 2.996, 0.571, 0.737, 'LEKIDS'[i], colors[i], white, 0.418)
       parasol(box, q, X(0.54), 1.275, 2.041, 0xdedddb, white)
       tallSign(X(0.828), 3.459, 'KIDS', 0xb24744, white)
     }
     if (m === 1970) {
       tallSign(X(0.22), 3.446, 'MANACO', red, white)
-      sign(X(0.484), 3.009, W * 0.514, 0.829, 'MANACO', 0xf3e7d1, red, 0.41)
       for (let i = -6; i <= 6; i++) box(X(0.486) + 0.396 * i, 2.426, 0.372, 0.039, 0.341, 0.054, white)
       awning(X(0.87), 2.582, W * 0.216, 0.824, 0x385387)
-      box(X(0.091), 1.43, 0.289, 1.825, 2.611, 0.153, 0x9b9c93)
-      sign(X(0.09), 1.545, 1.549, 0.341, 'GARAJE', 0x9b9c93, ink, 0.384)
     }
   }
   // Colegio San Francisco (-1950, -1963, -1975) y Capilla San Francisco (-1988)
@@ -422,37 +395,36 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
         box(a + s * 1.071, 6.736, 0.14, 0.129, 3.981, 0.155, c)
       }
       if (!bank && i !== 2 && i !== 3) {
-        gateway(a, 1.892, 2.729, 0xb88972, i !== 4)
+        gateway(a, 1.892, 2.729, 0xb88972, true)
         box(a, 3.828, 0.423, 0.211, 0.331, 0.149, white)
         for (const k of [-1, 0, 1])
           arch(a + k * 0.109, 3.906 + 0.091 * (k === 0), 0.513, 0.059, 0.038, white, 0x81786e)
       }
     }
     if (!bank) {
-      for (let i = 0; i < 8; i++) strip(0.47 + i * 0.452, 0.023, 0.276, 0x946a5a)
       shopSign(box, q, X(0.703), 3.969, 2.154, 0.822, ['FARMACIA', 'AMERICANA'], red, white)
-      sign(X(0.534), 2.497, 5.151, 0.372, 'AMERICANA', 0x273959, white, 0.484)
-      for (let j = 0; j < 12; j++) {
-        const a = X(j < 6 ? 0.394 : 0.795) + 0.173 * (j % 2)
-        const y = 0.77 + 0.32 * Math.floor((j % 6) / 2)
-        box(a, y, 0.285, 0.298, 0.372, 0.021, white)
-        for (let k = 0; k < 4; k++)
-          bar(a, y + 0.11 - k * 0.061, 0.301, 0.232, k ? 0.023 : 0.052, k ? 0x406293 : red)
-      }
     } else {
-      sign(0, 3.27, W - 0.115, 0.911, '', 0x1b7344, 0xf4f4f0, 0.498)
-      for (let j = -1; j <= 1; j++) {
-        const a = (W * j) / 3
-        stencil(q, 'BANCO', 1.416, 0.199, (u, v) => [a - u, 3.509 + v, 0.509], 0xf4f4f0)
-        stencil(q, 'GANADERO', 2.146, 0.362, (u, v) => [a - u, 3.138 + v, 0.509], 0xf4f4f0)
-      }
       if (m === 1999) parasol(box, q, X(0.784), 1.194, 2.238, 0xe0d2c9, 0xc76f56)
-      for (let i = 0; i < 3; i++) {
-        const a = X((i + 0.5) / 3)
-        for (let j = -5; j <= 5; j++) box(a + j * 0.144, 1.443, 0.323, 0.031, 2.589, 0.067, iron)
-        for (let j = 0; j < 5; j++) box(a, 0.576 + j * 0.476, 0.339, 1.567, 0.036, 0.049, iron)
-      }
     }
+  }
+  // Portón de plancha pintada: marco de ángulo, tableros en relieve, bisagras
+  // y pasador con candado.
+  function porton(a, y, d, w, h) {
+    const crema = CHAPA | 0xcfc2a4, canto = CHAPA | 0xb3a583, b = w / 2 - 0.02
+    for (const s of [-1, 1]) {
+      const x = a + (s * w) / 4
+      for (const k of [-1, 1]) box(x + k * (b / 2 - 0.045), y + h / 2, d + 0.02, 0.09, h, 0.045, crema)
+      for (const v of [0.05, 0.4, 0.74, 0.96]) box(x, y + h * v, d + 0.018, b - 0.18, 0.1, 0.041, crema)
+      for (const [v, k] of [[0.225, 0.27], [0.57, 0.26], [0.85, 0.13]]) {
+        box(x, y + h * v, d + 0.012, b - 0.29, h * k, 0.03, canto)
+        box(x, y + h * v, d + 0.024, b - 0.37, h * k - 0.08, 0.03, crema)
+      }
+      box(x, y + 0.13, d + 0.028, b - 0.03, 0.26, 0.046, CHAPA | 0x8a6a4c)
+      for (const v of [0.16, 0.5, 0.84]) box(a + s * (w / 2 - 0.03), y + h * v, d + 0.05, 0.05, 0.15, 0.05, iron)
+    }
+    box(a, y + h / 2, d + 0.045, 0.045, h, 0.03, canto)
+    box(a, y + h * 0.47, d + 0.07, 0.36, 0.03, 0.03, iron)
+    box(a + 0.05, y + h * 0.445, d + 0.08, 0.07, 0.085, 0.034, HIERRO | 0xa8873e)
   }
   if (m === -1999 || m === -2003) {
     const side = m === -2003
@@ -461,7 +433,8 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
       const a = X((i + 0.5) / 3)
       if (side && i === 2) {
         gateway(a, 1.643, 2.714, 0x918273)
-        box(a, 1.413, 0.417, 1.622, 2.565, 0.102, 0xd8c6a8)
+        box(a, 1.413, 0.417, 1.622, 2.565, 0.102, CHAPA | 0xd8c6a8)
+        porton(a, 0.14, 0.468, 1.6, 2.53)
         oriel(a, 2.774, 0xb48b66, 0.968)
       } else {
         panes(a, 5.835, 1.322, 2.368, 3, 3, 0xae7754)
@@ -477,7 +450,7 @@ export function velasco(w, p, box, q, stencil, shopSign, extras) {
       oriel(a, 2.784, 0xb48b66, 0.934)
       gateway(a, 1.563, 2.601, 0x8a7257)
       box(a, 1.363, 0.433, 1.512, 2.529, 0.108, 0xd4c5a6)
-      for (let s of [-1, 1]) box(a + s * 0.37, 1.362, 0.497, 0.629, 2.353, 0.041, 0xc1ae90)
+      porton(a, 0.11, 0.487, 1.49, 2.5)
     }
   }
 
