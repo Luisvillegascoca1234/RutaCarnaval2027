@@ -231,8 +231,8 @@ function pisal() {
     // Manchas grandes que se enredan de lado a lado: [color, x, ancho, vaivén].
     for (const [col, x, w, v] of [
       ['#41586f', 330, 300, 90], ['#cf9d4c', 660, 200, -120], ['#6d4a58', 900, 250, 70], ['#3f7480', 1180, 260, -100],
-      ['#d08a4a', 1480, 230, 110], ['#4b6a58', 1730, 210, -80], ['#a94b38', 1950, 220, 90], ['#d3ad68', 2170, 190, -110],
-      ['#3c5a80', 2390, 290, 80], ['#c98457', 2640, 170, -70],
+      ['#59606e', 1480, 230, 110], ['#4b6a58', 1730, 210, -80], ['#a94b38', 1950, 220, 90], ['#7f8a6c', 2170, 190, -110],
+      ['#3c5a80', 2390, 290, 80], ['#a9714c', 2640, 170, -70],
     ]) {
       c.beginPath()
       c.moveTo(x - w * 0.6, 0)
@@ -253,8 +253,8 @@ function pisal() {
       c.translate(x, y)
       c.rotate(giro)
       c.scale(talla, talla)
-      const base = ['#2f6a72', '#a5402f', '#cc8a34', '#3f688f', '#97313a'][i]
-      const light = ['#6fae97', '#d98d45', '#dcb450', '#6fb0a8', '#d2794f'][i]
+      const base = ['#2f6a72', '#a5402f', '#5f7650', '#3f688f', '#8a3a44'][i]
+      const light = ['#6fae97', '#d98d45', '#c9b45e', '#6fb0a8', '#c9805c'][i]
       const devil = i % 2 === 0
       // Plumas del tocado y pañuelo que ondea detrás.
       for (const v of signs) {
@@ -1383,7 +1383,8 @@ export function createCivica(scene, project, festival = scene) {
       lower.root.visible = standLookouts.root.visible = d < 236
       tempPeople.root.visible = standPeople.root.visible = d < 159
       locals.root.visible = d < 148 && !festival.visible
-      paint.material.opacity = festival.visible ? 1 : 0.68
+      // Fuera de Carnaval, gastado como en las panorámicas de agosto de 2015.
+      paint.material.opacity = festival.visible ? 1 : 0.32
       for (const clk of clocks) clk.value = time
     },
     dispose() {
