@@ -600,6 +600,14 @@ function sortearLote(r, X, Z) {
   return { style, h, warehouse, seed: Math.floor(r() * 1e6) }
 }
 
+// Al correr una cuadra para que case con la vecina, un solar podía pasar a ser galpón
+// (o dejar de serlo) y cambiaba la casa de todas las manzanas siguientes: se sortea
+// donde estaba.
+const sitioSorteo = (edge, j, X, Z) => {
+  const o = edge.original?.(j)
+  return o ? [o.x, o.z] : [X, Z]
+}
+
 function serieManzana(r, ring, seed, parcelarFn) {
   const recorte = recorteInicial(ring)
   if (!recorte) return r
@@ -609,7 +617,7 @@ function serieManzana(r, ring, seed, parcelarFn) {
     const { x, z, u, v, edges } = edge
     for (let k = 1; k < edges.length; k++) {
       const s = (edges[k - 1] + edges[k]) / 2
-      sortearLote(r, x + u * s, z + v * s)
+      sortearLote(r, ...sitioSorteo(edge, k - 1, x + u * s, z + v * s))
     }
   }
   return random(seed)
@@ -1078,7 +1086,7 @@ export function createCityCore(scene, options = {}) {
             width: edges[j + 1] - edges[j],
             ingletes: [j ? 0 : inglete(ring, i), j < n - 1 ? 0 : inglete(ring, i + 1)],
             limites: limitesLote(ring, i, edges[j], edges[j + 1]),
-            ...sortearLote(sorteo, X, Z),
+            ...sortearLote(sorteo, ...sitioSorteo(edge, j, X, Z)),
           }
           if (isleta) continue // conservar la serie de semillas del resto de la ciudad
           if (j === 0) {
@@ -1195,7 +1203,6 @@ export function createCityCore(scene, options = {}) {
     progressive,
     x: options.focusX ?? 0,
     z: options.focusZ ?? 0,
-    rodaduras: centro?.rodaduras || null,
   })
   for (const m of [material, wallMat, groundMat, walkMat]) softenDistance(m)
   let storeCount = locateStores(lots)
@@ -1323,7 +1330,7 @@ export function createCityCore(scene, options = {}) {
       streetWalls(scene, newSurveyed)
       storeCount = locateStores(lots)
     }
-    groundMask.finishFull(lots, mod.rodaduras)
+    groundMask.finishFull(lots, true)
     groundFinished = true
     onChunkReadyCb?.()
   }
@@ -1815,10 +1822,10 @@ export function createCityCore(scene, options = {}) {
       if (!urgent) return
     }
     if (!firstFrame && !groundFinished && centroApplied) {
-      groundMask.finishFull(lots, centro.rodaduras)
+      groundMask.finishFull(lots, true)
       groundFinished = true
     } else if (urgent && !groundFinished) {
-      groundMask.finishFull(lots, centro?.rodaduras || null)
+      groundMask.finishFull(lots, centroApplied)
       if (centroApplied) groundFinished = true
     }
 

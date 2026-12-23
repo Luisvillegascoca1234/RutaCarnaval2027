@@ -330,7 +330,7 @@ function cuadrilateroYComando(conjunto) {
       caja(-24, 1.0, 2, 1.1, 2.0, 1.1, 0x86847c); globo(-24, 2.35, 2, .32, 0x4f493e, .42)
     }
   }, {
-    entero: true,
+    continuo: true,
     cercano: ({ caja, tubo, globo, verde }) => {
       // Bancos, farolas bajas y arbustos recortados en el jardín frontal.
       for (const s of [-32, -16, 16, 32]) {
@@ -352,7 +352,7 @@ function cuadrilateroYComando(conjunto) {
       paño([-14, .165, k * 8.5 - .1], [14, .165, k * 8.5 - .1], [14, .165, k * 8.5 + .1], [-14, .165, k * 8.5 + .1], 0xeae8e0)
       caja(k * 13.8, 1.1, 0, .1, 2.2, 3.2, CHAPA | 0xeae8e0)
     }
-  }, { entero: true })
+  }, { continuo: true })
 }
 
 // ============================================================================

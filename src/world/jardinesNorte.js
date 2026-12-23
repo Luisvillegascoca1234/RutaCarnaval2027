@@ -1,4 +1,4 @@
-import { seguirMuro, seguirTrazado, subirALaAcera } from './seguirMuro'
+import { seguirContinuo, seguirMuro, seguirTrazado, subirALaAcera } from './seguirMuro'
 import { parqueAvaroa } from './parqueAvaroa'
 import { patioDeSanMiguel } from './naveSanMiguel'
 import { cuestaLaPlata } from './cuestaLaPlata'
@@ -65,16 +65,38 @@ const color=new T.Color()
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
 function registrarPaseo(cell,disco) {
-  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,inscripciones,cercano,menudo,materia}={}) {
+  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,continuo=false,apoyos,inscripciones,cercano,menudo,materia}={}) {
     const c=cell(x,z)
     // Lo que tiene cotas propias (gradas, pasarelas) no se mueve: su piso tampoco.
     // Lo que va entero ya viene trasladado de una pieza (moverEntero.js).
-    let seguir=cotaAbsoluta||entero?(...p)=>p:seguirTrazado
+    // `continuo` es para lo que se midió con las calles ya a su ancho.
+    const arrastre=continuo?seguirContinuo:seguirTrazado
+    let seguir=!continuo&&(cotaAbsoluta||entero)?(...p)=>p:arrastre
     if(enAcera){
       const [X,Z]=subirALaAcera(seguirTrazado(x,z))
       seguir=(a,b)=>[a+X-x,b+Z-z]
     }
-    const punto=(s,d)=>seguir(x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo))
+    const sitio=(s,d)=>[x+s*cos(angulo)-d*sin(angulo),z+s*sin(angulo)+d*cos(angulo)]
+    // Lo macizo no se estira: va de una pieza con el punto (s, d) en que apoya.
+    // Con dos apoyos, lo que cruza de uno a otro se reparte entre los dos.
+    const llevado=apoyos=>{
+      const [[s,d,u,v],[p,q,e,f]=[s,d,u,v]]=apoyos.map(([s,d])=>{
+        const [a,b]=sitio(s,d),[c,e]=arrastre(a,b)
+        return [s,d,c-a,e-b]
+      })
+      const S=p-s,D=q-d,L2=S*S+D*D
+      return (a,b)=>{
+        const t=L2?Math.max(0,Math.min(1,((a-s)*S+(b-d)*D)/L2)):0
+        return [u+(e-u)*t,v+(f-v)*t]
+      }
+    }
+    let lleva=apoyos&&llevado(apoyos)
+    const punto=(s,d)=>{
+      const [a,b]=sitio(s,d)
+      if(!lleva)return seguir(a,b)
+      const [u,v]=lleva(s,d)
+      return [a+u,b+v]
+    }
     const obstaculo=(s,d,r)=>disco(...punto(s,d),r)
     const arbol=(s,d,h,forma)=>{
       const [a,b]=punto(s,d)
@@ -98,7 +120,15 @@ function registrarPaseo(cell,disco) {
         const [a,b]=punto(s,d)
         return [a,y,b]
       }
-      const caja=(s,y,d,l,h,f,col,giro=0,rx=0)=>batch.box(...pt(s,y,d),l,h,f,col,giro-angulo,rx)
+      // Una pieza larga sigue a sus dos extremos; por el centro, un riel o un
+      // pasamanos quedaba partido en tramos sueltos.
+      const caja=(s,y,d,l,h,f,col,giro=0,rx=0)=>{
+        const largo=Math.max(l,f)
+        if(largo<1.2||rx)return batch.box(...pt(s,y,d),l,h,f,col,giro-angulo,rx)
+        const alLargo=l>=f,m=largo/2,u=alLargo?cos(giro):sin(giro),v=alLargo?-sin(giro):cos(giro)
+        const [a,b]=punto(s-u*m,d-v*m),[c,e]=punto(s+u*m,d+v*m),L=Math.hypot(c-a,e-b)
+        batch.box((a+c)/2,y,(b+e)/2,alLargo?L:l,h,alLargo?f:L,col,alLargo?Math.atan2(b-e,c-a):Math.atan2(c-a,e-b))
+      }
       const tubo=(s,y,d,r,h,col)=>batch.model(cylinder,...pt(s,y,d),r,h,r,col)
       const globo=(s,y,d,r,col,ry=r)=>batch.model(esfera,...pt(s,y,d),r,ry,r,col)
       // Un suelo dibujado del revés recibe su propia sombra a rayas.
@@ -113,8 +143,8 @@ function registrarPaseo(cell,disco) {
         batch.quad(pt(...a),pt(...b),pt(...c),pt(...d),color.set(col))
       }
       const viga=(a,b,grosor,col)=>{
-        const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2]
-        caja((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,grosor,grosor,Math.hypot(u,w,v)+.002,col,Math.atan2(u,w),-Math.atan2(v,Math.hypot(u,w)))
+        const p=pt(...a),q=pt(...b),u=q[0]-p[0],v=q[1]-p[1],w=q[2]-p[2],largo=Math.hypot(u,w)
+        batch.box((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,grosor,grosor,Math.hypot(largo,v)+.002,col,largo>1e-6?Math.atan2(u,w):-angulo,-Math.atan2(v,largo))
       }
       const arbol=(s,y,d,h,especie,o)=>{
         const [a,,b]=pt(s,y,d)
@@ -133,7 +163,13 @@ function registrarPaseo(cell,disco) {
         ? cara(norte,...puntos.map(p=>pt(...p)),material,col,s0,y0)
         : paño(...puntos,Array.isArray(col)?col[2]:col)
       const capas=norte?[batch,norte]:[batch],marcas=capas.map(q=>[q.p.length,q.i.length]),forzadas=[]
-      dibujar({arbol,caja,tubo,globo,paño,viga,muestra,materia:!!materia,sinSombra:f=>batch.sinSombra(f),get verde(){return plantado()}})
+      const deUnaPieza=(s,d,f)=>{
+        const antes=lleva
+        lleva=llevado([[s,d]])
+        f()
+        lleva=antes
+      }
+      dibujar({arbol,caja,tubo,globo,paño,viga,muestra,deUnaPieza,materia:!!materia,sinSombra:f=>batch.sinSombra(f),get verde(){return plantado()}})
       // Una terraza horizontal puede abarcar varias pendientes. Descontar
       // la rasante en cada vértice, también en las barandas y las huellas.
       capas.forEach(({p,i:orden,u,c:tono},k)=>{

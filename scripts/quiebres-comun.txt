@@ -20,3 +20,6 @@ salto|-45|163|286|-2.1|ortofoto: la tapia sur del solar de la vía queda unos 2 
 quiebre|-40|182|15|ancho aprobado: la 6 de Agosto a un lado del distribuidor y, a 36 m, las fachadas del arranque fijadas con la ortofoto
 quiebre|-86|153|282|ancho aprobado: acera norte de la Villarroel, a los dos lados del distribuidor
 quiebre|175|223|285|ancho aprobado: acera norte de la Villarroel, de SeLA al esqueleto de la Av. Brasil
+# Al estrechar Santa Bárbara las esquinas bajaron unos 11 m y estos dos quedaron fuera de su sitio.
+quiebre|-1010|2031|16|la 6 de Octubre se corre al oeste y se estrecha al sur de Santa Bárbara, el mismo de -1007,2020 con la esquina ya en su sitio; satélite Google z20
+quiebre|-1222|1967|284|la nave de la manzana oeste sale unos 5 m sobre Santa Bárbara respecto a la manzana de enfrente; satélite Google z20

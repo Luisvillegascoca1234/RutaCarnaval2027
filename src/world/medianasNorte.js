@@ -178,6 +178,7 @@ function porticoLaPaz(conjunto) {
         escribir('RANCHERIA', 1.75, 0.24, blanco, (u, v) => [0.19, y - 0.16 + v, -3.55 - u])
         escribir('C. SAN JOSE', 1.75, 0.25, blanco, (u, v) => [0.19, y + v, -5.65 - u])
       },
+      apoyos: [[0, -W * 0.5], [0, W * 0.5]],
     },
   )
 }

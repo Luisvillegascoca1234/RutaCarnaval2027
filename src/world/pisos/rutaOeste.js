@@ -1,7 +1,7 @@
 // Pisos de la segunda mitad del recorrido: plaza, Presidente Montes, Petot, Cívica, Junín y Santuario.
 // Según las panorámicas de agosto de 2015: toda la calzada es asfalto viejo menos la Linares.
 import { plazaPoint } from '../frentePlaza'
-import { ACEITE, GRIETA, PARCHE, PARCHE_VIEJO, PIEL, REGISTRO, SUMIDERO, TAPA } from './pintura'
+import { ACEITE, GRIETA, PARCHE, PARCHE_VIEJO, PIEL, REGISTRO, SUMIDERO, TAPA, tonoDeParche } from './pintura'
 import { CEMENTO, HEXAGONAL, LOSETA, MOSAICO } from './tipos'
 import { pasoPeatonal, tramo, usoDeCalle } from './uso'
 
@@ -82,7 +82,7 @@ function esquinasDePlaza(e) {
 }
 
 // Flecha de giro a la izquierda: el asta se curva y acaba en punta. punto(avance, izquierda)
-const LAMINA = [[0.012, 0.99], [0.108, 0.99], [0.108, 0.6], [0.012, 0.6]]
+const LAMINA = [[0.012, 0.99], [0.108, 0.99], [0.108, 0.62], [0.012, 0.62]]
 function flecha(e, punto) {
   const eje = (t) => [4.6 * t - 0.5 * t * t, 1.9 * t * t]
   const canto = (t, w) => {
@@ -92,7 +92,7 @@ function flecha(e, punto) {
   const n = 6
   for (let k = 0; k < n; k++) {
     const t = (k / n) * 0.78, s = ((k + 1) / n) * 0.78, w = 0.16 + 0.12 * t, q = 0.16 + 0.12 * s
-    const uv = LAMINA.map(([a], i) => [a, 0.99 - (0.39 * (i < 2 ? k : k + 1)) / n])
+    const uv = LAMINA.map(([a], i) => [a, 0.99 - (0.37 * (i < 2 ? k : k + 1)) / n])
     e.cara(k % 4, [punto(...canto(t, w)), punto(...canto(t, -w)), punto(...canto(s, -q)), punto(...canto(s, q))], uv, BLANCO)
   }
   const punta = punto(...eje(1.12))
@@ -125,7 +125,7 @@ function avenidaCivica(e) {
   for (const [x, z, giro, largo] of [[-3, 10.5, 0.2, 9], [4, 13.6, 0.1, 8], [-5, 94.5, -0.2, 8], [3, 98.5, 0.12, 9], [-13, 41, 0.1, 8], [-12, 72, -0.16, 8.6]])
     e.poner(GRIETA, ...civica(x, z), RUMBO + giro, largo, 0.8)
   for (const [x, z, a, l] of [[-14.6, 33, 1.5, 2.6], [-15, 39.5, 1.2, 1.9], [-14.4, 58, 1.7, 2.8], [2, 92.6, 1.6, 2.4], [-7, 12.4, 1.5, 2.2]]) e.poner(ACEITE, ...civica(x, z), RUMBO, a, l)
-  e.poner(PARCHE_VIEJO, ...civica(3.4, 95.4), RUMBO, 2.1, 3.2)
+  e.poner(PARCHE_VIEJO, ...civica(3.4, 95.4), RUMBO, 2.1, 3.2, tonoDeParche(0.7), [0.3, -0.2])
   e.poner(REGISTRO, ...civica(-16.4, 49), RUMBO, 0.62, 0.62)
 }
 
@@ -133,8 +133,8 @@ function avenidaCivica(e) {
 function subidaAlSantuario(e, stamp) {
   for (let m = 2953, k = 0; m < 3062; m += 4.8, k++) stamp(GRIETA, m, -0.7 + 0.5 * sin(k * 1.9), 5.2, 0.74, 0xffffff, MEDIA)
   for (const [m, d, l] of [[2966, 0.4, 6.4], [2981, -0.6, 7], [3009, 0.8, 7.4], [3024, 0, 7.8], [3041, 1.4, 8], [3056, -1, 7]]) stamp(GRIETA, m, d, l, 0.74, 0xffffff, 0.14 * sin(m))
-  for (const [m, d, a, l] of [[2973, 2, 0.8, 2.1], [3015, -2.2, 1.1, 2.4], [3048, 2.4, 0.9, 1.7]]) stamp(PARCHE_VIEJO, m, d, a, l)
-  stamp(PARCHE, 3031, 1.6, 1.2, 1.5)
+  for (const [m, d, a, l] of [[2973, 2, 0.8, 2.1], [3015, -2.2, 1.1, 2.4], [3048, 2.4, 0.9, 1.7]]) stamp(PARCHE_VIEJO, m, d, a, l, tonoDeParche(0.75))
+  stamp(PARCHE, 3031, 1.6, 1.2, 1.5, tonoDeParche(0.3))
   for (const [m, d] of [[2962, 1.8], [2990, -2], [3012, 2.4], [3020, -5.4], [3027, -5.8], [3034, 3.4], [3040, -6], [3046, -5.2], [3052, 3]]) stamp(ACEITE, m, d, 1.2 + 0.5 * sin(m), 1.9 + 0.6 * cos(m))
   stamp(TAPA, 2976, 1.1, 1.02, 1.02)
   stamp(TAPA, 3037, -1.2, 1.02, 1.02)

@@ -365,7 +365,7 @@ function plazuelaAvion(conjunto) {
       paño([-5.1, 4.5, k * .07], [-6.05, 4.5, k * .07], [-6.15, 5, k * .07], [-5.3, 5, k * .07], 0xc8a42c)
     }
     tubo(-9.6, 4, 1, .1, 8, 0xb3242c)
-  })
+  }, { apoyos: [[0, 0]] })
 }
 
 // Facultad Técnica: arboleda de Potosí (la mediana se dibuja en medianasNorte.js).
