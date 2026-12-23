@@ -8,8 +8,11 @@ const adobe = '#fff6df',
   walnut = TABLA | 0x562f1d,
   meranti = TABLA | 0x74391f
 const pi = Math.PI
-const openings = [1.78, 5.73, 10.01, 14.21, 18.39]
-const stations = [0, 3.78, 7.82, 12.24, 16.32, 20]
+// Los ejes se leyeron sobre un paño de veinte metros. El frente de Adolfo Mier mide
+// veinticuatro: se separan los ejes, no se ensanchan los arcos.
+export const largoBisa = 24
+const openings = [1.78, 5.73, 10.01, 14.21, 18.39].map((v) => (v * largoBisa) / 20)
+const stations = [0, 3.78, 7.82, 12.24, 16.32, 20].map((v) => (v * largoBisa) / 20)
 const pillars = de(PIEDRA, [0x997861, 0x9c795e, 0xb09374, 0x91765b, 0xa7866a])
 export function bisaPaint(id, { c, w, h, rect, arch, text, grad, r }) {
   const sans = 'bold 100px Arial'
@@ -93,7 +96,7 @@ export function bisaPaint(id, { c, w, h, rect, arch, text, grad, r }) {
     for (let i = 0; i < Math.ceil(w / 0.134); i++) {
       const x = i * 0.134,
         y = 0.747 + j * 0.131
-      if (!side && x > 7.796 && x < 12.233) continue
+      if (!side && x > stations[2] - 0.024 && x < stations[3]) continue
       const a = Math.abs((i % 12) - 6),
         b = Math.abs((j % 8) - 4)
       const d = a / 6 + b / 4
@@ -127,7 +130,7 @@ export function bisaPaint(id, { c, w, h, rect, arch, text, grad, r }) {
     grad(x - 1.397, 2.986, 2.79, 1.613, ['#40231100', '#36150629', '#411b0b02'])
   }
   if (!side) {
-    const x = 12.288,
+    const x = stations[3] + 0.048,
       y = 4.146
     oval(x, y, 1.168, 0.77, '#1e2230')
     oval(x, y, 1.104, 0.723, '#d1a34c')
@@ -155,11 +158,17 @@ export function bisaDetails({
   // El segundo tramo de La Plata sólo lleva los dos últimos ejes.
   const n = lateralEnd ? 2 : side ? 4 : 5,
     unit = width / n
-  const rows = side ? Array.from({ length: n }, (_, i) => unit * (i + 0.5)) : openings
-  const cross = side ? Array.from({ length: n + 1 }, (_, i) => unit * i) : stations
+  // Las molduras siguen a la pintura, que se reparte a lo ancho de la pared.
+  const enPared = (v) => (v * width) / 20
+  const rows = side
+    ? Array.from({ length: n }, (_, i) => unit * (i + 0.5))
+    : openings.map((v) => (v * width) / largoBisa)
+  const cross = side
+    ? Array.from({ length: n + 1 }, (_, i) => unit * i)
+    : stations.map((v) => (v * width) / largoBisa)
   const ink = 0x331e17,
     cream = 0xf7eed6
-  const cap = side ? 3.1 : 14.11
+  const cap = side ? 3.1 : enPared(14.11)
   const a = side ? -0.971 : cap,
     z = side ? cap : width + 0.972
   if (side) {
@@ -397,12 +406,12 @@ export function bisaDetails({
       [0, 9.996, -14],
       0x884631,
     )
-    for (const x of [2.499, 6.61, 11.15]) {
+    for (const x of [2.499, 6.61, 11.15].map(enPared)) {
       wire([x, 9.483, 0.279], [x, 9.18, 2.37], 0.078, iron)
       wire([x, 9.207, 2.329], [x, 9.73, 1.37], 0.031, iron)
     }
     for (let k = 0; k < 2; k++) {
-      const x = 8.079 + k * 3.865
+      const x = enPared(8.079 + k * 3.865)
       wire([x, 6.141, 0.911], [x, 8.736, 2.371], 0.039, iron)
       for (let j = 0; j < 6; j++) {
         const p = (i, y) => [
@@ -421,20 +430,21 @@ export function bisaDetails({
       }
     }
     // Semáforo orientado hacia el cruce. El brazo se curva sobre la calzada.
-    b(17.419, 2.385, 1.205, 0.103, 4.791, 0.108, 0x204334)
-    let last = [17.419, 4.761, 1.205]
+    const poste = enPared(17.419)
+    b(poste, 2.385, 1.205, 0.103, 4.791, 0.108, 0x204334)
+    let last = [poste, 4.761, 1.205]
     for (let j = 1; j <= 12; j++) {
       const t = (j * pi) / 24,
-        next = [17.419, 4.766 + 1.506 * Math.sin(t), 2.712 - 1.506 * Math.cos(t)]
+        next = [poste, 4.766 + 1.506 * Math.sin(t), 2.712 - 1.506 * Math.cos(t)]
       wire(last, next, 0.085, 0x244335)
       last = next
     }
-    wire(last, [17.42, 6.27, 5.51], 0.082, 0x294637)
+    wire(last, [poste, 6.27, 5.51], 0.082, 0x294637)
     for (const [y, d] of [
       [3.29, 1.502],
       [5.765, 5.261],
     ]) {
-      b(17.408, y, d, 0.35, 1.155, 0.419, 0x172425)
+      b(poste - 0.011, y, d, 0.35, 1.155, 0.419, 0x172425)
       for (let n = 0; n < 3; n++) {
         const light = y + 0.36 - 0.36 * n
         for (let i = 0; i < 14; i++) {
@@ -444,34 +454,35 @@ export function bisaDetails({
             d + r * Math.cos((j * pi) / 7),
           ]
           quad(
-            p(0, 17.596, 0),
-            p(i, 17.596, 0.132),
-            p(i + 1, 17.596, 0.132),
-            p(0, 17.596, 0),
+            p(0, poste + 0.177, 0),
+            p(i, poste + 0.177, 0.132),
+            p(i + 1, poste + 0.177, 0.132),
+            p(0, poste + 0.177, 0),
             [0x632424, 0x574328, 0x12d39c][n],
           )
           quad(
-            p(0, 17.217, 0),
-            p(i, 17.217, 0.132),
-            p(i + 1, 17.217, 0.132),
-            p(0, 17.217, 0),
+            p(0, poste - 0.202, 0),
+            p(i, poste - 0.202, 0.132),
+            p(i + 1, poste - 0.202, 0.132),
+            p(0, poste - 0.202, 0),
             [0x431c1b, 0x432c1f, 0x118472][n],
           )
           if (i < 7)
             quad(
-              p(i, 17.596, 0.152),
-              p(i + 1, 17.596, 0.152),
-              p(i + 1, 17.768, 0.152),
-              p(i, 17.768, 0.152),
+              p(i, poste + 0.177, 0.152),
+              p(i + 1, poste + 0.177, 0.152),
+              p(i + 1, poste + 0.349, 0.152),
+              p(i, poste + 0.349, 0.152),
               iron,
             )
         }
       }
     }
     // El paño de la ochava queda libre para el letrero del cajero.
-    b(18.455, 4.418, 0.784, 0.179, 0.879, 1.588, 0x3d7786)
+    const cajero = enPared(18.455)
+    b(cajero, 4.418, 0.784, 0.179, 0.879, 1.588, 0x3d7786)
     for (const s of [-1, 1]) {
-      const x = 18.455 + s * 0.102
+      const x = cajero + s * 0.102
       surface('bisaRotulo', x, 3.994, s < 0 ? 0.004 : 1.574, x, 4.85, s < 0 ? 1.574 : 0.004)
     }
   } else if (!lateralEnd) {

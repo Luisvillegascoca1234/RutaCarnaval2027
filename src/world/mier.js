@@ -1,7 +1,7 @@
 import { streetSides } from './casasMontes'
 import { bankDetails, bankPaint } from './mercantil'
 import { cathedralPaint, cathedral, opticalStore } from './matriz'
-import { bisaPaint, bisaDetails } from './bisa'
+import { bisaPaint, bisaDetails, largoBisa } from './bisa'
 import { hotelPaint, hotelDetails } from './mierHotel'
 import { pharmacyPaint, pharmacyDetails } from './mierBotica'
 import * as T from 'three'
@@ -30,7 +30,7 @@ const sheets = {
   fassil: [1960, 1810, 600, 117, 4.5, 1],
   hotelSign: [1960, 1934, 600, 112, 4.5, 1],
   cola: [3800, 1090, 260, 244, 2, 0.71],
-  bisa: [768, 900, 884, 576, 20, 9.98],
+  bisa: [768, 900, 884, 576, largoBisa, 9.98],
   bisaLateral: [1656, 900, 288, 716, 4, 9.98],
   bisaRotulo: [768, 1481, 350, 137, 1.9, 0.9],
   envio: [1124, 1481, 350, 137, 2, 0.8],
