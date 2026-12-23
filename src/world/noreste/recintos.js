@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { moverEntero } from '../moverEntero'
+import { M, piezas } from './acabados'
 
 // Lo que asoma detrás de los límites del noreste: el parque de Sargento Flores,
 // el regimiento con su coliseo y su pórtico, la gasolinera y la rotonda de la
@@ -8,7 +9,7 @@ import { moverEntero } from '../moverEntero'
 const { sin, cos, PI, hypot, atan2, max, min, round, abs } = Math
 const lados = [-1, 1]
 const rojo = 0xa3473a, tapa = 0xc99184, claro = 0xe8e2d6, pasto = 0x6f8a48, losa = 0xcdc3b8, acero = 0x9a9d9c
-const blanco = 0xe9e7e0, ocre = 0xa8763c, oscuro = 0x35271f, pardo = 0x6b432a, crema = 0xd2b27c
+const blanco = 0xe9e7e0
 
 const arco = (x, z, r, a = 0, b = 2 * PI, n = 18, q = r) => Array.from({ length: n + 1 }, (_, i) => [x + r * cos(a + (b - a) * i / n), z + q * sin(a + (b - a) * i / n)])
 const cerrar = (p) => [...p, p[0]]
@@ -23,13 +24,16 @@ function suelo({ paño }, pts, y, color) {
 }
 const tramos = (pts, hacer) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [c, e] = pts[i + 1], L = hypot(c - a, e - b); if (L > .05) hacer((a + c) / 2, (b + e) / 2, L, atan2(-(e - b), c - a), [a, b], [c, e]) } }
 const muro = ({ caja }, pts, y0, y1, grosor, color) => tramos(pts, (x, z, L, giro) => caja(x, (y0 + y1) / 2, z, L + grosor * .5, y1 - y0, grosor, color, giro))
-// Murete rojo de los parterres, con su tapa clara y las juntas blancas.
+// Murete salmón de los parterres, con su tapa volada y las juntas claras.
 function murete(g, pts, h = .5, paso = 2) {
-  tramos(pts, (x, z, L, giro, [a, b], [c, e]) => {
-    g.caja(x, h / 2, z, L + .12, h, .3, rojo, giro); g.caja(x, h + .02, z, L + .14, .05, .36, tapa, giro)
-    const n = max(1, round(L / paso))
-    for (let j = 0; j < n; j++) g.caja(a + (c - a) * j / n, (h + .06) / 2, b + (e - b) * j / n, .1, h + .06, .38, claro, giro)
+  const { muro: corrido } = piezas(g), sal = [0xb17f70, 0xa87264, 0xba8d7e, 0xa56c5f], q = [], area = pts.reduce((s, [a, b], i) => { const [c, e] = pts[(i + 1) % pts.length]; return s + a * e - c * b }, 0)
+  const orden = area > 0 ? [...pts].reverse() : pts
+  orden.forEach(([a, b], i) => {
+    if (!i) return q.push([a, b])
+    const [c, e] = orden[i - 1], n = max(1, round(hypot(a - c, b - e) / paso))
+    for (let j = 1; j <= n; j++) q.push([c + (a - c) * j / n, e + (b - e) * j / n])
   })
+  corrido(q, { h: h - .02, f: .3, col: (i) => sal[i * 5 % 4], pie: .82, dentro: h - .14, tapa: { h: .06, vuelo: .03, col: (i) => [0xc79a8b, 0xbb7f70, 0xcfa99a][i % 3] } })
 }
 const parterre = (g, pts, h = .5) => { murete(g, cerrar(pts), h); suelo(g, pts, h - .08, pasto) }
 function disco(g, s, y, d, r, giro, color, n = 10) {
@@ -37,35 +41,23 @@ function disco(g, s, y, d, r, giro, color, n = 10) {
   const p = (i) => { const a = i * 2 * PI / n; return [s + r * cos(a) * cos(giro), y + r * sin(a), d - r * cos(a) * sin(giro)] }
   for (let i = 1; i < n - 1; i++) g.paño(p(0), p(i), p(i + 1), p(i + 1), color)
 }
-// Camuflaje de cuatro tintas sobre la cara vertical que va de a a b.
-function camuflaje({ paño }, a, b, y0, y1, semilla = 0) {
-  const L = hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]]
-  const punto = (s, y, k) => [a[0] + u[0] * s + n[0] * k, y, a[1] + u[1] * s + n[1] * k]
-  for (let y = y0 + .25, j = 0; y < y1; y += .55, j++) for (let q = .2 + j * .43 % .8, i = 0; q < L; q += .85, i++) {
-    const e = (m) => abs(sin(i * 12.9 + j * 78.2 + m * 37.7 + semilla) * 437.5) % 1, t = e(0)
-    if (t > .66) continue
-    const c = t < .28 ? oscuro : t < .42 ? pardo : crema, P = (v, w) => punto(min(L, max(0, q + v)), min(y1, max(y0, y + w)), .012 + (t < .28 ? .004 : 0))
-    const izq = P(-.4 - .4 * e(1), .1), der = P(.4 + .4 * e(2), -.08), m0 = P(-.2, -.2 - .25 * e(3)), m1 = P(.25, -.18 - .3 * e(4)), n0 = P(-.24, .2 + .28 * e(5)), n1 = P(.2, .18 + .3 * e(6))
-    paño(izq, m0, m1, der, c); paño(izq, der, n1, n0, c)
-  }
-}
 // Las cuatro caras de una garita o de una torre, vistas desde fuera.
-function garita(g, s, d, l, f, y1, semilla) {
-  g.caja(s, y1 / 2, d, l, y1, f, ocre)
-  const a = s - l / 2, b = s + l / 2, c = d - f / 2, e = d + f / 2
-  ;[[[b, c], [a, c]], [[a, e], [b, e]], [[b, e], [b, c]], [[a, c], [a, e]]].forEach(([p, q], i) => camuflaje(g, p, q, 0, y1, semilla + i * 3))
-}
+const garita = (g, s, d, l, f, y1) => piezas(g).garita(s, d, l, f, y1, M.camuRevoque, 0xb5884c)
 function esfera({ paño }, s, y, d, r, color, n = 10, m = 6) {
   const p = (i, j) => { const a = i * 2 * PI / n, b = j * PI / m - PI / 2; return [s + r * cos(b) * cos(a), y + r * sin(b), d + r * cos(b) * sin(a)] }
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) paño(p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), color)
 }
-function pabellon({ caja, paño }, L, W, h, color, techo, sube = W * .19) {
-  const y = h + sube
+function pabellon(g, L, W, h, color, techo, sube = W * .19) {
+  const y = h + sube, { caja, cara, lamina } = piezas(g)
   caja(0, h / 2, 0, L, h, W, color)
   for (const k of lados) {
-    paño([-L / 2 - .4, h - .1, k * (W / 2 + .5)], [L / 2 + .4, h - .1, k * (W / 2 + .5)], [L / 2 + .4, y, 0], [-L / 2 - .4, y, 0], techo)
-    paño([k * L / 2, h, -W / 2], [k * L / 2, h, W / 2], [k * L / 2, y - .1, 0], [k * L / 2, y - .1, 0], color)
-    for (let j = 0, n = round(L / 4.4); j < n; j++) caja(-L / 2 + (j + .5) * L / n, h * .56, k * (W / 2 + .02), 1.5, 1.1, .05, 0x4d4a48)
+    cara([-k * (L / 2 + .4), h - .1, k * (W / 2 + .5)], [k * (L / 2 + .4), h - .1, k * (W / 2 + .5)], [k * (L / 2 + .4), y, 0], [-k * (L / 2 + .4), y, 0], M.calamina, techo)
+    cara([k * L / 2, h, k * W / 2], [k * L / 2, h, -k * W / 2], [k * L / 2, y - .1, 0], [k * L / 2, y - .1, 0], M.revoque, color)
+    for (let j = 0, n = round(L / 4.4); j < n; j++) {
+      const s = -L / 2 + (j + .5) * L / n
+      lamina('d', k, k * W / 2, s, h * .56, 1.62, 1.22, .02, M.revoque, 0x6d5a48)
+      lamina('d', k, k * W / 2, s, h * .56, 1.5, 1.1, .035, j % 3 ? 'cortina' : 'cristal', 0xffffff)
+    }
   }
 }
 // Luminaria alta de la avenida, roja hasta media altura.
