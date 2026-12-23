@@ -1,5 +1,6 @@
 import { utilities } from './comercio'
 import * as T from 'three'
+import { Tinta } from './materia'
 import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { nearest, sample, nodes } from './path'
 import * as norte from './norte'
@@ -24,7 +25,7 @@ let pagadorMod = null
 const pendingZones = [null, null, null, null]
 
 const white = new T.Color()
-const tint = new T.Color()
+const tint = new Tinta()
 
 const ZONE_META = [
   { count: 12, cols: 4, rows: 3 },
