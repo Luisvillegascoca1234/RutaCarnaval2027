@@ -44,6 +44,7 @@ const solares = [
   [-1209.97, 1516.67, -1206.48, 1562.48, 26.7, 46, 9], // tapia de teja
   [-1206.48, 1562.48, -1188.55, 1569.92, 0, 19.4, 9], // la misma, al doblar la esquina
   [-1216.01, 1568.73, -1284.4, 1548.77, 9.4, 26, 7], // muro de adobe de las gradas
+  [-378.9, 1445.6, -277.6, 1474.1, 1.5, 62, 24], // solar detrás de los puestos de calamina de Bolívar
 ].map(([a, b, c, d, ...resto]) => [...enSuSitio([a, b]), ...enSuSitio([c, d]), ...resto])
 export function enSolaresMercado(x, z) {
   return solares.some(([a, b, c, d, desde, hasta, fondo]) => {

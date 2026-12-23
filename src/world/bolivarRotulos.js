@@ -124,10 +124,10 @@ const signs = [
   [-5005, 0.2, 3.0, 3.9, 0.8, 0.42, 'FARMACIA', 'ESTRELLA BLANCA', '#f3f1e9'],
   [-5005, 0.5, 2.99, 1.5, 0.56, 0.36, 'BAÑO PÚBLICO', '', '#17452f', '#8df2b4'],
   [-5005, 0.8, 1.42, 1.85, 1.85, 0.115, 'WELLA', '', '#c4232f'],
-  [5001, 0.21, 2.99, 4.2, 0.62, 0.42, 'AMPLIFICACIÓN Y SONIDO', '', '#2f6b52', '#f4f1e2'],
-  [5001, 0.57, 2.99, 2.9, 0.72, 0.42, 'VIVA', 'estás vivo', lima],
-  [5004, 0.53, 3.0, 4.2, 0.82, 0.42, 'KRISTELL - CELL', 'tigo', marino],
-  [5005, 0.48, 3.0, 2.9, 0.82, 0.42, 'REPOSTERÍA', 'CASETA Nº 39', '#d9ccaa', '#35507a'],
+  [5001, 0.21, 2.0, 4.0, 0.3, 1.345, 'AMPLIFICACIÓN Y SONIDO', '', '#2f6b52', '#f4f1e2'],
+  [5001, 0.57, 2.1, 2.9, 0.5, 0.3, 'VIVA', 'estás vivo', lima],
+  [5004, 0.53, 3.06, 4.0, 0.72, 0.46, 'KRISTELL - CELL', 'tigo', marino],
+  [5005, 0.48, 2.98, 2.5, 0.56, 0.5, 'REPOSTERÍA', 'CASETA Nº 39', '#d9ccaa', '#35507a'],
 ]
 const arco = ['#d8343b', '#f0b429', '#5fae4a', '#2d8fc4', '#7a5bb0']
 
@@ -616,6 +616,7 @@ export function pintarRotulo(g, i, k) {
   g.restore()
 }
 
+export const rotulosDe = (key) => signs.filter(([id]) => id === key)
 export function signFrames(key, W, box) {
   for (const [id, u, y, w, h, d] of signs) {
     if (id !== key) continue

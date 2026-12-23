@@ -10,7 +10,7 @@ const fondo = 0.66, d = 0.72
 
 export function puestosFeria(w, box, quad, genero) {
   const { clave, puestos } = w.front.feria, W = w.width
-  if (!genero) signFrames(clave, W, box)
+  if (!genero && !w.front.feria.calamina) signFrames(clave, W, box)
   puestos.forEach(([t, ancho, rubro, lona, cuelga], j) => {
     const x = W * (0.5 - t), a = x - ancho / 2, b = x + ancho / 2, n = Math.abs(clave) * 7 + j * 13, tabla = tablas[n % 5]
     if (genero) {

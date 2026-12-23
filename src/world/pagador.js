@@ -9,6 +9,7 @@ import { random } from './path'
 import { fondosMercado, marketUmbrella } from './bolivar'
 import { sobreMuro } from './surtidoTiendas'
 import { puestosFeria } from './bolivarFeria'
+import { puestosCalamina, vitrinasCalamina } from './feriaCalamina'
 import { alPie, frente, lonaCorta } from './generoMercado'
 
 // Looking east from Pagador (ltdBCEhQRvYilP1fJTSDvQ, 63°, 106°, 142°).
@@ -100,7 +101,14 @@ export function marketBackdrop(batch, w, p) {
 export function marketFacade(batch, models, w, p, b, genero = null) {
   if (w.front.feria) {
     const tono = new Tinta()
-    return puestosFeria(w, b, (a, c, d, e, col) => models.quad(p(...a), p(...c), p(...d), p(...e), tono.set(col)), genero)
+    const paño = (a, c, d, e, col) => models.quad(p(...a), p(...c), p(...d), p(...e), tono.set(col))
+    if (w.front.feria.calamina && !genero) {
+      // La calamina del atlas de techos ocupa el segundo cuarto de su franja baja.
+      const chapa = (a, c, d, e, col, largo) => batch.quad(p(...a), p(...c), p(...d), p(...e), tono.set(col), 0.251, 0.251 + 0.248 * Math.min(1, largo / 4.6), 0.001, 0.199)
+      puestosCalamina(w, b, paño, chapa)
+    }
+    if (w.front.feria.calamina && genero) vitrinasCalamina(w, genero)
+    return puestosFeria(w, b, paño, genero)
   }
   const { h, seed, width: W } = w,
     k = w.front.pagador,

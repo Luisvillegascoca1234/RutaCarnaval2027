@@ -4,7 +4,7 @@ import { Tinta } from './materia'
 import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { nearest, sample, nodes } from './path'
 import * as norte from './norte'
-import { feriaEn } from './feriaTrazo'
+import { cercoFerrocarril, feriaEn } from './feriaTrazo'
 import { createRetryTracker } from './chunkLoader'
 import {
   bolivarBottom,
@@ -139,6 +139,14 @@ export function dressLot(w) {
   w.front = front
   const feria = w.m > 1480 && w.m < 1495 && feriaEn(w.x, w.z, w.u)
   if (feria) front.feria = feria
+  // Los puestos de calamina del sur traen su propio volumen (feriaCalamina.js).
+  const bajo = feria?.calamina
+    ? { h: 3.05, customBlock: true, customRoof: true, plainRoof: true, warehouse: true }
+    : w.m > 1480 && w.m < 1495 && w.side > 0 && cercoFerrocarril(w.x, w.z, w.u)
+  if (bajo) {
+    Object.assign(front, bajo)
+    Object.assign(w, { h: front.h, plainRoof: !!front.plainRoof, warehouse: true })
+  }
 }
 
 // Bake a single zone's strip at identical per-tile resolution (512px desktop / 320px iPad / 224px phone).

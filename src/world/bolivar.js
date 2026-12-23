@@ -616,6 +616,7 @@ export function detail({ w, profile: p, box, quad }) {
   if (t < 2) return pagador(w, p, box, quad)
   if (bolivarStudy(w, p, box, quad, stencil, shopSign))
     return upperFloor(w, p, box, quad, 3.43, stencil)
+  if (p.feria?.calamina || p.tapia) return
   if (p.feria) {
     box(0, 3.435, 0.089, width, 0.102, 0.356, MOLDURA | trim)
     return plantasAltas()
@@ -925,13 +926,14 @@ function market(w, p, box, q) {
   // Folded ridges on the sloping sheets of zinc. Every second bay has a tarpaulin extension.
   const folds = Math.round(w.width / 0.129)
   const reach = (across ? 0.962 : 0.793) * length
-  const ridge = 3.66
-  const peak = zTop + 0.646
+  const cola = p.fondo ? p.fondo + 0.3 : 7.54
+  const ridge = cola * 0.4854
+  const peak = zTop + cola * 0.0857
   box(0, peak + 0.022, -ridge, w.width + 0.072, 0.107, 0.187, 0xbfc3be)
-  q([-s, peak, -ridge], [s, peak, -ridge], [s, zTop, -7.54], [-s, zTop, -7.54], 0xb7b9b3)
+  q([-s, peak, -ridge], [s, peak, -ridge], [s, zTop, -cola], [-s, zTop, -cola], 0xb7b9b3)
   for (const a of [s, -s])
-    q([a, zTop, 0], [a, peak, -ridge], [a, zTop, -7.54], [a, zTop - 0.224, 0], 0xa9aaa5)
-  box(0, zTop - 0.176, -7.475, w.width, 0.416, 0.156, 0x948b79)
+    q([a, zTop, 0], [a, peak, -ridge], [a, zTop, -cola], [a, zTop - 0.224, 0], 0xa9aaa5)
+  box(0, zTop - 0.176, -cola + 0.065, w.width, 0.416, 0.156, 0x948b79)
   for (let i = 0; i < folds; i++) {
     const a = -s + (w.width * i) / folds,
       b = a + w.width / folds

@@ -1030,3 +1030,12 @@ De Soria Galvarro a Pagador, los finales de Soria, 6 de Octubre, Tarija y Potos�
 
 #### Diferencias conocidas con la realidad
 - Las esquinas de San Felipe con 6 de Octubre y con Soria son achaflanadas; el contorno del juego es recto y los huecos del chaflán pasaron a los lados.
+
+## Bolívar, acera sur, de la 6 de Agosto hacia el este
+
+De agosto de 2015 a las panorámicas más recientes, esa acera no tiene edificios: es una fila de puestos de calamina de una planta, de x −379 a −323. Se ve en las vistas a pie de calle de la Bolívar entre (−388, 1440) y (−330, 1452).
+
+- **Altura.** Alero entre 2,45 y 2,6 m, contado con las personas y las cortinas metálicas de al lado; cumbrera cerca de 3 m. El techo cae hacia la calle.
+- **Fondo.** Algo menos de 5 m en la ortofoto z19; el juego usa 4,3 m de cuerpo más el alero.
+- **Frente.** Puestos de 2,6 a 4 m con vitrinas, toldos lila, azul y verde, y los letreros que ya estaban leídos: AMPLIFICACIÓN Y SONIDO en el canto del toldo verde, VIVA sobre la cortina, KRISTELL - CELL encima del alero.
+- **Detrás.** Solar de tierra y, hacia la 6 de Agosto, el terreno del ferrocarril con su cerco. Las casas que se ven por encima están a más de 40 m. Se quitaron los edificios de relleno de los dos lados del pasaje hasta z 1500.

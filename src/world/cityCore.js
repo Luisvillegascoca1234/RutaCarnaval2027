@@ -444,12 +444,16 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
       if (pag) pag.marketFacade(market, models, w, pt, box)
     } else if (w.front.feature) {
       if (mierMod) mierMod.mierFacade(mier, models, w, pt, box)
+    } else if (w.front.tapia) {
+      // Cerco de adobe con su barda de tejas gastadas.
+      box(0, h / 2, -0.17, width, h, 0.34, REVOQUE_VIEJO | 0xb39a7c)
+      box(0, h + 0.05, -0.17, width, 0.1, 0.46, 0x8a7360)
     } else {
       const key = frontKey(w)
       if (isZoneLoaded(key)) {
-        frontFace((fronts[key] ??= new Batch()), pt, w)
+        if (!w.front.feria?.calamina) frontFace((fronts[key] ??= new Batch()), pt, w)
         if (w.front.market && w.front.tile > 7) getPagador()?.marketBackdrop(market, w, pt)
-        if (w.front.feria) getPagador()?.marketFacade(null, models, w, pt, box)
+        if (w.front.feria) getPagador()?.marketFacade(wall, models, w, pt, box)
       }
     }
     if (w.front.customBlock) return

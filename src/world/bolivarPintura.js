@@ -14,7 +14,7 @@ import { bolivarSigns, signFrames } from './bolivarRotulos'
 import { pintarGeneros, LADO, ALTO } from './bolivarGeneros'
 import { CHAPA, HIERRO, TELA, de } from './materia'
 import { feriaEn } from './feriaTrazo'
-import { montarTiendas, montarSueltas, anchoVano, vaciarReparto } from './bolivarTiendas'
+import { montarTiendas, montarSueltas, anchoVano, vaciarReparto, PISO, DINTEL } from './bolivarTiendas'
 import { enSoria, montarSoria } from './bolivarSoria'
 
 const white = 0xeee9db,
@@ -444,7 +444,9 @@ export function createBolivarPaint(scene) {
             }
             montarSueltas(key, width, pon)
             montarSoria(key, width, pon)
-            if (id !== undefined) montarTiendas(plots[id], width, pon)
+            if (id === undefined) continue
+            if (feria?.calamina) montarTiendas(...tiendaBaja(plots[id], width, pon))
+            else montarTiendas(plots[id], width, pon)
           }
         })
       }
@@ -494,6 +496,20 @@ export function createBolivarPaint(scene) {
       material.dispose()
     },
   }
+}
+
+// En los puestos de calamina la misma tienda pintada llega a 2,26 m, sin dintel
+// de revoque ni pilares: encima va ya la chapa (feriaCalamina.js).
+function tiendaBaja([m, muro, ...locales], W, pon) {
+  const bajo = (y) => PISO + (y - PISO) * 0.9
+  return [
+    [m, muro, ...locales.map(([f, titulo, clase, tono]) => [f, titulo, clase, tono, W * f - 0.16])],
+    W,
+    (esquinas, uv, color) => {
+      if (esquinas.every(([, y]) => y > DINTEL - 0.001)) return
+      pon(esquinas.map(([t, y, d]) => [t, Math.min(bajo(y), 2.26), d]), uv, color)
+    },
+  ]
 }
 
 export function bolivarStudy(w, p, box, q, stencil, shopSign) {
