@@ -158,6 +158,29 @@ fijo|-0.3|20.0|1.4|bordillo del arranque del recorrido: postes, farolas y arboli
 fijo|8.3|-13.7|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
 fijo|16.8|-47.3|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
 fijo|25.4|-81.0|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|-39.2|166.4|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|-33.2|143.9|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|-25.7|115.8|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|-18.1|87.7|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|-9.1|54.0|1.4|bordillo del arranque del recorrido: postes, farolas y arbolitos puestos sobre Street View (salidaPostes.js)
+fijo|-6.8|-1.7|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-14.7|27.0|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-22.6|55.7|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-29.0|78.6|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-36.9|107.3|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-44.9|135.9|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-52.8|164.6|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-6.0|-2.7|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-14.2|25.7|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-22.4|54.1|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-29.0|76.8|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-37.2|105.2|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-45.4|133.6|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-53.7|162.0|1.4|muro y bordillo de la vía en el arranque del recorrido: rieles, durmientes y faroles rojos puestos delante (ferrocarril.js)
+fijo|-21.4|107.6|1.4|fachadas del arranque del recorrido, ya casan con la foto; Bing z19
+fijo|-16.9|90.7|1.4|fachadas del arranque del recorrido, ya casan con la foto; Bing z19
+fijo|-12.3|73.7|1.4|fachadas del arranque del recorrido, ya casan con la foto; Bing z19
+fijo|-7.8|56.8|1.4|fachadas del arranque del recorrido, ya casan con la foto; Bing z19
 fijo|-8|-177|13|paso estrecho entre la punta del Barrio Jardín y el muro de la vía, ya casa con la foto; Bing z19
 fijo|-1058|1776|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
 fijo|-1046|1778|12|San Felipe, medida en panorámicas de 2015 (arceSur.js)
