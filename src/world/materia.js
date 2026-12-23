@@ -6,7 +6,8 @@ import * as T from 'three'
 // marcada no recibe el desgaste de revoque de `patina.js`.
 export const PIEDRA = 1 << 24, MADERA = 2 << 24, HIERRO = 3 << 24, CHAPA = 4 << 24,
   TELA = 5 << 24, LADRILLO = 6 << 24, SILLAR = 7 << 24, MOLDURA = 8 << 24,
-  PULIDO = 9 << 24, TABLA = 10 << 24, CARTEL = 11 << 24, VIDRIO = 12 << 24, PERSIANA = 13 << 24
+  PULIDO = 9 << 24, TABLA = 10 << 24, CARTEL = 11 << 24, VIDRIO = 12 << 24, PERSIANA = 13 << 24,
+  REVOQUE = 14 << 24, REVOQUE_VIEJO = 15 << 24 // los pinta `patina.js`
 
 export const de = (materia, colores) => colores.map((c) => materia | c)
 
@@ -73,7 +74,7 @@ float juntaM(float d,float ancho,float w){
 
 const cuerpo = `
 float brilloM=0., durezaM=30., cieloM=0.;
-if(vMateria>.5){
+if(vMateria>.5&&vMateria<13.5){
   int k=int(vMateria+.5);
   vec3 p=vSitioM, c=limpioM;
   vec2 t=vTrama;
