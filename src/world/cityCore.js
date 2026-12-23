@@ -34,6 +34,7 @@ import data, { recorteInicial } from './startBlocks'
 import { facades, masonrySurface } from './textures'
 import { bordilloAmarillo } from './pisos/rutaEste'
 import { bordilloPintado } from './pisos/ciudadPintura'
+import { suelos } from './pisos/ciudad'
 import { muestraAcera } from './pisos/muestras'
 import { hueco, losaPorFrentes, mallaAceras } from './pisos/aceras'
 import { CUNETA, Estampas } from './pisos/pintura'
@@ -147,7 +148,7 @@ const plazas = new Map([
   ...suelosZonas,
 ])
 // Las plataformas elevadas sobre la calzada llevan además su bordillo.
-const conBordillo = new Set(['-898.04,1696.06', '-968.39,1612.37', ...suelosZonas.filter(([, , borde]) => borde).map(([id]) => id)])
+const conBordillo = new Set(['-898.04,1696.06', '-968.39,1612.37', '-919.03,1184.84', '-261.42,-161.08', ...suelosZonas.filter(([, , borde]) => borde).map(([id]) => id)])
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
 function basicParcelar(ring, i) {
@@ -948,6 +949,9 @@ export function createCityCore(scene, options = {}) {
   const plaza = project([-17.96957, -67.11473])
   const loseta = new T.Color(LOSETA[3])
   function floor(rings, y, tint = white) {
+    const [tipo, propio] = suelos.get(rings[0][0].join()) ?? [], [, ancho, fondo] = tipo ?? [0, 0.5625, 0.5625]
+    if (tipo) tint = stone.set(propio)
+    const base = tipo ? white : loseta, marca = tipo ? 2 * tipo[0] : 0
     const pts = rings.map((r) => r.map((p) => new T.Vector2(...p)))
     const triangles = T.ShapeUtils.triangulateShape(pts[0], pts.slice(1))
     const n = paving.p.length / 3
@@ -955,8 +959,8 @@ export function createCityCore(scene, options = {}) {
     const [cu, sv] = rumboLosas(rings[0])
     for (const p of pts.flat()) {
       paving.p.push(p.x, y, p.y)
-      paving.u.push((p.x * cu + p.y * sv) / 0.5625, (p.y * cu - p.x * sv) / 0.5625)
-      paving.c.push(tint.r * loseta.r, tint.g * loseta.g, tint.b * loseta.b)
+      paving.u.push((p.x * cu + p.y * sv) / ancho, (p.y * cu - p.x * sv) / fondo)
+      paving.c.push(tint.r * base.r + marca, tint.g * base.g, tint.b * base.b)
     }
     for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
   }
@@ -1181,7 +1185,7 @@ export function createCityCore(scene, options = {}) {
       const [x, z] = [0, 1].map((k) => ring.reduce((s, p) => s + p[k], 0) / ring.length)
       ;(cell(x, z).paseos ||= []).push((b) => b.verde.parche(ring.map((p) => [p[0], 0.15, p[1]]), { ...mezclaDe(jardin), densidad: 2.4 }))
     }
-    else if (ring.every(([x, z]) => nearest(x, z).dist > 9))
+    else if (!jardin && ring.every(([x, z]) => nearest(x, z).dist > 9))
       floor([ring], 0.06, stone.set(0xaede7e))
     if (Math.hypot(ring[0][0] + 80.71, ring[0][1] - 270.45) < 0.1) continue
     const xs = ring.map((p) => p[0]),

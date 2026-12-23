@@ -1,6 +1,6 @@
 // Pisos del resto de la ciudad: centro, norte, este y sur, vistos en foto cuadra a cuadra;
 // donde no hay foto, en la vista aérea. Las aceras y las marcas, en sus módulos.
-import { HEXAGONAL, TIERRA } from './tipos'
+import { CEMENTO, HEXAGONAL, MOSAICO, TIERRA } from './tipos'
 
 export { aceras } from './ciudadAceras'
 export { marcas } from './ciudadMarcas'
@@ -17,6 +17,14 @@ const orillas = (semi, d, ...p) => [1, -1].map(lado => {
   }
   return fila
 })
+
+// Suelo de los paseos y parques que se ven en foto: primer punto del contorno, tipo y color.
+export const suelos = new Map([
+  ['-410.93,129.45', [MOSAICO, 0x8c847d]], ['-284.12,140.23', [MOSAICO, 0x8c847d]], ['-187.94,147.89', [MOSAICO, 0x8c847d]], // Paseo Villarroel
+  ['-919.03,1184.84', [MOSAICO, 0x968d81]], // Castro y Padilla
+  ['-585.97,366.92', [CEMENTO, 0x9f988c]], // Parque de la Unión
+  ['-1082.16,1401.59', [CEMENTO, 0xaaa498]], // Colegio Bolívar
+])
 
 export const calzadas = [
   // Norte de la Villarroel.
