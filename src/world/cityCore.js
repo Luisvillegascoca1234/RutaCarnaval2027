@@ -14,8 +14,10 @@ import { rebajePlaza } from './bordePlaza'
 import { plazaPoint, esPlaza } from './frentePlaza'
 import { splitFrontage } from './frontage'
 import { seguirMuro } from './seguirMuro'
-import { locateStores, storeAtlas, shopSigns } from './comercio'
+import { locateStores, shopLettering, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
+import { REVOQUE, REVOQUE_VIEJO, Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
+import { acabadoGenero } from './acabadoGenero'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
@@ -99,7 +101,9 @@ function loadCentroGrid() {
   if (centroGridCache) return Promise.resolve(centroGridCache)
   if (centroGridPending) return centroGridPending
   if (cityRetries.blocked('centroGrid')) return Promise.resolve(null)
+  const pintado = import('./materialesCentro.js').then((m) => m.adelantarCentro()).catch(() => {})
   centroGridPending = import('./centroGrid.js')
+    .then((m) => pintado.then(() => m))
     .then((m) => {
       cityRetries.clear('centroGrid')
       centroGridCache = m
@@ -173,7 +177,7 @@ const wallPalette = [
 const boxes = new T.BoxGeometry()
 const leaves = new T.DodecahedronGeometry(1, 0)
 const cylinder = new T.CylinderGeometry(0.9, 1, 1, 6)
-const stone = new T.Color()
+const stone = new Tinta()
 const v = new T.Vector3(),
   matrix = new T.Matrix4(),
   quat = new T.Quaternion(),
@@ -189,12 +193,14 @@ class Batch {
   u = []
   i = []
   finos = []
-  quad(a, b, c, d, color = white, left = 0, right = 1, bot = 0, top = 1) {
+  // Con muestra, el tinte puede pasar de 1 para aclararla y no lleva materia propia.
+  quad(a, b, c, d, color = white, left, right = 1, bot = 0, top = 1) {
     const n = this.p.length / 3
     this.p.push(...a, ...b, ...c, ...d)
     this.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
-    this.u.push(left, bot, right, bot, right, top, left, top)
-    for (let i = 0; i < 4; i++) this.c.push(color.r, color.g, color.b)
+    this.u.push(left ?? 0, bot, right, bot, right, top, left ?? 0, top)
+    const rojo = left == null ? rojoMarcado(color) : color.r
+    for (let i = 0; i < 4; i++) this.c.push(rojo, color.g, color.b)
   }
   model(g, x, y, z, sx, sy, sz, color, yaw = 0, pitch = 0) {
     const n = this.p.length / 3,
@@ -205,10 +211,11 @@ class Batch {
       sc.set(sx, sy, sz),
     )
     stone.set(color)
+    const rojo = rojoMarcado(stone)
     for (let i = 0; i < pts.count; i++) {
       v.fromBufferAttribute(pts, i).applyMatrix4(matrix)
       this.p.push(v.x, v.y, v.z)
-      this.c.push(stone.r, stone.g, stone.b)
+      this.c.push(rojo, stone.g, stone.b)
       if (!g.index) this.i.push(n + i)
     }
     if (g.index) for (const i of g.index.array) this.i.push(n + i)
@@ -222,7 +229,7 @@ class Batch {
     for (const i of this.finos) this.i.push(i)
     g.setIndex(this.i)
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
+    coloresConMateria(g, this.c, !!mat.map)
     if (mat.map) g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
     g.computeVertexNormals()
     const mesh = new T.Mesh(g, mat)
@@ -289,6 +296,43 @@ function inglete(ring, i) {
   return giro > 0.02 ? Math.min(1.6, Math.tan(giro / 2)) : 0
 }
 
+// Da materia de revoque a las caras de pared que aún no llevan ninguna: lo
+// pintado del color de la casa, las celdas de estuco y cemento y los paños
+// grandes que no son un hueco oscuro ni un portón metálico. Los paños amplios
+// de las casas bajas son además revoque viejo, del que salta la pintura.
+const tono = (c, j) => c[j] + 8 * c[j + 1] + 64 * c[j + 2]
+function medidas(p, j) {
+  const x = p[j], y = p[j + 1], z = p[j + 2]
+  const a = (p[j + 3] - x) ** 2 + (p[j + 5] - z) ** 2, b = (p[j + 6] - x) ** 2 + (p[j + 8] - z) ** 2
+  return [Math.sqrt(Math.max(a, b)), Math.max(y, p[j + 4], p[j + 7], p[j + 10]) - Math.min(y, p[j + 4], p[j + 7], p[j + 10])]
+}
+function marcarRevoque(lisas, desdeLisas, muestras, desdeMuestras, color, cuidada) {
+  const casa = new Set()
+  if (color != null) {
+    stone.set(color)
+    casa.add(stone.r + 8 * stone.g + 64 * stone.b)
+  }
+  const marcar = ({ p, c }, j) => {
+    const [ancho, alto] = cuidada ? [0, 0] : medidas(p, j)
+    const suma = ancho > 0.9 && alto > 1.5 ? 2 * (REVOQUE_VIEJO >>> 24) : 2 * (REVOQUE >>> 24)
+    for (let i = 0; i < 12; i += 3) c[j + i] += suma
+  }
+  if (muestras)
+    for (let k = desdeMuestras, u = muestras.u; k < muestras.p.length / 3; k += 4) {
+      const a = u[2 * k] + u[2 * k + 4], b = u[2 * k + 1] + u[2 * k + 5]
+      if (a < 1.5 || b < 0.5 || b > 1 || muestras.c[3 * k] > 1.5) continue
+      casa.add(tono(muestras.c, 3 * k))
+      marcar(muestras, 3 * k)
+    }
+  const { p, c } = lisas
+  for (let j = 3 * desdeLisas; j < p.length; j += 12) {
+    if (c[j] > 1.5 || Math.max(c[j], c[j + 2]) < 0.13 || casa.has(tono(c, j))) continue
+    const [ancho, alto] = medidas(p, j)
+    if (alto > 2 && ancho * alto > (c[j] > c[j + 2] ? 14 : 30)) casa.add(tono(c, j))
+  }
+  for (let j = 3 * desdeLisas; j < p.length; j += 12) if (casa.has(tono(c, j))) marcar(lisas, j)
+}
+
 function inside(x, z, ring) {
   let value = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -329,7 +373,13 @@ function estructura(models, pt, a, b, c, d, h, seed) {
   }
 }
 
-function streetDetails(models, wall, fronts, sides, mier, shops, market, center, w, centro) {
+function levantar(models, wall, fronts, sides, mier, market, center, w, centro) {
+  const n = models.p.length / 3, m = center.p.length / 3
+  streetDetails(models, wall, fronts, sides, mier, market, center, w, centro)
+  marcarRevoque(models, n, center, m, w.front ? w.front.color : wallPalette[w.style], w.front?.plaza || w.h > 10)
+}
+
+function streetDetails(models, wall, fronts, sides, mier, market, center, w, centro) {
   const { x, z, u, v, width, style, h, seed } = w
   const rand = random(seed),
     yaw = Math.atan2(-v, u)
@@ -340,7 +390,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
     models.box(...pt(a, b, d), sx, sy, sz, col, yaw, rot)
   const s = width / 2
   if (w.front) {
-    if (w.shops) shopSigns(shops, w, pt, box)
+    if (w.shops) shopSigns(w, box)
     if (w.front.plaza) {
       if (plazaSurMod && centro) plazaSurMod.plazaSur(centro.alzado(w, models, center), false)
     } else if (w.front.calle && !w.front.feature) {
@@ -371,7 +421,7 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
       (visto ||
         ((w.seed % 3 || w.zone === 0) &&
           (!w.front.calle || ['oficinas', 'galeria', 'cinta', 'mirador'].includes(w.front.estilo))))
-    const fill = stone.set(raw ? [0xce7758, 0xe09c81, 0xc0785c, 0xe09670][seed % 4] : w.front.color)
+    const fill = stone.set(raw ? [0xc99c86, 0xd3ab96, 0xba8c78, 0xcf9f82][seed % 4] : w.front.color)
     for (let i = 0; i < 4; i++) {
       const [a, b] = footprint[i],
         [c, d] = footprint[(i + 1) % 4]
@@ -551,7 +601,7 @@ export function createCityCore(scene, options = {}) {
   })
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const finish = surfaceFinish()
-  finish.finish(material)
+  conMateria(finish.finish(material), finish.texture)
   finish.finish(wallMat)
 
   let masonry = null
@@ -573,12 +623,6 @@ export function createCityCore(scene, options = {}) {
     return lettering
   }
 
-  let shopMat = null
-  function getShopMat() {
-    shopMat ??= new T.MeshLambertMaterial({ map: storeAtlas(), side: T.DoubleSide })
-    return shopMat
-  }
-
   let mierMat = null,
     marketMat = null,
     centerMat = null
@@ -591,6 +635,7 @@ export function createCityCore(scene, options = {}) {
           vertexColors: true,
           side: T.DoubleSide,
         }),
+        'centro',
       ),
       'centro',
     )
@@ -698,6 +743,8 @@ export function createCityCore(scene, options = {}) {
   const detailVis = phone ? 96 : 178
   const letterVis = phone ? 94 : 168
   const detailReleaseDist = 135
+  // Género de tiendas y puestos, molduras de puertas: sólo a unos pasos.
+  const menudoDist = phone ? 42 : 60
   // Una arista larga puede empezar en un cruce por el que se pasa y tener el medio
   // fuera del paseo: basta con que se vea desde él para que lleve bordillo.
   const aLaVista = (x, z, a, b, d) => {
@@ -1193,6 +1240,7 @@ export function createCityCore(scene, options = {}) {
       c.letters = null
       c.panels = null
       c.detailsBuilt = false
+      c.menudo = null
       c.dirty = false
       c.waitingChunks = null
     }
@@ -1209,11 +1257,6 @@ export function createCityCore(scene, options = {}) {
       mierMat.map?.dispose()
       mierMat.dispose()
       mierMat = null
-    }
-    if (shopMat && !used.has(shopMat)) {
-      shopMat.map?.dispose()
-      shopMat.dispose()
-      shopMat = null
     }
     if (marketMat && !used.has(marketMat)) {
       marketMat.map?.dispose()
@@ -1281,6 +1324,7 @@ export function createCityCore(scene, options = {}) {
   function buildBase(c, deferChunks = false) {
     if (c.dirty) release(c)
     if (c.group) return
+    menudoPendiente = true
     if (!deferChunks) {
       requestCellChunks(c)
     } else {
@@ -1289,7 +1333,6 @@ export function createCityCore(scene, options = {}) {
     }
     const fronts = [null, null, null, null, null],
       mier = new Batch(),
-      shops = new Batch(),
       market = new Batch(),
       walls = new Batch(),
       center = new Batch(),
@@ -1302,33 +1345,36 @@ export function createCityCore(scene, options = {}) {
     for (const w of c.items) {
       if (seAsienta(w)) {
         for (let k = 0; k < 5; k++) fronts[k] ??= new Batch()
-        const capas = [b, a, walls, center, mier, shops, market, ...fronts]
+        const capas = [b, a, walls, center, mier, market, ...fronts]
         const marcas = marcarCapas(capas)
-        streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+        levantar(b, a, fronts, walls, mier, market, center, w, centro)
         asentarPredio(capas, marcas, w)
       } else if (w.front?.nivelar)
         enLadera(w, [b, a, walls, center, ...(centro ? [b.arboleda] : [])], () =>
-          streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro))
+          levantar(b, a, fronts, walls, mier, market, center, w, centro))
       else if (enLaderaSocavon(w)) {
         const cota = altitude(w.x, w.z)
-        const baseBatches = [b, a, walls, shops, center]
+        const baseBatches = [b, a, walls, center]
         const baseStart = baseBatches.map((m) => m.p.length)
         const frontStart = fronts.map((f) => (f ? f.p.length : 0))
-        streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+        levantar(b, a, fronts, walls, mier, market, center, w, centro)
         baseBatches.forEach((m, i) => nivelarPredio(cota, m.p, baseStart[i]))
         fronts.forEach((f, i) => {
           if (f) nivelarPredio(cota, f.p, frontStart[i])
         })
-      } else streetDetails(b, a, fronts, walls, mier, shops, market, center, w, centro)
+      } else levantar(b, a, fronts, walls, mier, market, center, w, centro)
     }
-    const patios = marcarCapas([b, a])
+    const patios = marcarCapas([b, a]), sueltas = b.p.length / 3
     for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
+    marcarRevoque(b, sueltas)
     divideGrade(b.p, b.i, b.u, b.c, patios[0][1])
     divideGrade(a.p, a.i, a.u, a.c, patios[1][1])
     for (const [x, z, talla] of c.trees) plantar(b, x, z, 5.3 * talla, 'copa')
     if (centro) {
       for (const item of c.equipo || []) centro.mobiliario(b, cylinder, item, leaves)
+      const obras = b.p.length / 3
       for (const construir of c.paseos || []) construir(b, cylinder, leaves)
+      marcarRevoque(b, obras)
     }
     c.group = new T.Group()
     if (centro) {
@@ -1340,7 +1386,6 @@ export function createCityCore(scene, options = {}) {
     if (b.p.length) c.group.add(ajustada(b.mesh(material)))
     if (a.p.length) c.group.add(ajustada(a.mesh(wallMat)))
     if (center.p.length && centro) c.group.add(ajustada(facadeMesh(center)))
-    if (shops.p.length) c.group.add(ajustada(shops.mesh(getShopMat())))
     if (market.p.length) {
       const pag = getPagador()
       if (pag) {
@@ -1392,17 +1437,25 @@ export function createCityCore(scene, options = {}) {
     const texto = getLettering().texto
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
+    marcarRevoque(detail, 0)
     const capas = [detail, close, signs]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)
+      const n = detail.p.length / 3, m = close.p.length / 3
+      const revocar = () => marcarRevoque(detail, n, close, m, w.front.color, w.front.plaza || w.h > 10)
       if (w.front?.plaza) {
         if (plazaSurMod && centro)
           plazaSurMod.plazaSur(centro.alzado(w, detail, close, signs, texto), true)
+        revocar()
       } else if (w.front?.calle) {
         if (centro) {
           const g = centro.alzado(w, detail, close, signs, texto)
-          if (w.front.nivelar) enLadera(w, [detail, close, signs], () => centro.calleCentro(g, true))
-          else centro.calleCentro(g, true)
+          const vestir = () => {
+            centro.calleCentro(g, true)
+            revocar()
+          }
+          if (w.front.nivelar) enLadera(w, [detail, close, signs], vestir)
+          else vestir()
         }
       } else if (w.front) {
         if (w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895) {
@@ -1413,11 +1466,15 @@ export function createCityCore(scene, options = {}) {
           nivelarPredio(cota, detail.p, d0)
           nivelarPredio(cota, signs.p, s0)
         } else relief(detail, w, signs, texto)
+        if (w.shops) shopLettering(signs, detail, w, texto)
+        revocar()
       }
       if (marcas) asentarPredio(capas, marcas, w)
     }
     if (close.p.length && centro) {
+      // Paños pegados al muro: su sombra sería la del propio muro.
       c.panels = ajustada(facadeMesh(close))
+      c.panels.castShadow = false
       c.group.add(c.panels)
     }
     if (signs.p.length) {
@@ -1442,6 +1499,53 @@ export function createCityCore(scene, options = {}) {
       }
     }
     c.detailsBuilt = false
+  }
+
+  // Tercer nivel de detalle, por cuartos de celda: lo que sólo se distingue
+  // desde la acera de enfrente. Lo aportan los estilos con .menudo(alzado) y
+  // los puestos anotados en c.menudos como [x, z, dibujar]. Con todo = false
+  // hace un cuarto por fotograma.
+  let menudoMat = null
+  let menudoX = 1e9, menudoZ = 1e9, menudoPendiente = false
+  function buildMenudo(x, z, todo) {
+    if (!centro || (!menudoPendiente && Math.hypot(menudoX - x, menudoZ - z) < 4)) return
+    menudoX = x
+    menudoZ = z
+    menudoPendiente = false
+    for (const c of cells.values()) {
+      if (!c.group || Math.abs(c.x - x) > 160 || Math.abs(c.z - z) > 160) continue
+      c.menudo ??= [null, null, null, null]
+      for (let k = 0; k < 4; k++) {
+        const este = k & 1, sur = k >> 1
+        const d = Math.hypot(c.x + (este ? 23 : -23) - x, c.z + (sur ? 23 : -23) - z)
+        if (d > menudoDist + 22 && c.menudo[k]) {
+          if (c.menudo[k].geometry) {
+            c.group.remove(c.menudo[k])
+            c.menudo[k].geometry.dispose()
+          }
+          c.menudo[k] = null
+        }
+        if (d > menudoDist || c.menudo[k]) continue
+        if (menudoPendiente) continue
+        const fino = new Batch(), capas = [fino]
+        const toca = (px, pz) => px >= c.x === !!este && pz >= c.z === !!sur
+        for (const [px, pz, dibujar] of c.menudos || []) if (toca(px, pz)) dibujar(fino, cylinder, leaves)
+        for (const w of c.items) {
+          if (!w.front?.calle || !toca(w.x, w.z)) continue
+          const marcas = seAsienta(w) && marcarCapas(capas), g = centro.alzado(w, fino)
+          if (w.front.nivelar) enLadera(w, capas, () => centro.menudoCentro(g))
+          else centro.menudoCentro(g)
+          if (marcas) asentarPredio(capas, marcas, w)
+        }
+        c.menudo[k] = true
+        if (!fino.p.length) continue
+        const malla = ajustada(fino.mesh((menudoMat ??= conMateria(acabadoGenero(), finish.texture))))
+        malla.name = 'Menudo'
+        malla.castShadow = false
+        c.group.add((c.menudo[k] = malla))
+        if (!todo) menudoPendiente = true
+      }
+    }
   }
 
   function updateVisibility(c, d) {
@@ -1513,11 +1617,14 @@ export function createCityCore(scene, options = {}) {
           updateVisibility(c, d)
         }
       }
+      menudoPendiente = true
+      buildMenudo(x, z, true)
       return
     }
 
     const firstFrame = !!updateOptions.firstFrame
     const urgent = !!updateOptions.urgent
+    if (!firstFrame) buildMenudo(x, z, false)
     const budgetMs = updateOptions.budgetMs ?? 6
     const moved = Math.hypot(lastX - x, lastZ - z)
     const isJump = moved > 80 && lastX < 1e8
@@ -1686,8 +1793,6 @@ export function createCityCore(scene, options = {}) {
       masonry?.dispose()
       wallMat.map.dispose()
       wallMat.dispose()
-      shopMat?.map.dispose()
-      shopMat?.dispose()
       finish.dispose()
       lettering?.dispose()
       groundMask.dispose()

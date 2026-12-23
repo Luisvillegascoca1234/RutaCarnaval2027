@@ -6,6 +6,7 @@ export { Arboleda, reparto } from './plazaTrees'
 export { parcelar, surveyedLots } from './cuadras'
 export {
   calleCentro,
+  menudoCentro,
   chunksForLots,
   loadCentroChunk,
   preloadAllCentro,

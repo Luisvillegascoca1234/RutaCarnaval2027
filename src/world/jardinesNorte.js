@@ -61,7 +61,7 @@ const color=new T.Color()
 // Cada conjunto permanece en la celda en la que nace. Los discos que
 // limitan al peatón se registran aun si su malla está fuera de la vista.
 function registrarPaseo(cell,disco) {
-  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,inscripciones,cercano}={}) {
+  return function conjunto(x,z,angulo,trazar,{cotaAbsoluta=false,entero=false,sinAlza=false,enAcera=false,inscripciones,cercano,menudo}={}) {
     const c=cell(x,z)
     // Lo que tiene cotas propias (gradas, pasarelas) no se mueve: su piso tampoco.
     // Lo que va entero ya viene trasladado de una pieza (moverEntero.js).
@@ -132,6 +132,7 @@ function registrarPaseo(cell,disco) {
       c.hasFront=true
       ;(c.cercanos??=[]).push(envolver(cercano))
     }
+    if(menudo)(c.menudos??=[]).push([x,z,envolver(menudo)])
   }
 }
 

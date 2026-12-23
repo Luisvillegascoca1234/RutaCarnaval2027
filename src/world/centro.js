@@ -1,3 +1,4 @@
+import { HIERRO, PIEDRA, SILLAR, TELA, VIDRIO } from './materia'
 import { monteLot } from './casasMontes'
 import { grille, mainGate } from './plataMetal'
 import { arcadePaint, recova, arcadeScale } from './recova'
@@ -22,7 +23,7 @@ const ivory = 0xfff6df,
   iron = 0x322b2b,
   wood = 0x643528,
   brick = 0xb35439
-const tri = [0xca2235, 0xf4b720, 0x158159]
+const tri = [0xca2235, 0xf4b720, 0x158159].map((c) => TELA | c)
 const hex = (c) => '#' + c.toString(16).padStart(6, '0')
 const sequence = [6, 5, 10, 9, 11, 5, 6, 9, 10, 5, 11, 9, 6, 10, 11, 9, 5, 10, 6]
 export function profile(w) {
@@ -604,7 +605,7 @@ export function detail({ w, profile: p, box, quad }) {
   if (w.width < 4) return
   ledge(15, 0.24, 4)
   if (tile === 0) {
-    ledge(358, 0.22, 10, 0x9ca5a6)
+    ledge(358, 0.22, 10, PIEDRA | 0xa9aaa6)
     ledge(40, 0.38, 6)
     // Sobre Bolívar el basamento continúa sin repetir la portada de La Plata.
     if (p.wing) {
@@ -613,10 +614,9 @@ export function detail({ w, profile: p, box, quad }) {
         (w.m > 2075 && w.m < 2078 && w.dist < 15) ||
         (w.m > 2132 && w.m < 2135)
       part(256, 256, 0.04, 512, 512, 0.12, p.color)
-      part(256, 435, 0.085, 512, 154, 0.153, 0xb2a99a)
+      part(256, 435, 0.085, 512, 154, 0.153, SILLAR | 0xa3a4a0)
       for (const y of [15, 27, 44, 350, 361])
-        ledge(y, y === 27 ? 0.5 : 0.32, 6, y > 340 ? 0xa39b90 : trim)
-      for (let i = 0; i < 7; i++) part(256, 372 + i * 21, 0.162, 512, 0.8, 0.01, 0x8d857b)
+        ledge(y, y === 27 ? 0.5 : 0.32, 6, y > 340 ? PIEDRA | 0xa9aaa6 : trim)
       for (let i = 0; i < 6; i++) {
         const x = ((i + 0.5) * 512) / 6
         for (const [y, hh] of [
@@ -625,10 +625,10 @@ export function detail({ w, profile: p, box, quad }) {
           [401, 24],
         ]) {
           if (access && (i === 2 || i === 3) && y === 401) continue
-          const col = y > 390 ? 0xa29988 : trim
+          const col = y > 390 ? PIEDRA | 0xa4a5a1 : trim
           const wide = (i === 2 || i === 3) && access ? 41 : y === 401 ? 47 : 58
           part(x, y, 0.128, wide + 7, hh + 9, 0.104, col)
-          part(x, y, 0.181, wide, hh, 0.02, 0x293934)
+          part(x, y, 0.181, wide, hh, 0.02, HIERRO | 0x293934)
           for (let j = 0; j < 5; j++) {
             part(
               x + (j - 2) * wide * 0.196,
@@ -637,25 +637,25 @@ export function detail({ w, profile: p, box, quad }) {
               wide * 0.174,
               hh - 4,
               0.018,
-              [0x405258, 0x2b4042, 0x566463, 0x39474b, 0x4c5251][(i + j) % 5],
+              VIDRIO | [0x405258, 0x2b4042, 0x566463, 0x39474b, 0x4c5251][(i + j) % 5],
             )
-            part(x + (j - 2) * wide * 0.196, y, 0.222, 1.42, hh, 0.033, 0x29403f)
+            part(x + (j - 2) * wide * 0.196, y, 0.222, 1.42, hh, 0.033, HIERRO | 0x2f5a58)
           }
           for (let dy = 11; dy < hh; dy += 23)
-            part(x, y - hh / 2 + dy, 0.235, wide, 1.6, 0.035, 0x1c3231)
+            part(x, y - hh / 2 + dy, 0.235, wide, 1.6, 0.035, HIERRO | 0x2f5a58)
           if (y < 390) part(x, y + hh / 2, 0.16, wide + 9, 5, 0.28, col)
           if (y === 240) grille(quad, point, x, y, wide)
         }
       }
       if (access) {
-        part(256, 439, 0.217, 92, 132, 0.176, 0x39372e)
-        part(256, 439, 0.301, 79, 128, 0.035, 0x253331)
+        part(256, 439, 0.217, 92, 132, 0.176, PIEDRA | 0x8f908c)
+        part(256, 439, 0.301, 79, 128, 0.035, VIDRIO | 0x253331)
         for (const x of [237, 275]) {
-          part(x, 442, 0.327, 33, 119, 0.054, 0x4c4131)
+          part(x, 442, 0.327, 33, 119, 0.054, HIERRO | 0x2f5557)
           grille(quad, point, x, 441, 33, 0.378, 0.54)
         }
-        part(256, 369, 0.394, 129, 6, 0.749, 0xb7ada1)
-        for (let k = 0; k < 2; k++) part(256, 503 - k * 6, 0.243, 94, 6, (2 - k) * 0.41, 0x958e86)
+        part(256, 369, 0.394, 129, 6, 0.749, PIEDRA | 0xb0b0ab)
+        for (let k = 0; k < 2; k++) part(256, 503 - k * 6, 0.243, 94, 6, (2 - k) * 0.41, PIEDRA | 0x9b9b96)
       }
       for (const x of [10, 171, 341, 502]) {
         part(x, 196, 0.155, 18, 305, 0.234, 0xe5c391)
@@ -664,21 +664,32 @@ export function detail({ w, profile: p, box, quad }) {
       return
     }
     for (let i = 0; i < 4; i++)
-      part(256, 501 - i * 9, 0.14 * (4 - i), 141, 10, 0.29 * (4 - i), 0x98958e)
+      part(256, 501 - i * 9, 0.14 * (4 - i), 141, 10, 0.29 * (4 - i), PIEDRA | 0x9b9b96)
+    // Zócalo de sillares grises con las ventanas del sótano enrejadas.
+    for (const s of [-1, 1]) {
+      part(256 + s * 163, 435.5, 0.067, 180, 153, 0.13, SILLAR | 0xa3a4a0)
+      for (const a of [91, 150, 209]) {
+        const x = 256 + s * a
+        part(x, 410, 0.142, 42, 31, 0.05, PIEDRA | 0xb0b1ac)
+        part(x, 410, 0.171, 36, 25, 0.014, VIDRIO | 0x2f3a3b)
+        for (let j = -3; j <= 3; j++) part(x + j * 5.1, 410, 0.192, 0.9, 25, 0.02, HIERRO | 0x39706f)
+        for (const b of [-9, 0, 9]) part(x, 410 + b, 0.199, 36, 1.3, 0.02, HIERRO | 0x39706f)
+      }
+    }
     for (const x of [23, 191, 321, 489]) {
       part(x, 197, 0.114, 14, 312, 0.245, trim)
       part(x, 48, 0.155, 19, 10, 0.32, ivory)
       part(x, 345, 0.14, 20, 12, 0.32, ivory)
     }
     for (const x of [197, 315]) {
-      part(x, 347, 0.24, 15, 202, 0.43, 0xafa79d)
-      part(x, 439, 0.316, 21, 62, 0.64, 0x888986)
-      for (const y of [221, 232, 242, 405]) part(x, y, 0.319, 23, 7, 0.68, 0xc4bdb3)
+      part(x, 347, 0.24, 15, 202, 0.43, SILLAR | 0xacada8)
+      part(x, 439, 0.316, 21, 62, 0.64, PIEDRA | 0x969793)
+      for (const y of [221, 232, 242, 405]) part(x, y, 0.319, 23, 7, 0.68, PIEDRA | 0xb9b9b3)
     }
     for (let i = 0; i < 4; i++)
-      part(256, 213 - i * 9, 0.194 + 0.06 * i, 140 + i * 6, 9, 0.49 + 0.12 * i, 0xb6ada2)
-    for (const x of [202, 236, 276, 310]) part(x, 166, 0.51, 10, 29, 0.51, 0xb0aba3)
-    part(256, 149, 0.382, 166, 7, 0.8, 0xc0b6a7)
+      part(256, 213 - i * 9, 0.194 + 0.06 * i, 140 + i * 6, 9, 0.49 + 0.12 * i, PIEDRA | 0xb1b1ab)
+    for (const x of [202, 236, 276, 310]) part(x, 166, 0.51, 10, 29, 0.51, PIEDRA | 0xacaca7)
+    part(256, 149, 0.382, 166, 7, 0.8, PIEDRA | 0xb7b7b0)
     mainGate(part, point, quad)
     for (const x of [90, 416]) {
       part(x, 158, 0.29, 71, 3, 0.08, 0xccc3b8)

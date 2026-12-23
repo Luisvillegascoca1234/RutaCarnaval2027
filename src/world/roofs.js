@@ -245,7 +245,7 @@ export function rooftop(models, faces, pt, w, dz, yaw, cylinder, west, cortes) {
   } else {
     plane(edgeA, edgeB, base + 0.012, base + 0.012)
     if (w.plainRoof || (cortes && w.front?.calle)) return
-    const trim = pick(walls, r)
+    const mano = pick(walls, r), trim = w.front?.pretil ?? mano
     if (cortes) {
       // Pretil sobre el mismo trapecio que las paredes.
       const planta = [[-s, 0.24], [s, 0.24], [s, edgeB + 0.09], [-s, edgeB + 0.09]], alto = base + 0.495

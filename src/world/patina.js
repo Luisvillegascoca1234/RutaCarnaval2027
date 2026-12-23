@@ -1,71 +1,216 @@
 import * as T from 'three'
+import { isPhone } from './gpuMemory'
 import { random } from './path'
 
-// The entire street shares one tileable field, sampled in world metres. Separate
-// bands let the render, streaks and grit continue across architectural joints.
-export function surfaceFinish() {
-  const r = random(762),
-    size = 512
-  const bytes = new Uint8Array(size * size * 4)
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const n = (y * size + x) * 4
-      bytes[n] = r() * 256
-      bytes[n + 1] = r() * 256
-      bytes[n + 2] = r() * 256
-      bytes[n + 3] = 255
+const LADO = 512
+
+// Nubes repetibles de varias octavas. El histograma se iguala: el valor 0,9
+// deja fuera exactamente nueve décimas partes de la superficie.
+function nubes(r, base, octavas, caida) {
+  const campo = new Float32Array(LADO * LADO)
+  for (let o = 0, n = base, fuerza = 1; o < octavas; o++, n *= 2, fuerza *= caida) {
+    const nudos = Float32Array.from({ length: n * n }, r)
+    const paso = n / LADO
+    for (let y = 0; y < LADO; y++) {
+      const v = y * paso, j = Math.floor(v), f = v - j, fy = f * f * (3 - 2 * f)
+      const a = (j % n) * n, b = ((j + 1) % n) * n
+      for (let x = 0; x < LADO; x++) {
+        const u = x * paso, i = Math.floor(u), g = u - i, fx = g * g * (3 - 2 * g), k = (i + 1) % n
+        const alto = nudos[a + i] + (nudos[a + k] - nudos[a + i]) * fx
+        const bajo = nudos[b + i] + (nudos[b + k] - nudos[b + i]) * fx
+        campo[y * LADO + x] += (alto + (bajo - alto) * fy) * fuerza
+      }
     }
-  const texture = new T.DataTexture(bytes, size, size)
+  }
+  let min = Infinity, max = -Infinity
+  for (const q of campo) {
+    if (q < min) min = q
+    if (q > max) max = q
+  }
+  const cuenta = new Uint32Array(4096), escala = 4095 / (max - min)
+  for (const q of campo) cuenta[((q - min) * escala) | 0]++
+  for (let i = 1; i < 4096; i++) cuenta[i] += cuenta[i - 1]
+  return Uint8Array.from(campo, (q) => (cuenta[((q - min) * escala) | 0] * 255) / campo.length)
+}
+
+// Cuatro columnas de churretes. Cada uno nace de golpe bajo un reborde, se
+// estrecha y se apaga al bajar. Ninguno toca el borde de su columna, así que
+// el muro puede barajarlas y subirlas o bajarlas sin que se vea el corte.
+function churretes(r) {
+  const campo = new Float32Array(LADO * LADO), ancho = LADO / 4
+  for (let c = 0; c < 4; c++)
+    for (let k = 0; k < 5 + c * 3; k++) {
+      const grueso = 1.3 + r() ** 2 * 6, largo = 60 + r() ** 1.6 * 330
+      const x0 = ancho * c + 13 + r() * (ancho - 26), y0 = r() * LADO, fuerza = 0.35 + 0.65 * r()
+      const onda = 7 + r() * 9, fase = r() * 6
+      for (let t = 0; t < largo; t++) {
+        const q = t / largo, y = Math.floor(y0 - t + LADO) % LADO
+        const media = grueso * (1 - 0.65 * q), x = x0 + Math.sin(fase + t / (onda * 6)) * 1.6
+        const tono = fuerza * Math.min(1, t / 5) * (1 - q) ** 1.3 * (0.72 + 0.28 * Math.sin(t / onda + fase))
+        for (let i = Math.floor(x - media - 1); i <= x + media + 1; i++) {
+          const borde = Math.max(0, Math.min(1, media + 0.5 - Math.abs(i - x)))
+          const n = y * LADO + i
+          campo[n] = Math.max(campo[n], tono * borde)
+        }
+      }
+    }
+  return campo
+}
+
+// Una sola muestra para toda la ciudad, leída en metros de pared. Rojo: árido
+// suelto. Verde: churretes. Azul: nubes. Alfa: por dónde salta la pintura.
+export function surfaceFinish() {
+  const r = random(762)
+  const nube = nubes(r, 4, 5, 0.55), salto = nubes(r, 5, 6, 0.62), agua = churretes(r)
+  const bytes = new Uint8Array(LADO * LADO * 4)
+  for (let k = 0, n = 0; k < nube.length; k++) {
+    bytes[n++] = r() * 256
+    bytes[n++] = agua[k] * 255
+    bytes[n++] = nube[k]
+    bytes[n++] = salto[k]
+  }
+  const texture = new T.DataTexture(bytes, LADO, LADO)
   texture.wrapS = texture.wrapT = T.RepeatWrapping
   texture.magFilter = T.LinearFilter
   texture.minFilter = T.LinearMipmapLinearFilter
   texture.generateMipmaps = true
   texture.needsUpdate = true
-  function finish(mat) {
+  // Sólo es pared lo que `materia.js` marca como REVOQUE, y sólo salta la pintura
+  // del REVOQUE_VIEJO. Las demás materias se pintan allí; lo que no lleva ninguna,
+  // que puede ser un letrero, una puerta o un toldo, sólo se ensucia un poco. Las
+  // fachadas pintadas enteras en un atlas no se pueden marcar y quedan a medio
+  // camino. En el teléfono se omite lo que apenas se ve: churretes, relieve,
+  // canto y fisuras.
+  const ligero = isPhone()
+  function finish(mat, atlas) {
+    const centro = atlas === 'centro'
+    const marcado = centro || !mat.map
+    const clave = (ligero ? 'ligero-' : '') + 'revoque-v7' + (centro ? '-centro' : marcado ? '-liso' : '-atlas')
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.grainMap = { value: texture }
+      // Todo lo que es igual en el paño entero se calcula por vértice: los metros
+      // a lo largo de la pared, sobre el eje más próximo de la cuadrícula de
+      // calles (con x+z la trama se estiraba según el rumbo), y la casa. Cada
+      // color de pintura es una casa, con su edad y su sitio en la muestra.
       shader.vertexShader =
-        'varying vec3 masonryXYZ;\n' +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\nmasonryXYZ=position;',
-        )
+        // En el material liso el atributo ya lo declara conMateria.
+        (marcado ? '#define MARCADO\n' : '') + (centro ? 'attribute float materia;\n' : '') +
+        'varying vec3 vPared;\nvarying vec4 vCasa;\n' +
+        shader.vertexShader
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+      {
+        vec2 e=vec2(.963,.27),q=vec2(dot(normal.xz,e),normal.z*e.x-normal.x*e.y);
+        vec2 P=vec2(dot(position.xz,e),position.z*e.x-position.x*e.y);
+        float s=abs(q.x)>2.414*abs(q.y)?P.y:abs(q.y)>2.414*abs(q.x)?P.x:(P.y-sign(q.x*q.y)*P.x)*.7071;
+        float casa=.31;
+        vCasa.w=0.;
+        #if defined(USE_COLOR) && defined(MARCADO)
+          vCasa.w=materia;
+          casa=fract(dot(vColor.rgb,vec3(9.17,13.31,7.73)));
+        #elif defined(USE_COLOR)
+          casa=fract(dot(vColor.rgb,vec3(9.17,13.31,7.73)));
+        #endif
+        vec3 h=fract(casa*vec3(1.,7.31,3.77)+vec3(0.,.17,.53));
+        vCasa.xyz=vec3(1.-smoothstep(.35,.8,abs(normal.y)),h.z*h.z*.7,h.y);
+        vPared=vec3(vCasa.x>.5?vec2(s,position.y)+h.xy*vec2(61.,23.):P,position.y);
+      }`,
+          )
       shader.fragmentShader =
-        'uniform sampler2D grainMap;\nvarying vec3 masonryXYZ;\n' +
+        (centro ? '#define CENTRO\n' : marcado ? '#define LISO\n' : '') +
+        (ligero ? '#define LIGERO\n' : '') +
+        `
+      uniform sampler2D grainMap;
+      varying vec3 vPared;
+      varying vec4 vCasa;
+      ` +
         shader.fragmentShader.replace(
           '#include <color_fragment>',
           `
       #include <color_fragment>
-      vec3 w=masonryXYZ;
-      vec2 wall=vec2(w.x+w.z,w.y+.01);
-      float grime=texture2D(grainMap,wall*vec2(.042,.00175)).g;
-      vec3 pits=texture2D(grainMap,wall*.167).rgb;
-      float pocks=texture2D(grainMap,wall*.028+vec2(17.5)).r;
-      float large=texture2D(grainMap,wall*.0038).b;
-      float dust=texture2D(grainMap,wall*.41).r;
-      float base=1.-smoothstep(.1,1.8,w.y);
+      if(vCasa.w<.5||vCasa.w>13.5){
       vec3 paint=diffuseColor.rgb;
-      float rain=texture2D(grainMap,wall*vec2(.019,.00087)+pocks*.00016).b;
-      float crust=texture2D(grainMap,wall*.0077+vec2(.113,.415)).r;
-      float weather=.33*large+.23*pocks+.16*grime+.185*pits.g+.095*rain;
-      float weathering=smoothstep(.639-.093*base,.778,weather);
-      float vertical=1.-smoothstep(.1,.8,abs(normalize(cross(dFdx(w),dFdy(w))).y));
-      float grit=(dust-.5)*.19+(pits.r-.5)*.14+(pocks-.5)*.121+(large-.5)*.104;
-      vec3 plaster=paint*(1.+grit+.167*(grime-.5)-.23*base);
-      float drip=smoothstep(.55,.845,.27*large+.39*rain+.28*grime+.06*crust);
-      plaster*=1.-drip*.265+(.117+.094*base)*(crust-.5);
-      float salt=smoothstep(.56,.76,.36*crust+.22*pocks+.26*large+.16*dust);
-      plaster=mix(plaster,vec3(.39,.359,.305)*(pits.g+.51),salt*.41*base);
-      float wood=smoothstep(.009,.039,paint.r-paint.g)*(1.-smoothstep(.14,.22,paint.r));
-      float grain=texture2D(grainMap,wall*vec2(.23,.002)+.001*pocks).g;
-      plaster*=1.+wood*(grain-.5)*.61;
-      plaster=mix(plaster,vec3(.38,.314,.272)*(.46+pits.g),weathering*.5*smoothstep(.08,.36,max(paint.r,paint.b)));
-      diffuseColor.rgb=mix(paint,plaster,vertical*.91);
-      diffuseColor.rgb*=1.-.34*exp(-max(.0,w.y-.11)*5.);
+      vec2 m=vPared.xy,mx=dFdx(m),my=dFdy(m);
+      float alto=vPared.z,vertical=vCasa.x,lejos=vViewPosition.z;
+      // Nivel de la muestra a una vuelta por metro. Permite leer dentro de un if.
+      float nivel=9.+.5*log2(max(dot(mx,mx),dot(my,my))+1e-9);
+      #if defined(CENTRO)
+        float muro=step(13.5,vCasa.w),obra=.25+.75*muro,grano=.09;
+      #elif defined(LISO)
+        float muro=step(13.5,vCasa.w),obra=.6+.4*muro,grano=.17;
+      #else
+        float muro=.6,obra=.7,grano=.07;
+      #endif
+      vec4 fino=textureLod(grainMap,m*.53,nivel-.92)-.5;
+      // Girada respecto a la pared: la muestra no vuelve a empezar en fila.
+      vec4 medio=textureLod(grainMap,mat2(.8,-.6,.6,.8)*m*.171,nivel-2.55);
+      vec3 plaster;
+      // Polvo de la calle al pie. En el metal hace de óxido.
+      float polvo=clamp(1.2-alto*(4.-2.*medio.b),0.,1.)*(.65+.45*fino.b)*vertical*obra;
+      if(muro>.1){
+        vec4 gran=textureLod(grainMap,m*.0217,nivel-5.53),paso=textureLod(grainMap,m.yx*.067,nivel-3.9);
+        float edad=clamp(vCasa.y+.95*gran.b-.36,0.,1.),pared=muro*vertical;
+        // Arena de la mezcla, aguas de la llana y nubes de medio metro a doce.
+        float tono=grano*(1.*fino.r+.8*fino.b+.7*fino.a)+(.11+.05*paso.a)*(medio.b-.5)+.07*(medio.a-.5)+.17*(paso.b-.5)+.1*(gran.a-.5);
+        #ifndef LIGERO
+        if(lejos<12.){
+          // Relieve de la llana, a contraluz, y salpicadura de barro.
+          float cerca=clamp((12.-lejos)*.2,0.,1.);
+          tono+=cerca*grano*2.*(fino.a+.5-textureLod(grainMap,m*.53+vec2(.003,.005),nivel-.92).a);
+          tono-=.25*cerca*step(.36,fino.r)*clamp(1.4-2.*alto,0.,1.);
+        }
+        #endif
+        plaster=paint*(1.+muro*(tono+(gran.b-.5)*edad*vec3(.1,0.,-.16)));
+
+        float claro=clamp(4.*max(paint.r,paint.b)-.4,0.,1.)*pared;
+        #ifndef LIGERO
+        // Churretes bajo aleros y repisas, a trechos.
+        float agua=textureLod(grainMap,vec2(m.x*.171,alto*.143+vCasa.z*7.),nivel-2.7).g;
+        plaster*=1.-agua*clamp(3.*paso.a-1.9+edad,0.,1.)*clamp(.6*alto-.4,0.,1.)*claro*vec3(.32,.35,.38);
+        #endif
+
+        // Humedad que sube del pie, con el borde a distinta altura y su cerco de salitre.
+        float humedo=clamp(.7-2.4*(alto-.95*edad*paso.a-.55*(medio.b-.5)),0.,1.)*pared;
+        plaster*=1.-humedo*vec3(.17,.2,.24);
+        plaster+=(.5-.5*plaster)*humedo*(1.-humedo)*clamp(2.*fino.a,0.,1.)*edad;
+
+        #ifdef USE_COLOR
+        if(vCasa.w>14.5){
+          // La pintura salta en placas y enseña el revoque. Manda el zócalo; más
+          // arriba quedan pocos focos, cada uno de un tamaño.
+          float pie=clamp(2.*gran.b-.7,0.,1.)*clamp(1.2-alto,0.,1.),foco=clamp(3.5*paso.a-2.3,0.,1.)*clamp(1.5-.4*alto,.12,1.);
+          float corte=1.02-min(edad*(.5*pie+.2*foco),.42),filo=.012+.003*lejos;
+          float placa=clamp((medio.a-corte)/filo,0.,1.)*claro;
+          vec3 debajo=mix(vec3(.4,.38,.345),vec3(.44,.335,.235),step(.6,vCasa.z))*(1.+.28*fino.r+.36*fino.b);
+          #ifndef LIGERO
+          if(lejos<20.){
+            // La sombra del canto y alguna fisura que sale de la placa.
+            float cerca=1.-.05*lejos;
+            float canto=clamp((medio.a-corte)*50.+1.,0.,1.)*step(corte,1.01),grieta=clamp(1.-abs(medio.a-.71)*(180.-8.*lejos),0.,1.);
+            plaster*=1.-cerca*claro*(.3*canto+.26*grieta*foco*clamp(9.*fino.b-.6,0.,1.));
+          }
+          #endif
+          plaster=mix(plaster,debajo,placa*.82);
+        }
+        #endif
+      }else{
+        // Chapa, madera, tela o letrero: polvo a trechos y aguas tendidas de arriba abajo.
+        float veta=textureLod(grainMap,vec2(m.x*.37,alto*.012),nivel-1.4).b-.5;
+        plaster=paint*(1.+obra*(.16*fino.r+.12*fino.b+.09*fino.a+.3*(medio.b-.5)+.24*veta*vertical));
+        #ifndef CENTRO
+          // Veta de la madera barnizada.
+          float wood=clamp(33.*(paint.r-paint.g)-.3,0.,1.)*clamp(2.7-12.*paint.r,0.,1.)*vertical;
+          plaster*=1.+wood*veta*.42;
+        #endif
+      }
+      plaster=mix(plaster,plaster*vec3(.7,.635,.55)+vec3(.02,.015,.01),polvo);
+      diffuseColor.rgb=plaster*(1.-.34*exp(-max(.0,alto-.11)*5.));
+      }
       `,
         )
     }
-    mat.customProgramCacheKey = () => 'revoque-metros-v1'
+    mat.customProgramCacheKey = () => clave
     return mat
   }
   return { finish, texture, dispose: () => texture.dispose() }
