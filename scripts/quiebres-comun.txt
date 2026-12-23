@@ -1,0 +1,11 @@
+# Sitios levantados a mano que no se corren: son las cuadras vecinas las que casan con ellos.
+fijo|-1050|1210|99|Plaza 10 de Febrero: soportales, rebajes y semáforos
+fijo|-846|527|50|Gradas de León
+fijo|-818|387|26|Gradas de Rodríguez
+fijo|-1247|1560|28|Gradas de Aldana al cerro
+fijo|-826|640|50|Plazuela de Avaroa y tablero de Topáter
+fijo|-756|773|56|Gradas de Montesinos
+fijo|-790|700|45|Faro de Conchupata y sus descansos
+fijo|-538|275|14|Acceso a la glorieta
+fijo|-705|546|36|Jardín de la Ranchería
+fijo|-888|600|24|Gradas de Tupiza

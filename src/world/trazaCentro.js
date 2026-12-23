@@ -5,6 +5,7 @@ import { centrarOeste } from './oeste/esquinas'
 import { callesNorte } from './callesNorte'
 import { centrarLaPaz } from './laPazTrazado'
 import { centrarMedidos } from './anchosMedidos'
+import { centrarContinuos } from './continuidad'
 import { medianaBrasil, plataformaTerminal, isleta } from './este/isletas'
 import { pisoCancha } from './canchaSoria'
 import { cerrarCallejonLaPlata, esCallejonFalsoLaPlata } from './muroLaPlata'
@@ -94,5 +95,5 @@ export default {
     ['Av. Sargento Flores',6,[[-445.82,-185.76],[-590,-206.4]]],
     ...callesSur,
     ...callesNorte,
-  ].map(centrarLaPaz).map(centrarNoreste).map(centrarOeste).map(centrarMedidos)
+  ].map(centrarLaPaz).map(centrarNoreste).map(centrarOeste).map(centrarMedidos).map(centrarContinuos)
 }

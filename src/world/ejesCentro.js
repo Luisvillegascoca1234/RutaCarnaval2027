@@ -9,6 +9,7 @@ import { frentes } from './cuadras'
 import { originalRing } from './lineaMunicipal'
 import { avanceDelMuro, sinMedir } from './anchosMedidos'
 import { sinMedirBolivar } from './anchosBolivar'
+import { descontinuar, retiroContinuo } from './continuidad'
 
 // Una misma referencia geométrica para la pintura, el arbolado, los
 // postes, los peatones y los coches. s crece de norte a sur o de oeste
@@ -84,7 +85,7 @@ function indexarBordillos(lugar = p => p) {
   return bordillos
 }
 const bordillos = indexarBordillos()
-const deshacer = (p, f, tipo) => sinMedir(sinMedirBolivar(p, f, tipo), f, tipo)
+const deshacer = (p, f, tipo) => sinMedir(sinMedirBolivar(descontinuar(p, f, tipo), f, tipo), f, tipo)
 // Los mismos bordillos en el trazado previo a la medida de los anchos.
 const bordillosPrevios = indexarBordillos((p, f) => deshacer(p, f, 0))
 
@@ -184,7 +185,7 @@ function borde(a,p,q,fp,fq,indice){
   const punto=(s,d=0)=>[x0+dx*s+nx*d,z0+dz*s+nz*d]
   // Donde la línea municipal se ha corregido y la calle del mapa ya no pasa por
   // el medio, el predio declara en metros la distancia de la fachada al eje.
-  const mitad=typeof a.eje==='number' ? a.eje-ensanche-(fp ? avanceDelMuro(fp,fq,nx,nz) : 0) : eje(a.eje??a.calle,...punto(L/2),nx,nz)
+  const mitad=typeof a.eje==='number' ? a.eje-ensanche-(fp ? avanceDelMuro(fp,fq,nx,nz)+retiroContinuo(fp,fq,nx,nz) : 0) : eje(a.eje??a.calle,...punto(L/2),nx,nz)
   const anchoAcera=1.5
   const semicalzada=mitad-anchoAcera
   const pagador=a.calle==='PAGADOR'

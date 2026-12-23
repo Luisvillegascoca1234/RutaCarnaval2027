@@ -1,0 +1,34 @@
+# Zona x −950…−200, z 450…1650. Ortofoto: Bing Aerial z19 con las manzanas encima.
+# Plaza de la Ranchería: León y Tupiza se abren para rodearla.
+falso|-737|521|267|plaza de la Ranchería: la acera norte de León retrocede frente a la plaza
+falso|-730|524|353|plaza de la Ranchería: fachada de Soria contra el borde del jardín
+falso|-737|530|85|plaza de la Ranchería: fachada sur de León contra el borde del jardín
+falso|-725|574|355|plaza de la Ranchería: borde del jardín contra la fachada de Soria
+falso|-729|572|263|plaza de la Ranchería: borde del jardín contra la fachada norte de Tupiza
+falso|-678|509|265|plaza de la Ranchería: la acera norte de León retrocede frente a la plaza
+falso|-684|518|175|plaza de la Ranchería: fachada de La Paz contra el borde del jardín
+falso|-680|570|174|plaza de la Ranchería: borde del jardín contra la fachada de La Paz
+falso|-672|577|83|plaza de la Ranchería: la acera sur de Tupiza retrocede frente a la plaza
+quiebre|-672|510|355|ortofoto: las casas del este de La Paz se retiran unos 3 m frente a la plaza de la Ranchería
+# Gradas del cerro.
+quiebre|-848|527|269|ortofoto: las gradas de León son más angostas que la calle al este de Presidente Montes
+quiebre|-850|531|90|ortofoto: las gradas de León son más angostas que la calle al este de Presidente Montes
+quiebre|-886|528|21|ortofoto: la bajada gira en el remate de las gradas de León
+quiebre|-794|532|4|ortofoto: La Plata se angosta de 12 a 7 m al sur de León por el lado este
+quiebre|-800|534|87|ortofoto: arranque de las gradas de León, más angostas que la calle
+quiebre|-799|528|268|ortofoto: arranque de las gradas de León, más angostas que la calle
+quiebre|-865|591|267|ortofoto: la acera norte de Tupiza se retira al este de Presidente Montes
+falso|-931|600|85|ortofoto: Tupiza dobla en diagonal, no hay cuadra enfrente
+quiebre|-924|599|25|ortofoto: Tupiza dobla en diagonal
+falso|-698|776|42|ortofoto: la Diagonal acaba en Montesinos
+# Plazuela Castro y Padilla.
+falso|-894|1287|200|costado de la plazuela Castro y Padilla contra la cuadra del Beaterio
+falso|-895|1282|287|fila de quioscos de la plazuela, no es fachada
+falso|-940|1239|198|testeros a los dos lados del pasaje peatonal entre la plaza y la plazuela Castro y Padilla
+# Colegio Alemán: retiró su línea de fachada y ganó acera (sucreTrazado.js).
+quiebre|-920|1389|107|la cuadra del Colegio Alemán retiró su fachada; ortofoto: unos 3 m más al sur que la vecina
+quiebre|-827|1416|106|el otro cabo del retiro del Colegio Alemán
+# 6 de Agosto.
+quiebre|-320|1187|111|ortofoto: Ayacucho se abre hacia el sur al este de la 6 de Agosto
+falso|-308|1588|106|pasaje sin salida al oeste de Raika Bakovic, no es la calle de enfrente
+alinear|-376|1442|15|ortofoto: la línea de puestos de la Bolívar sigue la de la 6 de Agosto

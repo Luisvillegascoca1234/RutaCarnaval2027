@@ -263,6 +263,10 @@ async function checkCenter({ streets, crossings }) {
     }
     return q
   }
+  const cruza = (street, [x, z]) => data.roads.some(([n, , p]) => streetKey(n || '') === streetKey(street) && p.slice(1).some(([a, b], i) => {
+    const [c, d] = p[i], L = distance([a, b], [c, d]) || 1, s = Math.max(0, Math.min(L, ((x - c) * (a - c) + (z - d) * (b - d)) / L))
+    return distance([x, z], [c + ((a - c) * s) / L, d + ((b - d) * s) / L]) < 4
+  }))
   function walk(id, street, desde, hasta) {
     const a = junto(desde), b = junto(hasta)
     const path = findPath(...a, ...b, blocked).map((p) => [p.x, p.z])
@@ -279,8 +283,9 @@ async function checkCenter({ streets, crossings }) {
       // Un rodeo por la manzana contigua puede llegar al destino sin
       // haber pasado por la cuadra elegida.
       if (street && left >= 0 && left < d) {
-        const via = streetName(...point(start, end, left / d))
-        if (streetKey(via) !== streetKey(street)) {
+        const medio = point(start, end, left / d), via = streetName(...medio)
+        // En el centro de un cruce valen los nombres de las dos calles.
+        if (streetKey(via) !== streetKey(street) && !cruza(street, medio)) {
           issues.push('Desvío de ' + id + ' por ' + via + ' desde ' + a)
           return
         }

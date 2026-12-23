@@ -14,6 +14,7 @@ import { desplazarVillarroel } from './anchosVillarroel'
 import { desplazarBolivar } from './anchosBolivar'
 import { desplazarNorte } from './anchosNorte'
 import { desplazarZonas } from './anchosZonas'
+import { continuar } from './continuidad'
 import { rematar } from './rematarAceras'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
@@ -106,7 +107,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
 const medir = (ring, type) => {
   const base = ajustarBase(ring, type)
   trazo.push([type, base, ring])
-  const final = [desplazarVillarroel, desplazarBolivar, desplazarNorte].reduce((r, capa) => capa(r, ring, type), desplazar(base, ring, type))
+  const final = [desplazarVillarroel, desplazarBolivar, desplazarNorte, continuar].reduce((r, capa) => capa(r, ring, type), desplazar(base, ring, type))
   if (final !== base) {
     registrarOriginal(final, ring)
     sinAnchos.set(final, () => base)
