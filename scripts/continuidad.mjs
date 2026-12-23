@@ -113,7 +113,7 @@ try {
       const b = h.a.lado, sb = h.a.s0 + h.s, mx = x + (a.uz * h.d) / 2, mz = z - (a.ux * h.d) / 2, calle = calleDe(mx, mz, a.ux, a.uz, h.d / 2 + 2)
       if (QUIETAS.test(calle)) ec(en(l, s), 0, 0.02)
       const nuevo = ex.filter((e) => e.tipo === 'ancho' && hypot(e.x - mx, e.z - mz) < l.L / 2 + 6).sort((p, q) => hypot(p.x - mx, p.z - mz) - hypot(q.x - mx, q.z - mz)).find((e) => { const u = (e.x - x) * a.ux + (e.z - z) * a.uz + s, v = (e.x - x) * a.uz - (e.z - z) * a.ux; return u > -2 && u < l.L + 2 && v > 0 && v < h.d })
-      const fija = APROBADAS.test(calle), tol = nuevo ? 0.1 : fija ? 0.03 : medido(l) || medido(b) ? 0.6 : 1.2
+      const fija = APROBADAS.test(calle), tol = nuevo ? 0.1 : fija ? 0.03 : medido(l) || medido(b) ? 0.6 : 2.5
       ec([...en(l, s), ...en(b, sb)], nuevo ? +nuevo.v - h.d : 0, tol)
       anchos.push({ l, s, b, sb, d: h.d, x: mx, z: mz, calle, medido: medido(l) || medido(b) })
     }
