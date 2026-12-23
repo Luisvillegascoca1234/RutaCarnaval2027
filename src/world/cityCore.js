@@ -1417,7 +1417,9 @@ export function createCityCore(scene, options = {}) {
       if (marcas) asentarPredio(capas, marcas, w)
     }
     if (close.p.length && centro) {
+      // Paños pegados al muro: su sombra sería la del propio muro.
       c.panels = ajustada(facadeMesh(close))
+      c.panels.castShadow = false
       c.group.add(c.panels)
     }
     if (signs.p.length) {

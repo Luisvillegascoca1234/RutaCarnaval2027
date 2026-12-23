@@ -1,7 +1,12 @@
-import { remate, roturas, tejado, tigoMural, tinte, vano, zocalo } from '../mierPetotPiezas'
+import { isPhone } from '../gpuMemory'
+import { remate, tejado, tigoMural, tinte, vano, zocalo } from '../mierPetotPiezas'
 import { escalonar } from '../escalonar'
 import { ventana } from '../carpinteria'
 import { rejas } from '../edificiosPagador'
+import { LAD, costados, desgaste, materia, matiz, medianera, obra, pared } from './muros'
+import { chapa, chapaAgua, chapaHastial } from './techos'
+
+export { LAD }
 
 // Casa corriente de la zona este, dibujada desde la notación de lote.js.
 const lados = [-1, 1], cemento = 0xa9a49a, sombra = 0x2b2725
@@ -15,8 +20,6 @@ const medidas = {
   t: [1.3, 2.3, .08], e: [2.4, 2.1, .35], v: [1.4, 1.25, 1], r: [1.4, 1.25, 1], k: [1, 1.2, 1],
   w: [2.4, 1.6, .75], j: [2.6, 2.3, .06], h: [1.5, 1.3, .95], b: [1.3, 2.15, .1], f: [3, 1.4, .9], x: [1.4, 1.25, .95], l: [3, 2, .1], a: [2.2, 2.35, .08], s: [1.6, 2.2, .1],
 }
-// Ladrillo sin revocar: cualquier muro de este color se dibuja con su aparejo.
-export const LAD = 0xb5745d
 const leidos = new Map()
 function leer(txt) {
   if (!leidos.has(txt)) leidos.set(txt, txt.trim().split(/\s+/).filter(Boolean).map((q) => {
@@ -113,21 +116,6 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
   }
 }
 
-const paño = (g, a, y0, y1, w, c, d = 0) => {
-  if (c === LAD) return g.mosaico(a + w / 2, (y0 + y1) / 2, d + .002, w, y1 - y0, 0xf3e3d8, 'ladrillo', 2.3, 2.34)
-  const n = Math.ceil(w / 6.1), m = Math.max(1, Math.ceil((y1 - y0) / 6.3))
-  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++)
-    g.panel(a + (j + .5) * w / n, y0 + (i + .5) * (y1 - y0) / m, d, w / n, (y1 - y0) / m, c, 'cemento')
-}
-// Ladrillo visto con pilares y losas de hormigón.
-function obra(g, detalle, y0, y1, plantas, d = 0, c = 0xf3e3d8) {
-  const { W, mosaico, box } = g, n = Math.max(1, Math.round(W / 4))
-  if (detalle) return
-  mosaico(W / 2, (y0 + y1) / 2, d + .002, W, y1 - y0, c, 'ladrillo', 2.3, 2.34)
-  for (let i = 0; i <= n; i++) box(Math.min(W - .13, Math.max(.13, i * W / n)), (y0 + y1) / 2, d + .02, .26, y1 - y0, .06, 0xaea89d)
-  for (const y of plantas) box(W / 2, y - .1, d + .03, W, .24, .08, 0xb4aea3)
-}
-
 // La calamina natural brilla: los grises de la ortofoto se aclaran a pie de calle.
 function calamina(c) {
   if (c == null) return c
@@ -147,7 +135,7 @@ function volumenPropio(g, h, fondo, c) {
 export function casaEs(g, detalle) {
   const { W, p, box, band, panel, label, railing } = g, H = g.H
   const [s0, s1] = p.o ?? [0, W], X = (s) => (s - s0) / (s1 - s0) * W
-  const f = p.f ?? p.color, plantas = Array.isArray(p.altas) ? p.altas : p.altas ? Array(p.n ?? 1).fill(p.altas) : []
+  const mat = p.lad === 1 ? 'ladrillo' : materia(p, p.f ?? p.color, H, g.w.seed), f = matiz(g, mat, p.f ?? p.color), plantas = Array.isArray(p.altas) ? p.altas : p.altas ? Array(p.n ?? 1).fill(p.altas) : []
   const base = plantas.length ? p.base ?? 2.9 : H, pret = p.pret ?? (p.cub ? .1 : .3)
   const hp = plantas.length ? (H - base - pret) / plantas.length : 0, vu = p.vu ?? 0, d = vu
   const arriba = vu ? g.plano(0, vu, W, vu) : g, niveles = plantas.map((_, i) => base + i * hp)
@@ -155,15 +143,16 @@ export function casaEs(g, detalle) {
   const cuerpo = vu - .015
   if (!detalle) {
     if (p.lad === 1) {
-      obra(g, false, 0, vu ? base : H, vu ? [] : [...niveles, H], 0)
-      if (vu) { box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, 0xa9664f); obra(g, false, base, H, [base + .22, ...niveles.slice(1), H], vu) }
+      obra(g, 0, vu ? base : H, vu ? [] : [...niveles, H], 0)
+      if (vu) { box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, 0xa9664f); obra(g, base, H, [base + .22, ...niveles.slice(1), H], vu) }
     }
     else {
-      paño(g, 0, 0, vu ? base + .02 : p.lad ? base : H, W, f)
+      pared(g, mat, 0, 0, vu ? base + .02 : p.lad ? base : H, W, f)
       if (vu) box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, p.ca ?? f)
-      if (p.lad) obra(g, false, base, H, [...niveles.slice(1), H], vu)
-      else if (plantas.length && (p.ca || vu)) paño(g, 0, base, H, W, p.ca ?? f, vu)
+      if (p.lad) obra(g, base, H, [...niveles.slice(1), H], vu)
+      else if (plantas.length && (p.ca || vu)) pared(g, p.ca ? materia({}, p.ca, H, g.w.seed) : mat, 0, base, H, W, p.ca ?? f, vu)
     }
+    if (!p.tapia && !p.suelta) costados(g, p.color)
     if (p.losas != null) for (const y of niveles) band(y, .16, .1, p.losas, d)
     if (p.pilas) for (const [s, a, c, sale = .1] of p.pilas) box(X(s), H / 2, sale / 2 + d, a, H, sale, c)
     const fondos = escalonar(p.pinta || [], .007, .001)
@@ -204,7 +193,7 @@ export function casaEs(g, detalle) {
       g.round(X(s), y + 1, y + 1.2, -2, r, 0x28282b, .2, 10)
     }
   } else {
-    if (p.rota) for (const [a, b, y0, y1, n, c] of p.rota) roturas(g, X(a), X(b), y0, y1, n, c ?? tinte(f, .84))
+    if (!p.suelta || mat !== 'pintura') desgaste(g, mat, f, vu || p.lad || p.ca ? base : H, X)
     for (const s of p.med || []) { panel(X(s), 1.65, .04, .34, .44, 0xcfcdc5); panel(X(s), 1.71, .05, .18, .15, 0x34393a) }
     for (const [s, y, r, o] of p.tigo || []) tigoMural(g, X(s), y, r, o)
     for (const [i, [s, y, r, c]] of (p.disco || []).entries()) g.ring(X(s), y, .02 + i * .004 + (y > base ? d : 0), 0, 0, r, c, 22)
@@ -249,7 +238,8 @@ export function casaEs(g, detalle) {
     else if (tipo !== 'plana') {
       // Las cubiertas bajas se ven desde la calle con toda su caída.
       const t = { tipo, sube: H < 5.4 && sube >= .5 ? Math.max(sube, Math.min(1.75, (p.fondo ?? 7) * .21)) : sube, vuelo: vuelo + d, color: calamina(color), fondo: p.fondo, hastial: p.color }
-      if (detalle && tipo !== 'chapa' || !detalle) tejado(g, detalle, t)
+      if (detalle && tipo !== 'teja') chapa(g, t)
+      else tejado(g, detalle, t)
     }
   }
   remate(g, detalle)
@@ -269,14 +259,18 @@ export function casaEs(g, detalle) {
       }
       continue
     }
-    if (!detalle) volumenPropio(e, q.h, hondo, q.lat && q.lat !== LAD ? q.lat : 0xab8574)
-    casaEs({ ...e, H: q.h, w: { ...e.w, width: b - a }, p: { color: 0xab8574, fondo: hondo, ...q, o: q.s ?? p.o, casa: null } }, detalle)
+    if (!detalle) {
+      volumenPropio(e, q.h, hondo, q.lat && q.lat !== LAD ? q.lat : 0xab8574)
+      const c = q.lat ?? (q.h > 4.4 ? LAD : q.color), m = materia({}, c, q.h, g.w.seed)
+      if (!isPhone()) for (const s of [false, true]) medianera(e, s, 0, { dz: hondo, h: q.h, c, mat: m })
+    }
+    casaEs({ ...e, H: q.h, w: { ...e.w, width: b - a }, p: { color: 0xab8574, fondo: hondo, ...q, o: q.s ?? p.o, casa: null, suelta: 1 } }, detalle)
   }
 }
 
 // Fachada en piñón: la cubierta cae a los lados.
 function hastial(g, detalle, sube, c, vuelo, d) {
-  if (detalle) return
+  if (detalle) return chapaHastial(g, sube, c, vuelo, d)
   const { W, H, p, quad } = g, z = p.fondo ?? Math.min(7.5, W * .8), y = H + sube, m = W / 2
   for (const [e, col] of [[d + .01, p.ca ?? p.f], [-z, p.color]]) quad([0, H - .02, e], [W, H - .02, e], [m, y, e], [m, y, e], col)
   for (const s of lados) {
@@ -287,7 +281,7 @@ function hastial(g, detalle, sube, c, vuelo, d) {
 }
 // Una sola agua hacia el patio o hacia la calle (sube negativo).
 function agua(g, detalle, sube, c, vuelo) {
-  if (detalle) return
+  if (detalle) return chapaAgua(g, sube, c, vuelo)
   const { W, H, p, quad } = g, z = p.fondo ?? Math.min(7.5, W * .8), y0 = H + .04, y1 = H + sube
   quad([-.05, y1, -z - .1], [W + .05, y1, -z - .1], [W + .05, y0, vuelo], [-.05, y0, vuelo], c)
   quad([-.05, y0 - .1, vuelo], [W + .05, y0 - .1, vuelo], [W + .05, y0, vuelo], [-.05, y0, vuelo], tinte(c, .7))

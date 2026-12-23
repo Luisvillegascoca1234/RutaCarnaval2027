@@ -18,7 +18,9 @@ const ladrillo = 0xab8574, adobe = 0xa98f72
 const calcular = (lista, ini = 0) => {
   let s0 = ini
   const [desde, hasta] = [ini + .45, lista.at(-1).fin - .45]
-  return lista.map(({ fin, h, color, baja, altas, datos }) => {
+  // Lo que tapa cada vecino de las medianeras de esta casa: nada si es una tapia.
+  const tapa = (q) => q && !q.datos.tapia ? q.h : 0
+  return lista.map(({ fin, h, color, baja, altas, datos }, i) => {
     const o = [s0, fin], w = +(fin - s0).toFixed(2), { tapia, estilo = 'casaEs', lat, cub, ...resto } = datos
     s0 = fin
     // La casa retirada de una esquina no llega a la fachada de la otra calle.
@@ -29,7 +31,7 @@ const calcular = (lista, ini = 0) => {
     if (casas.length) resto.casa = casas
     const visible = cub && cub[0] !== 'plana'
     const p = predio(w, estilo, h, lat && lat !== 0xb5745d ? lat : h > 4.4 ? ladrillo : adobe, [], {
-      o, f: color, muroHasta: 0, sinBajante: true, sinPlaca: true,
+      o, f: color, vec: [tapa(lista[i - 1]), tapa(lista[i + 1])], muroHasta: 0, sinBajante: true, sinPlaca: true,
       ...(baja && { baja }), ...(altas && { altas }), ...(cub && { cub }),
       ...(visible && { customRoof: true }), ...(tapia && { fondo: .28, customRoof: true, tapia: 1 }), ...resto,
     })
