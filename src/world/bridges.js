@@ -71,7 +71,7 @@ export function createCrossings(scene, masonry, festival) {
     obstacles = []
   let railBed = null,
     disposed = false
-  function place({ x, z, yaw }, build, range = 242, ordinary = false, onBuild = null) {
+  function place({ x, z, yaw }, build, range = 242, ordinary = false, onBuild = null, suelta = false) {
     const block = (a, d, r) =>
       obstacles.push({
         x: x + a * Math.cos(yaw) + d * Math.sin(yaw),
@@ -85,7 +85,7 @@ export function createCrossings(scene, masonry, festival) {
     holder.castShadow = !ordinary
     holder.visible = false
     scene.add(holder)
-    features.push({ mesh: holder, range, ordinary, build, built: false, onBuild })
+    features.push({ mesh: holder, range, ordinary, build, built: false, onBuild, suelta })
     return holder
   }
   // The railway sits in the road surface. Its cover disappears in the everyday street view.
@@ -528,6 +528,7 @@ export function createCrossings(scene, masonry, festival) {
     update(x, z, aerial, aligned) {
       for (const f of features) {
         const { mesh, range, ordinary } = f
+        const lejos = (mesh.position.x - x) ** 2 + (mesh.position.z - z) ** 2
         const onTop =
           aerial &&
           !mesh.userData.viaduct &&
@@ -539,17 +540,25 @@ export function createCrossings(scene, masonry, festival) {
           !(aligned && mesh.userData.viaduct) &&
           (aligned || !mesh.userData.historic) &&
           (!ordinary || !festival.visible) &&
-          (mesh.position.x - x) ** 2 + (mesh.position.z - z) ** 2 < range ** 2
+          lejos < range ** 2
         if (visible && !f.built) {
           f.built = true
           const b = masonry()
-          f.build(b, noopBlock)
-          const built = b.mesh(material)
+          // Una pieza puede traer su propia malla y material.
+          const propia = f.build(b, noopBlock)
+          const built = propia?.isMesh ? propia : b.mesh(material)
           built.castShadow = mesh.castShadow
           built.receiveShadow = true
           mesh.add(built)
           f.onBuild?.(mesh)
-          f.build = f.onBuild = null
+          if (!f.suelta) f.build = f.onBuild = null
+        } else if (f.suelta && f.built && lejos > (range + 24) ** 2) {
+          // El género menudo se suelta al alejarse y se rehace al volver.
+          f.built = false
+          for (const m of [...mesh.children]) {
+            mesh.remove(m)
+            m.geometry.dispose()
+          }
         }
         mesh.visible = visible
       }

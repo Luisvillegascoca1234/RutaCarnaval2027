@@ -48,7 +48,7 @@ function casaDelPostigo(g,detalle){
     for(const j of [-1,0,1])box(x+.639*j,1.894,.081,.062,1.75,.123,rojo)
     panel(x,1.901,.157,1.288,.078,rojo)
     panel(x,2.406,.139,.412,.337,0xe2ccac,'afiches')
-    for(let j=0;j<33;j++)panel(x-.382+.87*r(),1.484+1.144*r(),.16,.021+.094*r(),.028+.117*r(),0xdac3a0)
+    for(const [a,y,b,h] of [[-.29,1.66,.3,.42],[.36,2.29,.28,.39]])panel(x+a,y,.16,b,h,0xe9dcc4,'afiches')
   }
   for(const f of [.161,.484,.827]){
     const a=W*f

@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, lados, vano, zocalo } from './potosiNorteCasas'
@@ -133,10 +134,7 @@ function miradorPetroleo(g,detalle){
     const lado=g.plano(W+.008,d,W+.008,-6.031)
     lado.mosaico(lado.W/2,5.271,0,lado.W,4.191,0xb59470,'piedra',2.983,1.951)
   }else{
-    for(let i=0;i<29;i++){
-      const u=W*.243*g.r(),y=3.333+1.184*g.r()
-      panel(u,y,.028,.053+.137*g.r(),.046+.239*g.r(),i%2?0xb0a18a:0x8d9187)
-    }
+    desconches(g,.08,W*.25,3.3,4.56,12,0xb0a18a,.028)
     cajaLuz(g,a+.217,1.048)
     for(const s of lados)box(W*.174+.185*s,1.321,.151,.046,.184,.039,0xcab076)
   }

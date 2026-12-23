@@ -267,7 +267,7 @@ export const materiales = {
   },
   cortinaMetal(u, v) {
     const y = v * 35, n = floor(y), hundida = manchas(u, v, 4, 4, 8) - .5
-    const f = y - n + .16 * hundida
+    const f = y - n + .04 * hundida
     color([194, 193, 189], .62 + .5 * paso(.03, .3, f) - .1 * paso(.32, .6, f) - .34 * paso(.72, .97, f))
     luz((.96 + .09 * suerte(n + 40)) * (1 + .5 * hundida * .3) * chapa(u, v, 31))
     luz(1 + .05 * (ruido(u * 14, n * 3, 14, 105, 3) - .5))

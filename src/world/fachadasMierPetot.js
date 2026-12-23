@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { volumen } from './colegiosPiezas'
 import { casaMierO, garaje, hierro, lados, tinte, vano, zocalo } from './mierPetotPiezas'
@@ -383,13 +384,13 @@ function portonCivicaMierO(g, detalle) {
     panel(gm, 3.62, .02, g1 - g0, .16, 0x1d1b1b)
   } else {
     // La pintura vieja del muro asoma a trozos bajo el encalado.
-    for (let k = 0; k < 26; k++) panel(2.2 + r() * 2.8, 1.25 + r() * 1.5, .016, .18 + r() * .5, .1 + r() * .3, [0xe3dfd6, 0xf1f0ea, 0xd6cfc4][k % 3])
+    desconches(g,2.1,5.1,1.2,2.8,14,0xd6cfc4,.016)
     for (const s of lados) {
       const x = gm + s * q / 2
       frame(x, 1.8, .08, q - .14, 3.3, s < 0 ? 0x452619 : 0x171616, .06, .05)
       for (const y of [1.0, 1.85, 2.7]) panel(x, y, .06, q - .1, .06, s < 0 ? 0x452619 : 0x171616)
       // Restos de afiches arrancados.
-      for (let k = 0; k < 9; k++) panel(x + (r() - .5) * (q - .5), .8 + r() * 2.0, .068, .1 + r() * .22, .08 + r() * .26, [0xcfcac0, 0xa9b4b4, 0xe4e0d8][k % 3])
+      panel(x, 1.75, .068, q - .3, 1.7, 0xdcd7cc, 'afiches')
     }
   }
 }

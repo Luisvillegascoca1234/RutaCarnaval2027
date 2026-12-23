@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, lados, garabato, vano, zocalo } from './potosiNorteCasas'
 import { cajaLuz, letrasVerticales } from './potosiCasas'
 import { cubiertaOchava } from './cubiertaOchava'
@@ -61,10 +62,7 @@ function ferromin(g,detalle){
     g.band(1.028,.073,.091,ladrillo)
   }else{
     lajas(g,0,W,.142,.871,.036,tonos,.482)
-    for(let j=0;j<13*W;j++){
-      const u=.077+r()*(W-.154),y=1.062+.531*r()**2
-      panel(u,y,.047,.134*r()+.012,.018+.189*r(),j%3?tierra:0xbcc2ba)
-    }
+    desconches(g,.08,W-.08,1.04,1.64,W*3,tierra,.047)
   }
   if(p.ochava)return nombre(g,detalle)
   if(pag){

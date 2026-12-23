@@ -152,7 +152,7 @@ function luzio(g,detail) {
   const plaster=0xe9e6e0,trim=0xc8c6b8,navy=0x273e73
   if(!detail){
     panel(W/2,H/2,.002,W,H,plaster,'estuco')
-    for(let j=0;j<4;j++)panel(W*(j+.5)/4,7.997,.014,W*.25,7.35,j===1?0xd6ccca:0xf3f2ef,'estuco')
+    for(let j=0;j<4;j++)panel(W*(j+.5)/4,7.997,.014,W*.25,7.35,0xf3f2ef,'estuco')
     band(4.236,.19,1.133,trim)
     band(11.598,.179,.235,0xcdc5b4)
     for(let j=0;j<8;j++){
@@ -232,9 +232,23 @@ function luzio(g,detail) {
   lamp(W*.978,3.74,1.194)
 }
 
+// Mugre de un fuste: sube desde la basa y baja del capitel, más en unas caras
+// que en otras, y se pierde en el color de la columna.
+function mugreFuste({quad,r},a,lo,hi,d,radio,rt,color) {
+  const n=20, tono=[.78,.83,.88,.92,.955,.98], fase=6*r()
+  const mezcla=k=>[16,8,0].reduce((s,b)=>s|Math.round((color>>b&255)*k)<<b,0)
+  const p=(j,y)=>{const t=2*PI*j/n,q=radio+(rt-radio)*(y-lo)/(hi-lo)+.004;return [a+q*cos(t),y,d+q*sin(t)]}
+  const alto=(j,sube)=>(sube>0?.42:.27)*(1+.32*sin(2*PI*j/n*2+fase)+.24*sin(2*PI*j/n*5+fase*2.3*sube))
+  for(let i=0;i<n;i++)for(const sube of [1,-1])tono.forEach((k,j)=>{
+    const y=(e,j)=>(sube>0?lo:hi)+sube*alto(e%n,sube)*(j/6)**1.25
+    const cerca=[p(i+1,y(i+1,j)),p(i,y(i,j))],lejos=[p(i,y(i,j+1)),p(i+1,y(i+1,j+1))]
+    quad(...(sube>0?[...cerca,...lejos]:[lejos[1],lejos[0],cerca[1],cerca[0]]),mezcla(k))
+  })
+}
+
 function palais(g,detail) {
   const {W,H,box,panel,arch,band,round,quad,label,railing,ring}=g
-  const salmon=0xe6a278, pink=0xc48f8c, cornice=MOLDURA|0xf3debf,shutter=0x655047
+  const salmon=0xe6a278, pink=0xb0928e, cornice=MOLDURA|0xf3debf,shutter=0x655047
   const b=W/5
   if(!detail){
     panel(W/2,H/2,.001,W,H,salmon,'cemento')
@@ -268,6 +282,7 @@ function palais(g,detail) {
       }else{
         for(const y of [1.158,1.249,4.526,4.619,4.756])
           round(a,y,y+.082,d,.253,white,.243,20)
+        mugreFuste(g,a,1.33,4.53,d,.213,.185,pink)
         roseta(g,a,4.91,d+.311,.237)
         for(const s of sides){
           ring(a+s*.196,4.987,d+.318,.078,.073,.038,white,9)

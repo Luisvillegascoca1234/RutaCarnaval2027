@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { puertaVieja } from './octubreNortePiezas'
 import { cal, garabato, hierro, lados, zocalo } from './potosiNorteCasas'
@@ -38,7 +39,7 @@ function ventanaClavada(g,detalle){
       y=v
     }
   }
-  for(let j=0;j<18;j++)panel(.58*W+r()*.399,1.355+r()*.551,.087,.061,.016,0xaf8770)
+  panel(.58*W+.2,1.63,.087,.33,.46,0xe5dccb,'afiches')
   garabato(g,.793*W,.933*W,1.18,0x887762,.035)
   g.line(.786*W,H-.012,.991*W,3.114,.065,.026,lapiz)
 }

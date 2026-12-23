@@ -1,6 +1,5 @@
-import * as T from 'three'
 import { alzado } from './alzado'
-import { medias } from './mediasAtlas'
+import { visto } from './mediasAtlas'
 import { cortinaRelieve, hojaRelieve, portonRelieve } from './carpinteriasSur'
 import { surtido } from './surtidoTiendas'
 
@@ -13,13 +12,6 @@ const { abs, min, max, round } = Math
 const puertas = { madera: 1, porton: 1, cochera: 1, cortinaMetal: 1 }
 const generos = new Set(['libros', 'botica', 'telas', 'ropa', 'abarrotes', 'celulares', 'gastronomia', 'optica', 'frutas', 'zapatos', 'ferreteria', 'repuestos'])
 const nada = () => {}, mudo = new Proxy({}, { get: () => nada })
-const col = new T.Color()
-// Color con que se ve la muestra teñida.
-function visto(c, tile) {
-  const m = medias[tile]
-  col.set(c)
-  return col.setRGB(min(1, col.r * m[0]), min(1, col.g * m[1]), min(1, col.b * m[2])).getHex()
-}
 
 function anotar(real, vanos, piezas) {
   const g = alzado(real.w, mudo, mudo, null, nada)
