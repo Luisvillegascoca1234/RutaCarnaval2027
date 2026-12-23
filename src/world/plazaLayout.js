@@ -471,7 +471,14 @@ export const YUCCAS = [
   [20.0, 4.9, 2.55],
 ]
 
-// 10. Existing Bolivar traffic lights (untouched) & tall cobra streetlamps on all 4 curbs.
+// Un poste peatonal a un lado del rebaje, con cabezales hacia ambas cebras.
+export const SEMAFOROS_PEATONALES = [
+  [-29.05, -39.05, PI, -PI / 2],
+  [47.59, -35.75, PI, PI / 2],
+  [43.96, 34.17, 0, PI / 2],
+  [-32.72, 34.16, 0, -PI / 2],
+]
+
 export const TRAFFIC_LIGHTS = [
   [-31.39, 52.07, 1],
   [42.35, 52.1, -1],
@@ -521,6 +528,7 @@ export function collectPlazaLayout(centre) {
   for (const [u, v] of LAMPS) block(u, v, 0.21)
   for (const row of CURB_TREES) treeBlock(...row, true)
   for (const row of INTERIOR_TREES) treeBlock(...row, false)
+  for (const [u, v] of SEMAFOROS_PEATONALES) block(u, v, 0.095)
   for (const [u, v] of TRAFFIC_LIGHTS) block(u, v, 0.153)
   for (const [u, v] of STREETLAMP_POLES) block(u, v, 0.105)
   for (const [u, v] of KIOSKS) block(u, v, 1.05)

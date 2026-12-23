@@ -678,6 +678,22 @@ async function checkCenter({ streets, crossings }) {
   const bolivar = row('Bolívar')
   bothWays('Campero entre Potosí y Pagador', bolivar[2], mier[3])
 
+  // La misma ochava termina la baldosa y la acera. Cada rebaje abre
+  // un paso de dos metros sin vehículos ni postes hasta la diagonal.
+  const { enAcera } = await import('/src/world/enAcera.js')
+  const { RIM, SEMAFOROS_PEATONALES } = await import('/src/world/plazaLayout.js')
+  for (let i = 1; i < RIM.length; i += 2) {
+    const [x, z] = RIM[i], [a, b] = RIM[(i + 1) % RIM.length]
+    const l = Math.hypot(a - x, b - z), u = (a - x) / l, v = (b - z) / l
+    for (const t of [-1, 0, 1]) {
+      const punto = d => plazaPoint((x + a) / 2 + t * u - d * v, (z + b) / 2 + t * v + d * u)
+      check(!enAcera(...punto(-0.1)) && enAcera(...punto(0.1)), 'Doble acera en la ochava ' + i)
+      for (let d = -1.5; d <= 2; d += 0.25)
+        check(!blocked(...punto(d)), 'Rebaje bloqueado en ' + punto(d))
+    }
+  }
+  for (const [u, v] of SEMAFOROS_PEATONALES)
+    check(enAcera(...plazaPoint(u, v)), 'Semáforo fuera de la plaza ' + [u, v])
   const { start, step, gaps, count } = plazaParking
   for (let i = 0; i < count; i++) {
     const bay = plazaPoint(start + step * i, 41.894)
@@ -934,7 +950,6 @@ async function checkCenter({ streets, crossings }) {
 
   // Los postes y árboles ya se han mirado arriba en toda la ciudad. Los semáforos,
   // al sur de la Villarroel: al norte quedan algunos de la ronda por revisar.
-  const { enAcera } = await import('/src/world/enAcera.js')
   for (const { tipo, x, z, t } of equipo)
     if (z > 620 && tipo === 'semaforo')
       check(enAcera(x, z), `Un semáforo está en la calzada de ${t?.calle ?? 'un cruce'}: ${x.toFixed(1)}, ${z.toFixed(1)}`)
