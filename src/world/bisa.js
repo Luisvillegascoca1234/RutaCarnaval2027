@@ -1,15 +1,16 @@
 // Banco Bisa de la esquina de Adolfo Mier (708) y La Plata.
 // En la foto desde la plaza se distinguen los cinco ejes y el tejado;
 // la vista lateral muestra las dos hojas de carpintería y los ventanucos.
+import { HIERRO, PIEDRA, TABLA, de } from './materia'
 const adobe = '#fff6df',
   clay = '#b14f32',
-  iron = 0x292323,
-  walnut = 0x562f1d,
-  meranti = 0x74391f
+  iron = HIERRO | 0x292323,
+  walnut = TABLA | 0x562f1d,
+  meranti = TABLA | 0x74391f
 const pi = Math.PI
 const openings = [1.78, 5.73, 10.01, 14.21, 18.39]
 const stations = [0, 3.78, 7.82, 12.24, 16.32, 20]
-const pillars = [0x997861, 0x9c795e, 0xb09374, 0x91765b, 0xa7866a]
+const pillars = de(PIEDRA, [0x997861, 0x9c795e, 0xb09374, 0x91765b, 0xa7866a])
 export function bisaPaint(id, { c, w, h, rect, arch, text, grad, r }) {
   const sans = 'bold 100px Arial'
   const oval = (x, y, rx, ry, color) => {

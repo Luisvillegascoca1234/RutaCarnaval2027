@@ -1,9 +1,9 @@
-import * as T from 'three'
+import { HIERRO, TELA, Tinta } from './materia'
 import { random } from './path'
 import { lantern } from './lantern'
 import { swatches } from './materialesCentro'
 
-const tint = new T.Color()
+const tint = new Tinta()
 const { sin, cos, PI, hypot } = Math
 const sides = [-1, 1]
 
@@ -111,17 +111,17 @@ export function alzado(w, models, paint, signs, text) {
     const p = (i, t, z) => [a + cos(PI * i / n) * (rx + t), y + sin(PI * i / n) * (ry + t), z]
     for (let i = 0; i < n; i++) {
       if (fill != null) quad([a,y,d-recess],p(i,0,d-recess),p(i+1,0,d-recess),[a,y,d-recess],fill)
-      quad(p(i,0,d),p(i+1,0,d),p(i+1,rim,d),p(i,rim,d),col)
-      if (recess) quad(p(i,0,d-recess),p(i+1,0,d-recess),p(i+1,0,d),p(i,0,d),col)
+      quad(p(i+1,0,d),p(i,0,d),p(i,rim,d),p(i+1,rim,d),col)
+      if (recess) quad(p(i+1,0,d-recess),p(i,0,d-recess),p(i,0,d),p(i+1,0,d),col)
     }
   }
   function round(a, lo, hi, d, r, col, rt = r, n = 10) {
     const p = (i, radius, y) => [a+radius*cos(2*PI*i/n),y,d+radius*sin(2*PI*i/n)]
-    for (let i = 0; i < n; i++) quad(p(i,r,lo),p(i+1,r,lo),p(i+1,rt,hi),p(i,rt,hi),col)
+    for (let i = 0; i < n; i++) quad(p(i+1,r,lo),p(i,r,lo),p(i,rt,hi),p(i+1,rt,hi),col)
   }
   function ring(a, y, d, rx, ry, thick, col, n = 12) {
     const p = (i, t) => [a+(rx+t)*cos(2*PI*i/n),y+(ry+t)*sin(2*PI*i/n),d]
-    for (let i = 0; i < n; i++) quad(p(i,0),p(i+1,0),p(i+1,thick),p(i,thick),col)
+    for (let i = 0; i < n; i++) quad(p(i+1,0),p(i,0),p(i,thick),p(i+1,thick),col)
   }
   function frame(a, y, d, width, h, c, t = .069, depth = .116) {
     for (const s of sides) {
@@ -130,6 +130,7 @@ export function alzado(w, models, paint, signs, text) {
     }
   }
   function railing(a, bottom, d, width, h, color, ornament = false) {
+    if (color < 1 << 24) color |= HIERRO
     for (const dy of [0.054, h-.136, h]) box(a,bottom+dy,d,width,.04,.05,color)
     const count = Math.max(2,Math.round(width/(ornament ? .345 : .155)))
     for(let i=0;i<=count;i++){
@@ -149,13 +150,14 @@ export function alzado(w, models, paint, signs, text) {
     }
     for(let i=0;i<8;i++) for (const [j,c] of colors.entries()) {
       const s=j/colors.length,t=(j+1)/colors.length
-      quad(point(i,s),point(i+1,s),point(i+1,t),point(i,t),c)
+      quad(point(i+1,s),point(i,s),point(i,t),point(i+1,t),TELA|c)
     }
   }
   function lamp(a,y,d) {
     lantern((x,...args)=>box(a-x,...args),(p,q,r,s,c)=>quad(...[p,q,r,s].map(([x,y,d])=>[a-x,y,d]),c),0,y,d)
   }
   function grille(a,y,d,b,h,step,c) {
+    if (c < 1 << 24) c |= HIERRO
     const n=Math.ceil(b/step)
     for(let i=0;i<n;i++) for (const s of sides) {
       const x = a - b/2 + (i+.5)*b/n

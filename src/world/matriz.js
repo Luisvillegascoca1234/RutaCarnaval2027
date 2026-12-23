@@ -1,8 +1,9 @@
+import { CHAPA, HIERRO, MOLDURA, PIEDRA, TABLA } from './materia'
 import { random } from './path'
 // Iglesia Matriz en la esquina opuesta al Banco Bisa. Coordenadas en metros.
 // La catedral y el campanario se ven desde La Plata (92 y 93) y Mier (94–96).
 const tau = Math.PI * 2,
-  iron = 0x353433,
+  iron = HIERRO | 0x353433,
   chalk = 0xede5ce,
   red = 0x94412c,
   shadow = 0x212730,
@@ -282,20 +283,20 @@ export function cathedral({ b, wire, quad, arch, surface }) {
   // --- EDIFICIO ANEXO DE LA TORRE (Casa Parroquial, 3 plantas con techo a aguas, chaflán y retorno) ---
   // Retranqueado ~4.25 m tras la verja y el jardín frontal (fotos 2, 4, 5 y 6).
   const stucco = 0xeee7da
-  const brickA = 0x8e4635,
-    brickB = 0x9b503d,
-    brickC = 0x7e3d2e
-  const sillCol = 0xa9a194,
+  const brickA = MOLDURA | 0x8e4635,
+    brickB = MOLDURA | 0x9b503d,
+    brickC = MOLDURA | 0x7e3d2e
+  const sillCol = MOLDURA | 0xa9a194,
     slabCol = 0xb5ada0,
     slabUnder = 0x948c7f
-  const woodDark = 0x693e24,
-    woodMid = 0x825130,
+  const woodDark = TABLA | 0x693e24,
+    woodMid = TABLA | 0x825130,
     curtain = 0xc9beac,
     glassDark = 0x26313a
-  const roofA = 0x7e8a94,
-    roofB = 0x89959e,
-    rafterCol = 0x543a28,
-    plinthCol = 0x7e7a72
+  const roofA = CHAPA | 0x7e8a94,
+    roofB = CHAPA | 0x89959e,
+    rafterCol = TABLA | 0x543a28,
+    plinthCol = PIEDRA | 0x7e7a72
 
   function drawArchOpening(f, u, yBase, ySpring, r, opts = {}) {
     const { spandrel = false, balconyDoor = false, ground = false, stoneArch = false, door = false } = opts
@@ -447,7 +448,7 @@ export function cathedral({ b, wire, quad, arch, surface }) {
       rBot = ySlab + 0.12,
       rLow = ySlab + 0.34,
       rHi = ySlab + 0.88
-    const railCol = 0x2c2725
+    const railCol = HIERRO | 0x2c2725
     const u0 = u - w * 0.5 + 0.04,
       u1 = u + w * 0.5 - 0.04,
       df = depth - 0.04
@@ -637,12 +638,12 @@ export function cathedral({ b, wire, quad, arch, surface }) {
 
   // --- VERJA PERIMETRAL CON ZÓCALO CÓNCAVO ONDULADO Y REJA DE HIERRO (Fotos 2, 4, 5 y 6) ---
   // Recorre La Plata, la esquina, todo el frente del edificio anexo y gira junto a las gradas.
-  const pierCol = 0xc9c0b1,
-    pierCap = 0xe6e0d3,
-    wallBase = 0x9c9589,
+  const pierCol = MOLDURA | 0xc9c0b1,
+    pierCap = MOLDURA | 0xe6e0d3,
+    wallBase = PIEDRA | 0x9c9589,
     wallMid = 0xb5ada0,
     wallCoping = 0xdad3c6
-  const fenceIron = 0x252729
+  const fenceIron = HIERRO | 0x252729
 
   function drawPier(x, z, h = 2.58) {
     b(x, 0.18, z, 0.44, 0.36, 0.44, wallBase)
