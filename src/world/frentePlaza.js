@@ -72,7 +72,7 @@ export function plazaPlots(x, z) {
 
 // Las plazas en batería se pintan de ámbar y el borde del carril en blanco. Bajo el motor
 // de cada coche queda su mancha de aceite: poner(a lo largo, hacia el bordillo, ancho, largo).
-export const AMBAR = 0xdfa94a
+export const AMBAR = 0xd2a14e
 export function goteo(poner, semilla) {
   const azar = (k) => Math.abs(Math.sin(semilla * 12.9898 + k * 78.233) * 43758.5453) % 1
   if (azar(1) < 0.72) poner(azar(2) * 0.7 - 0.35, azar(3) * 0.8 - 0.4, 0.6 + 0.6 * azar(4), 0.7 + 0.9 * azar(5))
