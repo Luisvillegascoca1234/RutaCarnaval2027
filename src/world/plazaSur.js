@@ -148,7 +148,7 @@ function municipio(g,detail){
 }
 
 function luzio(g,detail) {
-  const {W,H,panel,box,band,frame,grille,quad,label,lamp,r}=g
+  const {W,H,panel,box,band,frame,grille,quad,label,lamp}=g
   const plaster=0xe9e6e0,trim=0xc8c6b8,navy=0x273e73
   if(!detail){
     panel(W/2,H/2,.002,W,H,plaster,'estuco')
@@ -186,13 +186,6 @@ function luzio(g,detail) {
       for(const f of [.61,-.34])panel(x,y+f,.251,W/8-.133,.04,white)
     }
     panel(x,3.9,.106,.074,.52,trim)
-  }
-  for(let j=0;j<71;j++){
-    const x=.6+r()*(W-1.2),y=[4.716,7.692,10.88][j%3]+(r()-.5)*.49
-    for(let k=0;k<7;k++){
-      const a=x+(r()-.5)*.78,b=y+(r()-.5)*.232,w=.052+r()*.257,h=.026+r()*.113
-      quad([a-w,b,.024],[a-w*.33,b-h,.024],[a+w,b+h*.15,.024],[a,b+h,.024],k%3?0xb3a89d:0xcabfb3)
-    }
   }
   for(const side of sides){
     grille(W*(.374+side*.073),1.381,.236,W*.079,2.432,.194,0xa2a699)
