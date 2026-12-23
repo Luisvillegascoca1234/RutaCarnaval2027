@@ -5,6 +5,7 @@ import { bisaPaint, bisaDetails } from './bisa'
 import { hotelPaint, hotelDetails } from './mierHotel'
 import { pharmacyPaint, pharmacyDetails } from './mierBotica'
 import * as T from 'three'
+import { HIERRO, MOLDURA, PIEDRA, TABLA, Tinta } from './materia'
 import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
 
@@ -471,7 +472,7 @@ export function mierFacade(atlas, models, w, pt, box) {
     s = w.width / 2
   const b = (x, y, z, size, ...rest) => box(s - x * sx, y, z, size * sx, ...rest)
   const p = (x, y, z) => pt(s - x * sx, y, z)
-  const color = new T.Color()
+  const color = new Tinta()
   const quad = (a, g, c, d, col) => models.quad(p(...a), p(...g), p(...c), p(...d), color.set(col))
   function surface(name, x, y, d, right, top, end = d) {
     const [u, v, sw, sh] = sheets[name]
@@ -491,11 +492,11 @@ export function mierFacade(atlas, models, w, pt, box) {
   if (id === 'optica') return opticalStore({ b, surface, width, side: w.v < -0.9 })
   if (id !== 'callejon' && id !== 'matriz' && id !== 'bisaLateral' && id !== 'banco')
     surface(id, 0, 0.01, 0, width, h)
-  const rail = 0x302527,
-    oak = 0x3f231e,
-    wood = 0x65392f,
-    white = 0xfff0da,
-    limestone = 0xeed6ac
+  const rail = HIERRO | 0x302527,
+    oak = TABLA | 0x3f231e,
+    wood = TABLA | 0x65392f,
+    white = MOLDURA | 0xfff0da,
+    limestone = MOLDURA | 0xeed6ac
   function wire(a, g, weight = 0.018, col = rail) {
     const off = (v) => [v[0], v[1] + weight, v[2]]
     quad(a, g, off(g), off(a), col)

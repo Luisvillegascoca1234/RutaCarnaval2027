@@ -183,7 +183,7 @@ const arcosArceSfeS = medido(20.3, 29.3, (e) => {
   const c = 0xddd2bd, bajo = 0xbfb096, H = 5.45, v = .6, teja = 0x5f3a33, L = 0xa8694e
   e.trama(20.3, 29.3, .05, 2.2, tono(bajo, 'estuco'), 'estuco', 3, 3, .006); e.trama(24.2, 26.5, 2.2, 5.1, tono(c, 'estuco'), 'estuco', 3, 3, .006); e.zocalo(.62, 0x857d6c, 'sillar')
   e.base(() => { for (const [a, b, h] of [[20.3, 24.2, H], [26.5, 29.3, H]]) { e.caja(a, b, 2.1, h, 0, v, c); e.cara([[a, 2.09, 0], [b, 2.09, 0], [b, 2.09, v], [a, 2.09, v]], 0xa89c86); e.caja(a - .05, b + .05, h, h + .1, -.3, v + .12, teja) } e.caja(24.2, 26.5, 5.1, 5.2, -.3, .2, teja); e.caja(20.3, 29.3, 5.05, H, -6, 0, c); e.cara([[20.3, H + .1, v], [29.3, H + .1, v], [29.3, H + .75, -6], [20.3, H + .75, -6]], 0x86807a) })
-  e.izquierda(20.29, 6, 0, (m) => m.trama(0, 6, 3.1, H, tono(0xb0684f, 'ladrillo'), 'ladrillo', 1.4, 1))
+  e.izquierda(20.29, 6, 0, (m) => m.trama(0, 6, 3.1, H, tono(0xb0684f, 'ladrillo'), 'ladrillo', 2.3, 2.1))
   e.en(v, (m) => { m.trama(20.3, 24.2, 2.1, H, tono(c, 'estuco'), 'estuco', 3, 3, .006); m.trama(26.5, 29.3, 2.1, H, tono(c, 'estuco'), 'estuco', 3, 3, .006); for (const [a, b] of [[20.8, 21.95], [22.5, 23.65], [27.45, 28.6]]) arcoRosca(m, a, b, 3.55, 4.4, a > 27 ? 0xa8805c : 0x5b676c, { y: 4.12 }) })
   e.en(v, (m) => { m.fino(() => { for (const s of [23.95, 26.62]) { m.caja(s - .06, s + .06, 3.3, 5.3, .02, .14, teja); m.linea(s, 3.32, s - (s < 25 ? .25 : -.05), 3.05, .11, teja, .1) } m.g.ring(m.X(26.62), 3, .16, 0, 0, .16, 0x6a4a38, 10) }) })
   // Balconcillo del centro.

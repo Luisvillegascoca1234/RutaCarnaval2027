@@ -47,13 +47,20 @@ function octavas(u, v, p, q, n, s) {
 }
 // Campos comunes a todas las celdas. Calcularlos una vez en lugar de punto por
 // punto deja el atlas en una fracción del tiempo. Se sueltan al terminar.
+// Los generadores ceden cada pocas filas para que quien pinta reparta el trabajo.
 let campo, fino, relieve
-function preparar() {
+export function* prepararCampos() {
   campo = new Float32Array(256 * 256)
   fino = new Float32Array(LADO * LADO)
   relieve = new Float32Array(LADO * LADO)
-  for (let j = 0, k = 0; j < 256; j++) for (let i = 0; i < 256; i++, k++) campo[k] = octavas(i / 256, j / 256, 4, 4, 5, 1)
-  for (let j = 0, k = 0; j < LADO; j++) for (let i = 0; i < LADO; i++, k++) fino[k] = ruido(i / 2, j / 2, 192, 192, 8)
+  for (let j = 0, k = 0; j < 256; j++) {
+    for (let i = 0; i < 256; i++, k++) campo[k] = octavas(i / 256, j / 256, 4, 4, 5, 1)
+    if (j % 8 === 7) yield
+  }
+  for (let j = 0, k = 0; j < LADO; j++) {
+    for (let i = 0; i < LADO; i++, k++) fino[k] = ruido(i / 2, j / 2, 192, 192, 8)
+    if (j % 16 === 15) yield
+  }
   for (let j = 0, k = 0; j < LADO; j++) for (let i = 0; i < LADO; i++, k++)
     relieve[k] = fino[k] - fino[((j + 1) % LADO) * LADO + ((i + 1) % LADO)]
 }
@@ -110,7 +117,9 @@ function tela(u, v, pliegues, s) {
   return 1 - hondo * (.62 * paso(.52, .93, f) + .2 * paso(.2, 0, f)) - .1 * abs(v - .45)
 }
 
-const LADRILLOS = [[188, 107, 81], [200, 124, 95], [174, 97, 76], [208, 139, 109], [182, 111, 90], [193, 114, 83]]
+// Seis huecos de Oruro: terroso y rosado, con alguna pieza más cocida. Tono y
+// aparejo leídos en las medianeras de Rodríguez 557 y Velasco Galvarro 913.
+const LADRILLOS = [[177, 124, 102], [187, 137, 115], [164, 112, 92], [180, 140, 122], [171, 128, 111], [179, 114, 90], [191, 146, 124], [168, 119, 99]]
 const TRABA = [0, .5, .05, .54, -.04, .47, .02, .55, -.03, .49, .06, .52, -.05, .5]
 const HILADAS = [0, .52, .21, .7, .37, .88, .11, .6, .31]
 const CALIZA = [[227, 225, 218], [216, 213, 205], [234, 231, 223], [207, 205, 199], [222, 217, 207]]
@@ -303,18 +312,19 @@ export const materiales = {
     sobre([150, 142, 131], junta, .78 + .2 * arena(u, v, 9) - .3 * paso(3, .5, b))
   },
   ladrillo(u, v) {
-    const y = v * 14, j = floor(y), X = u * 6 + TRABA[j] + 6, i = floor(X), id = (i % 6) + 6 * j
-    const a = (X - i) * 64, b = (y - j) * 27.43, n = 1.5 * (ruido(u * 110, v * 110, 110, 110, 4) - .5)
-    const d = min(min(a, 64 - a), min(b, 27.43 - b)) + n
-    color(LADRILLOS[floor(suerte(id + 5) * 6)], .93 + .14 * suerte(id + 120))
-    // Estrías de la extrusión, quemaduras del horno y arenilla.
-    luz(1 + .035 * sin(b * 1.36 + suerte(id) * 6) + .26 * (manchas(u, v, 16, 16, 6) - .5) + .24 * grano(u, v, 3))
-    if (suerte(id + 70) > .82) luz(1 - .2 * paso(.3, .75, ruido(u * 9 + 3, v * 12, 9, 12, 7)))
-    if (arena(u, v, 2) > .86) luz(.76)
-    luz(1 + .1 * bisel(a, b, 64, 27.43, 3.4))
-    const rebaba = .5 * paso(.66, .8, manchas(u, v, 20, 24, 15)) * paso(8, 2, d)
-    const junta = max(rebaba, paso(2.5, 1.2, d))
-    sobre([182, 172, 158], junta, .8 + .28 * arena(u, v, 10) - .3 * paso(3.2, .6, b) * (rebaba > .3 ? 0 : 1))
+    const y = v * 14, j = floor(y), X = u * 10 + TRABA[j] + 10, i = floor(X), id = (i % 10) + 10 * j
+    const a = (X - i) * 38.4, b = (y - j) * 27.43, n = 1.3 * (ruido(u * 96, v * 96, 96, 96, 4) - .5)
+    const canto = min(a, 38.4 - a) + n, lecho = min(b, 27.43 - b) + n, d = min(canto, lecho)
+    color(LADRILLOS[floor(suerte(id + 5) * 8)], .94 + .12 * suerte(id + 120))
+    // Estrías de la extrusión y arenilla; sólo alguna pieza sale quemada.
+    luz(1 + .03 * sin(b * 1.36 + suerte(id) * 6) + .1 * (manchas(u, v, 16, 16, 6) - .5) + .2 * grano(u, v, 3))
+    if (suerte(id + 70) > .92) luz(.87)
+    if (arena(u, v, 2) > .88) luz(.84)
+    luz(1 + .09 * bisel(a, b, 38.4, 27.43, 2.6))
+    // Mortero gris a ras, con rebabas, y huecos en sombra donde faltó mezcla.
+    const rebaba = .34 * paso(.62, .8, manchas(u, v, 20, 28, 15)) * paso(6, 1.6, d)
+    const junta = max(rebaba, paso(2.1, 1, d)), vacia = canto < lecho && suerte(id + 33) > .62 ? .42 : 0
+    sobre([163, 152, 138], junta, .84 + .24 * arena(u, v, 10) - .3 * paso(2.6, .5, b) * (rebaba > .2 ? 0 : 1) - vacia)
   },
   estuco(u, v) {
     color([243, 240, 235])
@@ -367,22 +377,24 @@ export const materiales = {
 // El teléfono dibuja la celda a 144 puntos: se promedian cuatro muestras por
 // punto en las que llevan juntas o varillas, para que no queden a saltos.
 const LINEAS = new Set(['oficina', 'malla', 'madera', 'metal', 'cortinaMetal', 'piedra', 'ladrillo', 'azulejos', 'baldosa'])
-export function pintarMaterial(c, nombre, x0, y0, n) {
-  if (!campo) preparar()
+export function* pintarMaterial(c, nombre, x0, y0, n) {
   const f = materiales[nombre], img = c.createImageData(n, n), d = img.data
   const m = n < 300 && LINEAS.has(nombre) ? 2 : 1, q = 1 / (m * m)
-  for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k += 4) {
-    let R = 0, G = 0, B = 0
-    for (let t = 0; t < m; t++) for (let s = 0; s < m; s++) {
-      f((i + (s + .5) / m) / n, (j + (t + .5) / m) / n)
-      R += o[0]
-      G += o[1]
-      B += o[2]
+  for (let j = 0, k = 0; j < n; j++) {
+    for (let i = 0; i < n; i++, k += 4) {
+      let R = 0, G = 0, B = 0
+      for (let t = 0; t < m; t++) for (let s = 0; s < m; s++) {
+        f((i + (s + .5) / m) / n, (j + (t + .5) / m) / n)
+        R += o[0]
+        G += o[1]
+        B += o[2]
+      }
+      d[k] = R * q
+      d[k + 1] = G * q
+      d[k + 2] = B * q
+      d[k + 3] = 255
     }
-    d[k] = R * q
-    d[k + 1] = G * q
-    d[k + 2] = B * q
-    d[k + 3] = 255
+    if (j % 8 === 7) yield
   }
   c.putImageData(img, x0, y0)
 }

@@ -136,7 +136,7 @@ function ruinaSuc(g, detalle) {
 // de ladrillo con cantos redondos, vigas crema y tejado a cuatro aguas.
 function chaletSuc(g, detalle) {
   const { W, box, panel, mosaico, round } = g, rojo = 0x9d6354, viga = 0xe7dcc0, piedra = 0x9fa39a, pino = 0x9a6a35
-  const paños = (a0, a1, y0, y1, d) => mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, 0xdcb3a6, 'ladrillo', 1.9, .92)
+  const paños = (a0, a1, y0, y1, d) => mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, 0xdcb3a6, 'ladrillo', 2.3, 2.1)
   if (!detalle) {
     volumen(g, .3, W - 1.2, -2.4, -10, 0, 5.9, 0xd9c9a8)
     volumen(g, .3, W - 1.2, -.6, -2.4, 3.1, 3.4, viga)
@@ -177,7 +177,7 @@ function ladrilloAltoSuc(g, detalle) {
   if (!detalle) {
     volumen(g, 0, W, 0, -10, 2.9, H, ladrillo)
     volumen(g, 0, W, -1.1, -10, 0, 2.95, 0x8d6350)
-    mosaico(W / 2, (H + 2.9) / 2, .012, W, H - 2.9, 0xe8c3ad, 'ladrillo', 1.9, .92)
+    mosaico(W / 2, (H + 2.9) / 2, .012, W, H - 2.9, 0xe8c3ad, 'ladrillo', 2.3, 2.1)
     for (const y of [2.95, 4.75, 6.95, 9.3, 11.55, 13.75]) pano(g, 0, W, y - .09, y + .09, junta, .02)
     for (const x of [.08, 2.95, 7, W - .08]) pano(g, x - .1, x + .1, 2.9, H, tinte(ladrillo, .86), .022)
     // Hueco rehundido del portón y su losa.
@@ -418,7 +418,7 @@ function esquinaPetotSuc(g, detalle) {
       quad([x - 1.7, H + .1, .7], [x, H + 1.35, .7], [x, H + 1.35, -2.6], [x - 1.7, H + .1, -2.6], tejas)
       quad([x, H + 1.35, .7], [x + 1.7, H + .1, .7], [x + 1.7, H + .1, -2.6], [x, H + 1.35, -2.6], tejas)
     }
-    for (const x of lateral ? [5.4] : [7, 12.9]) { mosaico(x, 4.4, .02, .5, 2.3, 0xc98570, 'ladrillo', 1.2, .8) }
+    for (const x of lateral ? [5.4] : [7, 12.9]) { mosaico(x, 4.4, .02, .5, 2.3, 0xc98570, 'ladrillo', 2.3, 2.1) }
     if (!lateral) {
       // Cochera de alero propio y portada de la esquina.
       volumen(g, 0, gar, 0, -.35, 0, 2.7, muro)
@@ -432,7 +432,7 @@ function esquinaPetotSuc(g, detalle) {
       panel(17.1, 1.25, -.1, 1.3, 2.4, 0x2a2b2e)
       // Chaflán de la esquina, con el balcón entre las dos alas.
       const e = g.plano(15.2, -.7, 17.7, -3.2), L = 3.54
-      e.panel(L / 2, H / 2, 0, L, H, muro); e.mosaico(L / 2, 1.5, .01, .7, 2.9, 0xe2c0b2, 'ladrillo', 1.2, .8); e.mosaico(L / 2, 4.4, .01, .8, 2.7, 0xe2c0b2, 'ladrillo', 1.2, .8)
+      e.panel(L / 2, H / 2, 0, L, H, muro); e.mosaico(L / 2, 1.5, .01, .7, 2.9, 0xe2c0b2, 'ladrillo', 2.3, 2.1); e.mosaico(L / 2, 4.4, .01, .8, 2.7, 0xe2c0b2, 'ladrillo', 2.3, 2.1)
       for (const [x, c] of [[.75, 0x2f2824], [2.75, 0x5a3a30]]) { e.panel(x, 4.15, .02, .95, 2.2, c); e.panel(x, 1.3, .02, .95, 2.4, c) }
       prisma(g, [[15.2, 0], [18.4, -3.2], [17.7, -3.2], [15.2, -.7]], 2.78, 2.98, cal)
       quad([15, H, .5], [18.9, H, -3.4], [17.2, H + 1.5, -5], [13.4, H + 1.5, -2.6], tejas)
@@ -495,7 +495,7 @@ function cristalSuc(g, detalle) {
     // Muro cortina en dos planos y machón de ladrillo.
     volumen(g, .1, 3, .35, 0, 2.95, H, ahumado); volumen(g, 3, 4.6, .7, 0, 2.95, H + .5, ahumado)
     volumen(g, 4.6, 5.9, .85, 0, 2.95, H + .5, 0x9c6455)
-    mosaico(5.25, (H + 3.4) / 2, .86, 1.3, H - 2.4, 0xdcae9f, 'ladrillo', 1.9, .92)
+    mosaico(5.25, (H + 3.4) / 2, .86, 1.3, H - 2.4, 0xdcae9f, 'ladrillo', 2.3, 2.1)
     volumen(g, 0, 6, .95, -2, H + .5, H + .75, pardo); volumen(g, 5.9, W, .4, -2, H - .6, H - .2, pardo)
     for (let k = 0; k < 8; k++) {
       const y = 3.35 + k * 1.72
@@ -733,8 +733,8 @@ function pergolaMur(g, detalle) {
     volumen(g, 0, 2, -.6, -8, 0, 8.6, salmon); volumen(g, 0, 3.6, -1.6, -8, 5, 8.6, salmon)
     volumen(g, 1.6, W, 0, -8, 0, 2.55, crema2)
     volumen(g, 1.6, 4, .6, -8, 2.55, 6.4, tiza); volumen(g, 4, 5.9, 0, -8, 2.55, 5.9, crema2); volumen(g, 5.9, W, .6, -8, 2.55, 6.35, tiza)
-    mosaico((1.6 + W) / 2, .55, .012, W - 1.6, 1.1, 0xb39a90, 'ladrillo', 1.9, .92); mosaico(8.7, 1.35, .014, 2.8, 2.6, 0xb39a90, 'ladrillo', 1.9, .92)
-    mosaico(.8, 1.35, -.58, 1.6, 2.7, 0xb39a90, 'ladrillo', 1.9, .92)
+    mosaico((1.6 + W) / 2, .55, .012, W - 1.6, 1.1, 0xb39a90, 'ladrillo', 2.3, 2.1); mosaico(8.7, 1.35, .014, 2.8, 2.6, 0xb39a90, 'ladrillo', 2.3, 2.1)
+    mosaico(.8, 1.35, -.58, 1.6, 2.7, 0xb39a90, 'ladrillo', 2.3, 2.1)
     // Aleta alta y casetones del remate.
     volumen(g, 2.2, 2.5, .75, -1.4, 5.9, 8.3, crema2); volumen(g, 2.5, 3.6, .1, -1.4, 6.4, 6.55, tiza)
     for (const x of [2.8, 3.4]) { panel(x, 6.1, .61, .36, .32, 0x4b433c) }

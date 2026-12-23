@@ -9,7 +9,7 @@ const blanco = 0xf0eee8, hierro = 0x2f3032, bandera = [0xc22b32, 0xf2c230, 0x1e7
 const ladC = 0x935650, cremaL = 0xdccfae, zocL = 0x8a5a55, HL = 7.05, radio = 4.2
 // Cuerpo común: bajo blanco, planta de ladrillo volada un palmo y banda crema.
 function pisosCurva(m, a, b) {
-  m.pano(a, b, .85, 2.75, 0xdad8d3, .008); m.trama(a, b, .04, .9, tono(zocL, 'piedra'), 'piedra', 1.5, .95, .03); m.pano(a, b, 2.75, 2.92, 0xc9c4ba, .16); m.trama(a, b, 2.92, 6, tono(ladC, 'ladrillo'), 'ladrillo', 1.3, .95, .16); m.pano(a, b, 6, HL, cremaL, .16); m.fino(() => m.pano(a, b, 6, 6.05, tinte(cremaL, .75), .166))
+  m.pano(a, b, .85, 2.75, 0xdad8d3, .008); m.trama(a, b, .04, .9, tono(zocL, 'piedra'), 'piedra', 1.5, .95, .03); m.pano(a, b, 2.75, 2.92, 0xc9c4ba, .16); m.trama(a, b, 2.92, 6, tono(ladC, 'ladrillo'), 'ladrillo', 2.3, 2.1, .16); m.pano(a, b, 6, HL, cremaL, .16); m.fino(() => m.pano(a, b, 6, 6.05, tinte(cremaL, .75), .166))
 }
 // Quiebros de la curva: del frente de San Felipe al de Potosí en 5 paños.
 function arcoCurva(e) {
@@ -60,7 +60,7 @@ const verdeMiradoresSfeS = medido(20.1, 29.4, (e) => {
   e.persiana(20.35, 22.6, 2.2, 0x7b3a35); e.pano(20.35, 22.6, 2.2, 2.6, 0x8a4a42, .04); e.fino(() => { for (let s = 20.42; s < 22.6; s += .13) e.pano(s, s + .05, 2.2, 2.6, 0x5f2f2b, .046) }); e.marco(20.35, 22.6, .1, 2.6, .07, tinte(verdeM, .8), .05)
   e.pano(23.1, 23.5, .3, 2.55, 0x7f978c, .03); e.fino(() => { for (let y = .55; y < 2.5; y += .24) e.pano(23.1, 23.5, y, y + .03, 0x4f6a5f, .034); e.pano(23.29, 23.31, .3, 2.55, 0x4f6a5f, .034) }); e.vano('porton', 23.85, 24.8, .25, 2.4, 0xb98549, { hojas: 1, cuart: 5 }); e.caja(23.65, 25, 0, .24, 0, .35, 0xa39b8f); e.base(() => { e.cara([[23.45, 2.98, .05], [25.15, 2.98, .05], [25.15, 2.78, .75], [23.45, 2.78, .75]], 0x8a9a8c); e.caja(23.45, 25.15, 2.66, 2.8, .68, .76, 0xb98a78); e.caja(23.45, 25.15, 2.6, 2.7, 0, .68, 0x6f5a4e) })
   e.ventana(25.9, 28.2, .95, 2.45, roble, { hojas: 4, cuadros: 2, tile: 'cortina' }); e.marco(25.9, 28.2, .95, 2.45, .08, 0x24493f, .05, true); e.medidor(25.3, 1.65); e.marco(23.1, 23.5, .3, .8, .03, 0xb9b9b0, .05, true); e.fino(() => { e.pano(22.75, 23, 1.75, 2.15, 0xe9e7e0, .03); e.pano(22.8, 22.95, 1.95, 2.08, 0xc0393b, .034) })
-  e.fino(() => { e.linea(24.55, 2.95, 24.95, 5.35, .04, 0xd9d4c8, .42); bandera.forEach((c, i) => { const q = i * .17; e.cara([[24.62 + q, 3.05 + q * .5, .44], [24.79 + q, 3.12 + q * .5, .5], [24.86 + q * .5, 5.15 - q, .46], [24.8 + q * .4, 5.25 - q, .43]], c) }) }); e.tubo(29.3, .1, 6.2, 0x8f4a3c, .1); e.derecha(29.39, 8, v, (m) => m.trama(0, 8 + v, 3, H, 0xb56a52, 'ladrillo', 1.6, 1.1))
+  e.fino(() => { e.linea(24.55, 2.95, 24.95, 5.35, .04, 0xd9d4c8, .42); bandera.forEach((c, i) => { const q = i * .17; e.cara([[24.62 + q, 3.05 + q * .5, .44], [24.79 + q, 3.12 + q * .5, .5], [24.86 + q * .5, 5.15 - q, .46], [24.8 + q * .4, 5.25 - q, .43]], c) }) }); e.tubo(29.3, .1, 6.2, 0x8f4a3c, .1); e.derecha(29.39, 8, v, (m) => m.trama(0, 8 + v, 3, H, 0xb56a52, 'ladrillo', 2.3, 2.1))
 })
 
 // ------------------------------- Centro de Convenciones Centenario (FNI)

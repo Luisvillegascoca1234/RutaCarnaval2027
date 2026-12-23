@@ -1,5 +1,6 @@
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+import { garabato } from './firmasAerosol'
 
 export const cal=0xf6f1e6, hierro=0x373235, nogal=0x664138, vino=0x8e4136
 export const lados=[-1,1]
@@ -85,28 +86,7 @@ export function viviendaPotosi(g,detalle){
   }
 }
 
-export function garabato(g,a,b,y,tono,d=.028) {
-  const {r,line}=g
-  // Trazos de pintura que comparten pendiente, ancho y altura media.
-  const sesgo=r()*.56-.19, tamaño=.186+.216*r(), peso=.017+.014*r()
-  let x=a
-  while(x<b-.193){
-    const w=Math.min(b-x,tamaño*(.47+.768*r())),h=tamaño*(.846+.477*r()),base=y+.14*(r()-.5)
-    const punto=(i,j)=>[x+w*(i+j*sesgo),base+h*j]
-    let anterior=punto(0,r()*.581)
-    const n=4+Math.floor(r()*5),curvo=r()<.491
-    for(let j=1;j<=n;j++){
-      const t=j/n,theta=t*6.71-2.462
-      const a=curvo?.421+.398*Math.cos(theta):r()*.596+t*.516
-      const alto=curvo?.516+.511*Math.sin(theta):j%2?r()*.366:.73+r()*.496
-      const siguiente=punto(a,alto)
-      line(...anterior,...siguiente,d,peso,tono)
-      anterior=siguiente
-    }
-    if(r()<.448)line(...anterior,...punto(1.17,.314),d,peso,tono)
-    x+=w*(.829+r()*.395)
-  }
-}
+export { garabato }
 
 // El techo de la caseta de lata se inclina hacia la vereda. Dos tacos
 // levantan la caja de chapa para que el agua pase por debajo.

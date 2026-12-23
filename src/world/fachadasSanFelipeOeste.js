@@ -218,7 +218,7 @@ const torreMalvaTarSfeS = medido(0, 15.5, (e) => {
 // Edificio de ladrillo en obra de 6 de Octubre y su cerco.
 const obraOctubreSfeS = medido(28.6, 35.7, (e) => {
   const H = 8.8, L = 0xb5694e
-  e.base(() => { e.caja(28.65, 35.65, -.3, H, -9, -.1, L); for (const y of [3, 5.8, 8.55]) e.caja(28.6, 35.7, y, y + .26, -9, .02, horm); for (const s of [28.65, 32, 35.35]) e.caja(s, s + .3, 0, H + .9, -.3, .03, horm) }); e.trama(28.7, 35.6, .1, H, tono(L, 'ladrillo'), 'ladrillo', 1.6, 1.1, -.09)
+  e.base(() => { e.caja(28.65, 35.65, -.3, H, -9, -.1, L); for (const y of [3, 5.8, 8.55]) e.caja(28.6, 35.7, y, y + .26, -9, .02, horm); for (const s of [28.65, 32, 35.35]) e.caja(s, s + .3, 0, H + .9, -.3, .03, horm) }); e.trama(28.7, 35.6, .1, H, tono(L, 'ladrillo'), 'ladrillo', 2.3, 2.1, -.09)
   for (const y of [3.95, 6.7]) for (const [a, b] of [[29.4, 31.4], [32.8, 34.8]]) { e.pano(a, b, y, y + 1.35, 0x37302b, -.07); e.pano(a, a + (b - a) * .45, y, y + 1.35, 0x8c8577, -.06) }
   e.vano('chapa', 29.4, 31.6, .1, 2.6, 0x7c5a4a, { hojas: 2 }); e.vano('chapa', 33, 34, .1, 2.2, 0x6a6e70, { hojas: 1 }); for (const s of [28.64, 35.66]) e[s < 30 ? 'izquierda' : 'derecha'](s, 9, 0, (m) => medianera(m, 9, 3, H))
 })

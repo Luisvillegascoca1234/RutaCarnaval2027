@@ -1,5 +1,3 @@
-import * as T from 'three'
-import { isPhone } from './gpuMemory'
 import stores from './comercios.json'
 import { random, sample, nearest } from './path'
 
@@ -70,123 +68,96 @@ const palette = {
   sports: ['#332d2b', '#eccba9'],
   computer: ['#333032', '#34cede'],
 }
-function bakeStoreCanvas() {
-  const scale = isPhone() ? 0.5 : 1
-  const cv = document.createElement('canvas')
-  cv.width = 2048 * scale
-  cv.height = 1536 * scale
-  const c = cv.getContext('2d')
-  if (scale !== 1) c.scale(scale, scale)
-  const gloss = c.createLinearGradient(0, 0, 0, 128)
-  gloss.addColorStop(0, '#0005')
-  gloss.addColorStop(0.25, '#ffffff12')
-  gloss.addColorStop(0.85, '#ffffff00')
-  gloss.addColorStop(1, '#13111435')
-  for (const [i, [, , name, kind]] of stores.entries()) {
-    c.save()
-    c.translate((i % 4) * 512, Math.floor(i / 4) * 128)
-    const [paper, ink] =
-      palette[kind] ||
-      [
-        ['#741a25', '#ffebbd'],
-        ['#265652', '#eeebe3'],
-        ['#172648', '#fff7dc'],
-      ][i % 3]
-    c.fillStyle = paper
-    c.fillRect(0, 0, 512, 128)
-    c.strokeStyle = ink
-    c.lineWidth = 1.6
-    if (i % 3 !== 2) c.strokeRect(7, 7, 498, 114)
-    c.fillStyle = ink
-    c.textAlign = 'center'
-    const pharmacy = kind === 'pharmacy'
-    if (pharmacy) {
-      c.fillRect(23, 53, 65, 23)
-      c.fillRect(44, 32, 23, 65)
+const otros = [
+  ['#741a25', '#ffebbd'],
+  ['#265652', '#eeebe3'],
+  ['#172648', '#fff7dc'],
+]
+const pintura = (id) => palette[stores[id][3]] || otros[id % 3]
+const sinRotulo = new Set([0, 1, 2, 3, 9, 10, 15])
+
+// Medidas del cajón de un rótulo sobre la vitrina y, si lo lleva, de su placa colgante.
+function cajones(lot) {
+  if (sinRotulo.has(lot.front.centerStudy)) return []
+  return lot.shops.map(([sign, id]) => {
+    const local = lot.zone === 1,
+      half = Math.min(3.92, lot.width * 0.241),
+      center = (sign * lot.width) / 4
+    const [, , name, kind] = stores[id]
+    const placa =
+      (kind === 'pharmacy' || kind === 'mobile_phone' || name.startsWith('Hotel')) && lot.h > 5.2
+    return {
+      id,
+      center,
+      half,
+      y: local ? 2.95 : Math.min(lot.h - 0.5, 3.21),
+      d: local ? 0.229 : 0.354,
+      placa: placa ? center + sign * half * 0.85 : null,
     }
-    const serif = kind === 'coffee' || kind === 'restaurant' || name.startsWith('Hotel')
-    const sub = pharmacy
-      ? 'F A R M A C I A'
-      : name.startsWith('Hotel')
-        ? 'H O T E L'
-        : kind === 'restaurant'
-          ? 'R E S T A U R A N T E'
-          : ''
-    c.font = serif ? 'italic bold 69px Georgia' : 'bold 62px Arial'
-    let main = name.replace(/^(Hotel |Farmacias? )/, '')
-    c.fillText(
-      serif ? main : main.toLocaleUpperCase('es'),
-      pharmacy ? 290 : 256,
-      sub ? 98 : 85,
-      pharmacy ? 376 : 452,
-    )
-    if (sub) {
-      c.font = 'bold 20px Arial'
-      c.fillText(sub, pharmacy ? 290 : 256, 36, 375)
-    }
-    c.fillStyle = gloss
-    c.fillRect(0, 0, 512, 128)
-    c.restore()
-  }
-  return cv
+  })
 }
 
-export function storeAtlas() {
-  const tex = new T.CanvasTexture(null)
-  tex.anisotropy = 6
-  tex.colorSpace = T.SRGBColorSpace
-  let cv = null
-  Object.defineProperty(tex.source, 'data', {
-    configurable: true,
-    enumerable: true,
-    get() {
-      if (!cv) cv = bakeStoreCanvas()
-      return cv
-    },
-    set(v) {
-      cv = v
-    },
-  })
-  tex.addEventListener('dispose', () => {
-    cv = null
-  })
-  return tex
-}
-export function shopSigns(batch, lot, pt, box) {
-  for (const [sign, id] of lot.shops) {
-    if ([0, 1, 2, 3, 9, 10, 15].includes(lot.front.centerStudy)) continue
-    const local = lot.zone === 1
-    const center = (sign * lot.width) / 4
-    const y = local ? 2.95 : Math.min(lot.h - 0.5, 3.21)
-    const half = Math.min(3.92, lot.width * 0.241)
-    const bottom = y - 0.399,
-      top = y + 0.4
-    const d = local ? 0.229 : 0.354
-    const u = (id % 4) / 4,
-      v = 1 - (Math.floor(id / 4) + 1) / 12
-    const put = (a, b, c, e) =>
-      batch.quad(a, b, c, e, undefined, u + 0.001, u + 0.249, v + 0.001, v + 1 / 12 - 0.001)
+// Cajones y herrajes: van con la fachada y se ven desde lejos.
+export function shopSigns(lot, box) {
+  for (const { id, center, half, y, d, placa } of cajones(lot)) {
+    const [paper] = pintura(id)
     box(center, y, d / 2, half * 2 + 0.044, 0.837, d, 0x504943)
-    put(
-      pt(center + half, bottom, d + 0.005),
-      pt(center - half, bottom, d + 0.005),
-      pt(center - half, top, d + 0.005),
-      pt(center + half, top, d + 0.005),
-    )
-    const kind = stores[id][3]
-    if (
-      (kind === 'pharmacy' || kind === 'mobile_phone' || stores[id][2].startsWith('Hotel')) &&
-      lot.h > 5.2
-    ) {
-      const x = center + sign * half * 0.85
-      for (const by of [3.62, 4.03]) box(x, by, 0.81, 0.066, 0.063, 1.62, 0x342d31)
-      box(x, 3.82, 0.85, 0.122, 0.482, 1.48, 0x594c49)
-      for (const k of [1, -1]) {
-        const x0 = x + k * 0.063,
-          z = 0.85 - k * 0.72,
-          z1 = 0.85 + k * 0.72
-        put(pt(x0, 3.6, z), pt(x0, 3.6, z1), pt(x0, 4.04, z1), pt(x0, 4.04, z))
+    box(center, y, d + 0.004, half * 2 - 0.05, 0.75, 0.024, paper)
+    if (placa == null) continue
+    for (const by of [3.62, 4.03]) box(placa, by, 0.81, 0.066, 0.063, 1.62, 0x342d31)
+    box(placa, 3.82, 0.85, 0.122, 0.482, 1.48, 0x594c49)
+    box(placa, 3.82, 0.85, 0.134, 0.42, 1.42, paper)
+  }
+}
+
+// Letras, filete y cruz: sólo cerca, con las letras de contorno comunes.
+export function shopLettering(signs, models, lot, texto) {
+  const { x, z, u, v } = lot,
+    yaw = Math.atan2(-v, u)
+  const pt = (a, b, d) => [x + u * a + v * d, b, z + v * a - u * d]
+  const box = (a, b, d, sx, sy, sz, color) =>
+    models.box(...pt(a, b, d), sx, sy, sz, color, yaw)
+  // Al ancho natural de la letra; sólo se estrecha si no cabe.
+  function linea(palabra, alto, max, local, tinta, cursiva) {
+    const w = Math.min(max, texto.ancho(palabra, cursiva) * alto * 1.04)
+    texto(signs, palabra, w, alto, local, tinta, pt, cursiva)
+  }
+  for (const { id, center, half, y, d, placa } of cajones(lot)) {
+    const [, , name, kind] = stores[id],
+      [, ink] = pintura(id)
+    const farmacia = kind === 'pharmacy',
+      hotel = name.startsWith('Hotel')
+    const main = name.replace(/^(Hotel |Farmacias? )/, '').toLocaleUpperCase('es')
+    const sub = farmacia ? 'FARMACIA' : hotel ? 'HOTEL' : kind === 'restaurant' ? 'RESTAURANTE' : ''
+    const f = d + 0.02,
+      cursiva = hotel || kind === 'restaurant' || kind === 'coffee'
+    if (id % 3 !== 2)
+      for (const s of [-1, 1]) {
+        box(center, y + s * 0.33, f, half * 2 - 0.16, 0.012, 0.012, ink)
+        box(center + s * (half - 0.08), y, f, 0.012, 0.66, 0.012, ink)
       }
+    const cruz = farmacia ? half - 0.42 : 0
+    if (farmacia)
+      for (const [w, h] of [
+        [0.42, 0.14],
+        [0.14, 0.42],
+      ])
+        box(center + cruz, y, f + 0.006, w, h, 0.022, 0x1f8a4c)
+    // El texto mira a la calle: de izquierda a derecha es de más a menos.
+    const eje = center - (farmacia ? 0.3 : 0),
+      max = half * 2 - (farmacia ? 1.3 : 0.5)
+    const al = (cx, cy, prof) => (a, b) => [cx - a, cy + b, prof]
+    if (sub) {
+      linea(sub, 0.115, max * 0.8, al(eje, y + 0.235, f + 0.008), ink)
+      linea(main, 0.35, max, al(eje, y - 0.085, f + 0.008), ink, cursiva)
+    } else linea(main, 0.4, max, al(eje, y, f + 0.008), ink, cursiva)
+    if (placa == null) continue
+    for (const k of [1, -1]) {
+      const cara = (h) => (a, b) => [placa + k * 0.073, h + b, 0.85 + k * a]
+      if (sub) {
+        linea(sub, 0.085, 1, cara(3.945), ink)
+        linea(main, 0.165, 1.14, cara(3.765), ink, cursiva)
+      } else linea(main, 0.2, 1.14, cara(3.82), ink)
     }
   }
 }
