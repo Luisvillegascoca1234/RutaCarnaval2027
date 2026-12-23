@@ -47,13 +47,20 @@ function octavas(u, v, p, q, n, s) {
 }
 // Campos comunes a todas las celdas. Calcularlos una vez en lugar de punto por
 // punto deja el atlas en una fracción del tiempo. Se sueltan al terminar.
+// Los generadores ceden cada pocas filas para que quien pinta reparta el trabajo.
 let campo, fino, relieve
-function preparar() {
+export function* prepararCampos() {
   campo = new Float32Array(256 * 256)
   fino = new Float32Array(LADO * LADO)
   relieve = new Float32Array(LADO * LADO)
-  for (let j = 0, k = 0; j < 256; j++) for (let i = 0; i < 256; i++, k++) campo[k] = octavas(i / 256, j / 256, 4, 4, 5, 1)
-  for (let j = 0, k = 0; j < LADO; j++) for (let i = 0; i < LADO; i++, k++) fino[k] = ruido(i / 2, j / 2, 192, 192, 8)
+  for (let j = 0, k = 0; j < 256; j++) {
+    for (let i = 0; i < 256; i++, k++) campo[k] = octavas(i / 256, j / 256, 4, 4, 5, 1)
+    if (j % 8 === 7) yield
+  }
+  for (let j = 0, k = 0; j < LADO; j++) {
+    for (let i = 0; i < LADO; i++, k++) fino[k] = ruido(i / 2, j / 2, 192, 192, 8)
+    if (j % 16 === 15) yield
+  }
   for (let j = 0, k = 0; j < LADO; j++) for (let i = 0; i < LADO; i++, k++)
     relieve[k] = fino[k] - fino[((j + 1) % LADO) * LADO + ((i + 1) % LADO)]
 }
@@ -367,22 +374,24 @@ export const materiales = {
 // El teléfono dibuja la celda a 144 puntos: se promedian cuatro muestras por
 // punto en las que llevan juntas o varillas, para que no queden a saltos.
 const LINEAS = new Set(['oficina', 'malla', 'madera', 'metal', 'cortinaMetal', 'piedra', 'ladrillo', 'azulejos', 'baldosa'])
-export function pintarMaterial(c, nombre, x0, y0, n) {
-  if (!campo) preparar()
+export function* pintarMaterial(c, nombre, x0, y0, n) {
   const f = materiales[nombre], img = c.createImageData(n, n), d = img.data
   const m = n < 300 && LINEAS.has(nombre) ? 2 : 1, q = 1 / (m * m)
-  for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k += 4) {
-    let R = 0, G = 0, B = 0
-    for (let t = 0; t < m; t++) for (let s = 0; s < m; s++) {
-      f((i + (s + .5) / m) / n, (j + (t + .5) / m) / n)
-      R += o[0]
-      G += o[1]
-      B += o[2]
+  for (let j = 0, k = 0; j < n; j++) {
+    for (let i = 0; i < n; i++, k += 4) {
+      let R = 0, G = 0, B = 0
+      for (let t = 0; t < m; t++) for (let s = 0; s < m; s++) {
+        f((i + (s + .5) / m) / n, (j + (t + .5) / m) / n)
+        R += o[0]
+        G += o[1]
+        B += o[2]
+      }
+      d[k] = R * q
+      d[k + 1] = G * q
+      d[k + 2] = B * q
+      d[k + 3] = 255
     }
-    d[k] = R * q
-    d[k + 1] = G * q
-    d[k + 2] = B * q
-    d[k + 3] = 255
+    if (j % 8 === 7) yield
   }
   c.putImageData(img, x0, y0)
 }

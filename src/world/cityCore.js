@@ -100,7 +100,9 @@ function loadCentroGrid() {
   if (centroGridCache) return Promise.resolve(centroGridCache)
   if (centroGridPending) return centroGridPending
   if (cityRetries.blocked('centroGrid')) return Promise.resolve(null)
+  const pintado = import('./materialesCentro.js').then((m) => m.adelantarCentro()).catch(() => {})
   centroGridPending = import('./centroGrid.js')
+    .then((m) => pintado.then(() => m))
     .then((m) => {
       cityRetries.clear('centroGrid')
       centroGridCache = m
