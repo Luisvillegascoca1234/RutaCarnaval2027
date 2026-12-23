@@ -1,5 +1,7 @@
 import { registerStyles } from './calleCentroRuntime'
 import { edificiosUniversidad } from './edificiosUniversidad'
+import { economiaPotosi } from './economiaPotosi'
+import { economiaCochabamba } from './economiaCochabamba'
 import { edificiosAyacucho } from './edificiosAyacucho'
 import { edificiosSoria } from './edificiosSoria'
 import { edificiosMier } from './edificiosMier'
@@ -54,6 +56,8 @@ import { fachadasTransversalesSucre } from './fachadasTransversalesSucre'
 export const groups = [
   edificiosUniversidad,
   edificiosAyacucho,
+  economiaPotosi,
+  economiaCochabamba,
   edificiosSoria,
   edificiosMier,
   edificiosJunin,

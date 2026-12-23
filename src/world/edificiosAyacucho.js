@@ -178,25 +178,6 @@ function madison(g,detalle){
   }
 }
 
-function espejoAyacucho(g,detalle){
-  const {W,H,box,panel,quad,line}=g
-  const b=W*.706,x=W*.498
-  plantaBaja(g,detalle,g.p.locales,3.49)
-  if(!detalle){
-    box(x,8.136,.196,b,9.263,.348,0x1f3037)
-    for(let j=0;j<6;j++)panel(x+b*((j+.5)/6-.5),8.159,.382,b/6,9.081,0xb8d1cf,'espejo')
-    for(const s of lados){
-      const k=x+s*b*.499
-      quad([k,3.568,.381],[k,12.739,.381],[k+b*.161*s,10.582,.176],[k+b*.161*s,5.713,.176],0x365060)
-    }
-    for(const [f,y] of [[-.412,8.222],[.159,8.222],[.433,11.807]])g.frame(x+b*f,y,.624,1.842,1.862,0xc57454,.214,.328)
-    g.frame(x-b*.123,8.579,.632,1.913,8.339,0xbf6f53,.261,.312)
-    box(x+.029*b,8.22,.448,.57,9.483,.182,0x62655c)
-  }else{
-    for(let j=1;j<6;j++)panel(x+b*(j/6-.5),8.159,.402,.061,9.081,0x27363e)
-    for(let y=4.986;y<12.6;y+=1.504)line(x-b/2,y,x+b/2,y,.404,.064,0x343e40)
-  }
-}
 
 function ladrilloAyacucho(g,detalle){
   const {W,H,box,band,panel}=g
@@ -341,34 +322,7 @@ function donato(g,detalle){
   }
 }
 
-function espejoPotosi(g,detalle){
-  const {W,H,p,box,panel,frame,quad}=g
-  const n=p.ejes||3,b=W/n, arco=0xc47757
-  const alto=H-3.823
-  if(!detalle) {
-    for(let j=0;j<n*3;j++)panel(W*(j+.5)/(n*3),3.559+alto/2,.164,b/3,alto,0xb7a695,'espejo')
-  }
-  for(let i=0;i<n;i++){
-    const x=(i+.5)*b
-    if(!detalle){
-      panel(x,1.943,.071,b*.618,3.048,0xb3b4aa,i===1?'oficina':'espejo')
-      for(const k of lados)box(x+k*b*.32,1.846,.127,.261,3.395,.273,arco)
-      for(let m=0;m<2;m++)box(x,.179+.191*m,.451-.112*m,b-.041,.194,.884-.221*m,0xb2a69b)
-      // Voladizos achaflanados y antepechos color ladrillo.
-      const y=8.314+(i%2)*.659,cx=b*.216
-      box(x,y,.526,2*cx,2.109,.682,0x40545e)
-      frame(x,y,.941,2*cx,2.118,arco,.189,.79)
-      for(const k of lados)quad([x+k*cx,y+1.061,.942],[x+k*cx,y+1.296,.942],[x+k*b*.442,11.284,.269],[x+k*b*.442,10.894,.269],arco)
-      panel(x,y,.889,2*cx,2.102,0xb9c3cc,'espejo')
-      for(const k of lados)box(x+k*b*.466,H-.573,.153,b*.108,.901,.357,p.color)
-    }else{
-      for(const k of lados)panel(x+k*b*.169,3.55+alto/2,.184,.047,alto,hier)
-      panel(x,6.883,.187,b,.063,hier)
-      panel(x,10.169,.186,b,.049,hier)
-    }
-  }
-}
-export const edificiosAyacucho={aquarella,casaMascara,patino,donato,miradorMadera,jeannette,rosario,madison,espejoAyacucho,ladrilloAyacucho,espejoPotosi,colegioBethania,capillaBethania}
+export const edificiosAyacucho={aquarella,casaMascara,patino,donato,miradorMadera,jeannette,rosario,madison,ladrilloAyacucho,colegioBethania,capillaBethania}
 
 // La culata al sur de la casa de teja asoma por encima del retranqueo
 // contiguo. Interpretación geométrica de la máscara y la gola de plumas.

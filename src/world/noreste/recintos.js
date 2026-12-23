@@ -1,6 +1,7 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { moverEntero } from '../moverEntero'
 import { M, piezas } from './acabados'
+import { campusEconomia } from './campusEconomia'
 
 // Lo que asoma detrás de los límites del noreste: el parque de Sargento Flores,
 // el regimiento con su coliseo y su pórtico, la gasolinera y la rotonda de la
@@ -408,7 +409,7 @@ function vereda(conjunto) {
 }
 
 export function recintosNoreste(conjunto) {
-  for (const f of [parqueFlores, regimiento, fronton, cuartelLaPaz, hastialSoria, mural, plazuelaEsquinas, plazuelaAvion, facultad, vereda]) f(conjunto)
+  for (const f of [parqueFlores, regimiento, fronton, cuartelLaPaz, hastialSoria, mural, plazuelaEsquinas, plazuelaAvion, facultad, campusEconomia, vereda]) f(conjunto)
 }
 
 // Coches parados del límite: extensión 30000 en adelante.
