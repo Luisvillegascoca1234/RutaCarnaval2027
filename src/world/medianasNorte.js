@@ -1,14 +1,18 @@
 // Medianas y equipamiento central de las avenidas anchas del norte:
-// Av. La Paz (tramo norte, z -243 a -530) y Av. Sargento Flores (La Paz a Parque Achával).
-// Absorbe las medianas viejas (medianaLaPaz de noreste/recintos.js y alamedasFlores
-// de senalesFlores.js) para mantener continuidad real y evitar duplicados.
-const { sin, cos, PI, hypot, atan2, max, round, ceil } = Math
+// Av. La Paz (tramo norte, z -243 a -530), Av. Sargento Flores (La Paz a Parque Achával),
+// Potosí norte y la franja ferroviaria de Av. Héroes del Chaco.
+const { sin, cos, PI, hypot, atan2, max, min, round, ceil } = Math
 const lados = [-1, 1]
 
-const rojo = 0xa8463a
-const tapa = 0xd29c8e
-const claro = 0xe6e0d4
-const pasto = 0x6b8444
+const rojo = 0x9b453a
+const rojosMuro = [0x9a463b, 0x8f3f35, 0xa24e42, 0x893d34]
+const tapa = 0xb37467
+const tapaAlt = 0xa96b5e
+const zocalo = 0x8d857b
+const claro = 0xdad4c9
+const juntaOsc = 0x9e978b
+const pasto = 0x5c7238
+const paletaCesped = [0x3f5425, 0x4b612b, 0x576b32, 0x667439, 0x777644, 0x86745b, 0x74624c]
 const acero = 0x9a9d9c
 const blanco = 0xf2f1e8
 const verdeSenal = 0x147558
@@ -18,6 +22,72 @@ const ocre = 0xa8763c
 const oscuro = 0x35271f
 const pardo = 0x6b432a
 const crema = 0xd2b27c
+
+const ruido = (n) => Math.abs(sin(n * 12.9898 + 78.233) * 43758.5453) % 1
+
+// Superficie orgánica subdividida con vértices irregulares, suave micro-relieve
+// y normal siempre hacia arriba (+Y), evitando cuadrículas rectas, bordes duros
+// de polígonos superpuestos y rayas de sombra por caras invertidas.
+function terreno(paño, s0, s1, d0Fn, d1Fn, yFn, colorFn, semilla, pasoS = 0.6, nD = 4, ampY = 0.028, soloPositivo = false) {
+  const len = max(0.3, s1 - s0)
+  const nS = max(2, round(len / pasoS))
+  const ds = len / nS
+  const grid = []
+  for (let i = 0; i <= nS; i++) {
+    const u = i / nS
+    const sBase = s0 + len * u
+    const dA = d0Fn(u)
+    const dB = d1Fn(u)
+    const dLow = min(dA, dB)
+    const dHigh = max(dA, dB)
+    const dd = (dHigh - dLow) / nD
+    const fila = []
+    for (let j = 0; j <= nD; j++) {
+      const v = j / nD
+      const interior = i > 0 && i < nS && j > 0 && j < nD
+      const js = interior ? (ruido(semilla + i * 13.7 + j * 31.3) - 0.5) * ds * 0.54 : 0
+      const jd = interior ? (ruido(semilla + i * 23.1 + j * 17.9 + 5.1) - 0.5) * dd * 0.52 : 0
+      const s = sBase + js
+      const d = dLow + (dHigh - dLow) * v + jd
+      const rY = ruido(semilla + i * 41.3 + j * 11.7 + 9.4)
+      const dy = interior ? (soloPositivo ? rY * ampY : (rY - 0.5) * ampY) : 0
+      fila.push([s, yFn(s, d, u, v) + dy, d])
+    }
+    grid.push(fila)
+  }
+  for (let i = 0; i < nS; i++) {
+    for (let j = 0; j < nD; j++) {
+      const a = grid[i][j]
+      const b = grid[i][j + 1]
+      const c = grid[i + 1][j + 1]
+      const d = grid[i + 1][j]
+      const sm = (a[0] + b[0] + c[0] + d[0]) * 0.25
+      const dm = (a[2] + b[2] + c[2] + d[2]) * 0.25
+      const col = colorFn(sm, dm, i, j)
+      // a=(s0,dLow), b=(s0,dHigh), c=(s1,dHigh), d=(s1,dLow) -> (b-a)x(c-a) apunta en +Y
+      paño(a, b, c, d, col)
+    }
+  }
+}
+
+// Color de suelo con césped irregular y claros orgánicos de tierra pisada junto a troncos y pasos.
+function tonoJardin(sm, dm, pies, semilla, sesgoTierra = 0) {
+  let desgaste = sesgoTierra
+  for (const [ps, pd, rad] of pies) {
+    const dist = hypot((sm - ps) * 0.85, dm - pd)
+    if (dist < rad) {
+      const k = (1 - dist / rad) ** 0.8
+      if (k > desgaste) desgaste = k
+    }
+  }
+  const onda =
+    0.46 +
+    0.27 * sin(sm * 0.39 + dm * 1.35 + semilla) +
+    0.21 * cos(sm * 0.83 - dm * 1.95 + semilla * 1.7) +
+    0.16 * (ruido(sm * 3.1 + dm * 6.7 + semilla) - 0.5)
+  const valor = max(0, min(0.999, onda * 0.56 + desgaste * 0.88))
+  return paletaCesped[Math.floor(valor * paletaCesped.length)]
+}
 
 // Luminaria doble alta de avenida, mástil rojo hasta media altura.
 function mastilDoble({ caja, tubo, viga }, s, d, alto = 9.2) {
@@ -30,37 +100,72 @@ function mastilDoble({ caja, tubo, viga }, s, d, alto = 9.2) {
   }
 }
 
-// Jardinera de Av. La Paz: murete rojizo con juntas/pilastras blancas, tapa clara,
-// remates ochavados en las puntas (más altos), césped, pinos, agaves y luminarias.
+// Jardinera de Av. La Paz: murete rojizo gastado más alto en el borde oeste (-d,
+// lado del muro camuflado) que en el este (+d, lado FCEFA), juntas blancas finas
+// cada ~1,35 m, suelo inclinado con césped irregular, tierra pisada junto a los
+// troncos y arbolado denso de pinos y árboles podados.
 function tramoLaPaz(a, b, ancho, plantas, luces, { remateIni = true, remateFin = true } = {}) {
   const L = hypot(b[0] - a[0], b[1] - a[1])
   const hw = ancho * 0.5
+  const hOeste = 0.58
+  const hEste = 0.36
   return (bloqueo, plantar) => {
     for (let s = 0.6; s < L - 0.3; s += 0.9) bloqueo(s, 0, hw + 0.08)
     for (const [s, h, forma] of plantas) plantar(s, 0, h, forma)
-    return ({ caja, tubo, globo, viga, paño }) => {
-      const h = 0.48
-      // Solera baja perimetral
-      caja(L * 0.5, 0.06, 0, L + 0.2, 0.12, ancho + 0.24, 0xbdb5a8)
-      // Muretes laterales con tapa y juntas verticales blancas cada ~2,4 m
-      const s0 = remateIni ? 1.4 : 0.25
-      const s1 = remateFin ? L - 1.4 : L - 0.25
+    return ({ caja, tubo, viga, paño }) => {
+      // Solera gris de hormigón contra el asfalto
+      caja(L * 0.5, 0.05, 0, L + 0.18, 0.1, ancho + 0.22, zocalo)
+      const s0 = remateIni ? 1.45 : 0.25
+      const s1 = remateFin ? L - 1.45 : L - 0.25
       const len = max(0.5, s1 - s0)
-      const mid = (s0 + s1) * 0.5
-      // Césped interior
-      caja(mid, h - 0.06, 0, len, 0.08, ancho - 0.32, pasto)
+
+      // Lecho orgánico inclinado de césped altiplánico y tierra pisada junto a los troncos
+      const iw = hw - 0.17
+      const yW = hOeste - 0.06
+      const yE = hEste - 0.06
+      const yEn = (d) => yW + ((d + iw) / (2 * iw)) * (yE - yW)
+      const pies = [
+        ...plantas.map(([p]) => [p, 0, 1.5]),
+        ...luces.map((p) => [p, 0, 1.05]),
+      ]
+      const sem = a[0] * 0.17 + a[1] * 0.29
+      terreno(
+        paño,
+        s0,
+        s1,
+        () => -iw,
+        () => iw,
+        (_s, d) => yEn(d),
+        (sm, dm) => tonoJardin(sm, dm, pies, sem, 0.05),
+        sem,
+        0.58,
+        4,
+        0.014,
+      )
+
+      // Muretes laterales: oeste (-d) más alto (0,58 m) y este (+d) más bajo (0,36 m),
+      // paños rojizos gastados con juntas blancas finas cada ~1,35 m y remate terroso gastado.
+      const nPanos = max(2, round(len / 1.35))
+      const pasoM = len / nPanos
       for (const k of lados) {
-        const d = k * (hw - 0.12)
-        caja(mid, h * 0.5, d, len, h, 0.24, rojo)
-        caja(mid, h + 0.025, d, len + 0.06, 0.06, 0.31, tapa)
-        const n = max(1, round(len / 2.4))
-        for (let j = 0; j <= n; j++) {
-          caja(s0 + (len * j) / n, h * 0.52, d, 0.12, h + 0.04, 0.32, claro)
+        const d = k * (hw - 0.11)
+        const hLado = k < 0 ? hOeste : hEste
+        for (let j = 0; j < nPanos; j++) {
+          const sx = s0 + (j + 0.5) * pasoM
+          const colR = rojosMuro[(j + (k > 0 ? 1 : 0)) % rojosMuro.length]
+          const colT = j % 2 ? tapa : tapaAlt
+          caja(sx, hLado * 0.5, d, pasoM - 0.04, hLado, 0.22, colR)
+          caja(sx, hLado + 0.018, d, pasoM - 0.02, 0.036, 0.232, colT)
+          // Junta vertical blanca fina cada ~1,35 m
+          const sj = s0 + j * pasoM
+          caja(sj, hLado * 0.51, d, 0.044, hLado + 0.038, 0.234, j % 3 === 0 ? 0xcac3b7 : claro)
         }
+        caja(s1, hLado * 0.51, d, 0.044, hLado + 0.038, 0.234, claro)
       }
-      // Remates ochavados elevados en los extremos (observados en las fotos de 2019–2022)
+
+      // Remates ochavados elevados en los extremos (observados en SV 2019–2022)
       const punta = (cx, dir) => {
-        const hp = 0.74
+        const hp = 0.72
         const r = hw * 0.92
         const pts = [
           [cx - dir * 0.35, -r],
@@ -75,21 +180,20 @@ function tramoLaPaz(a, b, ancho, plantas, luces, { remateIni = true, remateFin =
           const [p1, q1] = pts[(i + 1) % pts.length]
           const l = hypot(p1 - p0, q1 - q0)
           const g = atan2(-(q1 - q0), p1 - p0)
-          caja((p0 + p1) * 0.5, hp * 0.5, (q0 + q1) * 0.5, l + 0.06, hp, 0.22, rojo, g)
-          caja((p0 + p1) * 0.5, hp + 0.03, (q0 + q1) * 0.5, l + 0.08, 0.07, 0.28, claro, g)
-          caja(p0, hp * 0.5, q0, 0.24, hp + 0.04, 0.24, claro, g)
+          caja((p0 + p1) * 0.5, hp * 0.5, (q0 + q1) * 0.5, l + 0.05, hp, 0.21, rojosMuro[i % rojosMuro.length], g)
+          caja((p0 + p1) * 0.5, hp + 0.02, (q0 + q1) * 0.5, l + 0.06, 0.042, 0.232, tapa, g)
+          caja(p0, hp * 0.51, q0, 0.065, hp + 0.04, 0.228, claro, g)
         }
-        caja(cx + dir * 0.25, hp - 0.08, 0, 1.15, 0.08, r * 1.5, 0x7b6a52)
-        // Agave o mata ornamental en la cabecera
-        for (let k = 0; k < 5; k++) {
-          const ang = (k * 2 * PI) / 5
-          viga([cx + dir * 0.25, hp - 0.02, 0], [cx + dir * 0.25 + 0.45 * cos(ang), hp + 0.48, 0.45 * sin(ang)], 0.06, 0x4f763a)
+        caja(cx + dir * 0.25, hp - 0.08, 0, 1.15, 0.08, r * 1.5, 0x62523f)
+        for (let k = 0; k < 8; k++) {
+          const ang = (k * 2 * PI) / 8
+          viga([cx + dir * 0.25, hp - 0.02, 0], [cx + dir * 0.25 + 0.46 * cos(ang), hp + 0.46, 0.46 * sin(ang)], 0.048, k % 2 ? 0x4b6e37 : 0x5d7d43)
         }
       }
       if (remateIni) punta(0.95, -1)
-      else caja(0.15, h * 0.5, 0, 0.28, h, ancho, rojo)
+      else caja(0.15, hOeste * 0.5, 0, 0.28, hOeste, ancho, rojo)
       if (remateFin) punta(L - 0.95, 1)
-      else caja(L - 0.15, h * 0.5, 0, 0.28, h, ancho, rojo)
+      else caja(L - 0.15, hOeste * 0.5, 0, 0.28, hOeste, ancho, rojo)
       // Luminarias altas rojas de doble brazo
       for (const s of luces) mastilDoble({ caja, tubo, viga }, s, 0, 9.3)
     }
@@ -179,54 +283,67 @@ function medianaLaPazNorte(conjunto) {
       [-756.01, -336.0],
       2.45,
       [
-        [15, 10.2, 'pine'],
-        [24, 10.8, 'pine'],
-        [41, 10.5, 'pine'],
-        [50, 7.2, 'pruned'],
-        [59, 10.2, 'pine'],
-        [67, 7.8, 'bare'],
-        [75, 11.0, 'pine'],
-        [83, 6.8, 'pruned'],
-        [88, 9.4, 'pine'],
+        [8.0, 9.2, 'pine'],
+        [13.5, 9.8, 'pine'],
+        [18.5, 6.8, 'pruned'],
+        [24.0, 10.8, 'pine'],
+        [30.0, 7.6, 'pruned'],
+        [36.5, 10.4, 'pine'],
+        [42.0, 7.2, 'pruned'],
+        [47.5, 11.2, 'pine'],
+        [53.0, 6.6, 'pruned'],
+        [58.5, 10.2, 'pine'],
+        [64.0, 7.8, 'bare'],
+        [69.5, 11.0, 'pine'],
+        [74.5, 6.8, 'pruned'],
+        [79.5, 10.0, 'pine'],
+        [84.0, 7.0, 'pruned'],
+        [88.5, 9.6, 'pine'],
       ],
-      [20, 51, 80],
+      [21, 51, 81],
     ],
     [
       [-757.15, -348.0],
       [-760.26, -381.0],
       2.65,
       [
-        [6, 7.4, 'pruned'],
-        [14, 9.8, 'pine'],
-        [22, 6.5, 'bare'],
-        [28, 8.6, 'pine'],
+        [4.5, 7.4, 'pruned'],
+        [9.5, 10.2, 'pine'],
+        [14.5, 6.8, 'pruned'],
+        [19.5, 9.8, 'pine'],
+        [24.5, 6.5, 'bare'],
+        [29.0, 8.8, 'pine'],
       ],
-      [16],
+      [16.5],
     ],
     [
       [-758.92, -395.0],
       [-761.69, -426.0],
       2.85,
       [
-        [5, 9.2, 'pine'],
-        [13, 7.0, 'pruned'],
-        [21, 8.8, 'pine'],
-        [26, 5.2, 'bare'],
+        [4.5, 9.4, 'pine'],
+        [9.5, 6.8, 'pruned'],
+        [14.5, 9.2, 'pine'],
+        [19.5, 6.6, 'pruned'],
+        [24.0, 8.8, 'pine'],
+        [27.5, 5.6, 'bare'],
       ],
-      [15],
+      [16],
     ],
     [
       [-762.68, -437.0],
       [-766.97, -485.0],
       2.95,
       [
-        [5, 7.2, 'bare'],
-        [11, 9.8, 'pine'],
-        [17, 6.4, 'pruned'],
-        [25, 7.0, 'bare'],
-        [31, 6.2, 'pruned'],
-        [38, 8.6, 'pine'],
-        [43, 9.2, 'bare'],
+        [4.5, 7.2, 'bare'],
+        [9.5, 9.8, 'pine'],
+        [14.5, 6.4, 'pruned'],
+        [19.5, 9.4, 'pine'],
+        [24.5, 7.0, 'bare'],
+        [29.5, 6.4, 'pruned'],
+        [34.5, 9.2, 'pine'],
+        [39.5, 7.0, 'pruned'],
+        [44.0, 9.6, 'pine'],
       ],
       [18, 42],
     ],
@@ -235,11 +352,13 @@ function medianaLaPazNorte(conjunto) {
       [-771.55, -528.0],
       2.95,
       [
-        [6, 5.8, 'bare'],
-        [14, 11.5, 'pine'],
-        [21, 7.4, 'pruned'],
+        [4.5, 6.2, 'bare'],
+        [9.5, 10.2, 'pine'],
+        [14.5, 11.4, 'pine'],
+        [19.5, 7.4, 'pruned'],
+        [23.5, 9.4, 'pine'],
       ],
-      [19],
+      [17],
     ],
   ]
   for (const [a, b, ancho, plantas, luces] of tramos) {
@@ -282,7 +401,32 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
       for (const [t0, t1] of tramos) {
         const c = (t0 + t1) * 0.5
         const f = t1 - t0
-        caja(c, 0.19, 0, f, 0.08, 2.08, 0x7b814a)
+        // Suelo orgánico subdividido con césped altiplánico variado y tierra pisada
+        const pies = [
+          [t0 + 0.65, 0, 1.2],
+          [t1 - 0.65, 0, 1.2],
+          ...arboles.filter((p) => p > t0 && p < t1).map((p) => [p, 0, 1.4]),
+          ...luces.filter((p) => p > t0 && p < t1).map((p) => [p, 0, 0.95]),
+          ...arbustos.filter((p) => p > t0 && p < t1).map((p) => [p, 0, 0.95]),
+        ]
+        const sem = L * 0.31 + t0 * 0.53
+        terreno(
+          paño,
+          t0 + 0.04,
+          t1 - 0.04,
+          () => -0.98,
+          () => 0.98,
+          () => 0.218,
+          (sm, dm) => tonoJardin(sm, dm, pies, sem, 0.06),
+          sem,
+          0.62,
+          4,
+          0.012,
+        )
+        // Juntas de losa sobre el borde de hormigón
+        for (let sJ = t0 + 2.2; sJ < t1 - 0.8; sJ += 2.2) {
+          caja(sJ, 0.165, 0, 0.04, 0.01, 2.48, juntaOsc)
+        }
         for (const k of lados) {
           const d = k * 1.03
           caja(c, 0.225, d, f, 0.175, 0.11, bord)
@@ -293,12 +437,13 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
         }
       }
       for (const [i, x] of arbustos.entries()) {
-        const d = i % 2 ? 0.18 : -0.17
-        const alto = i % 3 ? 1.12 : 1.4
-        tubo(x, 0.62, d, 0.075, 0.84, 0x756248)
+        const d = i % 2 ? 0.15 : -0.15
+        const alto = i % 3 ? 0.86 : 1.02
+        tubo(x, 0.5, d, 0.055, 0.62, 0x6c5840)
+        globo(x, alto, d, 0.34, 0x455f27, 0.32)
         for (const k of lados) {
-          globo(x + k * 0.25, alto, d - k * 0.15, 0.74, k === 1 ? 0x4b642a : 0x586f31, 0.72)
-          globo(x - 0.04, alto + 0.34, d + k * 0.17, 0.55, 0x637c37, 0.58)
+          globo(x + k * 0.24, alto - 0.05, d - k * 0.13, 0.27, k === 1 ? 0x526b2f : 0x3e5623, 0.25)
+          globo(x - k * 0.11, alto + 0.19, d + k * 0.15, 0.22, 0x617836, 0.21)
         }
       }
       for (const x of luces) {
@@ -456,19 +601,21 @@ function medianasPotosiNorte(conjunto) {
   conjunto(...p3a, atan2(p3b[1] - p3a[1], p3b[0] - p3a[0]), tramoPotosi(hypot(p3b[0] - p3a[0], p3b[1] - p3a[1]), 5, [14, 48, 86]))
 }
 
-// Franja de tierra y vía férrea en el costado oeste de Av. Héroes del Chaco
-// (z -318 a +154, deteniéndose antes del empalme de Villarroel). Reduce el
-// asfalto visible a los 8,4–8,6 m reales sin invadir la ruta del Carnaval.
+// Franja de tierra, balasto y bordillo en el costado oeste de Av. Héroes del Chaco
+// (z -318 a +154, deteniéndose antes del empalme de Villarroel). La vía con su
+// textura de balasto, rieles pulidos y durmientes a 0,62 m se dibuja con railway.js
+// en bridges.js; aquí se aporta la explanada de balasto/tierra variada, el bordillo y la luz.
 function medianaHeroesDelChaco(conjunto) {
   // Pares [bordeOeste(junto a 549), bordeEste(límite calzada de ~8,4 m), tipo]
-  // tipo: 'alta' (bordillo 0,14 m y tierra compactada), 'cruce' (paso a nivel), 'baja' (borde rasante junto al depósito)
+  // tipo: 'alta' (bordillo 0,145 m y balasto elevado), 'cruce' (paso a nivel), 'rampa' (bajada a z -72,72), 'baja' (rasante junto al depósito)
   const nodos = [
     [[77.0, -318.0], [83.6, -316.2], 'alta'],
     [[61.6, -255.0], [67.0, -253.5], 'alta'],
     [[45.3, -188.0], [50.4, -186.6], 'cruce'],
     [[42.8, -176.0], [47.3, -174.8], 'alta'],
     [[32.1, -124.0], [35.6, -123.0], 'alta'],
-    [[18.1, -87.0], [21.8, -86.0], 'alta'],
+    [[18.1, -87.0], [21.8, -86.0], 'rampa'],
+    [[13.4, -72.72], [16.2, -72.0], 'baja'],
     [[7.6, -50.0], [9.5, -49.5], 'baja'],
     [[-6.2, -2.0], [-3.6, -1.3], 'baja'],
     [[-15.2, 30.0], [-11.5, 31.0], 'baja'],
@@ -476,19 +623,17 @@ function medianaHeroesDelChaco(conjunto) {
     [[-49.6, 154.0], [-44.6, 155.3], 'baja'],
   ]
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-  const tierra = 0xb9a68d
-  const tierraSur = 0xc1ae94
-  const grava = 0xa7947b
-  const riel = 0x5c4a3f
-  const durmiente = 0x826f5b
-  const bordillo = 0xc6beb1
+  const paletaVia = [0x7b7268, 0x877d72, 0x93887b, 0x9e8f7b, 0xa8977f, 0xb1a089, 0x988974]
+  const gravas = [0x6e6760, 0x867e75, 0x9a8f80, 0x797168]
+  const bordillo = 0xc2bab0
+  const bordilloAlt = 0xb7afa4
 
   let distLuz = 14
   for (let idx = 0; idx + 1 < nodos.length; idx++) {
     const [w0, e0, tipo] = nodos[idx]
     const [w1, e1] = nodos[idx + 1]
     const segLen = hypot((e1[0] + w1[0] - e0[0] - w0[0]) * 0.5, (e1[1] + w1[1] - e0[1] - w0[1]) * 0.5)
-    const subs = max(1, ceil(segLen / 24))
+    const subs = max(1, ceil(segLen / 22))
     for (let k = 0; k < subs; k++) {
       const t0 = k / subs
       const t1 = (k + 1) / subs
@@ -511,16 +656,6 @@ function medianaHeroesDelChaco(conjunto) {
       const lwb = loc(wb)
       const lea = loc(ea)
       const leb = loc(eb)
-      const anchoA = hypot(ea[0] - wa[0], ea[1] - wa[1])
-      const anchoB = hypot(eb[0] - wb[0], eb[1] - wb[1])
-      // La vía (trocha métrica 1,0 m) va centrada en la franja o a ~1,5 m del borde este.
-      const offsetVia = (w) => Math.min(w * 0.5, 1.55)
-      const va = [ea[0] + ((wa[0] - ea[0]) * offsetVia(anchoA)) / anchoA, ea[1] + ((wa[1] - ea[1]) * offsetVia(anchoA)) / anchoA]
-      const vb = [eb[0] + ((wb[0] - eb[0]) * offsetVia(anchoB)) / anchoB, eb[1] + ((wb[1] - eb[1]) * offsetVia(anchoB)) / anchoB]
-      const lva = loc(va)
-      const lvb = loc(vb)
-      const vLen = hypot(lvb[0] - lva[0], lvb[1] - lva[1])
-      const vGiro = atan2(-(lvb[1] - lva[1]), lvb[0] - lva[0])
       const eLen = hypot(leb[0] - lea[0], leb[1] - lea[1])
       const eGiro = atan2(-(leb[1] - lea[1]), leb[0] - lea[0])
       const ponerLuz = tipo === 'alta' && distLuz >= 34
@@ -532,43 +667,62 @@ function medianaHeroesDelChaco(conjunto) {
         ca[1],
         ang,
         (bloqueo) => {
-          // Sólo un disco pequeño para el mástil de luminaria dentro de la franja de tierra.
           if (ponerLuz) {
             const mx = (lea[0] + leb[0]) * 0.5
             const mz = (lea[1] + leb[1]) * 0.5 + 0.35
             bloqueo(mx, mz, 0.14)
           }
           return ({ caja, tubo, viga, paño }) => {
-            const ySuelo = tipo === 'alta' ? 0.085 : 0.055
-            const colSuelo = tipo === 'baja' ? tierraSur : tierra
             if (tipo !== 'cruce') {
-              // Suelo de tierra apisonada que cubre de bordillo oeste a borde este
-              paño([lwa[0], ySuelo, lwa[1]], [lwb[0], ySuelo, lwb[1]], [leb[0], ySuelo, leb[1]], [lea[0], ySuelo, lea[1]], colSuelo)
-              // Franja de balasto/grava bajo los rieles
-              const gx = (lva[0] + lvb[0]) * 0.5
-              const gz = (lva[1] + lvb[1]) * 0.5
-              caja(gx, ySuelo + 0.005, gz, vLen + 0.08, 0.02, 1.55, grava, vGiro)
-              // Bordillo de hormigón en el límite este de la franja (separa del asfalto de 8,4 m)
-              const hBord = tipo === 'alta' ? 0.145 : 0.095
-              caja((lea[0] + leb[0]) * 0.5, hBord * 0.5, (lea[1] + leb[1]) * 0.5, eLen + 0.06, hBord, 0.24, bordillo, eGiro)
-            }
-            // Dos rieles metálicos de trocha métrica (1,0 m)
-            const yRiel = tipo === 'cruce' ? 0.03 : ySuelo + 0.035
-            const nxV = -(lvb[1] - lva[1]) / vLen
-            const nzV = (lvb[0] - lva[0]) / vLen
-            const rmx = (lva[0] + lvb[0]) * 0.5
-            const rmz = (lva[1] + lvb[1]) * 0.5
-            for (const sgn of lados) {
-              caja(rmx + nxV * sgn * 0.5, yRiel, rmz + nzV * sgn * 0.5, vLen + 0.06, 0.065, 0.075, riel, vGiro)
-            }
-            // Durmientes a ras de la tierra en el tramo norte (al sur quedan cubiertos por arena)
-            if (tipo === 'alta') {
-              const nDur = max(1, round(vLen / 1.8))
-              for (let j = 0; j < nDur; j++) {
-                const f = (j + 0.5) / nDur
-                const dx = lva[0] + (lvb[0] - lva[0]) * f
-                const dz = lva[1] + (lvb[1] - lva[1]) * f
-                caja(dx, ySuelo + 0.015, dz, 0.22, 0.03, 1.75, durmiente, vGiro)
+              // Cota siempre por encima del asfalto (0) y debajo de railway.js (0,064 norte / 0,009 sur)
+              const yA = tipo === 'alta' ? 0.046 : tipo === 'rampa' ? 0.046 * (1 - t0) + 0.004 * t0 : 0.004
+              const yB = tipo === 'alta' ? 0.046 : tipo === 'rampa' ? 0.046 * (1 - t1) + 0.004 * t1 : 0.004
+              const amp = tipo === 'alta' ? 0.005 : 0.002
+              const sem = idx * 31.7 + k * 13.3
+              terreno(
+                paño,
+                0,
+                L,
+                (u) => lea[1] + (leb[1] - lea[1]) * u,
+                (u) => lwa[1] + (lwb[1] - lwa[1]) * u,
+                (_s, _d, u) => yA + (yB - yA) * u,
+                (sm, dm) => {
+                  const onda =
+                    0.5 +
+                    0.28 * sin(sm * 0.45 + dm * 1.15 + sem) +
+                    0.2 * cos(sm * 0.92 - dm * 1.8 + sem * 1.4) +
+                    0.18 * (ruido(sm * 2.9 + dm * 5.3 + sem) - 0.5)
+                  return paletaVia[Math.floor(max(0, min(0.999, onda)) * paletaVia.length)]
+                },
+                sem,
+                0.82,
+                4,
+                amp,
+                true,
+              )
+              // Grava suelta y pequeñas piedras de balasto junto al bordillo y muros
+              const nG = max(8, round(L * 0.8))
+              for (let j = 0; j < nG; j++) {
+                const u = (j + 0.5) / nG
+                const h2 = ruido(sem + j * 11.7 + 1.7)
+                const yU = yA + (yB - yA) * u
+                const pW = lerp(lwa, lwb, u)
+                const pE = lerp(lea, leb, u)
+                for (let g = 0; g < 2; g++) {
+                  const hg = ruido(j * 13.7 + g * 29.1 + sem)
+                  const q = lerp(pW, pE, 0.06 + 0.88 * hg)
+                  const sz = 0.036 + 0.034 * h2
+                  caja(q[0] + (hg - 0.5) * 0.7, yU + 0.008, q[1], sz, 0.011, sz * 0.78, gravas[(j + g) % gravas.length], hg * PI)
+                }
+              }
+              // Bordillo de hormigón segmentado en el límite este (con juntas cada ~2 m)
+              const hBord = tipo === 'alta' ? 0.145 : tipo === 'rampa' ? 0.12 : 0.088
+              const nB = max(2, round(eLen / 2.0))
+              for (let j = 0; j < nB; j++) {
+                const f = (j + 0.5) / nB
+                const bx = lea[0] + (leb[0] - lea[0]) * f
+                const bz = lea[1] + (leb[1] - lea[1]) * f
+                caja(bx, hBord * 0.5, bz, eLen / nB - 0.035, hBord, 0.24, j % 2 ? bordillo : bordilloAlt, eGiro)
               }
             }
             // Luminaria roja de brazo simple hacia la calzada este (d < 0 apunta al este cuando +s va al sur)

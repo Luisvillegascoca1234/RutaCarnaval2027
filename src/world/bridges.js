@@ -154,6 +154,18 @@ export function createCrossings(scene, masonry, festival) {
               box(0x9a8c7c, 1.364 * s, 0.085, at + j * 0.72 - 0.72, 0.24, 0.003, 0.026)
           }
         }
+        // Durmientes semienterrados a paso real (~0,62 m) en Héroes del Chaco
+        // hasta antes del cruce de Villarroel (z ≈ 153), igualando el tramo norte.
+        if (i === 1) {
+          const paso = 0.62
+          const limite = d * 0.935
+          for (let dist = 0.31, k = 0; dist < limite; dist += paso, k++) {
+            const t = dist - d * 0.5
+            const col = [0x6b5848, 0x786553, 0x604f40, 0x715e4d][k % 4]
+            box(col, 0, 0.016, t, 1.76, 0.018, 0.175)
+            for (const s of sides) box(0x4b3c31, s * 0.52, 0.026, t, 0.15, 0.007, 0.135)
+          }
+        }
         for (let j = 4; j < d; j += 13.36) {
           if (i === 2 && j < 6) continue
           for (const s of sides) {
@@ -176,6 +188,59 @@ export function createCrossings(scene, masonry, festival) {
             if (disposed || !fn) return
             railBed ??= fn(track)
             holder.add(railBed(i, d))
+          })
+        }
+      },
+    )
+  }
+  // Continuación norte de la vía sobre la franja de tierra de Av. Héroes del Chaco
+  // (reutiliza el mismo material y textura de railway.js, sin texturas nuevas).
+  const trackNorte = [
+    [81.8, -317.2],
+    [65.5, -254.0],
+    [48.9, -187.0],
+    [45.8, -175.0],
+    [34.2, -123.3],
+    [20.1, -86.3],
+    [12.61, -72.72],
+  ]
+  for (let i = 1; i < trackNorte.length; i++) {
+    const [x, z] = trackNorte[i - 1],
+      [u, v] = trackNorte[i]
+    const d = Math.hypot(x - u, z - v)
+    const cruce = i === 3
+    const rampa = i === trackNorte.length - 1
+    const y0 = cruce ? 0 : 0.055
+    const y1 = cruce || rampa ? 0 : 0.055
+    const opts = { tile: cruce ? 3 : 0, y0, y1 }
+    place(
+      { x: (x + u) / 2, z: (z + v) / 2, yaw: Math.atan2(u - x, v - z) },
+      ({ box }) => {
+        if (cruce) return
+        // Durmientes de madera gastada a paso real de trocha métrica (~0,62 m),
+        // hundidos en el balasto y por debajo de la cabeza del riel.
+        const paso = 0.62
+        const n = Math.floor(d / paso)
+        for (let k = 0; k < n; k++) {
+          const f = (k + 0.5) / n
+          const t = (f - 0.5) * d
+          const yDur = y0 + (y1 - y0) * f + 0.015
+          const col = [0x6b5848, 0x786553, 0x604f40, 0x715e4d][k % 4]
+          box(col, 0, yDur, t, 1.78, 0.018, 0.175)
+          for (const s of sides) box(0x4b3c31, s * 0.52, yDur + 0.011, t, 0.16, 0.008, 0.14)
+        }
+      },
+      274,
+      true,
+      (holder) => {
+        if (railwayFn) {
+          railBed ??= railwayFn(track)
+          holder.add(railBed.segment(trackNorte, i, d, opts))
+        } else {
+          loadRailway().then((fn) => {
+            if (disposed || !fn) return
+            railBed ??= fn(track)
+            holder.add(railBed.segment(trackNorte, i, d, opts))
           })
         }
       },
