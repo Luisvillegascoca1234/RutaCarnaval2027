@@ -1,3 +1,4 @@
+import { jirones } from './cercosCalle'
 import { achaflanada, antepecho, C, calvas, cornisa, cubiertaEsquina, juntas, letraTigo, medido, muralTigo, oblicuo, papeles, pintada, rejaTijera, tinte, tono, V, vidriera } from './piezasSanFelipe'
 
 // San Felipe entre Tarija y Potosí: consultorios, la torre de la clínica, la
@@ -113,7 +114,7 @@ const tigoSfeS = medido(94.4, 102.9, (e) => {
 const tigoPotosiSfeS = medido(-8.5, 2.4, (e) => {
   const ini = -8.5 + corteTg / e.k, o = { lado: 'izq', ...cubiertaT, Q: V.tarija, chaflan: false }
   achaflanada(e, { ...o, H: HT, c: azulT, fondo: 7.6, techo: null }); cubiertaEsquina(e, o); lienzoT(e, ini, 2.4); e.trama(ini, 2.4, .04, .85, tono(0x9a8468, 'piedra'), 'piedra', 1.1, .75, .03)
-  ventanaT(e, -3, -1.1, 2.05, 3.45); ventanaT(e, .5, 2.1, 2.05, 3.45); muralTigo(e, -4.35, 1.75, .85); muralTigo(e, 1.35, 1.32, .5); papeles(e, -5.3, -3.6, 1.1, 1.75, 9, .05); pintada(e, -2.9, -1.6, 1.25, 0xb0424a, 1); e.marco(-.6, -.15, .15, .7, .05, 0x8f8a83, .05, true)
+  ventanaT(e, -3, -1.1, 2.05, 3.45); ventanaT(e, .5, 2.1, 2.05, 3.45); muralTigo(e, -4.35, 1.75, .85); muralTigo(e, 1.35, 1.32, .5); e.fino(() => jirones(e.g, e.X(-6.1), e.X(-3.5), 1.32, .72, .05, { semilla: 61, tintas: [0x7f97c4, 0x3f5ba6, 0xa9b6cf], densidad: 46 })); pintada(e, -2.9, -1.6, 1.25, 0xb0424a, 1); e.marco(-.6, -.15, .15, .7, .05, 0x8f8a83, .05, true)
 })
 const beigePotosiSfeS = medido(2.4, 12.4, (e) => {
   const c = 0xb7a287

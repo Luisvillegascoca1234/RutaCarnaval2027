@@ -40,7 +40,7 @@ export const murguia=[
       casa(6.2,'taller',4.16,'arena',[puerta(),local('SALÓN','cristal','morado')]),
       casa(9.4,'sillares',8.06,'cal',[puerta(),puerta(),porton()]),
       casa(10.1,'cinta',7.68,'cielo',[puerta('malla'),puerta(),cortina(0x628891)],{marco:0x6995a7,zocalo:0x6392af,azulejos:true}),
-      casa(7.16,'ladrillo',7.79,'ladrillo',[local('','abarrotes'),puerta(),local('tigo','abarrotes','azul')]),
+      casa(7.16,'ladrillo',7.79,'ladrillo',[local('','abarrotes'),puerta(),local('tigo','celulares','azul')]),
       casa(2.74,'marfilMurguia',6.963,0xe9ddc4,[],{plainRoof:true,sinPlaca:true,sinBajante:true}),
     ],{aparcar:[6.7,13.9,20.1,28.1,36.9,49.3,67],sombrillas:[74.45]})),
   ...cuadra(calle,pot,pag,

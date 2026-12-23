@@ -15,7 +15,7 @@ import { CARTEL, CHAPA, HIERRO, MOLDURA, PIEDRA } from '../materia'
 //   tipo, eje, ancho, alto, base : color * repetición+paso ^ plantas+paso ! opciones
 const sombra = 0x2b2623, hueso = MOLDURA | 0xece7da, hierro = HIERRO | 0x34322f, hormigon = 0xa9a298, obra = 0xf1ede2
 // La muestra trae catorce hiladas de diez ladrillos de seis huecos (23 × 15 cm).
-const pieza = [2.3, 2.1]
+const pieza = [2.3, 2.1], visto = [1.95, 1.26]
 const ficha = /^([A-Z=#~|/%])([-\d.,]+)(?::([\da-f]+))?(?:\*(\d+)\+(-?[\d.]+))?(?:\^(\d+)\+([\d.]+))?(?:!(\w+))?$/
 const color = (t) => t == null ? undefined : parseInt(t.length === 3 ? t.replace(/./g, '$&$&') : t, 16)
 const leidas = new WeakMap()
@@ -204,7 +204,8 @@ const vanos = {
 // ---------------------------------------------------------------------
 function estructura(g, a0, a1, y0, y1, n, m, c, o, z) {
   const { box, mosaico } = g, L = a1 - a0, h = y1 - y0
-  mosaico((a0 + a1) / 2, (y0 + y1) / 2, z + .008, L, h, c ?? obra, 'ladrillo', ...pieza)
+  // «v»: ladrillo visto macizo, de hiladas más bajas que el hueco.
+  mosaico((a0 + a1) / 2, (y0 + y1) / 2, z + .008, L, h, c ?? obra, 'ladrillo', ...(o.includes('v') ? visto : pieza))
   if (o.includes('n')) return
   for (let j = 0; j <= n; j++) if (y0 + j * h / n > .3) box((a0 + a1) / 2, y0 + j * h / n - .1, z + .03, L, .2, .06, hormigon)
   for (let i = 0; i <= m; i++) box(Math.min(a1 - .12, Math.max(a0 + .12, a0 + i * L / m)), y0 + h / 2, z + .025, .24, h, .05, hormigon)
