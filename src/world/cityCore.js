@@ -16,7 +16,7 @@ import { splitFrontage } from './frontage'
 import { seguirMuro } from './seguirMuro'
 import { locateStores, shopLettering, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
-import { Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
+import { REVOQUE, REVOQUE_VIEJO, Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
 import { acabadoGenero } from './acabadoGenero'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
@@ -295,6 +295,43 @@ function inglete(ring, i) {
   return giro > 0.02 ? Math.min(1.6, Math.tan(giro / 2)) : 0
 }
 
+// Da materia de revoque a las caras de pared que aún no llevan ninguna: lo
+// pintado del color de la casa, las celdas de estuco y cemento y los paños
+// grandes que no son un hueco oscuro ni un portón metálico. Los paños amplios
+// de las casas bajas son además revoque viejo, del que salta la pintura.
+const tono = (c, j) => c[j] + 8 * c[j + 1] + 64 * c[j + 2]
+function medidas(p, j) {
+  const x = p[j], y = p[j + 1], z = p[j + 2]
+  const a = (p[j + 3] - x) ** 2 + (p[j + 5] - z) ** 2, b = (p[j + 6] - x) ** 2 + (p[j + 8] - z) ** 2
+  return [Math.sqrt(Math.max(a, b)), Math.max(y, p[j + 4], p[j + 7], p[j + 10]) - Math.min(y, p[j + 4], p[j + 7], p[j + 10])]
+}
+function marcarRevoque(lisas, desdeLisas, muestras, desdeMuestras, color, cuidada) {
+  const casa = new Set()
+  if (color != null) {
+    stone.set(color)
+    casa.add(stone.r + 8 * stone.g + 64 * stone.b)
+  }
+  const marcar = ({ p, c }, j) => {
+    const [ancho, alto] = cuidada ? [0, 0] : medidas(p, j)
+    const suma = ancho > 0.9 && alto > 1.5 ? 2 * (REVOQUE_VIEJO >>> 24) : 2 * (REVOQUE >>> 24)
+    for (let i = 0; i < 12; i += 3) c[j + i] += suma
+  }
+  if (muestras)
+    for (let k = desdeMuestras, u = muestras.u; k < muestras.p.length / 3; k += 4) {
+      const a = u[2 * k] + u[2 * k + 4], b = u[2 * k + 1] + u[2 * k + 5]
+      if (a < 1.5 || b < 0.5 || b > 1 || muestras.c[3 * k] > 1.5) continue
+      casa.add(tono(muestras.c, 3 * k))
+      marcar(muestras, 3 * k)
+    }
+  const { p, c } = lisas
+  for (let j = 3 * desdeLisas; j < p.length; j += 12) {
+    if (c[j] > 1.5 || Math.max(c[j], c[j + 2]) < 0.13 || casa.has(tono(c, j))) continue
+    const [ancho, alto] = medidas(p, j)
+    if (alto > 2 && ancho * alto > (c[j] > c[j + 2] ? 14 : 30)) casa.add(tono(c, j))
+  }
+  for (let j = 3 * desdeLisas; j < p.length; j += 12) if (casa.has(tono(c, j))) marcar(lisas, j)
+}
+
 function inside(x, z, ring) {
   let value = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -333,6 +370,12 @@ function estructura(models, pt, a, b, c, d, h, seed) {
     const y = (h * i) / pisos
     franja(0, L, y - 0.238, y, 0.033, col)
   }
+}
+
+function levantar(models, wall, fronts, sides, mier, market, center, w, centro) {
+  const n = models.p.length / 3, m = center.p.length / 3
+  streetDetails(models, wall, fronts, sides, mier, market, center, w, centro)
+  marcarRevoque(models, n, center, m, w.front ? w.front.color : wallPalette[w.style], w.front?.plaza || w.h > 10)
 }
 
 function streetDetails(models, wall, fronts, sides, mier, market, center, w, centro) {
@@ -1303,31 +1346,34 @@ export function createCityCore(scene, options = {}) {
         for (let k = 0; k < 5; k++) fronts[k] ??= new Batch()
         const capas = [b, a, walls, center, mier, market, ...fronts]
         const marcas = marcarCapas(capas)
-        streetDetails(b, a, fronts, walls, mier, market, center, w, centro)
+        levantar(b, a, fronts, walls, mier, market, center, w, centro)
         asentarPredio(capas, marcas, w)
       } else if (w.front?.nivelar)
         enLadera(w, [b, a, walls, center], () =>
-          streetDetails(b, a, fronts, walls, mier, market, center, w, centro))
+          levantar(b, a, fronts, walls, mier, market, center, w, centro))
       else if (enLaderaSocavon(w)) {
         const cota = altitude(w.x, w.z)
         const baseBatches = [b, a, walls, center]
         const baseStart = baseBatches.map((m) => m.p.length)
         const frontStart = fronts.map((f) => (f ? f.p.length : 0))
-        streetDetails(b, a, fronts, walls, mier, market, center, w, centro)
+        levantar(b, a, fronts, walls, mier, market, center, w, centro)
         baseBatches.forEach((m, i) => nivelarPredio(cota, m.p, baseStart[i]))
         fronts.forEach((f, i) => {
           if (f) nivelarPredio(cota, f.p, frontStart[i])
         })
-      } else streetDetails(b, a, fronts, walls, mier, market, center, w, centro)
+      } else levantar(b, a, fronts, walls, mier, market, center, w, centro)
     }
-    const patios = marcarCapas([b, a])
+    const patios = marcarCapas([b, a]), sueltas = b.p.length / 3
     for (const yard of c.yards) interior(b, a, yard, leaves, cylinder)
+    marcarRevoque(b, sueltas)
     divideGrade(b.p, b.i, b.u, b.c, patios[0][1])
     divideGrade(a.p, a.i, a.u, a.c, patios[1][1])
     for (const t of c.trees) tree(b, ...t)
     if (centro) {
       for (const item of c.equipo || []) centro.mobiliario(b, cylinder, item, leaves)
+      const obras = b.p.length / 3
       for (const construir of c.paseos || []) construir(b, cylinder, leaves)
+      marcarRevoque(b, obras)
     }
     c.group = new T.Group()
     if (c.arboles && centro) {
@@ -1390,17 +1436,25 @@ export function createCityCore(scene, options = {}) {
     const texto = getLettering().texto
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
+    marcarRevoque(detail, 0)
     const capas = [detail, close, signs]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)
+      const n = detail.p.length / 3, m = close.p.length / 3
+      const revocar = () => marcarRevoque(detail, n, close, m, w.front.color, w.front.plaza || w.h > 10)
       if (w.front?.plaza) {
         if (plazaSurMod && centro)
           plazaSurMod.plazaSur(centro.alzado(w, detail, close, signs, texto), true)
+        revocar()
       } else if (w.front?.calle) {
         if (centro) {
           const g = centro.alzado(w, detail, close, signs, texto)
-          if (w.front.nivelar) enLadera(w, [detail, close, signs], () => centro.calleCentro(g, true))
-          else centro.calleCentro(g, true)
+          const vestir = () => {
+            centro.calleCentro(g, true)
+            revocar()
+          }
+          if (w.front.nivelar) enLadera(w, [detail, close, signs], vestir)
+          else vestir()
         }
       } else if (w.front) {
         if (w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895) {
@@ -1412,6 +1466,7 @@ export function createCityCore(scene, options = {}) {
           nivelarPredio(cota, signs.p, s0)
         } else relief(detail, w, signs, texto)
         if (w.shops) shopLettering(signs, detail, w, texto)
+        revocar()
       }
       if (marcas) asentarPredio(capas, marcas, w)
     }
