@@ -1,8 +1,9 @@
 // Pisos de la primera mitad del recorrido: 6 de Agosto, calle Bolívar y el mercado.
 // Cada fila sale de mirar las dos aceras en el visor oficial de Street View.
+import { seisDeAgosto } from '../arbolesSueltos'
 import { cruces } from '../calzadaSeisAgosto'
 import { profileAt, random, sample } from '../path'
-import { GRIETA, PARCHE_VIEJO, SUMIDERO, TAPA, VALVULA, tonoDeParche } from './pintura'
+import { GRIETA, PARCHE_VIEJO, REGISTRO, SUMIDERO, TAPA, VALVULA, tonoDeParche } from './pintura'
 import { boca, cuadra, red } from './red'
 import { CEMENTO, HEXAGONAL, MOSAICO, PANO_ROJO, RECUADRO } from './tipos'
 import { pasoPeatonal, usoDeCalle } from './uso'
@@ -72,6 +73,8 @@ const rampas = [[237, ESTE, 3.2], [339.3, OESTE, 4.6], [944.3, OESTE, 3]]
 
 export function marcas(e) {
   const r = random(20270)
+  // Tapas de agua y teléfono, siempre en la franja del bordillo.
+  const medidor = (punto, giro) => e.enAcera(r() < 0.3 ? VALVULA : REGISTRO, ...punto(0.55 + 0.5 * r()), giro, 0.3 + 0.22 * r(), 0.42 + 0.3 * r(), 0xe9e4d8)
   // Las dos calzadas de la 6 de Agosto, a los lados de la vía.
   avenida.slice(1).forEach((fin, i) => {
     const a = avenida[i] + 11, L = fin - 11 - a
@@ -80,6 +83,7 @@ export function marcas(e) {
       const punto = (s, d) => enRuta(a + s, eje + d)
       usoDeCalle(e, { punto, L, semi, giro: sample(a + L / 2).yaw, semilla: 611 + fin * 3 + lado, obra: fin > 1093 ? 1.6 : 0.8, sumideros: false })
       for (const m of [a + 1, fin - 12]) e.poner(SUMIDERO, ...enRuta(m, lado * (alBorde(m, lado) - 0.26)), sample(m).yaw, 0.44, 0.9)
+      for (let s = 8 + 16 * r(); s < L - 6; s += 22 + 26 * r()) medidor((d) => enRuta(a + s, lado * (borde + d)), sample(a + s).yaw)
       // Al pie de los raíles la mezcla se deshace y se vuelve a tapar.
       for (let s = 4 + 20 * r(); s < L - 4; s += 16 + 34 * r()) {
         const largo = 1.4 + 3.6 * r() ** 2
@@ -99,6 +103,7 @@ export function marcas(e) {
           if ((viva = r() < (viva ? 0.88 : 0.3))) e.poner(Math.floor(r() * 4), ...enRuta(m, lado * (2.35 + 0.42 * f)), sample(m).yaw, 0.27, 4.45, tintes[(primera + f) % 3])
     }
   })
+  for (const [x, z] of seisDeAgosto) e.enAcera(PARCHE_VIEJO, x, z, 0.26, 0.95, 0.95, 0x7b6653)
   for (const [m, lado, ancho] of rampas) {
     const p = enRuta(m, lado * alBorde(m, lado)), q = enRuta(m, 0), L = Math.hypot(q[0] - p[0], q[1] - p[1])
     e.rampa(p, [(q[0] - p[0]) / L, (q[1] - p[1]) / L], ancho, 0.5, 0xf0e9dd)
@@ -108,7 +113,9 @@ export function marcas(e) {
   for (const arco of red().arcos) {
     const [x, z] = arco.puntos[0]
     if (arco.nombre !== 'Bolívar' || x < -900 || x > -480) continue
-    usoDeCalle(e, { ...cuadra(arco), obra: x > -600 ? 1.7 : 1 })
+    const c = cuadra(arco)
+    usoDeCalle(e, { ...c, obra: x > -600 ? 1.7 : 1 })
+    for (const lado of [ESTE, OESTE]) for (let s = 4 + 10 * r(); s < c.L - 4; s += 12 + 18 * r()) medidor((d) => c.punto(s, lado * (c.semi + d)), c.giro)
   }
   // Pasos y rayas: cruce, rumbo de la calle, tono de la pintura y si lleva raya de parar.
   const nueva = 0xe6e2d8, usada = 0xc9c5bb, ida = 0xaaa69d

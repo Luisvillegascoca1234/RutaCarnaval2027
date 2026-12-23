@@ -31,7 +31,7 @@ export class Estampas {
   cara(pieza, puntos, uv, color) {
     const { p, u, c, i } = this.capas[CAPA[pieza]], n = p.length / 3, y = ALTO[CAPA[pieza]], { r, g, b } = this.color.set(color)
     puntos.forEach(([x, z, h], k) => {
-      p.push(x, h ?? y, z)
+      p.push(x, h ?? this.cota ?? y, z)
       u.push(...uv[k])
       c.push(r, g, b)
     })
@@ -54,6 +54,12 @@ export class Estampas {
       q.map(([i, j]) => [(a + 0.5 + ((i + 1) / 2) * (w - 1)) / LADO, 1 - (b + 0.5 + (1 - (j < 0 ? t0 : t1)) * (h - 1)) / FONDO]),
       color,
     )
+  }
+  // Lo mismo sobre la acera: tapas de medidores, tierra de los árboles.
+  enAcera(...datos) {
+    this.cota = 0.135
+    this.poner(...datos)
+    this.cota = null
   }
   // De p a q con el ancho dado, centrada en la línea. desde: metros de avance de la pieza.
   cinta(pieza, [x, z], [a, b], ancho, color = 0xffffff, desde = 0) {
