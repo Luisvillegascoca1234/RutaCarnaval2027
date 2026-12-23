@@ -571,7 +571,7 @@ export function createCityCore(scene, options = {}) {
   })
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const finish = surfaceFinish()
-  conMateria(finish.finish(material))
+  conMateria(finish.finish(material), finish.texture)
   finish.finish(wallMat)
 
   let masonry = null
@@ -1481,7 +1481,7 @@ export function createCityCore(scene, options = {}) {
         }
         c.menudo[k] = true
         if (!fino.p.length) continue
-        const malla = ajustada(fino.mesh((menudoMat ??= conMateria(acabadoGenero()))))
+        const malla = ajustada(fino.mesh((menudoMat ??= conMateria(acabadoGenero(), finish.texture))))
         malla.name = 'Menudo'
         malla.castShadow = false
         c.group.add((c.menudo[k] = malla))
