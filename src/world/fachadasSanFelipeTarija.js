@@ -211,7 +211,7 @@ const tapiaArceSfeS = medido(36.1, 55, (e) => {
   e.fino(() => { const P = Array.from({ length: 25 }, (_, i) => { const t = 2 * Math.PI * i / 24; return [47.95 + .046 * 16 * Math.sin(t) ** 3, 1.95 + .046 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))] }); for (let i = 1; i < P.length; i++) e.linea(...P[i - 1], ...P[i], .09, 0x2f8a55, .02) }); pintada(e, 45.2, 47, 1.65, 0x37573f, 1); pintada(e, 45.5, 46.8, 1.3, 0x37573f, 1); pintada(e, 45.5, 46.6, 2.1, 0xb3483f, 1); pintada(e, 44, 45, 1.9, 0x7f8f9f, 1)
   calvas(e, 36.4, 41.8, 1, 3.7, 12, cal, .014); calvas(e, 43.9, 49, 1, 3.6, 7, cal, .014); calvas(e, 49.5, 54.6, 3, 3.95, 9, cal, .016); e.pano(49.12, 49.3, .9, 2.5, cal, .015); e.marco(48.75, 49.15, .55, 1.25, .04, 0x3a3734, .05, true); e.pano(48.79, 49.11, .59, 1.21, 0xc9c4b6, .04)
   // Mural azul y verde con el lema leído en 2015.
-  e.pano(50.4, 52.4, .95, 2.8, 0x2a62a5, .018); e.pano(52.4, 53.7, .95, 2.75, 0x2f8f78, .018); e.pano(52.1, 52.5, 1.2, 2.5, 0x2d7a90, .019); e.fino(() => { e.texto('JALA', 52.45, 53.65, 1.95, .5, 0xd6dfcf, .024); e.texto('para ORURO', 52.2, 53.6, 1.5, .24, 0xe6ebe0, .024) }); calvas(e, 50.6, 53.6, 1, 2.7, 6, cal, .026); pintada(e, 53.9, 54.7, 1.7, 0x4a6a8f, 1)
+  e.pano(50.4, 52.4, .95, 2.8, 0x2a62a5, .018); e.pano(52.4, 53.7, .95, 2.75, 0x2f8f78, .018); e.pano(52.1, 52.5, 1.2, 2.5, 0x2d7a90, .019); e.fino(() => { e.texto('JALA', 52.45, 53.65, 1.95, .5, 0xd6dfcf, .024); e.texto('para ORURO', 52.2, 53.6, 1.5, .24, 0xe6ebe0, .024) }); calvas(e, 50.5, 52, 1, 2.7, 4, cal, .0215); pintada(e, 53.9, 54.7, 1.7, 0x4a6a8f, 1)
 })
 
 // ------------------------------------------------------------------ Potosí
