@@ -7,8 +7,14 @@ const PROFUNDO = 20
 
 // Una manzana con pasaje interior son varios contornos: la casa que da al pasaje
 // tiene detrás la calle, y al revés.
-const manzanas = new Map()
-for (const [tipo, ...rings] of data.blocks) if (tipo) for (const ring of rings) manzanas.set(ring, rings)
+let manzanas = null
+function contornos(ring) {
+  if (!manzanas) {
+    manzanas = new Map()
+    for (const [tipo, ...rings] of data.blocks) if (tipo) for (const r of rings) manzanas.set(r, rings)
+  }
+  return manzanas.get(ring) || [ring]
+}
 
 // Tangente del recorte en el extremo i del frente. `paso` es el sentido en que se
 // aleja el contorno: -1 desde el principio de la arista y 1 desde el final.
@@ -32,7 +38,7 @@ function detras(ring, i, x, z, u, v, desde, hasta) {
   for (let k = 0; k <= m; k++) {
     // De los costados, incluso en curva, se encarga el recorte.
     const t = desde + (hasta - desde) * (0.2 + (0.6 * k) / m), X = x + u * t, Z = z + v * t
-    for (const otro of manzanas.get(ring) || [ring]) for (let j = 0, m = otro.length; j < m; j++) {
+    for (const otro of contornos(ring)) for (let j = 0, m = otro.length; j < m; j++) {
       if (otro === ring && (j === i || j === (i + 1) % n || j === (i + n - 1) % n)) continue
       const [a, b] = otro[j], [c, d] = otro[(j + 1) % m]
       if ((c - a) * u + (d - b) * v > -0.35 * Math.hypot(c - a, d - b)) continue

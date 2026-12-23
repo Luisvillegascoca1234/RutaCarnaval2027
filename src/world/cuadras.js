@@ -50,6 +50,7 @@ import { ochavas } from './ochavas'
 import { plazaPlots } from './frentePlaza'
 import { nearest } from './path'
 import { limitesLote } from './fondoManzana'
+import { fondoLibre } from './medianeras'
 import { originalRing } from './lineaMunicipal'
 import { splitFrontage } from './frontage'
 import { octubre } from './octubre'
@@ -183,9 +184,10 @@ export function surveyedLots(ring,i,edge,seed) {
     const front=a ? {...f,calle:a.calle,izquierda:first&&left,derecha:last&&right} : f
     // En una esquina aguda la medianera puede atravesar el frente vecino
     // incluso con un retranqueo fijo, y en una manzana estrecha la casa
-    // entera asomaría en la calle de atrás.
-    const limites=limitesLote(ring,i,end,end+width)
-    if(a && limites.fondo<(f.fondo??Math.min(7.5,width*.8)))front.fondo=limites.fondo
+    // entera asomaría en la calle de atrás. El volumen, la cubierta y los
+    // costados propios de cada estilo leen el mismo fondo.
+    const limites=limitesLote(ring,i,end,end+width), cabe=fondoLibre(limites,width)
+    if(a && cabe<(f.fondo??Math.min(7.5,width*.8)))front.fondo=cabe
     return {
       x:X,z:Z,u,v,width,front,h:front.h,plainRoof:front.plainRoof,
       start:last,end:first,

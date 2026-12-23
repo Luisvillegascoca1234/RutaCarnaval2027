@@ -1,5 +1,6 @@
 import { sillares } from '../aldanaPiedra'
 import { tinte, lados } from '../mierPetotPiezas'
+import { medianeras } from '../medianeras'
 
 // Alzado por datos de la zona sureste. Cada predio trae sus piezas en una
 // cadena de fichas separadas por espacios, en metros medidos desde el extremo
@@ -345,6 +346,14 @@ export function casaSe(g, detalle) {
       if (detalle) continue
       const z = q[4] ?? .01, k = o.includes('i') ? a : o.includes('d') ? b : m
       quad([a, q[2], z], [b, q[2], z], [k, q[3], z], [k, q[3], z], c ?? p.color)
+      // Un hastial que rebasa la casa lleva detrás sus dos aguas: solo, es un cartón en la cornisa.
+      if (z > -.5 && q[2] > g.H - .5 && q[3] - g.H > .8) {
+        const f = -medianeras(g.w).dz * (b - a < 4 ? .6 : 1), agua = tinte(c ?? p.color, .82)
+        if (f < -1) {
+          for (const e of [a, b]) quad([e, q[2], z], [e, q[2], f], [k, q[3], f], [k, q[3], z], agua)
+          quad([b, q[2], f], [a, q[2], f], [k, q[3], f], [k, q[3], f], c ?? p.color)
+        }
+      }
     } else if (t === 'W') {
       // Cuerpo que asoma detrás: s0, s1, alto, profundidad inicial y final; con !v, ventanas en sus cuatro caras.
       if (detalle) continue
