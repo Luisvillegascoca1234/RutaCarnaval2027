@@ -150,34 +150,4 @@ export function streetscape(scene, batch, cylinder, blocked) {
   )
   scene.add(lines)
   farolasSeisAgosto(batch, cylinder, blocked)
-  // Storm drains and utility covers by the ends of the blocks.
-  for (const { meter } of nodes.slice(1, 11)) {
-    const { x, z, yaw } = sample(meter + 4.8)
-    const cx = x + 2.1 * Math.cos(yaw),
-      cz = z - 2.1 * Math.sin(yaw)
-    batch.model(cylinder, cx, 0.008, cz, 0.42, 0.016, 0.42, 0x464245)
-    batch.model(cylinder, cx, 0.019, cz, 0.356, 0.012, 0.356, 0x696769)
-    for (let j = -2; j < 3; j++) batch.box(cx, 0.028, cz + j * 0.085, 0.43, 0.011, 0.025, iron)
-    for (const side of [-1, 1]) {
-      // Al doblar junto a la plaza el perfil cae en plena bocacalle.
-      // Los sumideros de las ochavas van junto a la cuneta de cada recta.
-      if (meter > 2100 && meter < 2400) continue
-      const profile = profileAt(meter + 4.8)
-      const gutter = (side === 1 ? profile.left : profile.right) - 0.29
-      const ux = side * gutter * Math.cos(yaw),
-        uz = -side * gutter * Math.sin(yaw)
-      batch.box(x + ux, 0.01, z + uz, 0.51, 0.02, 0.96, 0x5b5452, yaw)
-      for (let i = -4; i <= 4; i++)
-        batch.box(
-          x + ux + i * 0.093 * Math.sin(yaw),
-          0.024,
-          z + uz + i * 0.093 * Math.cos(yaw),
-          0.409,
-          0.015,
-          0.044,
-          0x333134,
-          yaw,
-        )
-    }
-  }
 }

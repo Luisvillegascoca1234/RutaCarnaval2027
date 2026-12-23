@@ -8,12 +8,13 @@ import * as ciudad from './ciudad'
 // Reparte la losa de una manzana entre sus frentes: cada uno lleva las piezas paralelas a
 // su bordillo y su propio material, y dos frentes se juntan a inglete en la esquina.
 // Tabla de cada zona: [tipo, color o null, x, z, x, z]. La línea va por el bordillo, con
-// metro y medio de holgura, y puede cubrir sólo un trozo de cuadra.
+// metro y medio de holgura, y puede cubrir sólo un trozo de cuadra. Donde dos filas se
+// pisan manda la primera, y las del recorrido van antes que las de la ciudad.
 const HOLGURA = 2.6, GIRO = Math.cos((13 * Math.PI) / 180), FONDO = 9
 
 const tabla = new Map()
 const celda = (x, z) => Math.floor(x / 48) * 4096 + Math.floor(z / 48)
-for (const [tipo, color, ...p] of [...ciudad.aceras, ...rutaOeste.aceras, ...rutaEste.aceras])
+for (const [tipo, color, ...p] of [...rutaEste.aceras, ...rutaOeste.aceras, ...ciudad.aceras])
   for (let i = 0; i + 3 < p.length; i += 2) {
     const [x, z, a, b] = p.slice(i, i + 4), largo = Math.hypot(a - x, b - z)
     const fila = { tipo, color: color ?? tipo[3], x, z, dx: (a - x) / largo, dz: (b - z) / largo, largo }
@@ -42,7 +43,7 @@ function tramos({ x, z, dx, dz, largo }) {
 function corriente(x, z) {
   const r = random((Math.round(x * 7) * 73856093) ^ (Math.round(z * 7) * 19349663))
   r()
-  const q = r(), base = q < 0.86 ? CEMENTO : LOSETA
+  const q = r(), base = q < 0.97 ? CEMENTO : LOSETA
   const c = new T.Color(base[3]), k = 0.88 + 0.2 * r()
   return { tipo: base, color: c.multiplyScalar(k) }
 }

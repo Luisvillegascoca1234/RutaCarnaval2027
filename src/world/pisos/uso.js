@@ -19,19 +19,21 @@ export function tramo(x, z, a, b, semi, semilla = Math.abs(Math.round(x * 131 + 
 //   obra: cuánto remiendo (0 recién asfaltada, 1 lo corriente, 2 mercado)
 export function usoDeCalle(e, { punto, L, semi, giro, semilla, obra = 1, sumideros = true, asfalto = true }) {
   const r = random(semilla)
-  const poner = (pieza, s, d, a, l, vuelta = 0, color = 0xffffff, sesgo) => e.poner(pieza, ...punto(s, d), giro + vuelta, a, l, color, sesgo)
+  const poner = (pieza, s, d, a, l, vuelta = 0, color = 0xffffff, sesgo, trozo) => e.poner(pieza, ...punto(s, d), giro + vuelta, a, l, color, sesgo, trozo)
   const lado = r() < 0.5 ? -1 : 1, doble = semi > 4.4
   if (L > 24) poner(TAPA, L * (0.42 + 0.2 * r()), (r() - 0.5) * 0.5, 1.02, 1.02, r() * 6)
   if (L > 40) poner(VALVULA, L * (0.2 + 0.5 * r()), -lado * (semi - 0.75), 0.3, 0.3, r() * 6)
   if (sumideros && L > 16) for (const s of [2.6, L - 2.6]) for (const k of [-1, 1]) if (r() < 0.7) poner(SUMIDERO, s, k * (semi - 0.24), 0.42, 0.84)
   if (!asfalto) return
   const historia = r() / obra, edad = r(), corte = () => [(r() - 0.5) * 0.5, (r() - 0.5) * 0.5]
-  const parche = (s, d, a, l, vuelta = 0, sesgo = corte()) => poner(edad < 0.45 ? PARCHE : PARCHE_VIEJO, s, d, a, l, vuelta, tonoDeParche(Math.min(1, Math.max(0, edad + (r() - 0.5) * 0.3))), sesgo)
+  const parche = (s, d, a, l, vuelta = 0, sesgo = corte(), trozo) => poner(edad < 0.45 ? PARCHE : PARCHE_VIEJO, s, d, a, l, vuelta, tonoDeParche(Math.min(1, Math.max(0, edad + (r() - 0.5) * 0.3))), sesgo, trozo)
   if (obra > 0 && L > 18) {
     const zanja = historia < 0.24, selladas = historia > 0.5 && historia < 0.68, linea = lado * semi * (0.3 + 0.36 * r())
     if (zanja) {
       const a = L * 0.45 * r(), b = Math.min(L, a + L * (0.25 + 0.6 * r())), n = Math.max(1, Math.round((b - a) / 2.8)), w = 0.42 + 0.75 * r() ** 2, l = (b - a) / n
-      for (let k = 0; k < n; k++) parche(a + (k + 0.5) * l, linea, w, l, 0, [k ? 0 : (r() - 0.5) * w, k < n - 1 ? 0 : (r() - 0.5) * w])
+      const color = tonoDeParche(edad), pieza = edad < 0.45 ? PARCHE : PARCHE_VIEJO
+      // Un solo relleno de punta a punta: sólo el primero y el último llevan corte.
+      for (let k = 0; k < n; k++) poner(pieza, a + (k + 0.5) * l, linea, w, l, 0, color, [k ? 0 : (r() - 0.5) * w, k < n - 1 ? 0 : (r() - 0.5) * w], [k ? 0.12 : 0, k < n - 1 ? 0.88 : 1])
       // La cata donde se buscó el tubo.
       if (r() < 0.6) parche(r() < 0.5 ? a : b, linea, w + 0.4 + 0.5 * r(), 1 + 0.9 * r())
     }
@@ -95,6 +97,6 @@ export function losas(e, { punto, L, semi, giro, semilla, paso = 3.6 }) {
 //   punto(s, d) como arriba; s: a qué altura de la cuadra; alto: a qué lado para el coche
 export function pasoPeatonal(e, { punto, semi, giro, s, alto = 0, largo = 2.9, franja = 0.45, color = 0xe9e5da, semilla = 1 }) {
   const r = random(semilla * 7919 + 13), n = Math.max(3, Math.round((2 * semi - 0.5) / (franja * 1.95))), paso = (2 * semi - 0.5) / n
-  for (let k = 0; k < n; k++) e.poner(Math.floor(r() * 4), ...punto(s, (k - (n - 1) / 2) * paso), giro, franja, largo, color)
+  for (let k = 0; k < n; k++) e.poner(Math.floor(r() * 4), ...punto(s, (k - (n - 1) / 2) * paso), giro + (r() - 0.5) * 0.02, franja, largo * (0.96 + 0.05 * r()), color)
   if (alto) for (const k of [-1, 1]) e.poner(Math.floor(r() * 4), ...punto(s + alto * (largo / 2 + 1.1), (k * semi) / 2), giro + PI2, 0.32, semi - 0.2, color)
 }

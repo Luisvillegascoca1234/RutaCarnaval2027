@@ -32,6 +32,7 @@ import { islaEstacion, solarEstacion } from './playaEstacion'
 import { esUnion, esRancheria, esFaro } from './bordeOeste'
 import data, { recorteInicial } from './startBlocks'
 import { facades, masonrySurface } from './textures'
+import { bordilloAmarillo } from './pisos/rutaEste'
 import { muestraAcera } from './pisos/muestras'
 import { hueco, losaPorFrentes, mallaAceras } from './pisos/aceras'
 import { CUNETA, Estampas } from './pisos/pintura'
@@ -894,8 +895,12 @@ export function createCityCore(scene, options = {}) {
       step = d / count
     for (let k = 0; k < count; k++) {
       const t = k * step,
-        end = t + step - 0.011
-      const yellow = suelto
+        end = t + step - 0.011,
+        f = (k + 0.5) / count,
+        amarillo = bordilloAmarillo(x + (a - x) * f, z + (b - z) * f)
+      const yellow = amarillo != null
+        ? amarillo
+        : suelto
         ? false
         : isCentro
         ? !curva && (

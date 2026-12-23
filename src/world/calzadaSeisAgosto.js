@@ -10,7 +10,7 @@ const { cos, sin, PI } = Math
 // líneas de parada, «PARE», rombo amarillo escolar y flechas de giro.
 
 // Cruces donde se interrumpe la línea de carril discontinua.
-const cruces = [204, 292, 416, 558, 673, 755, 786, 901, 929, 1026, 1093, 1223, 1319, 1384, 1490]
+export const cruces = [204, 292, 416, 558, 673, 755, 786, 901, 929, 1026, 1093, 1223, 1319, 1384, 1490]
 
 function atlasSimbolos() {
   const s = isPhone() ? 0.5 : 1
