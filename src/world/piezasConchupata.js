@@ -40,13 +40,15 @@ export function pretil({paño},a,b,grosor,h,color){
   const fila=p=>[[p[0]-dz*k,p[1],p[2]+dx*k],[p[0]+dz*k,p[1],p[2]-dx*k]]
   const baja=([x,y,z])=>[x,y-h,z]
   const [l,r]=fila(a),[i,j]=fila(b)
-  paño(l,r,j,i,color)
-  for(const [p,q] of [[l,i],[i,j],[j,r],[r,l]])paño(p,q,baja(q),baja(p),color)
+  // Las caras miran hacia fuera: del revés reciben su propia sombra a rayas.
+  paño(i,j,r,l,color)
+  for(const [p,q] of [[l,i],[i,j],[j,r],[r,l]])paño(q,p,baja(p),baja(q),color)
 }
 
 // Hiladas de piedra con las juntas a matajunta y mechinales oscuros.
 export function sillares(g,a,b,base,alto,semilla,agujeros=false,paso=.394){
-  const {paño}=g
+  // `d` sale hacia la derecha de a→b, y las caras tienen que mirar hacia allí.
+  const paño=(A,B,C,D,...q)=>g.paño(D,C,B,A,...q)
   const dx=b[0]-a[0],dz=b[1]-a[1],W=Math.hypot(dx,dz)
   const r=random(semilla),m=Math.ceil((alto-base)/paso),n=Math.ceil(W/(paso*1.54))
   const tintes=[0xa49986,0xa69d8c,0x9c927c,0xb19f88,0xb9aa91,0x988d78,0xb39c7d,0x958779]
@@ -93,8 +95,8 @@ export function roca(g,a,b,y,altos,vuelo,semilla){
       const elegir=()=>{const t=tonos[Math.floor(tonos.length*r())];return g.materia?medio(t):t}
       const c=elegir()
       const A=bajo[i],B=bajo[i+1],C=alto[i+1],D=alto[i]
-      g.paño(A,B,C,A,c,ROCA)
-      g.paño(A,C,D,A,(i+j)%3?c:elegir(),ROCA)
+      g.paño(A,C,B,A,c,ROCA)
+      g.paño(A,D,C,A,(i+j)%3?c:elegir(),ROCA)
     }
     bajo=alto
   }
