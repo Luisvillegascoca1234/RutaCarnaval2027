@@ -136,7 +136,7 @@ function recorrido(banco,farol,jardin) {
         const rnd=random(Math.round(a*1301))
         for(let j=0;j<17;j++){
           const x=a+(b-a)*rnd(),z=d+(rnd()-.5)*radio
-          if(j%3)g.verde.mata(x,.59,z,.22+rnd()*.25,{paja:j%2})
+          if(j%3)g.verde.mata(x,.59,z,.22+rnd()*.25,{paja:j%2&&'verde'})
           else if(j%2)g.verde.vaso(x,.58,z,.5+rnd()*.35)
           else g.verde.flores(x,.59,z,.25+rnd()*.12,.34,[0xd9b23f,0xc4494a,0xe2dccb][j/6%3|0])
         }

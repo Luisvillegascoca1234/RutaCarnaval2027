@@ -20,8 +20,10 @@ export function setoVivo(g, a0, a1, y, d, ancho, alto, op) {
 }
 
 // Césped de un antejardín sobre su suelo liso, con el desgaste de su color.
-export function cespedVivo(g, a0, a1, d0, d1, y, c, y1 = y) {
-  g.planta('parche', [[a0, y + 0.02, d0], [a1, y + 0.02, d0], [a1, y1 + 0.02, d1], [a0, y1 + 0.02, d1]], { ...mezclaDe(c), densidad: 2, fleco: false })
+// En un lote de esquina que no es a escuadra, `corte` recoge el fondo
+// por el final o, si es negativo, por el principio.
+export function cespedVivo(g, a0, a1, d0, d1, y, c, y1 = y, corte = 0) {
+  g.planta('parche', [[a0, y + 0.02, d0], [a1, y + 0.02, d0], [a1 - Math.max(0, corte), y1 + 0.02, d1], [a0 - Math.min(0, corte), y1 + 0.02, d1]], { ...mezclaDe(c), densidad: 2, fleco: false })
 }
 
 // Mata que se descuelga sobre un muro hacia la calle.

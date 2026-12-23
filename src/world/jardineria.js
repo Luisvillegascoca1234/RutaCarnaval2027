@@ -24,12 +24,13 @@ const LAMINA = {
 const casilla = ([c, f]) => [c / 4 + 0.003, 0.75 - f / 4 + 0.003, 0.244]
 const madera = [0.753, 0.128, 0.119], penca = [0.878, 0.128, 0.119], seca = [0.753, 0.003, 0.119], lisa = [0.9, 0.04, 0.05]
 
-// Tonos medidos sobre las fotos: oliva y ciprés oscuro, nunca verde de selva.
+// Tonos de las fotos llevados a febrero, con lluvia: verde hondo de ciprés,
+// ligustro más claro y boj, siempre algo apagados por el polvo.
 const ESPECIES = {
-  cipres: { cuerpo: 'cipres', ramas: ['ramaCipres', 'ramaCipres2'], tonos: [0xa19f80, 0x979878, 0xa9a481, 0x92946f], largo: 0.085, ancho: 0.13, lejos: 30, cerca: 80, tumbado: 1, hueco: 0.95, fondo: 0.02, sale: 0.24, paso: 0.6, tijera: true },
-  ligustro: { cuerpo: 'hojaMata', ramas: ['brote', 'brote2', 'brote3'], tonos: [0xafae8e, 0xb7b38f, 0xa5a789, 0xb9b594], largo: 0.24, ancho: 0.19, lejos: 22, cerca: 64, tumbado: 1.05, hueco: 0.84, fondo: 0.07, sale: 0.5, paso: 0.9, tijera: true },
-  boj: { cuerpo: 'hojaMata', ramas: ['broteFino', 'brote3'], tonos: [0xa9ab8a, 0xb2b290, 0x9fa488], largo: 0.13, ancho: 0.13, lejos: 22, cerca: 72, tumbado: 1.1, hueco: 0.9, fondo: 0.04, sale: 0.42, paso: 0.75, tijera: true },
-  tola: { cuerpo: 'cipres', ramas: ['broteFino', 'ramaCipres'], tonos: [0xaea68a, 0xa39f86, 0xb9ae93], largo: 0.2, ancho: 0.16, lejos: 20, cerca: 16, tumbado: 0.7, hueco: 0.8, fondo: 0.08, paso: 0.8 },
+  cipres: { cuerpo: 'cipres', ramas: ['ramaCipres', 'ramaCipres2'], tonos: [0x949f73, 0x89986a, 0xa1a678, 0x829462], largo: 0.085, ancho: 0.13, lejos: 30, cerca: 80, tumbado: 1, hueco: 0.95, fondo: 0.02, sale: 0.24, paso: 0.6, tijera: true },
+  ligustro: { cuerpo: 'hojaMata', ramas: ['brote', 'brote2', 'brote3'], tonos: [0x9fae77, 0xadb57c, 0x93a771, 0xb2b780], largo: 0.24, ancho: 0.19, lejos: 22, cerca: 64, tumbado: 1.05, hueco: 0.84, fondo: 0.07, sale: 0.5, paso: 0.9, tijera: true },
+  boj: { cuerpo: 'hojaMata', ramas: ['broteFino', 'brote3'], tonos: [0x99ab74, 0xa7b37b, 0x8da46e], largo: 0.13, ancho: 0.13, lejos: 22, cerca: 72, tumbado: 1.1, hueco: 0.9, fondo: 0.04, sale: 0.42, paso: 0.75, tijera: true },
+  tola: { cuerpo: 'cipres', ramas: ['broteFino', 'ramaCipres'], tonos: [0xa3a67c, 0x989e78, 0xb1ae86], largo: 0.2, ancho: 0.16, lejos: 20, cerca: 16, tumbado: 0.7, hueco: 0.8, fondo: 0.08, paso: 0.8 },
 }
 
 // Bajo la tijera los brotes largos quedan a medio crecer.
@@ -221,7 +222,7 @@ export class Vivero {
     }
     for (let k = 0; k < 3; k++) {
       const a = giro + k * 2.1 + r(), d = ancho * 0.12, s = ancho * (0.16 + 0.03 * r())
-      this.cuerpo([x + cos(a) * d, y + alto * (0.47 + (alto > 1.8 ? 0.11 : 0.06) * k), z + sin(a) * d], [s, min(alto * (0.17 + 0.03 * r()), alto > 1.8 ? ancho * 0.26 : 9), s], 2, r() * 6, casilla(LAMINA[esp.cuerpo]),
+      this.cuerpo([x + cos(a) * d, y + alto * (0.46 + (alto > 1.8 ? 0.04 : 0.05) * k), z + sin(a) * d], [s, min(alto * (0.16 + 0.03 * r()), alto > 1.8 ? ancho * 0.22 : 9), s], 2, r() * 6, casilla(LAMINA[esp.cuerpo]),
         matiz(base, alto > 1.8 ? 0.92 : 0.7), { rugoso: 0.13, semilla: r() * 9, oscuro: alto > 1.8 ? 0.6 : 0.42, n: alto > 1.3 ? 3 : 2 })
     }
     const brotes = (v, r, n) => {
@@ -270,8 +271,9 @@ export class Vivero {
     this.alAcercarse((v) => hojas(v, random(s2), round(cuantas * (v.movil ? 0.3 : 1.2))))
   }
 
-  // Mata de hierba o de paja brava: láminas en abanico desde el mismo pie.
-  mata(x, y, z, alto, { paja = false, hojas = paja ? 9 : 3, tono = paja ? 0xcfc4a2 : 0xaeb08a, r = random(abs(round((x * 17 + z * 31) * 10))) } = {}) {
+  // Mata de hierba o de paja brava: láminas en abanico desde el mismo pie. La
+  // paja de los jardines, `'verde'`, es la misma mata con riego.
+  mata(x, y, z, alto, { paja = false, hojas = paja ? 9 : 3, tono = paja === 'verde' ? 0xa9b873 : paja ? 0xcfc4a2 : 0xa2b276, r = random(abs(round((x * 17 + z * 31) * 10))) } = {}) {
     const base = tinte(tono, 0.85 + 0.3 * r()), g = r() * TAU
     const dibujos = paja ? [LAMINA.paja, LAMINA.paja2] : [LAMINA.cesped, LAMINA.cesped2]
     for (let k = 0; k < hojas; k++) {
@@ -298,9 +300,9 @@ export class Vivero {
     const flor = vivo.map((c) => c * 0.8 + gris * 0.16), matas = radio < 0.2 ? 2 : 3 + floor(r() * 2), giro = r() * TAU
     for (let m = 0; m < matas; m++) {
       const a0 = giro + (m * TAU) / matas + r() * 0.8, d0 = radio * (0.4 + 0.22 * r()), R = radio * (0.42 + 0.26 * r()), H = alto * (0.62 + 0.5 * r())
-      const X = x + cos(a0) * d0, Z = z + sin(a0) * d0, base = tinte(0xb4b795, 0.85 + 0.3 * r()), tonos = [base, matiz(base, 1.15, 0.9), matiz(base, 0.8, 1.05)]
+      const X = x + cos(a0) * d0, Z = z + sin(a0) * d0, base = tinte(0xa3b37a, 0.85 + 0.3 * r()), tonos = [base, matiz(base, 1.15, 0.9), matiz(base, 0.8, 1.05)]
       const vuelta = r() * 6, bulto = r() * 9
-      if (lejos) this.cuerpo([X, y + H * 0.1, Z], [R * 0.5, H * 0.3, R * 0.5], 2, vuelta, casilla(LAMINA.hojaMata), matiz(base, 0.42), { rugoso: 0.16, semilla: bulto, oscuro: 0.4, n: 2 })
+      if (lejos && (!this.movil || m % 2 === 0)) this.cuerpo([X, y + H * 0.1, Z], [R * 0.5, H * 0.3, R * 0.5], 2, vuelta, casilla(LAMINA.hojaMata), matiz(base, 0.42), { rugoso: 0.16, semilla: bulto, oscuro: 0.4, n: 2 })
       const hojas = round(18 + R * R * 230)
       for (let k = 0; k < hojas; k++) {
         const h = 1 - (k + r()) / hojas, a = k * 2.39996 + r(), q = sqrt(1 - h * h), abre = 0.2 + 1.3 * q * (0.4 + 0.6 * r())
@@ -313,7 +315,7 @@ export class Vivero {
       for (let k = 0; k < n; k++) {
         const h = 1 - 0.82 * ((k + r()) / n), a = k * 2.39996 + r() * 1.4, q = sqrt(1 - h * h) * (0.85 + 0.3 * r())
         const N = unidad([cos(a) * q * 0.7 + (r() - 0.5) * 1.3, 0.35 + 0.35 * h, sin(a) * q * 0.7 + (r() - 0.5) * 1.3])
-        const dir = unidad(cruz(N, [cos(k * 5), 0.2, sin(k * 5)])), s = (rosas ? 0.085 : 0.075) + 0.1 * r() ** 1.5, f = 0.6 + 0.36 * r()
+        const dir = unidad(cruz(N, [cos(k * 5), 0.2, sin(k * 5)])), s = (rosas ? 0.085 : 0.075) + 0.1 * r() ** 1.5, f = 0.72 + 0.36 * r()
         const P = [X + cos(a) * q * R * 0.95 - (dir[0] * s) / 2, y + H * (0.34 + 0.52 * h + 0.2 * r()) - (dir[1] * s) / 2, Z + sin(a) * q * R * 0.95 - (dir[2] * s) / 2]
         if (poner(k)) this.lamina(P, dir, s, s, 0, unidad([N[0] * 0.6, N[1] + 0.5, N[2] * 0.6]), casilla(rosas ? LAMINA.rosas : LAMINA.flores), flor.map((c) => c * f), { abajo: 0.95, traves: cruz(N, dir) })
       }
@@ -395,7 +397,7 @@ export class Vivero {
   }
 
   // Hierba suelta sobre un suelo ya puesto, donde la tierra no asoma.
-  hierba(puntos, caras, { desgaste = 0.25, seco = 0.4, densidad = 3.5, alto = 0.085, maleza = 0.02 } = {}) {
+  hierba(puntos, caras, { desgaste = 0.25, seco = 0.4, densidad = 3.5, alto = 0.085, maleza = 0.02, silvestres = 0.03, cepas = [] } = {}) {
     if (!densidad) return
     const w = porVertice(desgaste, puntos)
     this.alAcercarse((v) => {
@@ -412,18 +414,28 @@ export class Vivero {
           if (s + t > 1) [s, t] = [1 - s, 1 - t]
           const P = [0, 1, 2].map((q) => A[q] + (B[q] - A[q]) * s + (C[q] - A[q]) * t)
           if (pisado(w[a] + (w[b] - w[a]) * s + (w[c] - w[a]) * t, P[0], P[2]) > 0.2 + 0.5 * r()) continue
-          v.matojo(P, alto * (0.65 + 0.8 * r()) * (r() < maleza ? 2.1 : 1), seco, k, r)
+          if (cepas.some(([x, z, q]) => hypot(P[0] - x, P[2] - z) < q * (0.45 + 0.3 * r()))) continue
+          // Crece a rodales: aquí recién segado, allá ya crecido.
+          const rodal = 0.62 + 0.85 * manchaSuelo(P[2] * 0.19 + 0.6, P[0] * 0.19)
+          v.matojo(P, alto * rodal * (0.65 + 0.8 * r()) * (r() < maleza ? 2.1 : 1), seco, k, r)
+          if (r() < silvestres) v.silvestre(P, r)
         }
       }
     })
   }
   // Tres láminas abiertas desde el mismo pie.
   matojo(P, h, seco, k, r) {
-    const a = r() * TAU, f = 0.8 + 0.3 * r(), tono = tinte(r() < seco * 0.6 ? 0xc2b495 : [0xa29f7e, 0xaca784, 0x98987a][k % 3], f)
+    const a = r() * TAU, f = 0.8 + 0.3 * r(), tono = tinte(r() < seco * 0.6 ? 0xc2b495 : [0x90a35f, 0xa6ad6b, 0x7f985a][k % 3], f)
     for (let j = 0; j < 3; j++) {
       const g = a + j * 2.1 + r() * 0.5, ab = 0.35 + 0.7 * r()
       this.lamina([P[0], P[1] - 0.006, P[2]], unidad([cos(g) * ab, 1, sin(g) * ab]), h * (0.8 + 0.4 * r()), h * 1.25, (r() - 0.5) * 0.5, [0, 1, 0], casilla(k % 2 ? LAMINA.cesped : LAMINA.cesped2), tono, { abajo: 0.7, caida: 0.12 })
     }
+  }
+
+  // Flor de campo a ras del césped: diente de león, trébol y malva.
+  silvestre([x, y, z], r) {
+    const a = r() * TAU, s = 0.09 + 0.08 * r(), d = [cos(a), 0.1, sin(a)]
+    this.lamina([x - (d[0] * s) / 2, y + 0.045 + 0.04 * r(), z - (d[2] * s) / 2], d, s, s, 0, [0, 1, 0], casilla(LAMINA.flores), tinte([0xe3bd3f, 0xe9e4d3, 0xe3bd3f, 0xb98fb4][floor(r() * 4)], 0.9), { abajo: 1, traves: [-d[2], 0, d[0]] })
   }
 
   // Hierba que se arrima al murete y lo desborda, para que el suelo no acabe
@@ -447,7 +459,9 @@ export class Vivero {
   // Lecho plantado entre dos orillas con el mismo número de puntos. Se comba
   // un poco en el centro, se pela junto al murete y alrededor de cada tronco
   // (`troncos`: [x, z, radio]). Ningún tramo repite la mezcla del anterior.
-  lecho(A, B, { desgaste = 0.3, seco = 0.4, orilla = 0.24, bombeo = 0.035, hunde = 0.018, troncos = [], densidad, alto, maleza, porMetro, fleco = true, paso = 1.7, margen = 0, borde = [0.13, 0.13] } = {}) {
+  // `flor` reparte por él macizos de esos colores y matas verdes.
+  lecho(A, B, op) {
+    const { desgaste, seco, orilla = 0.24, bombeo = 0.035, hunde = 0.018, troncos = [], densidad, alto, maleza, silvestres, porMetro, fleco = true, paso = 1.7, margen = 0, borde = [0.13, 0.13], flor } = deVerano(op)
     if (margen) [A, B] = [A, B].map((l, k) => l.map((p, i) => {
       const q = (k ? A : B)[i], ancho = hypot(q[0] - p[0], q[2] - p[2])
       return ancho > margen * 2.4 ? medio3(p, q, margen / ancho) : p
@@ -469,7 +483,6 @@ export class Vivero {
         p[1] += canto ? -hunde : bombeo * (q === 2 ? 1 : 0.55) * (0.5 + onda)
         puntos.push(p)
         let d = desgaste + (onda - 0.5) * 0.34 + (canto ? borde[q / 4] : 0)
-        for (const [x, z, r] of troncos) d = max(d, 1.05 - 0.75 * max(0, hypot(p[0] - x, p[2] - z) / r - 0.35))
         w.push(d)
         luz.push(canto ? 0.74 : 1)
       })
@@ -479,7 +492,9 @@ export class Vivero {
       }
     })
     this.tierra(puntos, caras, { desgaste: w, seco, luz })
-    this.hierba(puntos, caras, { desgaste: w, seco, densidad, alto, maleza })
+    const cepas = this.alcorques(troncos, puntos, caras, w, seco)
+    this.hierba(puntos, caras, { desgaste: w, seco, densidad, alto, maleza, silvestres, cepas })
+    if (flor) this.macizos(filas, flor, cepas)
     if (fleco) for (const u of [0, 1]) this.fleco(filas.map(([a, b]) => {
       const ancho = hypot(b[0] - a[0], b[2] - a[2]) || 1, p = medio3(a, b, u ? 1 - 0.045 / ancho : 0.045 / ancho)
       p[1] -= hunde * 0.8
@@ -487,10 +502,65 @@ export class Vivero {
     }), { desgaste, seco, alto, porMetro })
   }
 
+  // Tierra al pie de cada tronco. Es un disco posado en el lecho: en su borde
+  // vale lo mismo que el césped de debajo y la mancha se funde sola.
+  alcorques(troncos, puntos, caras, w, seco) {
+    const sobre = (x, z) => {
+      for (const [a, b, c] of caras) {
+        const [A, B, C] = [puntos[a], puntos[b], puntos[c]], x0 = B[0] - A[0], z0 = B[2] - A[2], x1 = C[0] - A[0], z1 = C[2] - A[2], det = x0 * z1 - x1 * z0
+        if (abs(det) < 1e-9) continue
+        const s = ((x - A[0]) * z1 - x1 * (z - A[2])) / det, t = (x0 * (z - A[2]) - (x - A[0]) * z0) / det
+        if (s >= 0 && t >= 0 && s + t <= 1) return [A[1] + (B[1] - A[1]) * s + (C[1] - A[1]) * t, w[a] + (w[b] - w[a]) * s + (w[c] - w[a]) * t]
+      }
+    }
+    const cepas = []
+    for (const [x, z, radio] of troncos) {
+      const pie = sobre(x, z)
+      if (!pie) continue
+      const R = radio * 0.95, n = this.movil ? 6 : 8, vueltas = this.movil ? [1] : [0.5, 1], p = [[x, pie[0] + 0.022, z]], d = [1.05], luz = [0.8], f = [], g = x * 3 + z
+      for (const [j, q] of vueltas.entries()) for (let k = 0; k < n; k++) {
+        const a = g + ((k + j / 2) * TAU) / n
+        let e = R * q, h = null
+        for (let v = 0; v < 5 && !(h = sobre(x + cos(a) * e, z + sin(a) * e)); v++) e *= 0.72
+        h ??= pie
+        p.push([x + cos(a) * e, h[0] + (q < 1 ? 0.018 : 0.006), z + sin(a) * e])
+        d.push(q < 1 ? 0.62 : h[1])
+        luz.push(q < 1 ? 0.92 : 1)
+      }
+      for (let k = 0; k < n; k++) {
+        const s = (k + 1) % n
+        f.push([0, k + 1, s + 1])
+        if (vueltas[1]) f.push([k + 1, s + 1, n + 1 + k], [s + 1, n + 1 + s, n + 1 + k])
+      }
+      this.tierra(p, f, { desgaste: d, seco, luz })
+      cepas.push([x, z, R])
+    }
+    return cepas
+  }
+
+  // Macizos y matas repartidos a trechos desiguales a lo largo de un lecho.
+  macizos(filas, tonos, cepas) {
+    const [a0, b0] = filas[0], r = random(abs(round((a0[0] * 7 + b0[2] * 3) * 10)) + 17)
+    let falta = 1.2 + 2.5 * r()
+    for (let k = 1; k < filas.length; k++) {
+      const [a, b] = filas[k - 1], [c, d] = filas[k], l = hypot(c[0] - a[0], c[2] - a[2])
+      while (falta < l) {
+        const ancho = hypot(b[0] - a[0], b[2] - a[2]), u = 0.5 + (r() - 0.5) * max(0, 1 - 0.85 / ancho), t = falta / l
+        const [x, y, z] = medio3(medio3(a, c, t), medio3(b, d, t), u), q = r()
+        falta += 2.4 + 5.2 * r()
+        if (cepas.some(([X, Z, R]) => hypot(x - X, z - Z) < R * 0.7)) continue
+        if (q < 0.62) this.flores(x, y, z, 0.2 + 0.14 * r(), 0.26 + 0.14 * r(), tonos[floor(r() * tonos.length)])
+        else if (q < 0.8) this.vaso(x, y - 0.01, z, 0.5 + 0.3 * r(), { especie: 'boj' })
+        else this.mata(x, y, z, 0.26 + 0.16 * r(), { hojas: 6 })
+      }
+      falta -= l
+    }
+  }
+
   // El mismo suelo dentro de un contorno cualquiera, sin agujeros. En una
   // cuesta que no es plana, `anillos` da los contornos interiores con su cota.
-  parche(anillo, { desgaste = 0.3, seco = 0.4, orilla = 0.26, bombeo = 0.03, hunde = 0.018, troncos = [], densidad, alto, maleza, porMetro, fleco = true, paso = 2, anillos } = {}) {
-    let borde = []
+  parche(anillo, op) {
+    let { desgaste, seco, orilla = 0.26, bombeo = 0.03, hunde = 0.018, troncos = [], densidad, alto, maleza, silvestres, porMetro, fleco = true, paso = 2, anillos } = deVerano(op), borde = []
     anillo.forEach((p, k) => {
       const q = anillo[(k + 1) % anillo.length], n = max(1, ceil(hypot(q[0] - p[0], q[2] - p[2]) / paso))
       for (let j = 0; j < n; j++) borde.push(medio3(p, q, j / n))
@@ -526,13 +596,12 @@ export class Vivero {
     puntos.forEach((p, k) => {
       const canto = k < n, onda = manchaSuelo(p[0] * 0.031 + 0.2, p[2] * 0.031)
       let d = desgaste + (onda - 0.5) * 0.34 + (canto ? 0.13 : 0)
-      for (const [x, z, r] of troncos) d = max(d, 1.05 - 0.75 * max(0, hypot(p[0] - x, p[2] - z) / r - 0.35))
       w.push(d)
       luz.push(canto ? 0.76 : 1)
     })
     const final = puntos.map((p, k) => [p[0], p[1] + (k < n ? -hunde : bombeo), p[2]])
     this.tierra(final, caras, { desgaste: w, seco, luz })
-    this.hierba(final, caras, { desgaste: w, seco, densidad, alto, maleza })
+    this.hierba(final, caras, { desgaste: w, seco, densidad, alto, maleza, silvestres, cepas: this.alcorques(troncos, final, caras, w, seco) })
     if (fleco) this.fleco(borde.concat([borde[0]]).map((p, k) => {
       const q = (mal ? borde : interior)[k % n], t = min(1, 0.05 / dentro)
       return [p[0] + (q[0] - p[0]) * t, p[1] - hunde * 0.8, p[2] + (q[2] - p[2]) * t]
@@ -578,6 +647,13 @@ const matiz = ([r, g, b], f, frio = 1) => [r * f, g * f, b * f * frio]
 const medio3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 const porVertice = (q, puntos) => (Array.isArray(q) ? q : puntos.map((p, k) => (typeof q === 'function' ? q(p, k) : q)))
 
+// El juego pasa en febrero, con las lluvias. La foto dice dónde hay césped y
+// dónde se pisa; aquí reverdece. Laderas y baldíos siguen secos con `secano`.
+function deVerano({ desgaste = 0.3, seco = 0.4, secano, ...op } = {}) {
+  const cada = (q, f) => (Array.isArray(q) ? q.map(f) : typeof q === 'function' ? (...p) => f(q(...p)) : f(q))
+  return secano ? { ...op, desgaste, seco } : { ...op, desgaste: cada(desgaste, (d) => 0.1 + 0.27 * d), seco: 0.05 + 0.24 * seco }
+}
+
 // Mezcla de césped y tierra que corresponde al color con que se midió un
 // jardín: del verde regado al pardo sin riego.
 export function mezclaDe(hex) {
@@ -605,6 +681,7 @@ export function jardinEn(vivero, pt, angulo = 0) {
     // Suelo de malla propia, con su hierba suelta.
     suelo: (puntos, caras, op) => {
       const p = puntos.map(p3)
+      op = deVerano(op)
       vivero.tierra(p, caras, op)
       vivero.hierba(p, caras, op)
     },
@@ -644,7 +721,10 @@ export function tomarVerde() {
         float briznas=mix(a.r,b.r,.34),grano=mix(a.g,b.g,.4);
         float w=smoothstep(.36,.64,vColor.r+(m-.5)*1.25+(.5-briznas)*.34);
         float sequia=smoothstep(.2,.85,vColor.b*.9+(m2-.5)*.9+(b.r-.5)*.5);
-        vec3 verde=mix(vec3(.045,.052,.018),vec3(.27,.275,.112),briznas*briznas*1.2);
+        float luzHoja=briznas*briznas*1.2;
+        // Tres verdes: césped tierno, césped maduro y rodales hondos de trébol.
+        vec3 verde=mix(mix(vec3(.03,.046,.013),vec3(.208,.302,.082),luzHoja),mix(vec3(.042,.052,.016),vec3(.325,.352,.112),luzHoja),smoothstep(.3,.72,m2*.65+b.r*.35));
+        verde=mix(verde,mix(vec3(.02,.036,.012),vec3(.138,.222,.068),luzHoja),.6*smoothstep(.56,.8,m1));
         vec3 paja=mix(vec3(.085,.062,.027),vec3(.44,.345,.165),briznas*briznas*1.1);
         vec3 hierba=mix(verde,paja,sequia*.8);
         vec3 tierra=mix(vec3(.09,.06,.037),vec3(.36,.268,.18),grano)*(.82+.36*m1);
@@ -662,7 +742,7 @@ export function tomarVerde() {
       }`)
       .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
   }
-  mat.customProgramCacheKey = () => 'jardin-v1-' + lado
+  mat.customProgramCacheKey = () => 'jardin-v2-' + lado
   softenDistance(mat)
   return (compartido = mat)
 }

@@ -108,7 +108,7 @@ function parqueFlores(conjunto) {
   enMundo(conjunto, -857, -231.4, ({ P, bloqueo, plantar }) => {
     for (const x of [-8, -4, 0, 4, 8]) bloqueo(x, 0, 2.6)
     for (const [s, d, h] of [[-3, .6, 5.6], [4, -1.4, 4.6], [7, 1.6, 4.2]]) plantar(s, d, h, 'bare')
-    return (g) => { parterre(g, P([[-865, -228.4], [-856, -227.5], [-848, -227], [-846.6, -230.6], [-848, -234.2], [-857, -234.9], [-865, -235.2], [-866.6, -232]])); mastil(g, -.6, 1.8, .12); for (const [s, d] of [[-6, -2], [1.4, -2.2], [5.6, 0]]) g.verde.mata(s, .42, d, .95, { paja: true, hojas: 12 }) }
+    return (g) => { parterre(g, P([[-865, -228.4], [-856, -227.5], [-848, -227], [-846.6, -230.6], [-848, -234.2], [-857, -234.9], [-865, -235.2], [-866.6, -232]])); mastil(g, -.6, 1.8, .12); for (const [s, d] of [[-6, -2], [1.4, -2.2], [5.6, 0]]) g.verde.mata(s, .42, d, .95, { paja: 'verde', hojas: 12 }) }
   })
   // Arenero de juegos dentro de un pretil oval.
   enMundo(conjunto, -882.4, -242.8, ({ plantar }) => {

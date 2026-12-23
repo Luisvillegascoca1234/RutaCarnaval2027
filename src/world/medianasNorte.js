@@ -108,7 +108,7 @@ function tramoLaPaz(a, b, ancho, plantas, luces, { remateIni = true, remateFin =
       ]
       const mezcla = ruido(a[1])
       verde.lecho([[s0, yW, -iw], [s1, yW, -iw]], [[s0, yE, iw], [s1, yE, iw]],
-        { desgaste: 0.46 + 0.16 * mezcla, seco: 0.4 + 0.3 * ruido(a[0]), troncos: pies, maleza: 0.05 })
+        { desgaste: 0.46 + 0.16 * mezcla, seco: 0.4 + 0.3 * ruido(a[0]), troncos: pies, maleza: 0.05, flor: [0xd9b23f, 0xe2dccb, 0xc4584f] })
 
       // Muretes laterales: oeste (-d) más alto (0,58 m) y este (+d) más bajo (0,36 m),
       // paños rojizos gastados con juntas blancas finas cada ~1,35 m y remate terroso gastado.
@@ -151,7 +151,7 @@ function tramoLaPaz(a, b, ancho, plantas, luces, { remateIni = true, remateFin =
           caja((p0 + p1) * 0.5, hp + 0.02, (q0 + q1) * 0.5, l + 0.06, 0.042, 0.232, tapa, g)
           caja(p0, hp * 0.51, q0, 0.065, hp + 0.04, 0.228, claro, g)
         }
-        verde.parche(pts.map(([s, d]) => [cx + dir * 0.2 + (s - cx - dir * 0.2) * 0.86, hp - 0.035, d * 0.88]), { desgaste: 0.62, seco: 0.6, densidad: 5 })
+        verde.parche(pts.map(([s, d]) => [cx + dir * 0.2 + (s - cx - dir * 0.2) * 0.86, hp - 0.035, d * 0.88]), { desgaste: 0.4, seco: 0.6, densidad: 5 })
         verde.agave(cx + dir * 0.25, hp - 0.05, 0, 0.5)
       }
       if (remateIni) punta(0.95, -1)
@@ -374,7 +374,7 @@ function alamedaFlores(L, divisiones, arboles, luces, arbustos, puntas = [-1, 1]
           ...arbustos.filter((p) => p > t0 && p < t1).map((p) => [p, 0, 0.95]),
         ]
         verde.lecho([[t0 + 0.04, 0.225, -0.98], [t1 - 0.04, 0.225, -0.98]], [[t0 + 0.04, 0.225, 0.98], [t1 - 0.04, 0.225, 0.98]],
-          { desgaste: 0.42 + 0.22 * ruido(L + t0), seco: 0.45 + 0.35 * ruido(t0 * 3.1 + L), troncos: pies, maleza: 0.07 })
+          { desgaste: 0.42 + 0.22 * ruido(L + t0), seco: 0.45 + 0.35 * ruido(t0 * 3.1 + L), troncos: pies, maleza: 0.07, flor: ruido(t0) < 0.5 ? [0xe2dccb, 0xd9b23f] : [0xd9b23f, 0xd98a94] })
         // Juntas de losa sobre el borde de hormigón
         for (let sJ = t0 + 2.2; sJ < t1 - 0.8; sJ += 2.2) {
           caja(sJ, 0.165, 0, 0.04, 0.01, 2.48, juntaOsc)
@@ -503,7 +503,7 @@ function tramoPotosi(L, bahias, pinos = []) {
         // Cuerpo central escalonado con doble ribete blanco (observado en fotos 2018–2024)
         const lenUp = Math.min(5.6, len * 0.28)
         caja(c, hAlto * 0.5, 0, lenUp, hAlto, hw * 1.88, rojo)
-        const mezcla = { desgaste: 0.2 + 0.26 * ruido(L + i * 3.3), seco: 0.25 + 0.4 * ruido(i * 7.1 + L), maleza: 0.04 }
+        const mezcla = { desgaste: 0.2 + 0.26 * ruido(L + i * 3.3), seco: 0.25 + 0.4 * ruido(i * 7.1 + L), maleza: 0.04, flor: [[0xc4494a, 0xe2dccb], [0xd9b23f, 0xc4584f], [0xd98a94, 0xd9b23f]][i % 3] }
         const orilla = hw - 0.16, arriba = hw * 0.94 - 0.15
         for (const [s0, s1, y, d] of [[a + 0.67, c - lenUp * 0.5 - 0.08, h + 0.032, orilla], [c + lenUp * 0.5 + 0.08, b - 0.67, h + 0.032, orilla], [c - lenUp * 0.5 + 0.1, c + lenUp * 0.5 - 0.1, hAlto + 0.03, arriba]])
           verde.lecho([[s0, y, -d], [s1, y, -d]], [[s0, y, d], [s1, y, d]], mezcla)

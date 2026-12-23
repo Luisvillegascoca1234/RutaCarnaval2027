@@ -87,9 +87,12 @@ function bancoMediana({ caja }, s, d, lado) {
   for (const k of [-0.68, 0.68]) caja(s + k, 0.28, d, 0.07, 0.42, 0.42, hierro)
 }
 
+// Colores de flor de cada arriate.
+const macizo = (k) => [[0xd9b23f, 0xe2dccb], [0xc4494a, 0xd9b23f], [0xe2dccb, 0xd98a94], [0xc4584f, 0xe2dccb]][k % 4]
+
 // Tres matas de pasto juntas, algo más altas que el césped que las rodea.
 function mataCompuesta({ verde }, s, y, d, k = 0) {
-  for (const [u, v, h] of [[0, 0, 0.27], [0.2, 0.13, 0.2], [-0.18, -0.11, 0.23]]) verde.mata(s + u, y - 0.02, d + v, h + (k % 3) * 0.03, { hojas: 5, tono: k % 3 ? 0xb0b088 : 0xc0b48c })
+  for (const [u, v, h] of [[0, 0, 0.27], [0.2, 0.13, 0.2], [-0.18, -0.11, 0.23]]) verde.mata(s + u, y - 0.02, d + v, h + (k % 3) * 0.03, { hojas: 5, tono: k % 3 ? 0xa1b172 : 0xb2b777 })
 }
 
 // Remate superior fino (~5,5 cm de espesor y 25 cm de ancho) sobre un contorno de murete.
@@ -217,7 +220,7 @@ function dibujarTaludIrregular(g, a, b, m, lado, seed, conArbol = false) {
   // por donde se pisa. Cada talud lleva su propia mezcla.
   const cortes = [a, a + 0.2, a + 1.35, b - 1.35, b - 0.2, b]
   g.verde.lecho(cortes.map((s) => [s, 0.18, dExt]), cortes.map((s) => [s, 0.272, dMuro(s)]), {
-    desgaste: 0.24 + (seed % 7) * 0.035, seco: 0.3 + (seed % 5) * 0.09, orilla: 0.55, bombeo: 0.05, borde: [0.42, 0.16], maleza: 0.05,
+    desgaste: 0.24 + (seed % 7) * 0.035, seco: 0.3 + (seed % 5) * 0.09, orilla: 0.55, bombeo: 0.05, borde: [0.42, 0.16], maleza: 0.05, flor: seed % 2 ? macizo(seed) : undefined,
     troncos: conArbol ? [[(a + b) * 0.5, lado * (m - 1.65), 1.1]] : [],
   })
 }
@@ -343,7 +346,7 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
           muro: muroRojo,
           junta: muroRojo,
           llagas: juntaBlanca,
-          siembra: { desgaste: 0.2 + ((i * 5 + semillas * 3) % 7) * 0.045, seco: 0.3 + ((i * 3 + semillas) % 5) * 0.1, troncos: (i + semillas) % 2 ? [] : [[(a + b) / 2, m - 1.65, 1.1]] },
+          siembra: { desgaste: 0.2 + ((i * 5 + semillas * 3) % 7) * 0.045, seco: 0.3 + ((i * 3 + semillas) % 5) * 0.1, flor: macizo(i + semillas), troncos: (i + semillas) % 2 ? [] : [[(a + b) / 2, m - 1.65, 1.1]] },
         })
         remateContorno(g, [...fueraS, ...[...dentroS].reverse()], 0.44, true, 0.1)
         mataCompuesta(g, a + (b - a) * 0.24, 0.39, m - 1.55, i)
@@ -367,7 +370,7 @@ function medianaAjardinada(largo, ancho, { colision = true, semillas = 0, norteA
               muro: muroRojo,
               junta: muroRojo,
               llagas: juntaBlanca,
-              siembra: { desgaste: 0.24 + ((i * 4 + semillas * 5) % 7) * 0.045, seco: 0.35 + ((i + semillas * 2) % 5) * 0.09, troncos: arbolN ? [[(aN + bN) / 2, -m + 1.65, 1.1]] : [] },
+              siembra: { desgaste: 0.24 + ((i * 4 + semillas * 5) % 7) * 0.045, seco: 0.35 + ((i + semillas * 2) % 5) * 0.09, flor: macizo(i * 2 + semillas), troncos: arbolN ? [[(aN + bN) / 2, -m + 1.65, 1.1]] : [] },
             })
             remateContorno(g, [...fueraN, ...[...dentroN].reverse()], 0.44, true, 0.1)
             mataCompuesta(g, aN + (bN - aN) * 0.26, 0.39, -m + 1.55, i + 2)

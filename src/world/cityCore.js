@@ -1077,8 +1077,14 @@ export function createCityCore(scene, options = {}) {
         if (genericSlots) deferredEdges.push({ ring, i, seed0, slots: genericSlots })
       })
   }
-  for (const ring of data.parks) {
+  for (let ring of data.parks) {
     const jardin = pavimentoJardin(ring)
+    // El jardín del Colegio Bolívar acaba detrás de su verja.
+    if (ring[0][0] === -1091.24 && ring[0][1] === 1437.33)
+      ring = ring.map(([x, z]) => {
+        const d = Math.max(0, (x + 1049.97) * 0.261 - (z - 1449.48) * 0.9654 + 0.45)
+        return [x - 0.261 * d, z + 0.9654 * d]
+      })
     if (conBordillo.has(ring[0].join())) {
       const borde = [...ring].reverse()
       kerb(borde)

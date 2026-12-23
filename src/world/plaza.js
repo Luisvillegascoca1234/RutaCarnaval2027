@@ -3,6 +3,7 @@ import { baldosaPlaza } from './bordePlaza'
 import { acabadoBaldosa, acabadoPlaza, fichaAcabado } from './acabadosPlaza'
 import { isCoarse } from './gpuMemory'
 import { sample } from './path'
+import { huerto } from './jardineria'
 import { acquireTreeMaterials, plazaTrees, marketTrees, releaseTreeMaterials } from './plazaTrees'
 import {
   PLAZA_COORD,
@@ -270,24 +271,6 @@ function gardenMaterials(rand) {
       c.fillRect(x - 2, 130, 4, 20)
     }
   })
-  const leaves = texture(256, (c) => {
-    for (let i = 0; i < 145; i++) {
-      const a = rand() * TAU,
-        r = Math.sqrt(rand()) * 100
-      const x = 128 + r * sin(a),
-        y = 128 + r * cos(a)
-      const lit = 142 - Math.floor(y * 0.31) + Math.floor(rand() * 78)
-      for (let j = 0; j < 50; j++) {
-        const t = rand() * TAU,
-          d = rand() * 24,
-          v = lit + Math.floor(rand() * 58)
-        c.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'
-        c.beginPath()
-        c.ellipse(x + d * cos(t), y + d * sin(t), 2 + rand() * 4, 1 + rand() * 1.9, t, 0, TAU)
-        c.fill()
-      }
-    }
-  })
   const blades = texture(256, (c) => {
     for (let i = 0; i < 150; i++) {
       const a = rand() * TAU,
@@ -311,26 +294,6 @@ function gardenMaterials(rand) {
       c.fill()
     }
   })
-  const floral = texture(256, (c) => {
-    for (let i = 0; i < 120; i++) {
-      const a = rand() * TAU,
-        r = Math.sqrt(rand()) * 108
-      const x = 128 + r * cos(a),
-        y = 128 + r * sin(a)
-      for (let k = 0; k < 7; k++) {
-        const b = (k * TAU) / 7
-        const v = 180 + rand() * 75
-        c.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'
-        c.beginPath()
-        c.ellipse(x + 7 * cos(b), y + 7 * sin(b), 6, 4, b, 0, TAU)
-        c.fill()
-      }
-      c.fillStyle = '#fff587'
-      c.beginPath()
-      c.arc(x, y, 4, 0, TAU)
-      c.fill()
-    }
-  })
   const shadow = texture(128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
     g.addColorStop(0, '#251611b0')
@@ -341,46 +304,17 @@ function gardenMaterials(rand) {
   })
   const ao = new T.MeshBasicMaterial({ map: shadow, transparent: true, depthWrite: false })
   ao.userData.cast = false
-  const grass = texture(256, (c) => {
-    c.fillStyle = '#687b45'
-    c.fillRect(0, 0, 256, 256)
-    for (let j = 0; j < 58; j++) {
-      const x = rand() * 256,
-        y = rand() * 256,
-        size = 13 + rand() * 29
-      const g = c.createRadialGradient(x, y, 0, x, y, size)
-      g.addColorStop(0, j % 2 ? '#928453bb' : '#3e582ba9')
-      g.addColorStop(1, '#6c7c4800')
-      c.fillStyle = g
-      c.fillRect(x - size, y - size, size * 2, size * 2)
-    }
-    const blades = document.createElement('canvas')
-    blades.width = blades.height = 128
-    const bc = blades.getContext('2d')
-    for (let j = 0; j < 4625; j++) {
-      bc.fillStyle = ['#869048', '#385a34', '#b09d54', '#787c3c', '#658d4d'][Math.floor(rand() * 5)]
-      bc.fillRect(rand() * 128, rand() * 128, 1, 4)
-    }
-    const bpat = c.createPattern(blades, 'repeat')
-    if (bpat) {
-      c.fillStyle = bpat
-      c.fillRect(0, 0, 256, 256)
-    }
-  })
   const cutout = (map, alphaTest) => new T.MeshLambertMaterial({ map, alphaTest, side: T.DoubleSide })
   const ground = (map) => new T.MeshLambertMaterial({ map, side: T.DoubleSide })
   return {
     walk: acabadoBaldosa(ground(pavement)),
-    grass: ground(grass),
     fence: cutout(metal, 0.37),
-    leaves: cutout(leaves, 0.44),
     blades: cutout(blades, 0.37),
-    floral: cutout(floral, 0.41),
     ao,
   }
 }
 
-function square(root, b, rand, block, rings, treeMats) {
+function square(root, b, rand, block, rings, treeMats, verde) {
   const { box, beam, bud, at, cylinder, sphere, panel } = b
   const mats = gardenMaterials(rand)
   const shade = (x, z, w, d, y = 0.133, a = 0) =>
@@ -422,8 +356,7 @@ function square(root, b, rand, block, rings, treeMats) {
       },
     }
   }
-  const lawn = surface(mats.grass),
-    path = surface(mats.walk),
+  const path = surface(mats.walk),
     iron = surface(mats.fence)
   path.polygon(baldosaPlaza, 0.122)
   shade(FOUNTAIN[0], FOUNTAIN[1], 16.76, 16.76)
@@ -455,14 +388,13 @@ function square(root, b, rand, block, rings, treeMats) {
     }
   }
   function mass(x, z, r, tint) {
-    foliage(x, 0.395, z, r * 2.7, 0.68, 0x688634)
-    shade(x, z, r * 3.67, r * 3.06, 0.223)
-    for (let i = 0; i < 3; i++)
-      panel('flowers', mats.floral, tint, x, 0.52, z, r * 2.3, 0.55, (i * PI) / 3 + rand() * 0.23, -0.45)
-    panel('flowers', mats.floral, tint, x, 0.67, z, r * 1.88, r * 1.9, rand() * TAU, -PI / 2)
+    verde.flores(x, 0.225, z, r * 1.18, 0.34 + r * 0.28, tint, { densidad: 1.7 })
+    shade(x, z, r * 3.67, r * 3.06, 0.25)
   }
+  const pies = [...INTERIOR_TREES.map(([x, z, , tipo]) => [x, z, tipo === 'pine' ? 1.7 : 1.3]), ...YUCCAS.map(([x, z]) => [x, z, 0.8])]
   function bed(ring, openBack = false) {
-    lawn.polygon(ring, 0.215, 2.4)
+    // Césped de plaza cuidada: regado y casi sin calvas.
+    verde.parche(ring.map(([x, z]) => [x, 0.25, z]), { desgaste: 0.1 + (rings.length % 4) * 0.08, seco: 0.12 + (rings.length % 3) * 0.12, troncos: pies, silvestres: 0.02 })
     rings.push(ring)
     if (openBack) {
       for (let i = 0; i < 4; i++) rail(ring[i], ring[i + 1])
@@ -479,8 +411,9 @@ function square(root, b, rand, block, rings, treeMats) {
     bed(mp.ring)
     for (const f of mp.flowers) mass(...f)
     for (const [x, z] of mp.shrubs) {
-      foliage(x, 0.76, z, 1.29, 1.45, 0x667c37)
-      shade(x, z, 2.76, 2.38, 0.223)
+      const k = Math.sin(x * 3.7 + z * 1.9)
+      verde.recortado(x, 0.2, z, [0.64 + 0.08 * k, 1.16 + 0.16 * k, 0.62 - 0.05 * k], { especie: 'ligustro', forma: 2.2 + 0.5 * Math.abs(k), giro: k * 3 })
+      shade(x, z, 2.3, 2.1, 0.25)
     }
   }
   // 3. Four axial specialty beds (iron-fenced lawns):
@@ -522,7 +455,7 @@ function square(root, b, rand, block, rings, treeMats) {
     [5.05, 27.35],
     [4.12, 25.85],
   ]
-  each(shieldTrim, (a, d) => edge(a, d, 0.265, 0.24, 0.11, 0x8ea840))
+  each(shieldTrim, (a, d) => verde.seto([a[0], 0.21, a[1]], [d[0], 0.21, d[1]], 0.26, 0.24, { especie: 'boj' }))
   for (const [u, v, w, d, col] of [
     [5.1, 24.85, 1.35, 0.62, 0xa83a2c],
     [7.9, 24.85, 1.35, 0.62, 0xd8a832],
@@ -532,7 +465,8 @@ function square(root, b, rand, block, rings, treeMats) {
     [6.5, 27.25, 1.95, 0.46, 0xdfb135],
     [6.5, 27.72, 0.95, 0.38, 0x4b7034],
   ])
-    box(col, u, 0.255, v, w, 0.09, d)
+    if (col === 0x567736 || col === 0x4b7034) verde.recortado(u, 0.2, v, [w / 2, 0.2, d / 2], { especie: 'boj', forma: 5 })
+    else for (let i = 0, n = Math.round(w / 0.42); i < n; i++) verde.flores(u + ((i + 0.5) / n - 0.5) * w, 0.21, v, d * 0.48, 0.24, col)
   for (const [u, v, r, tint] of [
     [4.65, 24.65, 0.28, 0xc83a2e],
     [8.35, 24.65, 0.28, 0xf2ba26],
@@ -607,22 +541,6 @@ function square(root, b, rand, block, rings, treeMats) {
     })
   }
   grove.finish()
-  function foliage(x, y, z, r, h, color) {
-    for (let k = 0; k < 4; k++)
-      panel(
-        'foliage',
-        mats.leaves,
-        color,
-        x,
-        y,
-        z,
-        r,
-        h,
-        (k * PI) / 2 + rand() * 0.27,
-        k === 3 ? 1.32 : k * 0.3 - 0.45,
-        rand() * 0.3,
-      )
-  }
   function palm(x, z, h) {
     grove.yucca(x, z, h)
     for (let k = 0; k < 5; k++)
@@ -686,7 +604,6 @@ function square(root, b, rand, block, rings, treeMats) {
           box(i % 2 ? 0x3d5975 : 0x894b36, 0, 1.839 - 0.216 * i, 0.971, 0.56, 0.12, 0.018)
       })
   }
-  lawn.finish()
   iron.finish()
   path.finish()
   return grove.materials
@@ -968,7 +885,8 @@ export function createPlaza(scene, project) {
   let built = false,
     market = null,
     flow = null,
-    treeMats = null
+    treeMats = null,
+    jardin = null
   function ensureBuilt() {
     if (built) return
     built = true
@@ -977,11 +895,13 @@ export function createPlaza(scene, project) {
     const b = kit(root)
     const noop = () => {}
     treeMats = acquireTreeMaterials()
-    const materials = square(root, b, rand, noop, [], treeMats)
+    jardin = huerto(root)
+    const materials = square(root, b, rand, noop, [], treeMats, jardin.verde)
     market = marketTrees([], materials)
     marketHolder.add(market)
     monuments(b, noop)
     b.finish()
+    jardin.montar()
     flow = water(root)
     flow(0)
   }
@@ -995,6 +915,7 @@ export function createPlaza(scene, project) {
       root.visible = built && dist < 315
       marketHolder.visible = built && marketDist < 288
       if (built && dist < 95) flow(time)
+      jardin?.acercar(dist - 30)
     },
     dispose() {
       scene.remove(root, marketHolder)
@@ -1011,10 +932,11 @@ export function createPlaza(scene, project) {
         })
       geometries.forEach((g) => g.dispose())
       materials.forEach((m) => {
-        if (m.userData?.sharedTree) return
+        if (m.userData?.sharedTree || m.userData?.suelo) return
         m.map?.dispose()
         m.dispose()
       })
+      jardin.soltar()
       releaseTreeMaterials(treeMats)
       treeMats = null
     },

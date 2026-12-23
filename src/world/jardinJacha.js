@@ -493,7 +493,7 @@ export function medianVillarroel({ box, round, verde }, block) {
     const z = -10.4 + 0.82 * i + 0.3 * sin(i * 5.3), ancho = 1.9 * Math.sqrt(Math.max(0.2, 1 - Math.max(0, abs(z) - 8.6) / 3)), x = ancho * sin(i * 2.4)
     if (i % 4 === 0) verde.recortado(x, 0.36, z, [0.62, 0.85, 0.6], { especie: 'ligustro' })
     else if (i % 4 === 2) verde.flores(x, 0.37, z, 0.5, 0.45, [0xd9b23f, 0xc4584f, 0xe3dccb][i % 3])
-    else if (i % 5 === 1) verde.mata(x, 0.37, z, 0.62, { paja: true })
+    else if (i % 5 === 1) verde.mata(x, 0.37, z, 0.62, { paja: 'verde' })
     else verde.vaso(x, 0.36, z, 0.8 + 0.45 * abs(sin(i * 1.9)))
   }
   for (let j = -8; j <= 8; j += 2) block(0, j, 3.071)

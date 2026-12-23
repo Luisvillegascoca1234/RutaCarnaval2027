@@ -65,7 +65,7 @@ function jardinera({paño,verde},a,b,cota,d,i){
     const s=a+.33+k*.751
     if(s>b-.27)break
     const y=cota-terreno(s)+.42,t=d+.117*Math.cos(k+i)
-    if((i+k)%3===0)verde.mata(s,y,t,.42,{paja:i%2>0})
+    if((i+k)%3===0)verde.mata(s,y,t,.42,{paja:i%2>0&&'verde'})
     else if((i+k)%3===1)verde.vaso(s,y,t,.5+.08*(k%3))
     else verde.flores(s,y,t,.22,.32,i%2?0xd9b23f:0xc4494a)
   }

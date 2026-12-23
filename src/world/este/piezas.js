@@ -138,7 +138,7 @@ export const rotonda = (radio) => (obstaculo) => {
     verde.suelo(pts, caras, { desgaste: pts.map((_, i) => anillos[Math.floor(i / n)][2]), seco: .75, maleza: .08 })
     for (let i = 0; i < 16; i++) {
       const a = i * 2.4, r = .5 + (i * 7 % 16) / 16 * 2.1
-      verde.mata(Math.cos(a) * r, 1.06 - r * r * .055, Math.sin(a) * r, .24 + i % 4 * .05, { paja: i % 3 === 0, hojas: 6 })
+      verde.mata(Math.cos(a) * r, 1.06 - r * r * .055, Math.sin(a) * r, .24 + i % 4 * .05, { paja: i % 3 === 0 && 'verde', hojas: 6 })
     }
   }
 }

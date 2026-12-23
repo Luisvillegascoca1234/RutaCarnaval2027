@@ -55,7 +55,7 @@ function jardinera(g, a, b, verde) {
     // El fondo es tierra seca; lo verde aparece a rodales y nunca igual.
     g.verde.lecho([[p, .61, eje - medio + .1], [f, .61, eje - medio + .1]], [[p, .61, eje + medio - .1], [f, .61, eje + medio - .1]], { desgaste: .86 - .42 * verde * (.6 + .8 * r()), seco: .6 + .3 * r(), maleza: .05 })
   }
-  for (let s = a + 1.2; s < b - 1; s += 1.1 + r() * 2.4) if (r() < verde) g.verde.mata(s, .61, eje + (r() - .5) * 1.1, .2 + r() * .26, { paja: r() < .5, hojas: 5 })
+  for (let s = a + 1.2; s < b - 1; s += 1.1 + r() * 2.4) if (r() < verde) g.verde.mata(s, .61, eje + (r() - .5) * 1.1, .2 + r() * .26, { paja: r() < .5 && 'verde', hojas: 5 })
   for (let s = a + 4 + r() * 9; s < b - 3; s += 13 + r() * 14) g.verde.vaso(s, .59, eje, .95 + r() * .5, { ralo: .3 * r() })
 }
 function cordon({ caja, paño }, a, b) {

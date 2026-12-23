@@ -26,7 +26,7 @@ export function jardineraGradas(conjunto) {
       tubo(x, 1, 0, .11, 1.3, 0x6d5a46); for (const [a, b, c] of [[-.45, 1.75, .3], [.4, 1.8, -.25], [.1, 1.7, .5]]) tubo(x + a * .5, b - .25, c * .5, .06, .8, 0x6d5a46)
       for (let i = 0; i < 74; i++) { const t = azar(i) * 6.283, r = 1.55 * Math.sqrt(azar(i + 60)), y = 1.7 + 1.5 * azar(i + 120) * (1 - r * .3); globo(x + Math.cos(t) * r * 1.15, y, Math.sin(t) * r, .22 + .18 * azar(i + 180), [0x3f5a33, 0x4c6a3b, 0x36502d, 0x587443][i % 4], .16 + .1 * azar(i + 240)) }
       for (const [k, h] of [[2, 2.1], [4, 1.6], [5, 2.4]]) { const s = inicio + (k + .55) * tramo; plantas.recortado(s, .44, -.1, [.5, h, .5], { especie: 'cipres', forma: 1.7 }) }
-      for (let i = 0; i < 26; i++) { const s = inicio + tramo + azar(i + 300) * (n - 1.3) * tramo; const d = -.75 + 1.3 * azar(i + 340); i % 3 ? plantas.mata(s, .47, d, .22 + .25 * azar(i + 380), { paja: i % 2 > 0 }) : plantas.vaso(s, .46, d, .45 + .4 * azar(i + 380)) }
+      for (let i = 0; i < 26; i++) { const s = inicio + tramo + azar(i + 300) * (n - 1.3) * tramo; const d = -.75 + 1.3 * azar(i + 340); i % 3 ? plantas.mata(s, .47, d, .22 + .25 * azar(i + 380), { paja: i % 2 > 0 && 'verde' }) : plantas.vaso(s, .46, d, .45 + .4 * azar(i + 380)) }
     }
   })
 }

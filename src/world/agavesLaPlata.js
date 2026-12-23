@@ -31,7 +31,7 @@ export function jardinPlata(g){
     const a=borde[i-1],b=borde[i],h=b[2]
     sillares(g,a,b,9.71,h,3557+i,false,.342)
     pretil(g,[a[0]-.137,h+.041,a[1]],[b[0]-.137,h+.041,b[1]],.298,.108,gris)
-    g.verde.lecho([[a[0]-.28,h+.03,a[1]],[b[0]-.28,h+.03,b[1]]],[[a[0]-3.2,h+.03,a[1]],[b[0]-3.2,h+.03,b[1]]],{desgaste:.7,seco:.85,maleza:.1,hunde:.01})
+    g.verde.lecho([[a[0]-.28,h+.03,a[1]],[b[0]-.28,h+.03,b[1]]],[[a[0]-3.2,h+.03,a[1]],[b[0]-3.2,h+.03,b[1]]],{desgaste:.7,seco:.85,maleza:.1,hunde:.01,secano:true})
     const n=Math.ceil((b[1]-a[1])/.956)
     if(i<=5)for(let j=0;j<n;j++){
       const t=(j+.533)/n

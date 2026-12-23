@@ -66,7 +66,7 @@ export function escalinataPetot(conjunto) {
           plantas.lecho([[s + .1, y + .02, d0 + .02], [s + 4.05, y + .02, d0 + .02]], [[s + .1, y + .02, d1 - .02], [s + 4.05, y + .02, d1 - .02]], { desgaste: k % 3 === 2 ? .72 : .26 + .1 * (k % 4), seco: k % 3 === 2 ? .8 : .45, maleza: .04 })
           caja(s, (y + b) / 2, m, .22, y - b + .1, l, k % 4 === 1 ? 0x9fbf9f : blanca)
           viga([s, y + .75, d0], [s, y + .75, d1], .06, blanca); for (let d = d0 + .3; d < d1; d += .9) tubo(s, y + .4, d, .03, .75, blanca)
-          for (let i = 0; i < 3; i++) { const q = k * 5 + i + d0; const p = [s + .9 + 2.4 * azar(q), y, d0 + .4 + (l - .8) * azar(q + 7)], h = .55 + .8 * azar(q + 9); i === 1 ? plantas.mata(...p, h * .8, { paja: true }) : plantas.vaso(...p, h) }
+          for (let i = 0; i < 3; i++) { const q = k * 5 + i + d0; const p = [s + .9 + 2.4 * azar(q), y, d0 + .4 + (l - .8) * azar(q + 7)], h = .55 + .8 * azar(q + 9); i === 1 ? plantas.mata(...p, h * .8, { paja: 'verde' }) : plantas.vaso(...p, h) }
         }
       }
       // Dos árboles de copa oscura que dan sombra a los primeros bancales.

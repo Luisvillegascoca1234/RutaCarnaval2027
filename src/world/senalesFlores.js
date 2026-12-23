@@ -116,7 +116,7 @@ export function alamedasFlores(conjunto){
       }
       for(const [a,b] of tramos){
         const c=(a+b)/2,f=b-a
-        verde.lecho([[a,.235,-.98],[b,.235,-.98]],[[a,.235,.98],[b,.235,.98]],{desgaste:.4+.12*(a%3),seco:.5+.1*(b%4),maleza:.05,troncos:arboles.map(s=>[s,0,1.1])})
+        verde.lecho([[a,.235,-.98],[b,.235,-.98]],[[a,.235,.98],[b,.235,.98]],{desgaste:.4+.12*(a%3),seco:.5+.1*(b%4),maleza:.05,flor:[0xd9b23f,0xe2dccb,0xc4584f],troncos:arboles.map(s=>[s,0,1.1])})
         for(const k of lados){
           const d=k*1.021
           caja(c,.226,d,f,.177,.111,claro)

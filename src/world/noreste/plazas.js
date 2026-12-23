@@ -195,7 +195,7 @@ function parqueLongitudinal(conjunto) {
         cordon(g, o, .55, 2, .26)
         sembrar(g, o.slice(0, 7), .61, { desgaste: .4, seco: .6, maleza: .05 })
         for (let s = -14.5, i = 0; s < 15; s += 2.7 + .9 * sin(i * 2.3 + k), i++) {
-          if (i % 4 === 1) g.verde.mata(s, .61, k * 4.6, .5, { paja: true })
+          if (i % 4 === 1) g.verde.mata(s, .61, k * 4.6, .5, { paja: 'verde' })
           else if (i % 3) g.verde.vaso(s, .59, k * (4.6 + .3 * sin(i * 3)), .75 + .4 * Math.abs(sin(i * 1.7 + k)))
           else g.verde.recortado(s, .59, k * 4.7, [.5, .8, .48], { especie: 'ligustro' })
         }
@@ -388,7 +388,7 @@ function medianaJardin(conjunto) {
         g.caja((a + c) / 2, .14, (b + d) / 2, L + .1, .2, .14, 0xcfc8ba, giro); g.caja((a + c) / 2, .52, (b + d) / 2, L, .035, .03, 0xe9e7df, giro)
         for (let k = 0; k < n; k++) g.caja(a + (c - a) * k / n, .42, b + (d - b) * k / n, .035, .4, .03, k % 6 ? 0xe9e7df : 0xd9803a, giro)
       }
-      g.verde.mata(8.7, .2, 2.6, .85, { paja: true }); g.verde.vaso(-6.2, .18, -1.5, .9)
+      g.verde.mata(8.7, .2, 2.6, .85, { paja: 'verde' }); g.verde.vaso(-6.2, .18, -1.5, .9)
     }
   })
 }
