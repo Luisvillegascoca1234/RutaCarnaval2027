@@ -1,5 +1,6 @@
+import { alzado } from './alzado'
 import { alero, casas, cintas, plantaCasa } from './carpinteria'
-import { plantaBaja, banderola } from './localesCentro'
+import { menudoLocales, plantaBaja, banderola } from './localesCentro'
 import { senalesFlores } from './senalesFlores'
 import { relieveVanos } from './relieveVanos'
 import { createRetryTracker } from './chunkLoader'
@@ -213,15 +214,48 @@ function accesorios(g) {
   if (!p.sinPlaca && p.derecha && W > 2.73) placa(g, W - 0.896, p.calle)
 }
 
-// Lo menudo de una fachada (tercer nivel de cityCore.js): el que trae su
-// estilo o el relieve de los vanos que dejó pelados: el género de las tiendas en
-// toda la ciudad y además puertas y cortinas al sur de Bolívar.
+// Lo menudo de una fachada (tercer nivel de cityCore.js): las puertas y tiendas
+// de su planta baja común, lo que traiga su estilo y el relieve de los vanos que
+// ella dibujó pelados: el género en toda la ciudad, y además puertas y cortinas
+// al sur de Bolívar.
 const otros = new Set(['noreste', 'este', 'oeste'])
 export function menudoCentro(g) {
-  const { estilo } = g.p, propio = singulares[estilo]?.menudo
-  const comun = () => !otros.has(styleToChunk[estilo]) && relieveVanos(g, calleCentro, g.w.z <= 1389 + (g.w.x + 581) * 0.29)
-  if (propio) propio(g, comun)
+  const { p, w } = g, especial = singulares[p.estilo]
+  const comun = () => {
+    if (!especial) return comunes(g, true, true)
+    soloLocales(g, especial)
+    if (!otros.has(styleToChunk[p.estilo])) relieveVanos(g, calleCentro, w.z <= 1389 + (w.x + 581) * 0.29)
+  }
+  if (especial?.menudo) especial.menudo(g, comun)
   else comun()
+}
+const plantaBase = ({ p, H }) => p.base || Math.min(H - 0.31, H < 6.2 ? 3.692 : antiguo.has(p.estilo) ? 3.826 : 3.511)
+// Planta baja de una casa corriente. cerca: sólo su nivel menudo.
+function comunes(g, detalle, cerca) {
+  const { p } = g, base = plantaBase(g)
+  if (p.locales.length) cerca ? menudoLocales(g, p.locales, base) : plantaBaja(g, detalle, p.locales, base)
+  else if (!p.ciego && !['tapial', 'galpon'].includes(p.estilo)) plantaCasa(g, detalle, base, cerca)
+}
+// Una fachada singular repite aquí su dibujo sin dejar nada en el lote, salvo
+// mientras pasa por `plantaBaja` o `plantaCasa`, que abren la boca.
+const nada = () => {}
+const mudo = { quad: nada, box: nada, model: nada }
+function soloLocales({ w, models }, especial) {
+  const cierra = () => Object.assign(models, { quad: nada, box: nada, model: nada, sinSombra: nada })
+  const abre = () => ['quad', 'box', 'model', 'sinSombra', 'boca'].forEach((k) => delete models[k])
+  const boca = (dibuja) => {
+    abre()
+    dibuja()
+    cierra()
+    models.boca = boca
+  }
+  models.boca = boca
+  cierra()
+  try {
+    especial(alzado(w, models, mudo), true)
+  } finally {
+    abre()
+  }
 }
 
 export function calleCentro(g, detalle) {
@@ -230,9 +264,8 @@ export function calleCentro(g, detalle) {
   if (!detalle) muro(g)
   if (especial) especial(g, detalle)
   else {
-    const base = p.base || Math.min(H - 0.31, H < 6.2 ? 3.692 : antiguo.has(p.estilo) ? 3.826 : 3.511)
-    if (p.locales.length) plantaBaja(g, detalle, p.locales, base)
-    else if (!p.ciego && !['tapial', 'galpon'].includes(p.estilo)) plantaCasa(g, detalle, base)
+    const base = plantaBase(g)
+    comunes(g, detalle)
     if (H - base > 1.8 && !['tapial', 'galpon', 'taller'].includes(p.estilo)) {
       if (albañileria.has(p.estilo)) cintas(g, detalle, base)
       else casas(g, detalle, base)

@@ -1,4 +1,5 @@
 import { CHAPA, HIERRO, MADERA, MOLDURA } from './materia'
+import { hoja, hojaCerca, hojaLejos } from './puertasCentro'
 
 const hierro=HIERRO|0x383937, cal=0xf5eddb, sombra=0x3b3431, cedro=0x704333
 const lados=[-1,1]
@@ -78,7 +79,9 @@ function rejas(g,x,y,b,h) {
   for(const s of lados)panel(x,y+s*h*.312,.146,b,.031,hierro)
 }
 
-export function plantaCasa(g,detalle,h=3.4){
+// Vanos de una casa sin tiendas. cerca: el tercer nivel, sólo las hojas.
+export function plantaCasa(g,detalle,h=3.4,cerca=false){
+  if(g.models.boca)return g.models.boca(()=>plantaCasa(g,true,h,true))
   const {W,p,w,panel,frame,box,arch}=g
   const estilo=p.estilo
   const marco=perfil(p.marco || [cedro,0x543937,0x473e35,0x525e5c,0x773e33][w.seed%5])
@@ -91,10 +94,14 @@ export function plantaCasa(g,detalle,h=3.4){
     const b=Math.min(paso-.524,principal?(arcos?2.81:2.18):puerta?1.34:1.45)
     const alto=Math.min(h-.228,puerta?(arcos?2.803:2.81):1.582)
     const y=puerta?.157+alto*.5:1.924
+    if(cerca){
+      if(puerta)hojaCerca(g,hoja(w,i,principal?'porton':'madera'),x,.157,b,alto,.055)
+      continue
+    }
     if(puerta) {
       if(!detalle) {
         panel(x,y,.018,b+.074,alto+.079,sombra)
-        panel(x,y,.043,b,alto,0xffffff,principal?'porton':'madera')
+        hojaLejos(g,hoja(w,i,principal?'porton':'madera'),x,y,b,alto,.043)
         if(arcos)arch(x,y+alto*.5,.161,b*.5,principal?.841:.576,.175,yeso(0xcebc9f),marco,13)
       }else{
         frame(x,y,.159,b,alto,arcos?yeso(0xd3c6af):marco,arcos?.166:.056,.146)
