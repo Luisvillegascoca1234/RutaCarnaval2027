@@ -19,7 +19,6 @@ export const cochabambaOeste = [
     ], {
       aparcar: [14.5, 29.0, 44.5, 62.0],
       postes: [4.2, 34.5, 68.0],
-      baldosas: true,
     }),
     // Acera sur (Oeste → Este: La Plata → Soria Galvarro)
     acera(-845.72, 905.12, [

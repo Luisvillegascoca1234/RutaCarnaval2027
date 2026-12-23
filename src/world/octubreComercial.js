@@ -15,7 +15,7 @@ export const octubreComercial=[
       casa(5.842,'regalo',4.524,0xe6a4ac,[],{roof:'tile'}),
       casa(12.416,'murgas',5.019,0xd4be9d,[],bajo),
       casa(9.891,'internetCeleste',9.581,'cielo',[local('FOTOCOPIAS','libros','verde'),puerta(),local('INTERNET','celulares','rojo',{vertical:'INTERNET'})],azul),
-    ],{postes:[10.29,32.118,78.57],sinSenal:true,baldosas:true}),
+    ],{postes:[10.29,32.118,78.57],sinSenal:true}),
     acera(-653.67,958.2,[
       casa(7.48,'vanitys',4.229,'cal',[],{...plano,customRoof:true,sinPlaca:true}),
       casa(8.76,'vidriosDeCaro',11.311,0xbe9c81,[],plano),
@@ -25,7 +25,7 @@ export const octubreComercial=[
       casa(10.99,'farmaciaSocavon',8.248,'humo',[],{plainRoof:true}),
       casa(11.351,'arcosCochabamba',9.161,'cal',[],{plainRoof:true}),
       casa(4.426,'madisonCochabamba',11.601,0xe0d4c5,[],{...plano,sinPlaca:true}),
-    ],{alBorde:true,aparcar:[18.48,26.14,32.13,44.87,67.42],postes:[],baldosas:true,macetas:[15.4,20.2,24.4,29.22,35.12,40.3,47.66,55.147,62.38,72.56],semaforo:'fin'})),
+    ],{alBorde:true,aparcar:[18.48,26.14,32.13,44.87,67.42],postes:[],macetas:[15.4,20.2,24.4,29.22,35.12,40.3,47.66,55.147,62.38,72.56],semaforo:'fin'})),
   ...cuadra('COCHABAMBA',soria,seis,
     acera(-668.73,953.32,[
       casa(6.65,'adobe',4.616,0x3c7a38,[local('SELLOS DE GOMA','libros','negro',{vertical:'SELLOS DE GOMA'}),puerta('madera')],{zocalo:0x8e2d24}),
@@ -37,7 +37,7 @@ export const octubreComercial=[
       casa(9.451,'construccion',12.396,'cemento',[porton(0x827261),cortina(0x755745),puerta('porton')]),
       casa(12.76,'copiasCochabamba',4.832,'marfil',[],{roof:'zinc'}),
       casa(9.443,'internetCeleste',9.581,0x5e86a8,[puerta('porton'),local('PLOTTER','afiches','rojo')],azul),
-    ],{postes:[7.33,25.857,52.74],baldosas:'damero',aparcar:[15.48,22.414,36.72,43.91,52.741,61.14,67.27]}),
+    ],{postes:[7.33,25.857,52.74],aparcar:[15.48,22.414,36.72,43.91,52.741,61.14,67.27]}),
     acera(-751.41,937.49,[
       casa(17.119,'torreCochabamba',25.91,'gris',[],{principal:true,plainRoof:true,fondo:12.15}),
       casa(13.623,'adobe',4.657,'cal',[puerta('madera'),local('FARMACIA','botica','verde',{bandera:'FARMACIA'}),puerta(),cortina(0x963c3c)],{marco:0x762e2f,zocalo:0xac6962}),
@@ -99,7 +99,7 @@ export const octubreComercial=[
       casa(4.223,'patioDePenas',3.382,0xbd704d,[],{...plano,customBlock:true,muroHasta:0}),
       casa(6.799,'restaurantePenas',10.327,0xeec8a6,[],{...plano,ladrilloVisto:true}),
       casa(9.361,'naranjaCaro',8.284,0xd98146,[],{plainRoof:true}),
-    ],{postes:[2.311,28.294,55.76],sinSenal:true,baldosas:true,semaforo:'fin',frenteCruce:true,aparcar:[]}),
+    ],{postes:[2.311,28.294,55.76],sinSenal:true,semaforo:'fin',frenteCruce:true,aparcar:[]}),
     acera(-618.51,867.42,[
       casa(14.631,'blancaMontecinos',5.767,'cal',[cortina(),local('SALTEÑAS','porton','oro',{bandera:'SALTEÑAS'}),puerta(),puerta('madera')],{ejes:4,plainRoof:true}),
       casa(4.976,'ventanaClavada',5.429,0xe0d7c5,[],bajo),
@@ -107,7 +107,7 @@ export const octubreComercial=[
       casa(8.819,'opticoCentral',7.914,0xe8dfd1,[],plano),
       casa(8.966,'laLicorera',5.223,'cal',[],bajo),
       casa(18.569,'ypfb',11.238,0xe5c495,[],{plainRoof:true,alturaPlaca:3.087}),
-    ],{aparcar:[7.546,16.351,22.318,45.223],baldosas:true,postes:[1.32,56.713]})),
+    ],{aparcar:[7.546,16.351,22.318,45.223],postes:[1.32,56.713]})),
   ...cuadra(soria,'CARO','COCHABAMBA',
     acera(-732.23,838.74,[
       casa(9.684,'alfredos',8.874,0xe88d77,[local('ELEGANCIA TOTAL','ropa','azul'),puerta('porton')],{plainRoof:true}),

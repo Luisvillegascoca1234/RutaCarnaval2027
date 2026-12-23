@@ -27,6 +27,6 @@ export const ballivian=cuadra('BALLIVIÁN','POTOSÍ','PAGADOR',
     casa(19.55,'tapiaFni',4.552,0xe5decd,[],{...cerrado,fondo:1.034,customRoof:true}),
     casa(28.76,'anexoFni',6.517,0xe1ceae,[],{...cerrado,roof:'zinc',fondo:11.768}),
     {...fniBallivian(36.66),color:0xf2edde,fondo:11.588,sinBajante:true},
-  ],{ensanche:.66,baldosas:'facultad',postes:[16.315,47.265,75.321,105.188,129.284],
+  ],{ensanche:.66,postes:[16.315,47.265,75.321,105.188,129.284],
     aparcar:[21.5,28.12,35.758,58.162,82.765,92.73],arboles:[39.38,50.919,59.631],poda:true})
 )

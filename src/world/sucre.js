@@ -48,7 +48,7 @@ export const sucre=[
       casa(12.1,'sillares',9.73,'damasco',[cortina(),cortina(),cortina()],{moldura:0xf5ead3}),
       casa(16.4,'adobe',4.56,'ocre',[puerta(),local('MUEBLERÍA TERCEROS','malla','azul'),puerta('porton'),local('','abarrotes')],{roof:'zinc'}),
       casa(15.7,'casona',8.77,0xd8a24f,[],{ejes:4,marco:0x553427,zocalo:0x735f54}),
-    ],{aparcar:[10.3,17.2,24.4,31.2,37.7,51.6,69.4,84.1,90.4,105.9,113.3],baldosas:true}),
+    ],{aparcar:[10.3,17.2,24.4,31.2,37.7,51.6,69.4,84.1,90.4,105.9,113.3]}),
     acera(-731.4,1444.08,[
       casa(12.5,'atenasSucrePotosi',7.37,0x9c938e,[],{plainRoof:true,alturaPlaca:3.028}),
       casa(10.2,'cinta',7.47,'blanco',[porton(0xd9d6c7),pasaje('CROWN','verde'),porton(0xccc7b8)],{marco:0xede7da,azulejos:true,zocalo:0xdac4a9}),

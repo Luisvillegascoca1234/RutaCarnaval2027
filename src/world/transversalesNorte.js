@@ -42,7 +42,7 @@ export const transversalesNorte=[
       casa(14.115,'pilastrasCaro',9.094,0xd6b188,[],{plainRoof:true,roof:'zinc',sinBajante:true}),
       casa(12.419,'aguamarinaCaro',6.992,0xabc1b4,[],{plainRoof:true,roof:'zinc',sinBajante:true}),
       casa(25.144,'mueblesRios',8.235,0xb7ab93,[],{plainRoof:true,sinBajante:true}),
-    ],{postes:[.986,32.854,58.424],baldosas:'damero',aparcar:[8.1,16.2,26.9,42.6,51.9,59.3,66.9,74.2]}),
+    ],{postes:[.986,32.854,58.424],aparcar:[8.1,16.2,26.9,42.6,51.9,59.3,66.9,74.2]}),
     acera(-557.86,898.91,[
       casa(13.777,'tapiaCaro',4.927,0xcabea2,[],{customRoof:true,plainRoof:true,sinBajante:true}),
       casa(9.717,'tapiaDesgranada',4.917,0xb6a485,[],{roof:'zinc',plainRoof:true,sinBajante:true}),
@@ -124,7 +124,7 @@ export const transversalesNorte=[
       casa(13.6,'mirador',10.24,'cal',[cortina(),pasaje('CONSULTORIO','agua'),porton(0x9e6a4f)],{marco:0xa47f57}),
       casa(12.5,'oficinas',11.22,'humo',[local('','oficina'),puerta(),local('','oficina')]),
       casa(18.3,'esquinaVerde',4.48,'salvia'),
-    ],{baldosas:true,aparcar:[10.9,21.6,31.6,60.7,70.1],postes:[16.6,38.64,69.52]})),
+    ],{aparcar:[10.9,21.6,31.6,60.7,70.1],postes:[16.6,38.64,69.52]})),
   ...cuadra('AYACUCHO',pag,vel,
     acera(-432.89,1137.05,[
       casa(16.7,'andesPagador',11.12,'crema',[],{plainRoof:true,sinBajante:true}),
@@ -142,7 +142,7 @@ export const transversalesNorte=[
       casa(8.1,'taller',4.28,'cemento',[local('CERÁMICA','ferreteria','verde',{muestras:true,bandera:'CERÁMICA'}),puerta()]),
       casa(15.3,'balconCorrido',11.48,'rosa',[puerta(),local('CERABOL','ferreteria','azul',{muestras:true,parte:1.8}),puerta('porton')],{marco:0x925a3c}),
       casa(8.4,'adobe',4.19,'cal',[local('COPIA DE LLAVES','ferreteria','blanco',{bandera:'LLAVES'}),puerta()],{zocalo:0x2e7286}),
-    ],{baldosas:true,semaforo:'fin',aparcar:[]})),
+    ],{semaforo:'fin',aparcar:[]})),
   // Últimos retornos antes de la 6 de Agosto. Los tres paños de
   // la avenida siguen usando las fachadas y comercios de la ruta.
   ...cuadra('MONTESINOS',vel,'6 DE AGOSTO',
@@ -178,7 +178,7 @@ export const transversalesNorte=[
       casa(16.5,'talleresHerrera',14.56,'ladrillo',[local('','ferreteria'),cortina(),puerta('malla'),local('','repuestos')],{plainRoof:true}),
       casa(13.6,'cinta',7.91,'gris',[cortina(),local('BON BAR','gastronomia','negro',{bandera:'BON BAR'}),puerta()]),
       casa(13.7,'galeria',18.73,'cal',[puerta('malla'),local('','oficina'),puerta()]),
-    ],{eje:8.3,retorno:'fin',conservar:3,postes:[7.4,41.3],aparcar:[9,16.3,22.9,39.4,46.4],baldosas:true}),
+    ],{eje:8.3,retorno:'fin',conservar:3,postes:[7.4,41.3],aparcar:[9,16.3,22.9,39.4,46.4]}),
     acera(-390.72,1046.71,[
       casa(25.2,'talleresHerrera',17.42,'ladrillo',[cortina(),local('','ferreteria','gris',{muestras:true}),puerta(),local('','ferreteria'),cortina(),local('','ferreteria','gris',{muestras:true})],{plainRoof:true}),
       casa(12.2,'mirador',10.54,'arena',[puerta(),porton(0x633737),cortina()]),

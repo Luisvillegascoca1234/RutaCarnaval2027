@@ -1,5 +1,5 @@
 // Aceras del resto de la ciudad que no son el cemento corriente, medidas en el bordillo del
-// juego y vistas a pie de calle (fuentes-pisos-ciudad.md). De 870 lados vistos, 765 son cemento.
+// juego y vistas a pie de calle. De 870 lados vistos, 765 son cemento.
 import { ADOQUIN, AJEDREZ, AMARILLA, CEMENTO, LAJA, LOSETA, RECUADRO } from './tipos'
 
 const tierra = 0x8f8270

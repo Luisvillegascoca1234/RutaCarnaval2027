@@ -30,7 +30,7 @@ export const pagadorEstacion=[
       fniBallivian(38.65),
       casa(13.66,'portadaFni',7.561,0xe7d4ad,[],{...patio,sinPlaca:true}),
       {...fniBallivian(19.74),alaSur:true},
-    ],{...extremo,ensanche:1.617,baldosas:'damero',postes:[2.83,29.16,54.5],
+    ],{...extremo,ensanche:1.617,postes:[2.83,29.16,54.5],
       arboles:[.958,6.09,14.592,18.949,22.47,27.23,32.6,37.154,56.2,62.1,67.8],poda:true}),
     acera(-687.11,1828.55,[
       esquinaGris(25.578),
@@ -54,7 +54,7 @@ export const pagadorEstacion=[
       casa(8.564,'ladrillo',11.013,'ladrillo',[cortina(),puerta(),local('','abarrotes')],{...plano,marco:0x924642}),
       casa(8.948,'tapial',4.683,'arena',[porton(0x80473b)],{zocalo:0xa79686}),
       casa(9.915,'muroTigoVelasco',4.227,0xb2ac96,[],plano),
-    ],{baldosas:true,postes:[2.613,28.367,52.261],aparcar:[],sombrillas:[62.43]})),
+    ],{postes:[2.613,28.367,52.261],aparcar:[],sombrillas:[62.43]})),
   // La primera pared acompaña el patio y no tiene eje de calzada.
   ...cuadra(vel,ald,ball,
     acera(-603.66,1692.06,[

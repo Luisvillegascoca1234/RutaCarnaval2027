@@ -82,5 +82,5 @@ export const murguia=[
       casa(12.1,'taller',4.33,'arena',[puerta(),local('','telas','naranja',{toldo:'liso'}),porton(0x92554b)],{sillas:true}),
       casa(9.3,'tapial',4.12,'cal',[porton(0x656c6a),puerta()]),
       casa(14.1,'oficinas',11.43,'blanco',[puerta(),puerta('malla'),puerta('malla')],{sillas:true,marco:0x385a7a,alero:0x365a74}),
-    ],{aparcar:[6.5,13.6,21.6,28.2,34.3,55.3],semaforo:'inicio',baldosas:'damero'})),
+    ],{aparcar:[6.5,13.6,21.6,28.2,34.3,55.3],semaforo:'inicio'})),
 ]

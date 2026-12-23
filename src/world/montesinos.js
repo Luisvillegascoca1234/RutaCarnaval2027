@@ -15,7 +15,7 @@ export const montesinos=[
       casa(4.246,'ortunoDental',14.664,0x9fa3aa,[],{...plano,sinBajante:true,sinPlaca:true}),
       casa(10.591,'confort',14.664,0x9ab6c2,[puerta('malla'),pasaje(),local('','optica'),puerta('porton')],plano),
       casa(11.711,'juanMendoza',14.722,0xe7cfae,[],{...plano,alturaPlaca:3.18}),
-    ],{postes:[5.822,29.773,53.173],macetas:[8.4,16.22,21.93,26.15,36.36,41.24,46.97,51.61,56.232,61,70.12,74.333],baldosas:'damero',aparcar:[],semaforo:'fin'}),
+    ],{postes:[5.822,29.773,53.173],macetas:[8.4,16.22,21.93,26.15,36.36,41.24,46.97,51.61,56.232,61,70.12,74.333],aparcar:[],semaforo:'fin'}),
     acera(-593.66,791.2,[
       casa(11.73,'premier',8.717,0xb7aca0,[],{...plano,roof:'zinc'}),
       casa(4.236,'casaDelFarol',4.379,0xe2c8be,[],{...plano,customRoof:true,sinBajante:true}),
@@ -28,14 +28,14 @@ export const montesinos=[
       casa(7.615,'lonaAzul',4.181,'humo',[puerta('malla'),puerta()],plano),
       casa(9.545,'sillarConFlores',11.231,0xe7dec9,[],{...plano,sinBajante:true}),
       casa(17.022,'sanAndres',8.781,0xe9a392,[],{...plano,alturaPlaca:3.197}),
-    ],{postes:[1.268,30.73,72.01],baldosas:true,aparcar:[9.33,20.98,34.716,58.24,64.616,71.91],sombrillas:[78.53],conos:[74.724]})),
+    ],{postes:[1.268,30.73,72.01],aparcar:[9.33,20.98,34.716,58.24,64.616,71.91],sombrillas:[78.53],conos:[74.724]})),
   ...cuadra(monte,'LA PAZ',seis,
     acera(-608.58,785.7,[
       casa(5.993,'muroMontesinos',4.786,0xbdac97,[],{plainRoof:true,sinBajante:true,sinPlaca:true}),
       casa(7.351,'bisuteriaCumali',10.629,0xab5e43,[],{...plano,sinBajante:true,sinPlaca:true}),
       casa(8.069,'triskelMontesinos',13.514,0xbb8e88,[],{...plano,sinBajante:true,sinPlaca:true}),
       casa(14.198,'juanMendoza',14.722,0xe7cfae,[],plano),
-    ],{postes:[3.981,21.611],aparcar:[],baldosas:'damero'}),
+    ],{postes:[3.981,21.611],aparcar:[]}),
     acera(-653.73,792.2,[
       casa(2.561,'cortinasVino',4.721,0xeadbcc,[],{...plano,puerta:true,sinBajante:true,sinPlaca:true}),
       casa(11.246,'portonAzulMontesinos',7.256,0xdcbeac,[],{...plano,sinBajante:true}),
@@ -49,7 +49,7 @@ export const montesinos=[
       casa(10.087,'pavesFedecomin',7.426,0xe9dfd4,[],{...plano,sinBajante:true}),
       casa(15.195,'fedecomin',10.984,'cal',[cortina(0x69544e),puerta(),cortina(0xafb0a7)],plano),
       casa(9.297,'obraMontesinos',14.974,'cemento',[],{customBlock:true,muroHasta:0,customRoof:true,sinBajante:true,sinPlaca:true}),
-    ],{baldosas:true,postes:[6.307,30.41,52.74],arboles:[8.18,15.242,23.418,31.885,36.173,50.671],poda:true,aparcar:[]}),
+    ],{postes:[6.307,30.41,52.74],arboles:[8.18,15.242,23.418,31.885,36.173,50.671],poda:true,aparcar:[]}),
     acera(-596.53,801.47,[
       casa(14.323,'blancaMontecinos',5.767,'cal',[cortina(),puerta(),cortina(0x6c6c66),puerta()],{ejes:4,plainRoof:true}),
       casa(9.48,'solarEntreTapias',3.196,0xaf9686,[],{...plano,customBlock:true,customRoof:true,muroHasta:0,sinBajante:true,sinPlaca:true,chapaOscura:true}),
@@ -70,7 +70,7 @@ export const montesinos=[
       casa(11.332,'pegatinas',4.97,'perla',[puerta('madera'),puerta('porton'),puerta('madera')],{roof:'tile',plainRoof:true}),
       casa(6.812,'ladrilloPegatinas',10.73,'piedra',[],{...plano,sinBajante:true}),
       casa(9.464,'obraMontesinos',14.974,'cemento',[],{customBlock:true,muroHasta:0,customRoof:true,sinBajante:true,sinPlaca:true}),
-    ],{poda:true,arboles:[5.046,22.928,34.48,44.48,53.715,60.823,71.42,82.42],postes:[10.347,37.434,77.1],aparcar:[6.635,14.151,26.61,46.72,52.69,61.448,70.692,78.617],baldosas:true}),
+    ],{poda:true,arboles:[5.046,22.928,34.48,44.48,53.715,60.823,71.42,82.42],postes:[10.347,37.434,77.1],aparcar:[6.635,14.151,26.61,46.72,52.69,61.448,70.692,78.617]}),
     acera(-519.13,804.16,[
       casa(8.796,'siembra',10.74,'damasco',[],plano),
       casa(10.317,'carpinteriaGris',7.619,'cal',[],{...plano,sinBajante:true}),

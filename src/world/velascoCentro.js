@@ -81,7 +81,7 @@ export const velasco=[
       casa(13.4,'oficinas',14.87,'azul',[puerta(),local('SNACK VICTORIA','gastronomia','blanco',{bandera:'VICTORIA'}),cortina()],{marco:0x325875}),
       casa(8.2,'adobe',4.85,'cal',[local('aquí ENTEL','celulares','blanco',{bandera:'ENTEL'}),puerta('porton'),puerta()]),
       casa(15.3,'cristalCochabamba',13.55,'cal',[cortina(0xe8e3dc),ceramica('','gris'),puerta(),cortina(0xdbded5)],{plainRoof:true}),
-    ],{doble:true,semaforo:'fin',baldosas:true,aparcar:[14.2,32.6,39.8]})),
+    ],{doble:true,semaforo:'fin',aparcar:[14.2,32.6,39.8]})),
   ...cuadra(calle,'COCHABAMBA','AYACUCHO',
     acera(-405.45,1040.74,[
       casa(13.3,'curvaCochabamba',26.32,'cal',[chapa(0x815138),puerta(),local('','ferreteria')],{plainRoof:true}),
@@ -103,7 +103,7 @@ export const velasco=[
       casa(7.1,'tapial',3.57,'gris',[chapa(0x904f43)]),
       casa(11.3,'galpon',5.64,'blanco',[ceramica('MUEBLES DE COCINA','blanco',{vertical:'COCINAS'}),local('FCB','ropa','azul'),puerta()]),
       casa(15.8,'luminex',21.63,'crema',[puerta('malla'),ceramica('','gris'),cortina(),local('','ferreteria')],{plainRoof:true}),
-    ],{semaforo:'fin',baldosas:true,postes:[4.93,39.3,67.4,82.8],aparcar:[7.7,15.4,52.2,61.1]})),
+    ],{semaforo:'fin',postes:[4.93,39.3,67.4,82.8],aparcar:[7.7,15.4,52.2,61.1]})),
   ...cuadra(calle,'AYACUCHO','JUNÍN',
     acera(-435.74,1147.27,[
       casa(9.6,'adobe',4.19,'cal',[puerta(),ceramica('TODO CERÁMICA','blanco',{parte:1.7})],{zocalo:0x2e7286}),
@@ -128,7 +128,7 @@ export const velasco=[
       casa(5.24,'vivaVelasco',4.344,0xd5ded1,[],{customRoof:true,sinBajante:true}),
       casa(14.95,'puntoVelasco',5.442,0xe9d7ae,[],{plainRoof:true,sinBajante:true,ocupacion:[[.633,.752,.958],[.781,.946,.651]]}),
       casa(13.51,'comercialFortaleza',5.79,0xe2c89c,[],{plainRoof:true,sinBajante:true,ocupacion:[[.115,.506,.667]]}),
-    ],{baldosas:true,postes:[7.24,32.4,53.7],sombrillas:[36.72,45.22,56.6],aparcar:[17.2,25.6,32.2,49.3]})),
+    ],{postes:[7.24,32.4,53.7],sombrillas:[36.72,45.22,56.6],aparcar:[17.2,25.6,32.2,49.3]})),
   ...cuadra(calle,'JUNÍN','BOLÍVAR',
     acera(-487.21,1397.61,[
       casa(12.3,'casonaArcos',5.34,'cal',[],{ejes:3,roof:'zinc'}),
@@ -168,7 +168,7 @@ export const velasco=[
       casa(10.9,'casonaArcos',4.87,'cal',[],{retiro:3.3,ejes:3,cochera:true,roof:'zinc'}),
       casa(29.2,'ferrocarril',7.48,'agua',[],{retiro:3.3,plainRoof:true}),
       casa(8.2,'ferrocarril',4.51,'agua',[],{retiro:3.3,roof:'zinc'}),
-    ],{aparcar:[18.9,35.8],arboles:[16.8,27.6],poda:true,baldosas:true,postes:[4.3,40.6,68.31]})),
+    ],{aparcar:[18.9,35.8],arboles:[16.8,27.6],poda:true,postes:[4.3,40.6,68.31]})),
   ...cuadra(calle,'MURGUÍA','ALDANA',
     acera(-553.82,1595.94,[
       casa(13.6,'oficinas',11.43,'blanco',[puerta(),puerta('malla'),puerta('malla')],{marco:0x385a7a,alero:0x365a74}),

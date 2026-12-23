@@ -53,7 +53,7 @@ export const petotMercado = [
       propia(73, 81.7, 'obraCurvaPetM', 19.6, 0xaaa498, libre),
       propia(81.7, 86.8, 'obraLadrilloPetM', 20.3, 0xb9694c, libre),
       propia(86.8, 90.6, 'pollosPetM', 9.2, 0xbb7d66, vertice(-1214.55, 769.53)),
-    ], { postes: [34.2, 72.6], baldosas: true }),
+    ], { postes: [34.2, 72.6] }),
     // Acera oeste: s=0 en Cochabamba.
     acera(-1196.87, 677.85, del(
       propia(4.6, 20.2, 'coliseumPetM', 13, 0xb09a7a, vertice(-1224.58, 766.08)),
@@ -87,7 +87,7 @@ export const petotMercado = [
       propia(53.5, 60.9, 'tapiaBloquePetM', 3.1, 0xb5ab9a, libre),
       propia(60.9, 69.6, 'viguetasPetM', 3.05, 0xc4b0a2),
       propia(69.6, 86.3, 'obraPetotPetM', 18.6, 0x9a958a, { ...libre, ...vertice(-1245.37, 859.87) }),
-    ], { postes: [1.2, 57.4], baldosas: true }),
+    ], { postes: [1.2, 57.4] }),
     // Acera oeste: s=0 en Ayacucho.
     acera(-1227.88, 776.15, del(
       propia(-1, 15.9, 'verdeVivaPetM', 6.1, 0x97c971, vertice(-1255.37, 856.34)),
@@ -143,7 +143,7 @@ export const petotMercado = [
         garabatos: [[74.3, 76.2, 1.5, 0x2a2627], [74.6, 75.8, 1.05, 0x2a2627], [78.2, 79.2, 1.6, 0x2a2627]], placas: [[81.55, .82, .34, .55, 0xe4e3df]], roturas: [[70.6, 83, .1, .6, 14, 0xc9a69a], [70.6, 83, 1, 2.8, 14, 0xbf6a5c]], bajantes: [[78.9, 2.5, 3, 0xb9c0c2]],
       }),
       propia(83.2, 88.3, 'comibolPetM', 4.1, rojoJunin, { ...techada, ...vertice(-1274.99, 952.87) }),
-    ], { postes: [2.4, 33.6], baldosas: true }),
+    ], { postes: [2.4, 33.6] }),
     // Acera oeste: s=0 en Junín.
     acera(-1258.69, 866.41, del(
       mo(-2.4, 10.4, 4.7, 0xdfc09a, {
@@ -170,6 +170,6 @@ export const petotMercado = [
       }),
       propia(58.1, 68.6, 'azulTigoPetM', 5.7, 0x2f4b9b),
       propia(68.6, 82.5, 'blancaCornisaPetM', 5.75, 0xe9e8e3, vertice(-1258.69, 866.41)),
-    ), { aparcar: [28.5, 55, 74.5], postes: [], baldosas: false }),
+    ), { aparcar: [28.5, 55, 74.5], postes: [] }),
   ),
 ]

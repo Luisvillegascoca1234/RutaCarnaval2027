@@ -90,7 +90,7 @@ export const aldana=[
       casa(8.82,'tapial',4.021,'cal',[puerta(),puerta()],{zocalo:0x8a7966}),
       casa(11.23,'porvenirAldana',4.437,'crema',[],{roof:'zinc'}),
       puntoEntelAldana(13.778),
-    ],{aparcar:[],postes:[23.86,61.52,101.35,124.3],baldosas:true})),
+    ],{aparcar:[],postes:[23.86,61.52,101.35,124.3]})),
   ...cuadra(calle,pag,vel,
     acera(-597.16,1683.06,[
       balconPagadorAldana(11.52),
@@ -101,7 +101,7 @@ export const aldana=[
     acera(-648.55,1677.1,[
       escuelaAldana(25.734),
       puntaAldana(14.918),
-    ],{aparcar:[],postes:[],baldosas:true})),
+    ],{aparcar:[],postes:[]})),
   // Los tramos de contención se prolongan hasta la primera junta
   // transversal en La Plata y hasta el portón del recinto de Soria.
   ...cuadra('LA PLATA',calle,'BALLIVIÁN',

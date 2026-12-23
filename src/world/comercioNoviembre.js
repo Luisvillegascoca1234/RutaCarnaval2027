@@ -19,7 +19,7 @@ export const comercioNoviembre=[
       casa(6.281,'ayniStudios',4.497,0xe8daba,[],{...plano,customRoof:true,sinBajante:true,sinPlaca:true}),
       casa(6.03,'superHamburguesas',11.04,0xd7303a,[],{plainRoof:true,ladrilloVisto:true}),
       casa(5.146,'blancaHerreraOeste',8.38,'cal',[],{...plano,alturaPlaca:2.508}),
-    ],{postes:[13.415,27.684,49.341],baldosas:true,aparcar:[15.42,23.733,30.292],paso:1.272})),
+    ],{postes:[13.415,27.684,49.341],aparcar:[15.42,23.733,30.292],paso:1.272})),
   ...cuadra(potosi,nov,'HERRERA',
     acera(-469.01,638.22,[
       casa(8.332,'curvaRosaNoviembre',8.678,0xcb8a76,[],plano),
@@ -41,7 +41,7 @@ export const comercioNoviembre=[
       casa(20.257,'miradoresVerdes',15.442,'crema',[],{...plano,fondo:14.071,ladrilloVisto:true}),
       casa(13.186,'ventanalesTerracota',10.853,0xd6b997,[],{...plano,sinBajante:true}),
       casa(8.57,'piroskaHerrera',7.992,0xe4b169,[],{...plano,sinBajante:true}),
-    ],{postes:[8.413,25.222,48.835],arboles:[17.782,23.014,40.449,50.438],macetas:[26.642,32.609,37.112],poda:true,aparcar:[],baldosas:true})),
+    ],{postes:[8.413,25.222,48.835],arboles:[17.782,23.014,40.449,50.438],macetas:[26.642,32.609,37.112],poda:true,aparcar:[]})),
   ...cuadra(seis,'LEÓN',nov,
     acera(-559.74,503.19,[
       casa(10.183,'ciemLeon',17.419,0xb9795e,[cortina(0x62873f),local('','abarrotes'),cortina(0xc52e31)],{...plano,ladrilloVisto:true}),
@@ -54,7 +54,7 @@ export const comercioNoviembre=[
       casa(12.719,'guadalupe',7.382,0xce7758,[],plano),
       casa(14.12,'obraImperio',4.635,'cemento',[],{...plano,customBlock:true,muroHasta:3.374}),
       casa(20.914,'teatroImperio',13.263,0xe6d1b3,[],{...plano,fondo:17.562,alturaPlaca:4.012,ocupacion:[[.185,.267,.999],[.298,.702,1.266],[.734,.813,.999],[.896,.978,.847]]}),
-    ],{ensanche:1.03,baldosas:true,postes:[9.621,20.656,32.317,51.613,85.718,106.263],pintados:[1,3],
+    ],{ensanche:1.03,postes:[9.621,20.656,32.317,51.613,85.718,106.263],pintados:[1,3],
       semaforo:'inicio',arboles:[3.382,8.335,16.469,29.236,42.631,49.479,63.607,74.205,83.723,92.213,97.003],poda:true,copas:{2:'pruned'},baranda:[52.73,62.537],
       aparcar:[14.616,20.742,49.145,61.521,69.084,81.105,87.891,100.93],paso:59.758}),
     acera(-562.44,626.17,[
@@ -67,7 +67,7 @@ export const comercioNoviembre=[
       casa(8.445,'visillosDeLaTorre',10.784,0xece5d7,[],{...plano,sinBajante:true}),
       casa(15.497,'torreOculo',6.671,'cal',[],{retiro:1.693,plainRoof:true,customRoof:true}),
       casa(17.904,'vamesEsquina',9.668,'arena',[],{...plano,alturaPlaca:3.974}),
-    ],{ensanche:1.03,baldosas:true,postes:[1.431,28.15,58.764,80.578,102.495,116.432],
+    ],{ensanche:1.03,postes:[1.431,28.15,58.764,80.578,102.495,116.432],
        arboles:[4.07,8.976,18.76,25.699,34.31,40.94,64.28,72.342,82.949,89.688,94.448,100.436],poda:true,
        aparcar:[12.426,19.356,26.139,33.368,39.932,80.031,91.991,112.606]})),
   ...cuadra(potosi,'LEÓN',nov,

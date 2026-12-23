@@ -1,5 +1,5 @@
-// Pisos del resto de la ciudad: centro, norte, este y sur. La foto que prueba cada cuadra
-// está en fuentes-pisos-ciudad.md. Las aceras y las marcas, en sus módulos.
+// Pisos del resto de la ciudad: centro, norte, este y sur, vistos en foto cuadra a cuadra;
+// donde no hay foto, en la vista aérea. Las aceras y las marcas, en sus módulos.
 import { HEXAGONAL, TIERRA } from './tipos'
 
 export { aceras } from './ciudadAceras'
