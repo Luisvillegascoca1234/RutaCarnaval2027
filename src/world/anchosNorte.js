@@ -88,6 +88,15 @@ fijarArista(1, [-259.41, -592.42], [-288.38, -463.06], lineaEntre([-263.21, -593
 fijarArista(0, [-274.04, -459.3], [-245.03, -588.88], lineaEntre([-271.11, -458.64], [-242.1, -588.22]))
 fijarArista(1, [-272.23, -460.54], [-243.5, -588.84], lineaEntre([-268.81, -459.78], [-240.08, -588.08]))
 
+// --- 4. Repaso del barrio norte (diferencias sistemáticas fiables > 0,7 m) ---
+// Oblitas al oeste de La Paz: la cuadra se estrechaba hacia el oeste (10,1 m vs 12,2 m reales);
+// se enderezan los muros en el extremo oeste conservando los bordillos (7,0 m reales).
+fijarArista(1, [-730.6, 10.94], [-818.21, 14.33], lineaEntre([-731.44, 10.43], [-814.69, 16.4]))
+fijarArista(1, [-817.49, 30.11], [-728.89, 26.69], lineaEntre([-816.9, 27.8], [-727.12, 23.31]))
+// Prolongación Velasco Galvarro norte (z -455 a -373): calzada antes 10,2 m -> real ~8,9 m.
+fijarArista(0, [-63.37, -455.55], [-86.06, -373.21], lineaEntre([-65.07, -457.18], [-86.53, -373.39]))
+fijarArista(0, [-77.78, -374.66], [-55.94, -453.91], lineaEntre([-77.72, -374.83], [-55.96, -453.31]))
+
 // Vértices auxiliares del quiebre corto en la esquina norte de Potosí y Sargento Flores
 // para que acompañen la línea de Potosí al bajar la fachada sur del bloque.
 const ajusteDirecto = [
