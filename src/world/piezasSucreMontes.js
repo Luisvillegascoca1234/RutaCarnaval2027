@@ -15,11 +15,11 @@ export const bolivia = [0xc22b32, 0xf2c230, 0x1e7d4b]
 // la media lineal de la muestra deja el paño en el tono pedido: así caben la
 // madera clara, el ladrillo pintado o el rosado sin tocar el atlas.
 const medias = {
-  madera: [.1554, .0514, .026], porton: [.1693, .0583, .0269], ladrillo: [.5385, .2017, .1222],
-  metal: [.4189, .4069, .3884], cortinaMetal: [.3723, .3611, .3496], cochera: [.3789, .3676, .3518],
-  piedra: [.6476, .6199, .575], estuco: [.8964, .8785, .8448], cemento: [.8975, .8799, .8463],
-  azulejos: [.751, .7308, .6874], baldosa: [.7442, .7241, .6802], visillo: [.266, .2444, .21],
-  cortina: [.1062, .1084, .108], cristal: [.0304, .0418, .056],
+  madera: [.222, .0756, .0337], porton: [.2123, .0739, .0338], ladrillo: [.4035, .2175, .155],
+  metal: [.3816, .3792, .3738], cortinaMetal: [.435, .4218, .3971], cochera: [.4366, .4166, .3937],
+  piedra: [.6769, .6559, .6052], estuco: [.8957, .872, .8318], cemento: [.8851, .869, .8367],
+  azulejos: [.7717, .7619, .7222], baldosa: [.6648, .6279, .5666], visillo: [.3425, .3311, .2974],
+  cortina: [.1738, .1606, .1375], cristal: [.0391, .0543, .0725],
 }
 const tonos = new Map()
 export function tono(color, muestra) {
