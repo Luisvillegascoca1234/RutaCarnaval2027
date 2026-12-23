@@ -158,6 +158,20 @@ Referencias: [La cuadra que sube hacia Santa Cruz](https://www.google.com/maps/@
 
 Referencias: [Adobes y casa azul frente al regimiento](https://www.google.com/maps/@?api=1&map_action=pano&pano=jwmJgrzWG6Elt2hqjiTGag&heading=132&pitch=10) · [La esquina de la puerta roja](https://www.google.com/maps/@?api=1&map_action=pano&pano=6HWNcvj8qZLS3AUp0w-roQ&heading=40&pitch=10) · [Las casas verdes al llegar a Sargento Flores](https://www.google.com/maps/@?api=1&map_action=pano&pano=d0H2zl_b2KzJFuns5qpE-Q&heading=132&pitch=10) · [El tejado frente al hospital](https://www.google.com/maps/@?api=1&map_action=pano&pano=hL41ckXyMtVixQyFDGBRaQ&heading=40&pitch=10) · [La casa blanca de los cuatro portones](https://www.google.com/maps/@?api=1&map_action=pano&pano=R_nzj79C4A0UrkxquAATuQ&heading=132&pitch=10) · [La funeraria de la casa rosada](https://www.google.com/maps/@?api=1&map_action=pano&pano=aYL1O9VdnVyulii7qkK92w&heading=40&pitch=10) · [La casa blanca de la esquina de Oblitas](https://www.google.com/maps/@?api=1&map_action=pano&pano=oopdFX1GfkFLfyZrYqpdfA&heading=132&pitch=10) · [El árbol podado y el edificio salmón](https://www.google.com/maps/@?api=1&map_action=pano&pano=Q0G1Os2MYy77ZtRSmbNR7g&heading=309&pitch=10) · [La casona guinda de la cornisa](https://www.google.com/maps/@?api=1&map_action=pano&pano=gKyQkmUvTnb0RZR7PyDCHQ&heading=217&pitch=10) · [La casa verde de los bordados](https://www.google.com/maps/@?api=1&map_action=pano&pano=NvRLNi35h7NfnZ1JXpXb6w&heading=313&pitch=10) · [La casa naranja y los balcones verdes](https://www.google.com/maps/@?api=1&map_action=pano&pano=E1vVIFgnOWMtcyyc2pbfFQ&heading=221&pitch=10) · [Escaparates y reja blanca antes de Aroma](https://www.google.com/maps/@?api=1&map_action=pano&pano=hXphJ_Y3UVMe4RvgiBjfTA&heading=313&pitch=10) · [Los bordados de la cuadra de Belzu](https://www.google.com/maps/@?api=1&map_action=pano&pano=U_ywNzxnst8Xfo4DYc2kvQ&heading=86&pitch=12) · [Los miradores de ladrillo y la casa de los balcones](https://www.google.com/maps/@?api=1&map_action=pano&pano=ITGtshV42m5ce7AO021iBQ&heading=112&pitch=12) · [La casa verde de los marcos blancos](https://www.google.com/maps/@?api=1&map_action=pano&pano=E1vVIFgnOWMtcyyc2pbfFQ&heading=75&pitch=10).
 
+
+### Campus de Economía, entre La Paz, Sotomayor y Vásquez
+
+**Observado.** Desde La Paz, en las panorámicas de 2017: la torre blanca con franjas rosadas,
+el bloque B con su rótulo, los bloques bajos hacia Vásquez y la fila de casas del frente. La
+portada guinda con las letras FCEFA es la de una fotografía de prensa universitaria de agosto
+de 2021, donde ya aparece el edificio de ladrillo de su izquierda. La planta de cada bloque
+sale de cruzar rumbos entre panorámicas con el satélite de 2026.
+
+**Estimado.** El frente del edificio de ladrillo, del que sólo se ve el costado. El
+multifuncional de Sotomayor sigue la [maqueta oficial](https://enfoqueacademico.wordpress.com/2021/08/13/f-c-e-f-a-presenta-maqueta-de-edificio-multifuncional/)
+de agosto de 2021: el satélite confirma que está levantado, pero no hay foto a pie de calle
+de su acabado. El patio de detrás de la portada se cierra con muros y no se recorre.
+
 ### Lira y Oblitas
 
 **Observado.** Las dos calles de La Paz a Vásquez, el costado del hospital sobre Lira y Oblitas

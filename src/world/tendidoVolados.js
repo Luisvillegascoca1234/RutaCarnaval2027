@@ -19,7 +19,7 @@ const vuelos = new Map([
   ['-762.01,1224.34', { 0: .6 }], // Adolfo Mier desde Soria Galvarro, N
   ['-897.15,1583.98', { 0: .3, 1: .9 }], // Aldana desde Soria Galvarro, N
   ['-521.16,259.71', { 2: .3, 3: .3 }], // Aroma desde La Paz, N
-  ['-613.55,1077.13', { 1: .3 }], // Ayacucho desde 6 De Octubre, N
+  ['-613.55,1077.13', { 0: .9, 1: .9 }], // Ayacucho desde 6 De Octubre, N
   ['-1345.36,824.42', { 0: .6 }], // Ayacucho desde Baptista, N
   ['-885.44,983.7', { 0: .3 }], // Ayacucho desde Presidente Montes, N
   ['41.07,445.47', { 1: 1.2 }], // Callejón Entre Raika Y Brasil desde Rodriguez, O
@@ -77,6 +77,7 @@ export const volado = (t, i) => vuelos.get(`${t.x},${t.z}`)?.[i] ?? 0
 // Metros que se corre un poste a lo largo de la acera para no atravesar un
 // mirador, un panel o un letrero.
 const corridos = new Map([
+  ['-684.97,1049.86', { 1: 8.2 }], // 6 De Octubre desde Cochabamba, E: escalera de la facultad
   ['-701.88,371.45', { 1: -4.6 }], // Rodríguez desde Soria Galvarro, N: mirador rojo
   ['-493.54,711.01', { 0: -.7 }], // Potosí desde Herrera, O: letrero de la farmacia
   ['-1504.11,1101.76', { 1: -2.2 }], // Baptista desde Bolívar, E: celosía sobre la puerta
