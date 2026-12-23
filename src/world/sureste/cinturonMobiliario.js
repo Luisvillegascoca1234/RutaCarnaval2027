@@ -3,6 +3,7 @@
 // de las panorámicas de San Felipe y La Plata, y los coches de la Soria, del satélite.
 import { altitude } from '../grade'
 import { tinte } from '../piezasBolivarEste'
+import { seguirTrazado } from '../seguirMuro'
 
 const { hypot, atan2, max, min, abs, round } = Math
 const mezcla = (a, b, t) => a + (b - a) * t
@@ -13,7 +14,8 @@ const linea = (x0, z0, x1, z1) => {
 }
 
 // Bordillos norte y sur de Ballivián entre La Plata y la Soria.
-const norte = [[-1123.5, 1700], [-1061.4, 1719.4], [-1040, 1722.5]], sur = [[-1125.2, 1703.7], [-1092.9, 1713.1], [-1039.4, 1724.7]]
+const enSitio = (l) => l.map((p) => seguirTrazado(...p))
+const norte = enSitio([[-1123.5, 1700], [-1061.4, 1719.4], [-1040, 1722.5]]), sur = enSitio([[-1125.2, 1703.7], [-1092.9, 1713.1], [-1039.4, 1724.7]])
 const sobre = (q, x) => { const i = x < q[1][0] ? 0 : 1, [a, b] = q[i], [c, d] = q[i + 1]; return [x, mezcla(b, d, (x - a) / (c - a))] }
 // Sesgo del peldaño para que quede a escuadra con la calle.
 const sesgo = (x) => x < -1094 ? 2.2 : x > -1062 ? .6 : mezcla(2.2, .6, (x + 1094) / 32)
@@ -30,7 +32,7 @@ function peldaños() {
   return o
 }
 const macizos = [[-1121.4, -1116.6], [-1116, -1111.2], [-1110.6, -1105.4], [-1104.8, -1099.8]]
-const faroles = [[-1119.5, 1705.4], [-1105.5, 1709.7], [-1091.2, 1712.4], [-1078.6, 1720.4], [-1062.2, 1722.4]]
+const faroles = enSitio([[-1119.5, 1705.4], [-1105.5, 1709.7], [-1091.2, 1712.4], [-1078.6, 1720.4], [-1062.2, 1722.4]])
 
 function gradasBallivian(conjunto) {
   const O = [-1096, 1712], P = ([x, z], y) => [x - O[0], y, z - O[1]]
