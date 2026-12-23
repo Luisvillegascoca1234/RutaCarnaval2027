@@ -1,7 +1,7 @@
 import { ventana } from '../carpinteria'
 import { random } from '../path'
 import { tinte } from '../piezasBolivarEste'
-import { mata, remiendo } from '../fachadasMurguiaColegios'
+import { mata } from '../fachadasMurguiaColegios'
 import { caja, cantos, elige, pano, porton, puerta, terreno } from './casas'
 import { chapa, cuerpo } from './mirador'
 
@@ -52,10 +52,6 @@ function bajosBallCn(g, detalle) {
     caja(g, A(27.15), A(28.35), B[3] + 2.62, B[3] + 3.42, 0, .07, 0xdfe6e4)
   } else {
     for (let k = 0; k < 7; k++) g.box(A(10.5 + k * 1.25), B[1] + 5, .22, .12, .12, .4, 0x5b4335)
-    for (let k = 0; k < 14; k++) remiendo(g, A(.5 + 9 * r()), B[0] + .5 + 4.4 * r(), .25 + .5 * r(), .2 + .3 * r(), elige(r, [0xd6ccb6, 0xe3dac5, 0xd2c7ae]), .018, k * 7)
-    for (let k = 0; k < 9; k++) remiendo(g, A(10.4 + 8 * r()), B[1] + 1 + 2.7 * r(), .4 + .6 * r(), .25 + .35 * r(), elige(r, [0x79473f, 0x6f3f3b]), .012, k * 5)
-    for (let k = 0; k < 9; k++) remiendo(g, A(19.2 + 5.3 * r()), B[2] + 1 + 3.2 * r(), .3 + .5 * r(), .2 + .3 * r(), elige(r, [0x9da298, 0xaeb2a7]), .016, k * 3)
-    for (let k = 0; k < 16; k++) remiendo(g, A(25.1 + 3.6 * r()), B[3] + .3 + 3 * r(), .25 + .5 * r(), .15 + .3 * r(), elige(r, [0x937e69, 0xac9680, 0x89745f]), .015, k * 11)
     g.label('ESTACIÓN DE BOMBEO', A(27.75), B[3] + 3.27, .085, 1.12, .13, 0x2f5f86); g.label('FINAL BALLIVIÁN', A(27.8), B[3] + 3.05, .085, 1, .15, 0x2f5f86); g.label('SeLA ORURO', A(27.8), B[3] + 2.79, .085, .95, .18, 0x2f5f86)
     g.box(A(5.0), B[0] + 1.85, .1, .3, .36, .14, 0xb9b9b2); g.box(A(5), B[0] + .75, .05, .55, .6, .06, 0x4a4a48)
   }
@@ -102,7 +98,6 @@ function obrasBallCn(g, detalle) {
     // Tablas del encofrado asomadas al borde.
     for (let k = 0; k < 16; k++) g.box(A(15.3 + k), B + 11.32, 1.35, .09, .09, .5, 0xc9a35c)
     for (let k = 0; k < 8; k++) g.box(A(17.6 + k), B + 14.15, 1.4, .09, .09, .6, 0xc9a35c)
-    for (let k = 0; k < 10; k++) remiendo(g, A(15.5 + 14 * r()), B + 5.1, .4 + .8 * r(), .2, junta, 1.262, k)
   }
   puerta(g, detalle, A(2.2), B + .05, .95, 2, 0x5a4636); porton(g, detalle, A(5.3), B + .05, 2.9, 2.6, 0x66383a)
   zincs(g, detalle, A(7.3), A(14.9), 2.9, 441, zinc, .06, .3); zincs(g, detalle, A(14.9), W + .02, 2.55, 449, oxidado, .28, .3)
@@ -166,7 +161,7 @@ function tapialMontesCn(g, detalle) {
   const { W } = g, T = terreno(g), r = random(479), n = round(W / 1.1), adobe = 0xa08b76
   for (let k = 0; k < n; k++) {
     const a = W * k / n, b = W * (k + 1) / n, h = (a < W * .62 ? 3.3 : 2.1) + .5 * r(), y = max(T(a), T(b)) + h - .35 * (k % 3)
-    if (!detalle) cuerpo(g, a, b, y, y - .25 * r(), 0, -.5, tinte(adobe, .93 + .12 * r())); else for (let j = 0; j < 3; j++) remiendo(g, a + (b - a) * r(), T(a) + .4 + (h - .9) * r(), .5 + .6 * r(), .3 + .4 * r(), elige(r, [0x8d7864, 0xb09a84, 0x7f6b58]), .015, k * 5 + j)
+    if (!detalle) cuerpo(g, a, b, y, y - .25 * r(), 0, -.5, tinte(adobe, .93 + .12 * r()))
   }
   if (!detalle) for (const [a, d, q] of [[W * .7, .55, .8], [W * .82, .6, 1], [W * .6, -.9, .9]]) mata(g, false, a, T(a) + .1, d, q, 2.1 * q, elige(r, [0x66763f, 0x5d6e3d]))
 }
@@ -239,7 +234,6 @@ function costadoVerdeCn(g, detalle) {
     for (let k = 1; k < 17; k++) g.box(.24, Z + .75 + .08 * r(), -4.1 + 3.8 * k / 17, .05, 1.4 + .2 * r(), .08, elige(r, [0x7c6c58, 0x8d7d67, 0x6b5c4b]))
     for (const h of [.35, 1.1]) { g.box(p / 2, Z + h, -.29, p - .6, .07, .05, 0x6b5c4b); g.box(.29, Z + h, -2.2, .05, .07, 3.8, 0x6b5c4b) }
     for (let y = Z + .1; y < H - .4; y += .42) g.panel((p + L) / 2, y, -.035, L - p - .3, .025, 0xb8b1a1)
-    for (let k = 0; k < 10; k++) { const a = L + .4 + (W - L - .8) * r(); remiendo(g, a, T(a) + .4 + 1.5 * r(), .3 + .5 * r(), .2 + .3 * r(), elige(r, [0xa58c70, 0xc7b094]), .015, k * 7) }
   }
   for (const a of [7.4, 9.9, 12.6]) ventana(g, detalle, a, max(Z + 1.95, T(a) + 1.7), .85, 1.75, 0x6b4b38, 'visillo', 0, 2)
 }

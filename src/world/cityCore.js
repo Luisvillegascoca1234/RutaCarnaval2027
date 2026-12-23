@@ -20,6 +20,7 @@ import { LADRILLO, REVOQUE, REVOQUE_VIEJO, Tinta, coloresConMateria, conMateria,
 import { acabadoGenero } from './acabadoGenero'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
+import { abrirPiel, cerrarPiel, mallaObra } from './oeste/materia'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
 import { esVerticeContinuoLaPlata } from './muroLaPlata'
 import { streetSurface } from './ground'
@@ -1243,6 +1244,7 @@ export function createCityCore(scene, options = {}) {
       c.details = null
       c.letters = null
       c.panels = null
+      c.piel = null
       c.detailsBuilt = false
       c.menudo = null
       c.dirty = false
@@ -1341,7 +1343,8 @@ export function createCityCore(scene, options = {}) {
       walls = new Batch(),
       center = new Batch(),
       b = new Batch(),
-      a = new Batch()
+      a = new Batch(),
+      obra = new Batch()
     centro?.abrirNorte(center)
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
@@ -1375,10 +1378,11 @@ export function createCityCore(scene, options = {}) {
     if (centro) {
       for (const item of c.equipo || []) centro.mobiliario(b, cylinder, item, leaves)
       const obras = b.p.length / 3
-      for (const construir of c.paseos || []) construir(b, cylinder, leaves)
+      for (const construir of c.paseos || []) construir(construir.materia ? obra : b, cylinder, leaves)
       marcarRevoque(b, obras)
     }
     c.group = new T.Group()
+    if (obra.p.length) c.group.add(ajustada(mallaObra(obra)))
     if (c.arboles && centro) {
       groveMaterials ??= centro.acquireTreeMaterials()
       const grove = centro.plazaTrees(c.group, {}, () => {}, () => {}, groveMaterials)
@@ -1440,9 +1444,10 @@ export function createCityCore(scene, options = {}) {
     const texto = getLettering().texto
     centro?.abrirNorte(close)
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
+    const piel = abrirPiel()
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     marcarRevoque(detail, 0)
-    const capas = [detail, close, signs]
+    const capas = [detail, close, signs, piel]
     for (const w of c.items) {
       const marcas = seAsienta(w) && marcarCapas(capas)
       const n = detail.p.length / 3, m = close.p.length / 3
@@ -1458,7 +1463,7 @@ export function createCityCore(scene, options = {}) {
             centro.calleCentro(g, true)
             revocar()
           }
-          if (w.front.nivelar) enLadera(w, [detail, close, signs], vestir)
+          if (w.front.nivelar) enLadera(w, capas, vestir)
           else vestir()
         }
       } else if (w.front) {
@@ -1476,6 +1481,8 @@ export function createCityCore(scene, options = {}) {
       if (marcas) asentarPredio(capas, marcas, w)
     }
     centro?.abrirNorte(null)
+    c.piel = cerrarPiel(piel)
+    if (c.piel) c.group.add(ajustada(c.piel))
     if (close.p.length && centro) {
       // Paños pegados al muro: su sombra sería la del propio muro.
       c.panels = ajustada(facadeMesh(close))
@@ -1496,7 +1503,7 @@ export function createCityCore(scene, options = {}) {
 
   function releaseDetails(c) {
     if (!c.group || !c.detailsBuilt) return
-    for (const key of ['details', 'panels', 'letters']) {
+    for (const key of ['details', 'panels', 'letters', 'piel']) {
       if (c[key]) {
         c.group.remove(c[key])
         c[key].geometry.dispose()
@@ -1560,6 +1567,7 @@ export function createCityCore(scene, options = {}) {
     }
     if (c.details) c.details.visible = d < detailVis
     if (c.panels) c.panels.visible = d < detailVis
+    if (c.piel) c.piel.visible = d < detailVis * 0.45
     if (c.letters) c.letters.visible = d < letterVis
   }
 

@@ -3,6 +3,15 @@
 // doble conteo de desnivel, con acera escalonada caminable y paso abierto hacia arriba.
 import * as T from 'three'
 import { random } from './path.js'
+import * as M from './oeste/materia'
+
+const MATERIA = M.tabla(
+  [M.CAL, [0xf3ede0, 0xe6e1d9, 0xe6decf]],
+  [M.HORMIGON, [0x857467, 0xa08b76, 0x8a7c6d, 0xb0a090, 0xbba795, 0xdcc9af]],
+  [M.ROCA, [0x9e8372, 0x99775b, 0x756453, 0xb09a82, 0xc1ac8e]],
+  [M.TIERRA, [0x8c7b67]],
+  [M.CHAPA, [0x9e392e, 0x383635, 0x5c5951]],
+)
 
 const { sin, cos, min, max, floor, PI } = Math
 const az = Math.atan2(8.24, 7.78)
@@ -148,7 +157,7 @@ function localWorkshop() {
     g.computeVertexNormals()
     const mesh = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
     mesh.castShadow = mesh.receiveShadow = true
-    return mesh
+    return M.materializar(mesh, MATERIA, { pie: 0 })
   }
   return { box, beam, quad, finish }
 }
