@@ -44,6 +44,7 @@ import {
 } from './architecture'
 import { streetscape } from './streetscape'
 import { softenDistance } from './oruroHorizon'
+import { Vivero, soltarVerde, tomarVerde } from './jardineria'
 import { createRetryTracker } from './chunkLoader'
 
 const cityRetries = createRetryTracker()
@@ -184,6 +185,11 @@ const vistas = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [38 * Math.cos((k
 
 // Geometry batched by neighbourhood to keep one draw call per material per block.
 class Batch {
+  jardin = null
+  // Lo plantado va en su propia malla, con el material de hojas.
+  get verde() {
+    return (this.jardin ??= new Vivero())
+  }
   p = []
   c = []
   u = []
@@ -1042,6 +1048,7 @@ export function createCityCore(scene, options = {}) {
     ocupado = centro.equiparCentro(cell, lots)
   }
   let groveMaterials
+  let verde = null
   streetWalls(scene, lots)
   const groundMask = streetSurface(lots, groundMat, walkMat, finish.texture, {
     progressive,
@@ -1195,6 +1202,8 @@ export function createCityCore(scene, options = {}) {
       c.details = null
       c.letters = null
       c.panels = null
+      c.brotes = null
+      c.hierba = null
       c.detailsBuilt = false
       c.dirty = false
       c.waitingChunks = null
@@ -1370,6 +1379,12 @@ export function createCityCore(scene, options = {}) {
       }
     }
     if (walls.p.length) c.group.add(ajustada(walls.mesh(getMasonry())))
+    if (b.jardin?.p.length || b.jardin?.cerca.length) {
+      verde ??= tomarVerde()
+      c.group.add(ajustada(b.jardin.mesh(verde)))
+      c.hierba = b.jardin.cerca
+      c.hasFront ||= c.hierba.length > 0
+    }
     if (progressive && c.kerbEdges?.length) {
       const kb = new Batch()
       for (const [ring, source, idx] of c.kerbEdges) kerbEdge(ring, source, idx, kb, false)
@@ -1425,6 +1440,13 @@ export function createCityCore(scene, options = {}) {
       c.letters.castShadow = false
       c.group.add(c.letters)
     }
+    if (c.hierba?.length || detail.jardin) {
+      verde ??= tomarVerde()
+      for (const sembrar of c.hierba || []) sembrar(detail.verde)
+      for (const sembrar of detail.jardin.cerca) sembrar(detail.jardin)
+      c.brotes = ajustada(detail.jardin.mesh(verde))
+      c.group.add(c.brotes)
+    }
     if (detail.p.length) {
       c.details = ajustada(detail.mesh(material))
       c.group.add(c.details)
@@ -1434,7 +1456,7 @@ export function createCityCore(scene, options = {}) {
 
   function releaseDetails(c) {
     if (!c.group || !c.detailsBuilt) return
-    for (const key of ['details', 'panels', 'letters']) {
+    for (const key of ['details', 'panels', 'letters', 'brotes']) {
       if (c[key]) {
         c.group.remove(c[key])
         c[key].geometry.dispose()
@@ -1451,6 +1473,7 @@ export function createCityCore(scene, options = {}) {
     }
     if (c.details) c.details.visible = d < detailVis
     if (c.panels) c.panels.visible = d < detailVis
+    if (c.brotes) c.brotes.visible = d < detailVis
     if (c.letters) c.letters.visible = d < letterVis
   }
 
@@ -1686,6 +1709,7 @@ export function createCityCore(scene, options = {}) {
         centro?.releaseTreeMaterials(groveMaterials)
         groveMaterials = null
       }
+      soltarVerde(verde)
       masonry?.map.dispose()
       masonry?.dispose()
       wallMat.map.dispose()

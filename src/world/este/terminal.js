@@ -326,14 +326,13 @@ export function ovaloTerminal(obstaculo, arbol) {
   arbol(-3.6, 63.9, 3.4, 'copa')
   arbol(1.4, 63.7, 2.8, 'copa')
   return (g) => {
-    const { caja, paño, globo } = haciaFuera(g, -1.8, 63.7)
+    const { paño } = haciaFuera(g, -1.8, 63.7), { verde } = g
     const n = 20, p = (i, r, y) => { const a = i * 2 * Math.PI / n, k = Math.cos(a); return [-1.8 + Math.sign(k) * 5.2 + k * r, y, 63.7 + Math.sin(a) * r] }
     for (let i = 0; i < n; i++) {
       paño(p(i, 3.6, 0), p(i + 1, 3.6, 0), p(i + 1, 3.6, .55), p(i, 3.6, .55), 0xb9b2a5)
       paño(p(i, 3.6, .55), p(i + 1, 3.6, .55), p(i + 1, 3.2, .55), p(i, 3.2, .55), 0xcfc9bc)
-      paño(p(i, 3.2, .5), p(i + 1, 3.2, .5), [-1.8, .5, 63.7], [-1.8, .5, 63.7], 0x8f7a55)
     }
-    for (const [s, d, r] of [[-6, 64.4, .7], [-2.2, 62.6, .55], [3.6, 64.6, .65], [5, 62.8, .45]]) globo(s, .7, d, r, 0x74804f, r * .8)
-    caja(-1.8, .52, 63.7, 12, .02, 4, 0x7f8250)
+    verde.parche(Array.from({ length: n }, (_, i) => p(i, 3.2, .51)), { desgaste: .42, seco: .7, troncos: [[-3.6, 63.9, 1.2], [1.4, 63.7, 1.1]], maleza: .05 })
+    for (const [s, d, r] of [[-6, 64.4, .7], [-2.2, 62.6, .55], [3.6, 64.6, .65], [5, 62.8, .45]]) verde.recortado(s, .5, d, [r, r * 1.6, r], { especie: 'ligustro', giro: s })
   }
 }

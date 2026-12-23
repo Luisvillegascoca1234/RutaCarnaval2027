@@ -85,6 +85,20 @@ function escamas(c, x, y, a, l, r, v, grueso = 1) {
     }
   }
 }
+// Borde de ciprés podado: muchas puntas cortas y desiguales, a lo ancho.
+function flecoCipres(c, r, { puntas = 15, alto = 150 } = {}) {
+  c.lineCap = 'round'
+  for (let k = 0; k < puntas; k++) {
+    const t = k / puntas, x = 24 + 208 * r(), lado = (x - 128) / 128, a = lado * 0.75 + (r() - 0.5) * 0.7
+    const l = alto * (0.5 + 0.6 * r()) * (1 - 0.35 * lado * lado), v = 0.5 + 0.42 * t + 0.14 * r(), y = 256
+    const n = max(3, floor(l / 9))
+    for (let q = 1; q < n; q++) {
+      const s = q % 2 ? 1 : -1, f = q / n
+      escamas(c, x + sin(a) * l * f, y - cos(a) * l * f, a + s * (0.55 + 0.3 * r()), (30 - 18 * f) * (0.7 + 0.5 * r()), r, v * 0.92, 1)
+    }
+    escamas(c, x, y, a, l, r, v, 1.15)
+  }
+}
 function ramaCipres(c, r, { puntas = 5, abre = 0.5 } = {}) {
   // Plumas de ciprés en abanico estrecho, con aire entre ellas.
   c.lineCap = 'round'
@@ -156,9 +170,9 @@ function tupido(c, r, dibujar, n, talla) {
 
 const pintores = [
   // Fila 0: ciprés recortado
-  (c, r) => tupido(c, r, (c, r) => ramaCipres(c, r, { puntas: 3 }), 330, 0.3),
+  (c, r) => tupido(c, r, (c, r) => ramaCipres(c, r, { puntas: 3 }), 1150, 0.155),
   (c, r) => tupido(c, r, (c, r) => brote(c, r, { pares: 7, ramas: 2, largo: 40, ancho: 9.5 }), 330, 0.33),
-  (c, r) => ramaCipres(c, r), (c, r) => ramaCipres(c, r, { puntas: 7, abre: 0.66 }),
+  (c, r) => flecoCipres(c, r), (c, r) => flecoCipres(c, r, { puntas: 19, alto: 118 }),
   // Fila 1: brotes
   (c, r) => brote(c, r), (c, r) => brote(c, r, { largo: 30, ancho: 6.6, pares: 12, ramas: 6 }),
   (c, r) => brote(c, r, { largo: 38, ancho: 8.6, pares: 8, ramas: 6, abierto: 1.15 }),
@@ -200,18 +214,18 @@ const pintores = [
     }
   },
   (c, r) => {
-    c.fillStyle = '#c3cfa0'
+    c.fillStyle = '#b6bba2'
     c.fillRect(0, 0, 256, 256)
     for (let k = 0; k < 9; k++) {
       const x = ((k + 0.5) * 256) / 9, g = c.createLinearGradient(x - 14.2, 0, x + 14.2, 0)
-      g.addColorStop(0, '#dbe3b6')
-      g.addColorStop(0.5, '#7f8f63')
-      g.addColorStop(1, '#dbe3b6')
+      g.addColorStop(0, '#d2d4bb')
+      g.addColorStop(0.5, '#6f7762')
+      g.addColorStop(1, '#d2d4bb')
       c.fillStyle = g
       c.fillRect(x - 14.4, 0, 29, 256)
     }
     for (let k = 0; k < 900; k++) {
-      c.fillStyle = r() < 0.5 ? '#9fae7a22' : '#eef2cf22'
+      c.fillStyle = r() < 0.5 ? '#8f957a2e' : '#ecebd52a'
       c.fillRect(r() * 256, r() * 256, 3 + 6 * r(), 2)
     }
     for (let k = 0; k <= 9; k++) for (let j = 0; j < 17; j++) {
@@ -220,8 +234,8 @@ const pintores = [
       c.beginPath()
       c.arc(x, y, 2.6, 0, TAU)
       c.fill()
-      c.strokeStyle = '#fff6d8cc'
-      c.lineWidth = 1
+      c.strokeStyle = '#fff8e2ee'
+      c.lineWidth = 1.3
       for (let q = 0; q < 7; q++) {
         const a = r() * TAU, l = 6 + 7 * r()
         c.beginPath()
