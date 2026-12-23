@@ -1,6 +1,7 @@
 import { CARTEL, CHAPA, HIERRO, MADERA, PERSIANA } from './materia'
 import { random } from './path'
 import { cortinaRelieve, hojaRelieve, portonRelieve } from './carpinteriasSur'
+import { visto } from './mediasAtlas'
 import { surtido } from './surtidoTiendas'
 
 // Puertas y cortinas de las casas corrientes. Cada vano saca de su semilla la
@@ -11,23 +12,20 @@ const oleo = [0x43584a, 0x54382a, 0x36506a, 0x66302c, 0xb3a386, 0x6c5a47, 0x3f3a
 const lamina = [0x62676a, 0x4a4e50, 0x43594b, 0x8d918c, 0x34455c, 0x68332f, 0x9c937d, 0x5a4a44, 0x7b8285]
 const forja = [0x2b2d2e, 0x2b2d2e, 0xd6d2c6, 0x33483c]
 const persianas = [0x827f78, 0x6f6d69, 0x8e8a80, 0x5f6970, 0x746857, 0x7b7c7a, 0x595854, 0x665e52]
-// Tono medio de las muestras, para pasar de tinte a color propio.
-const natural = { madera: 0x73452e, porton: 0x684330 }, LAMINA = 0xbdbdbd
-const mezcla = (a, b) => [16, 8, 0].reduce((s, k) => s | (Math.round((((a >> k) & 255) * ((b >> k) & 255)) / 255) << k), 0)
 
 const semilla = (w, i) => (((w.seed | 0) % 9973) * 31 + i * 577 + 7) >>> 0
 
 export function hoja(w, i, tile, color) {
   const s = semilla(w, i), t = (s * 7919) % 100
   // Un color puesto a mano se pensó como tinte de la muestra: se respeta.
-  if (color && natural[tile]) return { s, tile, color }
-  if (color) return { s, color: mezcla(color, LAMINA), materia: CHAPA, metal: true }
+  if (color && (tile === 'madera' || tile === 'porton')) return { s, tile, color }
+  if (color) return { s, color: visto(color, tile), materia: CHAPA, metal: true }
   if (t < 14 && tile === 'madera') return { s, tile, color: 0x8f7d73, reja: HIERRO | forja[s % forja.length] }
   if (t < 40) return { s, tile, color: barniz[s % barniz.length] }
   if (t < 64) return { s, color: oleo[s % oleo.length], materia: MADERA }
   return { s, color: lamina[s % lamina.length], materia: CHAPA, metal: true }
 }
-export const persiana = (w, i, color) => PERSIANA | (color ? mezcla(color, LAMINA) : persianas[semilla(w, i) % persianas.length])
+export const persiana = (w, i, color) => PERSIANA | (color ? visto(color, 'cortinaMetal') : persianas[semilla(w, i) % persianas.length])
 
 // El paño entero, que es lo único que se ve desde la esquina.
 export function hojaLejos(g, p, x, y, b, h, d) {
@@ -52,7 +50,7 @@ function reja({ panel, box }, { reja: c }, x, y0, b, h, z, fino) {
 
 // Lo que se ve a menos de sesenta metros: tableros, refuerzos, candados.
 export function hojaCerca(g, p, x, y0, b, h, z) {
-  const c = p.tile ? mezcla(natural[p.tile] || natural.madera, p.color) : p.color
+  const c = p.tile ? visto(p.color, p.tile) : p.color
   if (b > 2.5) return portonRelieve(g, x, y0, b, h, c, z, p.s)
   hojaRelieve(g, x, y0, b, h, c, z, b > 1.05 ? 2 : 1, p.s, !!p.metal)
   if (p.reja) reja(g, p, x, y0, b, h, 0.158, true)
@@ -110,5 +108,5 @@ export function localCerca(g, i, hueco) {
   else if (m === 'cochera' || m === 'metal') portonRelieve(g, x, y0, b - 0.09, h - 0.05, hoja(w, i, m, c.color).color, 0.052, s)
   else if (m === 'madera' || m === 'porton') hojaCerca(g, hoja(w, i, m, c.color), x, y0, b - 0.09, h > 2.7 ? h - 0.49 : h - 0.05, 0.052)
   else if (esEstudio(c)) escaparateFotos(g, i, hueco, true)
-  else if (generos.has(m) && !c.reja && b > 1.1 && s % 5 < 3) surtido(g, m, x, 0.125, b, Math.min(h, 2.5), 0.12, s, { paso: b > 1.5 ? 0.78 : 0.4 })
+  else if (generos.has(m) && !c.reja && b > 0.85) surtido(g, m, x, y0, b, h, 0.12, s)
 }

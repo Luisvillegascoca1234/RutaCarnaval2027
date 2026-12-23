@@ -1,6 +1,7 @@
 import { garabato, hierro, lados } from './potosiNorteCasas'
 import { losasOchava } from './losasOchava'
 import { rejas } from './edificiosPagador'
+import { desconches } from './desconche'
 
 const nogal=0x44312a, marco=0x584238, yeso=0xe2d8c7, zocalo=0x9d8974
 const manchas=[0x938472,0xb6a698,0xe6ddc9,0xa89580,0xcfc3ae]
@@ -33,18 +34,7 @@ function postigo(g,detalle,x,b,base,hojas,vidrio,reja){
   if(reja)rejas(g,x,y,.118,b,h,hierro)
 }
 
-function desgaste(g,x,y,b,h,n){
-  const {quad,r}=g
-  for(let j=0;j<n;j++){
-    const a=x+(r()-.5)*b, t=y+(r()-.5)*h
-    const l=.014+.082*r(), u=.017+.067*r(), d=.187+.006*r()
-    const tono=manchas[Math.floor(r()*manchas.length)]
-    const v=[a-l,t+.191*u,d],w=[a+l,t+u*.333,d]
-    quad(v,[a-.63*l,t-.78*u,d],[a+.27*l,t-u,d],w,tono)
-    quad(v,w,[a+.47*l,t+.568*u,d],[a-.349*l,t+u,d],tono)
-    if(j%2)quad(v,[a-.28*l,t+u,d],[a-.63*l,t+u*1.824,d],[a-l*.914,t+u*.791,d],tono)
-  }
-}
+const desgaste=(g,x,y,b,h,n)=>desconches(g,x-b/2,x+b/2,y-h/2,y+h/2,n*.3,manchas[n%manchas.length],.187)
 
 // Un muro de una sola planta entre Flamingo y la casa del medallón.
 // La cal llega hasta el dintel y cambia de tono al doblar por Potosí.

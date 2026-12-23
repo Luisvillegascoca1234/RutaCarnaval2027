@@ -2,6 +2,7 @@ import { tinte, vano } from './mierPetotPiezas'
 import { caja, colgante } from './piezasBolivarEste'
 import { casaJunM, eje } from './piezasJuninMercado'
 import { volumen } from './colegiosPiezas'
+import { desconches } from './desconche'
 
 // Caro, acera norte entre Washington y Presidente Montes, y la esquina de
 // Washington. Panorámicas de agosto de 2015 rectificadas sobre el muro (ver
@@ -52,7 +53,7 @@ function boschCarN(g, detalle) {
     for (let k = 0; k < 5; k++) ring(S(13.28) - .44 + k * .22, 2.88, .03, 0, 0, .045, 0x9a9da0, 10)
     frame(S(13.28), 1.9, .03, 1.1, 1.05, 0x6d7275, .03, .02); label('BOSCH', S(13.28), 1.97, .034, .5, .12, rojo)
     // Revoque turquesa que asoma bajo la pintura roja.
-    for (let k = 0; k < 34; k++) { const x = r() * (W - .6), y = P + r() * r() * .5; quad([x, y, .02], [x + .4, y + .02, .02], [x + .34, y + .16, .02], [x + .04, y + .13, .02], tinte(turquesa, .95 + r() * .2)) }
+    desconches(g, .1, W - .1, P, P + .75, 34, tinte(turquesa, 1.02), .02)
   }
   huecos(g, detalle, [['puerta', S(16.32), 1.6, 3.2, 0x56362e, P + .05, { vidrio: .55, mont: .4, cuart: 4 }]])
 }

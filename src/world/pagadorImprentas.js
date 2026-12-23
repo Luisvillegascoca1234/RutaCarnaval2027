@@ -44,7 +44,7 @@ function muralSanMiguel(g,detalle){
     panel(.587*W,3.375,.026,.598*W,.974,cal)
     panel(.543*W,3.375,.035,2.62,.914,cal)
     panel(.212*W,1.938,.028,.228*W,2.649,0x314f80)
-    panel(.883*W,1.957,.031,.149*W,2.893,cal,'afiches')
+    panel(.856*W,1.957,.031,.094*W,2.893,cal,'afiches')
     toldito(g,W*.172,W*.276)
     for(const f of [.353,.78])g.ring(f*W,3.399,.05,0,0,.438,rojo)
   }else{

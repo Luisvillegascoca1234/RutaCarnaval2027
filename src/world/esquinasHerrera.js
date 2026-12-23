@@ -3,6 +3,7 @@ import { ventana } from './carpinteria'
 import { puertaVieja } from './octubreNortePiezas'
 import { cajaLuz } from './potosiCasas'
 import { losasOchava } from './losasOchava'
+import { desconches } from './desconche'
 import { banderaRecogida } from './postigosHerrera'
 
 const nogal=0x593c32, tizne=0x5f4639, grana=0x783d36, tiza=0xe4d9bc
@@ -84,13 +85,9 @@ function esquinaGranate(g,detalle){
 }
 
 function desgaste(g){
-  const {r,W,H,quad}=g
-  for(let i=0;i<W*5.621;i++){
-    const u=.091+r()*(W-.192),v=i%3===1?H-.59-r()*1.933:2.704+r()*1.626
-    const a=.048+r()*.106,b=.028+r()*.179
-    quad([u-a,v,.024],[u-.012,v-.056,.024],[u+a*.523,v+b,.024],[u-.024,v+b*.754,.024],
-      i%2?0xe2c997:0xe1d2b1)
-  }
+  const {W,H}=g
+  desconches(g,.091,W-.1,H-2.5,H-.59,W*2.4,0xe1d2b1,.024)
+  desconches(g,.091,W-.1,2.704,4.33,W*2.4,0xe2c997,.024)
 }
 
 // Cantería alrededor de los huecos de la planta baja, más ancha en el

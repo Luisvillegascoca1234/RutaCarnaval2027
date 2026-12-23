@@ -1,5 +1,6 @@
 import { random } from './path'
-import { tinte } from './piezasBolivarEste'
+import { con, tinte } from './piezasBolivarEste'
+import { CHAPA, HIERRO, MADERA, PERSIANA, TELA, VIDRIO } from './materia'
 
 // Relieve de puertas, portones, cortinas, toldos y paños caídos de la zona
 // sur. Todo va delante del plano que ya dibuja la fachada lejana. «suerte» es
@@ -16,8 +17,8 @@ const liso = ({ quad }, x0, x1, y0, y1, z, c) => quad([x0, y0, z], [x1, y0, z], 
 
 // Hoja de madera o de chapa. Cuatro modelos: tableros moldurados, tablas
 // machihembradas, chapa con refuerzos y media hoja de vidrio enrejado.
-export function hojaRelieve(g, x, y0, b, h, c, z, n, suerte, metal = false) {
-  const { box } = g, r = random(suerte), modelo = metal ? 2 : [0, 0, 1, 3, 0, 2][suerte % 6], q = b / n, osc = tinte(c, .58), cla = tinte(c, 1.32)
+export function hojaRelieve(g, x, y0, b, h, color, z, n, suerte, metal = false, herraje = false) {
+  const { box } = g, r = random(suerte), modelo = metal ? 2 : [0, 0, 1, 3, 0, 2][suerte % 6], c = con(modelo === 2 ? CHAPA : MADERA, color), q = b / n, osc = tinte(c, .58), cla = tinte(c, 1.32)
   liso(g, x - b / 2, x + b / 2, y0, y0 + h, z, c)
   for (let i = 0; i < n; i++) {
     const a = x - b / 2 + i * q, e = min(.09, q * .13), l = a + e, d = a + q - e
@@ -33,21 +34,22 @@ export function hojaRelieve(g, x, y0, b, h, c, z, n, suerte, metal = false) {
       liso(g, a + .02, a + q - .02, y0 + .01, y0 + .1 + .04 * r(), z + .015, 0x5f4632)
     } else {
       liso(g, l, d, y0 + h * .06, y0 + h * .4, z + .006, tinte(c, .84)); recuadro(g, l, d, y0 + h * .06, y0 + h * .4, z + .011, .022, cla, osc)
-      liso(g, l, d, y0 + h * .47, y0 + h * .94, z + .006, 0x2c3a3e); liso(g, l + (d - l) * .15, l + (d - l) * .4, y0 + h * .5, y0 + h * .92, z + .009, 0x4f666b); recuadro(g, l, d, y0 + h * .47, y0 + h * .94, z + .013, .024, osc, cla)
+      liso(g, l, d, y0 + h * .47, y0 + h * .94, z + .006, VIDRIO | 0x2c3a3e); recuadro(g, l, d, y0 + h * .47, y0 + h * .94, z + .013, .024, osc, cla)
       const m = max(2, round((d - l) / .1)); for (let k = 1; k < m; k++) liso(g, l + k * (d - l) / m - .007, l + k * (d - l) / m + .007, y0 + h * .47, y0 + h * .94, z + .022, tinte(c, .7)); for (const t of [.6, .8]) liso(g, l, d, y0 + h * t - .007, y0 + h * t + .007, z + .024, tinte(c, .7))
     }
     // Bisagras, y abajo la madera comida por el agua y los pies.
-    for (const t of [.14, .82]) liso(g, i % 2 || (n === 1 && suerte % 2) ? a + q - .03 : a, i % 2 || (n === 1 && suerte % 2) ? a + q : a + .03, y0 + h * t, y0 + h * t + .09, z + .024, 0x6b6a64)
+    for (const t of [.14, .82]) liso(g, i % 2 || (n === 1 && suerte % 2) ? a + q - .03 : a, i % 2 || (n === 1 && suerte % 2) ? a + q : a + .03, y0 + h * t, y0 + h * t + .09, z + .024, HIERRO | 0x6b6a64)
     if (modelo !== 2) for (let k = 0; k < 4; k++) { const s = a + k * q / 4, u = .03 + .07 * r(), v = .03 + .07 * r(); g.quad([s, y0, z + .019], [s + q / 4, y0, z + .019], [s + q / 4, y0 + v, z + .019], [s, y0 + u, z + .019], tinte(c, .5)) }
   }
   for (let i = 1; i < n; i++) { const s = x - b / 2 + i * q; liso(g, s - .008, s + .008, y0, y0 + h, z + .022, tinte(c, .3)); if (i % 2) liso(g, s + .012, s + .038, y0, y0 + h, z + .021, tinte(c, 1.15)) }
+  if (herraje) return
   const m = n > 1 ? x + .075 : x + (suerte % 2 ? -1 : 1) * b * .4
   box(m, y0 + 1.02, z + .028, .05, .19, .014, 0x8f8464); box(m + (n > 1 ? .02 : 0), y0 + 1.06, z + .055, .1, .022, .022, 0xb9a878); liso(g, m - .008, m + .008, y0 + .955, y0 + .98, z + .037, 0x1b1a18)
 }
 
 // Portón de garaje: bastidor de ángulo y plancha plegada, con pasador y candado.
-export function portonRelieve(g, x, y0, b, h, c, z, suerte, { cruz = false, reja = false } = {}) {
-  const { quad, box, line } = g, r = random(suerte), n = max(2, round(b / 1.25)), q = b / n, modelo = reja ? 3 : suerte % 4, osc = tinte(c, .55), cla = tinte(c, 1.25)
+export function portonRelieve(g, x, y0, b, h, color, z, suerte, { cruz = false, reja = false } = {}) {
+  const { quad, box, line } = g, c = con(CHAPA, color), r = random(suerte), n = max(2, round(b / 1.25)), q = b / n, modelo = reja ? 3 : suerte % 4, osc = tinte(c, .55), cla = tinte(c, 1.25)
   liso(g, x - b / 2, x + b / 2, y0, y0 + h, z, tinte(c, .9))
   for (let i = 0; i < n; i++) {
     const a = x - b / 2 + i * q, l = a + .05, d = a + q - .05
@@ -65,8 +67,10 @@ export function portonRelieve(g, x, y0, b, h, c, z, suerte, { cruz = false, reja
 
 // Cortina enrollable: guías, zócalo de ángulo con sus dos candados y, según la
 // suerte, restos de papeles pegados o una mano de pintura distinta abajo.
-export function cortinaRelieve(g, x, y0, b, h, c, z, suerte) {
-  const { box, quad } = g, r = random(suerte)
+export function cortinaRelieve(g, x, y0, b, h, color, z, suerte) {
+  const { box, quad } = g, r = random(suerte), c = con(CHAPA, color)
+  // En una cortina oscura el óxido de la materia sale más claro que la chapa: ahí basta la muestra.
+  if ((color >> 8 & 255) > 0x58) liso(g, x - b / 2, x + b / 2, y0, y0 + h, z + .008, con(PERSIANA, color))
   for (const s of lados) { liso(g, x + s * (b / 2 - .035) - .035, x + s * (b / 2 - .035) + .035, y0, y0 + h, z + .02, tinte(c, .62)); liso(g, x + s * (b / 2 - .07) - .006, x + s * (b / 2 - .07) + .006, y0, y0 + h, z + .024, tinte(c, 1.2)) }
   box(x, y0 + .05, z + .02, b - .15, .09, .035, tinte(c, .72)); liso(g, x - b / 2 + .08, x + b / 2 - .08, y0 + .09, y0 + .102, z + .04, tinte(c, 1.25)); liso(g, x - b / 2, x + b / 2, y0 + h - .09, y0 + h, z + .014, tinte(c, .42))
   for (const s of lados) { box(x + s * b * .3, y0 + .1, z + .045, .09, .05, .02, 0x6b6e6c); box(x + s * b * .3, y0 + .05, z + .06, .055, .065, .028, 0xa08a4a) }
@@ -76,6 +80,8 @@ export function cortinaRelieve(g, x, y0, b, h, c, z, suerte) {
 // Toldo de tela sobre brazos: cae en curva, la cenefa va festoneada y el sol
 // aclara el lomo. rayas = segundo color, o nulo si es liso.
 export function toldoTela({ quad }, a0, a1, y, vuelo, cae, c, rayas, suerte = 1, z = .05) {
+  c = con(TELA, c)
+  if (rayas != null) rayas = con(TELA, rayas)
   const L = a1 - a0, n = rayas == null ? max(2, min(6, round(L / 1.1))) : max(3, min(12, round(L / .5))), gasto = .94 + .1 * ((suerte * 7) % 5) / 4
   const p = (i, v) => { const u = i / n; return [a0 + L * u, y - cae * (v * .75 + .25 * v * v) - .045 * sin(PI * v) - .03 * v * Math.abs(sin(PI * u * max(1, round(L / 2.2)))), z + (vuelo - z) * v] }
   for (let i = 0; i < n; i++) {
@@ -86,7 +92,7 @@ export function toldoTela({ quad }, a0, a1, y, vuelo, cae, c, rayas, suerte = 1,
   }
 }
 export function brazosToldo({ quad, box, line }, a0, a1, y, vuelo, cae) {
-  const barra = 0x8d918f, tramo = (a, y0, z0, y1, z1, t = .028) => { quad([a - t / 2, y0, z0], [a + t / 2, y0, z0], [a + t / 2, y1, z1], [a - t / 2, y1, z1], barra); quad([a, y0 - t / 2, z0], [a, y0 + t / 2, z0], [a, y1 + t / 2, z1], [a, y1 - t / 2, z1], tinte(barra, .8)) }
+  const barra = HIERRO | 0x8d918f, tramo = (a, y0, z0, y1, z1, t = .028) => { quad([a - t / 2, y0, z0], [a + t / 2, y0, z0], [a + t / 2, y1, z1], [a - t / 2, y1, z1], barra); quad([a, y0 - t / 2, z0], [a, y0 + t / 2, z0], [a, y1 + t / 2, z1], [a, y1 - t / 2, z1], tinte(barra, .8)) }
   for (const a of [a0 + .06, a1 - .06]) { tramo(a, y - cae - .5, .03, y - cae - .035, vuelo - .02); tramo(a, y - .03, .05, y - cae - .03, vuelo - .02); box(a, y - cae - .5, .03, .06, .14, .03, 0x6f7371) }
   box((a0 + a1) / 2, y - cae - .03, vuelo - .02, a1 - a0 - .06, .026, .026, barra); void line
 }

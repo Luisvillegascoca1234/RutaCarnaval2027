@@ -674,51 +674,49 @@ export function pintarVitrina(c, nombre, r) {
       for (let x = 36; x < LADO; x += 62.4) neumatico(x, 346, 33)
     },
     afiches() {
-      rect(0, 0, LADO, LADO, '#8d8475')
-      for (let i = 0; i < 90; i++) rect(r() * LADO, r() * LADO, entre(6, 60), entre(3, 24), pick(['#a89e8c3a', '#6f675a3a', '#c2b8a43a']))
-      const FONDO = ['#d8b23f', '#e9e0c9', '#b63a30', '#2d5486', '#e6d9bb', '#2f7059', '#d9743a', '#efe9da', '#7b2c44', '#c9d3d2']
-      const pega = (x, y, w, h, giro) => {
-        const f = pick(FONDO), oscuro = ['#b63a30', '#2d5486', '#2f7059', '#7b2c44'].includes(f), t = oscuro ? '#f6ecd0' : pick(['#28222b', '#8d211d', '#1f3a66']), t2 = oscuro ? '#f0c24a' : '#b63a30'
+      // Veinte carteles sueltos en cuadrícula de 5 × 4: `alzado.js` pega cada
+      // uno por separado, así que ninguno pisa a su vecino.
+      rect(0, 0, LADO, LADO, '#a39a89')
+      const PAPEL = ['#e9e2cf', '#efe9da', '#e4dcc4', '#dfe0da', '#ead9b4', '#e8e4d8'], TINTA = ['#a8463c', '#41628c', '#4b7d66', '#c39a3f', '#85475a', '#b9714a']
+      const w = LADO / 5, h = LADO / 4
+      for (let n = 0; n < 20; n++) {
+        const k = n % 4, pleno = n % 5 === 2, m = w * .1
+        const f = pleno ? pick(TINTA) : pick(PAPEL), t = pleno ? '#f3ead2' : pick(['#39343a', '#7d3530', '#33476a']), t2 = pleno ? '#ead9b4' : pick(TINTA)
         c.save()
-        c.translate(x + w / 2, y + h / 2)
-        c.rotate(giro)
-        c.translate(-w / 2, -h / 2)
-        rect(1.6, 2.2, w, h, '#0000004d')
-        // El papel se despega y se rompe por una esquina.
-        const e = entre(4, 15), roto = floor(r() * 4)
-        const P = [[0, 0], [w, 0], [w, h], [0, h]], borde = []
-        P.forEach(([a, b], i) => {
-          if (i !== roto) return borde.push([a, b])
-          const [A, B] = P[(i + 3) % 4], [C, D] = P[(i + 1) % 4], q = Math.hypot(A - a, B - b), s = Math.hypot(C - a, D - b)
-          borde.push([a + (A - a) * e / q, b + (B - b) * e / q], [a + (A - a + C - a) * e * .3 / q + 2, b + (B - b + D - b) * e * .3 / q], [a + (C - a) * e * 1.3 / s, b + (D - b) * e * 1.3 / s])
-        })
-        figura(borde, f)
+        c.translate((n % 5) * w, floor(n / 5) * h)
+        c.beginPath()
+        c.rect(1, 1, w - 2, h - 2)
         c.clip()
-        const k = floor(r() * 3), m = w * .09
+        rect(0, 0, w, h, f)
         if (k === 0) {
-          rect(m, h * .07, w - 2 * m, h * .13, t)
-          rect(m, h * .24, (w - 2 * m) * .74, h * .06, t2)
-          ovalo(w / 2, h * .53, w * .3, h * .17, t2)
-          ovalo(w / 2, h * .53, w * .2, h * .11, f)
-          renglones(m, h * .77, w - 2 * m, 4, t, h * .022, h * .05)
+          rect(m, h * .08, w - 2 * m, h * .12, t)
+          rect(m, h * .24, (w - 2 * m) * .74, h * .05, t2)
+          ovalo(w / 2, h * .53, w * .29, h * .16, t2)
+          ovalo(w / 2, h * .5, w * .1, h * .07, f)
+          rect(w * .36, h * .56, w * .28, h * .09, f)
+          renglones(m, h * .77, w - 2 * m, 4, t, h * .02, h * .05)
         } else if (k === 1) {
-          renglones(m, h * .08, w - 2 * m, 2, t, h * .09, h * .13)
+          renglones(m, h * .08, w - 2 * m, 2, t, h * .08, h * .13)
           rect(m, h * .38, w - 2 * m, h * .3, t2)
-          for (let i = 0; i < 4; i++) figura([[m + (w - 2 * m) * i / 4, h * .68], [m + (w - 2 * m) * (i + .5) / 4, h * entre(.42, .55)], [m + (w - 2 * m) * (i + 1) / 4, h * .68]], t)
+          for (let i = 0; i < 4; i++) figura([[m + (w - 2 * m) * i / 4, h * .68], [m + (w - 2 * m) * (i + .5) / 4, h * entre(.44, .56)], [m + (w - 2 * m) * (i + 1) / 4, h * .68]], '#3d3a3c')
           renglones(m, h * .75, w - 2 * m, 4, t, h * .02, h * .048)
+        } else if (k === 2) {
+          rect(0, 0, w, h * .25, t2)
+          renglones(m, h * .07, w - 2 * m, 2, '#fbf3dc', h * .05, h * .09)
+          renglones(m, h * .34, w - 2 * m, 7, t, h * .02, h * .056)
+          rect(m, h * .8, w - 2 * m, h * .1, t)
         } else {
-          rect(0, 0, w, h * .27, t2)
-          renglones(m, h * .07, w - 2 * m, 2, '#fbf3dc', h * .055, h * .09)
-          renglones(m, h * .34, w - 2 * m, 7, t, h * .024, h * .056)
-          rect(m, h * .8, w - 2 * m, h * .12, t)
+          // Aviso de tira y recorta: casi todo papel y letra menuda.
+          rect(m, h * .1, w - 2 * m, h * .09, t)
+          renglones(m, h * .27, w - 2 * m, 8, '#5b565a', h * .014, h * .056)
+          for (let i = 0; i < 6; i++) if (r() < .7) rect(w * (.06 + i * .15), h * .8, w * .12, h * .18, '#cfc7b3')
         }
-        for (let i = 0; i < 5; i++) trazo([[entre(0, w), 0], [entre(0, w), h / 2, entre(0, w), h]], .8, '#ffffff33')
-        rect(0, 0, w, h, grad(0, 0, w, h, '#fff6dc40', '#ffffff00', '#5d4c3340'))
+        // Dobleces, sol y agua sucia.
+        for (let i = 0; i < 4; i++) trazo([[entre(0, w), 0], [entre(0, w), h / 2, entre(0, w), h]], .8, i % 2 ? '#ffffff4d' : '#6b5f4a2e')
+        for (let i = 0; i < 3; i++) rect(entre(0, w), entre(0, h * .5), entre(2, 7), h, '#8d7f662b')
+        rect(0, 0, w, h, grad(0, 0, w, h, '#fff6dc4d', '#ffffff14', '#6b5a4040'))
         c.restore()
       }
-      for (let y = -16, n = 0; y < 380; y += 92, n++) for (let x = -24 - (n % 2) * 26; x < 380; x += 74)
-        if (r() < .9) pega(x + entre(-6, 6), y + entre(-8, 8), entre(62, 80), entre(84, 104), entre(-.05, .05))
-      for (let i = 0; i < 5; i++) pega(entre(0, 300), entre(0, 280), entre(48, 74), entre(62, 92), entre(-.08, .08))
     },
   }
   locales[nombre]()

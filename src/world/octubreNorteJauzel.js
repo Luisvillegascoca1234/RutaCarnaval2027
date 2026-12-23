@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import {
@@ -209,18 +210,7 @@ function importLiraNorte(g, detalle) {
     band(H - 0.082, 0.162, 0.245, 0x765341)
   } else {
     // Descascamientos puntuales de la cal y del cemento sobre el adobe.
-    for (let i = 0; i < Math.round(13 * W); i++) {
-      const x = W * r(),
-        y = 0.769 + 2.698 * r(),
-        a = r() * 0.143
-      quad(
-        [x - a, y, 0.027],
-        [x + a * 0.083, y - 0.57 * a, 0.027],
-        [x + a * 0.956, y + 0.489 * a, 0.027],
-        [x - a * 0.864, y + a, 0.027],
-        r() < 0.327 ? 0xb5a999 : 0xc4b6a1,
-      )
-    }
+    desconches(g, 0.1, W - 0.1, 0.7, 3.5, W * 5, 0xc4b6a1, 0.027)
   }
   if (p.ochava) {
     puertaVieja(g, detalle, W / 2, 1.495, 2.599, 0x573626)

@@ -1,5 +1,6 @@
 import { lados } from './potosiNorteCasas'
 import { losasOchava } from './losasOchava'
+import { laguna } from './desconche'
 
 const ocre=0xb2916d, caliza=0xc8a981, canto=0xa28565, sillar=0x84725c
 const aire=0x463d36, madera=0x67493c, bronce=0x4e4238, sombra=0x695740
@@ -7,31 +8,14 @@ const aire=0x463d36, madera=0x67493c, bronce=0x4e4238, sombra=0x695740
 // Los muros conservan el revoque claro a trozos, sobre un estrato más
 // amarillo y la mampostería gris. Las lagunas se dibujan por paños,
 // antes de añadir jambas, ventanas y cornisas, nunca encima del vano.
-function desprendimiento(g,x,y,b,h,d,base){
-  const {r,quad}=g
-  const n=7+Math.floor(r()*5)
-  const puntos=[]
-  for(let i=0;i<n;i++){
-    const t=Math.PI*2*i/n,q=.49+r()*.498
-    puntos.push([b*q*Math.cos(t),h*q*Math.sin(t)])
-  }
-  for(let i=0;i<n;i++){
-    const [a,v]=puntos[i],[c,w]=puntos[(i+1)%n]
-    quad([x,y,d],[x+a,y+v,d],[x+c,y+w,d],[x,y,d],base)
-    if(w>v)quad([x+a,y+v,d],[x+c,y+w,d],[x+c+.013,y+w-.017,d],[x+a+.013,y+v-.017,d],sombra)
-  }
-}
-
 function desconchones(g,fondo){
   const {W,H,r}=g
   const tonos=[0x887560,0x9b8268,0xab8460,0xb19a85,0xdac3a6]
-  for(let k=0;k<W*3.872;k++){
-    const x=.484+r()*(W-.968), y=fondo+(H-fondo-.692)*r()
-    const c=tonos[Math.floor(r()*tonos.length)]
-    const b=Math.min(x,W-x,.126+r()*.516),h=.145+r()*.619
-    const d=.023+.011*r()
-    desprendimiento(g,x,y,b,h,d,c)
-    if(k%3===0)desprendimiento(g,x+.144*b,y+.171*h,b*.71,h*.725,d+.012,0x8d765a)
+  for(let k=0;k<W*1.35;k++){
+    const b=.35+r()*r()*1.5,h=b*(.42+.5*r())
+    const x=.42+b*.5+r()*(W-.84-b), y=fondo+h*.5+(H-fondo-.692-h)*r()
+    laguna(g,r,x,y,b,h,tonos[Math.floor(r()*tonos.length)],.023+.006*(k%2))
+    if(k%3===0)laguna(g,r,x+.07*b,y+.06*h,b*.52,h*.5,0x8d765a,.034)
   }
   for(let j=0;j<W/3.091;j++){
     let x=.576+r()*(W-1.152),y=9.57
