@@ -1,10 +1,11 @@
 import { altitude } from '../grade'
+import { seguirMuro } from '../seguirMuro'
 
 // Gradas de la acera oeste de Soria Galvarro al salir de Aldana, al pie del muro de
 // piedra (panorámicas Hew71H y KnfoN, 2015): peldaños de cemento y pretil bajo del
 // lado de la cuesta. El relieve sube algo menos que en la foto, y por eso las
 // huellas son más largas: cada peldaño se queda en la rasante de su borde alto.
-const inicio = [-985.78, 1568.58], fin = [-1040.38, 1720.16]
+const inicio = seguirMuro([-985.78, 1568.58]), fin = seguirMuro([-1040.38, 1720.16])
 const largo = Math.hypot(fin[0] - inicio[0], fin[1] - inicio[1])
 const u = (fin[0] - inicio[0]) / largo, v = (fin[1] - inicio[1]) / largo
 const giro = Math.atan2(v, u), desde = 2.2, hasta = 16.2, pasos = 14, acera = .16

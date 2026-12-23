@@ -1,4 +1,5 @@
 import { enSuSitio } from './oeste/esquinas'
+import { seguirContinuo } from './seguirMuro'
 
 // Puestos del mercado Fermín López en las aceras de Washington, Ayacucho y
 // Cochabamba: casetas fijas, carritos, kioscos y mantas según las panorámicas
@@ -62,7 +63,7 @@ const sueltos = [
 function armar() {
   const lista = []
   const poner = (calle, tipo, s, d, frente, w, f, datos) => {
-    const c = callesFeria[calle], [x, z] = c.punto(s, d)
+    const c = callesFeria[calle], [x, z] = seguirContinuo(...c.punto(s, d))
     lista.push({ calle, tipo, s, d, frente, w, f, x, z, dx: c.dx, dz: c.dz, nx: c.nx * frente, nz: c.nz * frente, seed: 1000 + lista.length * 97, ...datos })
   }
   for (const [a, b, col, venta, lona, f = 1.76] of casetas) poner('cochaMontes', 'caseta', (a + b) / 2, 10.51 - f / 2, -1, b - a, f, { col, venta, lona })

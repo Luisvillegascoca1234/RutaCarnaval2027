@@ -1,4 +1,4 @@
-import { seguirTrazado } from '../seguirMuro'
+import { seguirContinuo, seguirTrazado } from '../seguirMuro'
 import { altitude } from '../grade'
 import { enAcera } from '../enAcera'
 import { caserioOeste } from './caserio'
@@ -110,7 +110,7 @@ function tendido(conjunto, x, z, g, previo, i) {
 
 // Cancha de césped sintético junto a la subida de la Panamericana.
 function cancha(conjunto) {
-  const [A, B, C, D] = [[-1669.2, 1122], [-1656.8, 1118.4], [-1663.5, 1146.5], [-1675.9, 1145]], X = -1666, Z = 1133
+  const [A, B, C, D] = [[-1669.2, 1122], [-1656.8, 1118.4], [-1663.5, 1146.5], [-1675.9, 1145]].map((p) => seguirContinuo(...p)), X = -1666, Z = 1133
   const en = (s, t) => [0, 1].map((k) => (A[k] * (1 - s) + B[k] * s) * (1 - t) + (D[k] * (1 - s) + C[k] * s) * t)
   const P = (s, t, y) => { const [x, z] = en(s, t); return [x - X, altitude(x, z) + y, z - Z] }
   conjunto(X, Z, 0, () => ({ paño }) => {
