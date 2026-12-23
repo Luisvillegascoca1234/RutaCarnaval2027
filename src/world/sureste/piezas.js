@@ -2,6 +2,9 @@ import { sillares } from '../aldanaPiedra'
 import { tinte, lados } from '../mierPetotPiezas'
 import { medianeras } from '../medianeras'
 import { escalonar } from '../escalonar'
+import { brazosToldo, cortinaRelieve, desconche, hojaRelieve, portonRelieve, toldoTela } from '../carpinteriasSur'
+import { surtido } from '../surtidoTiendas'
+import { mercancias } from './mercancias'
 
 // Alzado por datos de la zona sureste. Cada predio trae sus piezas en una
 // cadena de fichas separadas por espacios, en metros medidos desde el extremo
@@ -67,6 +70,8 @@ function reja({ panel }, x, y0, b, h, z, c) {
   for (let j = 0; j <= n; j++) panel(x + (j / n - .5) * b, y0 + h / 2, z + .13, .024, h, c)
   for (const t of [.06, .5, .94]) panel(x, y0 + h * t, z + .134, b, .035, c)
 }
+// Semilla de cada vano: la misma en las dos pasadas y distinta en el vecino.
+const suerte = (g, x) => g.w.seed + Math.round(x * 53)
 function hoja(g, detalle, x, y0, b, h, c = 0x5b4032, o, z, n) {
   const { panel, box } = g, mont = o.includes('m') ? Math.min(.55, h * .2) : 0, alto = h - mont, y = y0 + alto / 2
   if (!detalle) {
@@ -78,25 +83,18 @@ function hoja(g, detalle, x, y0, b, h, c = 0x5b4032, o, z, n) {
     return
   }
   const q = b / n
-  for (let i = 0; i < n; i++) {
-    const a = x - b / 2 + (i + .5) * q
-    for (const [t, k] of [[.24, .36], [.7, .44]]) { panel(a, y0 + alto * t, z + .042, q - .16, alto * k, tinte(c, .68)); panel(a, y0 + alto * t, z + .048, q - .26, alto * k - .12, tinte(c, 1.1)) }
-  }
-  if (n > 1) panel(x, y, z + .05, .03, alto, tinte(c, .4))
-  box(x + (n > 1 ? .09 : b * .38), y0 + 1.02, z + .08, .035, .16, .05, 0xb9975a)
+  for (let i = 0; i < n; i++) for (const [t, k] of [[.24, .36], [.7, .44]]) panel(x - b / 2 + (i + .5) * q, y0 + alto * t, z + .042, q - .18, alto * k, tinte(c, .74))
 }
 function portonChapa(g, detalle, x, y0, b, h, c = 0x5d6468, o, z) {
-  const { panel, line } = g, y = y0 + h / 2
+  const { panel } = g, y = y0 + h / 2
   if (!detalle) {
     panel(x, y, z + .02, b + .1, h + .05, sombra)
     panel(x, y, z + .03, b, h, c, o.includes('w') ? 'cochera' : undefined)
     return
   }
-  const n = Math.max(2, Math.round(b / 1.05)), k = tinte(c, .7)
-  for (let i = 0; i <= n; i++) panel(x - b / 2 + i * b / n, y, z + .044, i % 2 ? .04 : .07, h, k)
-  for (const t of [.03, .46, .97]) panel(x, y0 + h * t, z + .046, b, .06, k)
-  if (o.includes('d')) for (let i = 0; i < n; i++) { const a = x - b / 2 + i * b / n; line(a, y0 + h * .05, a + b / n, y0 + h * .45, z + .045, .04, k) }
-  if (o.includes('i')) for (let i = 0; i < n * 5; i++) panel(x - b / 2 + (i + .5) * b / n / 5, y0 + h * .72, z + .043, .03, h * .44, k)
+  const n = Math.max(2, Math.round(b / 1.25)), k = tinte(c, .7)
+  for (let i = 0; i <= n; i++) panel(x - b / 2 + i * b / n, y, z + .042, .06, h, k)
+  panel(x, y, z + .043, b, .06, k)
 }
 const generos = { t: 'telas', r: 'ropa', a: 'abarrotes', f: 'ferreteria', z: 'zapatos', c: 'celulares', b: 'botica', l: 'libros', p: 'repuestos', u: 'frutas', g: 'gastronomia', o: 'oficina', k: 'optica' }
 const genero = (o) => generos[[...o].find((k) => k in generos)]
@@ -110,22 +108,20 @@ const vanos = {
       if (o.includes('j')) box(x, y0 + h + .16, z + .12, b + .1, .3, .24, tinte(c, .9))
       return
     }
-    for (const s of lados) panel(x + s * (b / 2 - .03), y, z + .05, .07, h, tinte(c, .6))
-    box(x, y0 + .06, z + .05, b - .1, .08, .05, tinte(c, .55))
-    panel(x, y0 + h - .05, z + .042, b, .1, tinte(c, .5))
+    for (const s of lados) panel(x + s * (b / 2 - .03), y, z + .042, .07, h, tinte(c, .6))
+    panel(x, y0 + .06, z + .043, b - .1, .09, tinte(c, .6))
   },
   G: portonChapa,
   P: (g, detalle, x, y0, b, h, c, o, z) => hoja(g, detalle, x, y0, b, h, c, o, z, 1),
   D: (g, detalle, x, y0, b, h, c, o, z) => hoja(g, detalle, x, y0, b, h, c, o, z, b > 2 ? 4 : 2),
   T(g, detalle, x, y0, b, h, c = 0x6d675f, o, z) {
-    const { panel, frame, box } = g
+    const { panel, frame } = g
     if (!detalle) {
       panel(x, y0 + h / 2, z + .02, b + .08, h + .05, 0x1c1816)
       panel(x, y0 + h * .46, z + .03, b - .1, h * .88, 0xffffff, genero(o) || 'abarrotes')
       return
     }
     frame(x, y0 + h / 2, z + .08, b, h, c, .06, .08)
-    if (o.includes('q')) box(x + b * .2, y0 + .45, z + .16, b * .55, .9, .3, tinte(c, 1.1))
   },
   M(g, detalle, x, y0, b, h, c = 0xb3b6b4, o, z) {
     const { panel } = g, y = y0 + h / 2, n = Math.max(1, Math.round(b / 1.1))
@@ -217,86 +213,18 @@ export function esperas({ line, box, r }, a0, a1, y, m, z = -.2) {
   }
 }
 
-function toldo(g, detalle, a0, a1, y, vuelo, c = 0x3f6fae, o) {
-  const { quad, line } = g, cae = o.includes('p') ? .12 : Math.min(.55, vuelo * .42), L = a1 - a0
-  if (!detalle) {
-    const n = o.includes('r') ? Math.max(3, Math.round(L / .45)) : 1
-    for (let i = 0; i < n; i++) {
-      const a = a0 + i * L / n, b = a + L / n, k = i % 2 ? 0xf1ece0 : c
-      quad([a, y, .05], [a, y - cae, vuelo], [b, y - cae, vuelo], [b, y, .05], k)
-      if (!o.includes('p')) quad([a, y - cae, vuelo], [a, y - cae - .22, vuelo], [b, y - cae - .22, vuelo], [b, y - cae, vuelo], tinte(k, .88))
-    }
-    return
-  }
-  // Los postes quedan junto al muro para no estorbar en la acera.
-  for (const a of [a0 + .05, a1 - .05]) line(a, y - cae - .5, a, y - cae, .08, .04, 0x77736b)
+const caida = (o, vuelo) => o.includes('p') ? .12 : Math.min(.55, vuelo * .42)
+function ondas(g, a0, a1, y, vuelo, c) {
+  const cae = .12
+  for (let a = a0 + .06; a < a1 - .04; a += .15) for (const [e, k] of [[0, .82], [.045, 1.14]]) g.quad([a + e, y + .012, .05], [a + e, y - cae + .012, vuelo], [a + e + .045, y - cae + .012, vuelo], [a + e + .045, y + .012, .05], tinte(c, k))
 }
-
-// ---------------------------------------------------------------------
-// Mercadería arrimada al muro: nada pasa de 0,6 m sobre la acera.
-// ---------------------------------------------------------------------
-const listas = [[0x3b78c4, 0xe9edf2], [0xb7323a, 0xf0e4d8], [0x2f8fa3, 0xe6f0f0], [0x4b57a5, 0xd8b24a], [0x7a3f7d, 0xe8dfe6]]
-const mercancias = {
-  // Colchones apoyados de canto, con sus listas.
-  c(g, detalle, a0, a1, h) {
-    const n = Math.max(1, Math.round((a1 - a0) / .95))
-    for (let i = 0; i < n; i++) {
-      const a = a0 + (i + .5) * (a1 - a0) / n, b = (a1 - a0) / n * .94, [c, k] = listas[Math.floor(g.r() * 5)], t = h * (.86 + g.r() * .18)
-      if (!detalle) g.quad([a - b / 2, .13, .52], [a + b / 2, .13, .52], [a + b / 2, t, .16], [a - b / 2, t, .16], c)
-      else for (let j = 0; j < 4; j++) { const x = a - b / 2 + (j + .6) * b / 4; g.quad([x, .15, .535], [x + b * .09, .15, .535], [x + b * .09, t - .02, .175], [x, t - .02, .175], k) }
-      if (!detalle) g.quad([a + b / 2, .13, .52], [a + b / 2, .13, .3], [a + b / 2, t, .02], [a + b / 2, t, .16], tinte(c, .7))
-    }
-  },
-  // Mesas, catres, repisas y roperos.
-  m({ box, r }, detalle, a0, a1, h) {
-    for (let a = a0; a < a1 - .5;) {
-      const b = Math.min(a1 - a, .8 + r() * .7), t = r(), c = [0xa8673c, 0xc08a56, 0x8a4a2f, 0xd9b98c, 0xefe6d6][Math.floor(r() * 5)], x = a + b / 2
-      if (t < .4) {
-        const k = Math.min(h, 1.2 + r() * .7)
-        if (!detalle) { box(x, .13 + k / 2, .2, b - .1, k, .34, tinte(c, .55)); for (const s of lados) box(x + s * (b / 2 - .07), .13 + k / 2, .28, .05, k, .42, c) }
-        else for (let j = 0; j <= 4; j++) box(x, .15 + j * k / 4, .3, b - .1, .04, .42, c)
-      } else if (!detalle) {
-        box(x, .13 + .72, .32, b - .1, .06, .5, c)
-        for (const s of lados) for (const d of [.12, .52]) box(x + s * (b / 2 - .12), .13 + .35, d, .06, .7, .06, tinte(c, .85))
-        if (t > .7) box(x, 1.15, .3, b * .7, .5, .36, tinte(c, .9))
-      }
-      a += b
-    }
-  },
-  // Colgadores de ropa, mallas o plásticos.
-  r({ box, panel, r }, detalle, a0, a1, h) {
-    for (let a = a0; a < a1 - .4; a += .95) {
-      const b = Math.min(.9, a1 - a), x = a + b / 2
-      if (!detalle) panel(x, .3 + h / 2, .3, b, h - .1, [0x7d2f44, 0x2f4c78, 0xb9a27e, 0x406a58, 0x8a5a86][Math.floor(r() * 5)], 'ropa')
-      else { box(x, .3 + h, .3, b, .04, .04, 0x8a8a86); for (const s of lados) box(x + s * b / 2, .13 + h / 2, .3, .035, h, .035, 0x8a8a86) }
-    }
-  },
-  // Bultos, sacos y cajas.
-  b({ box, r }, detalle, a0, a1, h) {
-    if (detalle) return
-    for (let a = a0; a < a1 - .3; a += .62) {
-      const n = Math.max(1, Math.round(h / .45))
-      for (let j = 0; j < n - (r() < .4 ? 1 : 0); j++) box(a + .31 + (r() - .5) * .08, .13 + .21 + j * .42, .3, .56, .4, .46, [0xb98d5c, 0xe3dccb, 0x9a6f45, 0x5f86a8, 0xd0b48b, 0x8b3a35][Math.floor(r() * 6)])
-    }
-  },
-  // Puesto de fruta, verdura o comida: mesa y género.
-  v({ box, panel, r }, detalle, a0, a1) {
-    const x = (a0 + a1) / 2, b = a1 - a0
-    if (!detalle) { box(x, .5, .3, b, .74, .5, 0x6f8aa0); panel(x, .5, .556, b, .74, [0xb7373a, 0x3b6fa8, 0xd2c8b4][Math.floor(r() * 3)]) } else for (let a = a0 + .2; a < a1 - .1; a += .36) box(a, .98, .3, .32, .2, .42, [0xd98a2b, 0xb23a2c, 0x7f9a3e, 0xe0c04a, 0xe8e0cf][Math.floor(r() * 5)])
-  },
-  // Llantas y repuestos.
-  l({ ring, r }, detalle, a0, a1, h) {
-    for (let a = a0 + .34; a < a1 - .2; a += .7) for (let j = 0; j * .66 + .6 < h + .2; j++) if (detalle) ring(a, .47 + j * .66, .34, .13, .13, .06, 0x9a9a98, 10); else if (r() > .12) ring(a, .47 + j * .66, .33, .17, .17, .17, 0x242424, 12)
-  },
-  // Quincalla y plásticos colgados de la puerta y arrimados al zócalo.
-  x({ box, panel, round, r }, detalle, a0, a1, h) {
-    const tono = () => [0xb8433f, 0x2d6f9f, 0xcf9a3a, 0x3d7d57, 0xd8d3c4, 0x4a4a52, 0xc06a35, 0x7f8f9a][Math.floor(r() * 8)]
-    for (let a = a0; a < a1 - .25; a += .5) {
-      const x = a + .25, t = r(), y = .13 + .2 + r() * .25
-      if (!detalle) { if (t < .55) round(x, .13, y + .3, .32, .19, tono(), .22, 7); else box(x, y, .3, .42, y * 1.6, .4, tono()) }
-      else if (h > 1.2) for (let k = 0; k < 3; k++) if (r() > .3) panel(x + (k - 1) * .16, h + .15 - r() * .35, .2 + .04 * k, .13, .3 + r() * .5, tono())
-    }
-  },
+function toldo(g, detalle, a0, a1, y, vuelo, c = 0x3f6fae, o) {
+  const cae = caida(o, vuelo)
+  if (!o.includes('p')) return detalle ? brazosToldo(g, a0, a1, y, vuelo, cae) : toldoTela(g, a0, a1, y, vuelo, cae, c, o.includes('r') ? 0xf1ece0 : null, suerte(g, a0))
+  // Plancha: calamina plegada sobre dos tornapuntas.
+  if (!detalle) return g.quad([a0, y, .05], [a0, y - cae, vuelo], [a1, y - cae, vuelo], [a1, y, .05], c)
+  g.box((a0 + a1) / 2, y - cae - .02, vuelo - .02, a1 - a0, .05, .035, tinte(c, .6))
+  for (const a of [a0 + .05, a1 - .05]) g.line(a, y - cae - .5, a, y - cae, .08, .04, 0x77736b)
 }
 
 // Rótulo: ['TEXTO|SEGUNDA LÍNEA', s0, s1, y0, y1, fondo, tinta, {d, p}].
@@ -316,13 +244,40 @@ function rotulo(g, detalle, X, Z, [txt, s0, s1, y0, y1, fondo, tinta = 0xf6f3ea,
   lineas.forEach((t, i) => { const k = h * .84 * pesos[i] / S; if (t) label(t, m, y - k / 2, d, L * .92, k * .74, o.t?.[i] ?? tinta); y -= k })
 }
 
-export function casaSe(g, detalle) {
-  const { W, p, box, panel, mosaico, quad, line, railing, r } = g, [s0, s1] = p.s, f = W / (s1 - s0), X = (s) => (s - s0) * f
+// Escala, plano de cada punto y fondo de cada paño: lo mismo en los tres niveles.
+function trazado({ W, p }) {
+  const [s0, s1] = p.s, f = W / (s1 - s0), X = (s) => (s - s0) * f
   const piezas = leer(p), vuelos = piezas.filter((t) => t[0] === 'U')
   const Z = (s, y) => { let z = 0; for (const [, [a, b, y0, y1, d]] of vuelos) if (s > a - .05 && s < b + .05 && y > y0 - .06 && y < y1) z = Math.max(z, d); return z }
   // Un cerco de ladrillo sólo cuenta si lleva un paño encima; suelto queda en su sitio.
   const lleva = (q, i) => piezas.some(([u, e], k) => k > i && u === '#' && Math.min(q[1], e[1]) > Math.max(q[0], e[0]) && Math.min(q[3], e[3]) > Math.max(q[2], e[2]))
   const fondos = escalonar(piezas.map(([t, q], i) => (t === '#' || (t === 'L' && lleva(q, i)) ? q : null)), .012)
+  return { f, X, Z, piezas, fondos }
+}
+
+// Lo menudo: molduras de puertas y portones, candados, género y canto de los
+// desconchados. Sólo se dibuja a unos pasos (ver buildMenudo en cityCore.js).
+casaSe.menudo = (g) => {
+  const { f, X, Z, piezas, fondos } = trazado(g)
+  for (const [i, [t, q, c, o]] of piezas.entries()) {
+    const [s, b0, h, y0 = base(t)] = q, x = X(s), b = b0 * Math.min(1.04, f), k = suerte(g, x)
+    if ('PDGCT'.includes(t)) {
+      const z = Z(s, y0 + h / 2)
+      if (t === 'P' || t === 'D') hojaRelieve(g, x, y0, b, h - (o.includes('m') ? Math.min(.55, h * .2) : 0), c ?? 0x5b4032, z + .05, t === 'P' ? 1 : b > 2 ? 4 : 2, k)
+      else if (t === 'G') portonRelieve(g, x, y0, b, h, c ?? 0x5d6468, z + .05, k, { cruz: o.includes('d'), reja: o.includes('i') })
+      else if (t === 'C') cortinaRelieve(g, x, y0, b, h, c ?? 0x8f8f8a, z + .036, k)
+      else surtido(g, o.includes('x') ? 'bazar' : genero(o) || 'abarrotes', x, y0, b, h, z, k)
+      continue
+    }
+    const a = X(q[0]), e = X(q[1])
+    if (t === '%' && o[0] !== 'l') mercancias[o[0]]?.(g, true, a, e, q[2] ?? 1.7)
+    else if (t === '~' && o.includes('p')) ondas(g, a, e, q[2], q[3] ?? .9, c ?? 0x3f6fae)
+    else if (t === '#' && o.includes('d')) desconches(g, a, e, q[2], q[3], c ?? 0xa08b72, (q[4] ?? Z((q[0] + q[1]) / 2, (q[2] + q[3]) / 2)) - Math.max(0, .012 - fondos[i]), true)
+  }
+}
+
+export function casaSe(g, detalle) {
+  const { W, p, box, panel, mosaico, quad, line, railing, r } = g, { f, X, Z, piezas, fondos } = trazado(g)
   let i = 0
   for (const [t, q, c, o] of piezas) {
     const hundido = Math.max(0, (t === 'L' ? .008 : .012) - fondos[i])
@@ -379,7 +334,7 @@ export function casaSe(g, detalle) {
       quad([a, h, d0], [b, h, d0], [b, h, d1], [a, h, d1], tinte(0xb5aca0, .95))
     } else if (t === 'Q') {
       if (!detalle) { const [, R = .55, h = 1.3, d = -2.4, y = g.H] = q; g.round(a, y + .2, y + .2 + h, d, R, c ?? 0x2e3033, R, 10); g.round(a, y + .2 + h, y + .36 + h, d, R, c ?? 0x2e3033, .16, 10); box(a, y + .1, d, R * 1.8, .2, R * 1.8, hormigon) }
-    } else if (t === '%') mercancias[o[0]]?.(g, detalle, a, b, q[2] ?? 1.7)
+    } else if (t === '%') { if (!detalle || o[0] === 'l') mercancias[o[0]]?.(g, detalle, a, b, q[2] ?? 1.7) }
   }
   for (const x of p.t || []) rotulo(g, detalle, X, Z, x)
   if (!detalle && p.lad && g.H > 4) panel(W / 2, g.H - .04, .004, W, .08, hormigon)
@@ -401,9 +356,18 @@ function pano(g, detalle, a, b, y0, y1, c, o, z) {
   const k = tinte(c ?? hueso, .72)
   if (o.includes('c') || o.includes('h')) for (let t = .45; t < h - .1; t += .45) panel(m, y0 + t, z + .018, L, .022, k)
   if (o.includes('c') || o.includes('v')) for (let t = .6; t < L - .1; t += .6) panel(a + t, y, z + .018, .022, h, k)
-  if (o.includes('d')) for (let i = 0, n = Math.min(60, Math.round(L * h * 1.6)); i < n; i++) {
-    const x = a + r() * L, t = y0 + r() * h, u = .1 + r() * .3, v = .06 + r() * .2, e = () => (r() - .5) * .14
-    quad([Math.max(a, x - u + e()), Math.max(y0, t - v), z + .02], [Math.min(b, x + u + e()), Math.max(y0, t - v + e()), z + .02], [Math.min(b, x + u), Math.min(y1, t + v), z + .02], [Math.max(a, x - u), Math.min(y1, t + v + e()), z + .02], c ?? 0xa08b72)
+  if (o.includes('d')) desconches(g, a, b, y0, y1, c ?? 0xa08b72, z, false)
+}
+
+// Revoque caído: pocas manchas grandes, casi todas al pie, bajo la cornisa o
+// en los extremos del paño, que es por donde entra el agua.
+function desconches(g, a, b, y0, y1, c, z, fino) {
+  const L = b - a, h = y1 - y0, base = suerte(g, a) + Math.round(y0 * 7), n = Math.max(1, Math.min(9, Math.round(L * h * .17)))
+  const al = (k) => { const t = Math.sin((base + k) * 12.9898) * 43758.5453; return t - Math.floor(t) }
+  for (let i = 0; i < n; i++) {
+    const w = Math.min(L * .9, .6 + 2.2 * al(i * 5) ** 2), t = Math.min(h * .85, w * (.4 + .6 * al(i * 5 + 1))), pie = al(i * 5 + 2)
+    const x = a + w * .56 + (L - w * 1.12) * ((i + al(i * 5 + 3)) / n), v = pie < .5 ? y0 + t * .56 + (h - t * 1.12) * .3 * al(i * 5 + 4) : pie < .8 ? y1 - t * .56 - (h - t * 1.12) * .2 * al(i * 5 + 4) : y0 + t * .56 + (h - t * 1.12) * al(i * 5 + 4)
+    desconche(g, x, v, w, t, c, z + .018, base + i * 31, { hiladas: w > .6, fino, tope: [a, b, y0, y1] })
   }
 }
 
