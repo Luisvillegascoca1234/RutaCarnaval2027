@@ -127,18 +127,18 @@ export class Modelo {
   prioridad(desde = 0) {
     return (desde + (1 - desde) * this.r()) * PRIORIDAD_MAXIMA + 0.004
   }
-  // Ramillete de hojas: un plano alabeado con centro c y semiejes a (ancho)
+  // Ramillete de hojas: un plano con centro c y semiejes a (ancho)
   // y b (hacia la punta), recortado a lo que ocupa su dibujo. La normal es la
-  // de la masa de la copa. Con más comba, de canto se borraría sólo un triángulo.
+  // de la masa de la copa. Va sin comba: alabeado, de canto se borraría sólo
+  // uno de sus dos triángulos y quedaría una cuña suelta.
   hoja(c, a, b, tesela, normal, tono, luz, prioridad = this.prioridad()) {
     const x = 256 + (tesela % 3) * 256, y = floor(tesela / 3) * 256, [x0, x1, y0, y1] = RECORTE[tesela]
     a = a.map((v) => v * this.talla)
     b = b.map((v) => v * this.talla)
-    const e = cruz(a, b), l = hypot(...e) || 1, comba = (0.09 * hypot(...a)) / l
     const giro = this.r() < 0.5 ? -1 : 1, color = lineal(tono), idx = []
     for (const [u, v] of giro > 0 ? [[x0, y1], [x1, y1], [x1, y0], [x0, y0]] : [[x1, y1], [x0, y1], [x0, y0], [x1, y0]]) {
       const s = (giro * (u - 128)) / 123, t = (128 - v) / 123
-      const off = suma(suma([a[0] * s, a[1] * s, a[2] * s], b, t), e, s * t * comba)
+      const off = suma([a[0] * s, a[1] * s, a[2] * s], b, t)
       idx.push(this.vertice(suma(c, off), off, unidad(suma(normal, off, 0.42 / (hypot(...off) || 1))), color, luz * (0.95 + 0.15 * t),
         (x + u) / LADO, 1 - (y + v) / LADO, prioridad))
     }
