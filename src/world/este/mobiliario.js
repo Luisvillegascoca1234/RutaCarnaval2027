@@ -5,10 +5,12 @@ import { arriates, centroEsqueleto, centroOporto, centroPlacita, centroRecinto, 
 import { aceraNorte, centroAceraNorte, centroCanchas, centroExplanada, centroJardin, centroLeon, centroMediana, centroReloj, centroTerrazas, explanadaTerminal, jardinTerminal, medianaAgua, medianaLeon, parqueCanchas, plazaReloj, plazaTerrazas, rotulosJardin } from './plazas'
 import { centroEncomiendas, centroObra, esquinaEncomiendas, obraRaika, rotulosEncomiendas } from './cruceRaika'
 import { medianaBrasil, rotondaTerminal } from './isletas'
+import { soladosEste } from './solados'
 import { centroTerminal, escaleraTerminal, ovaloTerminal, rotuloEscalera, rotulosTerminal, terminal } from './terminal'
 
 export function conjuntosEste(conjunto, piezas) {
   conjuntosBorde(conjunto)
+  soladosEste(conjunto)
   conjunto(...centroTerminal, terminal, { inscripciones: rotulosTerminal })
   conjunto(...centroTerminal, () => escaleraTerminal, { entero: true, inscripciones: rotuloEscalera })
   conjunto(...centroTerminal, ovaloTerminal)

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { isCoarse, isPhone, releaseCanvasOnUpload } from './gpuMemory'
 import { sample, profileAt, meters, random } from './path'
 import { hexagonalNoreste } from './noreste/suelos'
+import { hexagonalEste } from './este/suelos'
 import { hexagonalSureste } from './sureste/suelos'
 
 // A map in world metres ties the asphalt wear and the long-range shadows to
@@ -308,6 +309,7 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
             || (abs(oblitas)<5.41 && !seisAsfalto && roadXY.x> -598. && roadXY.x< -134.)
             || (abs(prolongacion)<5.42 && roadXY.y> -196. && roadXY.y< -60.)
             || ${hexagonalNoreste()}
+            || ${hexagonalEste()}
             || surBloque
             || jachaAdoquin) {
             vec2 size=vec2(1.,1.73205), grid=street*3.208;

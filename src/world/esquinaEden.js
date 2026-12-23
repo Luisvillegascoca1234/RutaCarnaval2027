@@ -1,7 +1,8 @@
+import { HIERRO, MOLDURA, PIEDRA, SILLAR, TABLA } from './materia'
 import { arcoEsquina } from './esquinaCircular'
 
-const hueso = 0xf3e6d3, sombra = 0xb5a998, hierro = 0x363537
-const piedra = 0xb6c2c0, marco = 0x805b3e, azul = 0x264551
+const hueso = MOLDURA | 0xf3e6d3, sombra = MOLDURA | 0xb5a998, hierro = HIERRO | 0x363537
+const piedra = SILLAR | 0xb4bcb6, marco = TABLA | 0x805b3e, azul = 0x264551
 const lados = [-1, 1]
 
 // Bolívar y Presidente Montes. El acceso está cortado a 45°, pero la
@@ -28,12 +29,12 @@ export function esquinaEden(g, detalle) {
   }
 
   if (!detalle) {
-    panel(centro, 2.8, .01, W, 5.6, piedra, 'piedra')
+    panel(centro, 2.8, .01, W, 5.6, piedra)
     panel(centro, 2.23, .056, 2.23, 4.2, 0x1c2c25)
     panel(centro, 2.24, .066, 2.075, 4.083, 0xb7c7bb, 'verde')
     frame(centro, 2.225, .214, 2.236, 4.18, hueso, .132, .195)
     for (const lado of lados) {
-      box(centro + lado * 1.526, .592, .064, .606, 1.08, .129, 0x9d917f)
+      box(centro + lado * 1.526, .592, .064, .606, 1.08, .129, PIEDRA | 0x9d9484)
       box(centro + lado * 1.526, 1.135, .087, .606, .137, .179, sombra)
     }
     // Dos machones y tres paños tangentes, con la hoja central más ancha.

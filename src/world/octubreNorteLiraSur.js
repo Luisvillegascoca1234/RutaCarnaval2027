@@ -1,5 +1,6 @@
 import { rotonda } from './esquinaCircular'
 import { rejas } from './edificiosPagador'
+import { garabato } from './firmasAerosol'
 import { muroHogarNorte } from './octubreNorteHogar'
 import { cal, blanco, gris, hierro, lados, vidrios, revestir } from './octubreNortePiezas'
 
@@ -50,24 +51,6 @@ function esquinaHogarLira(g, detalle) {
   for (const f of [0.195, 0.503, 0.813]) vanoBajo(g, detalle, W * f, W * 0.238)
 }
 
-function pintadas(g, inicio, fin, d) {
-  const cantidad = Math.ceil((fin - inicio) / 3.907)
-  for (let i = 0; i < cantidad; i++) {
-    const x = inicio + ((0.133 + i) * (fin - inicio)) / cantidad,
-      y = 0.508 + 0.794 * g.r()
-    const c = [0x625951, 0x5f6770, 0x467681, 0x433b37][Math.floor(g.r() * 4)]
-    for (let j = 0; j < 6; j++) {
-      const a = x + j * 0.259,
-        h = y + 0.133 * g.r(),
-        r = 0.238 + 0.373 * g.r()
-      g.line(a, h, a - 0.131 + 0.232 * g.r(), h + r, d, 0.029, c)
-      if (j % 2 === 0) g.line(a - 0.027, h + 0.363, a + 0.183, h + 0.469 * g.r(), d, 0.032, c)
-      else g.ring(a + 0.114, h + r / 2, d, 0.097, r * 0.437, 0.022, c, 7)
-    }
-    if (i % 3 === 1) g.line(x - 0.21, y - 0.028, x + 1.797, y + 0.052, d, 0.03, c)
-  }
-}
-
 function patioHogarLira(g, detalle) {
   const { W, box, panel } = g
   muroHogarNorte(g, detalle)
@@ -87,7 +70,7 @@ function patioHogarLira(g, detalle) {
     for (let i = 0; i < 3; i++)
       panel((i + 0.5) * W * 0.069, 5.372, -2.605, 1.482, 1.654, 0x96755a, 'visillo')
   } else {
-    pintadas(g, 1.969, W - 0.155, 0.125)
+    garabato(g, 1.969, W - 0.155, 0.9, 0x5f6770, 0.125)
     g.label('JESÚS TE AMA', 1.601, 1.861, 0.135, 2.5, 0.212, 0x447d82)
   }
 }
@@ -331,7 +314,7 @@ function pabellonLira(g, detalle) {
       const alto = (x / W > 0.144 && x / W < 0.324) || (x / W > 0.63 && x / W < 0.81)
       panel(x, H - 0.151, alto ? v + 0.406 : 0.449, 0.031, 0.736, 0x63271f)
     }
-    pintadas(g, a + 0.431, W - 0.568, 0.111)
+    garabato(g, a + 0.431, W - 0.568, 0.9, 0x467681, 0.111)
     for (const f of [0.133, 0.327, 0.566, 0.863])
       box(W * f, 9.168, 0.152, 0.081, 10.137, 0.123, 0xe5c793)
   }

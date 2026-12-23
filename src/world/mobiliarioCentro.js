@@ -1,3 +1,4 @@
+import { carritoBase, carritoGenero } from './carritosCalle'
 import { apoyosFlores } from './senalesFlores'
 import { obstaculosSurtidor, abierto } from './centroObstaculos'
 import { expositores } from './localesCentro'
@@ -12,7 +13,7 @@ import { enAcera } from './enAcera'
 import { murosDe } from './acometidas'
 import { corrido, volado } from './tendidoVolados'
 
-const metal=0x534f4b, cable=0x2e2927, poste=0x8c8171, claro=0xe8e0d1
+const metal=0x534f4b, cable=0x2e2927, poste=0x8c8171
 const lados=[-1,1], tint=new T.Color()
 
 // Los obstáculos se calculan con independencia del nivel de detalle.
@@ -124,7 +125,8 @@ export function equiparCentro(cell,lots) {
       }
     }
     for(const [i,s] of (t.sombrillas||[]).entries()){
-      ocupar(s,alBorde(s,1.117),.398,{tipo:'puesto',color:(i+semilla)%4})
+      const puesto={...ocupar(s,alBorde(s,1.117),.398,{tipo:'puesto',color:(i+semilla)%4}),color:(i+semilla)%4}
+      ;(cell(puesto.x,puesto.z).menudos??=[]).push([puesto.x,puesto.z,(...lote)=>carritoGenero(...lote,puesto)])
       for(const a of lados)disco(...punto(s+a*.362,alBorde(s,1.117)),.399)
     }
     if(mercado)continue
@@ -382,26 +384,7 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       batch.quad(...v.map(p=>[p[0]+dx*.077*lado,p[1],p[2]+dz*.077*lado]),tint.set(0xeeb630))
     }
   }else if(tipo==='puesto'){
-    const colores=[0x297996,0xe5dac1,0xc34a3b,0x32896a]
-    const c=colores[obj.color]
-    const rayas=[0xf3e9cd,0x497eae,0xe9b840,0xba4349,0x488367,0xf3dfcb]
-    tubo(0,1.326,0,.021,2.41,metal)
-    const p=(i,r,y)=>pt(r*Math.sin(i*Math.PI/6),y,r*Math.cos(i*Math.PI/6))
-    for(let k=0;k<12;k++){
-      const tela=obj.color===2?rayas[k%6]:k%2?c:claro
-      const techo=(r,h,R,H)=>batch.quad(p(k,r,h),p(k+1,r,h),p(k+1,R,H),p(k,R,H),tint.set(tela))
-      techo(0,2.528,.579,2.392)
-      techo(.579,2.392,.944,2.231)
-      techo(.944,2.231,.944,2.115)
-    }
-    caja(0,.656,0,.518,.625,1.022,c)
-    caja(0,.963,0,.618,.071,1.163,0xd6b986)
-    for(const s of lados)for(const f of lados)caja(.209*f,.274,.432*s,.085,.28,.23,metal)
-    for(let i=0;i<7;i++)for(const s of lados)
-      caja(s*.14,1.071,.148*(i-3),.239,.11+.055*(i%2),.134,rayas[(i+obj.color+s+7)%6])
-    for(const s of lados)caja(-.258,1.219,.5*s,.033,.442,.045,metal)
-    caja(-.255,1.456,0,.055,.053,1.068,claro)
-    for(let j=0;j<5;j++)caja(-.23,1.311,(j-2)*.189,.062,.241,.153,rayas[5-j])
+    carritoBase(batch,cylinder,hojas,obj)
   }else if(tipo==='alcorque'){
     caja(0,.128,0,.652,.035,.811,0x6a5645)
     for(const s of lados){

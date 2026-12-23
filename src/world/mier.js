@@ -5,6 +5,7 @@ import { bisaPaint, bisaDetails } from './bisa'
 import { hotelPaint, hotelDetails } from './mierHotel'
 import { pharmacyPaint, pharmacyDetails } from './mierBotica'
 import * as T from 'three'
+import { HIERRO, MOLDURA, PIEDRA, TABLA, Tinta } from './materia'
 import { isCoarse, isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
 
@@ -47,15 +48,64 @@ const sheets = {
   venta: [3288, 610, 700, 280, 3, 1.2],
 }
 const bays = [1.6, 4.55, 7.69, 11.41, 16.91]
-const W = 4096,
-  H = 2048
+// En el teléfono el atlas va a un cuarto, pero no todo por igual: cada pieza
+// lleva la escala que pide la distancia a la que se mira, en filas de 1024.
+const movil = {
+  galeria: 0.28, farmacia: 0.3, sideHotel: 0.3, upperHotel: 0.3, torre: 0.3, bisa: 0.4,
+  bisaLateral: 0.3, local: 0.3, chaflan: 0.3, retorno: 0.45, vidrio: 0.2, persiana: 0.2,
+  bisaVidrio: 0.35, letrero: 0.3, afiche: 0.4, zona: 0.3, calleMier: 0.5, calleMontes: 0.5,
+  flecha: 0.5, optica: 0.7, huari: 0.35, botica: 0.35, fassil: 0.5, hotelSign: 0.5, cola: 0.5,
+  bisaRotulo: 0.4, envio: 0.4, bancoAtm: 0.5, fortaleza: 0.6,
+}
+let plano = null
+function trazado() {
+  if (plano) return plano
+  const k = isPhone() ? 0.25 : isCoarse() ? 0.5 : 1
+  plano = { W: 4096 * k, H: 2048 * k, borde: 1.5 * k, sitio: {} }
+  if (!isPhone()) {
+    for (const [id, m] of Object.entries(sheets)) plano.sitio[id] = m.slice(0, 4).map((v) => v * k)
+    return plano
+  }
+  const piezas = Object.entries(sheets)
+    .map(([id, m]) => [id, Math.round(m[2] * (movil[id] ?? k)), Math.round(m[3] * (movil[id] ?? k))])
+    .sort((a, b) => b[2] - a[2])
+  // Primer hueco donde quepa, fila a fila; lo bajo rellena encima de lo alto.
+  const filas = []
+  let alto = 0
+  for (const [id, w, h] of piezas) {
+    let sitio = null
+    for (const f of filas) {
+      const c = f.columnas.find((q) => q.w >= w && q.y + h <= f.y + f.h)
+      if (c) {
+        sitio = [c.x, c.y]
+        c.y += h + 2
+        break
+      }
+      if (f.x + w <= plano.W) {
+        sitio = [f.x, f.y]
+        f.columnas.push({ x: f.x, y: f.y + h + 2, w })
+        f.x += w + 2
+        break
+      }
+    }
+    if (!sitio) {
+      sitio = [0, alto]
+      filas.push({ y: alto, h, x: w + 2, columnas: [{ x: 0, y: alto + h + 2, w }] })
+      alto += h + 2
+    }
+    plano.sitio[id] = [...sitio, w, h]
+  }
+  plano.H = Math.ceil(alto / 4) * 4
+  plano.borde = 0.75
+  return plano
+}
 export function createMierAtlas() {
   return lazyCanvasTexture(
     () => {
       const canvas = document.createElement('canvas'),
-        low = isPhone() ? 0.25 : isCoarse() ? 0.5 : 1
-      canvas.width = W * low
-      canvas.height = H * low
+        { W, H, sitio } = trazado()
+      canvas.width = W
+      canvas.height = H
       // Pintado con la gráfica a este tamaño, el atlas cuelga algunos controladores Intel
       // y se pierde el contexto WebGL: en el teléfono se pinta por software.
       const c = canvas.getContext('2d', { willReadFrequently: isPhone() }),
@@ -206,9 +256,9 @@ export function createMierAtlas() {
     rect(x, y, w, h, '#1f252e3b')
     grad(x, y, w, h, ['#21191600', '#0b11182a', '#181211d0'])
   }
-  for (const [id, [left, top, width, height, w, h]] of Object.entries(sheets)) {
+  for (const [id, [, , , , w, h]] of Object.entries(sheets)) {
+    const [left, top, width, height] = sitio[id]
     c.save()
-    c.scale(low, low)
     c.translate(left, top + height)
     c.scale(width / w, -height / h)
     c.beginPath()
@@ -459,6 +509,9 @@ export function createMierAtlas() {
     (tex) => {
       tex.anisotropy = 8
       tex.colorSpace = T.SRGBColorSpace
+      if (!isPhone()) return
+      const { W, H, sitio } = trazado()
+      tex.userData.piezas = Object.entries(sitio).map(([id, [x, y, w, h]]) => [[x / W, y / H, w / W, h / H], sheets[id].slice(0, 4)])
     },
   )
 }
@@ -471,31 +524,32 @@ export function mierFacade(atlas, models, w, pt, box) {
     s = w.width / 2
   const b = (x, y, z, size, ...rest) => box(s - x * sx, y, z, size * sx, ...rest)
   const p = (x, y, z) => pt(s - x * sx, y, z)
-  const color = new T.Color()
+  const color = new Tinta()
   const quad = (a, g, c, d, col) => models.quad(p(...a), p(...g), p(...c), p(...d), color.set(col))
   function surface(name, x, y, d, right, top, end = d) {
-    const [u, v, sw, sh] = sheets[name]
+    const { W, H, borde, sitio } = trazado(),
+      [u, v, sw, sh] = sitio[name]
     atlas.quad(
       p(x, y, d),
       p(right, y, end),
       p(right, top, end),
       p(x, top, d),
       undefined,
-      (u + 1.5) / W,
-      (u + sw - 1.5) / W,
-      1 - (v + sh - 1.5) / H,
-      1 - (v + 1.5) / H,
+      (u + borde) / W,
+      (u + sw - borde) / W,
+      1 - (v + sh - borde) / H,
+      1 - (v + borde) / H,
     )
   }
   if (id === 'jardin') return
   if (id === 'optica') return opticalStore({ b, surface, width, side: w.v < -0.9 })
   if (id !== 'callejon' && id !== 'matriz' && id !== 'bisaLateral' && id !== 'banco')
     surface(id, 0, 0.01, 0, width, h)
-  const rail = 0x302527,
-    oak = 0x3f231e,
-    wood = 0x65392f,
-    white = 0xfff0da,
-    limestone = 0xeed6ac
+  const rail = HIERRO | 0x302527,
+    oak = TABLA | 0x3f231e,
+    wood = TABLA | 0x65392f,
+    white = MOLDURA | 0xfff0da,
+    limestone = MOLDURA | 0xeed6ac
   function wire(a, g, weight = 0.018, col = rail) {
     const off = (v) => [v[0], v[1] + weight, v[2]]
     quad(a, g, off(g), off(a), col)

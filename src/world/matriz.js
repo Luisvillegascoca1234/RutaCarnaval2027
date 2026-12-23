@@ -1,8 +1,9 @@
+import { CARTEL, CHAPA, HIERRO, MOLDURA, PERSIANA, PIEDRA, TABLA, VIDRIO } from './materia'
 import { random } from './path'
 // Iglesia Matriz en la esquina opuesta al Banco Bisa. Coordenadas en metros.
 // La catedral y el campanario se ven desde La Plata (92 y 93) y Mier (94–96).
 const tau = Math.PI * 2,
-  iron = 0x353433,
+  iron = HIERRO | 0x353433,
   chalk = 0xede5ce,
   red = 0x94412c,
   shadow = 0x212730,
@@ -282,20 +283,20 @@ export function cathedral({ b, wire, quad, arch, surface }) {
   // --- EDIFICIO ANEXO DE LA TORRE (Casa Parroquial, 3 plantas con techo a aguas, chaflán y retorno) ---
   // Retranqueado ~4.25 m tras la verja y el jardín frontal (fotos 2, 4, 5 y 6).
   const stucco = 0xeee7da
-  const brickA = 0x8e4635,
-    brickB = 0x9b503d,
-    brickC = 0x7e3d2e
-  const sillCol = 0xa9a194,
+  const brickA = MOLDURA | 0x8e4635,
+    brickB = MOLDURA | 0x9b503d,
+    brickC = MOLDURA | 0x7e3d2e
+  const sillCol = MOLDURA | 0xa9a194,
     slabCol = 0xb5ada0,
     slabUnder = 0x948c7f
-  const woodDark = 0x693e24,
-    woodMid = 0x825130,
+  const woodDark = TABLA | 0x693e24,
+    woodMid = TABLA | 0x825130,
     curtain = 0xc9beac,
     glassDark = 0x26313a
-  const roofA = 0x7e8a94,
-    roofB = 0x89959e,
-    rafterCol = 0x543a28,
-    plinthCol = 0x7e7a72
+  const roofA = CHAPA | 0x7e8a94,
+    roofB = CHAPA | 0x89959e,
+    rafterCol = TABLA | 0x543a28,
+    plinthCol = PIEDRA | 0x7e7a72
 
   function drawArchOpening(f, u, yBase, ySpring, r, opts = {}) {
     const { spandrel = false, balconyDoor = false, ground = false, stoneArch = false, door = false } = opts
@@ -447,7 +448,7 @@ export function cathedral({ b, wire, quad, arch, surface }) {
       rBot = ySlab + 0.12,
       rLow = ySlab + 0.34,
       rHi = ySlab + 0.88
-    const railCol = 0x2c2725
+    const railCol = HIERRO | 0x2c2725
     const u0 = u - w * 0.5 + 0.04,
       u1 = u + w * 0.5 - 0.04,
       df = depth - 0.04
@@ -637,12 +638,12 @@ export function cathedral({ b, wire, quad, arch, surface }) {
 
   // --- VERJA PERIMETRAL CON ZÓCALO CÓNCAVO ONDULADO Y REJA DE HIERRO (Fotos 2, 4, 5 y 6) ---
   // Recorre La Plata, la esquina, todo el frente del edificio anexo y gira junto a las gradas.
-  const pierCol = 0xc9c0b1,
-    pierCap = 0xe6e0d3,
-    wallBase = 0x9c9589,
+  const pierCol = MOLDURA | 0xc9c0b1,
+    pierCap = MOLDURA | 0xe6e0d3,
+    wallBase = PIEDRA | 0x9c9589,
     wallMid = 0xb5ada0,
     wallCoping = 0xdad3c6
-  const fenceIron = 0x252729
+  const fenceIron = HIERRO | 0x252729
 
   function drawPier(x, z, h = 2.58) {
     b(x, 0.18, z, 0.44, 0.36, 0.44, wallBase)
@@ -966,7 +967,7 @@ export function cathedral({ b, wire, quad, arch, surface }) {
   }
 }
 export function opticalStore({ b, surface, width, side }) {
-  const pink = 0xbc7067
+  const pink = 0xbc7067, MADERA_BLANCA = MOLDURA | chalk
   b(width / 2, 4.32, 0.083, width, 8.639, 0.206, 0xf7e4d7)
   for (const [y, h] of [
     [0.303, 0.387],
@@ -981,14 +982,16 @@ export function opticalStore({ b, surface, width, side }) {
     if (k === 3) continue
     const x = ((k + 0.5) * width) / 3
     b(x, 5.624, 0.211, 2.389, 1.862, 0.184, pink)
-    for (const j of [-1, 1]) b(x + j * 0.527, 5.623, 0.281, 0.972, 1.489, 0.133, 0x344042)
-    for (const y of [4.783, 5.996, 6.422]) b(x, y, 0.376, 2.15, 0.093, 0.117, chalk)
-    b(x, 5.483, 0.375, 0.082, 1.394, 0.108, chalk)
-    b(x, 1.812, 0.243, 2.569, 3.072, 0.142, 0xaba996)
-    for (let j = 0; j < 27; j++) b(x, 0.376 + j * 0.11, 0.32, 2.534, 0.025, 0.049, 0xdbd6c9)
+    for (const j of [-1, 1]) b(x + j * 0.527, 5.623, 0.281, 0.972, 1.489, 0.133, VIDRIO | 0x344042)
+    for (const y of [4.783, 5.996, 6.422]) b(x, y, 0.376, 2.15, 0.093, 0.117, MADERA_BLANCA)
+    b(x, 5.483, 0.375, 0.082, 1.394, 0.108, MADERA_BLANCA)
+    b(x, 1.812, 0.243, 2.569, 3.072, 0.142, PERSIANA | 0xc3bfb0)
+    b(x, 3.29, 0.3, 2.569, 0.26, 0.26, CHAPA | 0xb9b4a4)
+    b(x, 0.33, 0.33, 2.569, 0.11, 0.06, CHAPA | 0x8f8b7d)
+    for (const j of [-1, 1]) b(x + j * 1.262, 1.812, 0.33, 0.06, 3.072, 0.09, CHAPA | 0xa5a192)
   }
   if (side) {
-    b(width * 0.694, 3.681, 0.455, 4.595, 1.847, 0.563, 0x664132)
+    b(width * 0.694, 3.681, 0.455, 4.595, 1.847, 0.563, TABLA | 0x664132)
     surface('optica', width * 0.694 - 2.28, 2.787, 0.748, width * 0.694 + 2.28, 4.606)
   }
 }

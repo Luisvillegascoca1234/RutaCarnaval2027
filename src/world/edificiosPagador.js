@@ -1,3 +1,5 @@
+import { marca } from './carpinteria'
+import { HIERRO } from './materia'
 import { cristoVienePagador } from './pagadorCristoViene'
 import { esquinasHerreraPagador } from './pagadorHerrera'
 import { miradoresPagador, bajosCorreas } from './pagadorMiradores'
@@ -27,6 +29,7 @@ const lados=[-1,1]
 export function rejas(g,x,y,d,b,h,c=hierro) {
   const {panel}=g
   const n=Math.ceil(b/.157)
+  c=marca(HIERRO,c)
   for(let j=0;j<=n;j++)panel(x+b*(j/n-.5),y,d,.025,h,c)
   for(const f of [-.47,0,.47])panel(x,y+f*h,d+.006,b,.038,c)
 }

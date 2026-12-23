@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { baldosaPlaza } from './bordePlaza'
+import { acabadoBaldosa, acabadoPlaza, fichaAcabado } from './acabadosPlaza'
+import { isCoarse } from './gpuMemory'
 import { sample } from './path'
 import { acquireTreeMaterials, plazaTrees, marketTrees, releaseTreeMaterials } from './plazaTrees'
 import {
@@ -58,7 +60,7 @@ function texture(size, draw) {
 
 // Group repeated forms by geometry and finish, including all decorative ironwork.
 function kit(root) {
-  const matte = new T.MeshLambertMaterial()
+  const matte = acabadoPlaza(new T.MeshLambertMaterial(), true)
   const groups = new Map()
   const groupedCylinders = new Map()
   const geometries = new Map()
@@ -123,6 +125,7 @@ function kit(root) {
     const vertices = [],
       normals = [],
       colors = [],
+      fichas = [],
       indices = []
     const transformed = vec(),
       normal = new T.Matrix3(),
@@ -130,7 +133,8 @@ function kit(root) {
     for (const [key, { geom, mat, items }] of groups) {
       if (key.startsWith('c')) {
         const { position: p, normal: n } = geom.attributes
-        for (const [matrix, tint] of items) {
+        for (const [j, [matrix, tint]] of items.entries()) {
+          const ficha = fichaAcabado(tint, j)
           const offset = vertices.length / 3
           normal.getNormalMatrix(matrix)
           color.set(tint)
@@ -141,12 +145,22 @@ function kit(root) {
               .applyNormalMatrix(normal)
               .toArray(normals, normals.length)
             color.toArray(colors, colors.length)
+            fichas.push(...ficha)
           }
           for (const i of geom.index.array) indices.push(offset + i)
         }
         geom.dispose()
         continue
       }
+      if (mat === matte)
+        geom.setAttribute(
+          'acabado',
+          new T.InstancedBufferAttribute(
+            new Uint8Array(items.flatMap(([, c], i) => fichaAcabado(c, i, key === 'box'))),
+            4,
+            true,
+          ),
+        )
       const mesh = new T.InstancedMesh(geom, mat, items.length)
       mesh.name = 'Plaza · ' + key
       const col = new T.Color()
@@ -165,8 +179,9 @@ function kit(root) {
       ['color', colors],
     ])
       g.setAttribute(name, new T.Float32BufferAttribute(attr, 3))
+    g.setAttribute('acabado', new T.BufferAttribute(new Uint8Array(fichas), 4, true))
     g.setIndex(indices)
-    const turned = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true }))
+    const turned = new T.Mesh(g, acabadoPlaza(new T.MeshLambertMaterial({ vertexColors: true }), false))
     turned.receiveShadow = turned.castShadow = true
     root.add(turned)
     groups.clear()
@@ -175,7 +190,9 @@ function kit(root) {
 }
 
 function gardenMaterials(rand) {
-  const pavement = texture(512, (c, n) => {
+  const pavement = texture(isCoarse() ? 512 : 1024, (c, px) => {
+    const n = 512
+    c.scale(px / n, px / n)
     c.fillStyle = '#8c827a'
     c.fillRect(0, 0, n, n)
     for (let i = 0; i < 8; i++)
@@ -353,7 +370,7 @@ function gardenMaterials(rand) {
   const cutout = (map, alphaTest) => new T.MeshLambertMaterial({ map, alphaTest, side: T.DoubleSide })
   const ground = (map) => new T.MeshLambertMaterial({ map, side: T.DoubleSide })
   return {
-    walk: ground(pavement),
+    walk: acabadoBaldosa(ground(pavement)),
     grass: ground(grass),
     fence: cutout(metal, 0.37),
     leaves: cutout(leaves, 0.44),

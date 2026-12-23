@@ -6,10 +6,11 @@
 // los pasajes de boleterías, abiertos de norte a sur como en la realidad.
 //
 // Ejes locales: s crece hacia Brasil, d hacia Aroma. Origen en la torre.
+import { HIERRO, VIDRIO } from '../materia'
 import { moverEntero } from '../moverEntero'
 
-const rosa = 0xbd7b82, rosaOscuro = 0x9b565f, beige = 0xd5cab0, blanco = 0xebe8df, cemento = 0xb1aba0
-const vidrio = 0x36464a, verde = 0x6d8a78, hierro = 0x43454a, piso = 0xb5aea3, sombra = 0x57504c, teja = 0x7c4a40
+const rosa = 0xbf8f96, rosaOscuro = 0x9e6a71, beige = 0xcbc2af, blanco = 0xe3dac8, cemento = 0xb1aba0
+const vidrio = VIDRIO | 0x36464a, verde = 0x6d8a78, hierro = HIERRO | 0x43454a, piso = 0xb5aea3, sombra = 0x57504c, teja = 0x7c4a40
 const lados = [-1, 1]
 export const centroTerminal = [97, 298, .243]
 

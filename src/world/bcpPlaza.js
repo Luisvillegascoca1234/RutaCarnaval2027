@@ -9,6 +9,7 @@
 // Las dos calles se encuentran a 87.92° (eB · eS = +0.03622), por lo que mapear
 // (b, y, s) al plano local del lote de Bolívar garantiza continuidad exacta con las
 // medianeras de Bolívar (boutique) y Presidente Montes, sin huecos ni solapamientos.
+import { CARTEL, CHAPA, PIEDRA, PULIDO, de } from './materia'
 
 const { PI, cos, sin, hypot, SQRT1_2 } = Math
 
@@ -32,12 +33,12 @@ const C = {
   towerRearShade: 0xb2bac4,
 
   // Azul corporativo BCP (columnas cilíndricas y cenefa de portal)
-  colBlue: [0x14356e, 0x1c4892, 0x295db3, 0x1f4f9c],
-  bcpBlue: 0x0e3f87,
-  bcpBlueLight: 0x1b56ab,
-  bcpBlueDark: 0x092c61,
-  bcpOrange: 0xe05422,
-  bcpOrangeLight: 0xf2723c,
+  colBlue: de(CHAPA, [0x14356e, 0x1c4892, 0x295db3, 0x1f4f9c]),
+  bcpBlue: CARTEL | 0x0e3f87,
+  bcpBlueLight: CARTEL | 0x1b56ab,
+  bcpBlueDark: CARTEL | 0x092c61,
+  bcpOrange: CARTEL | 0xe05422,
+  bcpOrangeLight: CARTEL | 0xf2723c,
 
   // Cubierta mansarda de pizarra oscura
   slate: [0x2c3137, 0x353b43, 0x262b31, 0x30363e],
@@ -48,24 +49,24 @@ const C = {
   glassDeep: 0x15202b,
   glassSlate: 0x1f2d3a,
   glassHighlight: 0x2c3f50,
-  frameDark: 0x1c2126,
-  frameMid: 0x384048,
+  frameDark: CHAPA | 0x1c2126,
+  frameMid: CHAPA | 0x384048,
 
   // Marquesinas curvas acristaladas
   canopyGlass: [0x28313a, 0x333e48, 0x424e59, 0x54606b, 0x38434d],
   canopyEnd: 0x161e26,
-  aluminum: 0xc6ccd1,
-  aluminumLight: 0xdfe4e8,
+  aluminum: CHAPA | 0xc6ccd1,
+  aluminumLight: CHAPA | 0xdfe4e8,
 
   // Hall, escalinata de granito y acero inoxidable
   floorApron: 0xc9c4bb,
-  floorTileA: 0xd6d2ca,
-  floorTileB: 0xcbc6bd,
-  stepRiser: 0x26292e,
-  stepTread: 0x3f444a,
+  floorTileA: PULIDO | 0xd6d2ca,
+  floorTileB: PULIDO | 0xcbc6bd,
+  stepRiser: PULIDO | 0x26292e,
+  stepTread: PIEDRA | 0x3f444a,
   stepNose: 0x7c8288,
-  steel: 0xcbd0d5,
-  steelDark: 0x899096,
+  steel: CHAPA | 0xcbd0d5,
+  steelDark: CHAPA | 0x899096,
 
   // Ala sur con bóveda curva sobre Presidente Montes
   vaultRoof: [0x5a4945, 0x4e3f3c, 0x675550],

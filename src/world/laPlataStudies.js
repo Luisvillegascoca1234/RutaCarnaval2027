@@ -1,5 +1,6 @@
 // Fachadas vistas desde el eje de Bolívar (78–85) y La Plata (86–93).
 // Los números son los centros de las parcelas del modelo, no direcciones.
+import { CARTEL, CHAPA, HIERRO, MADERA, PERSIANA, PIEDRA, PULIDO, TABLA, TELA, VIDRIO } from './materia'
 import { random } from './path'
 import { stencil } from './bolivar'
 import { cockade, hood, lantern, parasol, wiring } from './bolivarAccesorios'
@@ -53,7 +54,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
     id = p.study,
     r = random(w.seed)
   const white = 0xf5f1ea,
-    iron = 0x383a3c,
+    iron = HIERRO | 0x383a3c,
     red = 0xba3039,
     ochre = 0xe8c595,
     green = 0x237357,
@@ -69,7 +70,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
   const line = (x, y, X, Y, c, z, d = 0.021) =>
     quad([-x, y, z], [-X, Y, z], [-X + d, Y, z], [-x + d, y, z], c)
   const sign = (x, y, b, h, txt, c, ink = white, d = 0.39) => {
-    block(x, y, b, h, c, d, 0.094)
+    block(x, y, b, h, CARTEL | c, d, 0.094)
     stencil(
       quad,
       txt,
@@ -80,7 +81,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
     )
   }
   function bladesign(x, y, b, h, txt, c, ink) {
-    block(x, y, 0.118, h, c, b + 0.18, b)
+    block(x, y, 0.118, h, CARTEL | c, b + 0.18, b)
     for (const a of [-1, 1])
       stencil(
         quad,
@@ -92,13 +93,14 @@ export function plataDetail({ w, profile: p, box, quad }) {
       )
   }
   function window(x, y, b, h, n, frame = iron, tone = 0x535755, d = 0.223) {
+    if (frame !== iron) frame |= TABLA
     block(x, y, b + 0.132, h + 0.148, frame, d, 0.132)
     for (let i = 0; i < n; i++) {
       const a = x + b * ((i + 0.5) / n - 0.5),
         k = b / n
-      pane(a, y, k - 0.045, h, i % 2 ? tone : 0x4b4d4a, d + 0.009)
+      pane(a, y, k - 0.045, h, VIDRIO | (i % 2 ? tone : 0x4b4d4a), d + 0.009)
       if (r() > 0.17) {
-        pane(a - k * 0.293, y, k * 0.284, h - 0.012, r() > 0.52 ? 0x827d76 : 0x646865, d + 0.015)
+        pane(a - k * 0.293, y, k * 0.284, h - 0.012, TELA | (r() > 0.52 ? 0x827d76 : 0x646865), d + 0.015)
         for (let j = 0; j < 4; j++)
           pane(a - k * (0.405 - j * 0.062), y, 0.015, h - 0.029, 0x524d48, d + 0.02)
       }
@@ -110,28 +112,27 @@ export function plataDetail({ w, profile: p, box, quad }) {
     const y = height / 2 + 0.13
     block(x, y, b + 0.124, height + 0.131, iron, 0.249, 0.217)
     if (style === 'closed') {
-      pane(x, y, b, height, 0xb8b3a9, 0.26)
-      for (let j = 0; j < height / 0.087; j++) pane(x, 0.14 + j * 0.087, b, 0.022, 0x766f64, 0.263)
+      pane(x, y, b, height, PERSIANA | 0xb8b3a9, 0.26)
       return
     }
     if (style === 'timber') {
-      pane(x, y, b, height, 0x513426, 0.258)
+      pane(x, y, b, height, TABLA | 0x513426, 0.258)
       for (const a of [-1, 1])
         for (let j = 0; j < 3; j++) {
-          pane(x + a * b * 0.246, 0.59 + j * 0.853, b * 0.431, 0.807, 0x795343, 0.264)
-          pane(x + a * b * 0.246, 0.59 + j * 0.853, b * 0.339, 0.704, 0x523629, 0.271)
+          pane(x + a * b * 0.246, 0.59 + j * 0.853, b * 0.431, 0.807, MADERA | 0x795343, 0.264)
+          pane(x + a * b * 0.246, 0.59 + j * 0.853, b * 0.339, 0.704, MADERA | 0x523629, 0.271)
         }
       return
     }
-    pane(x, y, b, height, 0x282625, 0.261)
+    pane(x, y, b, height, VIDRIO | 0x282625, 0.261)
     if (style === 'glass') {
       pane(x, y, b - 0.06, height - 0.068, 0x444544, 0.268)
       for (let j = 0; j < 4; j++) {
         const a = x + b * ((j + 0.5) / 4 - 0.5)
-        pane(a, y, b * 0.23, height - 0.07, [0x414243, 0x373737, 0x403834, 0x55514c][j], 0.276)
-        pane(a, y + 0.746, b * 0.23, 0.359, j % 2 ? 0x76716a : 0x625d57, 0.279)
-        pane(a, y - 0.458, b * 0.23, 0.602, 0x716659, 0.282)
-        block(a - b * 0.125, y, 0.039, height, 0xb3b8b9, 0.33, 0.053)
+        pane(a, y, b * 0.23, height - 0.07, VIDRIO | [0x414243, 0x373737, 0x403834, 0x55514c][j], 0.276)
+        pane(a, y + 0.746, b * 0.23, 0.359, VIDRIO | (j % 2 ? 0x76716a : 0x625d57), 0.279)
+        pane(a, y - 0.458, b * 0.23, 0.602, VIDRIO | 0x716659, 0.282)
+        block(a - b * 0.125, y, 0.039, height, CHAPA | 0xb3b8b9, 0.33, 0.053)
       }
       for (const Y of [2.29, 0.423]) pane(x, Y, b, 0.059, 0xc8c1b8, 0.337)
       for (const a of [-0.092, 0.092]) block(x + a, 1.397, 0.028, 0.601, 0xc6c3be, 0.361, 0.045)
@@ -160,7 +161,7 @@ export function plataDetail({ w, profile: p, box, quad }) {
             )
           pane(x + dir * b * 0.33, 0.341 + j * 0.282, b * 0.329, 0.048, 0x83786e, 0.28)
         }
-        block(x + dir * b * 0.184, y, 0.044, height, 0x92938e, 0.314, 0.053)
+        block(x + dir * b * 0.184, y, 0.044, height, CHAPA | 0x92938e, 0.314, 0.053)
       }
       pane(x, y + 0.78, b, 0.073, 0xaaa494, 0.29)
       if (id === 'farmacia') {
@@ -176,18 +177,18 @@ export function plataDetail({ w, profile: p, box, quad }) {
         for (let j = 0; j < 7; j++) {
           const Y = 0.147 + (j * height) / 7
           for (const k of [-1, 1])
-            line(a + 0.09 * (1 - k), Y, a + 0.09 * (1 + k), Y + height / 7, 0xbdb49c, 0.293, 0.023)
+            line(a + 0.09 * (1 - k), Y, a + 0.09 * (1 + k), Y + height / 7, HIERRO | 0xbdb49c, 0.293, 0.023)
         }
       }
     }
-    block(x, 0.123, b + 0.12, 0.138, 0xafa294, 0.39, 0.37)
+    block(x, 0.123, b + 0.12, 0.138, PIEDRA | 0xafa294, 0.39, 0.37)
   }
   const stall = (x, y, b, c) => {
-    box(-x, y, 0.612, b, 0.082, 1.131, c, -0.211)
-    block(x, y - 0.19, b, 0.173, c, 1.182, 0.063)
+    box(-x, y, 0.612, b, 0.082, 1.131, TELA | c, -0.211)
+    block(x, y - 0.19, b, 0.173, TELA | c, 1.182, 0.063)
   }
   const tricolor = (y, d = 0.408) => {
-    for (let j = 0; j < 3; j++) block(0, y + 0.213 * j, W, 0.216, [green, 0xfabe21, red][j], d, 0.24)
+    for (let j = 0; j < 3; j++) block(0, y + 0.213 * j, W, 0.216, TELA | [green, 0xfabe21, red][j], d, 0.24)
   }
   const cornice = (y, c) => {
     block(0, y, W, 0.164, c, 0.446, 0.413)
@@ -796,8 +797,8 @@ export function plataDetail({ w, profile: p, box, quad }) {
   if (id === 'cns') {
     for (let j = 0; j < 3; j++) {
       const x = (j - 1) * W * 0.309
-      block(x, 1.721, W * 0.262, 3.212, 0x33312e, 0.203)
-      pane(x, 2.903, W * 0.258, 0.494, 0x484743, 0.215)
+      block(x, 1.721, W * 0.262, 3.212, VIDRIO | 0x33312e, 0.203)
+      pane(x, 2.903, W * 0.258, 0.494, VIDRIO | 0x484743, 0.215)
       const disk = (a, d) => [
         -x + d * Math.cos((a * Math.PI) / 12),
         2.207 + d * Math.sin((a * Math.PI) / 12),
@@ -813,10 +814,10 @@ export function plataDetail({ w, profile: p, box, quad }) {
       cornice(y - 1.547, 0xdfded2)
     }
     block(0, 4.42, W, 0.246, white, 0.899, 0.884)
-    for (let j = 0; j < 36; j++) block(((j - 17.5) * W) / 36, 4.97, 0.028, 0.986, 0x1f504c, 0.873, 0.042)
+    for (let j = 0; j < 36; j++) block(((j - 17.5) * W) / 36, 4.97, 0.028, 0.986, HIERRO | 0x1f504c, 0.873, 0.042)
     for (let i = 0; i < 3; i++) {
       const x = ((i - 1) * W) / 3
-      block(x, 4.984, W / 3 - 0.026, 1.032, i === 1 ? 0x733c69 : 0x8f4c77, 0.933, 0.032)
+      block(x, 4.984, W / 3 - 0.026, 1.032, CARTEL | (i === 1 ? 0x733c69 : 0x8f4c77), 0.933, 0.032)
       for (const [txt, y, h] of [
         [i === 0 ? 'LEY 348' : i === 1 ? 'DENUNCIA' : 'NADA JUSTIFICA', 5.161, 0.317],
         [i === 0 ? 'LIBRES DE VIOLENCIA' : i === 1 ? 'FELCV' : 'LA VIOLENCIA', 4.78, 0.229],
@@ -829,22 +830,22 @@ export function plataDetail({ w, profile: p, box, quad }) {
     const burgundy = 0x9e4345
     for (const x of [-3.938, -1.367, 1.267, 3.844]) {
       const viva = x > 0
-      block(x, 2.331, 2.553, 4.553, 0x393534, 0.31)
+      block(x, 2.331, 2.553, 4.553, PULIDO | 0x262324, 0.31)
       window(x, 3.71, 2.314, 1.631, 4, iron, 0x655849, 0.349)
       if (viva) {
         shop(x, 2.363, 'grate')
         sign(x, 3.701, 2.302, 1.107, 'VIVA', 0xebe9de, 0x85a837, 0.41)
-        block(x, 1.443, 2.35, 2.531, 0xabc079, 0.342, 0.056)
+        block(x, 1.443, 2.35, 2.531, PERSIANA | 0xabc079, 0.342, 0.056)
         for (let j = 0; j < 12; j++)
           for (let k = 0; k < 5; k++) {
             const a = x - 1.126 + j * 0.184,
               y = 0.222 + k * 0.497
             for (const t of [-1, 1])
-              line(a + 0.092 * (1 - t), y, a + 0.092 * (1 + t), y + 0.497, 0xe9e7d8, 0.359, 0.027)
+              line(a + 0.092 * (1 - t), y, a + 0.092 * (1 + t), y + 0.497, HIERRO | 0xe9e7d8, 0.359, 0.027)
           }
       } else {
         for (let k = 0; k < 17; k++)
-          pane(x + (k - 8) * 0.139, 1.438, 0.138, 2.591, k % 2 ? 0xc4b2ab : 0x8e4349, 0.347)
+          pane(x + (k - 8) * 0.139, 1.438, 0.138, 2.591, CHAPA | (k % 2 ? 0xc4b2ab : 0x8e4349), 0.347)
         sign(
           x,
           1.459,
@@ -863,10 +864,10 @@ export function plataDetail({ w, profile: p, box, quad }) {
           d = dir > 0 ? 0.789 : 0.976
         block(xp, h, W * 0.501, 0.681, white, d, d + 0.03)
         for (const v of [-1, 1]) pane(xp, h + 0.31 * v, W * 0.5, 0.062, burgundy, d + 0.008)
-        block(xp, h + 1.591, W * 0.491, 2.514, 0x353a40, d - 0.138, d - 0.132)
+        block(xp, h + 1.591, W * 0.491, 2.514, VIDRIO | 0x353a40, d - 0.138, d - 0.132)
         for (let k = 0; k < 33; k++) {
           const a = xp + (k - 16) * W * 0.0148
-          pane(a, h + 1.623, 0.064, 2.454, k % 5 === 3 ? 0x494849 : 0x413e3e, d - 0.124)
+          pane(a, h + 1.623, 0.064, 2.454, VIDRIO | (k % 5 === 3 ? 0x494849 : 0x413e3e), d - 0.124)
         }
       }
     }

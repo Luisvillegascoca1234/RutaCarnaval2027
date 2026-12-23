@@ -1,11 +1,12 @@
 // Bolívar, de La Plata a Presidente Montes. Los cuatro edificios se leen
 // desde el jardín, de izquierda a derecha. Detalles de la captura de 2015.
 import { bcpPlaza } from './bcpPlaza'
+import { CARTEL, CHAPA, HIERRO, MOLDURA, PIEDRA, SILLAR, TELA } from './materia'
 import { esquinaEden, rotuloEden } from './esquinaEden'
 import { cartelasMunicipio, forjaMunicipal, roseta, tendidoPlaza } from './ornamentosPlaza'
-const bone=0xfff1d8, white=0xf5f2e9, brass=0xad8354, brown=0x63432e, dark=0x30292b,
-  metal=0x424641, green=0x205257, blue=0x214376, red=0xb03539
-const sides=[-1,1], tricolor=[0xb82832,0xf4c333,0x187348]
+const bone=MOLDURA|0xfff1d8, white=MOLDURA|0xf5f2e9, brass=0xad8354, brown=0x63432e, dark=0x30292b,
+  metal=HIERRO|0x424641, green=0x205257, blue=0x214376, red=0xb03539
+const sides=[-1,1], tricolor=[0xb82832,0xf4c333,0x187348].map(c=>TELA|c)
 const { PI,cos,sin }=Math
 
 function balcony(g,x,y,w,d,stone,balusters,detail){
@@ -71,11 +72,11 @@ function municipio(g,detail){
   const {p,W,H,box,panel,band,arch,round,quad,ring,flag}=g
   const facade=p.plaza==='alcaldia', bevel=p.plaza==='ochava'
   const n=bevel ? 1 : facade ? 7 : 5, step=W/n
-  const ochre=0xe5bb77,stone=0x96938d
+  const ochre=0xe5bb77,stone=SILLAR|0x9b9993
   if(!detail){
     panel(W/2,H/2,0,W,H,0xebc788,'cemento')
     band(.705,1.35,.115,stone)
-    band(1.364,.166,.213,0x8a857c)
+    band(1.364,.166,.213,PIEDRA|0x928e86)
     band(5.72,.21,.301,bone)
     band(5.924,.237,.451,0xf8ddbd)
     band(10.67,.28,.327,bone)
@@ -101,7 +102,6 @@ function municipio(g,detail){
     for(let j=0;j<31;j++){
       const y=.183+j*.344
       panel(W/2,y,.013,W,.014,0xc2a788)
-      if(y<1.31)panel(W/2,y,.124,W,.018,0x807c75)
     }
     for(let x=.14;x<W;x+=.258)box(x,10.763,.39,.158,.198,.217,bone)
     for(const y of [5.499,5.586,6.11,10.484,10.87,11.29])band(y,.056,.447,white)
@@ -148,7 +148,7 @@ function municipio(g,detail){
 }
 
 function luzio(g,detail) {
-  const {W,H,panel,box,band,frame,grille,quad,label,lamp,r}=g
+  const {W,H,panel,box,band,frame,grille,quad,label,lamp}=g
   const plaster=0xe9e6e0,trim=0xc8c6b8,navy=0x273e73
   if(!detail){
     panel(W/2,H/2,.002,W,H,plaster,'estuco')
@@ -172,9 +172,9 @@ function luzio(g,detail) {
     panel(W*.19,2.819,.151,W*.122,.931,0x354c70,'cortinaMetal')
     box(W*.19,2.349,.196,W*.122,.075,.185,0x1f3658)
     panel(W*.374,2.968,.098,W*.224,.72,0xdcd2c2,'cristal')
-    box(W*.625,3.493,.371,W*.25,.933,.713,white)
-    box(W*.625,4.164,.59,W*.255,.118,1.36,navy)
-    box(W*.85,2.189,.225,W*.183,.284,.294,red)
+    box(W*.625,3.493,.371,W*.25,.933,.713,CARTEL|0xf5f2e9)
+    box(W*.625,4.164,.59,W*.255,.118,1.36,CARTEL|navy)
+    box(W*.85,2.189,.225,W*.183,.284,.294,CARTEL|red)
     return
   }
   tendidoPlaza(g,4.503,.147,6)
@@ -187,13 +187,6 @@ function luzio(g,detail) {
     }
     panel(x,3.9,.106,.074,.52,trim)
   }
-  for(let j=0;j<71;j++){
-    const x=.6+r()*(W-1.2),y=[4.716,7.692,10.88][j%3]+(r()-.5)*.49
-    for(let k=0;k<7;k++){
-      const a=x+(r()-.5)*.78,b=y+(r()-.5)*.232,w=.052+r()*.257,h=.026+r()*.113
-      quad([a-w,b,.024],[a-w*.33,b-h,.024],[a+w,b+h*.15,.024],[a,b+h,.024],k%3?0xb3a89d:0xcabfb3)
-    }
-  }
   for(const side of sides){
     grille(W*(.374+side*.073),1.381,.236,W*.079,2.432,.194,0xa2a699)
     frame(W*(.374+side*.073),1.381,.239,W*.079,2.432,0x898e80,.044)
@@ -202,38 +195,38 @@ function luzio(g,detail) {
   for(let j=0;j<10;j++){
     for(let k=0;k<2;k++){
       const x=W*.26+j*.509,d=.23+k*.438
-      quad([x,.142,d],[x+.508,.142,d],[x+.508,.142,d+.437],[x,.142,d+.437],(j+k)%2?white:0x4f4c49)
+      quad([x,.142,d],[x+.508,.142,d],[x+.508,.142,d+.437],[x,.142,d+.437],PIEDRA|((j+k)%2?0xe4dfd4:0x4f4c49))
     }
   }
   for(let j=0;j<=6;j++)panel(W*(.261+j*.0373),2.998,.193,.059,.742,trim)
-  for(const x of [.119,.158,.196,.222,.549,.61,.669,.84,.891])box(W*x,1.272,.19,.064,2.254,.143,white)
+  for(const x of [.119,.158,.196,.222,.549,.61,.669,.84,.891])box(W*x,1.272,.19,.064,2.254,.143,CHAPA|0xe9e8e2)
   for(const x of [.159,.196])panel(W*x,1.385,.273,.114,.619,metal)
   label('FOTO',W*.19,2.875,.175,1.632,.247,white)
   for(let i=0;i<4;i++){
     const x=W*(.52+i*.054)
-    panel(x+.482,1.923,.168,.965,1.342,i%2?0x437fa1:navy)
+    panel(x+.482,1.923,.168,.965,1.342,TELA|(i%2?0x437fa1:navy))
     for(let k=0;k<6;k++){
       const a=k*PI/3
       g.line(x+.482+.084*cos(a),2.134+.084*sin(a),x+.482+.267*cos(a),2.134+.267*sin(a),.182,.064,white)
     }
   }
-  for(const x of [.51,.63,.75])box(W*x,1.56,.217,.203,2.919,.329,white)
+  for(const x of [.51,.63,.75])box(W*x,1.56,.217,.203,2.919,.329,CHAPA|0xefeee8)
   for(const x of [.55,.689])panel(W*x,2.885,.264,W*.108,.329,0xbebabc,'cortinaMetal')
-  for(let j=0;j<5;j++)box(W*.064,2.585+j*.059,.235,W*.123,.048,.082,blue)
-  panel(W*.064,3.199,.221,W*.127,.681,0xf3ebdf)
+  for(let j=0;j<5;j++)box(W*.064,2.585+j*.059,.235,W*.123,.048,.082,CHAPA|blue)
+  panel(W*.064,3.199,.221,W*.127,.681,CARTEL|0xf3ebdf)
   label('DISTRIBUIDOR OFICIAL',W*.064,3.428,.235,2.385,.114,navy)
   label('ENTEL',W*.064,3.216,.235,1.81,.219,navy)
   label('TARJETAS Y CHIPS',W*.064,3.012,.235,2.235,.118,red)
-  panel(W*.374,3.492,.169,W*.227,.317,0xe7e3d5)
+  panel(W*.374,3.492,.169,W*.227,.317,CARTEL|0xe7e3d5)
   label('EDIF. LUZIO',W*.374,3.492,.183,2.28,.185,0x37484b)
   label('FARMACORP',W*.599,3.472,.739,3.641,.393,navy)
   for(let i=0;i<9;i++){
     const a=i*2*PI/9,x=W*.69
     g.line(x+.071*cos(a),3.662+.071*sin(a),x+.182*cos(a),3.662+.182*sin(a),.745,.059,[red,brass,green,blue][i%4])
   }
-  panel(W*.725,3.486,.738,.648,.659,0x276f92)
+  panel(W*.725,3.486,.738,.648,.659,CARTEL|0x276f92)
   label('24 H',W*.725,3.517,.747,.553,.154,white)
-  box(W*.846,1.339,.298,.461,2.191,.16,white)
+  box(W*.846,1.339,.298,.461,2.191,.16,CARTEL|0xf5f2e9)
   for(const [i,ch] of [...'LIBRERÍA'].entries())label(ch,W*.846,2.163-.235*i,.402,.244,.186,i%2?green:red)
   lamp(W*.494,3.74,1.214)
   lamp(W*.978,3.74,1.194)
@@ -241,7 +234,7 @@ function luzio(g,detail) {
 
 function palais(g,detail) {
   const {W,H,box,panel,arch,band,round,quad,label,railing,ring}=g
-  const salmon=0xe6a278, pink=0xda9687, cornice=0xf3debf,shutter=0x655047
+  const salmon=0xe6a278, pink=0xc48f8c, cornice=MOLDURA|0xf3debf,shutter=0x655047
   const b=W/5
   if(!detail){
     panel(W/2,H/2,.001,W,H,salmon,'cemento')
@@ -258,7 +251,7 @@ function palais(g,detail) {
       box(a,9.972,depth/2+.609,b+.021,.235,depth+1.226,cornice)
       box(a,14.581,depth/2+.204,b+.02,.251,depth+.523,white)
     }
-    for(let i=0;i<5;i++)box(W/2,.175+i*.154,.693-.128*i,W-.99,.179,1.536-.26*i,0x998779)
+    for(let i=0;i<5;i++)box(W/2,.175+i*.154,.693-.128*i,W-.99,.179,1.536-.26*i,PIEDRA|0x998779)
     arch(W/2,14.776,1.625,1.726,1.251,.245,cornice,0xe6b283)
     arch(W/2,14.778,1.728,1.865,1.386,.095,white)
   }
@@ -268,13 +261,13 @@ function palais(g,detail) {
       if((!i&&s<0)||(i===5&&s>0)) continue
       const a=x+s*.27,d=i===0||i===5?.609:.994
       if(!detail){
-        box(a,.632,d,.531,1.236,.657,0x968677)
-        round(a,1.153,4.777,d,.213,pink,.185,12)
+        box(a,.632,d,.531,1.236,.657,PIEDRA|0x8f8c84)
+        round(a,1.153,4.777,d,.213,pink,.185,20)
         box(a,4.918,d,.529,.264,.548,cornice)
         box(a,5.124,d,.597,.165,.606,white)
       }else{
         for(const y of [1.158,1.249,4.526,4.619,4.756])
-          round(a,y,y+.082,d,.253,white,.243,12)
+          round(a,y,y+.082,d,.253,white,.243,20)
         roseta(g,a,4.91,d+.311,.237)
         for(const s of sides){
           ring(a+s*.196,4.987,d+.318,.078,.073,.038,white,9)
@@ -325,11 +318,11 @@ function palais(g,detail) {
   if(detail){
     tendidoPlaza(g,5.831,1.773,3)
     // Textil diagonal y pendón granate suspendidos de la baranda.
-    const telar=[0x941e33,0xcc6539,0xe5c778,0x246954,0x26386d,white]
+    const telar=[0x941e33,0xcc6539,0xe5c778,0x246954,0x26386d,0xf5f2e9].map(c=>TELA|c)
     for(const s of sides){
       const punto=(i,j)=>[W/2+s*(5.158+.942*i/6),10.887-j*.14,1.934+.079*cos(i*1.9)+.072*sin(j/5)]
       for(let j=0;j<36;j++)for(let i=0;i<6;i++)
-        quad(punto(i,j),punto(i+1,j),punto(i+1,j+1),punto(i,j+1),s>0?(i%2?0x97263a:0x8b2237):telar[(i+j)%6])
+        quad(punto(i,j),punto(i+1,j),punto(i+1,j+1),punto(i,j+1),s>0?TELA|(i%2?0x97263a:0x8b2237):telar[(i+j)%6])
     }
     for(let j=0;j<24;j++)for(let k=0;k<3;k++){
       const p=(i,h)=>[W/2+6.532*(i/24-.5),11.038-.122*h-.377*(2*i/24-1)**2,2.326+.103*sin(i*.821)]
@@ -396,11 +389,9 @@ function eden(g,detail){
   const side=p.plaza==='edenMontes', n=side?6:3
   if(!side)rotuloEden(g,detail,W*.422)
   if(!detail){
-    const nx=Math.ceil(W/6.77)
-    for(let i=0;i<nx;i++) for(let j=0;j<3;j++)
-      panel(W*(i+.5)/nx,H*(j+.5)/3,.001,W/nx,H/3,0xb6c2c0,'piedra')
-    band(.619,1.05,.149,0x9d917f)
-    band(1.138,.124,.198,0xcbc1b4)
+    panel(W/2,H/2,.001,W,H,SILLAR|0xb4bcb6)
+    band(.619,1.05,.149,PIEDRA|0x9d9484)
+    band(1.138,.124,.198,PIEDRA|0xc2bbae)
     band(10.119,.253,.412,bone)
     band(10.456,.425,.55,white)
     band(10.777,.164,.717,bone)
@@ -414,7 +405,6 @@ function eden(g,detail){
       const b=W/(n*2)
       panel(b*(j+.5),12.164,.037,b-.06,.986,0xbacddb,'espejo')
     }
-    for(let j=0;j<25;j++)panel(W/2,1.273+.349*j,.016,W,.014,0x737f80)
     for(let x=.107;x<W;x+=.217)box(x,10.206,.417,.098,.111,.119,bone)
   }
   for(let j=0;j<n;j++){

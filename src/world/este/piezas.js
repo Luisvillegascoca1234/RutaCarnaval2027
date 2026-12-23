@@ -2,9 +2,11 @@
 // redonda del Hotel Oporto y el esqueleto de hormigón de Villarroel. Medidas y
 // colores de las panorámicas de julio y agosto de 2015.
 
+import { CARTEL, CHAPA, VIDRIO } from '../materia'
+
 // Ejes del hotel: s hacia el este por 21 de Enero, d hacia el sur por el jardín.
 export const centroOporto = [123.36, 410.5, .2806]
-const blanco = 0xeceae3, canela = 0xcf9468, vidrio = 0x4a8590, vidrioOscuro = 0x2f5a63, plata = 0xcfd2d0
+const blanco = 0xeceae3, canela = 0xcf9468, vidrio = VIDRIO | 0x4a8590, vidrioOscuro = VIDRIO | 0x2f5a63, plata = CHAPA | 0xcfd2d0
 
 export function oporto() {
   return ({ caja, tubo }) => {
@@ -140,21 +142,30 @@ export const rotonda = (radio) => (obstaculo) => {
     }
   }
 }
-// Isleta de Brasil: arriates en huso de murete crema con paños rojos, césped y farolas de dos brazos. [a, b, ancho].
+// Isleta de Brasil: arriates en huso de murete granate sobre zócalo crema con llagas blancas,
+// cuadros rojos en el pasillo del este, césped y farolas de dos brazos. [a, b, ancho].
 export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) => {
   const L = Math.hypot(a - x, b - z)
   for (const f of farolas) obstaculo(f * L, 0, .3)
   for (const [c, l] of camas) for (let s = -l / 2 + .8; s < l / 2 - .7; s += .8) obstaculo(c * L + s, 0, ancho * .26 * (1 - Math.abs(s) / l))
-  return ({ paño, caja, tubo, verde }) => {
+  return ({ paño, caja, tubo, verde, sinSombra }) => {
     for (const [c, l] of camas) {
       verde.lecho(...[-1, 1].map((k) => Array.from({ length: 11 }, (_, i) => [c * L - l / 2 + i * l / 10, .48, k * ancho * .29 * Math.sin(Math.PI * (.06 + .088 * i))])), { desgaste: .3 + c * .25, seco: .35 + c * .4 })
       const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
+      // Testeros del huso.
+      for (const [i, k] of [[0, 1], [n, -1]]) paño([s(i), .11, -k * w(i)], [s(i), .11, k * w(i)], [s(i), .52, k * w(i)], [s(i), .52, -k * w(i)], 0xa04c47)
       for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
         const [u, v, q, r] = [s(i), s(i + 1), k * w(i), k * w(i + 1)]
-        const lado = [[u, .11, q], [v, .11, r], [v, .52, r], [u, .52, q]]
-        paño(...(k > 0 ? lado.reverse() : lado), (i + (k > 0)) % 3 ? 0xcfc4b0 : 0x8f3b38)
+        const lado = (y0, y1, col, a = 0, b = 1, e = 0) => {
+          const m = [u + (v - u) * a, q + (r - q) * a + k * e], n = [u + (v - u) * b, q + (r - q) * b + k * e]
+          const c = [[m[0], y0, m[1]], [n[0], y0, n[1]], [n[0], y1, n[1]], [m[0], y1, m[1]]]
+          paño(...(k > 0 ? c.reverse() : c), col)
+        }
+        lado(.11, .27, 0xc9bba4); lado(.27, .52, (i + (k > 0)) % 2 ? 0xa8564f : 0xa04c47)
+        lado(.27, .52, 0xe3dacb, .47, .53, .006)
       }
     }
+    sinSombra(() => { for (let s = 1.6; s < L - 2.4; s += 1.45) paño([s, .18, -ancho / 2 + .28], [s + .95, .18, -ancho / 2 + .28], [s + .95, .18, -ancho * .31], [s, .18, -ancho * .31], 0xa4544c) })
     for (const f of farolas) {
       const s = f * L, acero = 0x8f9490
       tubo(s, .35, 0, .17, .5, 0xaca79c); tubo(s, 4.4, 0, .075, 8.6, acero)
@@ -236,7 +247,7 @@ export function recinto(obstaculo, arbol) {
       }
     }
     // Tótem oval del Banco de Sangre.
-    caja(66.8, 1.9, 1, .16, 3.5, .16, 0xd9d6cd); caja(65.9, 2.5, 1, 1.5, 2.9, .22, 0xb0262c)
+    caja(66.8, 1.9, 1, .16, 3.5, .16, 0xd9d6cd); caja(65.9, 2.5, 1, 1.5, 2.9, .22, CARTEL | 0xb0262c)
     tubo(65.9, 2.5, 1, .1, 3.6, 0xe6e2d8)
     for (const y of [1.2, 3.8]) caja(65.9, y, 1, 1.7, .18, .26, 0xe6e2d8)
     // Verjas blancas con pies derechos granates.
