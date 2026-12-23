@@ -4,7 +4,7 @@ import { escalonar } from '../escalonar'
 import { ventana } from '../carpinteria'
 import { rejas } from '../edificiosPagador'
 import { garabato } from '../potosiNorteCasas'
-import { LAD, celosia, ceramica, corazon, costados, desgaste, esPiedra, juntas, ligera, mamposteria, materia, matiz, medianera, murete, obra, pared, rombos } from './muros'
+import { LAD, celosia, ceramica, corazon, costados, desgaste, esPiedra, juntas, ladrillos, ligera, mamposteria, materia, matiz, medianera, murete, obra, pared, rombos } from './muros'
 import { chapa, chapaAgua, chapaHastial } from './techos'
 
 export { LAD }
@@ -63,7 +63,7 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
           const sale = .62, y0 = y - .62, y1 = y + h + .22, col = p.mira ?? p.ca ?? (p.lad ? LAD : p.f ?? p.color)
           if (!detalle) {
             box(x, (y0 + y1) / 2, sale / 2 - .008, b, y1 - y0, sale - .016, col === LAD ? 0xa9664f : col)
-            if (col === LAD) g.mosaico(x, (y0 + y1) / 2, sale + .004, b, y1 - y0, 0xf3e3d8, 'ladrillo', 2.3, 2.34)
+            if (col === LAD) ladrillos(g, x - b / 2, x + b / 2, y0, y1, sale + .004, 0xe6eae2)
             for (const e of [y0, y1]) box(x, e, sale / 2 + .04, b + .12, .14, sale + .1, p.losas ?? 0xc9c2b4)
             for (const s of lados) box(x + s * b / 2, y + h / 2, sale / 2, .05, h, sale - .2, 0x3a444c)
           }
@@ -104,12 +104,19 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
             for (const s of lados) box(x + s * (b + .06) / 2, y + h / 2, .04, .07, h, .08, c)
           } else {
             panel(x, y + h / 2 - .1, .02, b - .1, h - .3, 0xe8e4da, q.t === 's' ? 'oficina' : 'abarrotes')
-            if (q.t === 'a') box(x - b * .22, .5 + y, .16, b * .46, .86, .24, [0xc9c5ba, 0x3f6d9c, 0xb8443c][(g.w.seed + i) % 3])
+            if (q.t === 'a') {
+              // Mostrador con la mercadería a la vista, afiches o chapa pintada, y su tablero.
+              const k = (g.w.seed + i) % 3, m = x - b * .22, a = b * .46
+              box(m, .47 + y, .16, a, .8, .24, [0x8a6a4c, 0xb9b4a8, 0x5f7486][k])
+              if (k < 2) panel(m, .5 + y, .286, a - .1, .6, 0xe4dfd2, k ? 'afiches' : 'abarrotes')
+              else for (const s of lados) panel(m + s * a * .24, .47 + y, .286, a * .42, .62, 0x6d8394)
+              box(m, .9 + y, .17, a + .08, .05, .32, 0xb9ab93)
+            }
           }
           break
         case 'x':
           // Vano tapiado con ladrillo.
-          if (!detalle) g.mosaico(x, y + h / 2, .012, b, h, 0xe0c9bd, 'ladrillo', 2.3, 2.34)
+          if (!detalle) ladrillos(g, x - b / 2, x + b / 2, y, y + h, .012, 0xdcd9d0)
           else frame(x, y + h / 2, .03, b, h, cemento, .05, .03)
           break
       }
@@ -165,6 +172,7 @@ export function casaEs(g, detalle) {
       const x = (X(a) + X(b)) / 2, w = X(b) - X(a), q = (y0 >= base ? d : 0) + fondos[i]
       if (esPiedra[t]) { mamposteria(g, false, X(a), X(b), y0, y1, q, esPiedra[t]); continue }
       if (t === 'azulejos') { ceramica(g, X(a), X(b), y0, y1, q, c); continue }
+      if (t === 'ladrillo') { ladrillos(g, X(a), X(b), y0, y1, q, c === 0xf3e3d8 ? 0xe6eae2 : c); continue }
       t ? g.mosaico(x, (y0 + y1) / 2, q, w, y1 - y0, c, t, 2.3, 2.34) : pared(g, 'pintura', X(a), y0, y1, w, c, q)
     }
     for (const [y, a, c, sale = .1] of p.bandas || []) band(y, a, sale, c, y >= base ? d : 0)

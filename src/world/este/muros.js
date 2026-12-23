@@ -10,6 +10,7 @@ import { tinte } from '../mierPetotPiezas'
 // sale de las celdas del atlas común: una misma celda repetida con la misma medida
 // casa con lo que tiene debajo, y otro tono encima se lee como mancha o remiendo.
 export const LAD = 0xb5745d
+const tono = new Color()
 const hormigon = 0xaea89d
 // El adobe y el bloque tiñen la celda clara de piedra. Los de ladrillo van sobre la suya,
 // que ya es roja, y enfrían el tono hasta el de la foto.
@@ -48,10 +49,25 @@ export function matiz(g, mat, c) {
   return mezcla(tinte(c, [1, .92, 1.05, .96, 1.02, .88, .98][k]), [0xb09a7c, 0xa8a49b, 0x9d8a72, 0xb5ab9a][k % 4], .22)
 }
 
+// Ladrillo visto sin dibujo repetido: cada muestra toma otra ventana de la celda o va en
+// espejo. Avanza de dos en dos hiladas y así la traba sigue de una a la siguiente.
+export function ladrillos(g, x0, x1, y0, y1, d, c, k0 = 1) {
+  const { paint, pt } = g, movil = isPhone(), sw = movil ? 2.3 : 1.55 * k0, n = movil ? 14 : 10, sh = n * (movil ? .165 : .131 * k0), [u0, u1, v0, v1] = swatches.ladrillo
+  if (!paint) return g.mosaico((x0 + x1) / 2, (y0 + y1) / 2, d, x1 - x0, y1 - y0, c, 'ladrillo', 2.3, 2.34)
+  tono.set(c)
+  for (let i = Math.floor(x0 / sw + 1e-6); i * sw < x1 - 1e-4; i++) for (let j = Math.floor(y0 / sh + 1e-6); j * sh < y1 - 1e-4; j++) {
+    const a = Math.max(x0, i * sw), b = Math.min(x1, (i + 1) * sw), e = Math.max(y0, j * sh), f = Math.min(y1, (j + 1) * sh)
+    const k = Math.imul(i * 73 + j * 151 + (g.w.seed & 1023), 2654435761) >>> 12, U = (x) => { const q = x / sw - i; return u0 + (u1 - u0) * (k & 1 ? 1 - q : q) }
+    const s = movil ? 0 : (k >>> 1) % 3 * 2, V = (y) => v1 - (v1 - v0) * (s + n - (y / sh - j) * n) * 27 / 384
+    paint.quad(pt(a, e, d), pt(b, e, d), pt(b, f, d), pt(a, f, d), tono, U(a), U(b), V(e), V(f))
+  }
+}
+
 // Paño de un material. El tono del ladrillo y la medida del revoque cambian de casa en casa.
 export function pared(g, mat, a, y0, y1, w, c, d = 0) {
   const { seed } = g.w, m = a + w / 2, y = (y0 + y1) / 2, h = y1 - y0
   if (h < .02 || w < .02) return
+  if (mat === 'ladrillo') return ladrillos(g, a, a + w, y0, y1, d + .002, tonoDe(g, mat))
   if (celda[mat]) {
     const [sw, sh] = aparejo[mat]()
     const t = mat === 'pintado' ? tinte(c, 1.1) : mat === 'bloque' ? mezcla(tonoDe(g, mat), c, .4) : tonoDe(g, mat)
@@ -96,7 +112,8 @@ export function medianera(g, derecha, desde, { dz, corte = 0, h, c, mat }) {
   const { W } = g, e = derecha ? g.plano(W, -.02, W - corte, -dz) : g.plano(corte, -dz, 0, -.02)
   const L = e.W, m = (desde + h) / 2, a = h - desde
   if (mat !== 'ladrillo') return pared(e, mat, 0, desde, h, L, c, .02)
-  pared(e, 'ladrillo', 0, desde, h, L, c, .02)
+  // El ladrillo hueco de las medianeras es mayor que el de fachada.
+  ladrillos(e, 0, L, desde, h, .022, tonoDe(g, mat), 1.22)
   if (isPhone()) return
   const n = Math.max(1, Math.round(L / 3.6)), gris = [0xb6b0a5, 0xa8a297, 0xbdb4a4][(g.w.seed >>> 5) % 3]
   for (let i = 0; i <= n; i++) e.panel(Math.min(L - .14, Math.max(.14, i * L / n)), m, .034, .26, a, gris)
@@ -115,7 +132,7 @@ export function costados(g, c) {
 // ---------------------------------------------------------------------
 // Desgaste: sólo en el nivel cercano.
 // ---------------------------------------------------------------------
-const tono = new Color(), cuatro = [0, 1, 2, 3]
+const cuatro = [0, 1, 2, 3]
 // Cuadrilátero cualquiera con la muestra puesta en metros desde (ox, oy), sin
 // salirse de una celda. Con cuatro colores se funde de un vértice al otro.
 export function retal(g, puntos, c, tile, sw, sh, ox, oy) {

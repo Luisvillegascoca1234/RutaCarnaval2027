@@ -139,7 +139,8 @@ export const rotonda = (radio) => (obstaculo) => {
     }
   }
 }
-// Isleta de Brasil: arriates en huso de murete crema con paños rojos, césped y farolas de dos brazos. [a, b, ancho].
+// Isleta de Brasil: arriates en huso de murete granate sobre zócalo crema con llagas blancas,
+// cuadros rojos en el pasillo del este, césped y farolas de dos brazos. [a, b, ancho].
 export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) => {
   const L = Math.hypot(a - x, b - z)
   for (const f of farolas) obstaculo(f * L, 0, .3)
@@ -149,12 +150,18 @@ export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) =
       const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
       for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
         const [u, v, q, r] = [s(i), s(i + 1), k * w(i), k * w(i + 1)]
-        const lado = [[u, .11, q], [v, .11, r], [v, .52, r], [u, .52, q]]
-        paño(...(k > 0 ? lado.reverse() : lado), (i + (k > 0)) % 3 ? 0xcfc4b0 : 0x8f3b38)
+        const lado = (y0, y1, col, a = 0, b = 1, e = 0) => {
+          const m = [u + (v - u) * a, q + (r - q) * a + k * e], n = [u + (v - u) * b, q + (r - q) * b + k * e]
+          const c = [[m[0], y0, m[1]], [n[0], y0, n[1]], [n[0], y1, n[1]], [m[0], y1, m[1]]]
+          paño(...(k > 0 ? c.reverse() : c), col)
+        }
+        lado(.11, .27, 0xc9bba4); lado(.27, .52, (i + (k > 0)) % 2 ? 0xa8564f : 0xa04c47)
+        lado(.27, .52, 0xe3dacb, .47, .53, .006)
         const suelo = [[u, .46, 0], [v, .46, 0], [v, .5, r], [u, .5, q]]
         paño(...(k < 0 ? suelo : suelo.reverse()), i % 3 ? 0x7b8450 : 0x8a7757)
       }
     }
+    for (let s = 1.6; s < L - 2.4; s += 1.45) paño([s, .172, -ancho / 2 + .28], [s + .95, .172, -ancho / 2 + .28], [s + .95, .172, -ancho * .31], [s, .172, -ancho * .31], 0xa4544c)
     for (const f of farolas) {
       const s = f * L, acero = 0x8f9490
       tubo(s, .35, 0, .17, .5, 0xaca79c); tubo(s, 4.4, 0, .075, 8.6, acero)

@@ -66,7 +66,7 @@ export const medianaAgua = (banco) => (obstaculo) => {
     const { paño, caja, tubo, globo, viga } = g
     // Adoquín rosado con su bordillo.
     const planta = [[0, -.6], [1.2, 0], [98.6, 0], [99.8, -1.2], [99.8, -7.2], [98.6, -8.4], [3.4, -8.4], [.8, -6.4]]
-    losas(paño, [[1.2, 0], [98.6, 0], [98.6, -8.4], [3.4, -8.4]], 26, 3, .16, [0xb9a89d, 0xb1a196])
+    losas(paño, [[1.2, 0], [98.6, 0], [98.6, -8.4], [3.4, -8.4]], 26, 3, .16, [0xc09c93, 0xb69189])
     suelo(paño, [[0, -.6], [1.2, 0], [3.4, -8.4], [.8, -6.4]], .16, 0xb1a196)
     suelo(paño, [planta[2], planta[3], planta[4], planta[5]], .16, 0xb1a196)
     cercar(paño, planta, 0, .16, 0xa8a199)
