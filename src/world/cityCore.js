@@ -193,12 +193,13 @@ class Batch {
   u = []
   i = []
   finos = []
-  quad(a, b, c, d, color = white, left = 0, right = 1, bot = 0, top = 1) {
+  // Con muestra no hay materia, y el tinte puede pasar de 1 para aclararla.
+  quad(a, b, c, d, color = white, left, right = 1, bot = 0, top = 1) {
     const n = this.p.length / 3
     this.p.push(...a, ...b, ...c, ...d)
     this.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
-    this.u.push(left, bot, right, bot, right, top, left, top)
-    const rojo = rojoMarcado(color)
+    this.u.push(left ?? 0, bot, right, bot, right, top, left ?? 0, top)
+    const rojo = left == null ? rojoMarcado(color) : color.r
     for (let i = 0; i < 4; i++) this.c.push(rojo, color.g, color.b)
   }
   model(g, x, y, z, sx, sy, sz, color, yaw = 0, pitch = 0) {
@@ -228,8 +229,10 @@ class Batch {
     for (const i of this.finos) this.i.push(i)
     g.setIndex(this.i)
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
-    coloresConMateria(g, this.c)
-    if (mat.map) g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
+    if (mat.map) {
+      g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
+      g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
+    } else coloresConMateria(g, this.c)
     g.computeVertexNormals()
     const mesh = new T.Mesh(g, mat)
     mesh.receiveShadow = true
