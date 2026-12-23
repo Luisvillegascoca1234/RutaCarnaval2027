@@ -425,7 +425,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
       (visto ||
         ((w.seed % 3 || w.zone === 0) &&
           (!w.front.calle || ['oficinas', 'galeria', 'cinta', 'mirador'].includes(w.front.estilo))))
-    const fill = stone.set(raw ? [0xce7758, 0xe09c81, 0xc0785c, 0xe09670][seed % 4] : w.front.color)
+    const fill = stone.set(raw ? [0xc99c86, 0xd3ab96, 0xba8c78, 0xcf9f82][seed % 4] : w.front.color)
     for (let i = 0; i < 4; i++) {
       const [a, b] = footprint[i],
         [c, d] = footprint[(i + 1) % 4]
@@ -620,7 +620,7 @@ export function createCityCore(scene, options = {}) {
   })
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const finish = surfaceFinish()
-  conMateria(finish.finish(material))
+  conMateria(finish.finish(material), finish.texture)
   finish.finish(wallMat)
 
   let masonry = null
@@ -1477,7 +1477,9 @@ export function createCityCore(scene, options = {}) {
       if (marcas) asentarPredio(capas, marcas, w)
     }
     if (close.p.length && centro) {
+      // Paños pegados al muro: su sombra sería la del propio muro.
       c.panels = ajustada(facadeMesh(close))
+      c.panels.castShadow = false
       c.group.add(c.panels)
     }
     if (signs.p.length) {
@@ -1548,7 +1550,7 @@ export function createCityCore(scene, options = {}) {
         }
         c.menudo[k] = true
         if (!fino.p.length) continue
-        const malla = ajustada(fino.mesh((menudoMat ??= conMateria(acabadoGenero()))))
+        const malla = ajustada(fino.mesh((menudoMat ??= conMateria(acabadoGenero(), finish.texture))))
         malla.name = 'Menudo'
         malla.castShadow = false
         c.group.add((c.menudo[k] = malla))

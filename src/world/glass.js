@@ -24,18 +24,37 @@ export function windowGlass(scene, mat, atlas = false) {
   const centro=atlas==='centro', historic=atlas===true
   const uniforms = forScene(scene).uniforms
   const previous = mat.onBeforeCompile
+  // Atlas repartido de otra forma (teléfono): cada vértice busca su pieza y
+  // recupera el sitio que tiene en el dibujo de 4096 × 2048.
+  const piezas = mat.map?.userData.piezas
+  const vec = (v) => `vec4(${v.map((n) => n.toFixed(6)).join()})`
   mat.onBeforeCompile = (shader, renderer) => {
     previous.call(mat, shader, renderer)
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader =
       'varying vec3 glazing;\n' +
+      (piezas
+        ? `varying vec2 sitioAtlas;
+        const vec4 piezaAqui[${piezas.length}]=vec4[${piezas.length}](${piezas.map((p) => vec(p[0])).join()});
+        const vec4 piezaDibujo[${piezas.length}]=vec4[${piezas.length}](${piezas.map((p) => vec(p[1])).join()});\n`
+        : '') +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nglazing = position;',
+        `#include <begin_vertex>\nglazing = position;${
+          piezas
+            ? `
+        vec2 enAtlas=vec2(vMapUv.x,1.-vMapUv.y);
+        for(int i=0;i<${piezas.length};i++){
+          vec2 f=(enAtlas-piezaAqui[i].xy)/piezaAqui[i].zw;
+          if(f.x>0.&&f.y>0.&&f.x<1.&&f.y<1.){ sitioAtlas=piezaDibujo[i].xy+f*piezaDibujo[i].zw; break; }
+        }`
+            : ''
+        }`,
       )
     shader.fragmentShader =
       (centro ? '#define CENTRO_WINDOWS\n' : '') +
       (historic ? '#define CUSTOM_WINDOWS\n' : '') +
+      (piezas ? 'varying vec2 sitioAtlas;\n#define SITIO sitioAtlas\n' : '#define SITIO vec2(vMapUv.x,1.-vMapUv.y)*vec2(4096.,2048.)\n') +
       `
       varying vec3 glazing;
       uniform sampler2D streetLight;
@@ -69,7 +88,7 @@ export function windowGlass(scene, mat, atlas = false) {
         }
         #endif
         #ifdef CUSTOM_WINDOWS
-        vec2 mm=vec2(vMapUv.x,1.-vMapUv.y)*vec2(4096.,2048.);
+        vec2 mm=SITIO;
         if(mm.x>2798. && mm.x<3498. && mm.y>900. && mm.y<1600.) {
           paneOffset=1.06;
           curtain=step(3148.,mm.x);
