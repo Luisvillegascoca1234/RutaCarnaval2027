@@ -94,7 +94,7 @@ function verjaMierCn(g, detalle) {
     for (const y of [7.6, 9.95, 12.5, 14.4]) g.box((x0 + x1) / 2, B + y, (e0 + e1) / 2, x1 - x0 + .1, .32, x1 - x0 + .1, faja)
     g.box((x0 + x1) / 2, B + 16.95, (e0 + e1) / 2, x1 - x0 + .1, .35, x1 - x0 + .1, V); g.box((x0 + x1) / 2, B + 17.2, (e0 + e1) / 2, x1 - x0 + .9, .16, x1 - x0 + .9, 0xc9bfa9)
     for (const l of [g.plano(x0, e0, x1, e0), g.plano(x0, e1, x0, e0)]) for (const y of [10.5, 13]) { l.panel(1.7, B + y + .4, .06, 1.15, .85, 0x3f5560); l.arch(1.7, B + y + .8, .06, .575, .6, .12, 0x8d6a58, 0x5d3f35, 10, .02); l.box(1.7, B + y - .06, .06, 1.35, .1, .12, 0xb8a994) }
-    for (const [a, d, h] of [[11, -16, 7], [17, -14.5, 8], [22, -20, 9.5], [-3, -15, 6.5], [27, -17, 7.5]]) { g.round(A(a), B - .3, B + h * .5, d, .16, 0x6b5743); mata(g, false, A(a), B + h * .32, d, h * .2, h * .42, 0x4d6236); mata(g, false, A(a) + .4, B + h * .6, d - .3, h * .15, h * .4, 0x56693a) }
+    for (const [a, d, h] of [[11, -16, 7], [17, -14.5, 8], [22, -20, 9.5], [-3, -15, 6.5], [27, -17, 7.5]]) g.arbol(A(a), d, h, 'frondoso', { radio: h * .24, cal: false }, B - .3)
   } else {
     for (let k = 0; k < 26; k++) { const a = 9.4 + 8.6 * r(); remiendo(g, A(a), C + .3 + 2.5 * r(), .3 + .6 * r(), .15 + .3 * r(), elige(r, [0x8d6f55, 0xaa8a6c, 0xb39678]), .015, k * 5) }
     for (let k = 0; k < 10; k++) for (const [a, b] of [[24.2, 26.3], [26.9, 28.5], [29.1, 30.5]]) { const x = a + (b - a) * (k + .5) / 10; g.box(A(x), E + (a < 25 ? 1.35 : 1.85), -.2, .035, a < 25 ? 2.5 : 1.7, .035, 0x3b332d) }
