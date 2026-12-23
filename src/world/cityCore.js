@@ -478,8 +478,8 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
 
 // Los árboles no se vuelcan en el lote de la celda: van a su arboleda.
 function plantar(lote, x, z, h, porte, alza = 0.05) {
-  const [especie, alto] = lote.reparto?.(x, z, h, porte) ?? ['olmo', h]
-  lote.arboleda?.plantar(x, alza, z, alto, especie)
+  const [especie, alto, forma] = lote.reparto?.(x, z, h, porte) ?? ['olmo', h]
+  lote.arboleda?.plantar(x, alza, z, alto, especie, forma)
 }
 
 // Mantener el sorteo histórico de cada fachada de la ruta. Al restaurar

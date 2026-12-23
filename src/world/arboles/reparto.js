@@ -2,8 +2,8 @@ import { streetName } from '../path'
 import { calles, zonas } from './zonas'
 
 // Del trazado viejo llegan un porte (pelado, podado, copa, pino...) y una
-// altura. Aquí se decide la especie según la calle: una alameda es de una
-// sola especie, y sus pies sólo cambian en lo avanzado que va el brote.
+// altura. Aquí se decide [especie, alto, forma] según la calle: una alameda es
+// de una sola especie, y sus pies sólo cambian en lo avanzado que va el brote.
 const { sin, min, max } = Math
 
 // Ruido suave a lo largo de la calle: los tramos brotan por rachas.

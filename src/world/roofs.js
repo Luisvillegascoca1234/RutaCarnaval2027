@@ -525,7 +525,7 @@ export function interior(models, faces, lot, leaves, cylinder) {
     box(tx, 0.17, 0, sw * 0.5, 0.04, sd * 0.92, pick(concrete, r))
     if (r() < 0.63) {
       const [x, , z] = pt(tx, 0, tz)
-      models.arboleda?.plantar(x, 0.05, z, 5.6, 'frondoso', { radio: 2.1 })
+      models.arboleda?.plantar(x, 0.05, z, 4.6 + 1.7 * Math.abs(Math.sin(x * 1.7 + z)), 'frondoso', { radio: 2.1 })
     } else box(tx, 1.52, -sd * 0.34, sw * 0.45, 3, sd * 0.26, pick(zinc, r))
   }
 }

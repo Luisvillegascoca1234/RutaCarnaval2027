@@ -5,8 +5,8 @@
 const { max, min } = Math
 
 // Pies múltiples de tallo fino. Los que tienen hoja son kiswaras jóvenes.
-const varales = (x, z, h, t) => (t < 0.62 ? ['varal', min(7, max(4.6, h * 0.86))] : ['kiswara', min(5.2, max(3.6, h * 0.66))])
-const kiswaras = (x, z, h) => ['kiswara', min(5.2, max(3.8, h * 0.64))]
+const kiswaras = (x, z, h) => ['kiswara', min(5.4, max(3.9, h * 0.66)), { ancho: 0.66 }]
+const varales = (x, z, h, t) => (t < 0.72 ? ['varal', min(7, max(4.6, h * 0.86))] : kiswaras(x, z, h))
 const conos = (x, z, h) => ['cono', min(3.8, max(2.6, h * 0.48))]
 const frondosos = (x, z, h) => ['frondoso', min(9.5, max(5.2, h))]
 const ovalados = (x, z, h) => ['frondoso', min(4.6, max(3.6, h * 0.8))]
