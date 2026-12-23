@@ -403,7 +403,7 @@ function vereda(conjunto) {
           if (clase === 'poste') { tubo(0, 4, 0, .13, 8, 0xa9a59c); for (const y of [7.1, 7.6]) caja(0, y, 0, 1.5, .1, .1, 0x7a6a58); caja(.3, 6.6, 0, .3, .5, .3, 0x6d7072) }
           else { tubo(0, 2, 0, .1, 4, 0xb3242c); tubo(0, 6, 0, .07, 4.2, 0xb3242c); viga([0, 8, 0], [0, 8.9, 1.2], .07, 0xb3242c); caja(0, 8.95, 1.7, .3, .14, .9, 0xd9dad6) }
         }
-      })
+      }, { enAcera: true })
     }
   }
 }

@@ -19,7 +19,7 @@ const naciente = {
 const agosto = { Ayacucho: [-313, 1182.5], Junín: [-335.2, 1275], Bolívar: [-383.4, 1439.9] }
 const cuadras = (calle, cruces) => Object.entries(cruces).slice(1).map(([hasta, b], i) => [calle, Object.keys(cruces)[i], hasta, Object.values(cruces)[i], b, []])
 // En la avenida del Ejército, una calzada a cada lado de la bandeja.
-const calzadas = [[[-281, 1050], [-172, 1079]], [[-281, 1064.5], [-174, 1091.5]]]
+const calzadas = [[[-281.3, 1051.3], [-172.3, 1080.3]], [[-281, 1064.5], [-174, 1091.5]]]
 // Entre las pilas, la ida y la vuelta pueden elegir calzadas distintas.
 // Comprobar ambas por su eje y conservar el recorrido de esquina a esquina.
 const pasoElevado = 'Paso a Desnivel Av. Del Ejército'
