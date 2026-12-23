@@ -117,11 +117,16 @@ dudoso|-1373|718|8|Baptista gira 11 grados, según el satélite, sin segunda fot
 dudoso|-1238|1746|101|San Felipe se estrecha en pasaje al oeste de Montes, según el satélite, sin segunda foto
 dudoso|-1474|789|107|callejones de 2 y 3 m a distinta altura, según el satélite, sin segunda foto
 
+# Errores nuestros que siguen: los dos lados están clavados por sitios hechos a mano.
+salto|-981|1269|107|-1.35|PENDIENTE: en el satélite Bolívar es continua, pero el frente sur de la plaza y la plazuela Castro y Padilla no se mueven
+
 # Anchos de muro a muro corregidos.
 ancho|-1425|1085|11.8|Linares entre Bolívar y Mier, medido de fachada a fachada en Street View ago-2015 -1424,1124 r18 con la escala de la cuadra sur (10,2 en anchos-medidas.txt): https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-17.968858,-67.118603&heading=18
 ancho|-1415|605|11.6|Caro entre los dos cruces de Baptista, medida propia en anchos-medidas.txt: 11,2 (XSAqc8tIo400Imns4Nwtlg) y 12,3 (Y3_sPFhxgJacv9_tjjEIDA); la cuesta lo había inflado a 14,1
 ancho|-997|1322|9.1|La Plata entre Bolívar y Sucre, mediana de cinco medidas en anchos-medidas.txt (8,7 a 9,9)
 ancho|-1018|1382|8.8|La Plata entre Sucre y Murguía, medida 8,7 en anchos-medidas.txt
+ancho|-1385|1294|13.9|Petot entre Sucre y Murguía, igual que la cuadra sur; estimado: en anchos-medidas.txt hay 7,8 del eje al muro este y 3,3 al bordillo oeste en la cuadra sur, y 2,8 de acera oeste en la norte
+ancho|-1417|1390|13.9|Petot entre Murguía y Aldana, estimado: en anchos-medidas.txt hay 7,8 del eje al muro este y 3,3 al bordillo oeste en la cuadra sur, y 2,8 de acera oeste en la norte
 
 # Muros que no se mueven.
 fijo|-1008|1204|62|plaza 10 de Febrero y su frente sur, dibujados con su propia base en bordePlaza.js y frentePlaza.js
