@@ -11,7 +11,8 @@ function casaVerde(e, a, b, ventanas, huecos, bajantes) {
   e.pano(a, b, .02, 1.75, verde, .012)
   for (const [p, q, y = .12, filas = 2] of huecos) sillarPintado(e, p, q, y, y + filas * .415, filas, .62, junta)
   for (const [p, q, y0, y1] of ventanas) {
-    e.pano(p - .08, q + .3, y0, y1 + .06, tinte(crema, .9), .01)
+    // Con el mismo estuco que la pared: liso se leía como un parche.
+    e.trama(p - .08, q + .3, y0, y1 + .06, crema, 'estuco', 2.6, 2.6, .01)
     e.ventana(p, q, y0, y1, pardo, { hojas: 3, cuadros: 4, tile: 'visillo' }); e.caja(p - .1, q + .1, y0 - .14, y0 - .04, 0, .14, verde)
     if (y0 < 1.8) e.fino(() => { for (const y of [.98, 1.6]) e.pano(p - .1, q + .25, y - .025, y + .025, junta, .022); for (const s of [p - .1, (p + q) / 2 + .07, q + .25]) e.pano(s - .025, s + .025, .98, 1.6, junta, .022) })
   }
