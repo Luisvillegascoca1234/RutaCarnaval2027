@@ -78,14 +78,42 @@ export function farolasSeisAgosto(batch, cylinder, blocked) {
       box(arm * 1.74, h - 0.015, 0, 0.64, 0.04, 0.24, foco)
     }
   }
+
+  // Farolas rojas de la acera oeste frente a la Plazuela Jach'a Flores (z 205…274).
+  const yawO = -0.04
+  const csO = cos(yawO),
+    snO = sin(yawO)
+  for (const z of [212, 242, 273.5]) {
+    const x = -89.15 - (z - 185.53) * 0.0401 - 0.65
+    if (!enAcera(x, z) || blocked(x, z)) continue
+    const h = 8.65
+    const boxO = (a, y, b, w, H, d, col, pitch = 0) =>
+      batch.box(x + a * csO + b * snO, y, z - a * snO + b * csO, w, H, d, col, yawO, pitch)
+    batch.model(cylinder, x, 0.18, z, 0.145, 0.36, 0.145, baseCol)
+    batch.model(cylinder, x, h * 0.5, z, 0.078, h, 0.078, rojo)
+    for (const y of [0.46, 1.32, h - 0.65])
+      batch.model(cylinder, x, y, z, 0.088, 0.075, 0.088, y < 2 ? banda : 0x4b4c50)
+    batch.box(
+      x + 0.85 * csO,
+      h - 0.14,
+      z - 0.85 * snO,
+      0.068,
+      0.068,
+      1.72,
+      rojo,
+      yawO + Math.PI * 0.5,
+      -0.22,
+    )
+    boxO(1.72, h + 0.05, 0, 0.78, 0.115, 0.3, caja)
+    boxO(1.74, h - 0.015, 0, 0.64, 0.04, 0.24, foco)
+  }
 }
 
 // Semáforos elevados con doble cabezal y contador digital en los cruces
 // semaforizados de la Av. 6 de Agosto (Rodríguez, León, 1.º de Nov., Caro,
-// Av. del Ejército, Ayacucho, Aroma y Junín).
+// Av. del Ejército, Ayacucho y Junín; Aroma no tiene semáforo en la realidad).
 const crucesSemaforo = [
   // [metro, ambosLados, verdeSur, verdeNorte, cuentaSur, cuentaNorte]
-  [292, true, true, false, [2, 8], [1, 4]], // Aroma
   [416, true, true, true, [3, 2], [2, 6]], // Rodríguez (ref. foto nocturna)
   [558, true, true, false, [2, 4], [1, 9]], // León
   [673, true, true, true, [3, 5], [2, 1]], // 1.º de Noviembre

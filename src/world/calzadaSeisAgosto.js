@@ -147,7 +147,7 @@ function atlasSimbolos() {
   return tex
 }
 
-export function marcasSeisAgosto(scene, stamp, r) {
+export function marcasSeisAgosto(scene, stamp, r, stampAt) {
   // 1. Líneas discontinuas blancas de carril en ambas calzadas (despejando
   // cruces, «PARE» y rombos escolares para no pisar la pintura).
   const sinLinea = [
@@ -162,9 +162,22 @@ export function marcasSeisAgosto(scene, stamp, r) {
     if (sinLinea.some(([a, b]) => m >= a && m <= b)) continue
     const gastado = m > 1225
     const col = gastado ? 0xc8c5bd : r() > 0.5 ? 0xebe8e0 : 0xe0ddd4
-    // Calzada este (sentido norte) desde Villarroel; oeste (sentido sur) desde Aroma.
-    stamp(Math.floor(r() * 4), m, 5.15, 0.14, 3.1, col)
-    if (m > 304) stamp(Math.floor(r() * 4), m, -5.35, 0.14, 3.1, col)
+    // Calzada este (sentido norte): centrada entre la vía férrea y el bordillo este,
+    // empalmando de +0,6 m junto a Jach'a Flores a +5,15 m al sur de m 335.
+    const tEste = Math.max(0, Math.min(1, (m - 285) / 50))
+    stamp(Math.floor(r() * 4), m, 0.6 + 4.55 * tEste, 0.14, 3.1, col)
+    if (m > 310) {
+      const tOeste = Math.max(0, Math.min(1, (m - 310) / 14))
+      stamp(Math.floor(r() * 4), m, -6.5 + 1.15 * tOeste, 0.14, 3.1, col)
+    }
+  }
+  // Línea discontinua central en la calzada oeste junto a la Plazuela Jach'a Flores.
+  if (stampAt) {
+    for (let z = 198; z <= 268; z += 6.8) {
+      const x = -85.5 - (z - 191) * 0.04
+      const col = r() > 0.5 ? 0xebe8e0 : 0xe0ddd4
+      stampAt(Math.floor(r() * 4), x, z, -0.04, 0.14, 3.1, col)
+    }
   }
 
   // 2. Pasos de cebra y líneas de parada respetando la franja de la vía férrea.
@@ -199,11 +212,33 @@ export function marcasSeisAgosto(scene, stamp, r) {
     }
   }
 
-  // Cruces completos con cebra a ambos lados y líneas de parada antes de cada cruce
-  // (oeste va hacia el sur -> parada en m - 2,4; este va hacia el norte -> parada en m + 2,4).
-  cebra(283, [1])
-  cebra(301, [-1, 1])
-  parada(303.6, 1)
+  // Cruce de Aroma y bocacalle transversal este según las vistas de calle reales
+  // (calzada oeste al norte y al sur de Aroma, bocacalle Aroma oeste y transversal este).
+  if (stampAt) {
+    const cebraMundo = (x0, z0, dx, dz, n, yaw, ancho = 0.43, largo = 2.75) => {
+      for (let i = 0; i < n; i++) {
+        const t = n > 1 ? i / (n - 1) - 0.5 : 0
+        const col = r() > 0.5 ? 0xf0ece3 : 0xe4dfd5
+        stampAt(
+          Math.floor(r() * 4),
+          x0 + dx * t,
+          z0 + dz * t,
+          yaw + (r() - 0.5) * 0.012,
+          ancho,
+          largo,
+          col,
+        )
+      }
+    }
+    // Calzada oeste al norte de Aroma, junto a la placa sur de la plazuela.
+    cebraMundo(-88.9, 274.5, 5.8, -0.23, 8, -0.04, 0.42, 2.7)
+    // Calzada oeste al sur de Aroma, deteniéndose ante el triángulo de adoquín raso.
+    cebraMundo(-90.3, 288.2, 6.4, -0.82, 8, -0.13, 0.44, 2.85)
+    // Bocacalle oeste de la calle Aroma.
+    cebraMundo(-96.0, 279.5, -0.35, 4.9, 7, PI * 0.5 + 0.02, 0.42, 2.6)
+    // Bocacalle transversal este (junto a la esquina verde y blanca).
+    cebraMundo(-80.2, 325.4, -1.0, 4.8, 7, PI * 0.5 - 0.25, 0.42, 2.65)
+  }
 
   for (const [mN, mS] of [
     [405.5, 426], // Rodríguez

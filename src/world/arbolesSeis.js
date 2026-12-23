@@ -8,6 +8,38 @@ export function arbolesSeis(add) {
     add({ x: p.x + cos(p.yaw) * d, z: p.z - sin(p.yaw) * d }, p.yaw, draw)
   }
   const bark = [0x635143, 0x57493b, 0x83705a, 0x77624b]
+  const arbolInvierno = (seed, scale) => ({ beam, box, round }, block) => {
+    const r = random(seed)
+    const h = 1.87 * scale
+    box(0x786452, 0, 0.137, 0, 0.72, 0.034, 0.81)
+    round(0x8b8170, 0, 0.68, 0, 0.214, 1.19, 0.15)
+    beam(bark[0], [0, 1, 0], [0.1, h, 0.08], 0.145)
+    for (let i = 0; i < 6; i++) {
+      const a = i * 2.4,
+        radius = (0.39 + r() * 0.63) * scale
+      const end = [sin(a) * radius, h + 0.73 + r() * 0.81, cos(a) * radius]
+      const mid = [end[0] * 0.68, h + 0.59, end[2] * 0.71]
+      beam(bark[i % 4], [0.1, h - 0.07, 0.08], mid, 0.104)
+      beam(bark[0], mid, end, 0.083)
+      for (let j = 0; j < 6; j++) {
+        const off = a + r() * 3 - 1.5
+        const sprout = [
+          end[0] + sin(off) * (0.16 + r() * 0.41),
+          end[1] + r() * 1.27,
+          end[2] + cos(off) * (0.12 + r() * 0.41),
+        ]
+        beam(bark[j % 4], end, sprout, 0.019, 4)
+        beam(
+          bark[0],
+          sprout,
+          [sprout[0] + 0.33 * sin(a + j), sprout[1] + r() * 0.49, sprout[2] + 0.37 * cos(off)],
+          0.009,
+          3,
+        )
+      }
+    }
+    block(0, 0, 0.212)
+  }
   for (const [m, d, scale] of [
     [346.7, -10.36, 1.1],
     [406.8, -10.45, 0.97],
@@ -16,38 +48,14 @@ export function arbolesSeis(add) {
     [270.63, -22.46, 1.02],
     [245.57, -28.77, 1.16],
   ]) {
-    site(m, d, ({ beam, box, round }, block) => {
-      const r = random(Math.floor(m * 16))
-      const h = 1.87 * scale
-      box(0x786452, 0, 0.137, 0, 0.72, 0.034, 0.81)
-      round(0x8b8170, 0, 0.68, 0, 0.214, 1.19, 0.15)
-      beam(bark[0], [0, 1, 0], [0.1, h, 0.08], 0.145)
-      for (let i = 0; i < 6; i++) {
-        const a = i * 2.4,
-          radius = (0.39 + r() * 0.63) * scale
-        const end = [sin(a) * radius, h + 0.73 + r() * 0.81, cos(a) * radius]
-        const mid = [end[0] * 0.68, h + 0.59, end[2] * 0.71]
-        beam(bark[i % 4], [0.1, h - 0.07, 0.08], mid, 0.104)
-        beam(bark[0], mid, end, 0.083)
-        for (let j = 0; j < 6; j++) {
-          const off = a + r() * 3 - 1.5
-          const sprout = [
-            end[0] + sin(off) * (0.16 + r() * 0.41),
-            end[1] + r() * 1.27,
-            end[2] + cos(off) * (0.12 + r() * 0.41),
-          ]
-          beam(bark[j % 4], end, sprout, 0.019, 4)
-          beam(
-            bark[0],
-            sprout,
-            [sprout[0] + 0.33 * sin(a + j), sprout[1] + r() * 0.49, sprout[2] + 0.37 * cos(off)],
-            0.009,
-            3,
-          )
-        }
-      }
-      block(0, 0, 0.212)
-    })
+    site(m, d, arbolInvierno(Math.floor(m * 16), scale))
+  }
+  // Ejemplares adicionales en la acera oeste frente a la Plazuela Jach'a Flores.
+  for (const [x, z, scale, seed] of [
+    [-90.75, 208.0, 1.04, 3328],
+    [-93.15, 268.0, 0.98, 4288],
+  ]) {
+    add({ x, z }, -0.04, arbolInvierno(seed, scale))
   }
   const colors = [
     [0x778147, 0x75845a, 0x93a06a, 0x596241],
@@ -93,7 +101,7 @@ export function arbolesSeis(add) {
   }
   // Carrito de venta azul y asador sobre ruedas frente al toldo naranja.
   for (const [m, d, c] of [
-    [282.62, 10.33, 0x2b66ab],
+    [282.62, 7.4, 0x2b66ab],
     [453.69, -13.3, 0x302b28],
   ]) {
     site(m, d, ({ box, round, beam }, block) => {

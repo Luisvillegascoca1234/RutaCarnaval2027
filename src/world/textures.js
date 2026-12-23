@@ -805,7 +805,7 @@ export function createStreetSurface(scene, marcasCentro) {
   }
   pintarPlaza(stampAt)
   if (marcasCentro) marcasCentro(stampAt)
-  const marcasSeis = marcasSeisAgosto(scene, stamp, r)
+  const marcasSeis = marcasSeisAgosto(scene, stamp, r, stampAt)
   divideGrade(positions, indices, uv, colors)
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))

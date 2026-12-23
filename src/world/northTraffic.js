@@ -23,7 +23,7 @@ const plan = [
   [205, 8.9, 'jeep', 0x413c3c],
   [207, 3.31, 'taxi', white],
   [216, 7.7, 'sedan', silver],
-  [217, -4.81, 'micro', white, 0x146438],
+  [217, 1.9, 'micro', white, 0x146438],
   [231.34, 9.016, 'wagon', 0x70767f],
   [250, 8.84, 'compact', 0x7e3d33],
   [263, 8.51, 'wagon', white],
