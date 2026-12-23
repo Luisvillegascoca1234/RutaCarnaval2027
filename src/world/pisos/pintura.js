@@ -30,8 +30,8 @@ export class Estampas {
   color = new T.Color()
   cara(pieza, puntos, uv, color) {
     const { p, u, c, i } = this.capas[CAPA[pieza]], n = p.length / 3, y = ALTO[CAPA[pieza]], { r, g, b } = this.color.set(color)
-    puntos.forEach(([x, z], k) => {
-      p.push(x, y, z)
+    puntos.forEach(([x, z, alto = y], k) => {
+      p.push(x, alto, z)
       u.push(...uv[k])
       c.push(r, g, b)
     })

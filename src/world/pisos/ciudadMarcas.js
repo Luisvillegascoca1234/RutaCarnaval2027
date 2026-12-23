@@ -1,5 +1,6 @@
 import { calzada, tramos } from '../ejesCentro'
 import { random } from '../path'
+import { pintura } from './ciudadPintura'
 import { ACEITE, PARCHE, PARCHE_VIEJO, tonoDeParche } from './pintura'
 import { materialEn } from './plano'
 import { enLinea, red } from './red'
@@ -29,6 +30,7 @@ function usoDeBloque(e, { punto, L, semi, giro, semilla }) {
 }
 
 export function marcas(e) {
+  pintura(e)
   const centro = vestidas()
   for (const a of red().arcos) {
     if (a.corta || a.largo < 30 || RECORRIDO.test(a.nombre)) continue
