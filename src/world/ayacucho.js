@@ -98,7 +98,7 @@ export const ayacucho=[
       casa(14.9,'biblioteca',10.414,'salmon',[local('','oficina'),puerta(),pasaje(),local('','libros')],{plainRoof:true}),
       casa(17.5,'rectoradoSur',10.395,'salmon',[],{plainRoof:true,sinBajante:true,ocupacion:[[.531,.622,.706]]}),
       casa(25.02,'facultadSeis',14.1,0xcc8250,[],obraFacultad),
-    ],{semaforo:'inicio',sombrillas:[69.5,74,77.7],baldosas:true})),
+    ],{semaforo:'inicio',sombrillas:[69.5,74,77.7]})),
   ...cuadra('COCHABAMBA',seis,potosi,
     acera(-585.43,980.24,[
       casa(13.2,'madisonCochabamba',11.601,0xe0d4c5,[],{plainRoof:true,sinPlaca:true,sinBajante:true}),
@@ -112,5 +112,5 @@ export const ayacucho=[
       casa(27.32,'federacion',12.378,'cal',[],{ejes:7,plainRoof:true}),
       casa(36.16,'fcefa',14.789,'crema',[],{fondo:13.15,plainRoof:true}),
       casa(9.37,'esquinaFacultad',10.837,'marfil',[],{plainRoof:true}),
-    ],{postes:[.958,23.14,48.55,67.55],aparcar:[],fila:true,sombrillas:[53.45,55.44,57.43,59.49,61.42,66.39],baldosas:true})),
+    ],{postes:[.958,23.14,48.55,67.55],aparcar:[],fila:true,sombrillas:[53.45,55.44,57.43,59.49,61.42,66.39]})),
 ]

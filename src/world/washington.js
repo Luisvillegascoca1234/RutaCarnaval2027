@@ -43,7 +43,6 @@ export const washington = [
     ], {
       aparcar: [],
       postes: [8.5, 42.0, 74.0],
-      baldosas: true,
     }),
   ),
   ...cuadra(mier, wash, montes,

@@ -25,7 +25,7 @@ export const soriaHerrera=[
       casa(6.229,'muroJuntoAlFaro',3.384,0xd38963,[],{...remate,fondo:1.177}),
       casa(6.817,'marcosAltosSoria',7.186,0xd3c5ae,[],zinc),
       casa(3.77,'proaSoria',10.316,0xe1d9c8,[],{...proa,codo:true}),
-    ],{postes:[29.073],aparcar:[],baldosas:true}),
+    ],{postes:[29.073],aparcar:[]}),
     acera(-707.16,763.19,[
       casa(3.801,'proaSoria',10.316,0xe1d9c8,[],proa),
     ],{...poste,sinEje:true})),

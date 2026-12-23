@@ -82,7 +82,6 @@ export function equiparCentro(cell,lots) {
     const alBorde=(s,d)=>d+Math.min(0,pieDeAcera(t,s)-t.anchoAcera)
     const fuerte=lado==='O'||lado==='N'
     if(t.cebraNegra)colocar(...punto(L/2),{tipo:'bordillo',t})
-    if(t.baldosas)colocar(...punto(L/2),{tipo:'baldosas',t})
     if(semaforo){
       const s=semaforo==='inicio'?.637:L-.637
       ocupar(s,alPie(s,1.188),.316,{tipo:'semaforo'})
@@ -401,38 +400,6 @@ export function mobiliario(batch,cylinder,obj,hojas) {
       const p=pieDeAcera(t,a+L/2)-1.5,q=pieDeAcera(t,b+L/2)-1.5
       batch.quad(pt(1.36+p,.127,a),pt(1.36+q,.127,b),pt(1.521+q,.127,b),pt(1.521+p,.127,a),c)
       batch.quad(pt(1.521+p,.127,a),pt(1.521+q,.127,b),pt(1.521+q,.008,b),pt(1.521+p,.008,a),c)
-    }
-  }else if(tipo==='baldosas'){
-    if(t.baldosas==='damero'||t.baldosas==='facultad'){
-      const colores=t.baldosas==='facultad'?[0xcec8bd,0x958e88]:[0xcdab74,0x964f3b]
-      const celdas=Math.round(L/.288)
-      const ancho=1.421+(t.ensanche||0), filas=Math.round(ancho/.284)
-      const vertice=(i,j)=>{
-        const s=L*i/celdas,fondo=Math.min(ancho,ancho+pieDeAcera(t,s)-1.5)
-        const [a,b]=punto(s,1.447-ancho+j*fondo/filas)
-        return [a,.121,b]
-      }
-      for(let i=0;i<celdas;i++)for(let j=0;j<filas;j++){
-        batch.quad(vertice(i,j),vertice(i+1,j),vertice(i+1,j+1),vertice(i,j+1),
-          tint.set(colores[(i+j)%2]))
-      }
-      return
-    }
-    const baldosas=[0xa46257,0xc78472,0xb27061,0x936255,0x905143]
-    const n=Math.round(L/1.464)
-    for(let i=0;i<n;i++) {
-      const mitad=L*(i+.5)/n
-      // La guarda exterior no sale de la acera donde se estrecha.
-      const borde=(s,d)=>{
-        const [a,b]=punto(s,d>.7?d+Math.min(0,pieDeAcera(t,s)-1.5):d)
-        return [a,.12,b]
-      }
-      const l=mitad-L/(2*n)+.007,h=mitad+L/(2*n)-.007
-      const inicio=.205-(t.ensanche||0)
-      for(const d of [inicio,1.034]){
-        batch.quad(borde(l,d-.137),borde(h,d-.137),borde(h,d+.137),borde(l,d+.137),tint.set(baldosas[(i+t.semilla)%5]))
-      }
-      if(i%2===0)batch.quad(borde(l,inicio+.138),borde(l+.222,inicio+.138),borde(l+.222,.896),borde(l,.896),tint.set(0xba7664))
     }
   }else if(tipo==='poste'){
     const {luz,fuerte,trafo,seed,mensula,doble}=obj

@@ -8,7 +8,7 @@ const reja=(b)=>casa(b,'verjaRoja',7.54,'crema',[],{plainRoof:true,retiro:1.68})
 const esquina=(b)=>casa(b,'piedraVillarroel',13.37,'cal',[],{plainRoof:true})
 const pasaje={sinInicio:true,sinFin:true,eje:''}
 
-const belzu={ensanche:1.23,baldosas:true}
+const belzu={ensanche:1.23}
 const medico=b=>casa(b,'colegioMedico',13.38,0xe5c086,[],{plainRoof:true,sinPlaca:true,sinBajante:true})
 const abierto={customBlock:true,muroHasta:0,sinPlaca:true}
 export const villarroel=[
@@ -91,7 +91,7 @@ export const villarroel=[
       casa(7.712,'adobeTallado',4.402,0xb7a387,[],{roof:'zinc',sinBajante:true}),
       casa(8.1,'adobeVillarroel',4.284,0xc48d7b,[],{roof:'tile',alturaPlaca:3.37}),
     ],{...arbolada([8.11,19.984,26.145,31.935,39.371,51.273,59.93,66.543,71.285,78.212]),
-      ensanche:1.936,baldosas:true,semaforo:'fin',frenteCruce:true,rojo:true,postes:[10.863,37.022,63.281],aparcar:[13.52,18.79,72.92]}),
+      ensanche:1.936,semaforo:'fin',frenteCruce:true,rojo:true,postes:[10.863,37.022,63.281],aparcar:[13.52,18.79,72.92]}),
     acera(-488.71,146.61,[
       casa(5.45,'verjaEspana',2.97,0xf4e4cf,[],{customBlock:true,muroHasta:0,sinPlaca:true}),
       casa(6.43,'muroEspana',10.866,0xf4e4cf,[],{plainRoof:true,customBlock:true,ocupacion:[[.173,.486,1.063],[.663,.957,1.091]]}),
@@ -99,7 +99,7 @@ export const villarroel=[
       casa(16.74,'anexoEspana',3.56,0xf2ddc4,[],{customBlock:true}),
       casa(22.45,'canchaEspana',3.765,0xe1d3c1,[],{customBlock:true,alturaPlaca:2.96,ocupacion:[[.055,.148,.954],[.375,.452,.954],[.648,.743,.954]]}),
     ],{...arbolada([6.38,13.73,19.64,26.842,41.117,46.336,53.51,64.617,73.136,78.48]),
-      ensanche:1.936,baldosas:true,colegio:true,paso:80.752,escolar:26.01,baranda:[28.251,40.238],
+      ensanche:1.936,colegio:true,paso:80.752,escolar:26.01,baranda:[28.251,40.238],
       postes:[9.223,47.987,80.344],aparcar:[13.29,24.44,45.66,56.36]})),
   ...cuadra(calle,'POTOSÍ','PAGADOR',
     acera(-270.27,129.67,[

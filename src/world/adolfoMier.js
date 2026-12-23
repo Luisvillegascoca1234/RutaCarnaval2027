@@ -40,7 +40,7 @@ export const adolfoMier=[
       casa(11.7,'joyerias',8.38,'arena',[puerta(),joyas('ROSSDER','gris'),joyas('SELECT','verde',{bandera:'JOYERÍA SELECT'})],{roof:'tile'}),
       casa(11.2,'joyerias',8.88,'teja',[puerta('porton'),joyas('JOYERÍA','azul'),joyas('LÓPEZ','marino',{bandera:'JOYERÍA LÓPEZ'})],{bandera:true,roof:'tile'}),
       casa(10.1,'sillaresParis',13.264,0xb5a28c,[],{plainRoof:true,sinBajante:true,sinPlaca:true}),
-    ],{aparcar:[17.2,59.1],baldosas:true}),
+    ],{aparcar:[17.2,59.1]}),
     acera(-750.03,1238.13,[
       casa(13.3,'vecindad',7.94,'cal',[cortina(0x994b53),puerta(),local('VIVA','celulares','viva'),puerta()]),
       casa(13.5,'casona',8.65,'arena',[joyas('','oro'),puerta('porton'),joyas('FÉNIX','negro')],{marco:0x914830}),
@@ -59,7 +59,7 @@ export const adolfoMier=[
       casa(11.8,'galeria',14.41,'ocre',[puerta(),local('FOTOGRAFÍA','afiches','verde'),local('','ropa')]),
       casa(15.2,'mirador',13.39,'rosa',[local('SOCCER','ropa','agua'),puerta(),cortina(),local('EMPORIO SPORT','ropa','marino')],{marco:0xbf5655,alero:0xbe5854}),
       casa(10.4,'sofiaMier',4.72,0xb85a50,[],{roof:'zinc',sinBajante:true}),
-    ],{aparcar:[10.8,37.5,71.1],baldosas:true,semaforo:'fin'}),
+    ],{aparcar:[10.8,37.5,71.1],semaforo:'fin'}),
     acera(-667.95,1260.8,[
       casa(15.8,'jeanCarloPotosi',4.66,0xdecfb0,[],{plainRoof:true,sinBajante:true,sinPlaca:true}),
       casa(14.2,'farmaciaJose',21.67,'cal',[pasaje(),local('FARMACIA SAN JOSÉ','botica','blanco',{bandera:'SAN JOSÉ'}),puerta()],{plainRoof:true}),
@@ -69,7 +69,7 @@ export const adolfoMier=[
       casa(18.1,'cornisa',4.68,'salmon',[puerta(),puerta(),local('FOTOCOPIAS','libros','marino',{bandera:'FOTOCOPIAS'}),puerta()],{zocalo:0x80765e,roof:'zinc'}),
       casa(10.1,'adobe',4.3,'cal',[puerta(),local('PELUQUERÍA','cristal','oro',{vertical:'UNISEX'}),puerta()],{zocalo:0x903735}),
       casa(17.1,'modernaMier',4.57,'cal',[],{customRoof:true,sinBajante:true,sinPlaca:true,ocupacion:[[.032,.114,.697],[.654,.71,.412]]}),
-    ],{aparcar:[],baldosas:true})),
+    ],{aparcar:[]})),
   ...cuadra(calle,pag,'VELASCO GALVARRO',
     acera(-478.49,1303.83,[
       casa(20.4,'comerciosEspecial',8.34,0xe1c3af,[],{plainRoof:true,sinBajante:true,sinPlaca:true,ocupacion:[[.027,.114,.79],[.447,.515,.755]]}),

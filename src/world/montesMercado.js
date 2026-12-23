@@ -42,7 +42,7 @@ export const montesMercado = [
       propia(71.2, 76.2, 'angostaMonM', 9, 0xc9a55e, techada),
       propia(76.2, 85, 'obraCochaMonM', 18.2, 0xb96a4c, libre),
       propia(85, 93.3, 'secretMonM', 18.2, 0xa89c88, { ...esquina, ...visto, sinPlaca: false }),
-    ], { postes: [8.3, 38, 72], bolardos: [86.5, 89.2, 91.5], baldosas: true }),
+    ], { postes: [8.3, 38, 72], bolardos: [86.5, 89.2, 91.5] }),
     // Acera sur: s=0 en La Plata.
     acera(-944.72, 872.51, del(
       propia(0, 17.2, 'arcosRosaMonM', 8.9, 0xd0ae9c, { ...esquina, sinPlaca: false, alturaPlaca: 3.6 }),
@@ -113,7 +113,7 @@ export const montesMercado = [
         bajantes: [[65.55, .3, 7.2, 0x5a3530], [70.7, .3, 7.2, 0x5a3530]], roturas: [[59, 70.8, 2.6, 4.3, 14, 0xe6d8a4], [64.2, 66.2, .5, 7, 9, 0xe6d8a4], [59, 59.6, .5, 7, 5, 0xd2c186]], garabatos: [[59.2, 60.1, .5, 0x4f8a8a]], medidores: [[64.35, .35, .5, .7, 0x3a3c3c]],
       }),
       propia(71, 88, 'condorMonM', 19.6, 0xb5403a, { ...libre, ...esquina }),
-    ], { postes: [9, 44, 78], baldosas: true }),
+    ], { postes: [9, 44, 78] }),
   ),
 
   // Presidente Montes (Ayacucho → Junín).
@@ -145,7 +145,7 @@ export const montesMercado = [
         placas: [[76.45, 3.1, .62, .2, 0xe0bd3a, .04], [76.45, 2.72, .54, .36, 0x4f8ab4, .04]], textos: [['PDTE. MONTES', 76.45, 2.72, .5, .09, blanco, { d: .045 }]], medidores: [[68.3, 1.85], [69.5, 2.0]],
       }),
       propia(77, 85.7, 'milNovedadesMonM', 9, 0xe8f0eb, { ...esquina, nivelar: [-996.6, 958.6], sinPlaca: false, alturaPlaca: 3.4 }),
-    ), { aparcar: [], sombrillas: [5.5], postes: [4.5, 36, 72], baldosas: true }),
+    ), { aparcar: [], sombrillas: [5.5], postes: [4.5, 36, 72] }),
     // Acera este: s=0 en Ayacucho.
     acera(-1004.01, 1046.91, [
       propia(0, 16.3, 'tiendasGrisesMonM', 4.75, 0xd8d4ca, esquina),

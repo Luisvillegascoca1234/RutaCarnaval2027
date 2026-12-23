@@ -2,7 +2,7 @@ import { cuadra, acera, predio as casa, local, puerta, porton } from './predios'
 import { ensancheNorte, ensancheTransversal } from './octubreNorteTrazado'
 
 const seis = '6 DE OCTUBRE'
-const norte = { ensanche: ensancheNorte, baldosas: true, poda: true }
+const norte = { ensanche: ensancheNorte, poda: true }
 const transversal = { ensanche: ensancheTransversal, alBorde: true, adoquin: true, poda: true }
 const liso = { plainRoof: true }
 const zinc = { ...liso, roof: 'zinc' }

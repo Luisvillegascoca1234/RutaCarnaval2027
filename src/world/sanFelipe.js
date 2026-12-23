@@ -106,7 +106,7 @@ export const sanFelipe = [
     propia(29.4, 46, 'centenarioSfeS', 13.6, 0xd9c79f, libre),
     propia(46, 85.2, 'muroFniSfeS', 3.75, 0x9d978d, libre),
     propia(85.2, 113, 'arcosGranateSfeS', 5.05, 0xd4b784, { ...techada, retiro: -.14, fondo: 9 }),
-  ], { arboles: [33, 46.3, 51, 58, 65, 73, 81, 95], poda: true, postes: [11.2, 53, 89], baldosas: 'damero' })),
+  ], { arboles: [33, 46.3, 51, 58, 65, 73, 81, 95], poda: true, postes: [11.2, 53, 89] })),
 
   // ----------------------------------------------- calles que bajan del norte
   ...cuadra(soria, ballivian, felipe, acera(-1049.6, 1769.43, [

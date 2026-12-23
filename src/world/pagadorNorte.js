@@ -262,7 +262,7 @@ export const pagadorNorte=[
       casa(5.2,'portonBajo',3.512,0x957b66,[],{plainRoof:true,sinBajante:true}),
       casa(10.862,'obraPagadorCaro',23.914,'perla',[],{customBlock:true,customRoof:true,muroHasta:0,plainRoof:true,sinPlaca:true}),
       casa(21.338,'plastifortePagador',8.235,0xb7ab93,[],{plainRoof:true,sinBajante:true}),
-    ],{semaforo:'fin',baldosas:'damero',arboles:[55.184,60.449],postes:[23.783,63.102],poda:true}),
+    ],{semaforo:'fin',arboles:[55.184,60.449],postes:[23.783,63.102],poda:true}),
     acera(-459.39,919.53,[
       casa(7.612,'herramientasMontesinos',10.723,0xe2d2ae,[],{plainRoof:true,sinBajante:true,sinPlaca:true}),
       casa(12.5,'maxiPagador',6.96,0xe19b96,[],{plainRoof:true}),

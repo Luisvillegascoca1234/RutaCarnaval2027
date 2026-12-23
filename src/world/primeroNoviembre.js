@@ -114,5 +114,5 @@ export const primeroNoviembre=[
       casa(7.293,'puertasDePlomo',7.593,0xb0a795,[],zinc),
       casa(12.038,'tejaFrenteFlamingo',3.924,0xc0bba9,[],{...liso,customRoof:true}),
       casa(17.468,'curvaRosaNoviembre',8.678,0xcb8a76,[],{plainRoof:true}),
-    ],{baldosas:true,postes:[16.347,44.954,76.646],aparcar:[45.365,52.366,60.431,66.938,77.363,83.712]})),
+    ],{postes:[16.347,44.954,76.646],aparcar:[45.365,52.366,60.431,66.938,77.363,83.712]})),
 ]

@@ -88,7 +88,7 @@ export const soria=[
       casa(8.98,'vecindad',8.23,'crema',[puerta(),cortina(0x795c4a)],{marco:0x673b2e,azulejos:true,zocalo:0xaa795d,ejes:2}),
       casa(8.833,'cinta',11.854,'teja',[puerta(),local('entel','celulares','celeste'),cortina(0xddcbb8)],{marco:0x776252}),
       casa(11.28,'unionSoria',15.41,0xd58d60,[],{ejes:3,plainRoof:true,alturaPlaca:2.514}),
-    ],{aparcar:[39.58,46.3],sombrillas:[24.89],semaforo:'fin',doble:true,postes:[31.7,54.3],baldosas:true})),
+    ],{aparcar:[39.58,46.3],sombrillas:[24.89],semaforo:'fin',doble:true,postes:[31.7,54.3]})),
   ...cuadra(calle,'BOLÍVAR','SUCRE',
     acera(-898.16,1292.98,[
       casa(12.978,'sillaresMiguel',9.25,'crema',[],{plainRoof:true}),
@@ -106,7 +106,7 @@ export const soria=[
       casa(12.961,'tigoOficinas',15.66,'cal',[],{plainRoof:true}),
       casa(8.378,'panelesSoria',9.571,'marfil',[],{plainRoof:true}),
       casa(18.93,'prismaSucre',11.616,'cal',[],{plainRoof:true,alturaPlaca:2.97}),
-    ],{retorno:'inicio',aparcar:[],sombrillas:[59.86,82.71],baldosas:true,postes:[18.46,51.49,83.01],semaforo:'fin',frenteCruce:true})),
+    ],{retorno:'inicio',aparcar:[],sombrillas:[59.86,82.71],postes:[18.46,51.49,83.01],semaforo:'fin',frenteCruce:true})),
   ...cuadra(calle,'SUCRE','MURGUÍA',
     acera(-929.14,1385.43,[
       casa(13.07,'tapial',4.884,0xb98b56,[local('Coca-Cola','abarrotes','rojo'),porton(0x9a362c),puerta('porton')],{roof:'tile'}),
@@ -117,7 +117,7 @@ export const soria=[
       casa(6.441,'nazareno',9.05,'cal',[],{plainRoof:true,roof:'tile'}),
       casa(11.492,'naveNazareno',5.513,'cal',[],{plainRoof:true,roof:'tile'}),
       casa(10.67,'casaRosa',5.859,'rosa',[],{plainRoof:true,roof:'tile'}),
-    ],{aparcar:[10.86,17.08,23.182,29.64,35.88,42.27,48.94,60.19,66.55,72.86],postes:[6.9,32.22,68.384],semaforo:'fin',baldosas:true}),
+    ],{aparcar:[10.86,17.08,23.182,29.64,35.88,42.27,48.94,60.19,66.55,72.86],postes:[6.9,32.22,68.384],semaforo:'fin'}),
     acera(-941.47,1468.89,[
       casa(11.73,'blancaSucre',27.12,'cal',[],{plainRoof:true}),
       casa(14.692,'cinta',7.872,'rosaViejo',[puerta('malla'),cortina(),puerta('madera'),puerta('malla'),puerta('porton')],{marco:0x704432,zocalo:0xb79b91,moldura:0xf9e8d5}),

@@ -135,5 +135,5 @@ export const herrera=[
       casa(5.731,'mirador435',6.948,0xd8d5c3,[],{plainRoof:true,roof:'zinc',ladrilloVisto:true,sinBajante:true}),
       casa(8.1,'puerta425',5.282,0xf0eadc,[],{plainRoof:true,customRoof:true,sinBajante:true}),
       casa(9.21,'esquinaFranja',7.357,'cal',[],{plainRoof:true}),
-    ],{aparcar:[],baldosas:true,postes:[3.89,26.53,52.914,75.34]})),
+    ],{aparcar:[],postes:[3.89,26.53,52.914,75.34]})),
 ]
