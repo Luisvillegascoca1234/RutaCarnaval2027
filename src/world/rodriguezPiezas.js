@@ -1,3 +1,5 @@
+import { marca } from './carpinteria'
+import { CHAPA } from './materia'
 import { cal, hierro, lados } from './octubreNortePiezas'
 
 // Laja de tamaños desiguales. Desfasar las hiladas y compartir los
@@ -54,6 +56,8 @@ export function prohibido(g, x, y, d) {
 
 export function calamina(g, detalle, color, nervio, fondo, altura, vuelo = .57) {
   const { W, H, quad, box } = g
+  color = marca(CHAPA, color)
+  nervio = marca(CHAPA, nervio)
   const p = (a, t, alza = 0) => [a, H + t * altura + alza, vuelo - t * fondo]
   if (!detalle) {
     quad(p(0,0), p(W,0), p(W,1), p(0,1), color)
