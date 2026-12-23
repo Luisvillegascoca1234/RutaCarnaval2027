@@ -140,6 +140,9 @@ function subidaAlSantuario(e, stamp) {
   for (const [m, d] of [[2962, 1.8], [2990, -2], [3012, 2.4], [3020, -5.4], [3027, -5.8], [3034, 3.4], [3040, -6], [3046, -5.2], [3052, 3]]) stamp(ACEITE, m, d, 1.2 + 0.5 * sin(m), 1.9 + 0.6 * cos(m))
   stamp(TAPA, 2976, 1.1, 1.02, 1.02)
   stamp(TAPA, 3037, -1.2, 1.02, 1.02)
+  // Explanada donde aparcan: x y z de la Cívica, rumbo y metros de cada grieta y mancha.
+  for (const [x, z, giro, largo] of [[52, 39, 1.3, 9], [56.5, 47, 0.3, 10], [50.5, 55, 1.7, 9.4], [57, 63, 0.9, 10], [71, 50, 0.2, 9], [75, 60, 1.5, 9.6], [66, 37, 0.5, 9]]) e.poner(GRIETA, ...civica(x, z), RUMBO + giro, largo, 0.86)
+  for (const [x, z, a, l] of [[50.2, 36, 1.1, 1.8], [50.6, 42.5, 1.5, 2.4], [50, 49, 1.2, 2], [51, 60.5, 1.6, 2.6], [50.4, 67, 1.2, 1.9], [60, 70, 1.4, 2.3]]) e.poner(ACEITE, ...civica(x, z), RUMBO + MEDIA, a, l)
   const salida = tramo(...civica(58.6, 32.6), ...civica(58.6, 60), 7)
   pasoPeatonal(e, { ...salida, s: 1.8, semi: 6.4, franja: 0.5, semilla: 9 })
 }
