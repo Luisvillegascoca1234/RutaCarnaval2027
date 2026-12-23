@@ -59,11 +59,17 @@ function gradaPanaCn(g, detalle) {
 
 // Adolfo Mier junto al templo: de derecha a izquierda, verja, pilar con sus
 // gradas, tapial con puerta, casa ocre de dos plantas y, detrás, el pabellón.
+// Cuerpo de cubierta a un agua que sube hacia el fondo, de y0 a y1.
+function aUnAgua(g, a0, a1, y0, y1, d0, d1, c, l) {
+  cuerpo(g, a0, a1, y0, y0, d0, d1, c, l)
+  for (const a of [a0, a1]) g.quad([a, y0, d0], [a, y0, d1], [a, y1, d1], [a, y1, d1], l)
+  g.quad([a1, y0, d1], [a0, y0, d1], [a0, y1, d1], [a1, y1, d1], l)
+}
 function verjaMierCn(g, detalle) {
   const { W, quad } = g, s = W / 31, T = terreno(g), A = (a) => a * s, r = random(839), ocre = 0xd8a653, adobe = 0x9c7b5e, B = T(A(4)), C = T(A(15)), E = T(A(27))
   if (!detalle) {
     // Casa ocre con testero de ladrillo y cubierta a un agua.
-    cuerpo(g, 0, A(9), B + 5.9, B + 7.4, 0, -11, ocre, 0xa87860); const l = g.plano(A(9), 0, A(9), -11); for (let k = 0; k < 5; k++) ladrillo(l, k * 2.2, k * 2.2 + 2.2, B + 1, B + 6.1 + k * .3, .02, 0xc4ccba)
+    aUnAgua(g, 0, A(9), B + 5.85, B + 7.4, 0, -11, ocre, 0xa87860); const l = g.plano(A(9), 0, A(9), -11); for (let k = 0; k < 5; k++) ladrillo(l, k * 2.2, k * 2.2 + 2.2, B + 1, B + 5.8 + k * .3, .02, 0xc4ccba)
     pano(l, 0, .5, B - .4, B + 5.8, ocre, .04); quad([-.3, B + 5.9, .5], [A(9) + .3, B + 5.9, .5], [A(9) + .3, B + 7.5, -11.2], [-.3, B + 7.5, -11.2], 0xa3694d); caja(g, 0, A(9), B - .6, B + .35, 0, 1.1, 0xa2988a)
     // Tapial de adobe con el cobertizo detrás.
     for (let k = 0; k < 10; k++) { const a = 9 + 9.3 * k / 10, y = C + 3.1 + .15 * r(); cuerpo(g, A(a), A(a + .93), y, y, 0, -.45, tinte(adobe, .95 + .1 * r())) }
@@ -72,7 +78,7 @@ function verjaMierCn(g, detalle) {
     for (let k = 0; k < 4; k++) caja(g, A(19.4 + k * .75), A(22.4), C - .6, C + .68 - k * .17, 0, 1 + k * .32, tinte(0xb3aa9c, 1 - .05 * (k % 2)))
     // Pilares revocados y aula baja de piedra detrás de la verja.
     caja(g, A(21.2), A(22.9), E - .5, E + 3.5, -2.2, .05, 0xb69d83); caja(g, A(21.9), A(23.3), E - .5, E + 4.3, -1.2, -.5, 0xcbb69a); caja(g, A(23.3), A(24.1), E - .5, E + 2.6, -.7, .05, 0xc3ae94)
-    cuerpo(g, A(22.9), A(30.5), E + 3.6, E + 4.2, -6.5, -11, 0xb09a7f, 0x88847c); quad([A(22.7), E + 3.7, -6], [A(30.8), E + 3.7, -6], [A(30.8), E + 4.5, -11.2], [A(22.7), E + 4.5, -11.2], 0x7c7a78)
+    aUnAgua(g, A(22.9), A(28.3), E + 3.7, E + 4.4, -6.5, -11, 0xb09a7f, 0x88847c); quad([A(22.7), E + 3.7, -6], [A(28.5), E + 3.7, -6], [A(28.5), E + 4.5, -11.2], [A(22.7), E + 4.5, -11.2], 0x7c7a78)
     // Zócalo de piedra y pilares de la verja, como los del atrio.
     caja(g, A(26.4), W, E - .5, E + 1, -.45, 0, 0xa89b89); g.mosaico(A(28.7), E + .3, .02, A(4.6), 1.5, 0xb6ab9b, 'piedra', 2, 1.4)
     for (const a of [26.6, 28.8, 30.8]) { caja(g, A(a) - .28, A(a) + .28, E - .3, E + 2.9, -.55, .06, 0xd8cdb8); caja(g, A(a) - .34, A(a) + .34, E + 2.85, E + 3, -.6, .12, 0xc7baa3) }
@@ -97,7 +103,7 @@ function verjaMierCn(g, detalle) {
   porton(g, detalle, A(2.3), B + .4, 2.6, 2.7, 0x3f6152); porton(g, detalle, A(6.1), B + .4, 2.6, 2.7, 0x3f6152)
   for (const a of [1.7, 4.4, 7.1]) ventana(g, detalle, A(a), B + 4.6, 1.15, 1.45, 0x3f5b46, 'visillo', .03, 2)
   puerta({ ...g, box: (a, y, d, ...o) => g.box(a, y, d - .3, ...o), panel: (a, y, d, ...o) => g.panel(a, y, d - .3, ...o) }, detalle, A(20), C + .55, 1.5, 2.6, 0xd8c98e)
-  for (const a of [24.6, 27.2, 29.4]) ventana(g, detalle, A(a), E + 2.2, 1.3, 1.1, 0x6a4a36, 'visillo', -6.47, 2)
+  for (const a of [24.6, 27.1]) ventana(g, detalle, A(a), E + 2.2, 1.3, 1.1, 0x6a4a36, 'visillo', -6.47, 2)
   const q = g.plano(.1, -19.8, 14.1, -29.6); for (const a of [3, 6.6, 10.2, 13.8]) ventana(q, detalle, a, B + 7.6, 1.5, 1.2, 0x4e6f8e, 'cristal', .04, 2)
 }
 
