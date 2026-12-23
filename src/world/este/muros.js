@@ -49,17 +49,20 @@ export function matiz(g, mat, c) {
   return mezcla(tinte(c, [1, .92, 1.05, .96, 1.02, .88, .98][k]), [0xb09a7c, 0xa8a49b, 0x9d8a72, 0xb5ab9a][k % 4], .22)
 }
 
-// Ladrillo visto sin dibujo repetido: cada muestra toma otra ventana de la celda o va en
-// espejo. Avanza de dos en dos hiladas y así la traba sigue de una a la siguiente.
+// Ladrillo visto sin dibujo repetido. La pared va por franjas de hiladas, cada una corrida
+// unos ladrillos; al cerrar una muestra, la siguiente puede tomar otras hiladas de la celda.
+// Los saltos son de dos en dos, y así la traba sigue de una franja a otra.
 export function ladrillos(g, x0, x1, y0, y1, d, c, k0 = 1) {
   const { paint, pt } = g, movil = isPhone(), sw = movil ? 2.3 : 1.55 * k0, n = movil ? 14 : 10, sh = n * (movil ? .165 : .131 * k0), [u0, u1, v0, v1] = swatches.ladrillo
-  if (!paint) return g.mosaico((x0 + x1) / 2, (y0 + y1) / 2, d, x1 - x0, y1 - y0, c, 'ladrillo', 2.3, 2.34)
+  const suerte = (i, j) => Math.imul(i * 73 + j * 151 + (g.w.seed & 1023), 2654435761) >>> 12
   tono.set(c)
-  for (let i = Math.floor(x0 / sw + 1e-6); i * sw < x1 - 1e-4; i++) for (let j = Math.floor(y0 / sh + 1e-6); j * sh < y1 - 1e-4; j++) {
-    const a = Math.max(x0, i * sw), b = Math.min(x1, (i + 1) * sw), e = Math.max(y0, j * sh), f = Math.min(y1, (j + 1) * sh)
-    const k = Math.imul(i * 73 + j * 151 + (g.w.seed & 1023), 2654435761) >>> 12, U = (x) => { const q = x / sw - i; return u0 + (u1 - u0) * (k & 1 ? 1 - q : q) }
-    const s = movil ? 0 : (k >>> 1) % 3 * 2, V = (y) => v1 - (v1 - v0) * (s + n - (y / sh - j) * n) * 27 / 384
-    paint.quad(pt(a, e, d), pt(b, e, d), pt(b, f, d), pt(a, f, d), tono, U(a), U(b), V(e), V(f))
+  for (let j = Math.floor(y0 / sh + 1e-6); j * sh < y1 - 1e-4; j++) {
+    const corre = suerte(77, j) % 6 / 6, e = Math.max(y0, j * sh), f = Math.min(y1, (j + 1) * sh)
+    for (let i = Math.floor(x0 / sw + corre + 1e-6); (i - corre) * sw < x1 - 1e-4; i++) {
+      const a = Math.max(x0, (i - corre) * sw), b = Math.min(x1, (i + 1 - corre) * sw), k = suerte(i, j), s = movil ? 0 : k % 3 * 2
+      const U = (x) => { const q = x / sw + corre - i; return u0 + (u1 - u0) * (k & 8 ? 1 - q : q) }, V = (y) => v1 - (v1 - v0) * (s + n - (y / sh - j) * n) / 14
+      if (b - a > .004) paint.quad(pt(a, e, d), pt(b, e, d), pt(b, f, d), pt(a, f, d), tono, U(a), U(b), V(e), V(f))
+    }
   }
 }
 
@@ -158,7 +161,7 @@ function silueta(g, i0, paso, abajo, arriba, d, c, tile, sw, sh) {
 // Revoque caído: asoman las hiladas de debajo, rotas por piezas enteras, dentro de un
 // cerco de mortero pelado que sigue el mismo contorno.
 export function desconche(g, r, x, y, b, alto, debajo, d, c, cerco) {
-  const [sw, sh] = aparejo[debajo](), t = tonoDe(g, debajo), k = sh / (debajo === 'ladrillo' ? 14.2 : 9.14), medio = sw / (debajo === 'ladrillo' ? 12 : 8), j0 = Math.round(y / k), n = Math.max(3, Math.round(alto / k)), [rw, rh] = medidaRevoque(g)
+  const [sw, sh] = aparejo[debajo](), t = tonoDe(g, debajo), k = sh / (debajo === 'ladrillo' ? 14 : 9), medio = sw / (debajo === 'ladrillo' ? 12 : 8), j0 = Math.round(y / k), n = Math.max(3, Math.round(alto / k)), [rw, rh] = medidaRevoque(g)
   const cabe = (v) => Math.min(g.W - .08, Math.max(.08, v))
   let o = 0, m = 1, q = 1
   for (let j = 0; j < n; j++) {
@@ -173,36 +176,44 @@ export function desconche(g, r, x, y, b, alto, debajo, d, c, cerco) {
 }
 // Mampostería: cada piedra es un bloque de la celda, con su bisel, encajado en un hueco
 // irregular del mortero. `laja` son las piezas grandes y anchas de los zócalos de los chalets.
-const piedras = { canto: [0x9b8d7c, 0xb3a18a, 0x8a7a6c, 0xa59a8e, 0xb8a794, 0x94816f, 0xa08a78], laja: [0xc9a469, 0xb58a55, 0xd6b67f, 0xa67c4e, 0xc49a66, 0xcfae7a, 0xb3895c], damero: [0xc48a84, 0xd8c49c, 0xb97c78, 0xdfcda8, 0xc99690, 0xd0ba90, 0xbd827e] }
+const piedras = { canto: [0x847564, 0x9a8871, 0x716255, 0x8d8276, 0xa08f7a, 0x7c6a59, 0x887361], laja: [0xc9a469, 0xb58a55, 0xd6b67f, 0xa67c4e, 0xc49a66, 0xcfae7a, 0xb3895c], damero: [0xc48a84, 0xd8c49c, 0xb97c78, 0xdfcda8, 0xc99690, 0xd0ba90, 0xbd827e] }
 export const esPiedra = { piedra: 'canto', laja: 'laja', damero: 'damero' }
 export function mamposteria(g, detalle, x0, x1, y0, y1, d, tipo = 'canto', c = tipo === 'laja' ? 0x6f6354 : 0x9f9484) {
   const L = x1 - x0, alto = y1 - y0
   if (!detalle) return g.mosaico((x0 + x1) / 2, (y0 + y1) / 2, d, L, alto, isPhone() ? tipo === 'canto' ? 0xb8a893 : 0xc9a878 : c, isPhone() ? 'piedra' : 'estuco', isPhone() ? 1.5 : 3.6, isPhone() ? 1.7 : 3.6)
   if (isPhone() || !g.paint || g.p.lejano) return
-  const { paint, pt } = g, r = random((g.w.seed ^ 0x2f1b) + Math.round(x0 * 90)), [u0, u1, v0, v1] = swatches.piedra
+  const r = random((g.w.seed ^ 0x2f1b) + Math.round(x0 * 90))
   const fijo = tipo === 'damero', k = tipo === 'laja' ? .42 : fijo ? .2 : .235, filas = Math.max(1, Math.round(alto / k)), h = alto / filas, tonos = piedras[tipo]
   if (tipo === 'laja') return losetas(g, r, x0, x1, y0, y1, d, tonos)
   for (let j = 0; j < filas; j++) for (let x = x0, n = j; x < x1 - .05; n++) {
     let w = fijo ? L / Math.max(1, Math.round(L / .22)) : k * (.8 + r() * 1.3)
     if (x1 - x - w < k * .5) w = x1 - x
-    const b = y0 + j * h, m = .012, t = () => fijo ? 0 : (r() - .5) * h * .22, i = Math.floor(r() * 3), f = Math.floor(r() * 4) * 2
-    const q = (X, Y) => pt(Math.min(x1, Math.max(x0, X)), Math.min(y1, Math.max(y0, Y)), d + .006)
-    paint.quad(q(x + m + t() * .3, b + m + (j ? t() : 0)), q(x + w - m + t() * .3, b + m + (j ? t() : 0)), q(x + w - m + t() * .3, b + h - m + t()), q(x + m + t() * .3, b + h - m + t()),
-      tono.set(tinte(tonos[fijo ? (Math.floor(r() * 3) * 2 + n % 2) % 7 : Math.floor(r() * 7)], .9 + r() * .12)), u0 + (u1 - u0) * (i * .25 + .003), u0 + (u1 - u0) * (i * .25 + .245), v1 - (v1 - v0) * ((f + 1) * 42 - 3) / 384, v1 - (v1 - v0) * (f * 42 + 1) / 384)
+    const b = y0 + j * h, m = .012, t = () => fijo ? 0 : (r() - .5) * h * .22
+    const q = (X, Y) => [Math.min(x1, Math.max(x0, X)), Math.min(y1, Math.max(y0, Y))]
+    sillar(g, r, [q(x + m + t() * .3, b + m + (j ? t() : 0)), q(x + w - m + t() * .3, b + m + (j ? t() : 0)), q(x + w - m + t() * .3, b + h - m + t()), q(x + m + t() * .3, b + h - m + t())],
+      d + .006, tinte(tonos[fijo ? (Math.floor(r() * 3) * 2 + n % 2) % 7 : Math.floor(r() * 7)], .9 + r() * .14))
     x += w
   }
 }
+// Una piedra: cuatro esquinas, grano al azar y la cara algo más clara por arriba, que abulta.
+function sillar(g, r, p, d, c) {
+  const { paint, pt } = g, [u0, u1, v0, v1] = swatches.estuco, u = u0 + (u1 - u0) * r() * .7, v = v0 + (v1 - v0) * r() * .7, k = paint.c?.length
+  paint.quad(...p.map(([x, y]) => pt(x, y, d)), tono.set(tinte(c, .84)), u, u + (u1 - u0) * .28, v, v + (v1 - v0) * .28)
+  if (k == null) return
+  tono.set(tinte(c, 1.06))
+  for (const h of [2, 3]) { paint.c[k + h * 3] = tono.r; paint.c[k + h * 3 + 1] = tono.g; paint.c[k + h * 3 + 2] = tono.b }
+}
 // Laja: piezas poligonales que comparten vértices descolocados, con la junta honda entre ellas.
 function losetas(g, r, x0, x1, y0, y1, d, tonos) {
-  const { paint, pt } = g, L = x1 - x0, A = y1 - y0, n = Math.max(2, Math.round(L / .46)), m = Math.max(1, Math.round(A / .4)), [u0, u1, v0, v1] = swatches.estuco
+  const L = x1 - x0, A = y1 - y0, n = Math.max(2, Math.round(L / .46)), m = Math.max(1, Math.round(A / .4))
   const w = L / n, h = A / m, clamp = (v, a, b) => Math.min(b, Math.max(a, v))
   const P = Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => [
     i && i < n ? clamp(x0 + (i + (j % 2 ? .22 : -.22) + (r() - .5) * .62) * w, x0, x1) : x0 + i * w, j && j < m ? clamp(y0 + (j + (r() - .5) * .66) * h, y0, y1) : y0 + j * h]))
   const k = .9 + (g.w.seed >>> 4) % 5 * .04
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
-    const q = [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]], cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4, u = r() * .7, v = r() * .7
-    paint.quad(...q.map(([x, y]) => pt(x + Math.sign(cx - x) * Math.min(.014, Math.abs(cx - x)), y + Math.sign(cy - y) * Math.min(.014, Math.abs(cy - y)), d + .006)),
-      tono.set(tinte(tonos[Math.floor(r() * 7)], k * (.92 + r() * .14))), u0 + (u1 - u0) * u, u0 + (u1 - u0) * (u + .28), v0 + (v1 - v0) * v, v0 + (v1 - v0) * (v + .28))
+    const q = [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]], cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4
+    const mete = (v, c) => v + Math.sign(c - v) * Math.min(.014, Math.abs(c - v))
+    sillar(g, r, q.map(([x, y]) => [mete(x, cx), mete(y, cy)]), d + .006, tinte(tonos[Math.floor(r() * 7)], k * (.94 + r() * .14)))
   }
 }
 // Murete de antejardín: bloque labrado, revoque, laja o ladrillo, según la casa.

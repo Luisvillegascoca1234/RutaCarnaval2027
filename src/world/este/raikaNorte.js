@@ -73,7 +73,7 @@ export const raikaNorte = calle('RAIKA BAKOVIC', '', 'VILLARROEL',
   ], { postes: [7.4, 24] }),
   este('71.34,193.35', [
     tapia(9, 2.8, 0xa89d90, 'g3.9x2.5@5.6:t', { casa: { d: 14, h: 3, color: chapa, cub: ['chapa', .4, 0x9da3a4] } }),
-    tapia(29.6, 2.7, 0xe9e8e3, '', { pinta: [[9, 29.6, 2.2, 2.7, 0xdcefe8, 'ladrillo'], ...[9.4, 13.4, 17.6, 21.8, 26.2].map((s) => [s, s + .16, 0, 2.2, 0x3b5fa4])], pie: .5,
+    tapia(29.6, 2.7, 0xe9e8e3, '', { pinta: [[9, 29.6, 2.2, 2.7, 0xdcefe8, 'ladrillo'], ...[9.4, 13.4, 17.6, 21.8, 26.2].map((s) => [s, s + .16, .45, 2.2, 0x3b5fa4])], pie: .5,
       disco: [[11.6, 1.45, .62, 0x2f6fae], [15, 1.45, .62, 0xc8322f], [19.8, 1.45, .62, 0x2f6fae], [24.2, 1.45, .64, 0xe07a2c], [28, 1.45, .62, 0x2f6fae]],
       rot: [['entel', 11.6, 1.45, 1.1, .6, null, 0xffffff, .05], ['movil', 15, 1.45, 1.1, .6, null, 0xffffff, .05], ['entel', 19.8, 1.45, 1.1, .6, null, 0xffffff, .05], ['super|ancho', 24.2, 1.45, 1.1, .7, null, 0xffffff, .05], ['entel', 28, 1.45, 1.1, .6, null, 0xffffff, .05]],
       casa: { d: 2.7, h: 17.6, color: 0xe6e3da, s: [11.5, 31], hondo: .2, lat: 0xdedad0, baja: 's4x3^.4*4:c', altas: 'h3.4x2^.5*4', n: 4, base: 5, vu: .2, losas: 0xefece3, bal: [5.2, 8.35, 11.5, 14.6].map((y) => [11.8, 30.7, y, 0xe9e6dd, .7, 'muro']), pilas: [12.2, 16.8, 21.4, 26, 30.4].map((s) => [s, .6, 0x4a94c0, .9]) } }),

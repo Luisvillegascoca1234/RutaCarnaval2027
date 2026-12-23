@@ -145,9 +145,11 @@ export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) =
   const L = Math.hypot(a - x, b - z)
   for (const f of farolas) obstaculo(f * L, 0, .3)
   for (const [c, l] of camas) for (let s = -l / 2 + .8; s < l / 2 - .7; s += .8) obstaculo(c * L + s, 0, ancho * .26 * (1 - Math.abs(s) / l))
-  return ({ paño, caja, tubo }) => {
+  return ({ paño, caja, tubo, sinSombra }) => {
     for (const [c, l] of camas) {
       const n = 10, w = (i) => ancho * .29 * Math.sin(Math.PI * (.06 + .88 * i / n)), s = (i) => c * L - l / 2 + i * l / n
+      // Testeros del huso.
+      for (const [i, k] of [[0, 1], [n, -1]]) paño([s(i), .11, -k * w(i)], [s(i), .11, k * w(i)], [s(i), .52, k * w(i)], [s(i), .52, -k * w(i)], 0xa04c47)
       for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
         const [u, v, q, r] = [s(i), s(i + 1), k * w(i), k * w(i + 1)]
         const lado = (y0, y1, col, a = 0, b = 1, e = 0) => {
@@ -161,7 +163,7 @@ export const arriates = ([x, z], [a, b], ancho, camas, farolas) => (obstaculo) =
         paño(...(k < 0 ? suelo : suelo.reverse()), i % 3 ? 0x7b8450 : 0x8a7757)
       }
     }
-    for (let s = 1.6; s < L - 2.4; s += 1.45) paño([s, .172, -ancho / 2 + .28], [s + .95, .172, -ancho / 2 + .28], [s + .95, .172, -ancho * .31], [s, .172, -ancho * .31], 0xa4544c)
+    sinSombra(() => { for (let s = 1.6; s < L - 2.4; s += 1.45) paño([s, .18, -ancho / 2 + .28], [s + .95, .18, -ancho / 2 + .28], [s + .95, .18, -ancho * .31], [s, .18, -ancho * .31], 0xa4544c) })
     for (const f of farolas) {
       const s = f * L, acero = 0x8f9490
       tubo(s, .35, 0, .17, .5, 0xaca79c); tubo(s, 4.4, 0, .075, 8.6, acero)
