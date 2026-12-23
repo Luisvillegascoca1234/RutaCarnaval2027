@@ -3,8 +3,10 @@ import { rejas } from './edificiosPagador'
 import { miradorCurvo } from './edificiosOctubre'
 import { plantaBaja } from './localesCentro'
 import { aleman } from './colegioAleman'
+import { calaminas, jirones, pegada } from './cercosCalle'
 
 const cal=0xf5f0e4,crema=0xe1ceb0, gris=0x948375,negro=0x2e2d2f, nogal=0x603d32, azul=0x183d62,rojo=0xb82b34
+const azulClaro=[0x5e93bd,0xeceae2,0xb9cbd6],avisos=[0xd9d3c4,0x6b6a66,0xc9794c]
 const lados=[-1,1],bolivia=[rojo,0xf2bd36,0x218459]
 
 // El cartel de la Sucre se lee por ambas caras. La cruceta se apoya
@@ -185,7 +187,16 @@ function costadoTorre(g,detalle) {
       }
     }
   }
-  if(detalle)for(let i=0;i<7;i++)panel((i+.5)*W/7,1.425,.743,W/7-.032,2.594,0xb4b0a2,i===4?'metal':'afiches')
+  // Cerco de calamina delante de la obra, con restos de afiches a media altura.
+  calaminas(g,detalle,.05,W*.7,2.75,.742,{semilla:71,rojas:.1})
+  calaminas(g,detalle,W*.73,W-.05,2.05,.742,{semilla:72,rojas:.3,desnivel:.1})
+  if(!detalle)box(W*.715,1.45,.76,.2,2.9,.1,0x6d5a45)
+  else{
+    pegada(g,.3,W*.68,1.02,1,.785,[azulClaro,avisos],{semilla:73,b:.52,h:.66,falta:.35})
+    jirones(g,.1,W*.7,1.36,.95,.8,{semilla:74,densidad:34})
+    pegada(g,W*.74,W-.1,.35,2,.785,[azulClaro,avisos],{semilla:75,b:.5,h:.68,falta:.15})
+    jirones(g,W*.74,W-.1,1.25,1.3,.8,{semilla:76,densidad:30})
+  }
 }
 function marquis(g,detalle){
   const {W,H,band,box,panel,frame,label}=g
