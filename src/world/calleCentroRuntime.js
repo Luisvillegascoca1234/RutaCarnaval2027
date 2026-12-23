@@ -1,5 +1,6 @@
+import { alzado } from './alzado'
 import { alero, casas, cintas, plantaCasa } from './carpinteria'
-import { plantaBaja, banderola } from './localesCentro'
+import { menudoLocales, plantaBaja, banderola } from './localesCentro'
 import { senalesFlores } from './senalesFlores'
 import { createRetryTracker } from './chunkLoader'
 import idsNoreste from './noreste/ids'
@@ -213,7 +214,33 @@ function accesorios(g) {
 }
 
 // Lo menudo de una fachada (tercer nivel de cityCore.js), si su estilo lo trae.
-export const menudoCentro = (g) => singulares[g.p.estilo]?.menudo?.(g)
+export function menudoCentro(g) {
+  const { p } = g, especial = singulares[p.estilo]
+  if (especial) return especial.menudo ? especial.menudo(g) : soloLocales(g, especial)
+  if (p.locales.length) menudoLocales(g, p.locales, plantaBase(g))
+  else if (!p.ciego && !['tapial', 'galpon'].includes(p.estilo)) plantaCasa(g, true, plantaBase(g), true)
+}
+// Una fachada singular sin menudo propio repite aquí su dibujo sin dejar nada en
+// el lote, salvo mientras pasa por `plantaBaja` o `plantaCasa`, que abren la boca.
+const nada = () => {}
+const mudo = { quad: nada, box: nada, model: nada }
+function soloLocales({ w, models }, especial) {
+  const cierra = () => Object.assign(models, { quad: nada, box: nada, model: nada, sinSombra: nada })
+  const abre = () => ['quad', 'box', 'model', 'sinSombra'].forEach((k) => delete models[k])
+  models.boca = (dibuja) => {
+    abre()
+    delete models.boca
+    dibuja()
+    models.boca = boca
+    cierra()
+  }
+  const { boca } = models
+  cierra()
+  especial(alzado(w, models, mudo), true)
+  abre()
+  delete models.boca
+}
+const plantaBase = ({ p, H }) => p.base || Math.min(H - 0.31, H < 6.2 ? 3.692 : antiguo.has(p.estilo) ? 3.826 : 3.511)
 
 export function calleCentro(g, detalle) {
   const { p, H, band } = g
@@ -221,7 +248,7 @@ export function calleCentro(g, detalle) {
   if (!detalle) muro(g)
   if (especial) especial(g, detalle)
   else {
-    const base = p.base || Math.min(H - 0.31, H < 6.2 ? 3.692 : antiguo.has(p.estilo) ? 3.826 : 3.511)
+    const base = plantaBase(g)
     if (p.locales.length) plantaBaja(g, detalle, p.locales, base)
     else if (!p.ciego && !['tapial', 'galpon'].includes(p.estilo)) plantaCasa(g, detalle, base)
     if (H - base > 1.8 && !['tapial', 'galpon', 'taller'].includes(p.estilo)) {
