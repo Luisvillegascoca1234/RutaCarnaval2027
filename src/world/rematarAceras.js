@@ -16,6 +16,24 @@ function corte([a, b], [c, d], [e, f], [g, h]) {
   return t > 1e-4 && t < 1 - 1e-4 && u > 1e-4 && u < 1 - 1e-4 ? [a + (c - a) * t, b + (d - b) * t] : null
 }
 
+// Vértices sueltos que quedaron desencajados de la acera o del parque vecino al medir
+// los anchos: por vértice de la fuente, su sitio definitivo.
+const sueltos = new Map([
+  // Lengüeta de acera de un metro sobre la calzada.
+  ['-818.33,1793.9', [-816.48, 1794.41]],
+  // Esquina abierta entre dos aceras que en el mapa comparten vértice.
+  ['-890.05,1981.19', [-888.86, 1981.35]],
+  ['-889.76,1978.92', [-888.62, 1979.36]],
+  // Cuñas de asfalto entre la acera y la plazoleta de 6 de Octubre e Ingavi.
+  ['-881.84,1646.95', [-880.6, 1647.1]],
+  ['-898.73,1696.17', [-897.3, 1695.4]],
+  ['-866.06,1649.23', [-866, 1650.1]],
+])
+
+function encajar(ring, fuente) {
+  return [ring.map((p, i) => sueltos.get(fuente[i].join()) || p), fuente]
+}
+
 // Suprime los lazos pequeños: el tramo que se cruza se sustituye por el cruce.
 function sinLazos(ring, fuente) {
   for (let vuelta = 0; vuelta < 6; vuelta++) {
@@ -54,7 +72,7 @@ function redondear(ring, fuente, muros) {
     const A = Math.hypot(antes[0] - p[0], antes[1] - p[1]), B = Math.hypot(luego[0] - p[0], luego[1] - p[1])
     const u = [(antes[0] - p[0]) / A, (antes[1] - p[1]) / A], v = [(luego[0] - p[0]) / B, (luego[1] - p[1]) / B]
     const cos = u[0] * v[0] + u[1] * v[1], convexo = (v[0] * u[1] - v[1] * u[0]) * giro > 0
-    if (A > 0.3 && B > 0.3 && convexo && cos > AGUDO) {
+    if (A > 0.3 && B > 0.3 && convexo && cos > AGUDO && !sueltos.has(fuente[i].join())) {
       const medio = Math.acos(Math.min(1, cos)) / 2, tan = Math.tan(medio)
       const eje = [u[0] + v[0], u[1] + v[1]], E = Math.hypot(...eje)
       for (let radio = Math.min(RADIO, 0.45 * Math.min(A, B) * tan); radio > 0.12; radio /= 2) {
@@ -84,6 +102,6 @@ function redondear(ring, fuente, muros) {
 }
 
 export function rematar(ring, fuente, muros) {
-  const [limpio, base] = sinLazos(ring, fuente)
+  const [limpio, base] = sinLazos(...encajar(ring, fuente))
   return redondear(limpio, base, muros)
 }
