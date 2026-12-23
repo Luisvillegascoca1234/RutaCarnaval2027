@@ -28,6 +28,10 @@ const sueltos = new Map([
   ['-881.84,1646.95', [-880.6, 1647.1]],
   ['-898.73,1696.17', [-897.3, 1695.4]],
   ['-866.06,1649.23', [-866, 1650.1]],
+  // Subida de Washington: la medición mandaba dos vértices veinte metros al sur y la
+  // tapia se quedaba sin acera.
+  ['-978.902,673.273', [-978.62, 673.39]],
+  ['-972.563,658.726', [-972.33, 658.95]],
 ])
 
 function encajar(ring, fuente) {
