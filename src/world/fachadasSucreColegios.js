@@ -287,49 +287,123 @@ function polleriaSuc(g, detalle) {
 
 // Sucre, acera sur, Petot–Camacho ─────────────────────────────────────
 
-// Edificio blanco de la esquina de Camacho: ventanas hundidas de jambas
-// oblicuas en tres plantas y persianas granates en los bajos.
-function persianasSuc(g, detalle) {
-  const { W, H, panel, box, quad } = g, granate = 0x5d2b30, carne = 0xe3cbb2, marco = 0x4a3f3a, lateral = g.p.lateral
-  const plantas = [2.95, 5.65, 8.3]
-  const ejes = lateral ? [[.4, 3.3], [3.7, 6.5], [6.9, 9.8], [10.2, W - .4]] : [[4.35, 6.35], [6.75, 9.1], [9.5, 12.1]]
+// Edificio blanco de la esquina de Camacho, «Carnicería San Miguel». Hacia
+// Sucre: paño ciego en la esquina, tres columnas de ventanas hundidas de
+// jambas oblicuas y un cuerpo angosto. Hacia Camacho: ventanales corridos de
+// lado a lado y, tras la bajante, un cuerpo que alterna pisos volados y
+// remetidos. Persianas granates en los bajos, bajo el vuelo.
+const granateSuc = 0x5d2b30, marcoSuc = 0x4a3230
+// Ventanal con la carpintería partida como en la foto: una hoja grande al
+// centro con travesaño bajo y luneto corrido arriba.
+function ventanalSuc(g, detalle, a0, a1, y0, y1, d, cortes = [.3, .68]) {
+  const { panel } = g, m = (a0 + a1) / 2, L = a1 - a0, h = y1 - y0
+  if (!detalle) return panel(m, (y0 + y1) / 2, d, L, h, 0xffffff, 'cortina')
+  for (const f of [0, ...cortes, 1]) panel(a0 + f * L, (y0 + y1) / 2, d + .03, .06, h, marcoSuc)
+  for (const t of [0, .78, 1]) panel(m, y0 + t * h, d + .035, L, .06, marcoSuc)
+  const [p, q] = [cortes[0], cortes[1] ?? 1]
+  panel(a0 + (p + q) / 2 * L, y0 + h * .27, d + .04, (q - p) * L, .05, marcoSuc)
+}
+function persianaSuc(g, detalle, a0, a1, y0 = .3, y1 = 2.25) {
+  const { panel } = g, m = (a0 + a1) / 2
+  if (!detalle) panel(m, (y0 + y1) / 2, -.5, a1 - a0, y1 - y0, granateSuc, 'cortinaMetal')
+  else for (let y = y0 + .14; y < y1; y += .16) panel(m, y, -.485, a1 - a0 - .06, .025, tinte(granateSuc, .6))
+}
+function letrasApiladas(g, texto, x, arriba, abajo, b, c) {
+  const paso = (arriba - abajo) / texto.length
+  for (const [k, l] of [...texto].entries()) if (l !== ' ') g.label(l, x, arriba - (k + .5) * paso, .045, b, paso * .86, c)
+}
+// Los cuerpos de las dos alas no se cruzan en ángulo recto: el de cada una
+// arranca detrás del frente de la otra para no asomar por delante.
+function cuerpoSuc(g, a0, a1, bajo0, bajo1, H) {
+  volumen(g, bajo0, bajo1, -.55, -2.4, 0, 2.3, blanco)
+  volumen(g, a0, a1, -.55, -10, 2.3, H, blanco)
+  volumen(g, a0, a1, .06, -9.9, H, H + .1, 0xc9c5bb)
+}
+function camachoSuc(g, detalle) {
+  const { W, H, panel, box, quad } = g, c = W * .47, techo = H + 1, gris = 0xd2cbbd
+  // Cuerpo de la esquina: dos ventanales por planta.
+  const paños = [[c + .3, (c + W) / 2 - .1], [(c + W) / 2 + .1, W - .22]], plantas = [3.05, 5.75, 8.45]
   if (!detalle) {
-    // La esquina queda libre para que un ala no tape los bajos de la otra.
-    volumen(g, lateral ? 0 : .56, lateral ? W - .56 : W, -.55, -10, 0, H, blanco)
-    volumen(g, lateral ? W - .3 : 0, lateral ? W : .3, 0, -.3, 0, 2.3, blanco)
-    volumen(g, 0, W, 0, -.55, 2.3, 2.6, blanco)
+    cuerpoSuc(g, 0, W - 1, 0, W - .6, H)
+    let y = 2.3
+    for (const p of [...plantas, H]) { volumen(g, c, W, 0, -.55, y, p, blanco); y = p + 1.7 }
+    for (const p of plantas) {
+      volumen(g, c, W, .07, 0, p - .09, p, 0xe3dac8)
+      for (const [a0, a1] of [[c, paños[0][0]], [paños[0][1], paños[1][0]], [paños[1][1], W]]) volumen(g, a0, a1, 0, -.55, p, p + 1.7, blanco)
+    }
+  }
+  for (const p of plantas) for (const [a0, a1] of paños) ventanalSuc(g, detalle, a0, a1, p, p + 1.7, -.16, [.25, .5, .76])
+  // Cuerpo sur: cinta de ventanas, piso volado, otra cinta y ático volado.
+  const cintas = [[3.2, 4.65, -.28, 5], [5.75, 7.05, .55, 4], [7.75, 9.1, -.28, 5], [10.15, 11.45, .55, 4]]
+  if (!detalle) {
+    volumen(g, 0, c, -.55, -9.6, H, techo, blanco)
+    volumen(g, 0, c - .1, 0, -.55, 2.3, 3.2, blanco)
+    quad([0, 2.42, .5], [c - .35, 2.42, .5], [c - .35, 3.12, .02], [0, 3.12, .02], 0xb9b3a7)
+    quad([0, 2.42, .02], [c - .35, 2.42, .02], [c - .35, 2.42, .5], [0, 2.42, .5], 0x8f897d)
+    quad([c - .35, 2.42, .5], [c - .35, 2.42, .02], [c - .35, 3.12, .02], [c - .35, 3.12, .02], 0xa39d91)
+    for (const [y0, y1] of [[4.65, 5.05], [7.5, 7.75], [9.1, 9.45]]) volumen(g, 0, c - .1, 0, -.55, y0, y1, blanco)
+    for (const [y0, y1, v0, v1] of [[4.95, 7.5, 5.75, 7.05], [9.35, techo, 10.15, 11.45]]) {
+      volumen(g, 0, c - .12, .7, -.55, y0, v0, blanco); volumen(g, 0, c - .12, .7, -.55, v1, y1, blanco)
+      volumen(g, 0, .22, .7, -.55, v0, v1, blanco); volumen(g, c - 1.5, c - .12, .7, -.55, v0, v1, blanco)
+    }
+    volumen(g, 0, c - .1, .78, -9.4, techo, techo + .1, 0xc9c5bb)
+    // Pies derechos de los bajos y zócalo de las persianas.
+    for (const [a0, a1] of [[0, .22], [2.3, 2.6], [4.55, 4.8], [c - .1, c + .16], [c + 3.05, c + 3.42], [W - .34, W]]) volumen(g, a0, a1, 0, -.52, 0, 2.3, blanco)
+    for (const [a0, a1] of [[.22, 2.3], [2.6, 4.55], [c + .16, c + 3.05]]) volumen(g, a0, a1, -.1, -.52, 0, .34, 0xcfc8ba)
+    panel((4.8 + c - .1) / 2, 1.14, -.5, c - 4.9, 2.22, 0x1f1c1b)
+    box(c, (2.3 + H) / 2, .06, .11, H - 2.3, .11, 0x4b3a36)
+    volumen(g, 0, W, 0, -.55, 2.26, 2.34, gris)
+  } else {
+    for (let a = 4.92; a < c - .15; a += .13) panel(a, 1.14, -.47, .03, 2.2, 0x5a4540)
+    letrasApiladas(g, 'CARNICERÍA', c + 3.235, 2.24, .75, .24, 0xb8322e)
+    letrasApiladas(g, 'SAN MIGUEL', W - .17, 2.24, .55, .24, 0xb8322e)
+  }
+  for (const [y0, y1, d, n] of cintas) {
+    const a0 = .22, a1 = d > 0 ? c - 1.5 : c - .25, b = (a1 - a0) / n
+    for (let k = 0; k < n; k++) {
+      ventanalSuc(g, detalle, a0 + k * b + .07, a0 + (k + 1) * b - .07, y0, y1, d, [.5])
+      if (!detalle && k) volumen(g, a0 + k * b - .07, a0 + k * b + .07, d + .15, -.55, y0, y1, blanco)
+    }
+    if (!detalle && d < 0) { volumen(g, 0, a0 + .07, 0, -.55, y0, y1, blanco); volumen(g, a1 - .07, c, 0, -.55, y0, y1, blanco) }
+  }
+  persianaSuc(g, detalle, .22, 2.3, .34); persianaSuc(g, detalle, 2.6, 4.55, .34)
+  persianaSuc(g, detalle, c + .16, c + 3.05, .34); persianaSuc(g, detalle, c + 3.42, W - .34, .06)
+}
+function persianasSuc(g, detalle) {
+  if (g.p.lateral) return camachoSuc(g, detalle)
+  const { W, H, panel, box, quad } = g, carne = 0xe3cbb2
+  const plantas = [2.95, 5.65, 8.3], ejes = [[4.35, 6.35], [6.75, 9.1], [9.5, 12.1]]
+  if (!detalle) {
+    cuerpoSuc(g, 1, W, .6, W, H)
+    volumen(g, 0, W, 0, -.55, 2.26, 2.6, blanco)
     volumen(g, 0, W, 0, -.55, H - .75, H, blanco)
-    if (!lateral) { volumen(g, 0, 4.35, 0, -.55, 2.3, H, blanco); volumen(g, 12.1, W, 0, -.55, 0, H - .75, 0xe9e4d8); panel(2.2, 9.2, .012, .03, 1.2, 0xb9b4a8) }
-    const bordes = [0, ...ejes.flat(), W]
-    for (let i = 0; i < bordes.length; i += 2) if (bordes[i + 1] - bordes[i] > .05) volumen(g, bordes[i], bordes[i + 1], .04, -.55, 2.3, H, blanco)
+    volumen(g, 0, 2.2, .06, -.55, 2.3, H, blanco); volumen(g, 12.1, W, 0, -.55, 0, H - .75, 0xe9e4d8)
+    const bordes = [2.2, ...ejes.flat(), W]
+    for (let i = 0; i < bordes.length; i += 2) volumen(g, bordes[i], bordes[i + 1], .04, -.55, 2.3, H, blanco)
     for (const y of plantas) for (const [a0, a1] of ejes) {
       // Antepecho y jambas en chaflán alrededor de cada ventanal.
-      const b0 = a0 + .35, b1 = a1 - .12
-      quad([a0, y - .35, 0], [a1, y - .35, 0], [b1, y + .35, -.5], [b0, y + .35, -.5], carne)
-      quad([a0, y - .35, 0], [b0, y + .35, -.5], [b0, y + 1.9, -.5], [a0, y + 2.05, 0], 0xf0e4d2)
-      quad([b1, y + .35, -.5], [a1, y - .35, 0], [a1, y + 2.05, 0], [b1, y + 1.9, -.5], carne)
-      panel((b0 + b1) / 2, y + 1.12, -.5, b1 - b0, 1.5, 0xffffff, 'cortina')
-      panel((a0 + a1) / 2, y + 2.2, -.02, a1 - a0, .32, blanco)
+      const b0 = a0 + .2, b1 = a1 - .12
+      quad([a0, y - .35, 0], [a1, y - .35, 0], [b1, y + .35, -.42], [b0, y + .35, -.42], carne)
+      quad([a0, y - .35, 0], [b0, y + .35, -.42], [b0, y + 1.98, -.42], [a0, y + 2.05, 0], 0xf0e4d2)
+      quad([b1, y + .35, -.42], [a1, y - .35, 0], [a1, y + 2.05, 0], [b1, y + 1.98, -.42], carne)
+      panel((a0 + a1) / 2, y + 2.17, -.02, a1 - a0, .36, blanco)
     }
-    for (const x of lateral ? [3.5, 6.7, 10] : [0, 2.45, 4.15, 6.4, 8.6]) volumen(g, x, x + .28, .02, -.5, 0, 2.3, blanco)
-  } else for (const y of plantas) for (const [a0, a1] of ejes) {
-    const b0 = a0 + .35, b1 = a1 - .12, L = b1 - b0
-    for (const f of [0, .3, .68, 1]) panel(b0 + f * L, y + 1.12, -.47, .06, 1.5, marco)
-    for (const t of [.38, 1.38, 1.86]) panel((b0 + b1) / 2, y + t, -.465, L, .06, marco)
-    panel(b0 + .49 * L, y + .78, -.46, .38 * L, .05, marco)
-  }
-  if (!lateral) {
-    for (const [a0, a1] of [[.3, 2.4], [4.45, 6.35], [6.7, 8.55], [8.9, 10.5], [10.6, 12.3]]) {
-      if (!detalle) panel((a0 + a1) / 2, 1.15, -.5, a1 - a0, 2.25, granate, a0 > 8.7 ? undefined : 'cortinaMetal')
-      else for (let y = .3; y < 2.2; y += a0 > 8.7 ? .5 : .16) panel((a0 + a1) / 2, y, -.485, a1 - a0 - .1, .025, tinte(granate, .6))
-    }
-    if (!detalle) panel(3.4, 1.12, -.5, 1.2, 2.2, 0x1f1c1b)
-    else for (let k = 0; k <= 10; k++) panel(2.82 + k * .117, 1.12, -.47, .025, 2.2, 0x6b4a42)
-    ventanas(g, detalle, [[12.7, 14, 6.9, 8.7], [12.7, 14, 5.8, 6.4], [12.7, 14, 4.4, 5], [12.7, 14, 3.5, 4.1], [12.7, 14, 2.3, 2.8], [12.7, 14, 1.4, 2.1]], 0x8a5a4a, { tile: 'cortina', hojas: 3 })
+    // Bajante de la medianera de los dos paños ciegos y pies derechos.
+    box(2.3, (.1 + H) / 2, .1, .11, H - .1, .11, 0x4b3a36)
+    for (const [a0, a1] of [[0, .32], [2.12, 2.48], [4.12, 4.4], [6.4, 6.68], [9.02, 9.3], [11.3, 12.1]]) volumen(g, a0, a1, .02, -.52, 0, 2.3, blanco)
+    for (const [a0, a1] of [[.32, 2.12], [4.4, 6.4], [6.68, 9.02]]) volumen(g, a0, a1, -.06, -.52, 0, .32, 0xcfc8ba)
+    volumen(g, 2.48, 4.12, .3, -.52, 0, .12, 0xdedad0)
+    panel(3.3, 1.2, -.5, 1.64, 2.12, 0x1f1c1b)
+    hoja(g, detalle, 9.3, 11.3, 2.24, 0x4a2b27, { d: -.48, hojas: 4, marco: 0x3f2723 })
   } else {
-    for (const [a0, a1] of [[.3, 3.3], [3.9, 6.5], [7.1, 9.8], [10.4, W - .3]]) if (!detalle) panel((a0 + a1) / 2, 1.15, -.5, a1 - a0, 2.25, a0 > 7 ? 0x3a3330 : granate, a0 > 7 ? 'cristal' : 'cortinaMetal')
+    // Reja plegable del zaguán, abierta por el centro.
+    for (const x of [2.5, 3.72]) for (let k = 0; k < 4; k++) { g.line(x + k * .1, .2, x + k * .1 + .1, 2.2, -.46, .02, 0x7a5248); g.line(x + k * .1 + .1, .2, x + k * .1, 2.2, -.46, .02, 0x7a5248) }
+    for (const y of [3.72, 6.4]) g.line(.1, y, 2.2, y + .22, .075, .018, 0x55524d)
+    hoja(g, detalle, 9.3, 11.3, 2.24, 0x4a2b27, { d: -.48, hojas: 4, marco: 0x3f2723 })
   }
-  if (!detalle) box(W / 2, H + .04, -4.9, W, .1, 10, 0xc9c5bb)
+  for (const y of plantas) for (const [a0, a1] of ejes) ventanalSuc(g, detalle, a0 + .2, a1 - .12, y + .37, y + 1.98, -.42)
+  persianaSuc(g, detalle, .32, 2.12, .32); persianaSuc(g, detalle, 4.4, 6.4, .32); persianaSuc(g, detalle, 6.68, 9.02, .32)
+  ventanas(g, detalle, [[12.7, 13.9, 8.5, 10.1], [12.7, 13.9, 7.3, 8], [12.7, 13.9, 5.6, 6.8], [12.7, 13.9, 4.3, 5.1], [12.7, 13.9, 2.9, 3.8], [12.7, 13.9, 1.4, 2.4]], 0x6d625a, { tile: 'cortina', hojas: 2 })
 }
 
 // Vivienda señorial blanca de revoque almohadillado: dos plantas, balcón
