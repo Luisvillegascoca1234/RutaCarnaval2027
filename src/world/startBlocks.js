@@ -16,6 +16,7 @@ import { desplazarNorte } from './anchosNorte'
 import { desplazarZonas } from './anchosZonas'
 import { desplazarPanamericana } from './anchosPanamericana'
 import { continuar } from './continuidad'
+import { bordePadilla, esAceraPadilla } from './pisoPadilla'
 import { rematar } from './rematarAceras'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
@@ -116,7 +117,8 @@ const medir = (ring, type) => {
   return final
 }
 
-const manzanas = [...blocks]
+const manzanas = blocks.filter(([tipo, ring]) => tipo || !esAceraPadilla(originalRing(ring)))
+manzanas.push([0, bordePadilla])
 for (const [type, ...rings] of [...manzanasMier, ...cinturon.blocks, ...manzanasNoreste])
   manzanas.push([type, ...rings.map((ring) => medir(ring, type))])
 

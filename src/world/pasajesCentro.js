@@ -1,106 +1,33 @@
 import { isPhone } from './gpuMemory'
-import { sample } from './path'
+import { banco, coteor, ejePanamericano, giroPadilla, puntoPadilla } from './pisoPadilla'
 import { attachMuralPadilla } from './muralPadilla'
 
-// Ejes locales mirando desde Bolívar al interior de cada calle peatonal.
-function frame(m) {
-  const p = sample(m)
-  return { ...p, yaw: p.yaw + Math.PI / 2 }
-}
-const acceso = frame(2032.09)
-const court = frame(2059.45)
-const white = 0xedece3,
-  black = 0x212628,
-  glass = 0x32485a,
-  chrome = 0xa7aaac,
-  red = 0xac2338,
-  blue = 0x193971
-export function pasajeOcupado(x, z) {
-  const a = x - acceso.x,
-    b = z - acceso.z,
-    c = Math.cos(acceso.yaw),
-    s = Math.sin(acceso.yaw)
-  return Math.abs(a * c - b * s) < 3.63 && Math.abs(a * s + b * c + 11.25) < 1.43
+function marco(s, d) {
+  const [x, z] = puntoPadilla(s, d)
+  return { x, z, yaw: -giroPadilla }
 }
 
-// Unidad móvil de donación de sangre aparcada transversalmente en la toma 78.
-function mobile({ box, beam, orb }) {
-  const z = -11.25
-  box(black, 0, 0.57, z, 6.25, 0.36, 1.87)
-  box(white, 0.82, 2.04, z, 5.04, 2.86, 2.18)
-  box(white, -2.44, 1.43, z, 1.76, 1.66, 2.11)
-  box(white, -2.26, 2.54, z, 1.47, 0.81, 2.11)
-  box(white, -2.11, 3.02, z, 1.44, 0.53, 2.12, 0, 0, 0.29)
-  box(glass, -3.225, 2.04, z, 0.06, 0.94, 1.99, 0, 0, -0.285)
-  for (let i = 0; i < 4; i++)
-    box(i === 3 ? chrome : black, -3.33, 0.93 + i * 0.105, z, 0.05, 0.085, 1.36)
-  box(chrome, -3.29, 0.62, z, 0.29, 0.19, 2.18)
-  box(0xf8a729, -1.87, 3.46, z, 0.154, 0.24, 0.18)
-  for (const s of [-1, 1]) {
-    const face = z + s * 1.1
-    for (const x of [-2.42, 2.33]) {
-      const axis = (color, y, r, offset, depth) =>
-        beam(color, [x, y, z + s * offset], [x, y, z + s * (offset + depth)], r, 18)
-      axis(black, 0.49, 0.482, 0.68, 0.41)
-      axis(chrome, 0.49, 0.275, 1.09, 0.04)
-      axis(black, 0.49, 0.183, 1.13, 0.006)
-      axis(chrome, 0.49, 0.096, 1.14, 0.02)
-    }
-    for (const x of [-2.96, -2.49, -2.07]) box(glass, x, 2.06, z + 1.06 * s, 0.37, 0.62, 0.03)
-    box(0xfdf7d7, -3.32, 1.27, z + 0.86 * s, 0.08, 0.22, 0.34)
-    box(red, -2.56, 1.37, z + 1.067 * s, 1.39, 0.27, 0.036, 0, 0, 0.19)
-    box(black, -2.06, 1.58, z + 1.08 * s, 0.15, 0.04, 0.03)
-    box(black, -3.12, 2.32, z + 1.22 * s, 0.12, 0.3, 0.11)
-    beam(black, [-3.12, 2.21, z + 1.22 * s], [-3.13, 1.93, z + s], 0.028)
-    box(red, 3.02, 3.06, face, 0.63, 0.8, 0.04)
-    for (const x of [-1.07, 1.36]) {
-      box(chrome, x, 2.63, face, 1.14, 0.56, 0.035)
-      box(glass, x, 2.63, face + s * 0.023, 1.05, 0.49, 0.032)
-    }
-    for (const x of [-1.65, 0.02, 1.9, 3.31]) box(chrome, x, 2.03, face, 0.034, 2.8, 0.057)
-    for (let i = 0; i < 24; i++) {
-      const u = (i + 0.5) / 24
-      const y = 1.56 - 0.69 * Math.cos((u - 0.105) * Math.PI * 1.36)
-      const slope = Math.atan(0.59 * Math.sin((u - 0.105) * Math.PI * 1.36))
-      for (const [dy, w, color] of [
-        [0, 0.092, blue],
-        [0.202, 0.238, red],
-      ])
-        box(color, -1.65 + 4.94 * u, y + dy, face + s * 0.048, 0.253, w, 0.022, 0, 0, slope)
-    }
-    for (const [x, y, r] of [
-      [0.06, 3.23, 0.083],
-      [0.02, 3.06, 0.067],
-      [2.7, 1.62, 0.112],
-      [2.47, 1.46, 0.064],
-      [2.31, 1.36, 0.043],
-    ]) {
-      orb(red, x, y, face + s * 0.05, r, 0.88 * r, 0.027)
-    }
-    for (let i = 0; i < 3; i++)
-      box(blue, 0.62, 3.27 - 0.09 * i, face + s * 0.046, 0.81 - i * 0.11, 0.04, 0.02)
-  }
-}
+const white = 0xedece3, chrome = 0xa7aaac, red = 0xac2338, blue = 0x193971
 
 // Estructura metálica ligera del Mural del IV Centenario (1606–2006)
 // suspendido entre el ex Banco del Estado y COTEOR, sin puente ni pasarela.
 const MURAL = {
-  muralX: -7.9,
+  muralX: 0,
   muralY: 6.45,
-  muralZ: -25.1,
-  muralW: 9.6,
+  muralZ: 2,
+  muralW: 8,
   muralH: 3.0,
-  plaqueX: -7.85,
+  plaqueX: 0,
   plaqueY: 1.54,
-  plaqueZ: -30.2,
+  plaqueZ: -3,
 }
 
 function muralFrame({ box, beam }) {
   const { muralX: cx, muralY: cy, muralZ: z, muralW: w, muralH: h } = MURAL
   const steel = 0x2a2f34,
     rib = 0x454c52
-  const westWall = -17.38,
-    eastWall = 1.59
+  const westWall = banco - ejePanamericano,
+    eastWall = coteor - ejePanamericano
   const leftEdge = cx - w / 2,
     rightEdge = cx + w / 2
   const bot = cy - h / 2,
@@ -181,18 +108,11 @@ function monumentoMujer({ box }, block) {
   box(bronzeHi, x, 0.98, z - 0.516, 0.36, 0.16, 0.012)
 }
 
-// Jardinera baja de piedra junto a la esquina NO de COTEOR (su arbolito va en arbolesSueltos.js).
-function cornerPlanter({ box }, block, x, z) {
-  box(0xc7beb0, x, 0.21, z, 1.75, 0.42, 1.75)
-  box(0xe2dacb, x, 0.44, z, 1.87, 0.08, 1.87)
-  box(0x5e4d3e, x, 0.45, z, 1.48, 0.06, 1.48)
-  block(x, z, 1.02)
-}
-
 // Cabinas telefónicas públicas de COTEOR adosadas al zócalo azul del pasaje.
-function coteorBooths({ box, round }) {
-  for (const z of [-21.4, -20.1]) {
-    const x = 1.05
+function coteorBooths({ box, round }, block) {
+  for (const z of [7.2, 8.5]) {
+    const x = coteor - ejePanamericano - 0.96
+    block(x, z, 0.32)
     round(0x7c858c, x, 0.68, z, 0.036, 1.36, 0.036, 8)
     box(0x1b4e8a, x, 1.56, z, 0.44, 0.68, 0.46)
     box(0xd9e1e6, x - 0.14, 1.54, z, 0.22, 0.56, 0.36)
@@ -202,46 +122,47 @@ function coteorBooths({ box, round }) {
 }
 
 export function pasajes(place) {
-  place(acceso, mobile, 146, true).castShadow = true
   place(
-    acceso,
+    marco(48.7, 84),
     (b, block) => {
       const { box, round, beam } = b
+      // El podio de los mástiles queda a un lado del acceso desde Bolívar.
+      box(0xb7a994, 0, 0.075, 0, 6.6, 0.15, 2.4)
+      box(0xd3c9b9, 0, 0.235, 0, 5.9, 0.18, 1.85)
       for (const x of [-2.45, 2.45]) {
-        box(0xdacfc0, x, 1.82, -7.73, 0.37, 3.62, 0.41)
-        box(white, x, 3.61, -7.73, 0.41, 0.086, 0.46)
-        box(0x837466, x, 3.742, -7.73, 0.34, 0.157, 0.38)
+        box(0xdacfc0, x, 1.82, 0, 0.37, 3.62, 0.41)
+        box(white, x, 3.61, 0, 0.41, 0.086, 0.46)
+        box(0x837466, x, 3.742, 0, 0.34, 0.157, 0.38)
         const dx = x * 0.72
-        box(0xd9d2c3, dx, 0.63, -7.73, 1.25, 1.24, 0.78)
-        box(white, dx, 1.27, -7.73, 1.33, 0.094, 0.87)
-        box(0x9b8670, dx, 0.94, -7.325, 0.57, 0.37, 0.025)
+        box(0xd9d2c3, dx, 0.63, 0, 1.25, 1.24, 0.78)
+        box(white, dx, 1.27, 0, 1.33, 0.094, 0.87)
+        box(0x9b8670, dx, 0.94, 0.405, 0.57, 0.37, 0.025)
         for (let i = 0; i < 5; i++)
-          box(0x5e5347, dx, 1.07 - i * 0.056, -7.305, 0.43 - i * 0.022, 0.023, 0.015)
-        block(x, -7.73, 0.36)
-        block(dx, -7.73, 0.72)
+          box(0x5e5347, dx, 1.07 - i * 0.056, 0.425, 0.43 - i * 0.022, 0.023, 0.015)
+        block(x, 0, 0.36)
+        block(dx, 0, 0.72)
       }
       for (const x of [-0.89, 0, 0.89]) {
-        box(0xdcd3bf, x, 0.214, -7.73, 0.34, 0.42, 0.45)
-        round(chrome, x, 3.94, -7.73, 0.045, 7.7, 0.022)
-        for (const s of [-1, 1]) beam(chrome, [x, 7.65, -7.73], [x + 0.09 * s, 7.81, -7.73], 0.017)
-        block(x, -7.73, 0.29)
+        box(0xdcd3bf, x, 0.214, 0, 0.34, 0.42, 0.45)
+        round(chrome, x, 3.94, 0, 0.045, 7.7, 0.022)
+        for (const s of [-1, 1]) beam(chrome, [x, 7.65, 0], [x + 0.09 * s, 7.81, 0], 0.017)
+        block(x, 0, 0.29)
       }
-      // El arbolado del fondo forma parte de los jardines de Castro y Padilla.
+      for (const s of [-1, 1]) for (let x = -2.7; x <= 2.8; x += 0.6) block(x, s * 0.55, 0.66)
     },
     182,
-  )
+  ).position.y = 0.123
   place(
-    court,
+    marco(ejePanamericano, 62.5),
     (b, block) => {
       const { box } = b
       muralFrame(b)
       monumentoMujer(b, block)
-      cornerPlanter(b, block, -2.05, -29.6)
-      coteorBooths(b)
+      coteorBooths(b, block)
       // Quiosco de revistas junto al zócalo del ex Banco del Estado hacia Bolívar.
-      const x = -15.52,
-        d = -11.3
-      box(0x833830, x, 0.59, d, 1.74, 1.13, 0.93)
+      const x = banco - ejePanamericano + 1.35,
+        d = 18
+      box(0x833830, x, 0.578, d, 1.74, 1.156, 0.93)
       box(0x9e3926, x, 2.19, d, 2.14, 0.18, 1.31)
       box(0xdca032, x, 1.61, d - 0.38, 1.74, 1.12, 0.16)
       for (const s of [-1, 1]) box(0xdda33c, x + 0.827 * s, 1.63, d, 0.105, 1.07, 0.941)
@@ -272,5 +193,5 @@ export function pasajes(place) {
     192,
     false,
     (holder) => attachMuralPadilla(holder, MURAL),
-  )
+  ).position.y = 0.123
 }

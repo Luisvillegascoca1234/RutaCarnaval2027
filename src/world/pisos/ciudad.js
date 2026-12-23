@@ -22,7 +22,7 @@ const orillas = (semi, d, ...p) => [1, -1].map(lado => {
 // Suelo de los paseos y parques que se ven en foto: primer punto del contorno, tipo y color.
 export const suelos = new Map([
   ['-410.93,129.45', [MOSAICO, 0x8c847d]], ['-284.12,140.23', [MOSAICO, 0x8c847d]], ['-187.94,147.89', [MOSAICO, 0x8c847d]], // Paseo Villarroel
-  ['-919.03,1184.84', [MOSAICO, 0x968d81]], // Castro y Padilla
+  ['-919.03,1184.84', [MOSAICO, 0x8e837b]], // Castro y Padilla y sus pasajes
   ['-585.97,366.92', [CEMENTO, 0x9f988c]], // Parque de la Unión
   ['-1082.16,1401.59', [CEMENTO, 0xaaa498]], // Colegio Bolívar
 ])

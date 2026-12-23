@@ -1,41 +1,42 @@
 import { random } from './path'
+import { ejePanamericano, giroPadilla as giro, puntoPadilla } from './pisoPadilla'
+export { puntoPadilla }
 
-// El paseo elevado junto a Entel y los dos extremos de la diagonal
+// El paseo junto a Entel y los dos extremos de la diagonal
 // se apoyan en las vías peatonales 790186494 y 790186498–500 de OSM.
 // Los macizos dejan paso entre las cuatro entradas y la glorieta.
 const {cos,sin,PI}=Math
 const cal=0xeee9d8, verde=0x28554e, hierro=0x2e3a35, dorado=0xb99755, piso=0xbcb0a1
 const lados=[-1,1]
 const centro=[29.62,26.64]
-const giro=.313
-export function puntoPadilla(x,z){
-  return [-919.03+x*cos(giro)-z*sin(giro),1184.84+x*sin(giro)+z*cos(giro)]
-}
 const macizos=[
   [[6.24,3.26],[22.88,3.26],[24.2,8.09],[26.49,10.43],[26.49,18.59],[24.44,19.67]],
   [[3.28,5.58],[22.062,21.94],[21.33,24.01],[3.28,24.01]],
-  [[3.28,29.12],[21.15,29.12],[22.53,31.62],[3.28,49.21]],
-  [[6.16,51.39],[24.78,33.882],[27.19,34.89],[27.19,51.39]],
-  [[32.09,51.39],[32.09,34.91],[34.56,33.78],[52.84,51.39]],
-  [[36.66,31.43],[37.82,29.12],[55.94,29.12],[55.24,48.73]],
+  [[3.28,29.12],[21.15,29.12],[22.53,31.62],[3.28,51.32]],
+  [[6.16,53.5],[24.78,33.882],[27.19,34.89],[27.19,53.5]],
+  [[32.09,53.5],[32.09,34.91],[34.56,33.78],[52.84,53.5]],
+  [[36.66,31.43],[37.82,29.12],[55.94,29.12],[55.24,50.84]],
   [[37.94,24.06],[37.01,22.12],[56.92,6.071],[56.18,24.06]],
   [[32.58,18.81],[32.58,10.32],[35.784,7.63],[36.294,3.26],[53.39,3.26],[34.708,19.67]]
 ]
-const luces=[[4.39,3.479],[29.61,12.13],[55.37,3.21],[2.8,26.601],[56.599,26.601],[4.118,51.121],[29.589,51.03],[55.138,51.17],
-  [20.19,16.239],[39.13,16.351],[19.12,37.136],[39.603,37.184],[43.454,57.814],[26,57.661],[8.5,57.67],[44.15,78.641]]
+const luces=[[4.39,3.479],[29.61,12.13],[55.37,3.21],[2.8,26.601],[56.599,26.601],[4.118,53.23],[29.589,53.14],[55.138,53.28],
+  [20.19,16.239],[39.13,16.351],[19.12,37.136],[39.603,37.184],[43.454,58.8],[26,58.8],[12.8,58.8],[44.15,78.641],
+  [-22,57.75],[-13,57.75],[-4,57.75],[ejePanamericano,67],[ejePanamericano,75.5],[ejePanamericano,84]]
+// Las jardineras y las farolas comparten eje en cada pasaje.
+const jardineras=[[-17.5,57.75],[-8.5,57.75],[ejePanamericano,71.25],[ejePanamericano,79.75],[9.4,60.1]]
 const bancos=[
   [8.677,24.889,-1],[15.012,24.889,-1],[43.67,24.889,-1],[50.273,24.889,-1],
   [8.199,28.383,1],[14.473,28.383,1],[44.027,28.383,1],[50.024,28.383,1],
-  [11.772,52.366,-1],[23.684,52.366,-1],[36.073,52.366,-1],[47.107,52.366,-1],
+  [11.772,54.48,-1],[23.684,54.48,-1],[36.073,54.48,-1],[47.107,54.48,-1],
   [17.62,2.458,1],[42.621,2.458,1],[47.484,79.906,-1],[51.059,79.906,-1],
 ]
 const arboles=[
   [12.4,5.4,11.37,'thin'],[20,6.5,13.27,'bare'],[23.6,14,11.87,'pine'],
   [6.8,12.8,15.4,'thin'],[7.2,20.7,10.26,'pruned'],[16.3,21.6,12.87,'thin'],
-  [6.29,31.96,13.6,'pine'],[6.18,42,16.56,'thin'],[14.56,33.8,9.78,'bare'],
-  [12.47,48.2,12.87,'thin'],[21.4,48.45,14.1,'pine'],[24.1,38.63,10.94,'pruned'],
-  [35.344,39.334,10.652,'thin'],[36.303,48.009,16.356,'pine'],[45.09,48.472,17.118,'frondoso'],
-  [52,43.352,16.821,'thin'],[52.401,32.732,17.328,'bare'],[42.848,32.49,9.1,'pruned'],
+  [6.29,31.96,13.6,'pine'],[6.18,43.2,16.56,'thin'],[14.56,33.8,9.78,'bare'],
+  [12.47,50.31,12.87,'thin'],[21.4,50.56,14.1,'pine'],[24.1,38.63,10.94,'pruned'],
+  [35.344,39.334,10.652,'thin'],[36.303,50.119,16.356,'pine'],[45.09,50.582,17.118,'frondoso'],
+  [52,44.552,16.821,'thin'],[52.401,32.732,17.328,'bare'],[42.848,32.49,9.1,'pruned'],
   [53.472,21.186,16.62,'thin'],[53.78,12.492,14.691,'frondoso'],[44.394,20.95,8.53,'thin'],
   [47.77,5.69,16.6,'thin'],[38.376,5.374,14.921,'bare'],[35.585,15.429,11.197,'pine'],
 ]
@@ -74,7 +75,7 @@ function parterre(g,ring,r){
   }
 }
 function farola({tubo,globo,viga},x,z){
-  tubo(x,.394,z,.179,.538,verde)
+  tubo(x,.394,z,.179,.542,verde)
   tubo(x,1.881,z,.075,2.816,verde)
   for(const y of [.316,.63,.879,2.337,3.138])tubo(x,y,z,.118,.092,verde)
   for(const s of [-1,0,1]){
@@ -284,21 +285,28 @@ export function puesto({caja,viga,paño},x,z){
 }
 export function castroPadilla(conjunto,banco) {
   // La esfera del reloj se lee desde el cruce, oblicua al jardín.
-  conjunto(-879.636,1252.732,1.236,bloqueo=>{
+  conjunto(...puntoPadilla(57.25,53.6),1.236,bloqueo=>{
     bloqueo(0,0,.296)
     return g=>reloj(g,0,0)
-  })
+  },{entero:true})
   conjunto(-919.03,1184.84,giro,(bloqueo,plantar)=>{
     const tazas=[[6.346,1.144],[14.194,1.181],[22.079,1.066],[37.017,1.189],[44.69,1.179],[52.341,1.081]]
     for(const [x,z] of tazas)plantar(x,z,5.638,'pruned')
     for(const p of arboles)plantar(...p)
     for(const [x,z] of [[14.38,26.5],[45.205,26.59],[29.657,42.752],[42.695,39.628],[16.533,40.223],[14.551,12.129],[45.43,11.778]])bloqueo(x,z,.296)
     for(const p of luces)bloqueo(...p,.326)
+    // Las huellas rectangulares necesitan discos solapados también en el centro.
+    for(const [x,z] of jardineras)
+      for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)bloqueo(x+i*.71,z+j*.71,.53)
+    for(const x of [11,48])bloqueo(x,55.4,.35)
+    // Gradas del frente norte y jardinera enrejada del lateral de Entel.
+    fila([26.5,63.29],[34.45,63.34],.56,(x,z)=>bloqueo(x,z,.75))
+    fila([35.61,64.55],[35.7,86.25],.56,(x,z)=>bloqueo(x,z,.67))
     bloqueo(...centro,4.432)
     bloqueo(29.76,5.609,4.322)
 
+    for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)bloqueo(49.91+i*1.26,67.477+j*1.18,.9)
     for(const k of lados){
-      for(let j=0;j<8;j++)bloqueo(49.91+(j-3.5)*1.151,67.477+k*2.01,2.426)
       bloqueo(56.747,50.729+k*.564,1.157)
       for(let j=0;j<5;j++)bloqueo(centro[0]+.574*(j-2),centro[1]+5*k,.892)
     }
@@ -309,7 +317,15 @@ export function castroPadilla(conjunto,banco) {
     return g=>{
       const {caja,tubo}=g
       const r=random(62911)
-      for(let j=0;j<23;j++)caja(1.275+j*2.491,.154,57.87,.164,.043,.164,cal)
+      for(const [x,z] of jardineras){
+        caja(x,.31,z,2.1,.39,2.1,0xc7beb0)
+        caja(x,.5,z,1.85,.066,1.85,0x645344)
+        for(const k of lados){
+          caja(x+k,.51,z,.2,.12,2.2,cal)
+          caja(x,.51,z+k,1.8,.12,.2,cal)
+        }
+        g.arbol(x,.51,z,3.05,'bola')
+      }
       for(const ring of macizos)parterre(g,ring,r)
       for(const [x,z] of tazas){
         caja(x,.17,z,1.085,.113,1.068,0x85705a)
@@ -332,10 +348,10 @@ export function castroPadilla(conjunto,banco) {
 
       monumento(g,49.91,67.477)
       for(const s of [11,48]){
-        tubo(s,1.051,54.009,.057,1.836,verde)
-        tubo(s,.784,54.009,.313,.682,0x366d4a)
-        tubo(s,1.085,54.009,.347,.114,0x79a05a)
+        tubo(s,1.046,55.4,.057,1.846,verde)
+        tubo(s,.784,55.4,.313,.682,0x366d4a)
+        tubo(s,1.085,55.4,.347,.114,0x79a05a)
       }
     }
-  })
+  },{entero:true})
 }

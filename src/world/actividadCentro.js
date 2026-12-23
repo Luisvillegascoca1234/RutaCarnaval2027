@@ -6,7 +6,7 @@ import { aparcadosSureste } from './sureste/mobiliario'
 import { aparcadosOeste } from './oeste/mobiliario'
 import { taxisEstacion, paseoEstacion } from './playaEstacion'
 import { puntoUnion, pisoUnion, anguloUnion } from './pisoUnion'
-import { puntoPadilla } from './plazuelaPadilla'
+import { giroPadilla, puntoPadilla } from './pisoPadilla'
 import { random, nearest } from './path'
 import { pieDeAcera, saliente, tramos } from './ejesCentro'
 import { streetViews } from './vistasCentro'
@@ -242,27 +242,28 @@ export function paseantesCentro(people,open,add,r) {
 }
 
 // Caminantes del pasaje y las veredas de la plazuela. Comprobar cada
-// trayecto también contra los bancos, faroles y la unidad móvil.
+// trayecto también contra los bancos, faroles y jardineras.
 function paseoPadilla(people,open,add,r){
   const grupos=[
-    [2.3,55.81,1,0,51],[2.88,58.36,1,0,47],
-    [42.51,61.42,0,1,16.21],[55.606,58.64,0,1,19.08],
+    [-24,55.9,1,0,76],[-24,59.9,1,0,27],[12,60.5,1,0,39],
+    [3.1,62,0,1,24],[7.9,64,0,1,21],[40,61.42,0,1,23,5.4],[55,58.64,0,1,19.08],
     [29.167,34.22,0,1,13.789],[3.91,25.926,1,0,17.84],
-    [37.14,27.25,1,0,17.48],[3.83,51.26,.735,-.689,24.468],
+    [37.14,27.25,1,0,17.48],[4.9,52.2,.704,-.710,24.468],
     [54.684,4.92,-.779,.644,22.7],[33.6,1.377,1,0,20.74],
     [17.43,48.012,.707,-.707,8.527],[58.279,7.02,0,1,41.57],
     [15,2.166,1,0,9.783],[50.5,77.88,1,0,5.841]
   ]
-  for(const [a,b,u,v,L] of grupos){
-    for(let j=.611+r()*1.178;j<L;j+=1.783+r()*2.463){
-      const s=a+j*u,d=b+j*v
+  for(const [a,b,u,v,L,ancho=b>54?1.5:.35] of grupos){
+    for(let j=.611+r()*1.178;j<L;j+=2.2+r()*3.2){
+      const lateral=(r()-.5)*ancho
+      const s=a+j*u-v*lateral,d=b+j*v+u*lateral
       const [x,z]=puntoPadilla(s,d)
       const reach=r()<.58?1.13:0
       const libre=t=>open(...puntoPadilla(s+u*t,d+v*t),false)
-      if(![-1,-.5,0,.5,1].every(k=>libre(k*reach)))continue
+      if(![-1,-.75,-.5,-.25,0,.25,.5,.75,1].every(k=>libre(k*reach)))continue
       if(people.some(p=>(p.x-x)**2+(p.z-z)**2<(reach+p.reach+.894)**2))continue
-      const yaw=reach?Math.atan2(u,v)-.313+(r()<.5?Math.PI:0):r()*6.28
-      add(x,d>54.4?.148:.129,z,yaw,{local:true,reach,shopping:r()<.687})
+      const yaw=reach?Math.atan2(u,v)-giroPadilla+(r()<.5?Math.PI:0):r()*6.28
+      add(x,.123,z,yaw,{local:true,reach,shopping:r()<.687})
     }
   }
 }

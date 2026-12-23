@@ -16,11 +16,9 @@ const jachaFlores = [
 ].map(([x, z], i) => [x, z, 3 + .14 * (i * 3 % 4), 'bola', .26, .14])
 // Pino tras el muro de la pasarela de la 6 de Agosto: sólo asoma la copa.
 const tapiaSeis = [[-263.3, 881.6, 11, 'pinoAlto']]
-// Jardinera de la esquina de COTEOR, en el pasaje de Padilla.
-const padilla = [[-928.04, 1247.4, 3.5, 'bola', 0, .42]]
 
 export function arbolesSueltos(cell, disco) {
-  for (const [x, z, h, porte, tronco, alza = .05] of [...seisDeOctubre, ...seisDeAgosto, ...jachaFlores, ...tapiaSeis, ...padilla]) {
+  for (const [x, z, h, porte, tronco, alza = .05] of [...seisDeOctubre, ...seisDeAgosto, ...jachaFlores, ...tapiaSeis]) {
     ;(cell(x, z).arboles ??= []).push([x, z, h, porte, alza])
     if (tronco) disco(x, z, tronco)
   }

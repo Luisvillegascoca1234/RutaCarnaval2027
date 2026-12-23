@@ -5,7 +5,6 @@ import { sinEncimar } from './cochesEncimados'
 // Signs, fleet numbers and plates are illustrative. No registration data is used.
 import * as T from 'three'
 import { isPhone } from './gpuMemory'
-import { pasajeOcupado } from './pasajesCentro'
 import { marketBlocked } from './marketAisle'
 import { streetEnamel } from './vehiclePaint'
 import { rearPanel, rearLens, windowDetails } from './trafficFinish'
@@ -1875,7 +1874,7 @@ function parking(city) {
     place(1603, off, kind, color, Math.sign(z) * PI * 0.5 + 0.009, z)
     cars.at(-1).extension = 160 + Math.floor(off / 30)
   }
-  place(2125.74, -4.73, 'micro', white, 0.009)
+  place(2125.74, -4.18, 'micro', white, 0.009)
   Object.assign(cars.at(-1), { stripe: 0xb44929, destination: 'center' })
   // Diagonal bays on the three plaza fronts. Leave clear gaps for crossings,
   // promenade entrances, and the street-level viewpoints along these blocks.
@@ -2090,7 +2089,6 @@ function parking(city) {
     [1828.45, -2.03, 'micro', white, PI, 0x8b2924],
     [1834.21, -2.21, 'sedan', 0x8b9a9e, PI],
     [2042.58, -2.531, 'micro', 0xcbb48c, PI, 0x257a5f],
-    [2069.6, -2.217, 'wagon', white, PI],
     [2076.04, -1.91, 'sedan', 0xacaead, PI],
     [2081.85, -1.91, 'jeep', 0x983039, PI],
     [2088.96, -1.94, 'micro', white, PI, 0x1a6a75],
@@ -2349,7 +2347,7 @@ export function createTraffic(scene, city, { streetSurface = true } = {}) {
   return {
     coches,
     blocked(x, z) {
-      if (marketBlocked(x, z) || pasajeOcupado(x, z)) return true
+      if (marketBlocked(x, z)) return true
       const local = grid.get(key(Math.floor(x / 12), Math.floor(z / 12)))
       if (!local) return false
       for (const v of local) {

@@ -783,6 +783,25 @@ async function checkCenter({ streets, crossings }) {
   // del parque y evitar el atajo que atraviesa la reja de los juegos.
   bothWays('Parque Bolívar desde la plaza en un clic', origin, paseoBolivar)
   bothWays('Plazuela Castro Padilla', origin, padilla)
+  // Un mismo piso peatonal entre las cuatro calles, a ambos lados de
+  // las jardineras del Panamericano y por el lateral de Entel.
+  for (const [nombre, a, b] of [
+    ['Guachalla de La Plata a Soria', [-25, 56], [56, 56]],
+    ['Panamericano junto al banco', [3.3, 86], [3.3, 56]],
+    ['Panamericano junto a Coteor', [8, 86], [8, 56]],
+    ['De Bolívar a Entel', [40, 86], [40, 56]],
+    ['De Adolfo Mier a Guachalla', [1.5, 2], [1.5, 56]],
+  ]) {
+    const inicio = puntoPadilla(...a), fin = puntoPadilla(...b)
+    bothWays(nombre, inicio, fin)
+    const n = Math.ceil(distance(inicio, fin) * 2)
+    for (let i = 0; i <= n; i++) {
+      const p = point(inicio, fin, i / n)
+      check(enAcera(...p) && !blocked(...p), 'Paso peatonal interrumpido en ' + nombre + ' ' + p)
+    }
+  }
+  for (const p of [[-17.5, 57.75], [5.55, 71.25], [5.55, 59.5], [49.91, 67.477], [30, 63.3], [35.8, 72]])
+    check(blocked(...puntoPadilla(...p)), 'Obstáculo atravesable en Castro y Padilla ' + p)
   fromPlaza('parque Bolívar', paseoBolivar)
   fromPlaza('Castro Padilla', padilla)
   fromPlaza('Unión Nacional', ...via(1, row('Aroma')), gazebo)

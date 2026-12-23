@@ -34,6 +34,7 @@ import data, { recorteInicial } from './startBlocks'
 import { facades, masonrySurface } from './textures'
 import { bordilloAmarillo } from './pisos/rutaEste'
 import { bordilloPintado } from './pisos/ciudadPintura'
+import { origenPadilla } from './pisoPadilla'
 import { suelos } from './pisos/ciudad'
 import { muestraAcera } from './pisos/muestras'
 import { hueco, losaPorFrentes, mallaAceras } from './pisos/aceras'
@@ -148,7 +149,7 @@ const plazas = new Map([
   ...suelosZonas,
 ])
 // Las plataformas elevadas sobre la calzada llevan además su bordillo.
-const conBordillo = new Set(['-898.04,1696.06', '-968.39,1612.37', '-919.03,1184.84', '-261.42,-161.08', ...suelosZonas.filter(([, , borde]) => borde).map(([id]) => id)])
+const conBordillo = new Set(['-898.04,1696.06', '-968.39,1612.37', '-261.42,-161.08', ...suelosZonas.filter(([, , borde]) => borde).map(([id]) => id)])
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
 function basicParcelar(ring, i) {
@@ -1010,34 +1011,13 @@ export function createCityCore(scene, options = {}) {
       const medianaEste =
         origen === '186.67,240.36' ? pisosMedianasVillarroel[0].ring :
         origen === '384.52,295.61' ? pisosMedianasVillarroel[1].ring : null
-      if (esPlaza(rings[0])) floor(rings, 0.009)
+      if (origen === origenPadilla) floor([...rings, ...huecos(rings[0])], 0.123)
+      else if (esPlaza(rings[0])) floor(rings, 0.009)
       else if (!medianaEste) losaPorFrentes([...rings, ...huecos(rings[0])], 0.115, paving)
       for (const ring of rings) {
-        if (ring[0][0] === -894.24 && ring[0][1] === 1280.22) {
-          // Continuidad de la calle peatonal hasta la isleta y la fuente.
-          floor(
-            [
-              [
-                [-935.77, 1236.76],
-                [-880.73, 1255.2],
-                [-890.49, 1282.54],
-                [-896.05, 1284.52],
-                [-911.25, 1279.57],
-                [-904.51, 1258.51],
-                [-919.6, 1253.66],
-                [-920.09, 1251.88],
-                [-926.51, 1249.78],
-                [-937.73, 1245.993],
-              ],
-            ],
-            0.147,
-            stone.set(0xd4c6b4),
-          )
-        } else {
-          const borde = medianaEste || ring
-          kerb(borde)
-          if (!centro && !progressive) pendingKerbRings.push(borde)
-        }
+        const borde = medianaEste || ring
+        kerb(borde)
+        if (!centro && !progressive) pendingKerbRings.push(borde)
       }
       continue
     }
@@ -1179,7 +1159,7 @@ export function createCityCore(scene, options = {}) {
       kerb(borde)
       if (!centro && !progressive) pendingKerbRings.push(borde)
     }
-    if (jardin) floor([ring], 0.123, stone.set(jardin))
+    if (jardin && ring[0].join() !== origenPadilla) floor([ring], 0.123, stone.set(jardin))
     // Los que se midieron verdes son jardín: su suelo se planta.
     if (((jardin >> 8) & 255) > jardin >> 16) {
       const [x, z] = [0, 1].map((k) => ring.reduce((s, p) => s + p[k], 0) / ring.length)
