@@ -1,6 +1,6 @@
 import { random } from '../path'
 import { BREA, GRIETA, PARCHE, PARCHE_VIEJO, PIEL, TAPA, tonoDeParche } from './pintura'
-import { enLinea, red } from './red'
+import { cuadra, enLinea, red } from './red'
 import { pasoPeatonal } from './uso'
 
 // Lo que se ve pintado, cuarteado o sellado en las fotos de cada cuadra, fuera de lo que ya
@@ -10,7 +10,8 @@ import { pasoPeatonal } from './uso'
 //   raya, linea: d de cada discontinua blanca y de cada corrida amarilla · doble: amarilla al eje
 //   paso, alto: [s, a qué lado para el coche] · pare: [s, d, sentido] · rombo: [s, d, sentido]
 //   flecha: [s, d, sentido, gira a la izquierda] · parches: [s, d, ancho, largo] · tapas: [s, d]
-//   piel, grieta, brea: cuánta (0 a 1) · tenue: pintura casi borrada
+//   cebra: s de la que ya estaba, para cortar ahí las líneas · tenue: pintura casi borrada
+//   piel, grieta, brea: cuánta (0 a 1)
 const cuadras = [
   // La Paz
   [-729, -53, { raya: [0] }],
@@ -21,21 +22,24 @@ const cuadras = [
   [-683, 445, { raya: [0] }],
   [-767, -398, { paso: [[-0.2, -1]], tenue: true }],
   // Soria Galvarro
-  [-774, 975, { raya: [0.2], linea: [1.95], rombo: [[62, 0.3, 1]] }],
-  [-808, 1066, { raya: [0.2], linea: [1.95] }],
+  [-774, 975, { raya: [0.2], linea: [1.95], rombo: [[62, 0.3, 1]], cebra: [83] }],
+  [-808, 1066, { raya: [0.2], linea: [1.95], cebra: [88] }],
   [-839, 1156, { raya: [0] }],
-  [-885, 1274, { raya: [0.6], paso: [[-0.2, -1]], linea: [5.2] }],
+  [-885, 1274, { raya: [0.6], linea: [5.2], cebra: [17] }],
   // Cochabamba, Caro, Herrera y Montesinos
+  [-1079, 821, { paso: [[-0.2, -1]] }],
   [-344, 1049, { raya: [0] }],
-  [-1031, 837, { paso: [[78, -1]] }],
-  [-370, 956, { raya: [0.3], linea: [2.2] }],
-  [-123, 781, { raya: [-0.5] }],
-  [105, 843, { rombo: [[92, 2.6, 1]] }],
-  [-436, 827, { raya: [-0.6], tenue: true }],
+  [-323, 971, { raya: [0.3], linea: [2.2], cebra: [86] }],
+  [-419, 939, { raya: [0.3], linea: [2.2] }],
+  [-145, 774, { raya: [-0.5] }],
+  [-65, 797, { raya: [-0.5] }],
+  [67, 833, { rombo: [[92, 2.6, 1]] }],
+  [-484, 816, { raya: [-0.6], tenue: true }],
+  [-393, 835, { raya: [-0.6], tenue: true }],
   // Sargento Flores y la villa del norte
   [-669, -210, { raya: [-1, 1] }],
   [-671, -199, { raya: [0], tenue: true }],
-  [-134, -6, { tapas: [[60, 1.7]] }],
+  [-146, -26, { tapas: [[10, 1.7]] }],
   [-80, -182, { raya: [0.4], flecha: [[-9, 0.4, 1, 1]] }],
   [22, -310, { raya: [-0.5], linea: [2.3] }],
   [-45, -184, { raya: [0] }],
@@ -54,18 +58,19 @@ const cuadras = [
   [-1530, 1149, { raya: [0] }],
   [-831, 851, { raya: [0.3] }],
   [-1085, 1574, { raya: [0] }],
-  [-1489, 1294, { raya: [0] }],
+  [-1480, 1266, { raya: [0] }],
+  [-1505, 1341, { raya: [0] }],
   [-1088, 1433, { raya: [0] }],
   [-1234, 1419, { paso: [[-0.2, -1]], flecha: [[-9, -0.8, 1]] }],
   [-1585, 1182, { paso: [[0.2, 1]] }],
   [-170, 394, { paso: [[0.2, 1]] }],
-  [-227, 276, { alto: [[2.4, -1]] }],
+  [-228, 276, { alto: [[2.4, -1]] }],
   // 6 de Octubre: dos sentidos y paradas pintadas
-  [-435, -263, { doble: true }],
-  [-453, -147, { doble: true, paso: [[13, 1]], pare: [[19, -2.4, -1]] }],
-  [-468, -51, { doble: true }],
-  [-560, 564, { doble: true, paso: [[72, 0]], pare: [[66.5, 2.2, 1]] }],
-  [-575, 666, { doble: true }],
+  [-435, -263, { doble: true, cebra: [10] }],
+  [-453, -147, { doble: true, pare: [[25.5, -2.4, -1]], cebra: [20] }],
+  [-468, -51, { doble: true, cebra: [128] }],
+  [-560, 564, { doble: true, pare: [[55.5, 2.2, 1]], cebra: [61] }],
+  [-575, 666, { doble: true, cebra: [58] }],
   // Raika Bakovic, con la escuela a media cuadra
   [-13, 495, { doble: true, paso: [[76, 0]], pare: [[70.5, 2.9, 1]], rombo: [[62, 2.9, 1]] }],
   [116, 10, { brea: 0.7 }],
@@ -84,7 +89,7 @@ const cuadras = [
   [-404, 206, { brea: 1 }],
   // Velasco Galvarro
   [-241, 453, { linea: [2.8], flecha: [[40, 0.9, 1]] }],
-  [-274, 581, { linea: [2.7] }],
+  [-274, 581, { linea: [2.7], cebra: [3] }],
   [-301, 681, { linea: [2.5] }],
   [-328, 781, { linea: [2.4], flecha: [[-12, 0.9, 1]] }],
   // Avenida Brasil: asfalto cuarteado de punta a punta
@@ -93,27 +98,27 @@ const cuadras = [
   [-9, 863, { piel: 0.75, grieta: 0.5 }],
   [-59, 1083, { piel: 0.5 }],
   [147, 325, { piel: 1, grieta: 0.4 }],
-  [167, 307, { piel: 0.5, parches: [[40, 3.6, 1.7, 3.4], [44, 2.4, 1.1, 1.6]] }],
+  [159, 339, { piel: 0.4 }],
+  [173, 283, { piel: 0.5, parches: [[12, 3.6, 1.7, 3.4], [16, 2.4, 1.1, 1.6]] }],
   // Héroes del Chaco
   [67, -252, { piel: 1 }],
   [91, -356, { piel: 0.7 }],
   [4, -17, { piel: 0.4, grieta: 0.5 }],
   // Rodríguez, San Felipe y pasajes
-  [274, 499, { parches: [[120, 1.4, 1.5, 3], [124, -0.6, 0.8, 1.7]] }],
+  [161, 470, { parches: [[90, 1.4, 1.5, 3], [94, -0.6, 0.8, 1.7]] }],
   [314, 636, { grieta: 0.6 }],
-  [-830, 1816, { grieta: 0.6 }],
+  [-839, 1814, { grieta: 0.6 }],
 ]
 
-// Bordillos pintados: [franjas negras, x, z, x, z...] con la acera a la derecha.
-const bordillos = [
-  [true, -350.47, 848.9, -350.57, 849.91, -375.04, 944.8, -375.4, 945.74, -379.38, 960.1, -397.72, 1025.58, -398.1, 1026.51],
-  [false, -282.5, 981.84, -365.55, 952.75, -366.47, 952.34, -379.75, 947.9, -380.71, 947.63, -453.86, 923.57],
-  [false, -892.23, 1293.67, -919.73, 1376.22, -920.16, 1377.13],
-  [false, -761.19, 934.39, -791.06, 1012.9, -791.55, 1013.78],
-  [false, -508.25, 814.77, -448.79, 828.39, -447.84, 828.73, -434.99, 831.55, -433.94, 831.35, -432.92, 831.37, -431.93, 831.52, -382.72, 840.36],
+// Bordillos pintados de amarillo: Caro, dos cuadras de Soria Galvarro y Montesinos.
+const amarillos = [
+  [-282.5, 981.84, -365.55, 952.75, -366.47, 952.34, -379.75, 947.9, -380.71, 947.63, -453.86, 923.57],
+  [-892.23, 1293.67, -919.73, 1376.22, -920.16, 1377.13],
+  [-761.19, 934.39, -791.06, 1012.9, -791.55, 1013.78],
+  [-508.25, 814.77, -448.79, 828.39, -447.84, 828.73, -434.99, 831.55, -433.94, 831.35, -432.92, 831.37, -431.93, 831.52, -382.72, 840.36],
 ]
 
-const BLANCO = 0xe8e4d7, TENUE = 0xaaa79f, AMBAR = 0xe7b657, NEGRO = 0x2c2a28
+const BLANCO = 0xe8e4d7, TENUE = 0xaaa79f, AMBAR = 0xe7b657
 const { PI, abs, atan2, ceil, floor, hypot, max, min, round, sin } = Math
 const LAMINA = [[0.012, 0.99], [0.108, 0.99], [0.108, 0.62], [0.012, 0.62]]
 
@@ -132,33 +137,33 @@ export function pintura(e) {
     medios.forEach((m, i) => { if (hypot(m.x - x, m.z - z) < hypot(medios[cual].x - x, medios[cual].z - z)) cual = i })
     pintarCuadra(e, arcos[cual], marcas)
   }
-  for (const [negro, ...p] of bordillos) for (let i = 0; i + 3 < p.length; i += 2) bordillo(e, negro, ...p.slice(i, i + 4))
 }
 
-function pintarCuadra(e, a, { raya = [], linea = [], doble, paso = [], alto = [], pare = [], rombo = [], flecha = [], parches = [], tapas = [], piel, grieta, brea, tenue }) {
-  const { semi } = a, L = a.largo - a.bocas[0] - a.bocas[1], r = random(abs(round(a.puntos[0][0] * 5 + a.puntos[0][1] * 3)) + 7)
-  const en = (s) => enLinea(a.puntos, a.bocas[0] + (s < 0 ? L + s : s))
-  const punto = (s, d) => {
-    const q = en(s)
-    return [q.x - q.dz * (a.centro + d), q.z + q.dx * (a.centro + d)]
-  }
-  const giro = (s) => atan2(en(s).dx, en(s).dz)
-  const trazo = ([x, z], [X, Z], ancho, color, pieza = floor(r() * 4)) => e.poner(pieza, (x + X) / 2, (z + Z) / 2, atan2(X - x, Z - z), ancho, hypot(X - x, Z - z), color)
+function pintarCuadra(e, a, { raya = [], linea = [], doble, paso = [], alto = [], pare = [], rombo = [], flecha = [], parches = [], tapas = [], cebra = [], piel, grieta, brea, tenue }) {
+  const { L, semi, punto: medido } = cuadra(a), r = random(abs(round(a.puntos[0][0] * 5 + a.puntos[0][1] * 3)) + 7)
+  const desde = (s) => (s < 0 ? L + s : s), punto = (s, d) => medido(desde(s), d)
+  const giro = (s) => { const q = enLinea(a.puntos, a.bocas[0] + desde(s)); return atan2(q.dx, q.dz) }
+  const trazo = ([x, z], [X, Z], ancho, color, trozo) => e.poner(floor(r() * 4), (x + X) / 2, (z + Z) / 2, atan2(X - x, Z - z), ancho, hypot(X - x, Z - z), color, undefined, trozo)
   // Vista por quien llega: u a su derecha y v hacia delante.
-  const frente = (s, d, sentido) => (u, v) => punto((s < 0 ? L + s : s) + sentido * v, d + sentido * u)
+  const frente = (s, d, sentido) => (u, v) => medido(desde(s) + sentido * v, d + sentido * u)
   const blanco = tenue ? TENUE : BLANCO
 
-  for (const d of raya) for (let s = 4 + 2 * r(); s < L - 5; s += 5.7) if (r() > (tenue ? 0.25 : 0.06)) trazo(punto(s, d), punto(s + 2.2 + 0.8 * r(), d), 0.12, blanco)
-  const seguida = (d, ancho, color) => { for (let n = ceil(L / 6), k = 0; k < n; k++) trazo(punto((k * L) / n, d), punto(((k + 1) * L) / n - 0.001, d), ancho, color) }
+  // Ninguna línea pisa un paso de peatones.
+  const cortes = [...cebra, ...paso.map(([s]) => desde(s))].sort((a, b) => a - b), libre = (s) => cortes.every((c) => abs(c - s) > 3.6)
+  for (const d of raya) for (let s = 4 + 2 * r(); s < L - 5; s += 5.7) if (r() > (tenue ? 0.25 : 0.06) && libre(s + 1.3)) trazo(punto(s, d), punto(s + 2.2 + 0.8 * r(), d), 0.12, blanco)
+  const seguida = (d, ancho, color) => [0, ...cortes, L].forEach((c, i, todos) => {
+    const a = i ? c + 2 : 0, b = todos[i + 1] === L ? L : todos[i + 1] - 2, n = ceil((b - a) / 6)
+    for (let k = 0; k < n; k++) trazo(medido(a + (k * (b - a)) / n, d), medido(a + ((k + 1) * (b - a)) / n, d), ancho, color, [0.02, 0.98])
+  })
   for (const d of linea) seguida(d, 0.1, AMBAR)
   if (doble) for (const d of [-0.117, 0.117]) seguida(d, 0.096, AMBAR)
-  for (const [s, lado] of paso) pasoPeatonal(e, { punto, semi, giro: giro(s), s: s < 0 ? L + s : s, alto: lado, color: blanco, semilla: round(L) })
+  for (const [s, lado] of paso) pasoPeatonal(e, { punto, semi, giro: giro(s), s: desde(s), alto: lado, color: blanco, semilla: round(L) })
   for (const [s, lado] of alto) for (const k of [0, lado * 1.1]) trazo(punto(s + k, -semi + 0.3), punto(s + k, semi - 0.3), 0.24, blanco)
   for (const [s, d, sentido] of pare) {
     const p = frente(s, d, sentido)
     LETRAS.forEach((letra, i) => letra.forEach(([x, y, X, Y]) => {
-      const u = (i - 1.5) * 0.7 - 0.23, tumbada = y === Y, k = tumbada ? 0.065 : 0
-      trazo(p(u + x * 0.46 - k, (y - 0.5) * 2.2), p(u + X * 0.46 + k, (Y - 0.5) * 2.2), tumbada ? 0.25 : 0.13, BLANCO)
+      const u = (i - 1.5) * 0.74 - 0.24, tumbada = y === Y, k = tumbada ? 0.08 : 0
+      trazo(p(u + x * 0.48 - k, (y - 0.5) * 2.3), p(u + X * 0.48 + k, (Y - 0.5) * 2.3), tumbada ? 0.32 : 0.16, BLANCO)
     }))
   }
   for (const [s, d, sentido] of rombo) escuela(e, frente(s, d, sentido), trazo)
@@ -174,10 +179,10 @@ function pintarCuadra(e, a, { raya = [], linea = [], doble, paso = [], alto = []
   // El asfalto se cuartea bajo las ruedas, por rachas: donde la base cedió se abre entero.
   if (piel) {
     const fase = r() * 7, huellas = a.carriles.flatMap((c) => [c - 0.75, c + 0.75]).map((d) => max(1.2 - semi, min(semi - 1.2, d)))
-    for (const [i, d] of huellas.entries()) for (let s = 1.5; s < L - 1; s += 1.5 + 0.6 * r()) {
+    for (const [i, d] of huellas.entries()) for (let s = 1.5; s < L - 1; s += 1.3 + 0.5 * r()) {
       const racha = 0.5 + 0.28 * sin(s / 7.3 + fase + i * 0.6) + 0.22 * sin(s / 2.9 + fase * 3 + i)
       if (racha < 1 - piel * 0.78) continue
-      const talla = 1.7 + 1.5 * r() * (0.4 + 0.6 * piel)
+      const talla = 1.5 + 1.2 * r() * (0.4 + 0.6 * piel)
       e.poner(PIEL, ...punto(s, d + (r() - 0.5) * 0.7), r() * 6.3, talla, talla * (1 + 0.3 * r()))
     }
   }
@@ -214,13 +219,9 @@ function escuela(e, p, trazo) {
   }
 }
 
-// El canto de arriba y la cara que mira a la calzada.
-function bordillo(e, negro, x, z, a, b) {
-  const L = hypot(a - x, b - z), u = (a - x) / L, v = (b - z) / L, n = max(1, round(L / (negro ? 0.9 : 5)))
-  const p = (s, d, y) => [x + u * s - v * d, z + v * s + u * d, y]
-  for (let k = 0; k < n; k++) {
-    const s = (k * L) / n, t = ((k + 1) * L) / n, color = negro && k % 2 ? NEGRO : AMBAR
-    e.cara(k % 4, [p(s, -0.004, 0.121), p(t, -0.004, 0.121), p(t, 0.17, 0.121), p(s, 0.17, 0.121)], LAMINA, color)
-    e.cara(k % 4, [p(s, -0.014, 0.012), p(t, -0.014, 0.012), p(t, -0.004, 0.121), p(s, -0.004, 0.121)], LAMINA, color)
-  }
-}
+// true donde el bordillo va de amarillo; null donde manda la regla general.
+export const bordilloPintado = (x, z) => amarillos.some((p) => p.some((_, i) => {
+  if (i % 2 || i + 3 >= p.length) return false
+  const [a, b, c, d] = p.slice(i, i + 4), L = hypot(c - a, d - b), s = ((x - a) * (c - a) + (z - b) * (d - b)) / L
+  return s > -1 && s < L + 1 && abs((x - a) * (d - b) - (z - b) * (c - a)) < 0.7 * L
+})) || null
