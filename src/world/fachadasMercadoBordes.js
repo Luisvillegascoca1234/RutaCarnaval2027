@@ -5,6 +5,7 @@ import { lados, tinte, vano } from './mierPetotPiezas'
 import { caja, letrero } from './piezasBolivarEste'
 import { casaJunM, eje } from './piezasJuninMercado'
 import { capota, tiras } from './piezasWashingtonNorte'
+import { desconches } from './desconche'
 
 // Fachadas singulares de Junín (Presidente Montes–La Plata), La Plata
 // (Junín–Adolfo Mier) y Caro (Camacho–Washington). Panorámicas de agosto de
@@ -319,7 +320,7 @@ function solarTapiaBor(g, detalle) {
     volumen(g, S(54), S(67), -15.5, -22, 0, 9.4, 0xb9775c)
     const q = g.plano(S(54), -15.48, S(67), -15.48); q.mosaico(q.W / 2, 7.9, 0, q.W, 3, 0xc98a6c, 'ladrillo', 2.4, 1.2); q.panel(q.W / 2, 5.4, 0, q.W, 1.9, 0xd2c4a6)
     for (let k = 0; k < 5; k++) for (const y of [5.6, 8.2]) q.panel(1.4 + k * (q.W - 2.8) / 4, y, .02, 1.3, .8, humo, 'cristal')
-    for (let k = 0; k < 14; k++) { const x = r() * a1, y = .8 + r() * 2.8, b = .3 + r() * .7; quad([x, y, .008], [Math.min(a1, x + b), y + .1, .008], [Math.min(a1, x + b * .8), y + .5, .008], [x + .1, y + .42, .008], tinte(barro, .88 + r() * .22)) }
+    desconches(g, 0, a1, .8, 4, 30, tinte(barro, .97), .008)
   } else {
     for (const [s, y, t] of [[56.3, 1.5, 1.1], [60.9, 1.15, .7], [67.9, 1.0, .6]]) { const x = S(s); for (let k = 0; k < 4; k++) g.line(x + k * .28 - .4 * t, y, x + k * .28 + (k % 2 ? .22 : -.1), y + .42 * t, .02, .04, 0x3f3a36) }
     for (const f of [.02, .34, .5, .98]) box(a1 + (a2 - a1) * f, 1.85, -.05, .06, 3.5, .06, 0x7c8588)
@@ -610,7 +611,7 @@ function pilastrasRosadasBor(g, detalle) {
     quad([0, H + .05, .7], [W, H + .05, .7], [W, H + 1.3, -4.6], [0, H + 1.3, -4.6], 0x9a6a55); quad([W, H + 1.3, -4.6], [0, H + 1.3, -4.6], [0, H, -9.8], [W, H, -9.8], 0x8d604d)
     box(W / 2, H + .03, .66, W, .1, .12, 0x7a5242); for (const a of [.02, W - .02]) quad([a, H, 0], [a, H, -9.4], [a, H + 1.25, -4.6], [a, H + 1.25, -4.6], 0xcfc4b0)
     panel(W / 2, .4, .012, W, .75, 0x9a8f80)
-    for (let k = 0; k < 34; k++) { const x = .6 + r() * (W - 1.6), y = 1 + r() * 7, b = .3 + r() * .9, h = .2 + r() * .6; quad([x, y, .008], [x + b, y + (r() - .5) * .2, .008], [x + b * (.7 + r() * .3), y + h, .008], [x + b * r() * .4, y + h * (.8 + r() * .3), .008], [0xb7a48f, 0x978370, 0xc2b19c][k % 3]) }
+    desconches(g, .5, W - .5, 1, 4, 30, 0xb7a48f, .008); desconches(g, .5, W - .5, 4, 8, 34, 0x978370, .008)
     box(S(62.95), 3.12, .3, 1.75, .12, .6, 0xb3a99a)
     box(S(63.0), 5.6, .06, .07, 6, .07, 0x3a3634)
   } else for (const s of [61.5, 62.0]) panel(S(s), 1.6, .03, .3, .45, 0xd8d6cf)

@@ -2,6 +2,7 @@ import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal,hierro,lados,garabato } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
+import { desconches } from './desconche'
 
 const plata=0x9c9ea1, azul=0x7e8a98, vino=0x633537, humo=0xc7c0b2
 const rosa=0xac6962, marfil=0xe4cead, guinda=0x874f42
@@ -43,10 +44,7 @@ function rosaConDesconchones(g,detalle){
       box(f*W,3.669,.698,b+.181,.137,.156,marfil)
     }
   }else{
-    for(let j=0;j<79;j++){
-      const x=W*r(),y=H-.142-r()*.537,a=.024+r()*.038
-      g.quad([x-a,y,d],[x+.761*a,y-.028,d],[x+.038,y+.072,d],[x-.044,y+.061,d],j%3?humo:guinda)
-    }
+    desconches(g,.1,W-.1,H-.72,H-.142,30,humo,d)
     cajaLuz(g,W*.443,1.918,.092)
     g.grille(W*.092,1.329,.161,1.115,1.927,.243,hierro)
     for(const f of [.039,.424,.873])box(f*W,H-.872,.742,.054,1.684,.064,vino)

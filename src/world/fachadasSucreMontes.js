@@ -6,6 +6,7 @@ import {
 import { fachadasBooth } from './boothSucre'
 import { fachadasTorreFundem } from './torreFundem'
 import { mataViva } from './jardinFachada'
+import { jirones, pegada } from './cercosCalle'
 
 // Fachadas singulares de Sucre (Camacho–Presidente Montes) y Presidente
 // Montes, acera oeste (Bolívar–Sucre). Panorámicas de agosto de 2015; medidas
@@ -64,7 +65,7 @@ function maderaSucM(g, detalle) {
 // Solar con valla de calamina a franjas empapelada de afiches; detrás, a
 // cuatro metros, la casa beige de tres plantas con el cuerpo central volado.
 function obraVallaSucM(g, detalle) {
-  const { W, panel, box, r } = g, en = abscisa(g), D = -4
+  const { W, panel, box } = g, en = abscisa(g), D = -4
   const beige = 0xd2ba8c, marco = 0x6b3b2c
   const b0 = en(31.75), b1 = en(44.4)
   const casa = g.plano(b0, D, b1, D), x = a => en(a) - b0
@@ -79,12 +80,12 @@ function obraVallaSucM(g, detalle) {
     const n = Math.round(W / .52), b = W / n
     bloque(g, 0, W, -.1, -.05, .1, 3.1, 0x6b6257)
     for (let i = 0; i < n; i++) panel((i + .5) * b, 1.6, 0, b, 3.15 + (i % 3) * .05, tono(i % 2 ? 0x3a3a3c : 0xd6a72a, 'metal'), 'metal')
-    // Capa de afiches superpuestos entre 0,5 y 2,2 m.
-    panel(W / 2, 1.3, .012, W - .3, 1.5, 0x7f8a86)
-    const papel = [0xe9e8e2, 0xd5d8d6, 0xc3cfd3, 0xc9828c, 0x3f86c0, 0xdcd6c4, 0x5f8f86, 0x4a6470, 0xe4e4de, 0xb9c4c2]
-    for (let i = 0; i < 170; i++) panel(.4 + r() * (W - .8), .62 + r() * 1.5, .02 + i * .0002, .2 + r() * .28, .28 + r() * .2, papel[Math.floor(r() * 10)])
   } else {
-    for (let i = 0; i < 60; i++) panel(.5 + r() * (W - 1), .7 + r() * 1.35, .06, .14 + r() * .2, .045, [0xb43440, 0x2d4c80, 0x4b4a48][i % 3])
+    // Afiches de varias campañas pegados unos sobre otros entre 0,5 y 2,2 m.
+    const campañas = [[0xdcdad2, 0x3d4a5c, 0x9c6b58], [0xb3c0c5, 0x3f5b73], [0xb26f78, 0xf0e6dd], [0x3f79a8, 0xf0efe8], [0xd2cab2, 0x7c3434], [0x55796f, 0xe9e6da], [0x43535e, 0xd9d3c0]]
+    pegada(g, .2, W - .2, .5, 3, .02, campañas, { semilla: 41, b: .46, h: .56, falta: .12, mezcla: true })
+    pegada(g, .35, W - .3, .78, 2, .04, campañas, { semilla: 42, b: .4, h: .54, falta: .55, mezcla: true })
+    jirones(g, .2, W - .2, 1.4, 1.5, .06, { semilla: 43, densidad: 18, tintas: [0x3f79a8, 0xb26f78, 0x55796f] })
     for (let a = 1.6; a < W; a += 2.7) box(a, 1.6, -.16, .08, 3.2, .08, hierro)
   }
   const v = (a0, a1, y0, y1, d) => vidriera(casa, detalle, x((a0 + a1) / 2), (y0 + y1) / 2, a1 - a0, y1 - y0, d, { marco, tile: 'oficina', tinte: 0xd8cdbd, hojas: Math.max(1, Math.round((a1 - a0) / .8)), alf: marco })

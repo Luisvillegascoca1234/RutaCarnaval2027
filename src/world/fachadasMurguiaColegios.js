@@ -1,4 +1,5 @@
 import { garabato } from './potosiNorteCasas'
+import { parche } from './desconche'
 import { volumen, cuatroAguas, suelo } from './colegiosPiezas'
 import { lados, tinte, pano, caja, vano, hoja, marquesina } from './piezasBolivarEste'
 import { vidriera, cierro, ventanas } from './fachadasSucreColegios'
@@ -47,10 +48,7 @@ function faldon({ quad, line }, [x0, y0], [x1, y1], d0, d1, c, canto = 0xe9e4d8)
 }
 
 // Remiendo de revoque: mancha de contorno irregular en lugar de un paño recto.
-export function remiendo({ quad }, x, y, b, h, c, d = .014, k0 = x * 3 + y) {
-  const n = 9, P = Array.from({ length: n }, (_, k) => { const t = k * 2 * Math.PI / n, q = .32 + .2 * azar(k0 + k * 2.3); return [x + Math.cos(t) * b * q, y + Math.sin(t) * h * q, d] })
-  for (let k = 1; k < n - 1; k += 2) quad(P[0], P[k], P[k + 1], P[Math.min(n - 1, k + 2)], c)
-}
+export const remiendo = (g, x, y, b, h, c, d = .014, k0 = x * 3 + y) => parche(g, x, y, b, h, c, d, k0)
 
 const bandera = (g, x, y, d) => { g.line(x, y - .9, x + .35, y + .5, d, .035, 0x8a8a84); for (const [k, c] of [0xc22f2c, 0xe3bd2e, 0x2f7d42].entries()) g.quad([x + .3 - .02 * k, y + .42 - .3 * k, d], [x + .72 - .04 * k, y + .2 - .36 * k, d + .1], [x + .7 - .04 * k, y - .14 - .36 * k, d + .1], [x + .28 - .02 * k, y + .12 - .3 * k, d], c) }
 
@@ -140,7 +138,7 @@ function espigaMgu(g, detalle) {
   if (!detalle) {
     volumen(g, 0, .25, .06, -.3, 0, 3.05, cemento); volumen(g, 3.4, 3.65, .06, -.3, 0, 3.05, cemento); volumen(g, 0, 3.65, .1, -.45, 3.05, 3.3, 0xb1aca1); pano(g, .25, 3.4, .06, 3.05, tabla, 0)
     volumen(g, 3.65, W, 0, -.3, 0, 3.15, 0x8d8b86); pano(g, 3.65, W, 1.55, 1.95, 0xc9bca8, .01); suelo(g, 0, W, -.4, -6, .04, 0xa79f92)
-    volumen(g, 0, 4.6, -6, -13, 0, 5.4, 0x8f8c87); g.mosaico(1.5, 4.2, -5.985, 3, 2.3, 0xc9d0ca, 'ladrillo', 1.9, .9); faldon(g, [-.3, 6.2], [4.9, 5.1], -5.6, -13.2, 0x9d9a94)
+    volumen(g, 0, 4.6, -6, -13, 0, 5.4, 0x8f8c87); g.mosaico(1.5, 4.2, -5.985, 3, 2.3, 0xc9d0ca, 'ladrillo', 2.3, 2.1); faldon(g, [-.3, 6.2], [4.9, 5.1], -5.6, -13.2, 0x9d9a94)
   } else {
     for (const m of [1.05, 2.6]) for (let k = -9; k < 10; k++) for (const s of lados) {
       const t = (a) => 1.55 + k * .24 + Math.abs(a) * 1, y0 = t(0), y1 = t(.75)
@@ -222,7 +220,7 @@ function curvaMgu(g, detalle) {
   const tramos = [[0, 2], [2.2, 6.1], [10.8, 14.8], [15, 18.9]]
   if (!detalle) {
     suelo(g, 0, W, -.2, -14, .05, 0x9d927e)
-    for (const [i, [a0, a1]] of tramos.entries()) { volumen(g, a0, a1, 0, -.22, 0, 2.55, 0x9d9890); volumen(g, a0 - .02, a1 + .02, .05, -.28, 2.55, 2.68, 0xb0aba1); if (i !== 1 && i !== 2) mosaico((a0 + a1) / 2, 1.25, .012, a1 - a0 - .3, 1.5, 0xc9d0ca, 'ladrillo', 1.9, .9); else mosaico((a0 + a1) / 2, 1.75, .012, a1 - a0 - .5, .5, 0xc9d0ca, 'ladrillo', 1.9, .9) }
+    for (const [i, [a0, a1]] of tramos.entries()) { volumen(g, a0, a1, 0, -.22, 0, 2.55, 0x9d9890); volumen(g, a0 - .02, a1 + .02, .05, -.28, 2.55, 2.68, 0xb0aba1); if (i !== 1 && i !== 2) mosaico((a0 + a1) / 2, 1.25, .012, a1 - a0 - .3, 1.5, 0xc9d0ca, 'ladrillo', 2.3, 2.1); else mosaico((a0 + a1) / 2, 1.75, .012, a1 - a0 - .5, .5, 0xc9d0ca, 'ladrillo', 2.3, 2.1) }
     for (const x of [2.1, 6.3, 14.9, 19]) volumen(g, x - .14, x + .14, .08, -.3, 0, 2.95, 0xb0aba1)
     volumen(g, 6.4, 7.2, 0, -.2, 0, 2.2, 0x8d8880); volumen(g, 19.1, W, 0, -.2, 0, 2.6, 0x9d9890)
     for (const [a0, a1] of [[7.2, 8], [10.1, 10.8]]) { volumen(g, a0, a1, .12, -.6, 0, 2.55, 0xb3a894); pano(g, a0, a1, .05, 2.5, 0xb9ae9a, .13, 'piedra'); volumen(g, a0 - .05, a1 + .05, .18, -.65, 2.55, 2.68, 0xa8604a) }
@@ -360,7 +358,7 @@ function almenasPetotMgu(g, detalle) {
     }
     for (let k = 0; k <= n; k++) caja(g, Math.max(0, k * b - .13), Math.min(W, k * b + .13), 0, 6.25, 0, .2, 0xefebe2)
     // Medianera sur de ladrillo con forjados de cemento y ventanucos altos.
-    sur.mosaico(4.5, H / 2, .015, 9, H, 0xd8a892, 'ladrillo', 1.9, .9)
+    sur.mosaico(4.5, H / 2, .015, 9, H, 0xd8a892, 'ladrillo', 2.3, 2.1)
     for (const y of [2.75, 5.5, H - .15]) sur.panel(4.5, y, .022, 9, .22, 0xc7bfb2)
     for (const x of [.15, 4.5, 8.85]) sur.panel(x, H / 2, .022, .26, H, 0xc7bfb2)
   } else for (let k = 0; k < n; k++) { const m = (k + .5) * b; panel(m, 7.02, .04, .05, .92, 0xefebe2); for (let y = 3.1; y < 6.0; y += .22) for (const s of lados) panel(m + s * b * .32, y, .02, b * .22, .02, tinte(naranja, .8)) }
@@ -372,7 +370,7 @@ function almenasPetotMgu(g, detalle) {
 function flancoMgu(g, detalle) {
   const { W, box, quad, mosaico } = g
   if (!detalle) {
-    suelo(g, 0, W, -.2, -9, .05, 0x9d927e); volumen(g, 0, 5.4, 0, -.22, 0, 2.55, 0x9d9890); mosaico(2.7, 1.25, .012, 5, 1.5, 0xc9d0ca, 'ladrillo', 1.9, .9); volumen(g, -.05, 5.5, .05, -.28, 2.55, 2.68, 0xb0aba1)
+    suelo(g, 0, W, -.2, -9, .05, 0x9d927e); volumen(g, 0, 5.4, 0, -.22, 0, 2.55, 0x9d9890); mosaico(2.7, 1.25, .012, 5, 1.5, 0xc9d0ca, 'ladrillo', 2.3, 2.1); volumen(g, -.05, 5.5, .05, -.28, 2.55, 2.68, 0xb0aba1)
     volumen(g, 5.4, 11.4, 0, -5, 0, 3, blanco); quad([5.3, 3.9, .25], [11.6, 2.9, .25], [11.6, 2.9, -5.2], [5.3, 3.9, -5.2], 0x8f5f52); quad([5.4, 3, 0], [11.4, 3, 0], [5.4, 3.85, 0], [5.4, 3.85, 0], blanco)
     volumen(g, 11.4, W, 0, -7, 0, 5.8, 0xe9e4d8); volumen(g, 11.2, W + .1, .3, -7.2, 5.8, 5.95, 0x8f5f52); box(5.45, 2.2, .06, .24, 4.4, .24, 0xb0aba1)
   } else garabato(g, 1.6, 4.4, 1.3, 0x4a86a8, .03)

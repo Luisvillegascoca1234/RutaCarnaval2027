@@ -16,7 +16,7 @@ import { splitFrontage } from './frontage'
 import { seguirMuro } from './seguirMuro'
 import { locateStores, shopLettering, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
-import { REVOQUE, REVOQUE_VIEJO, Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
+import { LADRILLO, REVOQUE, REVOQUE_VIEJO, Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
 import { acabadoGenero } from './acabadoGenero'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
@@ -444,7 +444,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
       (visto ||
         ((w.seed % 3 || w.zone === 0) &&
           (!w.front.calle || ['oficinas', 'galeria', 'cinta', 'mirador'].includes(w.front.estilo))))
-    const fill = stone.set(raw ? [0xc99c86, 0xd3ab96, 0xba8c78, 0xcf9f82][seed % 4] : w.front.color)
+    const fill = stone.set(raw ? [0xc99c86, 0xd3ab96, 0xba8c78, 0xcf9f82][seed % 4] : w.front.tipo === 'L' ? LADRILLO | w.front.color : w.front.color)
     for (let i = 0; i < 4; i++) {
       const [a, b] = footprint[i],
         [c, d] = footprint[(i + 1) % 4]
@@ -456,7 +456,7 @@ function streetDetails(models, wall, fronts, sides, mier, market, center, w, cen
         pt(c, h, d),
         pt(a, h, b),
         fill,
-        0,
+        w.front.tipo === 'L' ? undefined : 0,
         Math.hypot(a - c, b - d) / 6.8,
         0,
         h / 6.8,
@@ -664,7 +664,7 @@ export function createCityCore(scene, options = {}) {
     marketMat = null,
     centerMat = null
   function facadeMesh(paint) {
-    centerMat ??= windowGlass(
+    centerMat ??= centro.conNorte(windowGlass(
       scene,
       finish.finish(
         new T.MeshLambertMaterial({
@@ -675,7 +675,8 @@ export function createCityCore(scene, options = {}) {
         'centro',
       ),
       'centro',
-    )
+    ))
+    if (paint.metros) centerMat.userData.cargarNorte()
     return paint.mesh(centerMat)
   }
 
@@ -1379,6 +1380,7 @@ export function createCityCore(scene, options = {}) {
       b = new Batch(),
       a = new Batch()
     const plantas = (b.semillero = new Batch())
+    centro?.abrirNorte(center)
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
       if (seAsienta(w)) {
@@ -1422,6 +1424,7 @@ export function createCityCore(scene, options = {}) {
       for (const tree of c.arboles) grove.tree(...tree)
       grove.finish()
     }
+    centro?.abrirNorte(null)
     if (b.p.length) c.group.add(ajustada(b.mesh(material)))
     if (a.p.length) c.group.add(ajustada(a.mesh(wallMat)))
     if (center.p.length && centro) c.group.add(ajustada(facadeMesh(center)))
@@ -1480,6 +1483,7 @@ export function createCityCore(scene, options = {}) {
       signs = new Batch(),
       close = new Batch()
     const texto = getLettering().texto
+    centro?.abrirNorte(close)
     for (const dibujar of c.inscripciones || []) dibujar(signs, texto)
     for (const construir of c.cercanos || []) construir(detail, cylinder, leaves)
     const plantas = (detail.semillero = new Batch())
@@ -1518,6 +1522,7 @@ export function createCityCore(scene, options = {}) {
       if (marcas) asentarPredio(capas, marcas, w)
     }
     detail.sembrar()
+    centro?.abrirNorte(null)
     if (close.p.length && centro) {
       // Paños pegados al muro: su sombra sería la del propio muro.
       c.panels = ajustada(facadeMesh(close))

@@ -1,4 +1,5 @@
-import { achaflanada, C, calvas, cerco, hacia, juntas, medianera, medido, tinte, tono, punto, V, vidriera } from './piezasSanFelipe'
+import { calaminas, jirones, pegada } from './cercosCalle'
+import { achaflanada, C, calvas, hacia, juntas, medianera, medido, tinte, tono, punto, V, vidriera } from './piezasSanFelipe'
 import { mataViva } from './jardinFachada'
 
 // San Felipe entre Soria Galvarro y Tarija, con las vueltas a Soria, a 6 de
@@ -61,8 +62,10 @@ const torreDameroSfeS = medido(23.2, 36.4, (e) => {
   })
   // Alero pardo del centro, antena y cerco de planchas con carteles.
   e.base(() => { for (const [a, b, s] of [[27.4, 28.95, 1], [28.95, 30.6, -1]]) e.cara([[a, H + (s > 0 ? .1 : 1), ret + .1], [b, H + (s > 0 ? 1 : .1), ret + .1], [b, H + (s > 0 ? 1 : .1), ret - 3], [a, H + (s > 0 ? .1 : 1), ret - 3]], 0x6a4a3c); e.cara([[27.4, H - .3, ret - .7], [30.6, H - .3, ret - .7], [28.95, H + .95, ret - .7], [28.95, H + .95, ret - .7]], 0x5b3d31) })
-  cerco(e, 23.25, 29.1, 2.35, { tonos: [0x9ba09f, 0x8c918f, 0x9c5b37, 0xa5a9a7, 0x8f4e30], ancho: .72 }); cerco(e, 29.1, 32.7, 2.95, { tonos: [0x9ba09f, 0xa65f38, 0xb0b3b0], ancho: .8 }); cerco(e, 32.7, 35, 2.4, { tonos: [0x8f8a80, 0x9b9a94], ancho: .7 })
-  e.fino(() => { for (const [a, b, n] of [[23.4, 28.9, 3], [29.2, 32.6, 3], [34, 34.9, 3]]) for (let j = 0; j < n; j++) for (let s = a; s < b - .3; s += .62) { const y = .12 + j * .5 + .05 * azar(s + j); if (azar(s * 3 + j) > .86) continue; e.pano(s, s + .58, y, y + .46, 0x27467f, .12); e.pano(s + .18, s + .4, y + .05, y + .33, 0x8fa3c4, .124); e.pano(s + .04, s + .54, y + .37, y + .43, 0xd6dce8, .124) } })
+  for (const [a, b, h, filas, semilla] of [[23.25, 29.1, 2.35, 2, 11], [29.1, 32.7, 2.95, 3, 12], [32.7, 35, 2.4, 2, 13]]) {
+    calaminas(e.g, e.detalle, e.X(a), e.X(b), h, .06, { semilla, rojas: .42, desnivel: .16 })
+    e.fino(() => { pegada(e.g, e.X(a) + .08, e.X(b) - .05, .1, filas, .1, [[0x2c4a86, 0xe9ebee, 0xb9c4d4], [0x3a5f9e, 0xf0eee6, 0xc9a58b]], { semilla: semilla + 9, b: .46, h: .62, falta: .1 }); jirones(e.g, e.X(a) + .1, e.X(b) - .1, .1 + filas * .62, .5, .118, { semilla: semilla + 5, tintas: [0x3c568a, 0x6b83ab, 0xc3c4bf], densidad: 34 }) })
+  }
   // Puerta marrón, pilar de adobe, número y medidores.
   e.base(() => { e.caja(35, 36.4, 2.75, 3.05, -.3, 0, 0x8f7a5c); e.caja(35.9, 36.4, -.3, 5.2, -.5, 0, 0xa98f66); e.pano(35, 35.9, 0, 2.75, 0x2c211d, -.02) }); e.vano('porton', 35.02, 35.88, .1, 2.25, 0x5c342b, { hojas: 1, cuart: 4 }); e.pano(35.02, 35.88, 2.3, 2.7, 0x4b322a, .03); e.medidor(36.14, 1.3); e.medidor(36.14, .72); e.numero(36.14, 2.45, '87', .02)
   e.fino(() => { e.linea(34.9, H + .1, 35.05, H + 3.4, .05, 0x7a4a42, ret); e.linea(23.3, H + .1, 25.9, H + .75, .06, 0x6b625b, ret) })
@@ -216,7 +219,7 @@ const torreMalvaTarSfeS = medido(0, 15.5, (e) => {
 // Edificio de ladrillo en obra de 6 de Octubre y su cerco.
 const obraOctubreSfeS = medido(28.6, 35.7, (e) => {
   const H = 8.8, L = 0xb5694e
-  e.base(() => { e.caja(28.65, 35.65, -.3, H, -9, -.1, L); for (const y of [3, 5.8, 8.55]) e.caja(28.6, 35.7, y, y + .26, -9, .02, horm); for (const s of [28.65, 32, 35.35]) e.caja(s, s + .3, 0, H + .9, -.3, .03, horm) }); e.trama(28.7, 35.6, .1, H, tono(L, 'ladrillo'), 'ladrillo', 1.6, 1.1, -.09)
+  e.base(() => { e.caja(28.65, 35.65, -.3, H, -9, -.1, L); for (const y of [3, 5.8, 8.55]) e.caja(28.6, 35.7, y, y + .26, -9, .02, horm); for (const s of [28.65, 32, 35.35]) e.caja(s, s + .3, 0, H + .9, -.3, .03, horm) }); e.trama(28.7, 35.6, .1, H, tono(L, 'ladrillo'), 'ladrillo', 2.3, 2.1, -.09)
   for (const y of [3.95, 6.7]) for (const [a, b] of [[29.4, 31.4], [32.8, 34.8]]) { e.pano(a, b, y, y + 1.35, 0x37302b, -.07); e.pano(a, a + (b - a) * .45, y, y + 1.35, 0x8c8577, -.06) }
   e.vano('chapa', 29.4, 31.6, .1, 2.6, 0x7c5a4a, { hojas: 2 }); e.vano('chapa', 33, 34, .1, 2.2, 0x6a6e70, { hojas: 1 }); for (const s of [28.64, 35.66]) e[s < 30 ? 'izquierda' : 'derecha'](s, 9, 0, (m) => medianera(m, 9, 3, H))
 })

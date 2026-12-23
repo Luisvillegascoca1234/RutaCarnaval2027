@@ -110,7 +110,7 @@ export function conifera(g, detalle, x, d, h, r, c = 0x42553a) {
 
 // Hiladas de ladrillo gambote con estructura de hormigón: [a0, a1, y0, y1].
 export function obraVista(g, a0, a1, y0, y1, d = .006, c = 0xa3a39b) {
-  g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c, 'ladrillo', 1.7, 1.7)
+  g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c, 'ladrillo', 2.3, 2.1)
 }
 
 // Piedras irregulares de un muro: celdas de Voronoi de una retícula movida,

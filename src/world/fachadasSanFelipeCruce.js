@@ -1,4 +1,4 @@
-import { losaS, medido, pintada, prisma, punto, tinte, tono } from './piezasSanFelipe'
+import { losaS, losas, medido, pintada, prisma, punto, tinte, tono } from './piezasSanFelipe'
 
 // Boca de Potosí, acera este: la casa granate que hace esquina donde la calle
 // se ensancha y el muro de sillares que la sigue. De la casa, el frente a
@@ -52,7 +52,7 @@ const chaflanGranateSfeS = medido(0, 6.64, (e) => {
     for (let i = 1; i < 3; i++) { const [p, q, r, s] = [bajoG[i], bajoG[i + 1], altoG[i + 1], altoG[i]]; g.quad([p[0], yG - .02, p[1]], [q[0], yG - .02, q[1]], [r[0], yG - .02, r[1]], [s[0], yG - .02, s[1]], vueloG) }
     // Rincón de la puerta blanca, con su entrepiso, y nave roja del fondo.
     prisma(g, [[5.7, -5.2], [5.7, -1.35], [7.6, -1.35], [8.6, -3], [8.6, -5.2]], -.3, 5.85, rojo, 0x8f857c); prisma(g, [[6.4, -7], [6.4, -2.6], [10.2, -2.6], [10.2, -7]], 3, 8, 0xa8544f, 0x8f7a72)
-    g.quad([4.1, .17, .25], [6.64, .17, 0], [7.5, .17, -1.35], [5.75, .17, -1.35], losaS); g.quad([0, .17, 0], [6.64, .17, 0], [4.1, .17, .25], [1.1, .17, .45], losaS)
+    losas(g, [[4.1, .25], [6.64, 0], [7.5, -1.35], [5.75, -1.35]], losaS); losas(g, [[0, 0], [6.64, 0], [4.1, .25], [1.1, .45]], losaS)
   })
   const revoque = (m, L, y0, y1, c) => m.trama(0, L, y0, y1, tono(c, 'cemento'), 'cemento', 3, 3, .006)
   // Arranque del frente de Potosí: contador y canto.

@@ -7,7 +7,6 @@ import { mural } from './trajesLaPaz'
 
 const roble=0x673e30, nogal=0x5c3931, sillar=0xb1a492, pino=0x976947, acero=0x485055
 
-// El desprendimiento del revoque recorre las jambas y el zócalo.
 // Las hojas de tablas simples alternan con portones de cuarterones.
 export function revoqueGastado(g,detalle) {
   const {p}=g
@@ -18,20 +17,12 @@ export function revoqueGastado(g,detalle) {
 export function paredGastada(g,detalle) {
   const {W,H,p,panel,box,r}=g
   const h=p.altoBase||.83
-  const y=H-.033
   if(!detalle){
     g.mosaico(W/2,H/2,.008,W,H,p.color,'estuco',4.642,3.626)
     zocalo(g,h,p.zocalo||sillar,'piedra',.02)
     if(p.cinta)g.band(p.cinta,.104,.12,0xc6b79c)
     if(!p.customRoof)g.band(H-.118,.143,.464,p.alero||0xb8a58c)
   }else{
-    for(let i=0;i<W*2.24;i++) {
-      const x=.124+r()*(W-.248),u=x+(r()-.5)*.184
-      const f=r()>.417?h+.104:y-.102
-      const d=f>1.68?-.08:.08
-      g.quad([x-.091,f,.027],[x+.083,f,.027],[u+.036,f+d*.82,.027],
-        [u-.028,f+d*(.412+r()*2.92),.027],i%3?0xb3a18b:0xd3c6b3)
-    }
     if(p.grieta){
       let u=p.grieta*W
       for(let i=0;i<8;i++){
