@@ -217,7 +217,7 @@ export const plazaTerrazas = (banco) => (_, arbol) => {
     const { paño, globo, caja, tubo } = g, verde = 0x5f8f86, ocre = 0xd0ae62, pilar = 0xb56a62, oro = 0xc09a3e
     const pasto = 0x6d8a4c, tonos = { muro: verde, junta: ocre, barra: oro, paso: .34, relleno: pasto }
     // Explanada hasta el bordillo de Villarroel y patio de tierra del oeste.
-    losas(paño, [[-24.3, 21.1], [18.6, 32.6], [17.2, 37.8], [-25.6, 26.2]], 14, 2, .15, [0xc0c3c2, 0xb8bbba])
+    losas(paño, [[-24.3, 21.1], [18.6, 32.6], [17.2, 37.8], [-25.6, 26.2]], 14, 2, .15, [0xb4aaa4])
     suelo(paño, [[-10.4, -31.1], [-4.4, -29.5], [-4.6, -25.6], [-16.8, 18.1], [-23.6, 16.4]], .15, 0xa28c6c)
     // Muro de ladrillo con remate en picos y portón rojo.
     const w = [[-4.6, -25.6], [-17.3, 17.6]], L = Math.hypot(12.7, 43.2), n = 13

@@ -4,8 +4,9 @@ import { escalonar } from '../escalonar'
 import { ventana } from '../carpinteria'
 import { rejas } from '../edificiosPagador'
 import { garabato } from '../potosiNorteCasas'
-import { LAD, celosia, ceramica, corazon, costados, desgaste, esPiedra, juntas, ladrillos, ligera, mamposteria, materia, matiz, medianera, murete, obra, pared, rombos } from './muros'
+import { LAD, celosia, ceramica, corazon, costados, desgaste, esPiedra, juntas, ladrillos, ligera, mamposteria, materia, matiz, medianera, murete, obra, pared, rombos, voladizo } from './muros'
 import { chapa, chapaAgua, chapaHastial } from './techos'
+import { hormigonado } from './lote'
 
 export { LAD }
 
@@ -62,7 +63,7 @@ function vanos(g, detalle, txt, piso, alto, X, p) {
           // Mirador: cuerpo saliente con antepecho, losa y cristal también en los costados.
           const sale = .62, y0 = y - .62, y1 = y + h + .22, col = p.mira ?? p.ca ?? (p.lad ? LAD : p.f ?? p.color)
           if (!detalle) {
-            box(x, (y0 + y1) / 2, sale / 2 - .008, b, y1 - y0, sale - .016, col === LAD ? 0xa9664f : col)
+            if (col === LAD) voladizo(g, x - b / 2, x + b / 2, y0, y1, sale - .016); else box(x, (y0 + y1) / 2, sale / 2 - .008, b, y1 - y0, sale - .016, col)
             if (col === LAD) ladrillos(g, x - b / 2, x + b / 2, y0, y1, sale + .004, 0xe6eae2)
             for (const e of [y0, y1]) box(x, e, sale / 2 + .04, b + .12, .14, sale + .1, p.losas ?? 0xc9c2b4)
             for (const s of lados) box(x + s * b / 2, y + h / 2, sale / 2, .05, h, sale - .2, 0x3a444c)
@@ -153,11 +154,11 @@ export function casaEs(g, detalle) {
   if (!detalle) {
     if (p.lad === 1) {
       obra(g, 0, vu ? base : H, vu ? [] : [...niveles, H], 0)
-      if (vu) { box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, 0xa9664f); obra(g, base, H, [base + .22, ...niveles.slice(1), H], vu) }
+      if (vu) { voladizo(g, 0, W, base, H, cuerpo); obra(g, base, H, [base + .22, ...niveles.slice(1), H], vu) }
     }
     else {
       pared(g, mat, 0, 0, vu ? base + .02 : p.lad ? base : H, W, f)
-      if (vu) box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, p.ca ?? f)
+      if (vu && p.lad) voladizo(g, 0, W, base, H, cuerpo); else if (vu) box(W / 2, (base + H) / 2, cuerpo / 2, W, H - base, cuerpo, p.ca ?? f)
       if (p.lad) obra(g, base, H, [...niveles.slice(1), H], vu)
       else if (plantas.length && (p.ca || vu)) pared(g, p.ca ? materia({}, p.ca, H, g.w.seed) : mat, 0, base, H, W, p.ca ?? f, vu)
     }
@@ -284,11 +285,11 @@ export function casaEs(g, detalle) {
       continue
     }
     if (!detalle) {
-      volumenPropio(e, q.h, hondo, q.lat && q.lat !== LAD ? q.lat : 0xab8574)
+      volumenPropio(e, q.h, hondo, q.lat && q.lat !== LAD ? q.lat : hormigonado)
       const c = q.lat ?? (q.h > 4.4 ? LAD : q.color), m = materia({}, c, q.h, g.w.seed)
       if (!isPhone()) for (const s of [false, true]) medianera(e, s, 0, { dz: hondo, h: q.h, c, mat: m })
     }
-    casaEs({ ...e, H: q.h, w: { ...e.w, width: b - a }, p: { color: 0xab8574, fondo: hondo, ...q, o: q.s ?? p.o, casa: null, suelta: 1 } }, detalle)
+    casaEs({ ...e, H: q.h, w: { ...e.w, width: b - a }, p: { color: hormigonado, fondo: hondo, ...q, o: q.s ?? p.o, casa: null, suelta: 1 } }, detalle)
   }
 }
 

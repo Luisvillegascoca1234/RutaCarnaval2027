@@ -13,7 +13,9 @@ export const lote = (fin, h, color, baja, altas, datos = {}) => ({ fin, h, color
 // Muro de cierre de un patio, con la casa del fondo si se ve: casa: { d, h, color, altas… }.
 export const tapia = (fin, h, color, baja, datos = {}) => lote(fin, h, color, baja, null, { tapia: 1, ...datos })
 
-const ladrillo = 0xab8574, adobe = 0xa98f72
+// Cuerpo que el motor levanta bajo el ladrillo: asoma en petos y cantos de losa, y ahí es hormigón.
+export const hormigonado = 0xa1948a
+const adobe = 0xa98f72, canto = [0xa79f94, 0x9b9389, 0xb1a89b, 0xa39a8c]
 // Tras un chaflán la acera empieza en `ini`: las abscisas siguen midiéndose desde la esquina.
 const calcular = (lista, ini = 0) => {
   let s0 = ini
@@ -30,8 +32,8 @@ const calcular = (lista, ini = 0) => {
     })
     if (casas.length) resto.casa = casas
     const visible = cub && cub[0] !== 'plana'
-    const p = predio(w, estilo, h, lat && lat !== 0xb5745d ? lat : h > 4.4 ? ladrillo : adobe, [], {
-      o, f: color, vec: [tapa(lista[i - 1]), tapa(lista[i + 1])], muroHasta: 0, sinBajante: true, sinPlaca: true,
+    const p = predio(w, estilo, h, lat && lat !== 0xb5745d ? lat : h > 4.4 ? hormigonado : adobe, [], {
+      o, f: color, vec: [tapa(lista[i - 1]), tapa(lista[i + 1])], losa: canto[i % 4], pretil: color === 0xb5745d ? canto[(i + 2) % 4] : color, muroHasta: 0, sinBajante: true, sinPlaca: true,
       ...(baja && { baja }), ...(altas && { altas }), ...(cub && { cub }),
       ...(visible && { customRoof: true }), ...(tapia && { fondo: .28, customRoof: true, tapia: 1 }), ...resto,
     })

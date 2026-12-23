@@ -4,6 +4,7 @@ import { isPhone } from '../gpuMemory'
 import { medianeras } from '../medianeras'
 import { swatches } from '../materialesCentro'
 import { tinte } from '../mierPetotPiezas'
+import { hormigonado } from './lote'
 
 // Materiales de los muros de la zona este: ladrillo visto, revoque sin pintar,
 // adobe, bloque y revoque pintado, como se ven en las panorámicas de 2015. Todo
@@ -114,7 +115,7 @@ export function medianera(g, derecha, desde, { dz, corte = 0, h, c, mat }) {
   if (h - desde < (isPhone() ? 1.4 : .5) || dz < 1) return
   const { W } = g, e = derecha ? g.plano(W, -.02, W - corte, -dz) : g.plano(corte, -dz, 0, -.02)
   const L = e.W, m = (desde + h) / 2, a = h - desde
-  if (mat !== 'ladrillo') return pared(e, mat, 0, desde, h, L, c, .02)
+  if (mat !== 'ladrillo') return mat === 'pintura' && !isPhone() && L > 7 && a > 3.5 ? cuarteles(e, L, desde, h, c) : pared(e, mat, 0, desde, h, L, c, .02)
   // El ladrillo hueco de las medianeras es mayor que el de fachada.
   ladrillos(e, 0, L, desde, h, .022, tonoDe(g, mat), 1.22)
   if (isPhone()) return
@@ -122,11 +123,24 @@ export function medianera(g, derecha, desde, { dz, corte = 0, h, c, mat }) {
   for (let i = 0; i <= n; i++) e.panel(Math.min(L - .14, Math.max(.14, i * L / n)), m, .034, .26, a, gris)
   for (let y = h - .12; y > desde + .2; y -= 2.8) e.panel(L / 2, y, .04, L, .24, tinte(gris, .96))
 }
+// Cuerpo volado de ladrillo: losa de hormigón por debajo y ladrillo también en los costados.
+export function voladizo(g, x0, x1, y0, y1, vuelo) {
+  g.box((x0 + x1) / 2, (y0 + y1) / 2, vuelo / 2, x1 - x0, y1 - y0, vuelo, isPhone() ? 0x9c7d6c : 0xa59c90)
+  if (isPhone()) return
+  for (const e of [g.plano(x1, vuelo, x1, 0), g.plano(x0, 0, x0, vuelo)]) ladrillos(e, 0, e.W, y0, y1, .008, tonoDe(g, 'ladrillo'))
+}
+// Medianera grande revocada: la estructura se marca y cada paño envejece por su cuenta.
+function cuarteles(e, L, y0, y1, c) {
+  const r = azarDe(e, 5), n = Math.round(L / 4.4), m = Math.max(1, Math.round((y1 - y0) / 3.1)), b = L / n, h = (y1 - y0) / m
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) pared(e, 'pintura', i * b, y0 + j * h, y0 + (j + 1) * h, b, tinte(c, .96 + r() * .06), .02)
+  for (let i = 0; i <= n; i++) e.panel(Math.min(L - .15, Math.max(.15, i * b)), (y0 + y1) / 2, .036, .3, y1 - y0, tinte(c, .93))
+  for (let j = 1; j <= m; j++) e.panel(L / 2, y0 + j * h - .12, .042, L, .24, tinte(c, .95))
+}
 // Medianeras de un predio según lo que levantan sus vecinos (`vec`: izquierda y derecha).
 export function costados(g, c) {
   const { p, w, H } = g, { dz, inicio, fin } = medianeras(w), [vi, vd] = p.vec ?? [0, 0]
   const vieja = H < 4.4, k = (w.seed >>> 7) % 5
-  const mat = c === LAD || c === 0xab8574 ? k ? 'ladrillo' : 'cemento' : vieja && c === 0xa98f72 ? k < 3 ? 'adobe' : 'barro' : 'pintura'
+  const mat = c === LAD || c === hormigonado ? k || H > 7 ? 'ladrillo' : 'cemento' : vieja && c === 0xa98f72 ? k < 3 ? 'adobe' : 'barro' : 'pintura'
   const tono = mat === 'cemento' ? 0xa79f92 : mat === 'barro' ? 0xa98f72 : c
   medianera(g, false, Math.max(0, vi - .35), { dz, corte: fin, h: H, c: tono, mat })
   medianera(g, true, Math.max(0, vd - .35), { dz, corte: inicio, h: H, c: tono, mat })
