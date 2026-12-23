@@ -7,6 +7,17 @@ const tint = new T.Color()
 const { sin, cos, PI, hypot } = Math
 const sides = [-1, 1]
 
+// Vidrios y vitrinas: cada hueco toma su propio trozo de la muestra, a veces
+// del revés, para que dos ventanas vecinas no repitan el mismo reflejo ni los
+// mismos estantes. En un hueco angosto se recorta en vez de apretar el género.
+const POR_HUECO = new Set(['cristal','visillo','cortina','oficina','verde','espejo',
+  'libros','botica','telas','ropa','abarrotes','celulares','gastronomia','optica',
+  'frutas','zapatos','ferreteria','repuestos','afiches'])
+const suerte = (x, y, z) => {
+  const t = sin(x * 12.9898 + y * 37.719 + z * 78.233) * 43758.5453
+  return t - Math.floor(t)
+}
+
 // Coordenadas de alzado en metros. x=0 a la izquierda al mirar desde la
 // calle. d positivo sobresale hacia la acera. Se acumula en las mismas
 // mallas de cada celda, sin objetos de escena por ventana o por letra.
@@ -26,8 +37,39 @@ export function alzado(w, models, paint, signs, text) {
   const quad = (a, b, c, d, col) => models.quad(pt(...a), pt(...b), pt(...c), pt(...d), tint.set(col))
   const panel = (a, y, d, width, h, col, tile) => {
     const l = a - width / 2, r = a + width / 2, lo = y - h / 2, hi = y + h / 2
-    const out = tile ? paint : models
-    out.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(col), ...(tile ? swatches[tile] : []))
+    if (!tile) return models.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(col))
+    let [u0, u1, v0, v1] = swatches[tile]
+    let n = 1
+    if (POR_HUECO.has(tile)) {
+      const [X, , Z] = pt(a, y, 0), k = suerte(X, y, Z), forma = width / h
+      if (tile === 'afiches') {
+        // Los carteles conservan su tamaño: un tablero chico enseña menos, y
+        // una revista o un aviso suelto toma uno solo de la cuadrícula.
+        const U = u1 - u0, V = v1 - v0
+        if (width < .75 && h < 1) {
+          const fila = Math.floor(k * 3.99), x = 58 - (fila % 2) * 26 + 74 * Math.floor(k * 41 % 4)
+          u0 += U * Math.min(x, 318) / 384
+          u1 = u0 + U * 60 / 384
+          v1 -= V * Math.max(4, 92 * fila - 8) / 384
+          v0 = v1 - V * 80 / 384
+        } else {
+          const b = U * Math.min(1, width / 1.9), t = V * Math.min(1, h / 1.9)
+          u0 += (U - b) * k
+          v0 += (V - t) * (k * 13 % 1)
+          u1 = u0 + b
+          v1 = v0 + t
+        }
+      } else if (forma < .75) {
+        const parte = (u1 - u0) * Math.max(.34, forma / .85)
+        u0 += (u1 - u0 - parte) * k
+        u1 = u0 + parte
+      } else if (forma > 2.3) n = Math.min(4, Math.round(forma / 1.4))
+      if (k * 7 % 1 > .5) [u0, u1] = [u1, u0]
+    }
+    for (let i = 0; i < n; i++) {
+      const L = l + width * i / n, R = l + width * (i + 1) / n, giro = i % 2
+      paint.quad(pt(L, lo, d), pt(R, lo, d), pt(R, hi, d), pt(L, hi, d), tint.set(col), giro ? u1 : u0, giro ? u0 : u1, v0, v1)
+    }
   }
   // Paño con la muestra repetida a un tamaño fijo en metros. La trama
   // sigue el origen del alzado, de modo que las hiladas continúan de un
@@ -123,5 +165,5 @@ export function alzado(w, models, paint, signs, text) {
       }
     }
   }
-  return { W,H,w,p:w.front,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
+  return { W,H,w,p:w.front,paint,models,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
 }
