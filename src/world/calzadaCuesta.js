@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { altitude } from './grade'
+import { firmesLadera } from './oeste/caminosLadera'
 import { aceraCuesta, anchoBanda, bandaCasas, baseCuesta, lomo, nivelCuesta, seccionCuesta, seccionesCuesta } from './pisoCuesta'
 
 // La malla y la cámara interpolan los mismos quiebros. Al partir
@@ -35,10 +36,15 @@ export function calzadaCuesta(){
     uv.push((X+2400)/3600,1-(Z+1100)/3600)
     if(i&&j)indices.push(k-n-1,k-1,k-n,k-1,k,k-n)
   }))
+  const cuesta=p.length
+  firmesLadera(p,uv,indices)
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geo.setIndex(indices)
   geo.computeVertexNormals()
+  // Los caminos de la ladera miran al cielo, como el resto del suelo.
+  const {normal}=geo.attributes
+  for(let k=cuesta/3;k<normal.count;k++)normal.setXYZ(k,0,1,0)
   return geo
 }

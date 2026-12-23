@@ -2,8 +2,8 @@ import data from '../startBlocks'
 
 // Caminos cerrados de la ladera: pasan por el cerro, sin manzanas al lado.
 // Ancho y firme leídos en la imagen de satélite de 2026.
-const tierra = { col: 0xb9a07b, talud: 0x94795a }, hormigon = { col: 0xb3ada1, talud: 0x8f8577, muro: true }
-const asfalto = { col: 0x77736d, borde: 0xb1aa9d, talud: 0x8c8172, muro: true }, losa = { col: 0x9a9386, borde: 0xb7ae9e, talud: 0x8f8372, muro: true }
+const tierra = { talud: 0x94795a }, hormigon = { talud: 0x8f8577, muro: true }
+const asfalto = { borde: 0xb1aa9d, talud: 0x8c8172, muro: true }, losa = { borde: 0xb7ae9e, talud: 0x8f8372, muro: true }
 const vistos = {
   '-1926,882': [6.4, tierra], '-1466,372': [7, hormigon], '-1851,998': [4, tierra], '-1718,1488': [7, losa],
   'Av. Panamericana': [8.4, asfalto], 'Av. Panorámica': [7.6, losa], 'Av. del Minero': [7.6, losa], Baptista: [8, losa],

@@ -28,9 +28,34 @@ function perfil({ ancho, firme, puntos }) {
   return P
 }
 
+let perfiles
+const conPerfil = () => (perfiles ??= caminos.map((camino) => ({ ...camino, P: perfil(camino) })))
+const rodadura = ({ ancho, firme }) => ancho / 2 - (firme.borde ? 1.1 : 0)
+
+// Por donde se pisa: se añade a una malla con el material del suelo, que pone el dibujo
+// de cada firme según la tabla de pisos/ciudad.js.
+export function firmesLadera(p, uv, indices) {
+  for (const camino of conPerfil()) {
+    const { P } = camino, r = rodadura(camino)
+    let n = -1
+    P.forEach((a, k) => {
+      if (!a.visto) return (n = -1)
+      const m = p.length / 3
+      for (const w of [-r, 0, r]) {
+        const x = a.x + a.u * w, z = a.z + a.v * w
+        p.push(x, a.y - altitude(x, z), z)
+        uv.push((x + 2400) / 3600, 1 - (z + 1100) / 3600)
+      }
+      if (n >= 0) for (const j of [0, 1]) indices.push(n + j, n + j + 1, m + j, n + j + 1, m + j + 1, m + j)
+      n = m
+    })
+  }
+}
+
+// Los bordillos, los muros y los taludes que lo sostienen.
 export function caminosLadera(conjunto) {
-  for (const camino of caminos) {
-    const P = perfil(camino), { ancho, firme } = camino, m = ancho / 2
+  for (const camino of conPerfil()) {
+    const { P, ancho, firme } = camino, m = ancho / 2, r = rodadura(camino)
     for (let i = 0; i < P.length - 1; i += 10) {
       const tramo = P.slice(i, i + 11)
       if (!tramo.some((p, k) => k && p.visto && tramo[k - 1].visto)) continue
@@ -40,10 +65,6 @@ export function caminosLadera(conjunto) {
         for (let k = 1; k < tramo.length; k++) {
           const a = tramo[k - 1], b = tramo[k]
           if (!a.visto || !b.visto) continue
-          // La cinta se parte a lo ancho para posarse bien en la malla.
-          const r = firme.borde ? m - 1.1 : m
-          paño(en(a, -r, a.y), en(a, 0, a.y), en(b, 0, b.y), en(b, -r, b.y), firme.col)
-          paño(en(a, 0, a.y), en(a, r, a.y), en(b, r, b.y), en(b, 0, b.y), firme.col)
           for (const s of [-1, 1]) {
             const cara = (p, q, w, W, dy, DY, col) => s > 0
               ? paño(en(p, w, dy[0]), en(p, W, DY[0]), en(q, W, DY[1]), en(q, w, dy[1]), col)
