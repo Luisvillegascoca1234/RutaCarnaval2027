@@ -92,7 +92,12 @@ function conCruces(roads) {
     for (const [i, , q] of l.sort((a, b) => b[0] - a[0] || b[1] - a[1])) if (!p.includes(q)) p.splice(i, 0, q)
     vias[r][2] = p
   }
-  return vias
+  // Las vueltas sin nombre son el contorno de una plaza o un estacionamiento, no una calle.
+  return vias.filter(([nombre, , p]) => {
+    if (nombre) return true
+    const largo = p.reduce((t, q, i) => t + (i ? hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0)
+    return hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) > 0.4 * largo
+  })
 }
 
 let hecha = null
