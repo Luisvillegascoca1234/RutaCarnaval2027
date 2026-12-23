@@ -122,11 +122,21 @@ Referencias: [La casa amarilla de los dos portones](https://www.google.com/maps/
 
 ### Av. Sargento Flores, el regimiento y el Hospital Obrero
 
-**Observado.** Las casas entre Vásquez y La Paz, el parterre, la verja y la torre del hospital,
-su cerco de piedra calada y el muro pintado del regimiento.
+**Observado.** Las casas entre Vásquez y La Paz, el parterre, la portada y torre del Hospital
+Obrero Nº 4 (CNS) con su marquesina, rótulo y accesos de ambulancias sobre La Paz, su cerco de
+piedra sillar calada en Sargento Flores y Lira, el acceso al Hospital Materno Infantil sobre
+Belzu, y el muro camuflado, verja con pilastras, pórtico, edificio de Comando, torreón esquinero
+y coliseo del Regimiento de Artillería RA-1 «Eliodoro Camacho». La planta real de pabellones,
+cubiertas (techo azul, planchas translúcidas amarillas y techos verdes CNS del hospital; claustro
+de teja naranja, techo rojo carmesí del Comando, viviendas, canchas, galpón celeste-blanco y
+edificio azul en U del cuartel), patios, estacionamiento y suelos diferenciados se tomaron de la
+imagen satelital reciente (Esri del 21-06-2025 y Bing) y de las fotografías aéreas de Mapillary
+del 19 y 20-07-2025.
 
-**Estimado.** Las traseras de los dos recintos y la mayoría de sus pabellones, la cancha y los
-eucaliptos. Se conocen por el satélite y por lo que asoma sobre los muros.
+**Estimado.** La distribución interior de vanos de las caras no visibles desde la calle, las
+alturas exactas de los pabellones interiores más alejados del perímetro y la carpintería menuda de
+las viviendas del barrio militar se dedujeron de las cubiertas, sombras y del criterio de los
+frentes observados.
 
 Referencias: [Muros azules y crema de la esquina de La Paz](https://www.google.com/maps/@?api=1&map_action=pano&pano=Bv-BHe6mO8C45IrrlsLAwQ&heading=321&pitch=10) · [El muro rojo y las casas del parterre](https://www.google.com/maps/@?api=1&map_action=pano&pano=ln9hNB2223uGRNgsn80tww&heading=53&pitch=10) · [La tienda verde antes de Vásquez](https://www.google.com/maps/@?api=1&map_action=pano&pano=OWANaKPb1LeTstYQYqXfqg&heading=321&pitch=10) · [El portón verde del Hospital Obrero](https://www.google.com/maps/@?api=1&map_action=pano&pano=Hu_srWfhCxIbhvQ1ihBUjw&heading=143&pitch=10) · [El muro de piedra del hospital](https://www.google.com/maps/@?api=1&map_action=pano&pano=1I1bbyovGKoTwwsM2TFQkw&heading=235&pitch=10).
 

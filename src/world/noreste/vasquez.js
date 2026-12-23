@@ -94,10 +94,13 @@ export const vasquezNe = [
       110 5.4 P#d8c4a0 | rc#b0685a *
       121 3.2 A | rt *
       127.3 3.3 A#b89c7c | rt#5a7a9a q125.8:1x2.1#c8565a z.4`, { sinEje: true })),
-  // Entrada del hospital por Belzu: pabellón blanco y verde y muro del vecino.
+  // Entrada del Hospital Materno Infantil (CNS) por Belzu: pabellón blanco con
+  // bandas verdes tras reja sobre zócalo de piedra, portón verde con pilares y vecino.
   ...cuadra('ACCESO AL HOSPITAL', 'BELZU', 'FONDO',
     der(-614.26, 134.74, `
-      28 4.2 C#a89c88 | > 14-27:3:6:P#dcd4c0:2
+      18 2.6 J#262a2c | z1.1#8f8878p k5,11,17#9a9486 > 1-17.5:3:10:P#eef0ec:3 i1-17.5:2.9-3.5#2d7a56 i1-17.5:6.1-6.7#2d7a56 i1-17.5:9.2-9.8#2d7a56
+      24.5 3.6 M#26624d | g21.2:5.4x3.3#3a8a48 k18.3,24.2#26624ds
+      28 4.2 C#a89c88 |
       44.1 5.6 P#cba65a | rc#a5705a v32,37,41:1.8x1.2@3.4#e6e4dc`, cerrada),
     der(-616.96, 178.71, '13.3 5.8 L#b5674f | rc#8a4a40 f2.9 v3,6.6,10.2:2x1.3@3.7#e6e4dc v3,6.6,10.2:2x1.3@.9#e6e4dc', cerrada)),
   ...cuadra('PAGADOR', 'SANTA CRUZ', sotomayor,

@@ -348,7 +348,20 @@ function cuadrilateroYComando(conjunto) {
       caja(24, .55, 2, 3.6, .9, 3.6, 0xcfc7b4); caja(24, 1.05, 2, .9, 1.5, .9, 0xdad4c6)
       caja(-24, 1.0, 2, 1.1, 2.0, 1.1, 0x86847c); globo(-24, 2.35, 2, .32, 0x4f493e, .42)
     }
-  }, { entero: true })
+  }, {
+    entero: true,
+    cercano: ({ caja, tubo, globo }) => {
+      // Bancos, farolas bajas y arbustos recortados en el jardín frontal.
+      for (const s of [-32, -16, 16, 32]) {
+        caja(s, .45, -2.4, 1.7, .08, .48, 0x6b4032)
+        caja(s, .76, -2.18, 1.7, .32, .06, 0x6b4032)
+        caja(s, .22, -2.4, 1.3, .44, .32, 0x2c2e30)
+        tubo(s + 4, 1.55, -5.2, .05, 3.1, 0x2b2d2e)
+        globo(s + 4, 3.22, -5.2, .22, 0xe8ece6)
+      }
+      for (const [s, d] of [[-7, -5.8], [7, -5.8], [-7, 5.8], [7, 5.8]]) globo(s, .55, d, .58, 0x426630, .48)
+    },
+  })
 
   // 1g) Cancha de arcilla/tierra roja al norte del pórtico (x -806..-785, z -536..-504).
   conjunto(-796, -520, PI / 2 + G, () => ({ paño, caja }) => {
@@ -398,34 +411,34 @@ function serviciosYFutbol(conjunto) {
   }, { entero: true })
 
   // GRAN CANCHA DE FÚTBOL DE CÉSPED VERDE CON LÍNEAS BLANCAS + PISTA ATLÉTICA ROJA AL NORTE.
-  conjunto(-1031, -454, G, (bloqueo, plantar) => {
-    for (const [s, d, h] of [[35, -36, 11], [36, -14, 12], [35, 10, 11], [34, 34, 10]]) plantar(s, d, h, 'pine')
+  conjunto(-1038, -456, G, (bloqueo, plantar) => {
+    for (const [s, d, h] of [[29, -34, 11], [30, -12, 12], [29, 10, 11], [28, 32, 10]]) plantar(s, d, h, 'pine')
     return ({ paño, caja }) => {
-      // Franjas alternadas de césped verde (5 franjas N-S para seguir la pendiente sin rasgar).
+      // Franjas alternadas de césped verde (5 franjas N-S dentro del bloque oeste sin invadir linderos).
       for (let i = 0; i < 5; i++) {
-        const z0 = -50 + i * 20, z1 = z0 + 20, col = i % 2 ? 0x357434 : cespedVivo
-        paño([-31, .165, z0], [31, .165, z0], [31, .165, z1], [-31, .165, z1], col)
+        const z0 = -45 + i * 18, z1 = z0 + 18, col = i % 2 ? 0x357434 : cespedVivo
+        paño([-26, .165, z0], [26, .165, z0], [26, .165, z1], [-26, .165, z1], col)
       }
       // Líneas reglamentarias blancas: perímetro, medio campo, áreas y círculo central.
       const lin = (x0, z0, x1, z1) => paño([x0, .18, z0], [x1, .18, z0], [x1, .18, z1], [x0, .18, z1], 0xf0f0e8)
-      lin(-29, -47, 29, -46.6); lin(-29, 46.6, 29, 47); lin(-29, -.2, 29, .2)
-      lin(-29, -47, -28.6, 47); lin(28.6, -47, 29, 47)
+      lin(-24, -42.5, 24, -42.1); lin(-24, 42.1, 24, 42.5); lin(-24, -.2, 24, .2)
+      lin(-24, -42.5, -23.6, 42.5); lin(23.6, -42.5, 24, 42.5)
       for (const k of lados) {
-        lin(-15, k * 34, 15, k * 34 + .35)
-        lin(-15, k * 34, -14.65, k * 47); lin(14.65, k * 34, 15, k * 47)
-        lin(-7, k * 42, 7, k * 42 + .35)
+        lin(-13, k * 31, 13, k * 31 + .35)
+        lin(-13, k * 31, -12.65, k * 42.5); lin(12.65, k * 31, 13, k * 42.5)
+        lin(-6, k * 38, 6, k * 38 + .35)
         // Arcos de fútbol blancos.
-        caja(0, 2.45, k * 47.1, 7.3, .14, .14, 0xf2f2ec)
-        for (const u of [-3.65, 3.65]) caja(u, 1.25, k * 47.1, .14, 2.5, .14, 0xf2f2ec)
+        caja(0, 2.45, k * 42.6, 7.0, .14, .14, 0xf2f2ec)
+        for (const u of [-3.5, 3.5]) caja(u, 1.25, k * 42.6, .14, 2.5, .14, 0xf2f2ec)
       }
       // Círculo central aproximado con 16 segmentos.
       for (let i = 0; i < 16; i++) {
         const a0 = i * 2 * PI / 16, a1 = (i + 1) * 2 * PI / 16
-        caja(8.5 * cos((a0 + a1) / 2), .185, 8.5 * sin((a0 + a1) / 2), 3.4, .03, .32, 0xf0f0e8, -(a0 + a1) / 2 + PI / 2)
+        caja(7.6 * cos((a0 + a1) / 2), .185, 7.6 * sin((a0 + a1) / 2), 3.1, .03, .30, 0xf0f0e8, -(a0 + a1) / 2 + PI / 2)
       }
       // Tramo de pista atlética de arcilla roja al norte de la cancha.
-      paño([-32, .16, -68], [30, .16, -68], [30, .16, -54], [-32, .16, -54], 0xc97b58)
-      paño([-22, .168, -68], [18, .168, -68], [18, .168, -59], [-22, .168, -59], 0xcab998)
+      paño([-27, .16, -62], [25, .16, -62], [25, .16, -49], [-27, .16, -49], 0xc97b58)
+      paño([-18, .168, -62], [16, .168, -62], [16, .168, -53], [-18, .168, -53], 0xcab998)
     }
   }, { entero: true })
 }
@@ -603,11 +616,15 @@ function sectorColiseoYAzul(conjunto) {
     return (g) => {
       const p = (x, z) => [x + 965, z + 355], P = (pts) => pts.map((q) => p(...q))
       // Camino interior ancho desde la zona del coliseo hacia el este (conecta al barrio militar).
-      suelo(g, P([[-1040, -398], [-880, -384], [-880, -375], [-1040, -389]]), .15, cemento)
-      // Zona de patio claro alrededor del coliseo y edificio azul.
+      suelo(g, P([[-1038, -390], [-880, -376], [-880, -368], [-1038, -382]]), .15, cemento)
+      // Vereda y acceso claro entre el coliseo y el edificio azul en U.
+      suelo(g, P([[-978, -326], [-902, -315], [-902, -278], [-978, -288]]), .148, 0xc9c2b2)
+      // Zona de patio claro alrededor del coliseo.
       suelo(g, P([[-1042, -354], [-980, -350], [-980, -290], [-1042, -294]]), .145, tierraClara)
       // Pradera seca junto al muro sur entre el edificio azul y la esquina SE.
       suelo(g, P([[-900, -320], [-872, -315], [-872, -264], [-900, -270]]), .148, 0x929468)
+      // Franja arbolada de terreno mixto entre el edificio azul y el camino norte.
+      suelo(g, P([[-982, -382], [-882, -372], [-882, -330], [-982, -340]]), .146, 0xb2a584)
     }
   }, { entero: true })
 
