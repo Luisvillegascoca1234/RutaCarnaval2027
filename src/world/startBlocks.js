@@ -1,4 +1,3 @@
-import { ajustarCochabamba } from './anchosCochabamba'
 import data from './trazaCentro'
 import {bordeOeste,manzanasOeste} from './bordeOeste'
 import { manzanasSur } from './bordeSur'
@@ -11,7 +10,8 @@ import cinturon from './cinturon.json'
 import { manzanasNoreste } from './noreste/trazado'
 import { desplazar } from './anchosMedidos'
 import { ajustarPostel } from './colegiosTrazado'
-import { desplazarSeisAgosto } from './anchosSeisAgosto'
+import { desplazarVillarroel } from './anchosVillarroel'
+import { desplazarZonas } from './anchosZonas'
 import { rematar } from './rematarAceras'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
@@ -92,7 +92,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
     const recorte = anteriores.get(prev)
     if (!type) r = aceraRecova(r, fuente)
     trazo.push([type, r, fuente])
-    const desplazado = ajustarCochabamba(desplazarSeisAgosto(ajustarPostel(desplazar(r, fuente, type), fuente, type), fuente, type), fuente)
+    const desplazado = desplazarZonas(ajustarPostel(desplazar(r, fuente, type), fuente, type), fuente, type)
     const final = aplicarOchavas(desplazado, fuente)
     registrarOriginal(final, originalRing(final) === final ? fuente : originalRing(final))
     if (desplazado !== r) sinAnchos.set(final, () => aplicarOchavas(r, fuente))
@@ -104,7 +104,7 @@ const blocks = ensanchados.map(([type, ...rings], i) => [
 const medir = (ring, type) => {
   const base = ajustarBase(ring, type)
   trazo.push([type, base, ring])
-  const final = desplazar(base, ring, type)
+  const final = desplazarVillarroel(desplazar(base, ring, type), ring, type)
   if (final !== base) {
     registrarOriginal(final, ring)
     sinAnchos.set(final, () => base)

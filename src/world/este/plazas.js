@@ -419,9 +419,9 @@ export const parqueCanchas = (banco) => (_, arbol) => {
 export const centroAceraNorte = [281.86, 252.3, .2569]
 export const aceraNorte = (banco) => () => (g) => {
   const { paño, tubo, globo } = g
-  losas(paño, [[-1.4, 0], [104.6, 0], [103, 3], [.8, 3]], 26, 1, .135, [0xc0c3c2, 0xb8bbba])
-  suelo(paño, [[-1.4, 0], [.8, 3], [-2.6, 1.6], [-3.4, -1.6]], .135, 0xb8bbba)
-  for (const [p, q] of [[[-3.4, -1.6], [-2.6, 1.6]], [[-2.6, 1.6], [.8, 3]], [[.8, 3], [103, 3]]]) { lienzo(paño, p, q, 0, .15, 0xa5a29b); lienzo(paño, q, p, 0, .15, 0xa5a29b) }
+  losas(paño, [[-1.4, 0], [104.6, 0], [103, 1.1], [.8, 1.1]], 26, 1, .135, [0xc0c3c2, 0xb8bbba])
+  suelo(paño, [[-1.4, 0], [.8, 1.1], [-2.6, .6], [-3.4, -1.6]], .135, 0xb8bbba)
+  for (const [p, q] of [[[-3.4, -1.6], [-2.6, .6]], [[-2.6, .6], [.8, 1.1]], [[.8, 1.1], [103, 1.1]]]) { lienzo(paño, p, q, 0, .15, 0xa5a29b); lienzo(paño, q, p, 0, .15, 0xa5a29b) }
   const hexa = (a, b, farol) => {
     const x = [a, a + .8, b - .8, b], o = [0, 1.15, 1.15, 0]
     arriate(g, x.map((s, i) => [s, -1.2 + o[i]]), x.map((s, i) => [s, -1.2 - o[i]]), { h: .42, junta: 0xb3594e, relleno: 0x75634d })

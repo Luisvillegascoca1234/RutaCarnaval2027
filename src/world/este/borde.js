@@ -138,18 +138,16 @@ export function conjuntosBorde(conjunto) {
   // Plazuela de los arriates redondos, continuación de la de enfrente.
   conjunto(400.76, 315.74, .2527, explanada(38.6, 13.8, [[30.4, 4.2, 2.7, 0], [21.6, 5, 2.6, 5], [13, 4.2, 2.7, 0], [6.6, 5, 2.6, 5.2]]))
   conjunto(400.76, 315.74, .2527, (_, arbol) => { arbol(30.6, .6, 5.6, 'bare'); arbol(7.4, .6, 5.8, 'bare'); return (g) => { for (const s of [34.6, 26, 17.4, 8.8]) farolGlobo(g, s, 1.6, 4.3); poste(g, 35.8, .5, 8.4) } })
-  // La avenida sigue con su mediana, cortada en cada transversal.
-  for (const [s, largo] of [[-22, 35], [33, 50], [98, 72], [184, 40]]) conjunto(421.3 + s * .9682, 305.1 + s * .2502, .2529, mediana(largo))
   conjunto(395.08, 799.14, .2742, jardin([[1, -.6], [29, -.6], [30, -4], [9, -26], [7.4, -25.6]], [[8, -6, 5], [18, -5, 5.6], [10, -16, 5]]))
   conjunto(427.26, 681.32, 0, jardin([[1, -.6], [5.6, -15], [8, -15.4], [36, 26], [-11, 59], [-14, 57]], [[4, 6, 5.4], [10, 22, 5], [-4, 34, 5.6], [18, 24, 5]]))
 }
 
 // Coches parados junto al bordillo, con la numeración de grupo que sigue a la de mobiliario.js.
 export function aparcadosBorde(aparcado, n) {
-  for (const [a, b, s, d, tipo, color] of [
-    [[438.63, 325.52], [400.76, 315.74], 12, 4.6, 'wagon', 0xe9e8e2],
-    [[498.96, 341.11], [448.89, 328.18], 14, 3.6, 'wagon', 0xeceae2],
-    [[498.96, 341.11], [448.89, 328.18], 30, 3.6, 'sedan', 0xe6e5df],
+  for (const [a, b, s, d, tipo, color, paralelo] of [
+    [[438.63, 325.52], [400.76, 315.74], 12, 5.0, 'wagon', 0xe9e8e2, true],
+    [[498.96, 341.11], [448.89, 328.18], 14, 5.0, 'wagon', 0xeceae2, true],
+    [[498.96, 341.11], [448.89, 328.18], 30, 5.0, 'sedan', 0xe6e5df, true],
     [[386.07, 370.97], [376.01, 413.7], 24, 3, 'sedan', 0x4a5a6c],
     [[256.42, 876.69], [288.48, 885.14], 19.4, 3, 'sedan', 0xa8323a],
     [[395.61, 526.2], [446.57, 539.38], 28.6, 3.2, 'wagon', 0xa8323a],
@@ -158,6 +156,6 @@ export function aparcadosBorde(aparcado, n) {
     [[223.53, 993.42], [185.41, 1122.29], 45, 1.2, 'wagon', 0xe6e5df],
   ]) {
     const { x, z, giro } = frente(a, b)
-    aparcado(x + s * Math.cos(giro) - d * Math.sin(giro), z + s * Math.sin(giro) + d * Math.cos(giro), -giro, tipo, color, 0x4c6f9e, n++)
+    aparcado(x + s * Math.cos(giro) - d * Math.sin(giro), z + s * Math.sin(giro) + d * Math.cos(giro), paralelo ? Math.PI / 2 - giro : -giro, tipo, color, 0x4c6f9e, n++)
   }
 }

@@ -6,6 +6,7 @@ import { escalinataPresidente } from './escalinataPresidente'
 import { subidasDelCerro } from './gradasCerro'
 import { teatroMendizabal } from './teatroMendizabal'
 import { paseoVillarroel } from './paseoVillarroel'
+import { medianasVillarroel } from './medianasVillarroel'
 import { pasarelaBelzu } from './pasarelaBelzu'
 import { islaPlayaEstacion } from './playaEstacion'
 import { plazaIngavi } from './octubreSurIngavi'
@@ -174,6 +175,7 @@ export function jardinesNorte(cell,disco) {
   teatroMendizabal(conjunto)
   pasarelaBelzu(conjunto)
   paseoVillarroel(conjunto,banco,farol,jardin)
+  medianasVillarroel(conjunto)
   plazaIngavi(conjunto,banco,farol)
   islaPlayaEstacion(conjunto)
   castroPadilla(conjunto, banco)

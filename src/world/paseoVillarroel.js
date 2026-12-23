@@ -166,11 +166,11 @@ function recorrido(banco,farol,jardin) {
       for(const [s,d] of faroles)farol(g,s,d)
       // Pavimento de baldosas, juntas transversales y bordillo.
       for(let i=1;i<75;i+=1.379){
-        const a=i<4?3.201:3.864+i*.022
-        caja(i,.126,-.215,.016,.008,2*a,0x9c8d79)
+        const a=i<4?3.7:4.5+i*.022
+        caja(i,.126,.12,.016,.008,2*a,0x9c8d79)
       }
       for(const k of lados){
-        const d=k<0?-4.36:4.077,e=k<0?-5.78:5.973
+        const d=k<0?-4.82:5.22,e=k<0?-5.92:7.08
         viga([3,.104,d],[73.716,.104,e],.162,0xd5cabb)
       }
       rocalla(g)

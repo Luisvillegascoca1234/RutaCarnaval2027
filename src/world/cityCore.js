@@ -5,6 +5,7 @@ import { limitesLote } from './fondoManzana'
 import { suelosZonas } from './zonas'
 import { muroCochabamba } from './puenteCochabamba'
 import { muroVillarroel } from './distribuidorVillarroel'
+import { pisosMedianasVillarroel } from './medianasVillarroel'
 import { enJardinAnglo } from './predioAnglo'
 import { originalRing } from './lineaMunicipal'
 import { sueloOeste } from './oeste/trazado'
@@ -802,6 +803,24 @@ export function createCityCore(scene, options = {}) {
     }
     for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
   }
+  // Adoquín rosado pequeño en diagonal sobre las medianas del este (reutiliza walkMat).
+  for (const { ring, origin, yaw } of pisosMedianasVillarroel) {
+    const pts = ring.map((p) => new T.Vector2(...p))
+    const triangles = T.ShapeUtils.triangulateShape(pts, [])
+    const n = paving.p.length / 3
+    const ang = yaw + Math.PI / 4
+    const ca = Math.cos(ang)
+    const sa = Math.sin(ang)
+    stone.set(0xd7bdb3)
+    for (const p of pts) {
+      const rx = p.x - origin[0]
+      const rz = p.y - origin[1]
+      paving.p.push(p.x, 0.145, p.y)
+      paving.u.push((rx * ca + rz * sa) / 3.6, (-rx * sa + rz * ca) / 3.6)
+      paving.c.push(stone.r, stone.g, stone.b)
+    }
+    for (const [a, b, c] of triangles) paving.i.push(n + a, n + c, n + b)
+  }
 
   const parcelarFn = centro ? centro.parcelar : basicParcelar
   const deferredEdges = centro ? null : []
@@ -809,13 +828,17 @@ export function createCityCore(scene, options = {}) {
   const chaflanCatedral = seguirMuro([-939.585, 1171])
   for (const [t, ...rings] of data.blocks) {
     if (!t) {
+      const origen = originalRing(rings[0])[0].join()
       if (
         islaEstacion(originalRing(rings[0])) ||
         esFaro(originalRing(rings[0])) ||
-        ['-1423.06,1003.84', '-1402.69,938.84'].includes(originalRing(rings[0])[0].join())
+        ['-1423.06,1003.84', '-1402.69,938.84'].includes(origen)
       )
         continue
-      floor(rings, esPlaza(rings[0]) ? 0.009 : 0.115)
+      const medianaEste =
+        origen === '186.67,240.36' ? pisosMedianasVillarroel[0].ring :
+        origen === '384.52,295.61' ? pisosMedianasVillarroel[1].ring : null
+      if (!medianaEste) floor(rings, esPlaza(rings[0]) ? 0.009 : 0.115)
       for (const ring of rings) {
         if (ring[0][0] === -894.24 && ring[0][1] === 1280.22) {
           // Continuidad de la calle peatonal hasta la isleta y la fuente.
@@ -838,8 +861,9 @@ export function createCityCore(scene, options = {}) {
             stone.set(0xd4c6b4),
           )
         } else {
-          kerb(ring)
-          if (!centro && !progressive) pendingKerbRings.push(ring)
+          const borde = medianaEste || ring
+          kerb(borde)
+          if (!centro && !progressive) pendingKerbRings.push(borde)
         }
       }
       continue
