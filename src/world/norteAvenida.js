@@ -224,6 +224,7 @@ export function illustrate(
     script,
     wash,
     shadow,
+    curvo,
   },
 ) {
   if (id === 90 || id === 91) {
@@ -251,8 +252,6 @@ export function illustrate(
       glass(56, 222, 131, 128, 4, iron, blue, true, true)
       door(319, 218, 68, 0x835448)
     } else {
-      for (let j = 0; j < 748; j++)
-        rect(rand() * 512, rand() * 289 + 223, rand() * 9, rand() * 14, '#683b273a')
       if (id === 94) script(23, 187, 89, 11)
       if (id === 98) door(186, 159, 93, 0x746450, 4, true)
       if (id === 95) glass(25, 194, 82, 88, 3, iron, blue, true, true)
@@ -300,6 +299,8 @@ export function illustrate(
     const bg = [0x708685, 0xcba778, 0x598488][id - 56]
     rect(6, 56, 500, 404, bg)
     masonry(0, 0, 512, 512, 19, 15, true)
+    c.save()
+    c.globalCompositeOperation = 'source-atop'
     for (let i = 0; i < 15; i++) {
       c.beginPath()
       const x = 90 + rand() * 320,
@@ -355,6 +356,8 @@ export function illustrate(
     }
     masonry(0, 0, 512, 512, 15, 14, true)
     c.restore()
+    c.restore()
+    curvo(0, 0, 512, 512)
     const title = ['', 'ORURO', ''][id - 56]
     text(title, 257, 298, 396, 127, 0x343541)
     text(title, 252, 290, 396, 127, 0xe4bf69)
@@ -492,8 +495,6 @@ export function illustrate(
         text('Rossio', 188, 208, 238, 86, snow)
         script(7, 284, 118, 8)
       }
-      for (let i = 0; i < 280; i++)
-        rect(rand() * 512, rand() * 432, rand() * 24, rand() * 10, '#dbc8ac3d')
     }
     rise(0, 0, 512, 16, 0xd5c6b3, 0.202)
   }
