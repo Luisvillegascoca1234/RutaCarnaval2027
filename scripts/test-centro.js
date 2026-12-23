@@ -284,8 +284,9 @@ async function checkCenter({ streets, crossings }) {
       // haber pasado por la cuadra elegida.
       if (street && left >= 0 && left < d) {
         const medio = point(start, end, left / d), via = streetName(...medio)
-        // En el centro de un cruce valen los nombres de las dos calles.
-        if (streetKey(via) !== streetKey(street) && !cruza(street, medio)) {
+        // En el centro de un cruce valen los nombres de las dos calles, y un paso a
+        // desnivel es la propia avenida que lo lleva en medio.
+        if (!streetKey(via).endsWith(streetKey(street)) && !cruza(street, medio)) {
           issues.push('Desvío de ' + id + ' por ' + via + ' desde ' + a)
           return
         }

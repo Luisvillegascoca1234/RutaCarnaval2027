@@ -165,7 +165,7 @@ try {
     if (l.tipo !== 1 || l.r.patio || l.L < 3) continue
     for (const s of paradas(l)) {
       const { a, x, z } = parada(l, s), h = rayo(mapas[0], x, z, a.uz, -a.ux, 7)
-      if (h && h.a.ux * a.ux + h.a.uz * a.uz > 0.94) ec(en(h.a.lado, h.a.s0 + h.s), valor(l, s), 0.3)
+      if (h && h.a.ux * a.ux + h.a.uz * a.uz > 0.94) ec(en(h.a.lado, h.a.s0 + h.s), valor(l, s), 0.17)
     }
   }
   for (const l of lados) {
