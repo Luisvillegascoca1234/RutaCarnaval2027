@@ -1,4 +1,4 @@
-import { PIEDRA, Tinta, rojoMarcado } from '../materia'
+import * as T from 'three'
 import { random } from '../path'
 import { isPhone } from '../gpuMemory'
 import { medianeras } from '../medianeras'
@@ -11,7 +11,7 @@ import { hormigonado } from './lote'
 // sale de las celdas del atlas común: una misma celda repetida con la misma medida
 // casa con lo que tiene debajo, y otro tono encima se lee como mancha o remiendo.
 export const LAD = 0xb5745d
-const tono = new Tinta()
+const tono = new T.Color()
 const hormigon = 0xaea89d
 // El adobe y el bloque tiñen la celda clara de piedra. Los de ladrillo van sobre la suya,
 // terrosa, y sólo la templan un poco de casa en casa.
@@ -160,7 +160,7 @@ export function retal(g, puntos, c, tile, sw, sh, ox, oy) {
     paint.u[n + i * 2] = u0 + (u1 - u0) * Math.min(1, Math.max(0, (x - ox) / sw))
     paint.u[n + i * 2 + 1] = v0 + (v1 - v0) * Math.min(1, Math.max(0, (y - oy) / sh))
   })
-  if (c[0] != null) cuatro.forEach((i) => { tono.set(c[i]); paint.c[k + i * 3] = rojoMarcado(tono); paint.c[k + i * 3 + 1] = tono.g; paint.c[k + i * 3 + 2] = tono.b })
+  if (c[0] != null) cuatro.forEach((i) => { tono.set(c[i]); paint.c[k + i * 3] = tono.r; paint.c[k + i * 3 + 1] = tono.g; paint.c[k + i * 3 + 2] = tono.b })
 }
 // Franja de borde irregular entre dos perfiles. `x0` cae en un múltiplo del paso, así
 // que ninguna columna cruza el borde de la celda y la trama casa con la del muro.
@@ -213,10 +213,10 @@ export function mamposteria(g, detalle, x0, x1, y0, y1, d, tipo = 'canto', c = t
 // Una piedra: cuatro esquinas, grano al azar y la cara algo más clara por arriba, que abulta.
 function sillar(g, r, p, d, c) {
   const { paint, pt } = g, [u0, u1, v0, v1] = swatches.estuco, u = u0 + (u1 - u0) * r() * .7, v = v0 + (v1 - v0) * r() * .7, k = paint.c?.length
-  paint.quad(...p.map(([x, y]) => pt(x, y, d)), tono.set(PIEDRA | tinte(c, .84)), u, u + (u1 - u0) * .28, v, v + (v1 - v0) * .28)
+  paint.quad(...p.map(([x, y]) => pt(x, y, d)), tono.set(tinte(c, .84)), u, u + (u1 - u0) * .28, v, v + (v1 - v0) * .28)
   if (k == null) return
-  tono.set(PIEDRA | tinte(c, 1.06))
-  for (const h of [2, 3]) { paint.c[k + h * 3] = rojoMarcado(tono); paint.c[k + h * 3 + 1] = tono.g; paint.c[k + h * 3 + 2] = tono.b }
+  tono.set(tinte(c, 1.06))
+  for (const h of [2, 3]) { paint.c[k + h * 3] = tono.r; paint.c[k + h * 3 + 1] = tono.g; paint.c[k + h * 3 + 2] = tono.b }
 }
 // Laja: piezas poligonales que comparten vértices descolocados, con la junta honda entre ellas.
 function losetas(g, r, x0, x1, y0, y1, d, tonos) {

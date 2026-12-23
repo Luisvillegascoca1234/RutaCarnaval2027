@@ -1,5 +1,5 @@
+import * as T from 'three'
 import { isPhone } from '../gpuMemory'
-import { CHAPA, Tinta, rojoMarcado } from '../materia'
 import { medianeras } from '../medianeras'
 import { swatches } from '../materialesCentro'
 import { tinte } from '../mierPetotPiezas'
@@ -7,7 +7,7 @@ import { azarDe, mezcla } from './muros'
 
 // Calamina de los techos de la zona este, plancha a plancha: unas brillan, otras
 // están mates y alguna se ha oxidado. Sólo en el nivel cercano, sobre el faldón liso.
-const tono = new Tinta(), oxido = 0x8a5638, alza = .022
+const tono = new T.Color(), oxido = 0x8a5638, alza = .022
 // Un faldón: `en(s, t)` da el punto a s metros por el alero y t metros por la pendiente.
 function planchas(g, r, en, L, largo, c, onda) {
   const { paint, pt } = g, [u0, u1, v0, v1] = swatches.metal, grande = isPhone()
@@ -17,11 +17,11 @@ function planchas(g, r, en, L, largo, c, onda) {
     for (let j = 0; j < m; j++) {
       const k = r(), viejo = k < .16 ? .35 + r() * .4 : k < .4 ? .12 : 0, col = mezcla(tinte(c, Math.min(1, banda * (.84 + r() * .2))), oxido, viejo)
       const a = i * L / n, b = (i + 1) * L / n, p = j * largo / m, q = (j + 1) * largo / m, u = u0 + (u1 - u0) * r() * (1 - vano), w = u + (u1 - u0) * vano, z = paint.c?.length
-      paint.quad(...[[a, p], [b, p], [b, q], [a, q]].map(([s, t]) => pt(...en(s, t, alza))), tono.set(CHAPA | col), u, w, v0 + (v1 - v0) * .22, v0 + (v1 - v0) * .86)
+      paint.quad(...[[a, p], [b, p], [b, q], [a, q]].map(([s, t]) => pt(...en(s, t, alza))), tono.set(col), u, w, v0 + (v1 - v0) * .22, v0 + (v1 - v0) * .86)
       // La plancha de arriba solapa a la de abajo: bajo el solape queda polvo y sombra.
       if (z == null) continue
-      tono.set(CHAPA | tinte(mezcla(col, oxido, .14), .74))
-      for (const h of [2, 3]) { paint.c[z + h * 3] = rojoMarcado(tono); paint.c[z + h * 3 + 1] = tono.g; paint.c[z + h * 3 + 2] = tono.b }
+      tono.set(tinte(mezcla(col, oxido, .14), .74))
+      for (const h of [2, 3]) { paint.c[z + h * 3] = tono.r; paint.c[z + h * 3 + 1] = tono.g; paint.c[z + h * 3 + 2] = tono.b }
     }
   }
 }

@@ -178,12 +178,15 @@ export function rotulosJardin(escribir) {
 // Explanada norte de la terminal: arriates de hierba seca con verja crema, el quiosco azul
 // de chapa con su toldo, el blanco y verde de Raika, una valla en blanco y el alumbrado.
 export const centroExplanada = [104, 245, 0]
+// Contorno del mapa: su baldosa pequeña queda bajo las losas de hormigón de las fotos.
+export const contornoExplanada = [[153.63, 269.32], [157.32, 255.98], [153.34, 247.76], [65.97, 224.78], [62.28, 225.91], [60.01, 228.18], [55.19, 244.64], [73.91, 249.17], [100.58, 250.31], [124.97, 256.55], [127.24, 254.85], [134.9, 259.67], [140.58, 266.48]].map(([x, z]) => [x - centroExplanada[0], z - centroExplanada[1]])
 export const explanadaTerminal = (obstaculo) => {
   const globos = [[-31.6, -9.7], [-15.8, -4], [-4, -4.7], [15, 2], [29.4, 7.3], [50, 12.8]], dobles = [[-32.8, -.4], [-10.3, -3.8], [21.1, 4.2], [41.1, 18.6]]
   for (const [s, d] of [...globos, ...dobles]) obstaculo(s, d, .3)
   for (const [s, d, r] of [[40, 13.8, 1.7], [43.4, 14.4, 1.3], [-34.5, -12.5, 1.3], [-34.6, .8, 3.4], [31, 17, 3], [36.4, 19.6, 4], [42, 20.6, 4], [-18.4, -1.4, 1.2], [-20.6, .8, 1.2], [-22.8, 3, 1.2], [-25, 5.2, 1.2]]) obstaculo(s, d, r)
   return (g) => {
     const { caja, tubo, paño, globo } = g, crema = 0xe3dcc0, seco = 0x9a9160
+    for (const t of ShapeUtils.triangulateShape(contornoExplanada.map((p) => new Vector2(...p)), [])) suelo(paño, t.map((i) => contornoExplanada[i]), .137, 0xaaa49d)
     arriate(g, [[27, 13], [35, 14.6], [45, 17]], [[29.5, 21], [36, 24], [43.5, 26]], { h: .28, muro: 0xa9a498, relleno: seco, barra: crema, y1: 1.15, paso: .26 })
     arriate(g, [[-38, -3.5], [-34, -3], [-29.5, -2]], [[-37.5, 3.6], [-36, 4.4], [-34.5, 5]], { h: .24, muro: 0xa9a498, relleno: 0x917f60 })
     arriate(g, [[-27.5, 6.5], [-22, 1.2], [-17, -4]], [[-26.5, 7.3], [-20.6, 2.8], [-15.6, 0]], { h: .28, muro: 0xa9a498, relleno: seco, barra: crema, y1: 1.15, paso: .26 })

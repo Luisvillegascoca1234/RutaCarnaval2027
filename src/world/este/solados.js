@@ -1,13 +1,16 @@
 // Juntas, grietas y losas rehechas de los pisos de plazas y explanadas de la zona este. Sólo
 // existen a unos pasos: cada trozo de piso es un conjunto con nivel «menudo» propio.
 import { isPhone } from '../gpuMemory'
+import { MOLDURA } from '../materia'
 import { random } from '../path'
 import { tinte } from '../mierPetotPiezas'
 import { plataformaTerminal } from './isletas'
 import { centroRecinto } from './piezas'
-import { centroAceraNorte, centroJardin, centroLeon, centroMediana, centroReloj, centroTerrazas, plazuelaAroma } from './plazas'
+import { centroAceraNorte, centroExplanada, centroJardin, centroLeon, centroMediana, centroReloj, centroTerrazas, contornoExplanada, plazuelaAroma } from './plazas'
 
-// El desgaste oscurece los pisos de base; lo menudo lleva otro acabado y se iguala aquí.
+// El desgaste oscurece los pisos de base; lo menudo lleva otro acabado y se iguala aquí. Sin
+// marca saldría con trama de tela: el grano de la moldura es el del mortero alisado. Sólo la
+// caja conserva la marca, así que la losa rehecha es una caja de un centímetro.
 const IGUALA = .84
 const TROZO = 14, { cos, sin, floor, ceil, max, min, hypot } = Math
 const dentro = (P, [s, d]) => P.reduce((q, [a, b], i) => { const [c, e] = P[(i + 1) % P.length]; return (b > d) !== (e > d) && s < (c - a) * (d - b) / (e - b) + a ? !q : q }, false)
@@ -22,7 +25,7 @@ function tramos(P, k, t, lo, hi) {
 }
 
 // Losas de hormigón de `paso` metros: junta honda, alguna rehecha en otro tono y grietas.
-function losasHormigon({ paño }, r, P, [s0, d0, s1, d1], y, paso, tono) {
+function losasHormigon({ paño, caja }, r, P, [s0, d0, s1, d1], y, paso, tono) {
   const movil = isPhone(), junta = tinte(tono, .66), linea = (a, b, w, c, e) => {
     const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = -(b[1] - a[1]) / l * w / 2, v = (b[0] - a[0]) / l * w / 2
     paño([a[0] - u, e, a[1] - v], [b[0] - u, e, b[1] - v], [b[0] + u, e, b[1] + v], [a[0] + u, e, a[1] + v], c)
@@ -32,7 +35,7 @@ function losasHormigon({ paño }, r, P, [s0, d0, s1, d1], y, paso, tono) {
   for (let i = ceil(s0 / paso); i * paso < s1; i++) for (let j = ceil(d0 / paso); j * paso < d1; j++) {
     const a = i * paso, b = j * paso, k = r(), esquinas = [[a, b], [a + paso, b], [a + paso, b + paso], [a, b + paso]]
     if (!esquinas.every((q) => dentro(P, q))) continue
-    if (k < .3) paño(...esquinas.reverse().map(([s, d]) => [s, y + .007, d]), tinte(tono, IGUALA * (k < .14 ? .94 : k < .24 ? .97 : 1.03)))
+    if (k < .3) caja(a + paso / 2, y + .002, b + paso / 2, paso, .01, paso, MOLDURA | tinte(tono, IGUALA * (k < .14 ? .98 : k < .24 ? 1.03 : 1.09)))
     if (movil || k < .62) continue
     // Grieta: parte la losa de una junta a otra con un quiebro cada medio metro.
     const n = 5, va = r() < .5, e0 = .2 + r() * .6, e1 = .2 + r() * .6
@@ -74,6 +77,7 @@ const pisos = [
   [centroLeon, [[0, -1.2], [1.4, -2.3], [53, -2.3], [56.6, -1.4], [57.9, 0], [56.6, 1.4], [53, 2.3], [1.4, 2.3], [0, 1.2]], .17, 0xb3b6b5, 2.3],
   [centroJardin, plataformaTerminal.map(([x, z]) => [x - centroJardin[0], z - centroJardin[1]]), .15, 0xadb0af, 3.1],
   [centroJardin, plazuelaAroma, .172, 0xb2b5b4, 2.7],
+  [centroExplanada, contornoExplanada, .137, 0xaaa49d, 3.2],
   [centroAceraNorte, [[-1.4, 0], [104.6, 0], [103, 1.1], [.8, 1.1]], .135, 0xbcbfbe, 1.1],
   [centroRecinto, [[0, 0], [137.8, 0], [137.8, 113.6], [0, 113.6]], .16, 0xafa99e, 3.05, 0, 1],
   franja(185.43, 258.55, .2419, 94.69, 11.8, .166),
@@ -88,7 +92,7 @@ export function soladosEste(conjunto) {
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
       const a = s0 + i * w, b = d0 + j * h, c = [a + w / 2, b + h / 2]
       if (![0, .25, .5, .75, 1].some((u) => [0, .5, 1].some((v) => dentro(P, [a + u * w * .98 + .01, b + v * h * .98 + .01])))) continue
-      const mover = (g) => ({ paño: (...q) => g.paño(...q.slice(0, 4).map(([u, e, v]) => [u - c[0], e, v - c[1]]), q[4]) })
+      const mover = (g) => ({ caja: (s, e, d, ...q) => g.caja(s - c[0], e, d - c[1], ...q), paño: (...q) => g.paño(...q.slice(0, 4).map(([u, e, v]) => [u - c[0], e, v - c[1]]), q[4]) })
       conjunto(x + c[0] * cos(giro) - c[1] * sin(giro), z + c[0] * sin(giro) + c[1] * cos(giro), giro, () => () => {}, {
         menudo: (g) => (hex ? adoquin : losasHormigon)(mover(g), random(((x * 31 + z * 7 + i * 131 + j * 977) | 0) ^ 0x3b1), P, [a, b, a + w, b + h], y, paso, tono),
       })
