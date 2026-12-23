@@ -1587,7 +1587,7 @@ export function createCityCore(scene, options = {}) {
       const { meter, dist } = nearest(x, z)
       if (meter > 1503 && meter < 1594) {
         const p = sample(meter)
-        if (dist > (z < p.z ? 8.94 : 4.05) && dist < 13) return true
+        if (dist > (z < p.z ? 5.3 : 3.8) && dist < 13) return true
       }
     }
     for (const b of buildings) {
