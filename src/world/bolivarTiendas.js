@@ -71,7 +71,7 @@ export function montarSueltas(m, W, pon) {
 
 // pon(puntos, uv, color): cuatro esquinas en metros locales (x a la izquierda,
 // y hacia arriba, d hacia la calle), en el orden abajo-izquierda y antihorario.
-function piezas(pon) {
+export function piezas(pon) {
   function pano(s, x, y, d, b, h, tinte = 0xffffff, { u = [0, 1], v = [0, 1], espejo = false } = {}) {
     const [cx, cy, cw, ch] = celdas[s], q = 1.6
     let [a, c] = [cx + q + (cw - 2 * q) * u[0], cx + q + (cw - 2 * q) * u[1]]

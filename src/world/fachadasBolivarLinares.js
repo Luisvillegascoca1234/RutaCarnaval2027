@@ -51,7 +51,7 @@ function galeriaPetotBolO(g,detalle){
       const s=g.plano(...muro[1],...muro[2])
       s.mosaico(s.W/2,.5,.02,s.W,1,0xa9a79c,'piedra',.8,.4)
       s.box(s.W/2,H+.35,-.3,1.3,.7,.2,blanco)
-      for(const [a,b] of [[4.6,1.4],[6.2,.9],[8.6,.6]])mancha(g,a,3.5,b*1.3,.8,0x8f8d86,v+.012)
+      for(const [a,b] of [[4.6,1.4],[6.2,.9],[8.6,.6]])mancha(g,a,3.5,b*1.1,.7,0xa5a198,v+.012)
     }else{
       volumen(g,c,W,-.02,-4,0,H,blanco)
       box(W/2+1,H+.02,-2,W-2,.1,4,0xcfcabd)

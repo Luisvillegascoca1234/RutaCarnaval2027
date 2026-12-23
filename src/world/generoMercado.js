@@ -8,6 +8,7 @@ import { isPhone } from './gpuMemory'
 import { HIERRO, MADERA, TELA, Tinta, coloresConMateria, de, rojoMarcado } from './materia'
 import { balde, bolsa, botella, carton, estuche, golosinas, lata, refrescos, ristra } from './generoCalle'
 import { cajon, costal, frutas, pantalon, pollera } from './surtidoTiendas'
+import { prenda } from './prendas'
 
 const { sin, cos, PI, floor, max, min, round } = Math
 const lados = [-1, 1], fino = !isPhone()
@@ -24,7 +25,7 @@ export function tinte(c, f) {
   for (const s of [16, 8, 0]) r += min(255, round(((c >> s) & 255) * f)) << s
   return r
 }
-const ropa = de(TELA, [0x8f2b46, 0x2f4c78, 0xb9a27e, 0x33716f, 0x6b3a78, 0xece6d9, 0x24262d, 0xc5492f, 0x5f86a8, 0xd9a24a, 0xd27c90, 0x3f6d59])
+const ropa = de(TELA, [0xa92f4c, 0x35598f, 0xcdb68e, 0x2f8a83, 0x7d4391, 0xece6d9, 0x2b2e38, 0xd6532f, 0x6d9ac2, 0xe3aa47, 0xe08aa2, 0x4a8a5f, 0xd8343b, 0x8fc0c9])
 const vivos = [0xd8343b, 0x2d7fc1, 0xf0b429, 0x3f9c56, 0xe65d8b, 0x8a4fa3, 0xe2662e, 0x1fa3a3]
 const denim = de(TELA, [0x2f4a6e, 0x223450, 0x5a7ea3, 0x3b3f4a, 0x7da0bd])
 const lanas = de(TELA, vivos), madera = MADERA | 0xa98a62, fierro = HIERRO | 0x7d8080
@@ -79,23 +80,19 @@ function pila(g, r, s, y, d, w, f, n, gama, franjas) {
     } else if (fino && r() < 0.4) cara(g, s + w * 0.22, alto + h * 0.3, e + 0.016, 0.05, h * 0.5, 0xf4f0e2)
     for (const [x, t] of [[l, 0.7], [q, 0.8]]) g.paño([x, alto, e - 0.01], [x, alto, e - f], [x, alto + h, e - f], [x, alto + h, e - 0.01], tinte(c, t))
     alto += h
-    if (k === n - 1) g.paño([l, alto, e - 0.01], [q, alto, e - 0.01], [q, alto, e - f], [l, alto, e - f], tinte(c, 1.14))
+    if (k < n - 1) continue
+    // La de arriba enseña el doblez: canto mullido, cuello y pliegue del medio.
+    const z = e - 0.01, o = f * 0.98, t = (x, v, h = 0.014) => [l + w * x, alto + h, z - o * v]
+    g.paño(t(0, 0, 0), t(1, 0, 0), t(0.97, 0.07), t(0.03, 0.07), tinte(c, 1.1))
+    g.paño(t(0.03, 0.07), t(0.97, 0.07), t(0.97, 0.93), t(0.03, 0.93), tinte(c, 1.16))
+    if (!fino) continue
+    for (const [x0, x1, q0] of [[0, 0.03, 0.86], [1, 0.97, 0.96]]) g.paño(t(x0, 0, 0), t(x1, 0.07), t(x1, 0.93), t(x0, 1, 0), tinte(c, q0))
+    if (franjas) continue
+    for (const x of [0.2, 0.79]) g.paño(t(x, 0.08, 0.019), t(x + 0.012, 0.08, 0.019), t(x + 0.012 + (0.5 - x) * 0.2, 0.92, 0.019), t(x + (0.5 - x) * 0.2, 0.92, 0.019), tinte(c, 0.74))
+    g.paño(t(0.33, 0.74, 0.02), t(0.5, 0.6, 0.02), t(0.67, 0.74, 0.02), t(0.6, 0.92, 0.02), tinte(c, 1.3))
+    g.paño(t(0.33, 0.74, 0.02), t(0.6, 0.92, 0.02), t(0.4, 0.92, 0.02), t(0.4, 0.92, 0.02), tinte(c, 1.3))
+    g.paño(t(0.42, 0.8, 0.025), t(0.5, 0.71, 0.025), t(0.58, 0.8, 0.025), t(0.5, 0.9, 0.025), tinte(c, 0.5))
   }
-}
-// Prenda en percha vista de frente: hombros caídos, mangas abiertas y cuello.
-function prenda({ paño, viga }, s, y, d, w, h, c, franja) {
-  const q = (k, t, e = 0) => [s + k * w * 0.5, y - t * h, d + e]
-  viga(q(0, -0.1), q(0, 0.02), 0.01, fierro)
-  for (const k of lados) {
-    const l = k < 0 ? 0.92 : 1.05
-    paño(q(k * 0.16, 0), q(k * 0.62, 0.07), q(k * 0.55, 0.5, 0.03), q(0, 0.5, 0.05), tinte(c, l))
-    paño(q(0, 0.02, 0.02), q(k * 0.16, 0), q(0, 0.5, 0.05), q(0, 0.5, 0.05), tinte(c, l))
-    paño(q(0, 0.5, 0.05), q(k * 0.55, 0.5, 0.03), q(k * 0.6, 1, 0.02), q(0, 1, 0.05), tinte(c, l * 0.96))
-    paño(q(k * 0.62, 0.07), q(k * 0.98, 0.42, 0.02), q(k * 0.8, 0.52, 0.03), q(k * 0.57, 0.3, 0.03), tinte(c, l * 0.8))
-    paño(q(k * 0.98, 0.42, 0.024), q(k * 0.8, 0.52, 0.034), q(k * 0.78, 0.48, 0.034), q(k * 0.95, 0.38, 0.024), franja ?? tinte(c, 0.6))
-    if (franja) paño(q(0, 0.36, 0.047), q(k * 0.565, 0.36, 0.032), q(k * 0.555, 0.48, 0.034), q(0, 0.48, 0.055), franja)
-  }
-  paño(q(-0.17, 0, 0.006), q(0.17, 0, 0.006), q(0.08, 0.08, 0.028), q(-0.08, 0.08, 0.028), tinte(c, 0.45))
 }
 function mochila(g, s, y, d, h, c, colgada) {
   const w = h * 0.36, f = h * 0.24, q = (k, t, e) => [s + k * w, y + h * t, d + e * f]
@@ -287,8 +284,13 @@ const mesa = {
   },
 }
 // Lo que cuelga del larguero, a la altura y.
+const tallas = [['polera', 0.44, 0.56, 0.4], ['chompa', 0.46, 0.54, 0.75], ['camisa', 0.44, 0.62, 0.4], ['vestido', 0.44, 0.82, 0.6], ['polera', 0.36, 0.44, 0.6], ['chompa', 0.36, 0.42, 0.9]]
 const cuelga = {
-  ropa: (g, r, a, b, y, D) => cada(a, b, 0.36, (s) => prenda(g, s, y - 0.06, D, 0.36, 0.5 + r() * 0.1, una(r, ropa), r() < 0.45 ? una(r, ropa) : undefined)),
+  ropa: (g, r, a, b, y, D) => cada(a, b, 0.4, (s, w, i) => {
+    // Tallas y largos salteados: de niño, de mujer y de hombre.
+    const [tipo, A, H, vuelo] = una(r, tallas), k = 0.88 + r() * 0.2
+    prenda(g, s, y - 0.075, D + (i % 2) * 0.03, A * k, H * (0.93 + r() * 0.16) * k, una(r, ropa), { tipo, franja: r() < vuelo ? una(r, ropa) : undefined, semilla: floor(r() * 9999) })
+  }),
   jeans: (g, r, a, b, y, D) => cada(a, b, 0.31, (s) => { g.viga([s, y, D], [s, y - 0.05, D], 0.01, fierro); pantalon(g, s, y - 0.05, D, 0.27, 0.78, una(r, denim)) }),
   telas: (g, r, a, b, y, D) => cada(a, b, 0.52, (s) => pollera(g, s, y - 0.03, D, 0.48, 0.5, una(r, de(TELA, [0x7d2f86, 0xc4283a, 0x1f6e6a, 0x2b57a3, 0xd9762c])))),
   mochilas: (g, r, a, b, y, D) => cada(a, b, 0.42, (s, w, i) => (i % 4 === 3 ? paraguas(g, s, y, D, una(r, vivos)) : mochila(g, s, y - 0.5, D, 0.42, una(r, [...vivos, 0x2b2b2f]), true))),
