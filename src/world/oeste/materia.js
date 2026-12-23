@@ -135,6 +135,7 @@ varying float vClase;
 #endif
 #ifdef MATERIA_COTA
 varying float vAlto;
+uniform float uCuesta;
 #endif
 `
 const situar = /* glsl */ `
@@ -155,9 +156,7 @@ const situar = /* glsl */ `
 #ifdef MATERIA_COTA
   // En cuesta la malla guarda alturas sobre el terreno (grade.js); las hiladas van a nivel.
   vAlto = transformed.y;
-#ifndef MATERIA_NIVEL
-  vSitio.y += westGradeAlt((modelMatrix * vec4(transformed, 1.)).xz);
-#endif
+  if (uCuesta > .5) vSitio.y += westGradeAlt((modelMatrix * vec4(transformed, 1.)).xz);
 #endif
 `
 
@@ -192,6 +191,9 @@ vec4 ruidoM(vec2 p, vec2 dx, vec2 dy, vec2 k) {
 }
 `
 
+// Cada rama son 30 ms de compilación en Windows, se use o no: fuera las que un
+// programa no puede encontrarse. Las piezas repetidas sólo reciben las clases de
+// `clasePieza`; pintura, asfalto y losetas de dibujo se piden siempre con clase fija.
 const materia = /* glsl */ `
 {
 #if defined(MATERIA_FIJA)
@@ -260,7 +262,9 @@ const materia = /* glsl */ `
         c = mix(c, c * vec3(.68, .58, .46), clamp(roce, 0., 1.) * .62 * uso);
       }
       alturaM = nube * .0062 + poro * .0016 + grano * .0005 * cerca - fis * .0012;
-    } else if (clase <= ${ROSA}) {
+    }
+#ifndef MATERIA_INSTANCIA
+    else if (clase <= ${ROSA}) {
       // Cantera labrada: hiladas en pilastras, tizones en cornisas.
       bool rosa = clase == ${ROSA};
       float junta = 0., bloque = 0.;
@@ -365,7 +369,9 @@ const materia = /* glsl */ `
       c = mix(c, vec3(.33, .265, .19), smoothstep(.3, .85, cara.y + nube * .4) * .5);
       alturaM = laja * .05 + salto * .02 + nube * .06 + (mol.g - .5) * .02 + poro * .006 * cerca - cuarteo * .012 * cerca;
       alturaM *= 1. - smoothstep(.012, .05, px) * .7;
-    } else if (clase == ${HORMIGON} || clase == ${MORTERO}) {
+    }
+#endif
+    else if (clase == ${HORMIGON} || clase == ${MORTERO}) {
       bool bruto = clase == ${MORTERO};
       float tabla = llano || bruto ? 0. : rayaM((.5 - abs(fract(vSitio.y / .62) - .5)) * .62, .003, px);
       // El hormigón claro al sol se quemaba: el piso baja a su tono real.
@@ -395,7 +401,9 @@ const materia = /* glsl */ `
         c = mix(c, c * vec3(.66, .58, .48), clamp(roce, 0., 1.) * .5 * uso);
       }
       alturaM += nube * .004 + poro * .003 + grano * .001 * cerca - tabla * .002;
-    } else if (clase == ${PINTURA}) {
+    }
+#ifdef MATERIA_FIJA
+    else if (clase == ${PINTURA}) {
       // Pintura de tránsito sobre hormigón: salta en cantos y pisadas.
       vec4 lasca = ruidoM(p + 6.1, dx, dy, vec2(.9));
       float salta = smoothstep(.3, .42, (lasca.g - .5) * .5 + poro * .4 + mancha * .9 + (llano ? .03 : -.02));
@@ -464,7 +472,10 @@ const materia = /* glsl */ `
       float fis = medio.b * step(.88, t2);
       c *= 1. - fis * .45 * smoothstep(.02, .005, px);
       alturaM = smoothstep(.0, .01, d) * .004 - raya * .003 + (t2 - .5) * .0014 + (poro * .0018 + grano * .0007) * cerca;
-    } else if (clase == ${LADRILLO}) {
+    }
+#endif
+#ifndef MATERIA_INSTANCIA
+    else if (clase == ${LADRILLO}) {
       const vec2 pieza = vec2(.255, .078);
       vec2 q = p / pieza;
       float fila = floor(q.y);
@@ -484,7 +495,9 @@ const materia = /* glsl */ `
       float guijo = smoothstep(.2, .42, canto.g - .5);
       c = mix(c, c * .6 + vec3(.13, .115, .095) * (.7 + fino.a * .6), guijo * .75);
       alturaM = nube * .03 + guijo * .007 + poro * .006;
-    } else if (clase == ${ESTUCO}) {
+    }
+#endif
+    else if (clase == ${ESTUCO}) {
       // Pintura de fachada: brochazo, soles y salpicadura, sin perder el color.
       c *= 1. + nube * .16 + mancha * .24 + poro * .1 + grano * .06 * cerca;
       c = mix(c, vec3(dot(c, vec3(.34))) * vec3(1.12, 1.04, .9), smoothstep(-.1, .4, mancha) * .22 * uso);
@@ -500,7 +513,9 @@ const materia = /* glsl */ `
       c = mix(c, vec3(.40, .36, .30) * (1. + poro * .4 + grano * .2 * cerca), salta * .85);
       c *= 1. - smoothstep(-.03, -.01, falta) * (1. - salta) * .12;
       alturaM = nube * .005 + poro * .0014 + grano * .0005 * cerca - salta * .003;
-    } else if (clase == ${ADOBE}) {
+    }
+#ifndef MATERIA_INSTANCIA
+    else if (clase == ${ADOBE}) {
       // Embarrado que se cae y deja ver los adobes, más abajo que arriba.
       const vec2 pieza = vec2(.39, .128);
       vec2 q = (p + vec2(medio.g - .5, fino.a - .5) * .035) / pieza;
@@ -607,6 +622,7 @@ const materia = /* glsl */ `
       c = mix(c, vec3(.4, .52, .62) * (1. + (onda.g - .5) * .3), clamp(ras, 0., .75));
       alturaM = (onda.g - .5) * .012 + nube * .01;
     }
+#endif
 #ifdef MATERIA_PIEDRA
     else if (clase == ${PIEDRA}) {
       // Dos lecturas de la misma muestra, casadas por la llaga, para no repetir.
@@ -712,13 +728,15 @@ export function acabar(
   let propia = null
   const pedirPiedra = () => (propia ??= { value: mampuestoMap() })
   if (modo === 'materia' && !clase) mat.userData.clases = true
+  // Cada variante son 0,8 s de compilación: con cota llevan todas la mampostería,
+  // aunque la malla no la use, y lo de ir a nivel es un uniforme.
+  const conPiedra = !!cota || piedra !== false
   const define =
     (clase ? '#define MATERIA_FIJA ' + clase + '\n' : '') +
     (trama ? '#define MATERIA_TRAMA\n' : '') +
     (instancia ? '#define MATERIA_INSTANCIA\n' : '') +
     (cota ? '#define MATERIA_COTA\n' : '') +
-    (cota === 'nivel' ? '#define MATERIA_NIVEL\n' : '') +
-    (piedra !== false ? '#define MATERIA_PIEDRA\n' : '')
+    (conPiedra ? '#define MATERIA_PIEDRA\n' : '')
   const antes = mat.onBeforeCompile
   // Un material que ya traía su propio sombreado necesita su propio programa: sin esto
   // la nave compartía el de las portadas y perdía su luz.
@@ -727,7 +745,8 @@ export function acabar(
     antes.call(this, shader, renderer)
     shader.uniforms.uGrano = { value: grano }
     shader.uniforms.uAltos = altos
-    if (piedra !== false) shader.uniforms.uPiedra = piedra || pedirPiedra()
+    if (conPiedra) shader.uniforms.uPiedra = piedra === false ? { value: null } : piedra || pedirPiedra()
+    if (cota) shader.uniforms.uCuesta = { value: cota === 'nivel' ? 0 : 1 }
     shader.vertexShader = define + vertice + shader.vertexShader.replace('#include <begin_vertex>', situar)
     shader.fragmentShader =
       define +
@@ -736,7 +755,7 @@ export function acabar(
         .replace('#include <color_fragment>', cuerpos[modo])
         .replace('#include <normal_fragment_maps>', relieve)
   }
-  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia + cota + (piedra !== false) + propio
+  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia + !!cota + conPiedra + propio
   mat.addEventListener('dispose', () => {
     soltarGrano()
     if (propia) soltarMampuesto()
