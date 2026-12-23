@@ -2,7 +2,7 @@
 // redonda del Hotel Oporto y el esqueleto de hormigón de Villarroel. Medidas y
 // colores de las panorámicas de julio y agosto de 2015.
 
-import { CHAPA, VIDRIO } from '../materia'
+import { CARTEL, CHAPA, VIDRIO } from '../materia'
 
 // Ejes del hotel: s hacia el este por 21 de Enero, d hacia el sur por el jardín.
 export const centroOporto = [123.36, 410.5, .2806]
@@ -246,7 +246,7 @@ export function recinto(obstaculo, arbol) {
       }
     }
     // Tótem oval del Banco de Sangre.
-    caja(66.8, 1.9, 1, .16, 3.5, .16, 0xd9d6cd); caja(65.9, 2.5, 1, 1.5, 2.9, .22, 0xb0262c)
+    caja(66.8, 1.9, 1, .16, 3.5, .16, 0xd9d6cd); caja(65.9, 2.5, 1, 1.5, 2.9, .22, CARTEL | 0xb0262c)
     tubo(65.9, 2.5, 1, .1, 3.6, 0xe6e2d8)
     for (const y of [1.2, 3.8]) caja(65.9, y, 1, 1.7, .18, .26, 0xe6e2d8)
     // Verjas blancas con pies derechos granates.

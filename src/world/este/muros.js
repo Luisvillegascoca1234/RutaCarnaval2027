@@ -194,6 +194,7 @@ const piedras = { canto: [0x847564, 0x9a8871, 0x716255, 0x8d8276, 0xa08f7a, 0x7c
 export const esPiedra = { piedra: 'canto', laja: 'laja', damero: 'damero' }
 export function mamposteria(g, detalle, x0, x1, y0, y1, d, tipo = 'canto', c = tipo === 'laja' ? 0x6f6354 : 0x9f9484) {
   const L = x1 - x0, alto = y1 - y0
+  if (!detalle && isPhone() && tipo === 'damero') return ceramica(g, x0, x1, y0, y1, d, 0xd3a49a, .22)
   if (!detalle) return g.mosaico((x0 + x1) / 2, (y0 + y1) / 2, d, L, alto, isPhone() ? tipo === 'canto' ? 0xb8a893 : 0xc9a878 : c, isPhone() ? 'piedra' : 'estuco', isPhone() ? 1.5 : 3.6, isPhone() ? 1.7 : 3.6)
   if (isPhone() || !g.paint || g.p.lejano) return
   const r = random((g.w.seed ^ 0x2f1b) + Math.round(x0 * 90))

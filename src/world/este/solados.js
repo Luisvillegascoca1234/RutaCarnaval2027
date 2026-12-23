@@ -5,7 +5,7 @@ import { random } from '../path'
 import { tinte } from '../mierPetotPiezas'
 import { plataformaTerminal } from './isletas'
 import { centroRecinto } from './piezas'
-import { centroAceraNorte, centroJardin, centroLeon, centroMediana, centroReloj, centroTerrazas } from './plazas'
+import { centroAceraNorte, centroJardin, centroLeon, centroMediana, centroReloj, centroTerrazas, plazuelaAroma } from './plazas'
 
 // El desgaste oscurece los pisos de base; lo menudo lleva otro acabado y se iguala aquí.
 const IGUALA = .84
@@ -66,22 +66,23 @@ function adoquin({ paño }, r, P, [s0, d0, s1, d1], y, lado, tono) {
 }
 
 const franja = (x, z, giro, a, b, y, tono = 0xada79c, paso = 2.95) => [[x, z, giro], [[0, 0], [a, 0], [a, b], [0, b]], y, tono, paso]
-// [origen y giro, contorno, cota del piso, tono, paso de la losa o lado del adoquín, ¿adoquín?]
+// [origen y giro, contorno, cota del piso, tono, paso de la losa o lado del adoquín, ¿adoquín?, ¿sólo escritorio?]
 const pisos = [
   [centroTerrazas, [[-24.3, 21.1], [18.6, 32.6], [17.2, 37.8], [-25.6, 26.2]], .15, 0xb4aaa4, .27, 1],
   [centroMediana, [[1.2, 0], [98.6, 0], [98.6, -8.4], [3.4, -8.4]], .16, 0xba978e, .22, 1],
   [centroReloj, [[-.4, 3], [1.6, .5], [42.4, .5], [42.4, 18.6], [3.6, 18.6], [.6, 16.6], [-.6, 12]], .15, 0xb3b5b2, 2.6],
   [centroLeon, [[0, -1.2], [1.4, -2.3], [53, -2.3], [56.6, -1.4], [57.9, 0], [56.6, 1.4], [53, 2.3], [1.4, 2.3], [0, 1.2]], .17, 0xb3b6b5, 2.3],
   [centroJardin, plataformaTerminal.map(([x, z]) => [x - centroJardin[0], z - centroJardin[1]]), .15, 0xadb0af, 3.1],
+  [centroJardin, plazuelaAroma, .172, 0xb2b5b4, 2.7],
   [centroAceraNorte, [[-1.4, 0], [104.6, 0], [103, 1.1], [.8, 1.1]], .135, 0xbcbfbe, 1.1],
-  [centroRecinto, [[0, 0], [147.2, 0], [147.2, 113.6], [0, 113.6]], .176, 0xafa99e, 3.05],
+  [centroRecinto, [[0, 0], [137.8, 0], [137.8, 113.6], [0, 113.6]], .16, 0xafa99e, 3.05, 0, 1],
   franja(185.43, 258.55, .2419, 94.69, 11.8, .166),
   franja(287.59, 284.02, .266, 100.1, 11.8, .166),
 ]
 export function soladosEste(conjunto) {
-  for (const [[x, z, giro], P, y, tono, paso, hex] of pisos) {
+  for (const [[x, z, giro], P, y, tono, paso, hex, grande] of pisos) {
     // En el teléfono, el patio del recinto queda tras la verja y sus trozos pesan en llamadas.
-    if (isPhone() && y === .176) continue
+    if (isPhone() && grande) continue
     const s = P.map((p) => p[0]), d = P.map((p) => p[1]), s0 = min(...s), d0 = min(...d), n = max(1, Math.round((max(...s) - s0) / TROZO)), m = max(1, Math.round((max(...d) - d0) / TROZO))
     const w = (max(...s) - s0) / n, h = (max(...d) - d0) / m
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
