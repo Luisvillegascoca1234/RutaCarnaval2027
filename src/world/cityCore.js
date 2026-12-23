@@ -16,6 +16,7 @@ import { splitFrontage } from './frontage'
 import { seguirMuro } from './seguirMuro'
 import { locateStores, storeAtlas, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
+import { acabadoGenero } from './acabadoGenero'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
 import { abrirPiel, cerrarPiel, mallaObra } from './oeste/materia'
@@ -100,7 +101,9 @@ function loadCentroGrid() {
   if (centroGridCache) return Promise.resolve(centroGridCache)
   if (centroGridPending) return centroGridPending
   if (cityRetries.blocked('centroGrid')) return Promise.resolve(null)
+  const pintado = import('./materialesCentro.js').then((m) => m.adelantarCentro()).catch(() => {})
   centroGridPending = import('./centroGrid.js')
+    .then((m) => pintado.then(() => m))
     .then((m) => {
       cityRetries.clear('centroGrid')
       centroGridCache = m
@@ -705,6 +708,8 @@ export function createCityCore(scene, options = {}) {
   const detailVis = phone ? 96 : 178
   const letterVis = phone ? 94 : 168
   const detailReleaseDist = 135
+  // Género de tiendas y puestos, molduras de puertas: sólo a unos pasos.
+  const menudoDist = phone ? 42 : 60
   // Una arista larga puede empezar en un cruce por el que se pasa y tener el medio
   // fuera del paseo: basta con que se vea desde él para que lleve bordillo.
   const aLaVista = (x, z, a, b, d) => {
@@ -1197,7 +1202,9 @@ export function createCityCore(scene, options = {}) {
       c.details = null
       c.letters = null
       c.panels = null
+      c.piel = null
       c.detailsBuilt = false
+      c.menudo = null
       c.dirty = false
       c.waitingChunks = null
     }
@@ -1286,6 +1293,7 @@ export function createCityCore(scene, options = {}) {
   function buildBase(c, deferChunks = false) {
     if (c.dirty) release(c)
     if (c.group) return
+    menudoPendiente = true
     if (!deferChunks) {
       requestCellChunks(c)
     } else {
@@ -1451,6 +1459,53 @@ export function createCityCore(scene, options = {}) {
     c.detailsBuilt = false
   }
 
+  // Tercer nivel de detalle, por cuartos de celda: lo que sólo se distingue
+  // desde la acera de enfrente. Lo aportan los estilos con .menudo(alzado) y
+  // los puestos anotados en c.menudos como [x, z, dibujar]. Con todo = false
+  // hace un cuarto por fotograma.
+  let menudoMat = null
+  let menudoX = 1e9, menudoZ = 1e9, menudoPendiente = false
+  function buildMenudo(x, z, todo) {
+    if (!centro || (!menudoPendiente && Math.hypot(menudoX - x, menudoZ - z) < 4)) return
+    menudoX = x
+    menudoZ = z
+    menudoPendiente = false
+    for (const c of cells.values()) {
+      if (!c.group || Math.abs(c.x - x) > 160 || Math.abs(c.z - z) > 160) continue
+      c.menudo ??= [null, null, null, null]
+      for (let k = 0; k < 4; k++) {
+        const este = k & 1, sur = k >> 1
+        const d = Math.hypot(c.x + (este ? 23 : -23) - x, c.z + (sur ? 23 : -23) - z)
+        if (d > menudoDist + 22 && c.menudo[k]) {
+          if (c.menudo[k].geometry) {
+            c.group.remove(c.menudo[k])
+            c.menudo[k].geometry.dispose()
+          }
+          c.menudo[k] = null
+        }
+        if (d > menudoDist || c.menudo[k]) continue
+        if (menudoPendiente) continue
+        const fino = new Batch(), capas = [fino]
+        const toca = (px, pz) => px >= c.x === !!este && pz >= c.z === !!sur
+        for (const [px, pz, dibujar] of c.menudos || []) if (toca(px, pz)) dibujar(fino, cylinder, leaves)
+        for (const w of c.items) {
+          if (!w.front?.calle || !toca(w.x, w.z)) continue
+          const marcas = seAsienta(w) && marcarCapas(capas), g = centro.alzado(w, fino)
+          if (w.front.nivelar) enLadera(w, capas, () => centro.menudoCentro(g))
+          else centro.menudoCentro(g)
+          if (marcas) asentarPredio(capas, marcas, w)
+        }
+        c.menudo[k] = true
+        if (!fino.p.length) continue
+        const malla = ajustada(fino.mesh((menudoMat ??= acabadoGenero())))
+        malla.name = 'Menudo'
+        malla.castShadow = false
+        c.group.add((c.menudo[k] = malla))
+        if (!todo) menudoPendiente = true
+      }
+    }
+  }
+
   function updateVisibility(c, d) {
     if (phone && c.detailsBuilt && d > detailReleaseDist) {
       releaseDetails(c)
@@ -1521,11 +1576,14 @@ export function createCityCore(scene, options = {}) {
           updateVisibility(c, d)
         }
       }
+      menudoPendiente = true
+      buildMenudo(x, z, true)
       return
     }
 
     const firstFrame = !!updateOptions.firstFrame
     const urgent = !!updateOptions.urgent
+    if (!firstFrame) buildMenudo(x, z, false)
     const budgetMs = updateOptions.budgetMs ?? 6
     const moved = Math.hypot(lastX - x, lastZ - z)
     const isJump = moved > 80 && lastX < 1e8

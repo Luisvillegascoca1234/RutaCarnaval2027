@@ -212,6 +212,9 @@ function accesorios(g) {
   if (!p.sinPlaca && p.derecha && W > 2.73) placa(g, W - 0.896, p.calle)
 }
 
+// Lo menudo de una fachada (tercer nivel de cityCore.js), si su estilo lo trae.
+export const menudoCentro = (g) => singulares[g.p.estilo]?.menudo?.(g)
+
 export function calleCentro(g, detalle) {
   const { p, H, band } = g
   const especial = singulares[p.estilo]
