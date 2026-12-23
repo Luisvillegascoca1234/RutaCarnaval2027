@@ -1,3 +1,4 @@
+import { laguna } from './desconche'
 import { cuatroAguas, dosAguas, volumen } from './colegiosPiezas'
 import { caja, hoja, tinte, vano } from './piezasBolivarEste'
 import { garabato } from './potosiNorteCasas'
@@ -10,18 +11,26 @@ const cielo = 0x3f4a55
 function bajante(g, detalle, a, y1, c, d = .1) {
   if (detalle) { g.line(a, y1, a, terreno(g, a, d) + .3, d, .1, c); g.box(a, y1 - .1, d, .2, .16, .16, tinte(c, .85)) }
 }
-// Calvas del revoque: hiladas de ladrillo de borde irregular entre un cerco
-// de mortero claro.
+// Calvas del revoque: el contorno mordido de desconche.js en mortero claro y,
+// dentro, las hiladas de ladrillo que han quedado al aire.
 function calva(g, a0, a1, y0, y1, c = 0xa87a62) {
-  const m = (a0 + a1) / 2, r = (a1 - a0) / 2, n = Math.max(3, Math.round((y1 - y0) / .1)), h = (y1 - y0) / n
-  let i = .8, d = .8
+  const { r } = g, x = (a0 + a1) / 2, y = (y0 + y1) / 2, b = (a1 - a0) * 1.2, h = (y1 - y0) * 1.2, n = Math.max(3, Math.round(h * .62 / .1)), paso = h * .62 / n
+  laguna(g, r, x, y, b, h, 0xb9a58c, .012)
   for (let k = 0; k < n; k++) {
-    const e = Math.sqrt(1 - Math.min(.92, Math.abs((k + .5) / n * 2 - 1)) ** 2.4)
-    i = Math.max(.25, Math.min(1, i + (g.r() - .5) * .34)); d = Math.max(.25, Math.min(1, d + (g.r() - .5) * .34))
-    const p = m - r * i * e, q = m + r * d * e, y = y0 + (k + .5) * h
-    if (q - p < .12) continue
-    g.panel((p + q) / 2, y, .014, q - p, h + .004, tinte(0xb9a58c, .92 + .14 * g.r()))
-    for (let x = p + .05 + .12 * (k % 2); x < q - .1; x += .27) if (g.r() < .86) g.panel(Math.min(x + .125, q - .08), y, .017, Math.min(.25, q - x), h * .74, tinte(c, .84 + .34 * g.r()))
+    const v = (k + .5) / n * 2 - 1, medio = b * .31 * Math.sqrt(1 - .85 * v * v) * (.82 + .3 * r())
+    for (let a = -medio - .12 * (k % 2); a < medio - .06; a += .27) if (r() < .92) {
+      const p = Math.max(a, -medio), q = Math.min(a + .25, medio)
+      if (q - p > .05) g.panel(x + (p + q) / 2, y + v * h * .31, .017, q - p, paso * .74, tinte(c, .84 + .34 * r()))
+    }
+  }
+}
+// Humedades y remiendos repartidos a paso largo sobre el suelo en cuesta.
+function remiendos(g, p, q, y0, y1, c, d, { paso = 5, canto = true } = {}) {
+  const { r } = g
+  for (let x = p + .8 + r() * paso * .6; x < q - .7; x += paso * (.7 + .7 * r())) {
+    const b = Math.min(1.2 + 1.1 * r(), 2 * Math.min(x - p, q - x)), h = b * (.42 + .3 * r()), y = terreno(g, x, 0) + y0 + h * .4 + (y1 - y0 - h * .8) * r()
+    laguna(g, r, x, y, b, h, c, d, canto)
+    if (r() < .6) laguna(g, r, x + b * (.42 + .1 * r()), y - h * .3 * r(), b * .24, h * .3, c, d)
   }
 }
 
@@ -55,11 +64,11 @@ function tarijaHosS(g, detalle) {
     paño(0, 3.5, (p) => { panel(S(1.6), 14.6, .04, 1.1, .7, 0x3f7d55); for (const y of [14.75, 14.6, 14.45]) panel(S(1.6), y, .045, .85, .06, 0xdbe5dc) })
     paño(45.7, 113.5, (p, q) => { for (let a = p; a < q - 1; a += 3.4) garabato(g, a + g.r(), a + 1.8 + g.r(), Math.min(6.3, terreno(g, a, 0) + 1.5), [0x4b4b4d, 0x5e5a58, 0x8a4a48][Math.floor(g.r() * 3)], .034) })
     // Manchas y juntas del zócalo de cemento.
-    paño(45.7, 113.5, (p, q) => { for (let k = 0, n = (q - p) * 2.2; k < n; k++) { const x = p + .4 + g.r() * (q - p - .8), y = terreno(g, x, 0); panel(x, y + (7 - y) * g.r() * .92 + .1, .024 + k * .00004, .3 + .9 * g.r(), .1 + .5 * g.r() ** 2, tinte(0x9f9d95, .84 + .26 * g.r())) } for (let a = p + 1.6; a < q; a += 2.6 + g.r()) line(a, terreno(g, a, 0) + .1, a + (g.r() - .5) * .2, 6.9, .027, .02, 0x86847d); line(p, 5.9, q, 5.9, .027, .02, 0x8a8881) })
+    paño(45.7, 113.5, (p, q) => { remiendos(g, p, q, .1, 3.2, 0x8f8d86, .024, { paso: 5.5, canto: false }); remiendos(g, p, q, .3, 2.4, 0xaaa79e, .026, { paso: 11, canto: false }); for (let a = p + 1.6; a < q; a += 2.6 + g.r()) line(a, terreno(g, a, 0) + .1, a + (g.r() - .5) * .2, 6.9, .027, .02, 0x86847d); line(p, 5.9, q, 5.9, .027, .02, 0x8a8881) })
     for (const [a, b, y, k] of [[6, 7.6, 11.2, 0], [10, 11.6, 11.05, 0], [12.2, 13.6, 11.1, 0], [14.2, 15.6, 11.2, 0], [17, 18.2, 10.75, 0], [18.8, 20, 10.9, 0], [32, 36.4, 8.9, 1]]) if (dentro(a) && dentro(b)) garabato(g, S(a), S(b), y, 0x46464a, .03)
     for (const [a, b, y0, y1] of [[63.9, 65.6, 7.2, 8.2], [70.5, 73.5, 7.3, 8.1], [79, 80.8, 7.3, 9.6], [85.4, 87.2, 7.2, 9.8], [89.5, 91, 9.2, 10.2], [94.8, 96.4, 9.4, 11.3], [98.6, 100.4, 7.4, 9.7], [102.4, 103.6, 7.4, 10], [71, 73, 10.6, 11.2]]) paño(a, b, (p, q) => calva(g, p, q, y0, y1))
     for (const [a, b] of [[46, 48], [52.6, 54], [56, 57], [61.6, 63.8]]) paño(a, b, (p, q) => calva(g, p, q, 7.2, 8.4, 0xb6a78f))
-    for (const [a, b] of [[27, 31], [33, 37], [38, 45.6], [3.6, 9]]) paño(a, b, (p, q) => { for (let k = 0; k < 16; k++) { const x = p + g.r() * (q - p); panel(x, terreno(g, x, 0) + .3 + g.r() * 1.3, .034, .3 + .5 * g.r(), .12 + .2 * g.r(), [0xd8d3c8, 0xa9907c, 0xc8b19c][k % 3]) } })
+    for (const [a, b] of [[27, 31], [33, 37], [38, 45.6], [3.6, 9]]) paño(a, b, (p, q) => remiendos(g, p, q, .15, 1.5, 0xd3c8b8, .034, { paso: 3.2 }))
     // Chorretes de óxido bajo los canalones.
     for (const [a, y1, y0] of [[26.8, 12, 8.6], [45.6, 8.4, 6.4], [56, 8, 7]]) if (dentro(a)) line(S(a), y1, S(a) + .08, y0, .033, .15, 0xb8907a)
   }
@@ -98,9 +107,8 @@ function octubreHosS(g, detalle) {
     caja(g, r, W, 10.36, 10.5, 0, .1, 0xd9ebe5); caja(g, r, W, 11.46, 11.58, -.22, .08, 0xc9ddd6); caja(g, r, r + .28, 4, 11.5, 0, .05, 0xe9f2ee)
     for (const a of [8.85, 13, 14.7]) caja(g, a - .1, a + .1, 5, 10.36, 0, .06, tinte(menta, .93)); caja(g, W - .3, W, 5, 11.5, 0, .08, tinte(menta, .95))
   } else {
-    line(13, 11.5, 13, 4.8, .12, .1, 0x8a7a70); calva(g, 14.9, 15.6, 8.2, 9.15); panel(4.9, 8.2, .02, .5, .24, 0xc8e0d8)
-    for (let k = 0; k < 22; k++) panel(3 + g.r() * (W - 3.6), 5.8 + g.r() * 5, .012, .2 + g.r() * .6, .06 + .1 * g.r(), tinte(menta, .93 + .13 * g.r()))
-    for (let k = 0; k < 12; k++) { const x = 3 + g.r() * (W - 3.6); panel(x, terreno(g, x, 0) + .2 + .6 * g.r(), .03, .3, .08, 0x9a6a5c) }
+    line(13, 11.5, 13, 4.8, .12, .1, 0x8a7a70); calva(g, 14.9, 15.6, 8.2, 9.15);
+    remiendos(g, 3, W - .4, 1.4, 6, tinte(menta, .82), .012, { paso: 4.5 }); remiendos(g, 3, W - .4, .05, .7, 0x9a6a5c, .03, { paso: 6 })
     line(r, 10.2, W, 10.05, .16, .03, 0x2b2c2e); line(r, 9.95, W, 9.9, .18, .025, 0x2b2c2e)
   }
   for (const [a, b, y0, y1, c] of [[6.4, 1.05, 8.95, 10.2, nogal], [12, .95, 9, 10.2, 0xcdb74a], [17.7, .9, 9, 10.2, 0xcdb74a]]) vano(g, detalle, a - b / 2, a + b / 2, y0, y1, c, { tile: 'visillo', hojas: 2, d: .035 })
@@ -165,7 +173,7 @@ function bloqueHosS(g, detalle) {
       if (y1 - y0 > .5) vano(g, detalle, x - ancho / 2, x + ancho / 2, y0, y1, nogal, { tile: k ? 'visillo' : 'cristal', hojas: ciego ? 3 : 2, reja: k === plantas - 1 ? 0x3f2d27 : undefined })
     }
   }
-  if (detalle) for (let k = 0; k < W; k++) { const x = .4 + g.r() * (W - .8); g.panel(x, terreno(g, x, 0) + 1 + g.r() * 2.2, .012, .3 + .5 * g.r(), .08 + .12 * g.r(), tinte(color, .9 + .16 * g.r())) }
+  if (detalle) remiendos(g, 0, W, .95, 3.4, tinte(color, .8), .012, { paso: 6.5 })
 }
 
 // Muro del patio de ambulancias y muro alto sobre la terraza de Tarija.

@@ -3,8 +3,15 @@ import {
   nivelPresidente, terrenoPresidente,
 } from './pisoPresidente'
 import { barrera, cal, hierro, lados, pretil } from './piezasConchupata'
+import * as M from './oeste/materia'
 
 const crema=0xe3c89f, teja=0xb4543b, rosa=0xac6751, tierra=0x8f735a, gris=0x937663
+// Cemento pintado y pisado en las gradas; revoque en el cantero.
+const materia={mapa:M.tabla(
+  [M.HORMIGON,[0xb69383,0xb87456,0xbb7a5b,rosa,gris,0x978175,0xab8172,0xd39876]],
+  [M.ESTUCO,[teja,0xd38b68,0xa76b47]],
+  [M.CAL,[crema]],[M.TIERRA,[tierra]],[M.CHAPA,[hierro,0x847254]],
+)}
 const medio=1.151, ultima=27.814
 const macizos=[primero+.114,8.263,10.768,13.946,16.781,19.205,22.161,24.564,ultima]
 const cintas=[-lateral,-2.373,-medio,medio,2.367,lateral]
@@ -31,10 +38,12 @@ function jardinera(g,a,b){
   const {paño,caja}=g
   const y=nivelPresidente(b)+.241
   const A=[a,y,-medio],B=[b,y,-medio],C=[b,y,medio],D=[a,y,medio]
-  paño(A,B,C,D,tierra)
+  paño(D,C,B,A,tierra)
   for(const [u,v] of [[A,B],[B,C],[C,D],[D,A]]){
     const p=([s,h,d])=>[s,h+.153,d]
-    pretil(g,p(u),p(v),.207,1.644,crema)
+    // El muro acaba bajo la albardilla: a la misma altura se peleaban.
+    const bajo=([x,h,z])=>[x,h-.02,z]
+    pretil(g,bajo(p(u)),bajo(p(v)),.207,1.624,crema)
     pretil(g,p(u),p(v),.227,.182,teja)
   }
   for(const k of lados)for(let i=a+.114;i<b;i+=.208)
@@ -106,5 +115,5 @@ export function escalinataPresidente(conjunto){
       for(let j=1;j<macizos.length;j++)jardinera(g,macizos[j-1],macizos[j])
       for(const [s,d] of luces)luz(g,s,d)
     }
-  },{cotaAbsoluta:true})
+  },{cotaAbsoluta:true,materia})
 }
