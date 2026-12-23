@@ -188,16 +188,6 @@ export function streetEnamel(material) {
        vEnamel=vec2(coat,position.y);
        vRoad=vec4(road.xy,cos(road.z),sin(road.z));`,
       )
-    // The mirrored half of each shell can have the opposite winding.
-    // Project shadow bias upwards on both halves without splitting the
-    // smooth normals needed for highlights and environment reflections.
-    shader.vertexShader = shader.vertexShader.replace(
-      '#include <shadowmap_vertex>',
-      T.ShaderChunk.shadowmap_vertex.replace(
-        'vec4 shadowWorldPosition;',
-        'if(shadowWorldNormal.y<-.42)shadowWorldNormal=-shadowWorldNormal; vec4 shadowWorldPosition;',
-      ),
-    )
     shader.fragmentShader =
       'uniform sampler2D streetStrip; varying vec2 vEnamel; varying vec4 vRoad;\n' +
       shader.fragmentShader.replace(

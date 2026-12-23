@@ -26,8 +26,8 @@ export const leonBrasil = [
       tapia(77.6, .14, 0xb3ada2, 'r5.4x1.8^.1@73.6:b', { casa: { d: 5, h: 3, color: 0xdfe0dc, s: [72.4, 76.4], cub: ['hastial', 1.1, 0xb9bcbd], hondo: 9 } }),
       // Banco de Sangre.
       tapia(90.2, .14, 0xb3ada2, '', { casa: [
-        { d: 4.6, h: 3, color: blancoB(), s: [76.8, 79], baja: 'v1.2x1@78', hondo: 8 },
-        { d: 4, h: 8.2, color: blancoB(), s: [79, 82.6], hondo: 9, base: 3, altas: '', baja: 't1.6x2.2@81.4:n', vid: [[79.3, 82.3, 3.1, 7.4, 0x8a7f6c, 3, 5, .06]], bandas: [[7.6, .5, 0xd9d9d4, .3]] },
+        { d: 4.6, h: 3, color: blancoB(), s: [76.8, 79], baja: 'r1.5x.8^1.45@77.9:n', hondo: 8 },
+        { d: 4, h: 8.2, color: blancoB(), s: [79, 82.6], hondo: 9, base: 3, altas: '', baja: 'r2.5x.85^1.45@80.8:n', vid: [[79.3, 82.3, 3.1, 7.4, 0x8a7f6c, 3, 5, .06]], bandas: [[7.6, .5, 0xd9d9d4, .3]] },
         { d: 4.6, h: 7, color: blancoB(), s: [82.6, 90], hondo: 9, base: 3.2, baja: 'd2x2.2@84.4:n v1.6x1.2@88.6:n', altas: 'v1.8x1.6@84.6:n v2x1.6@88.4:n', rot: [rotulo('BANCO DE|SANGRE', 85, 3.7, 3, .9, 0xb0262c, 0xffffff, .5)], bandas: [[6.7, .4, 0xd9d9d4, .3]] },
       ] }),
       tapia(96, .14, 0xb3ada2, '', { casa: { d: 4.6, h: 3.4, color: 0xd9cc9c, s: [90, 96], hondo: 6, zoc: [2, 0x2f5a9c], lat: 0xd9cc9c } }),
