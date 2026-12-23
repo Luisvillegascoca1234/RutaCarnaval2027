@@ -2,6 +2,8 @@ import { alero, balcon, ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, nogal, lados, vano, zocalo, garabato } from './potosiNorteCasas'
 import { mata, sillares } from './aldanaPiedra'
+import { calaminas, jirones } from './cercosCalle'
+import { lienzo } from './piezasSucreMontes'
 
 const hormigon=0xb8ae9f, adobe=0xb6a086, cedro=0x794434, sombra=0x322724
 
@@ -61,29 +63,25 @@ function naveSoriaAldana(g,detalle){
 }
 
 function solarAldana(g,detalle){
-  const {W,r,box,panel}=g
+  const {W,r,box,panel,p}=g
   const n=7,l=W/n
   if(!detalle){
     box(W/2,.42,-.094,W,.836,.255,0xaba193)
     box(W*.287,3.548,-6.39,W*.576,7.09,7.721,0xb97353)
-    for(let j=0;j<3;j++)for(let i=0;i<4;i++)
-      panel((i+.5)*W*.143,1.178+2.356*j,-2.509,W*.144,2.355,0xd2a085,'ladrillo')
+    lienzo(g,0,W*.576,0,7.07,-2.509,0xad6a4e,'ladrillo')
     for(let k=0;k<n;k++){
       const h=2.968+.946*r()
-      panel((k+.5)*l,h*.5,-.31,l,h,0xd98a61,'ladrillo')
+      lienzo(g,k*l,(k+1)*l,0,h,-.31,[0xb06b4b,0xa9664a][k%2],'ladrillo')
       box(k*l+.113,1.809,-.018,.226,3.526,.31,hormigon)
-      for(let j=0;j<4;j++){
-        const a=k*l+.27+j*(l-.244)/4,b=(l-.244)/4,y=2.144+r()*.68
-        panel(a+b/2,.722+y/2,.011,b,y,[0xa5a9a8,0x8d9698,0xa5a09a,0x878f8e][j],'metal')
-        for(let t=0;t<5;t++)panel(a+.061+t*b/5,.722+y/2,.039,.037,y,0x767c7b)
-      }
+      calaminas(g,false,k*l+.24,(k+1)*l,2.95,.045,{semilla:p.o*7+k+31,rojas:.12,desnivel:.42})
     }
   }else{
     for(let k=0;k<n;k++){
       const x=k*l+.116
       for(const s of lados)box(x+.082*s,4.321,.026,.026,1.697,.024,0x854f34)
       for(let j=0;j<5;j++)panel(x,3.65+.191*j,.045,.227,.022,0x734835)
-      for(let j=0;j<4;j++)panel(x+.465+j*.636,1.895+.227*r(),.063,.613,.464+.287*r(),0x9eaaa4,'afiches')
+      calaminas(g,true,k*l+.24,(k+1)*l,2.95,.045,{semilla:p.o*7+k+31,rojas:.12,desnivel:.42})
+      jirones(g,k*l+.34,(k+1)*l-.1,1.72,.75,.092,{semilla:k*5+3,densidad:44})
     }
     for(const f of [.63,.782,.895])mata(g,W*f,3.826,-.551,1.823,1.625)
   }

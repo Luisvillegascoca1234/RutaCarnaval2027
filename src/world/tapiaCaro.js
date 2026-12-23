@@ -4,6 +4,7 @@ import { cubiertaOchava } from './cubiertaOchava'
 import { sillares } from './aldanaPiedra'
 import { cajaLuz } from './potosiCasas'
 import { rejas } from './edificiosPagador'
+import { desconches } from './desconche'
 
 const hueso=0xe0d4bc, barro=0xb59878, tostado=0x9c785b, laja=0xa99b83
 const gris=0x928577, oscuro=0x49342d, madera=0x684738, azul=0x3c5f79
@@ -25,12 +26,7 @@ function tapiaCaro(g,detalle){
     if(!giro)panel(W*.686,2.597,.028,W*.437,2.616,0xded4c6,'estuco')
   }else{
     sillares(g,.016,W-.016,.107,1.016,[0xb7a790,0xa2927f,0xb1a086],.041,.494)
-    for(let i=0;i<W*3.156;i++){
-      const x=.127+g.r()*(W-.256),y=.817+g.r()*3.072
-      const w=.043+.108*g.r()
-      g.quad([x-w,y,.062],[x+.018,y-.066,.062],[x+w*.279,y,.062],
-        [x-w*.384,y+.218*g.r(),.062],i%3?0xc1ab8a:0xd8c3a6)
-    }
+    desconches(g,.127,W-.127,1.05,3.9,W*2,0xc1ab8a,.062)
   }
   if(giro){
     puertaVieja(g,detalle,W*.5,1.616,3.047,oscuro,.154,3)

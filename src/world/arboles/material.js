@@ -6,35 +6,35 @@ import { atlasArboles, LADO } from './atlas'
 // sobra (aHoja.w): al alejarse, las ramillas menores se encogen hasta
 // desaparecer y las que quedan crecen, sin saltos entre niveles.
 // El color de instancia no es un color: lleva matiz y claridad en un mismo
-// número, la altura de la cal y la fracción de detalle.
+// número, la altura de la cal y la fracción de detalle. El tinte se aplica en
+// el vértice, el alfa del color lleva la cal y vAltura es el único dato de más.
 const declaraciones = `
 attribute vec4 aHoja;
-varying float vEsHoja, vAltura;
-varying vec3 vArbol;
+varying float vAltura;
 #include <color_pars_vertex>`
 
 const encoger = `
 #include <begin_vertex>
-vEsHoja = step(${(0.25 * 4096).toFixed(1)}, uv.x);
+float esHoja = step(${(0.25 * 4096).toFixed(1)}, uv.x);
 float detalle = instanceColor.z;
 float queda = smoothstep(detalle * 1.16, detalle * .88, aHoja.w);
-float crece = mix(1., min(2.5, inversesqrt(detalle)), vEsHoja);
+float crece = mix(1., min(2.5, inversesqrt(detalle)), esHoja);
 transformed -= aHoja.xyz * (1. - queda * crece);
 vAltura = transformed.y * length(instanceMatrix[1].xyz);
-vArbol = vec3(floor(instanceColor.x) * .01, fract(instanceColor.x) * 2., instanceColor.y);`
+float claro = fract(instanceColor.x) * 2.;
+// La primera fila del atlas son varas secas: sólo varían en claridad.
+vec3 matiz = mix(vec3(.86, 1., .95), vec3(1.1, 1.06, .66), floor(instanceColor.x) * .01);
+matiz = mix(matiz, vec3(1.), step(${(0.75 * 4096).toFixed(1)}, uv.y)) * claro;
+vColor = vec4(color * mix(vec3(mix(1., claro, .5)), matiz, esHoja), instanceColor.y);`
 
 const color = `
-#include <color_fragment>
-if (vEsHoja > .5) {
-  // La primera fila del atlas son varas secas: sólo varían en claridad.
-  vec3 matiz = mix(vec3(.86, 1., .95), vec3(1.1, 1.06, .66), vArbol.x);
-  diffuseColor.rgb *= mix(matiz, vec3(1.), step(.75, vMapUv.y)) * vArbol.y;
-} else {
-  diffuseColor.rgb *= mix(1., vArbol.y, .5);
+diffuseColor.rgb *= vColor.rgb;
+bool esHoja = vMapUv.x > .25;
+if (!esHoja) {
   // Pie encalado: el borde sube y baja con los surcos y abajo se ensucia.
   float surco = dot(texture2D(map, vMapUv).rgb, vec3(.33));
-  float borde = vArbol.z + .022 * sin(vMapUv.x * 171.) + .014 * sin(vMapUv.x * 402. + 2.) + .2 * (surco - .4);
-  float cal = step(.02, vArbol.z) * smoothstep(borde + .035, borde - .035, vAltura);
+  float borde = vColor.a + .022 * sin(vMapUv.x * 171.) + .014 * sin(vMapUv.x * 402. + 2.) + .2 * (surco - .4);
+  float cal = step(.02, vColor.a) * smoothstep(borde + .035, borde - .035, vAltura);
   cal *= .5 + .5 * smoothstep(.04, .42, vAltura + surco * .3);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.83, .81, .75) * (.58 + .62 * surco), cal * .93);
   // Tierra y humedad en el arranque.
@@ -44,7 +44,7 @@ if (vEsHoja > .5) {
 // Lejos, el recorte duro borra las ramas finas. Se pasa poco a poco del
 // borde nítido a la cobertura real, que reparte el multimuestreo.
 const recorte = `
-if (vEsHoja > .5) {
+if (esHoja) {
   vec2 px = vMapUv * ${LADO.toFixed(1)};
   float nivel = .5 * log2(max(1., max(dot(dFdx(px), dFdx(px)), dot(dFdy(px), dFdy(px)))));
   float a = diffuseColor.a * (1. + .24 * nivel);
@@ -67,7 +67,7 @@ float lejana = max(smoothstep(.33, .485, max(borde.x, borde.y)), smoothstep(36.,
 const trasluz = `
 ${luces}
 #if NUM_DIR_LIGHTS > 0
-if (vEsHoja > .5) {
+if (esHoja) {
   float contra = pow(saturate(dot(directLight.direction, -geometryViewDir)), 5.);
   float envuelve = saturate(.32 - .6 * dot(normal, directLight.direction));
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(diffuseColor.rgb * vec3(1.05, 1.06, .62)) * (.42 * envuelve + .6 * contra);
@@ -85,9 +85,9 @@ export function materialArboles() {
     s.vertexShader = s.vertexShader
       .replace('#include <color_pars_vertex>', declaraciones)
       .replace('#include <begin_vertex>', encoger)
-      .replace('#include <color_vertex>', 'vColor = vec4(color, 1.);')
+      .replace('#include <color_vertex>', '')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <color_pars_fragment>', 'varying float vEsHoja, vAltura;\nvarying vec3 vArbol;\n#include <color_pars_fragment>')
+      .replace('#include <color_pars_fragment>', 'varying float vAltura;\n#include <color_pars_fragment>')
       .replace('#include <color_fragment>', color)
       .replace('#include <alphatest_fragment>', recorte)
       // La normal de una hoja es la de la copa, no la de su plano.

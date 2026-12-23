@@ -78,7 +78,7 @@ export function contencion(g,detalle,a0,a1,{alto=2.36,pretil=1.02,malla=1.56,pas
     mosaico(m,alto/2,d+.004,L,alto,0xa39483,'piedra',2.37,1.21)
     // Ladrillo gambote pardo, menos encendido que el de las fachadas.
     box(m,alto+pretil/2,d-.26,L,pretil,.3,0xa8775f)
-    mosaico(m,alto+pretil/2,d-.106,L,pretil,0xd6b6a2,'ladrillo',1.94,.92)
+    mosaico(m,alto+pretil/2,d-.106,L,pretil,0xd6b6a2,'ladrillo', 2.3, 2.1)
     box(m,cima+.04,d-.26,L+.04,.08,.38,0xc9c2b5)
     box(m,alto+.03,d-.05,L,.06,.14,0xb9b1a3)
     return

@@ -13,7 +13,7 @@ const sides = [-1, 1]
 // mismos estantes. En un hueco angosto se recorta en vez de apretar el género.
 const POR_HUECO = new Set(['cristal','visillo','cortina','oficina','verde','espejo',
   'libros','botica','telas','ropa','abarrotes','celulares','gastronomia','optica',
-  'frutas','zapatos','ferreteria','repuestos','afiches'])
+  'frutas','zapatos','ferreteria','repuestos'])
 // Materiales con pieza: ancho y alto de su muestra en la pared, y piezas por
 // hilada. Así un ladrillo mide lo mismo en un machón que en una medianera.
 const PIEZA = { ladrillo: [2.3, 2.1, 10], piedra: [2.4, 1.8, 4], azulejos: [1.2, 1.2, 6], baldosa: [1.5, 1.5, 6] }
@@ -35,6 +35,9 @@ const liston = (c, b, h, fondo = 0) => {
   return c >>> 24 === MADERA >>> 24 && h < largo ? c - MADERA + TABLA : c
 }
 
+const oscura = (c) => c < 1 << 24 && Math.max(c >> 16, c >> 8 & 255, c & 255) < 0x5a
+const PAPELES = [0xffffff, 0xf1ead9, 0xe3d6b8, 0xcfcbc2, 0xffffff, 0xb9b1a2].map((c) => new Tinta(c))
+
 // Coordenadas de alzado en metros. x=0 a la izquierda al mirar desde la
 // calle. d positivo sobresale hacia la acera. Se acumula en las mismas
 // mallas de cada celda, sin objetos de escena por ventana o por letra.
@@ -52,9 +55,44 @@ export function alzado(w, models, paint, signs, text) {
   const box = (a, y, d, width, h, depth, c, pitch = 0) =>
     models.box(...pt(a, y, d), width, h, depth, liston(c, width, h, depth), yaw, pitch)
   const quad = (a, b, c, d, col) => models.quad(pt(...a), pt(...b), pt(...c), pt(...d), tint.set(col))
+  let hueco = [0, 0, 0, 0, 9]
+  // Carteles pegados uno a uno. Un aviso o una revista es uno solo; un tablero
+  // se reparte con huecos de pared, papeles torcidos, rasgados o comidos por el
+  // sol, y todos caben enteros.
+  function carteles(a, y, d, width, h, col) {
+    const [u0, u1, v0, v1] = swatches.afiches, U = (u1 - u0) / 5, V = (v1 - v0) / 4
+    const [X, , Z] = pt(a, y, d), azar = (i, j) => suerte(X + i * 1.7, y + j * 2.3, Z)
+    const suelto = width < .75 && h < 1
+    // Dentro de un local los carteles van en la luna, con el papel detrás.
+    const [l, r, lo, hi, fondo] = hueco, luna = !suelto && a - width / 2 > l - .02 && a + width / 2 < r + .02 &&
+      y - h / 2 > lo - .02 && y + h / 2 < hi + .02 && h > (hi - lo) * .75 && d > fondo && d < fondo + .1
+    if (luna) {
+      panel(a, y, d, width, h, col, 'libros')
+      d += .006
+    }
+    const n = suelto ? 1 : Math.max(1, Math.floor(width / .54)), m = suelto ? 1 : Math.max(1, Math.floor(h / .72))
+    const paso = width / n, alza = h / m
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      const k = azar(i, j), q = azar(j + 9, i + 4), s = azar(i + 21, j + 13)
+      if (!suelto && n * m > 2 && k < (luna ? .62 : j === 0 ? .55 : .34)) continue
+      const b = suelto ? width : Math.min(paso * .9, .36 + .1 * q), t = suelto ? h : Math.min(alza * .88, b * 1.38)
+      const x = a - width / 2 + paso * (i + .5) + (suelto ? 0 : (paso - b) * (s - .5) * .7), c = y - h / 2 + alza * (j + .5) + (suelto ? 0 : (alza - t) * (q - .5) * .7)
+      const giro = suelto ? 0 : (s - .5) * .11, cg = cos(giro), sg = sin(giro)
+      // Lo rasgado pierde el pie, en diagonal; lo viejo amarillea y se apaga.
+      const falta = !suelto && s > .7 ? .2 + .4 * q : 0, sesgo = falta && (k > .6 ? .13 : -.1)
+      const fila = Math.floor(q * 3.99), hoja = Math.floor(s * 41 % 1 * 4.99)
+      const p = (g, w) => pt(x + g * b * cg - w * t * sg, c + g * b * sg + w * t * cg, d + .004 * ((i + j) % 2))
+      tint.set(col)
+      if (!suelto) tint.multiply(PAPELES[Math.floor(k * 97 % 1 * PAPELES.length)])
+      paint.quad(p(-.5, falta - .5 + sesgo), p(.5, falta - .5 - sesgo), p(.5, .5), p(-.5, .5), tint,
+        u0 + U * (hoja + .03), u0 + U * (hoja + .97), v0 + V * (fila + .02 + falta * .94), v0 + V * (fila + .98))
+    }
+  }
   const panel = (a, y, d, width, h, col, tile) => {
     const l = a - width / 2, r = a + width / 2, lo = y - h / 2, hi = y + h / 2
+    if (!tile && width > .6 && h > 1.2) hueco = oscura(col) ? [l, r, lo, hi, d] : hueco
     if (!tile) return models.quad(pt(l, lo, d), pt(r, lo, d), pt(r, hi, d), pt(l, hi, d), tint.set(liston(col, width, h)))
+    if (tile === 'afiches') return carteles(a, y, d, width, h, col)
     const pieza = PIEZA[tile]
     if (pieza && (width > pieza[0] * 1.2 || h > pieza[1] * 1.2)) return mosaico(a, y, d, width, h, col, tile, ...pieza)
     let [u0, u1, v0, v1] = swatches[tile]
@@ -69,24 +107,7 @@ export function alzado(w, models, paint, signs, text) {
     }
     if (POR_HUECO.has(tile)) {
       const [X, , Z] = pt(a, y, 0), k = suerte(X, y, Z), forma = width / h
-      if (tile === 'afiches') {
-        // Los carteles conservan su tamaño: un tablero chico enseña menos, y
-        // una revista o un aviso suelto toma uno solo de la cuadrícula.
-        const U = u1 - u0, V = v1 - v0
-        if (width < .75 && h < 1) {
-          const fila = Math.floor(k * 3.99), x = 58 - (fila % 2) * 26 + 74 * Math.floor(k * 41 % 4)
-          u0 += U * Math.min(x, 318) / 384
-          u1 = u0 + U * 60 / 384
-          v1 -= V * Math.max(4, 92 * fila - 8) / 384
-          v0 = v1 - V * 80 / 384
-        } else {
-          const b = U * Math.min(1, width / 1.9), t = V * Math.min(1, h / 1.9)
-          u0 += (U - b) * k
-          v0 += (V - t) * (k * 13 % 1)
-          u1 = u0 + b
-          v1 = v0 + t
-        }
-      } else if (forma < .75) {
+      if (forma < .75) {
         const parte = (u1 - u0) * Math.max(.34, forma / .85)
         u0 += (u1 - u0 - parte) * k
         u1 = u0 + parte
@@ -200,7 +221,7 @@ export function alzado(w, models, paint, signs, text) {
   // Árbol del lote, de la biblioteca de arboles/. Sólo lo planta la celda, no
   // el detalle que se añade de cerca.
   function arbol(a, d, h, porte, o, y = 0) {
-    if (!models.arboleda) return
+    if (!models.arboleda?.plantar) return
     const [x, , z] = pt(a, 0, d), [especie, alto, forma] = models.reparto?.(x, z, h, porte) ?? ['olmo', h]
     models.arboleda.plantar(x, y, z, alto, especie, { ...forma, ...o })
   }

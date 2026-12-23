@@ -85,54 +85,51 @@ export function surfaceFinish() {
   function finish(mat, atlas) {
     const centro = atlas === 'centro'
     const marcado = centro || !mat.map
-    const clave = (ligero ? 'ligero-' : '') + 'revoque-v7' + (centro ? '-centro' : marcado ? '-liso' : '-atlas')
+    const clave = (ligero ? 'ligero-' : '') + 'revoque-v8' + (centro ? '-centro' : marcado ? '-liso' : '-atlas')
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.grainMap = { value: texture }
-      // Todo lo que es igual en el paño entero se calcula por vértice: los metros
-      // a lo largo de la pared, sobre el eje más próximo de la cuadrícula de
-      // calles (con x+z la trama se estiraba según el rumbo), y la casa. Cada
-      // color de pintura es una casa, con su edad y su sitio en la muestra.
+      // El vértice sólo manda la cara, la casa y el sitio: ocho números que
+      // comparte con `materia.js`. Con dieciocho, la gráfica de un teléfono caía
+      // un tercio de golpe. Cada color de pintura es una casa.
       shader.vertexShader =
         // En el material liso el atributo ya lo declara conMateria.
-        (marcado ? '#define MARCADO\n' : '') + (centro ? 'attribute float materia;\n' : '') +
-        'varying vec3 vPared;\nvarying vec4 vCasa;\n' +
+        (centro ? 'attribute float materia;\n' : '') +
+        'flat varying vec4 fCara;\nflat varying float fCasa;\nvarying vec3 vSitio;\n' +
         shader.vertexShader
           .replace(
             '#include <begin_vertex>',
             `#include <begin_vertex>
-      {
-        vec2 e=vec2(.963,.27),q=vec2(dot(normal.xz,e),normal.z*e.x-normal.x*e.y);
-        vec2 P=vec2(dot(position.xz,e),position.z*e.x-position.x*e.y);
-        float s=abs(q.x)>2.414*abs(q.y)?P.y:abs(q.y)>2.414*abs(q.x)?P.x:(P.y-sign(q.x*q.y)*P.x)*.7071;
-        float casa=.31;
-        vCasa.w=0.;
-        #if defined(USE_COLOR) && defined(MARCADO)
-          vCasa.w=materia;
-          casa=fract(dot(vColor.rgb,vec3(9.17,13.31,7.73)));
-        #elif defined(USE_COLOR)
-          casa=fract(dot(vColor.rgb,vec3(9.17,13.31,7.73)));
-        #endif
-        vec3 h=fract(casa*vec3(1.,7.31,3.77)+vec3(0.,.17,.53));
-        vCasa.xyz=vec3(1.-smoothstep(.35,.8,abs(normal.y)),h.z*h.z*.7,h.y);
-        vPared=vec3(vCasa.x>.5?vec2(s,position.y)+h.xy*vec2(61.,23.):P,position.y);
-      }`,
+      fCara=vec4(normal,0.); fCasa=.31; vSitio=position;
+      #ifdef USE_COLOR
+        ${marcado ? 'fCara.w=materia;' : ''}
+        fCasa=fract(dot(vColor.rgb,vec3(9.17,13.31,7.73)));
+      #endif`,
           )
       shader.fragmentShader =
         (centro ? '#define CENTRO\n' : marcado ? '#define LISO\n' : '') +
         (ligero ? '#define LIGERO\n' : '') +
         `
       uniform sampler2D grainMap;
-      varying vec3 vPared;
-      varying vec4 vCasa;
+      flat varying vec4 fCara;
+      flat varying float fCasa;
+      varying vec3 vSitio;
       ` +
         shader.fragmentShader.replace(
           '#include <color_fragment>',
           `
       #include <color_fragment>
-      if(vCasa.w<.5||vCasa.w>13.5){
+      if(fCara.w<.5||fCara.w>13.5){
       vec3 paint=diffuseColor.rgb;
-      vec2 m=vPared.xy,mx=dFdx(m),my=dFdy(m);
-      float alto=vPared.z,vertical=vCasa.x,lejos=vViewPosition.z;
+      // Los metros a lo largo de la pared, sobre el eje más próximo de la
+      // cuadrícula de calles (con x+z la trama se estiraba según el rumbo), y la
+      // edad de la casa y su sitio en la muestra.
+      vec3 h=fract(fCasa*vec3(1.,7.31,3.77)+vec3(0.,.17,.53));
+      vec4 vCasa=vec4(1.-smoothstep(.35,.8,abs(fCara.y)),h.z*h.z*.7,h.y,fCara.w);
+      vec2 e=vec2(.963,.27),q=vec2(dot(fCara.xz,e),fCara.z*e.x-fCara.x*e.y);
+      vec2 P=vec2(dot(vSitio.xz,e),vSitio.z*e.x-vSitio.x*e.y);
+      float largo=abs(q.x)>2.414*abs(q.y)?P.y:abs(q.y)>2.414*abs(q.x)?P.x:(P.y-sign(q.x*q.y)*P.x)*.7071;
+      vec2 m=vCasa.x>.5?vec2(largo,vSitio.y)+h.xy*vec2(61.,23.):P,mx=dFdx(m),my=dFdy(m);
+      float alto=vSitio.y,vertical=vCasa.x,lejos=vViewPosition.z;
       // Nivel de la muestra a una vuelta por metro. Permite leer dentro de un if.
       float nivel=9.+.5*log2(max(dot(mx,mx),dot(my,my))+1e-9);
       #if defined(CENTRO)

@@ -9,7 +9,7 @@ const tramo = 7.2, inicio = 3.4, n = 7
 export function jardineraGradas(conjunto) {
   conjunto(-1216.6, 1564.6, Math.atan2(-18.3, -62.8), (disco) => {
     for (let s = inicio; s < inicio + n * tramo; s += .7) disco(s, -.1, .85)
-    return ({ caja, tubo, globo }) => {
+    return ({ arbol, caja, tubo, globo }) => {
       for (let k = 0; k < n; k++) {
         const s = inicio + k * tramo, colores = [[oro, verde, rojo], [rojo, oro, verde], [verde, rojo, oro]][k % 3], L = tramo - .5
         caja(s + L / 2, .2, -.1, L, .5, 1.7, tierra)
@@ -19,11 +19,9 @@ export function jardineraGradas(conjunto) {
         caja(s + L + .25, .02, -.1, .5, .2, 2, hormigon)
         if (k % 2) { tubo(s + 1, 2.2, -.1, .045, 4.4, 0x5d6f62); globo(s + 1, 4.5, -.1, .2, 0xeceae2) }
       }
-      // Higuera de copa ancha en la boca.
-      const x = inicio + 2.2
-      tubo(x, 1, 0, .11, 1.3, 0x6d5a46); for (const [a, b, c] of [[-.45, 1.75, .3], [.4, 1.8, -.25], [.1, 1.7, .5]]) tubo(x + a * .5, b - .25, c * .5, .06, .8, 0x6d5a46)
-      for (let i = 0; i < 74; i++) { const t = azar(i) * 6.283, r = 1.55 * Math.sqrt(azar(i + 60)), y = 1.7 + 1.5 * azar(i + 120) * (1 - r * .3); globo(x + Math.cos(t) * r * 1.15, y, Math.sin(t) * r, .22 + .18 * azar(i + 180), [0x3f5a33, 0x4c6a3b, 0x36502d, 0x587443][i % 4], .16 + .1 * azar(i + 240)) }
-      for (const [k, h] of [[2, 2.1], [4, 1.6], [5, 2.4]]) { const s = inicio + (k + .55) * tramo; tubo(s, .6, -.1, .05, .5, 0x6d5a46); for (let j = 0; j < 6; j++) globo(s, .75 + h * j / 6, -.1, .52 * (1 - j / 7), j % 2 ? 0x4a6a3c : 0x557645, h / 7) }
+      // Higuera de copa ancha en la boca y coníferas bajas detrás.
+      arbol(inicio + 2.2, .4, 0, 3.4, 'kiswara', { radio: 1.8, cal: false })
+      for (const [k, h] of [[2, 2.6], [4, 2.1], [5, 2.9]]) arbol(inicio + (k + .55) * tramo, .4, -.1, h, 'cono', { radio: .6 })
       for (let i = 0; i < 26; i++) { const s = inicio + tramo + azar(i + 300) * (n - 1.3) * tramo; globo(s, .5, -.75 + 1.3 * azar(i + 340), .14 + .1 * azar(i + 380), [0x6f7f4a, 0x59703f, 0x8a8a52][i % 3], .14) }
     }
   })

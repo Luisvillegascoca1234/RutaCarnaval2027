@@ -66,7 +66,7 @@ function rentaMge(g, detalle) {
 function ladrilloMge(g, detalle) {
   const { W, H, mosaico, panel } = g
   if (!detalle) {
-    volumen(g, 0, W, 0, -12, 0, H, 0xa5705c); mosaico(W / 2, 1.45, .012, W, 2.7, 0xcfd2cc, 'ladrillo', 1.9, .9); volumen(g, 0, W, .75, 0, 2.95, H, 0xa5705c); mosaico(W / 2, (H + 3.2) / 2, .765, W, H - 3.3, 0xcfd2cc, 'ladrillo', 1.9, .9)
+    volumen(g, 0, W, 0, -12, 0, H, 0xa5705c); mosaico(W / 2, 1.45, .012, W, 2.7, 0xcfd2cc, 'ladrillo', 2.3, 2.1); volumen(g, 0, W, .75, 0, 2.95, H, 0xa5705c); mosaico(W / 2, (H + 3.2) / 2, .765, W, H - 3.3, 0xcfd2cc, 'ladrillo', 2.3, 2.1)
     for (const y of [2.95, 5.75, H - .2]) caja(g, 0, W, y, y + .2, 0, .8, 0xb0a99c)
     for (const x of [.1, W - .1]) caja(g, x - .1, x + .1, 0, 2.95, 0, .1, 0xb0a99c)
   } else for (let y = .4; y < H; y += .9) panel(.02, y, .77, .02, .5, 0x8f5f4c)

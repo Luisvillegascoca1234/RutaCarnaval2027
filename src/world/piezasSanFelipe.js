@@ -61,13 +61,26 @@ export const hacia = (P, Q, c) => { const L = Math.hypot(Q[0] - P[0], Q[1] - P[1
 // ---------------------------------------------------------------------
 // Losa de la acera bajo el chaflán: gris al norte, clara al sur de San Felipe.
 export const losaS = 0x8b9296, losaCrema = 0xc9bfb0
+// Losas del paño de acera que cierra un chaflán: siguen la modulación de la
+// calle y se recortan contra el polígono convexo [a, d].
+export function losas(g, pts, c, y = .17, paso = .98) {
+  const area = pts.reduce((s, [a, d], i) => { const [b, e] = pts[(i + 1) % pts.length]; return s + a * e - b * d }, 0), P = area > 0 ? [...pts].reverse() : pts
+  const corta = (poly, k, v, s) => poly.flatMap((p, i) => { const q = poly[(i + 1) % poly.length], m = (p[k] - v) * s, n = (q[k] - v) * s, r = m >= 0 ? [p] : []; if (m * n < 0) { const t = m / (m - n); r.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]) } return r })
+  const abanico = (poly, h, col) => { for (let i = 1; i < poly.length - 1; i += 2) g.quad(...[poly[0], poly[i], poly[i + 1], poly[Math.min(i + 2, poly.length - 1)]].map(([a, d]) => [a, h, d]), col) }
+  abanico(P, y, tinte(c, .6))
+  const en = (k, f) => Math.floor(f(...P.map((p) => p[k])) / paso)
+  for (let i = en(0, Math.min); i <= en(0, Math.max); i++) for (let j = en(1, Math.min); j <= en(1, Math.max); j++) {
+    const t = [[0, i * paso + .009, 1], [0, (i + 1) * paso - .009, -1], [1, j * paso + .009, 1], [1, (j + 1) * paso - .009, -1]].reduce((q, r) => q.length ? corta(q, ...r) : q, P)
+    if (t.length > 2) abanico(t, y + .006, tinte(c, .95 + .1 * (((i * 7 + j * 13) % 5 + 5) % 5) / 4))
+  }
+}
 export function achaflanada(e, { lado, P, Q, corte, H = e.H, y0 = -.3, c, fondo = 8, techo = tinte(c, .72), dibuja, losa = losaS }) {
   const { g } = e, W = g.W, der = lado === 'der', borde = der ? W - corte : corte, A = cantoOpuesto(g, lado, P, Q, corte)
   const B = punto(g, ...hacia(P, Q, fondo))
   e.base(() => prisma(g, der ? [[0, 0], [borde, 0], A, B, [0, -fondo]] : [B, A, [borde, 0], [W, 0], [W, -fondo]], y0, H, c, techo))
   if (dibuja) {
     // La acera llega hasta el paño oblicuo.
-    e.base(() => { const O = punto(g, ...P), f = O[1] + .16; const p = [[borde, .17, f], [O[0], .17, f], [A[0], .17, A[1]], [borde, .17, 0]]; g.quad(...(der ? p : p.reverse()), losa) })
+    e.base(() => { const O = punto(g, ...P), f = O[1] + .16; losas(g, [[borde, f], [O[0], f], A, [borde, 0]], losa) })
     const [p, q] = der ? [[borde, 0], A] : [A, [borde, 0]], L = Math.hypot(q[0] - p[0], q[1] - p[1])
     medido(0, L, (m) => dibuja(m, L))(g.plano(p[0], p[1], q[0], q[1]), e.detalle)
   }
