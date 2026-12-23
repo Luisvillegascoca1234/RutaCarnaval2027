@@ -10,7 +10,10 @@ fijo|-790|700|45|Faro de Conchupata y sus descansos
 fijo|-538|275|14|Acceso a la glorieta
 fijo|-705|546|36|Jardín de la Ranchería
 fijo|-888|600|24|Gradas de Tupiza
-fijo|-925|1265|36|Plazuela Castro y Padilla y sus quioscos
+fijo|-925|1257|23|Plazuela Castro y Padilla y sus quioscos
+fijo|-957|1253|18|Concejo Municipal, esquina de la plaza con Bolívar
+fijo|-935.5|1232.3|3|Paseo Castro y Padilla: esquina suroeste de la cuadra de Adolfo Mier
+fijo|-896|1270|13|isleta de la fuente de Castro y Padilla
 # La Villarroel y la 6 de Agosto se quedan en el ancho aprobado. Los «ancho aprobado» no
 # son quiebres medidos: es lo que queda sin casar por no mover esas dos avenidas.
 salto|-45|163|286|-2.1|ortofoto: la tapia sur del solar de la vía queda unos 2 m por delante del galpón de Raika Bakovic, al otro lado de la calle

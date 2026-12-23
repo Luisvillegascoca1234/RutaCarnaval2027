@@ -709,7 +709,10 @@ export function colonnade(w) {
   const circle = (a, d, r) => ({ x: x + u * a + v * d, z: z + v * a - u * d, r })
   if (w.front.feature === 'retorno') return [circle(width * 0.5 - 11.036, 1.407, 0.108)]
   if (w.front.feature === 'bisa')
-    return [circle(width / 2 - 17.419, 1.205, 0.112), circle(width / 2 - 10.01, 0.589, 0.531)]
+    return [
+      circle(width / 2 - (17.419 * width) / 20, 1.205, 0.112),
+      circle(width / 2 - (10.01 * width) / 20, 0.589, 0.531),
+    ]
   if (w.front.feature === 'matriz')
     return [
       circle(width / 2 - 0.689, 0.43, 0.115),

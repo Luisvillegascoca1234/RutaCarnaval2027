@@ -118,7 +118,7 @@ dudoso|-1238|1746|101|San Felipe se estrecha en pasaje al oeste de Montes, segú
 dudoso|-1474|789|107|callejones de 2 y 3 m a distinta altura, según el satélite, sin segunda foto
 
 # Errores nuestros que siguen: los dos lados están clavados por sitios hechos a mano.
-salto|-981|1269|107|-1.35|PENDIENTE: en el satélite Bolívar es continua, pero el frente sur de la plaza y la plazuela Castro y Padilla no se mueven
+alinear|-981|1269|107|la fila sur de Bolívar al este de La Plata sigue la línea del frente de la plaza; Street View ago-2015 8RH8DJUjrTH8D0REPAPnKQ, nlMoQA5R6fJoO48DIgurYQ y bE7Vlpiun8s5yLJlhw-5iQ
 
 # Anchos de muro a muro corregidos.
 ancho|-1425|1085|11.8|Linares entre Bolívar y Mier, medido de fachada a fachada en Street View ago-2015 -1424,1124 r18 con la escala de la cuadra sur (10,2 en anchos-medidas.txt): https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-17.968858,-67.118603&heading=18

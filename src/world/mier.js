@@ -1,7 +1,7 @@
 import { streetSides } from './casasMontes'
 import { bankDetails, bankPaint } from './mercantil'
-import { cathedralPaint, cathedral, opticalStore } from './matriz'
-import { bisaPaint, bisaDetails } from './bisa'
+import { cathedralPaint, cathedral, linderosMatriz, opticalStore } from './matriz'
+import { bisaPaint, bisaDetails, largoBisa } from './bisa'
 import { hotelPaint, hotelDetails } from './mierHotel'
 import { pharmacyPaint, pharmacyDetails } from './mierBotica'
 import * as T from 'three'
@@ -30,7 +30,7 @@ const sheets = {
   fassil: [1960, 1810, 600, 117, 4.5, 1],
   hotelSign: [1960, 1934, 600, 112, 4.5, 1],
   cola: [3800, 1090, 260, 244, 2, 0.71],
-  bisa: [768, 900, 884, 576, 20, 9.98],
+  bisa: [768, 900, 884, 576, largoBisa, 9.98],
   bisaLateral: [1656, 900, 288, 716, 4, 9.98],
   bisaRotulo: [768, 1481, 350, 137, 1.9, 0.9],
   envio: [1124, 1481, 350, 137, 2, 0.8],
@@ -522,8 +522,15 @@ export function mierFacade(atlas, models, w, pt, box) {
   const width = id === 'galeria' ? sheets.galeria[4] : w.width
   const sx = w.width / width,
     s = w.width / 2
-  const b = (x, y, z, size, ...rest) => box(s - x * sx, y, z, size * sx, ...rest)
-  const p = (x, y, z) => pt(s - x * sx, y, z)
+  const matriz = id === 'matriz' && linderosMatriz(w)
+  const b = (x, y, z, size, ...rest) => {
+    if (matriz) [x, z, size] = matriz.pieza(x, z, size)
+    box(s - x * sx, y, z, size * sx, ...rest)
+  }
+  const p = (x, y, z) => {
+    if (matriz) [x, z] = matriz.punto(x, z)
+    return pt(s - x * sx, y, z)
+  }
   const color = new Tinta()
   const quad = (a, g, c, d, col) => models.quad(p(...a), p(...g), p(...c), p(...d), color.set(col))
   const arbol = (x, z, h, especie, o) => {
@@ -578,7 +585,7 @@ export function mierFacade(atlas, models, w, pt, box) {
     }
   }
   if (id === 'callejon') return streetSides({ b, wire, quad, surface, band, arch, w })
-  if (id === 'matriz') return cathedral({ b, wire, quad, arch, surface, arbol })
+  if (id === 'matriz') return cathedral({ b, wire, quad, arch, surface, arbol, linderos: matriz })
   function column(x) {
     for (const [y, ht] of [
       [1.81, 3.48],
