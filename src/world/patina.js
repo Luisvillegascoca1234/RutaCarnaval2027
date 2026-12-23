@@ -57,38 +57,47 @@ function churretes(r) {
   return campo
 }
 
+// Lo que el vértice empaqueta en vPared.w: es igual en el paño entero.
+const FICHA = `
+      vec4 casa; // vertical, edad, suerte y materia
+      casa.w=floor((vPared.w+.5)/2048.);
+      casa.y=floor(vPared.w+.5)-2048.*casa.w;
+      casa.x=step(1023.5,casa.y);
+      casa.yz=fract((casa.y-1024.*casa.x)/1023.*vec2(3.77,7.31)+vec2(.53,.17));
+      casa.y*=.7*casa.y;
+`
 // El acabado del teléfono: el mismo que el de abajo, con tres lecturas en vez de
 // seis y sin nada que haya que mirar de cerca.
 const CORTO = `
       #include <color_fragment>
-      if(vCasa.w<.5||vCasa.w>13.5){
+${FICHA}      if(casa.w<.5||casa.w>13.5){
         #if defined(CENTRO)
-          float muro=step(13.5,vCasa.w),obra=.25+.75*muro,grano=.09;
+          float muro=step(13.5,casa.w),obra=.25+.75*muro,grano=.09;
         #elif defined(LISO)
-          float muro=step(13.5,vCasa.w),obra=.6+.4*muro,grano=.17;
+          float muro=step(13.5,casa.w),obra=.6+.4*muro,grano=.17;
         #else
           float muro=.6,obra=.7,grano=.07;
         #endif
         vec3 paint=diffuseColor.rgb;
         vec2 mx=dFdx(vPared.xy),my=dFdy(vPared.xy);
         float nivel=9.+.5*log2(max(dot(mx,mx),dot(my,my))+1e-9);
-        float alto=vPared.z,pared=muro*vCasa.x;
+        float alto=vPared.z,pared=muro*casa.x;
         // La tercera lectura son nubes grandes en la pared y aguas tendidas en lo demás.
         vec4 fino=textureLod(grainMap,vPared.xy*.53,nivel-.92)-.5,medio=textureLod(grainMap,mat2(.8,-.6,.6,.8)*vPared.xy*.171,nivel-2.55);
         vec4 paso=textureLod(grainMap,muro>.1?vPared.yx*.067:vec2(vPared.x*.37,alto*.012),nivel-(muro>.1?3.9:1.4));
-        float edad=clamp(vCasa.y+.95*paso.b-.36,0.,1.);
-        float tono=grano*(fino.r+.8*fino.b+.7*fino.a)+(.11+.05*paso.a)*(medio.b-.5)+.07*(medio.a-.5)+.24*(paso.b-.5)*mix(vCasa.x,1.,muro);
+        float edad=clamp(casa.y+.95*paso.b-.36,0.,1.);
+        float tono=grano*(fino.r+.8*fino.b+.7*fino.a)+(.11+.05*paso.a)*(medio.b-.5)+.07*(medio.a-.5)+.24*(paso.b-.5)*mix(casa.x,1.,muro);
         vec3 plaster=paint*(1.+mix(obra,muro,step(.1,muro))*tono);
         float claro=clamp(4.*max(paint.r,paint.b)-.4,0.,1.)*pared;
         #if defined(CENTRO) || defined(LISO)
           float pie=clamp(2.*paso.b-.7,0.,1.)*clamp(1.2-alto,0.,1.),foco=clamp(3.5*paso.a-2.3,0.,1.)*clamp(1.5-.4*alto,.12,1.);
-          float corte=1.02-min(edad*(.5*pie+.2*foco),.42)+step(vCasa.w,14.5);
+          float corte=1.02-min(edad*(.5*pie+.2*foco),.42)+step(casa.w,14.5);
           float placa=clamp((medio.a-corte)/(.012+.003*vViewPosition.z),0.,1.)*claro;
-          plaster=mix(plaster,mix(vec3(.4,.38,.345),vec3(.44,.335,.235),step(.6,vCasa.z))*(1.+.28*fino.r+.36*fino.b),placa*.82);
+          plaster=mix(plaster,mix(vec3(.4,.38,.345),vec3(.44,.335,.235),step(.6,casa.z))*(1.+.28*fino.r+.36*fino.b),placa*.82);
         #endif
         float humedo=clamp(.7-2.4*(alto-.95*edad*paso.a-.55*(medio.b-.5)),0.,1.)*pared;
         plaster*=1.-humedo*vec3(.17,.2,.24);
-        float polvo=clamp(1.2-alto*(4.-2.*medio.b),0.,1.)*(.65+.45*fino.b)*vCasa.x*obra;
+        float polvo=clamp(1.2-alto*(4.-2.*medio.b),0.,1.)*(.65+.45*fino.b)*casa.x*obra;
         plaster=mix(plaster,plaster*vec3(.7,.635,.55)+vec3(.02,.015,.01),polvo);
         float zocalo=clamp(1.05-1.7*alto,0.,1.);
         diffuseColor.rgb=plaster*(1.-.34*zocalo*zocalo);
@@ -122,7 +131,7 @@ export function surfaceFinish() {
   function finish(mat, atlas) {
     const centro = atlas === 'centro'
     const marcado = centro || !mat.map
-    const clave = (ligero ? 'ligero-' : '') + 'revoque-v8' + (centro ? '-centro' : marcado ? '-liso' : '-atlas')
+    const clave = (ligero ? 'ligero-' : '') + 'revoque-v9' + (centro ? '-centro' : marcado ? '-liso' : '-atlas')
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.grainMap = { value: texture }
       // Todo lo que es igual en el paño entero se calcula por vértice: los metros
@@ -132,7 +141,7 @@ export function surfaceFinish() {
       shader.vertexShader =
         // En el material liso el atributo ya lo declara conMateria.
         (marcado ? '#define MARCADO\n' : '') + (centro ? 'attribute float materia;\n' : '') +
-        'varying vec3 vPared;\nvarying vec4 vCasa;\n' +
+        'varying vec4 vPared;\n' +
         shader.vertexShader
           .replace(
             '#include <begin_vertex>',
@@ -141,38 +150,39 @@ export function surfaceFinish() {
         vec2 e=vec2(.963,.27),q=vec2(dot(normal.xz,e),normal.z*e.x-normal.x*e.y);
         vec2 P=vec2(dot(position.xz,e),position.z*e.x-position.x*e.y);
         float s=abs(q.x)>2.414*abs(q.y)?P.y:abs(q.y)>2.414*abs(q.x)?P.x:(P.y-sign(q.x*q.y)*P.x)*.7071;
-        float casa=.31;
-        vCasa.w=0.;
+        float casa=.31,obra=0.;
         #if defined(USE_COLOR) && defined(MARCADO)
-          vCasa.w=materia;
+          obra=materia;
           casa=fract(dot(vColor.rgb,vec3(9.17,13.31,7.73)));
         #elif defined(USE_COLOR)
           casa=fract(dot(vColor.rgb,vec3(9.17,13.31,7.73)));
         #endif
-        vec3 h=fract(casa*vec3(1.,7.31,3.77)+vec3(0.,.17,.53));
-        vCasa.xyz=vec3(1.-smoothstep(.35,.8,abs(normal.y)),h.z*h.z*.7,h.y);
-        vPared=vec3(vCasa.x>.5?vec2(s,position.y)+h.xy*vec2(61.,23.):P,position.y);
+        casa=floor(casa*1023.);
+        float muro=step(abs(normal.y),.57);
+        vec2 h=fract(casa/1023.*vec2(1.,7.31)+vec2(0.,.17));
+        // Todo en un solo bloque: con casi dos millones de triángulos en escena,
+        // cada bloque de más que pasa del vértice al píxel se nota.
+        vPared=vec4(muro>.5?vec2(s,position.y)+h*vec2(61.,23.):P,position.y,casa+1024.*muro+2048.*obra);
       }`,
           )
       shader.fragmentShader =
         (centro ? '#define CENTRO\n' : marcado ? '#define LISO\n' : '') +
         `
       uniform sampler2D grainMap;
-      varying vec3 vPared;
-      varying vec4 vCasa;
+      varying vec4 vPared;
       ` +
         shader.fragmentShader.replace('#include <color_fragment>', ligero ? CORTO : `
       #include <color_fragment>
-      if(vCasa.w<.5||vCasa.w>13.5){
+${FICHA}      if(casa.w<.5||casa.w>13.5){
       vec3 paint=diffuseColor.rgb;
       vec2 m=vPared.xy,mx=dFdx(m),my=dFdy(m);
-      float alto=vPared.z,vertical=vCasa.x,lejos=vViewPosition.z;
+      float alto=vPared.z,vertical=casa.x,lejos=vViewPosition.z;
       // Nivel de la muestra a una vuelta por metro. Permite leer dentro de un if.
       float nivel=9.+.5*log2(max(dot(mx,mx),dot(my,my))+1e-9);
       #if defined(CENTRO)
-        float muro=step(13.5,vCasa.w),obra=.25+.75*muro,grano=.09;
+        float muro=step(13.5,casa.w),obra=.25+.75*muro,grano=.09;
       #elif defined(LISO)
-        float muro=step(13.5,vCasa.w),obra=.6+.4*muro,grano=.17;
+        float muro=step(13.5,casa.w),obra=.6+.4*muro,grano=.17;
       #else
         float muro=.6,obra=.7,grano=.07;
       #endif
@@ -184,7 +194,7 @@ export function surfaceFinish() {
       float polvo=clamp(1.2-alto*(4.-2.*medio.b),0.,1.)*(.65+.45*fino.b)*vertical*obra;
       if(muro>.1){
         vec4 gran=textureLod(grainMap,m*.0217,nivel-5.53),paso=textureLod(grainMap,m.yx*.067,nivel-3.9);
-        float edad=clamp(vCasa.y+.95*gran.b-.36,0.,1.),pared=muro*vertical;
+        float edad=clamp(casa.y+.95*gran.b-.36,0.,1.),pared=muro*vertical;
         // Arena de la mezcla, aguas de la llana y nubes de medio metro a doce.
         float tono=grano*(1.*fino.r+.8*fino.b+.7*fino.a)+(.11+.05*paso.a)*(medio.b-.5)+.07*(medio.a-.5)+.17*(paso.b-.5)+.1*(gran.a-.5);
         if(lejos<12.){
@@ -198,7 +208,7 @@ export function surfaceFinish() {
         float claro=clamp(4.*max(paint.r,paint.b)-.4,0.,1.)*pared;
         // Churretes bajo aleros y repisas, a trechos.
         float agua=clamp(3.*paso.a-1.9+edad,0.,1.)*clamp(.6*alto-.4,0.,1.)*claro;
-        if(agua>.01)plaster*=1.-agua*textureLod(grainMap,vec2(m.x*.171,alto*.143+vCasa.z*7.),nivel-2.7).g*vec3(.32,.35,.38);
+        if(agua>.01)plaster*=1.-agua*textureLod(grainMap,vec2(m.x*.171,alto*.143+casa.z*7.),nivel-2.7).g*vec3(.32,.35,.38);
 
         // Humedad que sube del pie, con el borde a distinta altura y su cerco de salitre.
         float humedo=clamp(.7-2.4*(alto-.95*edad*paso.a-.55*(medio.b-.5)),0.,1.)*pared;
@@ -206,13 +216,13 @@ export function surfaceFinish() {
         plaster+=(.5-.5*plaster)*humedo*(1.-humedo)*clamp(2.*fino.a,0.,1.)*edad;
 
         #ifdef USE_COLOR
-        if(vCasa.w>14.5){
+        if(casa.w>14.5){
           // La pintura salta en placas y enseña el revoque. Manda el zócalo; más
           // arriba quedan pocos focos, cada uno de un tamaño.
           float pie=clamp(2.*gran.b-.7,0.,1.)*clamp(1.2-alto,0.,1.),foco=clamp(3.5*paso.a-2.3,0.,1.)*clamp(1.5-.4*alto,.12,1.);
           float corte=1.02-min(edad*(.5*pie+.2*foco),.42),filo=.012+.003*lejos;
           float placa=clamp((medio.a-corte)/filo,0.,1.)*claro;
-          vec3 debajo=mix(vec3(.4,.38,.345),vec3(.44,.335,.235),step(.6,vCasa.z))*(1.+.28*fino.r+.36*fino.b);
+          vec3 debajo=mix(vec3(.4,.38,.345),vec3(.44,.335,.235),step(.6,casa.z))*(1.+.28*fino.r+.36*fino.b);
           if(lejos<20.){
             // La sombra del canto y alguna fisura que sale de la placa.
             float cerca=1.-.05*lejos;
