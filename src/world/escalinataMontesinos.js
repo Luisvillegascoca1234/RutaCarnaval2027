@@ -1,9 +1,15 @@
 import {
   pie,giroGradas,vuelos,terreno,largoGradas,semianchoGradas,zocaloGradas,cotaPie,
 } from './pisoMontesinos'
+import * as M from './oeste/materia'
 
 const crema=0xe2d2af, ocre=0xbc705d, terracota=0xc35946, grada=0xba483b
 const hierro=0x484a48, tierra=0x6d5642, piedra=0x807568
+// Cemento pintado y pisado en las gradas; revoque en las jardineras.
+const materia={mapa:M.tabla(
+  [M.HORMIGON,[terracota,ocre,grada,piedra,0xb18a7a,0xdb8970,0x8b6b60]],
+  [M.ESTUCO,[0x984535]],[M.CAL,[crema]],[M.TIERRA,[tierra]],[M.CHAPA,[hierro,0x74644e]],
+)}
 const lados=[-1,1]
 const blanco=0xeee2cc, bordes=[-3.754,-2.207,-1.29,1.29,2.207,3.754]
 const cantoSuperior=vuelos.at(-2)[1]
@@ -35,7 +41,7 @@ function huella({paño},a,b,lo,hi,descanso){
     if(a>=cantoSuperior){
       const e=d-Math.sign(d)*.126
       const u=[a,B+.152,d],v=[b,C+.152,d],w=[b,C+.152,e],t=[a,B+.152,e]
-      paño(u,v,w,t,blanco)
+      paño(u,v,w,t,blanco,M.CAL)
       paño(u,v,[b,C,d],[a,B,d],grada)
       paño(t,w,[b,C,e],[a,B,e],grada)
       paño(t,u,[a,A,d],[a,A,e],ocre)
@@ -111,5 +117,5 @@ export function escalinataMontesinos(conjunto){
       for(const p of jardines)jardinera(g,...p)
       for(const p of luces)farol(g,...p)
     }
-  })
+  },{materia})
 }

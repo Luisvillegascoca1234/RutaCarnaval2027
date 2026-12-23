@@ -369,7 +369,10 @@ const materia = /* glsl */ `
       bool bruto = clase == ${MORTERO};
       float tabla = llano || bruto ? 0. : rayaM((.5 - abs(fract(vSitio.y / .62) - .5)) * .62, .003, px);
       // El hormigón claro al sol se quemaba: el piso baja a su tono real.
-      c *= llano ? .66 : bruto ? .9 : .86;
+      // El cemento pintado conserva el suyo y se gasta hasta el gris en las pisadas.
+      float alza = max(c.r, max(c.g, c.b)), pinta = smoothstep(.36, .52, 1. - min(c.r, min(c.g, c.b)) / max(alza, .001));
+      c *= llano ? mix(.66, .86, pinta) : bruto ? .9 : mix(.86, .96, pinta);
+      if (llano) c = mix(c, vec3(.33, .3, .265), pinta * smoothstep(.02, .4, poro * .5 + nube * .55 + mancha * .5) * .34);
       c *= 1. + nube * .28 + mancha * .3 + poro * .16 + grano * .16 * cerca;
       if (bruto) {
         // Mortero lanzado: grumo, paletada y remate más liso por paños.
@@ -384,7 +387,7 @@ const materia = /* glsl */ `
         c *= 1. + (azarM(floor(p / 2.4)) - .5) * .14;
         c *= 1. - rayaM(min(b.x, b.y), .005, px) * .5;
       }
-      c *= 1. - tabla * .22 - smoothstep(.24, .36, poro) * .3 * cerca;
+      c *= 1. - tabla * .22 - smoothstep(.2, .48, poro) * (llano ? .16 : .2) * cerca;
       float fis = medio.b * smoothstep(-.02, .2, mancha);
       c *= 1. - fis * .34 * smoothstep(.03, .006, px);
       if (!llano) {
@@ -476,11 +479,11 @@ const materia = /* glsl */ `
       if (!llano) c = mix(c, vec3(.4, .36, .31), (1. - smoothstep(0., .6 + nube, alto)) * .3 * uso);
       alturaM = -junta * .006 + (t1 - .5) * .003 + (poro * .003 + grano * .001) * cerca;
     } else if (clase == ${TIERRA}) {
-      vec4 canto = ruidoM(p + 2.7, dx, dy, vec2(.83));
+      vec4 canto = ruidoM(p + 2.7, dx, dy, vec2(3.1));
       c *= 1. + mancha * .5 + nube * .4 + poro * .34 + grano * .28 * cerca;
-      float guijo = smoothstep(.2, .34, canto.g - .5 + grano * .1);
-      c = mix(c, vec3(.36, .33, .29) * (.7 + fino.a * .6), guijo * .6);
-      alturaM = nube * .03 + guijo * .012 + poro * .006;
+      float guijo = smoothstep(.2, .42, canto.g - .5);
+      c = mix(c, c * .6 + vec3(.13, .115, .095) * (.7 + fino.a * .6), guijo * .75);
+      alturaM = nube * .03 + guijo * .007 + poro * .006;
     } else if (clase == ${ESTUCO}) {
       // Pintura de fachada: brochazo, soles y salpicadura, sin perder el color.
       c *= 1. + nube * .16 + mancha * .24 + poro * .1 + grano * .06 * cerca;
@@ -717,6 +720,9 @@ export function acabar(
     (cota === 'nivel' ? '#define MATERIA_NIVEL\n' : '') +
     (piedra !== false ? '#define MATERIA_PIEDRA\n' : '')
   const antes = mat.onBeforeCompile
+  // Un material que ya traía su propio sombreado necesita su propio programa: sin esto
+  // la nave compartía el de las portadas y perdía su luz.
+  const propio = Object.hasOwn(mat, 'onBeforeCompile') ? mat.customProgramCacheKey() : ''
   mat.onBeforeCompile = function (shader, renderer) {
     antes.call(this, shader, renderer)
     shader.uniforms.uGrano = { value: grano }
@@ -730,7 +736,7 @@ export function acabar(
         .replace('#include <color_fragment>', cuerpos[modo])
         .replace('#include <normal_fragment_maps>', relieve)
   }
-  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia + cota + (piedra !== false)
+  mat.customProgramCacheKey = () => 'materia-' + modo + clase + trama + instancia + cota + (piedra !== false) + propio
   mat.addEventListener('dispose', () => {
     soltarGrano()
     if (propia) soltarMampuesto()

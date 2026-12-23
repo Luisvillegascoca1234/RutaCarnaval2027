@@ -3,8 +3,7 @@ import { medido, tinte } from './piezasAyacuchoMercado'
 import { prisma } from './piezasSucreMontes'
 import { letraTigo } from './piezasPetotMercado'
 import { calvas as caido } from './calvas'
-import { laguna, parche } from './desconche'
-import { random } from './path'
+import { parche } from './desconche'
 import ciudad from './startBlocks'
 import { originalRing } from './lineaMunicipal'
 
@@ -19,16 +18,6 @@ export { prisma } from './piezasSucreMontes'
 
 // Revoque caído en un tramo del frente: pocas lagunas de borde natural.
 export const calvas = (e, a, b, y0, y1, n, c, d) => caido(e, a, b, y0, y1, n * 1.3, c, d)
-// Cuerpo de ladrillo a la vista bajo una laguna: hiladas dentro del óvalo.
-export function calvaLadrillo(g, a0, a1, y0, y1, c = 0xa87a62, d = .014) {
-  const x = (a0 + a1) / 2, y = (y0 + y1) / 2, b = a1 - a0, h = y1 - y0, r = random(Math.round((x * 31 + y * 17) * 9) + 3)
-  laguna(g, r, x, y, b * 1.12, h * 1.12, 0xb9a58c, d)
-  laguna(g, r, x, y - h * .02, b * .98, h * .96, tinte(c, .72), d + .003, false)
-  for (let v = -h * .36, k = 0; v < h * .36; v += .085, k++) {
-    const m = b * .37 * Math.sqrt(Math.max(0, 1 - (v / (h * .42)) ** 2)) * (.86 + .2 * r())
-    for (let s = -m + .12 * (k % 2); s < m - .08; s += .265) if (r() < .92) g.panel(x + Math.min(s + .125, m), y + v, d + .007, .24, .066, tinte(c, .88 + .3 * r()))
-  }
-}
 
 // La casa corriente por datos. Con nombre propio se queda en el bloque sur
 // y no obliga a cargar el del mercado.
