@@ -2,6 +2,7 @@ import { altitude } from '../grade'
 import { mezclaDe } from '../jardineria'
 import { M, piezas } from './acabados'
 import { CARTEL, HIERRO, CHAPA, TELA, MOLDURA } from '../materia'
+import { seguirContinuo } from '../seguirMuro'
 
 // Hospital Obrero Nº 4 (Caja Nacional de Salud), entre Av. Sargento Flores,
 // Av. La Paz, calle Lira y la callejuela oeste. Planta, cubiertas y patios de
@@ -118,7 +119,11 @@ function cochePatio(conjunto, x, z, giro, color) {
   }, { entero: true })
 }
 
-export function hospitalObrero(conjunto) {
+export function hospitalObrero(registrar) {
+  // El recinto se midió con las calles ya a su ancho y toda su manzana se corrió después
+  // casi lo mismo: va entero con ella, sin despegar un pabellón de otro ni de su muro.
+  const [dx, dz] = [[-796, -207.7], [-790, -133.4]].reduce(([u, v], [x, z]) => { const [a, b] = seguirContinuo(x, z); return [u + (a - x) / 2, v + (b - z) / 2] }, [0, 0])
+  const conjunto = (x, z, ...resto) => registrar(x + dx, z + dz, ...resto)
   // 1) Suelos diferenciados: estacionamiento oeste, jardinera trapezoidal blanca,
   //    patio jardín norte y atrio de acceso sobre Av. La Paz.
   conjunto(-800, -172, 0, (bloqueo, plantar) => {
