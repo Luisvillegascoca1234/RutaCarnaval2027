@@ -25,6 +25,30 @@ El mapa de partida ponía a casi todas las calles un ancho supuesto: 10,6, 13,1 
 - En las avenidas con jardín central que el juego dibuja como una sola calzada (Brasil, Sargento Flores, Villarroel, Ejército y el norte de Potosí), medir un lado no estrecha la avenida.
 - Los puntos escritos a mano junto a una fachada la acompañan con `src/world/seguirMuro.js`, y lo que hay en la acera acompaña al muro y al bordillo.
 
+## Cómo casan las cuadras en cada cruce
+
+Medida cada cuadra por su lado, el muro de una acera podía saltar varios metros de una manzana a la siguiente. `node scripts/continuidad.mjs` escribe `src/world/continuidad.json`, que se suma detrás de los anchos y de las capas de zona y antes de las ochavas. Resuelve la ciudad entera a la vez:
+
+- Los muros casan en el cruce cuando el salto pasa de 0,25 m. Los de menos se quedan como están.
+- El ancho medido no cambia: los dos muros de la calle se corren juntos. Donde no hay medida ni una foto que vea las dos fachadas, la cuadra cede.
+- La Paz, Rodríguez, Villarroel y Baptista conservan su ancho en toda la calle.
+- Los bordillos siguen a su muro. Las isletas y las medianas no se mueven.
+- Todo lo que cuelga de un muro (portales, letreros, postes, vistas) lo sigue con `src/world/seguirMuro.js`.
+
+Los saltos que son así en la realidad se apuntan, con su prueba, en `scripts/quiebres-*.txt`; el que sólo tenía una foto aérea y medía menos de unos 2 m se alineó y quedó como `dudoso`:
+
+| Línea | Qué hace |
+|---|---|
+| `quiebre\|x\|z\|rumbo\|prueba` | El salto es real y se deja |
+| `salto\|x\|z\|rumbo\|metros\|prueba` | El salto es real y mide eso |
+| `falso\|x\|z\|rumbo\|motivo` | No son la misma línea de fachada |
+| `alinear\|x\|z\|rumbo\|prueba` | Casa aunque el salto pase del límite automático de 3,5 m |
+| `dudoso\|x\|z\|rumbo\|prueba` | Alineado con pruebas flojas: conviene mirarlo otra vez |
+| `ancho\|x\|z\|metros\|prueba` | Ancho que debe tener la calle en ese punto |
+| `fijo\|x\|z\|radio\|motivo` | Zona levantada a mano: ceden las vecinas |
+
+Orden de trabajo tras tocar la traza o un quiebre: `node scripts/continuidad.mjs`, `node scripts/test-cuadras.js`, `scripts/relieve-calles.py` y `node scripts/anclas.mjs --fija`. `node scripts/desfases.mjs` lista los saltos con el valor de antes y el de ahora.
+
 ## Medidas por calle
 
 Medianas de cada calle; una misma calle puede tener cuadras más anchas y más estrechas. La última columna es la parte de la calle con una medida útil a menos de 60 m. El resto conserva el ancho anterior.

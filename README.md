@@ -164,6 +164,7 @@ El proyecto usa Node.js, Vite, React, Three.js, Leaflet, Lucide, DM Sans y Playf
 | `node scripts/test-gallery.js` | Prueba los enlaces locales y web tras ejecutar la compilación |
 | `npm run test:centro` | Comprueba aceras, recorridos, la pasarela, enlaces y encuadres de las calles |
 | `npm run test:walk` | Comprueba la navegación 3D, las 14 ubicaciones y el mando táctil con Chrome |
+| `npm run test:cuadras` | Revisa que la línea de fachada siga recta de una manzana a la siguiente y que ninguna manzana pise a otra |
 | `node scripts/test-grade.js` | Revisa la continuidad, el área y la textura del suelo en los cambios de pendiente |
 | `npm run test:heritage` | Verifica el eje cada 25 cm, los anchos de muestra y el recorrido de ida y vuelta al altar en el HTML autónomo |
 | `npm run test:map` | Comprueba el mapa y sus límites, los viajes, el modo debug, la vista aérea, el carnaval y el zoom táctil |
