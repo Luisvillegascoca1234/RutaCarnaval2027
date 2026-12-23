@@ -16,6 +16,7 @@ import { splitFrontage } from './frontage'
 import { seguirMuro } from './seguirMuro'
 import { locateStores, shopLettering, shopSigns } from './comercio'
 import { surfaceFinish } from './patina'
+import { Tinta, coloresConMateria, conMateria, rojoMarcado } from './materia'
 import { streetWalls, windowGlass } from './glass'
 import { crearLetras } from './letreros'
 import { altitude, asentarPredio, divideGrade, gradedPavement, marcarCapas, nivelarCota, nivelarPredio, uphill } from './grade'
@@ -173,7 +174,7 @@ const wallPalette = [
 const boxes = new T.BoxGeometry()
 const leaves = new T.DodecahedronGeometry(1, 0)
 const cylinder = new T.CylinderGeometry(0.9, 1, 1, 6)
-const stone = new T.Color()
+const stone = new Tinta()
 const v = new T.Vector3(),
   matrix = new T.Matrix4(),
   quat = new T.Quaternion(),
@@ -194,7 +195,8 @@ class Batch {
     this.p.push(...a, ...b, ...c, ...d)
     this.i.push(n, n + 1, n + 2, n, n + 2, n + 3)
     this.u.push(left, bot, right, bot, right, top, left, top)
-    for (let i = 0; i < 4; i++) this.c.push(color.r, color.g, color.b)
+    const rojo = rojoMarcado(color)
+    for (let i = 0; i < 4; i++) this.c.push(rojo, color.g, color.b)
   }
   model(g, x, y, z, sx, sy, sz, color, yaw = 0, pitch = 0) {
     const n = this.p.length / 3,
@@ -205,10 +207,11 @@ class Batch {
       sc.set(sx, sy, sz),
     )
     stone.set(color)
+    const rojo = rojoMarcado(stone)
     for (let i = 0; i < pts.count; i++) {
       v.fromBufferAttribute(pts, i).applyMatrix4(matrix)
       this.p.push(v.x, v.y, v.z)
-      this.c.push(stone.r, stone.g, stone.b)
+      this.c.push(rojo, stone.g, stone.b)
       if (!g.index) this.i.push(n + i)
     }
     if (g.index) for (const i of g.index.array) this.i.push(n + i)
@@ -222,7 +225,7 @@ class Batch {
     for (const i of this.finos) this.i.push(i)
     g.setIndex(this.i)
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
+    coloresConMateria(g, this.c)
     if (mat.map) g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
     g.computeVertexNormals()
     const mesh = new T.Mesh(g, mat)
@@ -565,7 +568,7 @@ export function createCityCore(scene, options = {}) {
   })
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const finish = surfaceFinish()
-  finish.finish(material)
+  conMateria(finish.finish(material))
   finish.finish(wallMat)
 
   let masonry = null
