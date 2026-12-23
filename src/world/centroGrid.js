@@ -14,6 +14,6 @@ export {
 export { alzado } from './alzado'
 export { materialesCentro } from './materialesCentro'
 export { abrirNorte, conNorte } from './noreste/acabados'
-export { rodaduras, marcasCentro } from './pavimentoCentro'
+export { marcasCentro } from './pavimentoCentro'
 export { tiendasAvenida } from './tiendasAvenida'
 export { floresSeis } from './floresSeis'

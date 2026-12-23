@@ -1194,7 +1194,6 @@ export function createCityCore(scene, options = {}) {
     progressive,
     x: options.focusX ?? 0,
     z: options.focusZ ?? 0,
-    rodaduras: centro?.rodaduras || null,
   })
   for (const m of [material, wallMat, groundMat, walkMat]) softenDistance(m)
   let storeCount = locateStores(lots)
@@ -1322,7 +1321,7 @@ export function createCityCore(scene, options = {}) {
       streetWalls(scene, newSurveyed)
       storeCount = locateStores(lots)
     }
-    groundMask.finishFull(lots, mod.rodaduras)
+    groundMask.finishFull(lots, true)
     groundFinished = true
     onChunkReadyCb?.()
   }
@@ -1814,10 +1813,10 @@ export function createCityCore(scene, options = {}) {
       if (!urgent) return
     }
     if (!firstFrame && !groundFinished && centroApplied) {
-      groundMask.finishFull(lots, centro.rodaduras)
+      groundMask.finishFull(lots, true)
       groundFinished = true
     } else if (urgent && !groundFinished) {
-      groundMask.finishFull(lots, centro?.rodaduras || null)
+      groundMask.finishFull(lots, centroApplied)
       if (centroApplied) groundFinished = true
     }
 

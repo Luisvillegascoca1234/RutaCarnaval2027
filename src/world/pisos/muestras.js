@@ -6,46 +6,56 @@ import { random } from '../path'
 // Así el suelo lee una sola vez, sea cual sea su material. 0,5 es el tono medio.
 //   calzada, 4 m: rojo asfalto · verde hormigón · azul empedrado · alfa piedra labrada
 //   acera, celdas: rojo loseta · verde cemento · azul mosaico · alfa laja
+let dados = null
 class Capa {
   constructor(n) {
     this.n = n
     this.d = new Float32Array(n * n)
   }
   // Granos sueltos más un vecino a medias: árido que no se vuelve ruido de pantalla.
+  // Los ocho materiales leen la misma tirada de dados desde sitios distintos.
   grano(r, fuerza, suave = 0.5) {
-    const { d } = this
-    let antes = r() - 0.5
-    for (let k = 0; k < d.length; k++) {
-      const v = r() - 0.5
-      d[k] += fuerza * (v * (1 - suave) + antes * suave)
+    const { d, n } = this, total = n * n
+    if (dados?.length !== total) dados = Float32Array.from({ length: total }, () => r() - 0.5)
+    let j = Math.floor(r() * total), antes = dados[j]
+    const uno = fuerza * (1 - suave), otro = fuerza * suave
+    for (let k = 0; k < total; k++) {
+      if (++j === total) j = 0
+      const v = dados[j]
+      d[k] += uno * v + otro * antes
       antes = v
     }
     return this
   }
   // Nubes repetibles de n nudos por lado.
   nube(r, nudos, fuerza) {
-    const { n, d } = this, g = Float32Array.from({ length: nudos * nudos }, () => r() - 0.5)
-    const fila = new Float32Array(nudos)
+    const { n, d } = this, g = Float32Array.from({ length: nudos * nudos }, () => (r() - 0.5) * fuerza)
+    const fila = new Float32Array(nudos + 1), nudo = new Uint16Array(n), peso = new Float32Array(n)
+    for (let x = 0; x < n; x++) {
+      const u = (x * nudos) / n, e = u - (nudo[x] = u)
+      peso[x] = e * e * (3 - 2 * e)
+    }
     for (let y = 0, k = 0; y < n; y++) {
-      const v = (y * nudos) / n, j = Math.floor(v), f = (v - j) ** 2 * (3 - 2 * (v - j)), a = j * nudos, b = ((j + 1) % nudos) * nudos
+      const f = peso[y], a = nudo[y] * nudos, b = ((nudo[y] + 1) % nudos) * nudos
       for (let i = 0; i < nudos; i++) fila[i] = g[a + i] + (g[b + i] - g[a + i]) * f
+      fila[nudos] = fila[0]
       for (let x = 0; x < n; x++, k++) {
-        const u = (x * nudos) / n, i = Math.floor(u), e = u - i
-        d[k] += fuerza * (fila[i] + (fila[(i + 1) % nudos] - fila[i]) * e * e * (3 - 2 * e))
+        const i = nudo[x], p = fila[i]
+        d[k] += p + (fila[i + 1] - p) * peso[x]
       }
     }
     return this
   }
   // hacer(dx, dy, k) sobre un recuadro que da la vuelta por los bordes.
   sello(cx, cy, rx, ry, hacer) {
-    const { n } = this
+    const { n } = this, m = n - 1 // n es potencia de dos
     for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
-      for (let x = Math.floor(cx - rx); x <= cx + rx; x++) hacer(x - cx, y - cy, (((y % n) + n) % n) * n + (((x % n) + n) % n))
+      for (let x = Math.floor(cx - rx); x <= cx + rx; x++) hacer(x - cx, y - cy, (y & m) * n + (x & m))
   }
   piedrita(cx, cy, radio, tono) {
     const { d } = this
     this.sello(cx, cy, radio + 1, radio + 1, (x, y, k) => {
-      const v = radio + 0.5 - Math.hypot(x, y)
+      const v = radio + 0.5 - Math.sqrt(x * x + y * y)
       if (v > 0) d[k] += tono * Math.min(1, v)
     })
   }
@@ -101,10 +111,10 @@ function cantos(n, r) {
   for (let j = 0; j < lado; j++)
     for (let i = 0; i < lado; i++) {
       const cx = (i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.3) * paso, cy = (j + 0.5 + (r() - 0.5) * 0.3) * paso
-      const a = paso * (0.5 + 0.2 * r()), b = paso * (0.4 + 0.16 * r()), g = r() * Math.PI, u = Math.cos(g), v = Math.sin(g), tono = (r() - 0.5) * 0.34, pico = 2.2 + 1.6 * r()
+      const a = paso * (0.5 + 0.2 * r()), b = paso * (0.4 + 0.16 * r()), g = r() * Math.PI, u = Math.cos(g), v = Math.sin(g), tono = (r() - 0.5) * 0.34, cuadra = 0.7 * r()
       c.sello(cx, cy, a, a, (x, y, k) => {
         // Entre óvalo y losange: ningún canto rodado es una elipse.
-        const q = (Math.abs((x * u + y * v) / a) ** pico + Math.abs((y * u - x * v) / b) ** pico) ** (1 / pico), h = 1 - q ** 3
+        const p = ((x * u + y * v) / a) ** 2, s = ((y * u - x * v) / b) ** 2, q = p + s + cuadra * (p * p + s * s - p - s), h = 1 - q * Math.sqrt(q)
         if (h <= alto[k]) return
         alto[k] = h
         // La luz pega en la cabeza del canto y el borde se pierde en la junta.
@@ -126,8 +136,8 @@ function adoquines(n, r) {
       const b = i + 1 < cortes.length ? cortes[i + 1] : cortes[0] + 1, ancho = (b - a) * n, tono = (r() - 0.5) * 0.24, comba = (r() - 0.5) * 0.16
       c.sello(a * n + ancho / 2, (j + 0.5) * alto, ancho / 2, alto / 2, (x, y, k) => {
         // Cantos matados: la esquina se redondea y la junta queda honda.
-        const dx = Math.max(0, Math.abs(x) - ancho / 2 + alto * 0.24), dy = Math.max(0, Math.abs(y) - alto * 0.26), q = Math.hypot(dx, dy) / (alto * 0.24)
-        c.d[k] += q < 1 ? tono + (comba * x) / ancho + 0.1 - 0.2 * q ** 4 : -0.42 * Math.min(1, (q - 1) * 5) - 0.1
+        const dx = Math.max(0, Math.abs(x) - ancho / 2 + alto * 0.24), dy = Math.max(0, Math.abs(y) - alto * 0.26), q = Math.sqrt(dx * dx + dy * dy) / (alto * 0.24)
+        c.d[k] += q < 1 ? tono + (comba * x) / ancho + 0.1 - 0.2 * q * q * q * q : -0.42 * Math.min(1, (q - 1) * 5) - 0.1
       })
     })
   }

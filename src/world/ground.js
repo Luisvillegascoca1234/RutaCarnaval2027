@@ -1,13 +1,13 @@
 import * as T from 'three'
 import { isCoarse, isPhone, releaseCanvasOnUpload } from './gpuMemory'
-import { sample, meters, random } from './path'
 import { ORIGEN, TALLA, planoDePisos } from './pisos/plano'
 import { muestraCalzada } from './pisos/muestras'
+import { NEUTRO, pintarDesgaste } from './pisos/red'
 
 // A map in world metres ties the asphalt wear and the long-range shadows to
-// this route. Red stores diffuse light, green and blue the two sun directions.
+// this route. Red stores wear (pisos/red.js), green and blue the two sun directions.
 export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
-  const { progressive = false, x: focusX = 0, z: focusZ = 0, rodaduras = null } = options
+  const { progressive = false, x: focusX = 0, z: focusZ = 0 } = options
   const coarse = isCoarse()
   const scale = isPhone() ? 0.5 : coarse ? 1 : 2
   const canvas = document.createElement('canvas')
@@ -18,55 +18,21 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   ctx.scale(scale, scale)
   ctx.translate(1750, 256)
-  ctx.fillStyle = '#edffff'
+  ctx.fillStyle = `rgb(${255 * NEUTRO},255,255)`
   ctx.fillRect(-1750, -256, 2048, 2304)
-  ctx.globalCompositeOperation = 'darken'
-  const r = random(31867)
-  // Reuse 2 pre-built tyre-wear gradients instead of allocating ~1,800 linear gradients.
-  const bandA = ctx.createLinearGradient(-0.79, 0, 0.79, 0)
-  bandA.addColorStop(0, '#ffffff')
-  bandA.addColorStop(0.46, '#cbffff')
-  bandA.addColorStop(1, '#ffffff')
-  const bandB = ctx.createLinearGradient(-0.79, 0, 0.79, 0)
-  bandB.addColorStop(0, '#ffffff')
-  bandB.addColorStop(0.46, '#d4ffff')
-  bandB.addColorStop(1, '#ffffff')
   const ox = 1750 * scale,
     oz = 256 * scale
   const nearRadius = 300
   const nearR2 = nearRadius * nearRadius
-  const deferredStrips = progressive ? [] : null
-  for (let m = 0; m < meters; m += 5) {
-    const { x, z, yaw } = sample(m)
-    const c = Math.cos(-yaw) * scale,
-      s = Math.sin(-yaw) * scale
-    const ex = x * scale + ox,
-      ez = z * scale + oz
-    const near = !progressive || (x - focusX) ** 2 + (z - focusZ) ** 2 <= nearR2
-    const lane =
-      m < 170 ? [0.17] : m < 1487 ? [4.5, -4.45] : m < 1600 ? [-2.3] : m < 2842 ? [0] : []
-    for (const d of lane) {
-      for (const k of [-1, 1]) {
-        const strip = d + k * 0.79 + (r() - 0.5) * 0.16
-        const useA = r() > 0.5
-        if (near) {
-          ctx.setTransform(c, s, -s, c, ex + c * strip, ez + s * strip)
-          ctx.fillStyle = useA ? bandA : bandB
-          ctx.fillRect(-0.79, -1, 1.58, 7)
-        } else {
-          deferredStrips.push([c, s, ex + c * strip, ez + s * strip, useA])
-        }
-      }
-    }
-  }
-  ctx.setTransform(scale, 0, 0, scale, ox, oz)
-  if (!progressive && rodaduras) rodaduras(ctx)
+  pintarDesgaste(ctx, 1 / scale)
+  ctx.globalCompositeOperation = 'darken'
   // Reuse one unit-height wall occlusion gradient scaled per lot via setTransform,
   // and batch both sun-direction shadow passes into 2 world-space Path2D fills.
   const wallAO = ctx.createLinearGradient(0, 0, 0, -1)
-  wallAO.addColorStop(0, '#79ffff')
-  wallAO.addColorStop(0.17, '#acffff')
-  wallAO.addColorStop(0.55, '#d8ffff')
+  wallAO.addColorStop(0, '#61ffff')
+  wallAO.addColorStop(0.17, '#8affff')
+  wallAO.addColorStop(0.55, '#adffff')
+  wallAO.addColorStop(0.85, '#ccffff')
   wallAO.addColorStop(1, '#ffffff')
   const a2 = 0.72 / 0.37,
     b2 = -0.63 / 0.37
@@ -138,41 +104,20 @@ export function streetSurface(lots, ground, sidewalk, grain, options = {}) {
   mask.anisotropy = 4
   mask.userData.keepCanvas = progressive
   releaseCanvasOnUpload(mask)
-  let fullDone = !progressive
-  let rodadurasDone = !progressive && !!rodaduras
-  mask.finishFull = (allLots, rodadurasFn) => {
-    let changed = false
-    if (!fullDone) {
-      fullDone = true
-      ctx.globalCompositeOperation = 'darken'
-      for (const [c, s, tx, tz, useA] of deferredStrips) {
-        ctx.setTransform(c, s, -s, c, tx, tz)
-        ctx.fillStyle = useA ? bandA : bandB
-        ctx.fillRect(-0.79, -1, 1.58, 7)
-      }
-      deferredStrips.length = 0
-      changed = true
-    }
-    if (!rodadurasDone && rodadurasFn) {
-      rodadurasDone = true
-      ctx.globalCompositeOperation = 'darken'
-      ctx.setTransform(scale, 0, 0, scale, ox, oz)
-      rodadurasFn(ctx)
-      changed = true
-    }
+  // Con `ultima` ya no vendrán más predios y el lienzo se puede soltar.
+  mask.finishFull = (allLots, ultima) => {
     if (allLots?.length) {
       ctx.globalCompositeOperation = 'darken'
       drawLotBatch(allLots, false)
-      changed = true
     }
-    if (fullDone && rodadurasDone) mask.userData.keepCanvas = false
-    if (changed) mask.needsUpdate = true
+    if (ultima) mask.userData.keepCanvas = false
+    mask.needsUpdate = true
   }
   const { plano, rumbos } = planoDePisos()
   const comunes = { streetMap: { value: mask }, granules: { value: grain }, plano: { value: plano }, rumbos: { value: rumbos } }
-  preparar(ground, CALZADA, { ...comunes, muestra: { value: muestraCalzada() } }, 'calzada-1')
+  preparar(ground, CALZADA, { ...comunes, muestra: { value: muestraCalzada() } }, 'calzada-2')
   // La acera trae su muestra en `map`: necesita las coordenadas de sus piezas.
-  preparar(sidewalk, ACERA, comunes, 'acera-1')
+  preparar(sidewalk, ACERA, comunes, 'acera-2')
   return mask
 }
 
@@ -224,10 +169,14 @@ const CALZADA = `
         vec2 huella=fwidth(roadXY);
         float punto=max(huella.x,huella.y);
         // Asfalto lavado por el sol: gris con el árido a la vista, más pardo donde se asienta el polvo.
-        float polvo=1.-smoothstep(.36,.66,wear.r);
-        vec3 suelo=mix(vec3(.163,.161,.158),vec3(.189,.180,.167),mineral)*fino.r;
+        // Las ruedas limpian y pulen; el polvo claro se queda donde no pisan, y agarra a rodales.
+        float uso=wear.r*1.25,rodal=.13*(mineral-.5)+.1*(grit-.5)+.05*(fino.r-1.);
+        float pisado=1.-smoothstep(.83,.92,uso+rodal),polvo=smoothstep(.98,1.13,uso+rodal);
+        vec3 suelo=mix(vec3(.163,.161,.158),vec3(.189,.180,.167),mineral)*mix(fino.r,1.,.35*pisado);
         suelo*=1.+.2*(sand-.5)+.12*(costra.b-.5)+.1*(grit-.5);
-        suelo*=mix(vec3(1.),vec3(1.04,.93,.8),polvo*(.35+.65*grit));
+        // Donde se cruzan las trayectorias la mezcla se ha ido y asoma el árido.
+        suelo*=1.+(1.-smoothstep(.62,.8,uso+rodal))*(.14+.5*(fino.r-1.)+.3*(costra.b-.5));
+        suelo=mix(suelo,vec3(.268,.247,.212)*(.7+.3*fino.r),.55*polvo)*mix(vec3(1.),vec3(.83,.84,.86),pisado);
         if(max(clase.r,max(clase.g,clase.b))>-.4){
           vec4 rumbo=texelFetch(rumbos,ivec2(enPlano*vec2(textureSize(rumbos,0))),0);
           float giro=rumbo.r*3.12934,s=sin(giro),c=cos(giro);
@@ -264,9 +213,9 @@ const CALZADA = `
           float tierra=smoothstep(-1.1,1.1,clase.a+3.4*(mineral-.5)+1.6*(grit-.5)+(fino.r-1.));
           suelo=mix(suelo,mix(vec3(.27,.215,.158),vec3(.37,.305,.232),clamp(costra.b+.4*(grit-.5),0.,1.))*mix(1.,fino.r,.7),tierra);
         }
-        diffuseColor.rgb=suelo*(1.06*wear.r);
+        diffuseColor.rgb=suelo*min(1.,.6+.4*uso)*smoothstep(.1,.58,uso);
         float spec=pow(1.-max(.0,normalize(cameraPosition-floorPoint).y),5.);
-        #define REFLEJO outgoingLight+=vec3(.009,.017,.027)*spec*(.5+sand)*wear.r;
+        #define REFLEJO outgoingLight+=vec3(.009,.017,.027)*spec*(.5+sand);
 `
 
 // vMapUv viene en celdas y vColor.a dice el tipo de acera (pisos/tipos.js).
@@ -299,7 +248,7 @@ const ACERA = `
         }
         float mancha=costra.a+.35*(sand-.5);
         suelo*=1.+.14*(sand-.5)+.12*(costra.b-.5)+.1*(grit-.5)-.13*smoothstep(.62,.95,mancha);
-        diffuseColor.rgb=suelo*wear.r;
+        diffuseColor.rgb=suelo*min(.93,wear.r*1.16);
         #define REFLEJO
 `
 

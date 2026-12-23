@@ -4,34 +4,6 @@ import { materialEn } from './pisos/plano'
 import { HORMIGON } from './pisos/tipos'
 import { calzada, pieDeAcera, tramos } from './ejesCentro'
 
-// En el mapa de desgaste sólo se toca el canal rojo. Los otros dos
-// contienen las sombras de las dos direcciones de luz.
-export function rodaduras(ctx){
-  for(const tramo of tramos){
-    const {dx,dz,nx,nz,x0,z0,L,adoquin,principal}=tramo
-    const {centro:mitad,semi:semicalzada}=calzada(tramo,L/2), pie=pieDeAcera(tramo,L/2)
-    ctx.save()
-    ctx.transform(dx,dz,nx,nz,x0,z0)
-    // Del bordillo hacia el eje: sombra del rincón y polvo que nadie pisa.
-    const borde=ctx.createLinearGradient(0,pie-.1,0,pie+1.5)
-    borde.addColorStop(0,'#a2ffff')
-    borde.addColorStop(.45,'#cdffff')
-    borde.addColorStop(1,'#ebffff')
-    ctx.fillStyle=borde
-    ctx.fillRect(-3.8,pie-.01,L+7.6,1.5)
-    const vias=semicalzada<2.8?[mitad-.72]:[mitad-.736,mitad-2.17]
-    for(const d of vias){
-      const grad=ctx.createLinearGradient(0,d-.612,0,d+.612)
-      grad.addColorStop(0,'#ffffff')
-      grad.addColorStop(.47,adoquin?'#d0ffff':principal?'#c0ffff':'#c8ffff')
-      grad.addColorStop(1,'#ffffff')
-      ctx.fillStyle=grad
-      ctx.fillRect(-1.17,d-.611,L+2.34,1.223)
-    }
-    ctx.restore()
-  }
-}
-
 // Dos aceras enfrentadas pueden declarar el mismo cruce, una con semáforo y otra con
 // un paso suelto, y salían dos cebras pegadas. Se queda la del semáforo.
 const cebras=new Map()

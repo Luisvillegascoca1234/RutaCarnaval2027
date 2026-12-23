@@ -6,21 +6,24 @@ import { random } from '../path'
 // Lo que va pegado al piso: pintura vial, remiendos, juntas, tapas y la mugre del bordillo.
 // Una sola lámina y un solo material para toda la ciudad.
 
+// Mezcla de un remiendo según su edad: 0 recién echada, casi negra; 1 como la calle vieja.
+export const tonoDeParche = (edad) => new T.Color().setRGB(0.25 + 0.39 * edad, 0.247 + 0.385 * edad, 0.244 + 0.37 * edad, T.SRGBColorSpace).getHex()
+
 // Piezas sueltas: se colocan con poner(). Las cuatro primeras son trazos de pintura.
 export const TRAZO = 0, PARCHE = 4, PARCHE_VIEJO = 5, TAPA = 6, SUMIDERO = 7, ACEITE = 8, PIEL = 9, VALVULA = 10, REGISTRO = 11, GRIETA = 12
 // Piezas corridas: se colocan con cinta(), de cualquier largo.
-export const JUNTA = 13, BREA = 14, CUNETA = 15, BADEN = 16
+export const JUNTA = 13, BREA = 14, CUNETA = 15, BADEN = 16, RODADA = 17
 
-const LADO = 1024, VUELTA = 6 // metros que cubre una vuelta de las corridas
+const LADO = 1024, FONDO = 1088, VUELTA = 6 // metros que cubre una vuelta de las corridas
 const casilla = [
   [0, 0, 122, 424], [124, 0, 122, 424], [248, 0, 122, 424], [372, 0, 122, 424],
   [500, 0, 258, 300], [764, 0, 260, 300],
   [0, 428, 300, 300], [304, 428, 150, 300], [458, 428, 280, 300], [742, 428, 282, 300],
   [0, 732, 90, 90], [94, 732, 180, 110], [278, 732, 746, 110],
-  [0, 846, 1024, 24], [0, 874, 1024, 36], [0, 914, 1024, 50], [0, 968, 1024, 54],
+  [0, 846, 1024, 24], [0, 874, 1024, 36], [0, 914, 1024, 50], [0, 968, 1024, 54], [0, 1026, 1024, 60],
 ]
 // Las que tapan a otras van después y un pelo más altas.
-const CAPA = [2, 2, 2, 2, 0, 0, 3, 3, 1, 0, 3, 3, 1, 1, 1, 0, 0], ALTO = [0.003, 0.004, 0.005, 0.006]
+const CAPA = [2, 2, 2, 2, 0, 0, 3, 3, 1, 0, 3, 3, 1, 1, 1, 0, 0, 0], ALTO = [0.003, 0.004, 0.005, 0.006]
 
 export class Estampas {
   capas = [0, 1, 2, 3].map(() => ({ p: [], u: [], c: [], i: [] }))
@@ -37,13 +40,17 @@ export class Estampas {
     if (alReves) i.push(n, n + 1, n + 2, n, n + 2, n + 3)
     else i.push(n, n + 2, n + 1, n, n + 3, n + 2)
   }
-  // giro: atan2(dx, dz) del lado largo. ancho y largo en metros.
-  poner(pieza, x, z, giro, ancho, largo, color = 0xffffff) {
+  // giro: atan2(dx, dz) del lado largo. ancho y largo en metros. sesgo: metros que se
+  // adelanta un costado en cada punta, para que los cortes no salgan todos a escuadra.
+  poner(pieza, x, z, giro, ancho, largo, color = 0xffffff, [antes, luego] = [0, 0]) {
     const u = Math.cos(giro), v = Math.sin(giro), [a, b, w, h] = casilla[pieza], q = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
     this.cara(
       pieza,
-      q.map(([i, j]) => [x + (i * u * ancho + j * v * largo) / 2, z + (j * u * largo - i * v * ancho) / 2]),
-      q.map(([i, j]) => [(a + 0.5 + ((i + 1) / 2) * (w - 1)) / LADO, 1 - (b + 0.5 + ((1 - j) / 2) * (h - 1)) / LADO]),
+      q.map(([i, j]) => {
+        const l = (j * largo + i * (j < 0 ? antes : luego)) / 2
+        return [x + (i * u * ancho) / 2 + l * v, z + l * u - (i * v * ancho) / 2]
+      }),
+      q.map(([i, j]) => [(a + 0.5 + ((i + 1) / 2) * (w - 1)) / LADO, 1 - (b + 0.5 + ((1 - j) / 2) * (h - 1)) / FONDO]),
       color,
     )
   }
@@ -52,9 +59,20 @@ export class Estampas {
     const d = Math.hypot(a - x, b - z), nx = (-(b - z) / d) * ancho * 0.5, nz = ((a - x) / d) * ancho * 0.5
     this.banda(pieza, [[x - nx, z - nz], [a - nx, b - nz], [a + nx, b + nz], [x + nx, z + nz]], desde, desde + d, color)
   }
+  // Lo mismo por una línea quebrada o curva, sin costuras en los quiebros.
+  curva(pieza, linea, ancho, color = 0xffffff, desde = 0) {
+    const lado = linea.map(([x, z], i) => {
+      const [a, b] = linea[Math.max(0, i - 1)], [e, f] = linea[Math.min(linea.length - 1, i + 1)], L = Math.hypot(e - a, f - b) || 1
+      return [((b - f) / L) * ancho * 0.5, ((e - a) / L) * ancho * 0.5]
+    })
+    for (let i = 1; i < linea.length; i++) {
+      const [x, z] = linea[i - 1], [a, b] = linea[i], [p, q] = lado[i - 1], [u, v] = lado[i], d = Math.hypot(a - x, b - z)
+      this.banda(pieza, [[x - p, z - q], [a - u, b - v], [a + u, b + v], [x + p, z + q]], desde, (desde += d), color)
+    }
+  }
   // Cuatro puntos: el canto cercano de principio a fin y el lejano de fin a principio.
   banda(pieza, puntos, s, t, color = 0xffffff) {
-    const [, b, , h] = casilla[pieza], arriba = 1 - (b + 0.5) / LADO, abajo = 1 - (b + h - 0.5) / LADO
+    const [, b, , h] = casilla[pieza], arriba = 1 - (b + 0.5) / FONDO, abajo = 1 - (b + h - 0.5) / FONDO
     this.cara(pieza, puntos, [[s / VUELTA, arriba], [t / VUELTA, arriba], [t / VUELTA, abajo], [s / VUELTA, abajo]], color)
   }
   malla(nombre, orden) {
@@ -125,7 +143,8 @@ export function materialPintura() {
 
 function lamina() {
   const e = isPhone() ? 0.5 : 1, cv = document.createElement('canvas')
-  cv.width = cv.height = LADO * e
+  cv.width = LADO * e
+  cv.height = FONDO * e
   const c = cv.getContext('2d')
   c.scale(e, e)
   const r = random(97311)
@@ -146,8 +165,9 @@ function lamina() {
     c.fill()
   }
   for (let i = 0; i < 4; i++) en(i, trazo)
-  en(PARCHE, (w, h) => remiendo(w, h, '#232221a8', '#141312', 2600))
-  en(PARCHE_VIEJO, (w, h) => remiendo(w, h, '#46423c78', '#26221fcc', 2600))
+  // Claros los dos: el año lo pone el color con que se colocan (tonoDeParche).
+  en(PARCHE, (w, h) => remiendo(w, h, '#b9b5adb4', '#2a2623', 2600, 1))
+  en(PARCHE_VIEJO, (w, h) => remiendo(w, h, '#bab5ab7a', '#57504a', 2600, 0.55))
   en(TAPA, tapa)
   en(SUMIDERO, rejilla)
   en(ACEITE, aceite)
@@ -172,21 +192,23 @@ function lamina() {
     c.fillRect(w - 42, h / 2 - 4, 16, 8)
   })
   en(GRIETA, (w, h) => {
-    grieta(4, h * 0.5, 0, w - 8, 2.4, h)
-    for (let k = 0; k < 7; k++) grieta(60 + r() * (w - 160), h * 0.5, (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.7), 60 + r() * 70, 1.3, h)
+    grieta(4, h * 0.5, 0, w - 8, 1.7, h)
+    for (let k = 0; k < 7; k++) grieta(60 + r() * (w - 160), h * 0.5, (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.7), 40 + r() * 80, 0.9, h)
   })
   // Junta de losa: canal de sello negro, con los cantos comidos a trechos.
   en(JUNTA, (w, h) => {
     corrida(w, h, 5.5, 0.9, '#1d1a18d8', 0.5)
     for (let k = 0; k < 26; k++) mancha(r() * w, h / 2 + (r() - 0.5) * 5, 3 + 9 * r() ** 3, '#2a2520', 0.55)
   })
-  // Grieta sellada con brea: cordón ancho de borde irregular.
+  // Grieta sellada con brea: cordón delgado que serpentea, más cargado a trechos.
   en(BREA, (w, h) => {
-    corrida(w, h, 15, 7, '#1f1d1c80', 1.9)
-    corrida(w, h, 7, 8, '#0f0e0e8c', 1.9)
-    c.globalCompositeOperation = 'destination-out'
-    for (let k = 0; k < 34; k++) mancha(r() * w, h * r(), 6 + 26 * r(), '#000000', 0.8)
-    c.globalCompositeOperation = 'source-over'
+    const f = [1, 2, 3, 5, 8, 13].map((k) => [k, r() * 7, (4.4 * r() + 1.5) / k ** 0.7]), y = (x) => f.reduce((s, [k, q, a]) => s + a * Math.sin((x / w) * k * Math.PI * 2 + q), h / 2)
+    for (const [grueso, color] of [[8, '#2a262350'], [4.6, '#1a1716a8']])
+      for (let x = 0; x < w; x += 2) {
+        const g = grueso * (0.72 + 0.4 * Math.sin((x / w) * 44 + 9 * Math.sin((x / w) * Math.PI * 6)))
+        c.fillStyle = color
+        c.fillRect(x, y(x) - g / 2, 2, g)
+      }
   })
   en(CUNETA, mugre)
   // Badén de hormigón: losa clara con juntas cada tres metros y el fondo mojado de siempre.
@@ -206,6 +228,20 @@ function lamina() {
     c.fillRect(0, 0, 2, h)
     c.fillRect(w / 2, 0, 2, h)
     c.fillRect(0, h - 2.5, w, 2.5)
+  })
+  // Goma y polvo negro de las ruedas: hebras largas que se deshacen hacia los cantos.
+  en(RODADA, (w, h) => {
+    for (let k = 0; k < 210; k++) {
+      const y = h * (0.5 + 0.46 * (r() + r() - 1)), x = r() * w, largo = 60 + 420 * r(), fuerza = 1 - Math.abs(y / h - 0.5) * 2
+      for (const d of [0, -w]) {
+        const g = c.createLinearGradient(x + d, 0, x + d + largo, 0)
+        g.addColorStop(0, '#1f1b1800')
+        g.addColorStop(0.5, `rgba(31,27,24,${0.17 * fuerza * r()})`)
+        g.addColorStop(1, '#1f1b1800')
+        c.fillStyle = g
+        c.fillRect(x + d, y, largo, 0.8 + 4 * r())
+      }
+    }
   })
   const t = new T.CanvasTexture(cv)
   t.colorSpace = T.SRGBColorSpace
@@ -256,7 +292,7 @@ function lamina() {
     c.globalCompositeOperation = 'source-over'
   }
   // Corte a sierra relleno: borde de brea, mezcla más oscura y un canto hundido.
-  function remiendo(w, h, relleno, filo, granos) {
+  function remiendo(w, h, relleno, filo, granos, marcado) {
     const borde = new Path2D()
     const lado = (x0, y0, x1, y1) => {
       for (let k = 0; k <= 9; k++) borde.lineTo(x0 + ((x1 - x0) * k) / 9 + (r() - 0.5) * 5, y0 + ((y1 - y0) * k) / 9 + (r() - 0.5) * 5)
@@ -274,7 +310,7 @@ function lamina() {
     c.lineJoin = 'round'
     c.strokeStyle = filo
     for (const [g, a] of [[9, 0.35], [4.5, 0.75]]) {
-      c.globalAlpha = a
+      c.globalAlpha = a * marcado
       c.lineWidth = g
       c.stroke(borde)
     }
@@ -372,17 +408,17 @@ function lamina() {
   function grieta(x, y, giro, largo, grueso, h) {
     const p = new Path2D()
     p.moveTo(x, y)
-    for (let s = 0; s < largo; s += 7) {
-      const a = giro + (r() - 0.5) * 1.5
-      x += Math.cos(a) * 7
-      y = Math.max(6, Math.min(h - 6, y + Math.sin(a) * 7))
+    for (let s = 0; s < largo; s += 4) {
+      const a = giro + (r() - 0.5) * 2
+      x += Math.cos(a) * 4
+      y = Math.max(6, Math.min(h - 6, y + Math.sin(a) * 4))
       p.lineTo(x, y)
     }
     c.lineJoin = c.lineCap = 'round'
-    c.strokeStyle = '#2a231c40'
+    c.strokeStyle = '#2a231c2c'
     c.lineWidth = grueso * 3.6
     c.stroke(p)
-    c.strokeStyle = '#1a1512d0'
+    c.strokeStyle = '#1f1a1690'
     c.lineWidth = grueso
     c.stroke(p)
   }

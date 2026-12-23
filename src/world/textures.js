@@ -2,6 +2,8 @@ import { pintarPlaza } from './frentePlaza'
 import { marcasSeisAgosto } from './calzadaSeisAgosto'
 import * as T from 'three'
 import { Estampas } from './pisos/pintura'
+import { materialEn } from './pisos/plano'
+import { usoDeCruces } from './pisos/uso'
 import * as rutaEste from './pisos/rutaEste'
 import * as rutaOeste from './pisos/rutaOeste'
 import * as ciudad from './pisos/ciudad'
@@ -417,6 +419,7 @@ export function createStreetSurface(scene, marcasCentro) {
   pintarPlaza(stampAt)
   if (marcasCentro) marcasCentro(stampAt, e)
   const marcasSeis = marcasSeisAgosto(scene, stamp, r, stampAt)
+  usoDeCruces(e, (x, z) => !materialEn(x, z))
   for (const zona of [rutaEste, rutaOeste, ciudad]) zona.marcas?.(e, stamp)
   const markings = e.malla('Pintura vial y desgaste', -6)
   scene.add(markings)
