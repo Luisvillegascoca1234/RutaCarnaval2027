@@ -96,23 +96,8 @@ export function seisPaint(id, tools) {
     script,
     sign,
     wash,
+    disco: oval,
   } = tools
-  function oval(x, y, rx, ry, col) {
-    c.fillStyle = col
-    c.beginPath()
-    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
-    c.fill()
-  }
-  function wallTexture(y, h, dark = false) {
-    for (let j = 0; j < 900; j++)
-      rect(
-        512 * rand(),
-        y + rand() * h,
-        rand() * 3,
-        1 + rand() * 4,
-        dark ? '#28151024' : '#fffada38',
-      )
-  }
   function trim(x, y, w, h, d, t) {
     rise(x, y, w, h, t, d, false)
     rect(x + 1, y, w - 2, 1.5, '#fff6d491')
@@ -169,7 +154,6 @@ export function seisPaint(id, tools) {
       rect(0, 469, 512, 43, 0x726458)
       door(199, 194, 93, 0x302526, 4)
       sign('TIENDA', 185, 118, 129, 66, white, blue)
-      wallTexture(0, 506, true)
       break
     case 33:
       rect(0, 0, 512, 512, 0xeeebdf)
@@ -230,7 +214,6 @@ export function seisPaint(id, tools) {
       window(235, 228, 52, 127, 5, true, gray)
       for (const x of [4, 96, 286, 401, 500]) rise(x, 43, 8, 462, 0xc1b7a5, 0.147)
       script(331, 405, 38, 6)
-      wallTexture(10, 457, true)
       break
     case 0:
       rect(0, 0, 512, 512, 0xeedec2)
@@ -331,7 +314,6 @@ export function seisPaint(id, tools) {
       door(256, 179, 55, brown)
       door(331, 182, 51, 0x85554a)
       door(423, 155, 72, 0x744c43, 3, true)
-      wallTexture(209, 251)
       break
     case 5:
     case 6:
@@ -388,7 +370,6 @@ export function seisPaint(id, tools) {
       rect(0, 423, 512, 89, 0xacadb0)
       door(405, 216, 66, 0x484354, 2, true)
       script(67, 331, 41, 7)
-      wallTexture(46, 435)
       rise(0, 4, 512, 15, 0x6f92af, 0.18)
       break
     case 9:
@@ -418,7 +399,7 @@ export function seisPaint(id, tools) {
       break
     case 11:
       rect(0, 0, 512, 512, 0xf1eee4)
-      oval(117, 135, 164, 181, '#3b8ed3')
+      oval(117, 135, 164, 181, '#3b8ed3', true)
       rect(0, 0, 512, 136, 0x799bc2)
       rect(0, 0, 512, 79, 0xefeee5)
       for (const x of [47, 221, 376]) {
@@ -451,12 +432,10 @@ export function seisPaint(id, tools) {
       door(362, 371, 119, 0x83463d, 4)
       for (let j = 0; j < 4; j++) rect(363, 393 + 27 * j, 116, 3, 0x523439)
       script(32, 369, 31, 7)
-      wallTexture(0, 511, true)
       rise(0, 1, 512, 8, white, 0.228)
       break
     case 12:
       rect(0, 0, 512, 512, 0xf0c797)
-      wallTexture(0, 512, true)
       for (const [x, w] of [
         [34, 33],
         [109, 93],
@@ -476,7 +455,6 @@ export function seisPaint(id, tools) {
       rect(449, 383, 13, 17, white)
       rect(423, 253, 21, 6, 0x357080)
       rise(345, 0, 167, 287, 0xe8c89f, 0.893)
-      wallTexture(0, 284, true)
       break
     case 13:
       rect(0, 393, 512, 119, 0xab9686)
@@ -485,9 +463,9 @@ export function seisPaint(id, tools) {
         const x = 40 + i * 72,
           gate = i === 2
         const y = gate ? 181 : 219
-        oval(x, y, 35, 71, '#b56d59')
+        oval(x, y, 35, 71, '#b56d59', true)
         rect(x - 35, y, 70, gate ? 330 : 181, 0xba7760)
-        oval(x, y, 23, 51, gate ? '#e9dac5' : '#473429')
+        oval(x, y, 23, 51, gate ? '#e9dac5' : '#473429', true)
         if (gate) door(x - 22, 211, 44, 0x873d33)
         else glass(x - 23, y - 4, 46, 158, 3, brown, 0x544d4e, false, true)
         if (!gate) rise(x - 28, 377, 56, 9, sand, 0.212)
@@ -503,7 +481,6 @@ export function seisPaint(id, tools) {
         oval(x, 245 + Math.sin(i * 2) * 46, 28, 67, i % 2 ? '#8bb9ad' : '#424553')
         line(x, 313, x + 27, 167, 0xd1d9b6, 8)
       }
-      wallTexture(76, 318)
       rise(0, 0, 512, 16, gray, 0.17)
       break
     case 15:
@@ -511,7 +488,6 @@ export function seisPaint(id, tools) {
     case 27:
     case 30:
       masonry(0, 0, 512, 512, 17, 18, true)
-      wallTexture(198, 295, true)
       rise(0, 5, 512, 16, gray, 0.243)
       if (id === 27) door(111, 55, 352, 0x687066, 7)
       else {
