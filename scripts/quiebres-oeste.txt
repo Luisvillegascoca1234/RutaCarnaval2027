@@ -109,12 +109,12 @@ alinear|-976|1562|20|Soria Galvarro es continua; Street View ago-2015 -978,1553 
 alinear|-1470|1523|292|el ancho se aplicó sólo al muro norte y lo corrió 3,6 m; satélite Google z20
 
 # Quiebres pequeños sin segunda prueba: se alinean.
-alinear|-1327|1562|62|dudoso: el callejón desemboca en la cancha, en cuña, según el satélite, sin segunda foto
-alinear|-1423|795|6|dudoso: el callejón gira 8,5 grados, según el satélite, sin segunda foto
-alinear|-1431|792|177|dudoso: el callejón gira 8,5 grados, según el satélite, sin segunda foto
-alinear|-1373|718|8|dudoso: Baptista gira 11 grados, según el satélite, sin segunda foto
-alinear|-1238|1746|101|dudoso: San Felipe se estrecha en pasaje al oeste de Montes, según el satélite, sin segunda foto
-alinear|-1474|789|107|dudoso: callejones de 2 y 3 m a distinta altura, según el satélite, sin segunda foto
+dudoso|-1327|1562|62|el callejón desemboca en la cancha, en cuña, según el satélite, sin segunda foto
+dudoso|-1423|795|6|el callejón gira 8,5 grados, según el satélite, sin segunda foto
+dudoso|-1431|792|177|el callejón gira 8,5 grados, según el satélite, sin segunda foto
+dudoso|-1373|718|8|Baptista gira 11 grados, según el satélite, sin segunda foto
+dudoso|-1238|1746|101|San Felipe se estrecha en pasaje al oeste de Montes, según el satélite, sin segunda foto
+dudoso|-1474|789|107|callejones de 2 y 3 m a distinta altura, según el satélite, sin segunda foto
 
 # Anchos de muro a muro corregidos.
 ancho|-1425|1085|11.8|Linares entre Bolívar y Mier, medido de fachada a fachada en Street View ago-2015 -1424,1124 r18 con la escala de la cuadra sur (10,2 en anchos-medidas.txt): https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-17.968858,-67.118603&heading=18
