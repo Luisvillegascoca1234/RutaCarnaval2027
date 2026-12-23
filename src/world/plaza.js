@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { baldosaPlaza } from './bordePlaza'
 import { sample } from './path'
 import { acquireTreeMaterials, plazaTrees, marketTrees, releaseTreeMaterials } from './plazaTrees'
 import {
@@ -10,7 +11,6 @@ import {
   ARCE,
   NORTH_MEMORIAL,
   SOUTH_MEMORIAL,
-  RIM,
   FOUNTAIN_PARTERRES,
   MAIN_PARTERRES,
   NORTH_MEMORIAL_BED,
@@ -25,6 +25,7 @@ import {
   INTERIOR_TREES,
   YUCCAS,
   TRAFFIC_LIGHTS,
+  SEMAFOROS_PEATONALES,
   STREETLAMP_POLES,
   collectPlazaLayout,
   createPlazaBlocked,
@@ -407,7 +408,7 @@ function square(root, b, rand, block, rings, treeMats) {
   const lawn = surface(mats.grass),
     path = surface(mats.walk),
     iron = surface(mats.fence)
-  path.polygon(RIM, 0.122)
+  path.polygon(baldosaPlaza, 0.122)
   shade(FOUNTAIN[0], FOUNTAIN[1], 16.76, 16.76)
   shade(GLORIETA[0], GLORIETA[1], 13.5, 13.5)
   shade(ARCE[0], ARCE[1], 6.4, 6.4, 0.223)
@@ -424,7 +425,6 @@ function square(root, b, rand, block, rings, treeMats) {
     )
   }
   const each = (arr, fn) => arr.forEach((a, i) => fn(a, arr[(i + 1) % arr.length]))
-  each(RIM, (a, d) => edge(a, d, 0.053, 0.24, 0.134, 0xafa499))
   function rail(a, d) {
     const L = hypot(a[0] - d[0], a[1] - d[1])
     edge(a, d, 0.192, 0.17, 0.176, 0xad9d8d)
@@ -532,6 +532,27 @@ function square(root, b, rand, block, rings, treeMats) {
   for (const row of YUCCAS) palm(...row)
   for (const row of CURB_TREES) grove.tree(...row, true)
   for (const row of INTERIOR_TREES) grove.tree(...row, false)
+  for (const [x, z, a, d] of SEMAFOROS_PEATONALES) {
+    cylinder(0x8c8982, x, 2.03, z, 0.061, 3.84)
+    cylinder(0x8c8982, x, 0.31, z, 0.096, 0.39)
+    for (const yaw of [a, d]) at(x, 3.47, z, yaw, () => {
+      box(black, 0, 0, 0.19, 0.38, 0.78, 0.23)
+      for (const s of sides) {
+        box(black, 0, 0.173 + s * 0.186, 0.4, 0.365, 0.035, 0.232)
+        sphere(0x191e1d, 0, s * 0.186, 0.31, 0.158, 0.158, 0.021)
+      }
+      const paso = yaw === d
+      const luz = paso ? 0x48e49a : 0xff5354
+      const h = paso ? -0.186 : 0.186
+      const trazo = (u, v, r, t) => beam(luz, [u, h + v, 0.34], [r, h + t, 0.34], 0.014)
+      sphere(luz, 0, h + 0.09, 0.34, 0.028)
+      trazo(0, 0.05, 0, -0.033)
+      for (const s of sides) {
+        trazo(0, 0.036, s * 0.06, paso ? 0.027 * s : -0.025)
+        trazo(0, -0.025, s * (paso ? 0.063 : 0.023), -0.11)
+      }
+    })
+  }
   // Semáforos y brazo sobre Bolívar, en los dos extremos de la cuadra.
   for (const [x, z, side] of TRAFFIC_LIGHTS) {
     block(x, z, 0.153)

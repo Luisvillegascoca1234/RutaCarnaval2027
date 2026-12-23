@@ -678,6 +678,22 @@ async function checkCenter({ streets, crossings }) {
   const bolivar = row('Bolívar')
   bothWays('Campero entre Potosí y Pagador', bolivar[2], mier[3])
 
+  // La misma ochava termina la baldosa y la acera. Cada rebaje abre
+  // un paso de dos metros sin vehículos ni postes hasta la diagonal.
+  const { enAcera } = await import('/src/world/enAcera.js')
+  const { RIM, SEMAFOROS_PEATONALES } = await import('/src/world/plazaLayout.js')
+  for (let i = 1; i < RIM.length; i += 2) {
+    const [x, z] = RIM[i], [a, b] = RIM[(i + 1) % RIM.length]
+    const l = Math.hypot(a - x, b - z), u = (a - x) / l, v = (b - z) / l
+    for (const t of [-1, 0, 1]) {
+      const punto = d => plazaPoint((x + a) / 2 + t * u - d * v, (z + b) / 2 + t * v + d * u)
+      check(!enAcera(...punto(-0.1)) && enAcera(...punto(0.1)), 'Doble acera en la ochava ' + i)
+      for (let d = -1.5; d <= 2; d += 0.25)
+        check(!blocked(...punto(d)), 'Rebaje bloqueado en ' + punto(d))
+    }
+  }
+  for (const [u, v] of SEMAFOROS_PEATONALES)
+    check(enAcera(...plazaPoint(u, v)), 'Semáforo fuera de la plaza ' + [u, v])
   const { start, step, gaps, count } = plazaParking
   for (let i = 0; i < count; i++) {
     const bay = plazaPoint(start + step * i, 41.894)
@@ -805,6 +821,23 @@ async function checkCenter({ streets, crossings }) {
   bothWays('Sucre frente al coliseo del Colegio Alemán', bapSucre, [-1600.4, 1178.6], 'Sucre')
   bothWays('Baptista frente al club de tenis', bapSucre, [-1545.2, 1230], 'Baptista')
   bothWays('Del Anglo Americano al parque Postel', bapSucre, petMur)
+  // En la recova se puede entrar desde ambas aceras y recorrer el
+  // pasillo continuo entre los puestos y las columnas, sin salir al asfalto.
+  const [, muroRecova] = data.blocks.find(([t, ring]) => t && originalRing(ring)[0].join() === '-1152.99,1207.55')
+  const [, aceraRecova] = data.blocks.find(([t, ring]) => !t && originalRing(ring)[0].join() === '-1154.89,1208.51')
+  for (const i of [2, 3]) {
+    const a = muroRecova[i], b = muroRecova[i + 1], largo = distance(a, b)
+    const sitio = (s, d) => {
+      const [x, z] = point(a, b, s / largo)
+      return [x + (b[1] - a[1]) * d / largo, z - (b[0] - a[0]) * d / largo]
+    }
+    for (let s = i === 2 ? -1 : 0; s <= largo + (i === 3 ? 1 : 0); s += 0.25) {
+      const p = sitio(s, 2.1)
+      check(enAnillo(aceraRecova, ...p) && !blocked(...p), 'Paso interrumpido en la recova ' + p)
+    }
+    const s = i === 2 ? 0 : largo
+    check(city.blocked(...sitio(s, 3.37)) && enAnillo(aceraRecova, ...sitio(s, 3.73)), 'Pilar de la recova fuera de la acera ' + i)
+  }
   // Bolívar entre Montes y Camacho, Washington hasta Sucre y la acera
   // este de Camacho: ruta del desfile al oeste de la plaza.
   const monBol = [-1067.4, 1240.16], wasBol = [-1159.61, 1210.66], camBol = [-1250.96, 1182]
@@ -917,7 +950,6 @@ async function checkCenter({ streets, crossings }) {
 
   // Los postes y árboles ya se han mirado arriba en toda la ciudad. Los semáforos,
   // al sur de la Villarroel: al norte quedan algunos de la ronda por revisar.
-  const { enAcera } = await import('/src/world/enAcera.js')
   for (const { tipo, x, z, t } of equipo)
     if (z > 620 && tipo === 'semaforo')
       check(enAcera(x, z), `Un semáforo está en la calzada de ${t?.calle ?? 'un cruce'}: ${x.toFixed(1)}, ${z.toFixed(1)}`)

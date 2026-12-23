@@ -1,3 +1,4 @@
+import { ejePilar } from './aceraRecova'
 import { nodes } from './path'
 
 // Pure-math profile & collision descriptors for Zones 1–3, extracted so
@@ -510,8 +511,6 @@ export function centralProfile(w) {
 }
 
 // --- Zone 2: Centro profile & colonnade obstacles ---
-const northBay = 3.43
-const returnWall = northBay - 0.061
 const arcadeScale = 1.115
 
 const monteLots = [
@@ -701,7 +700,6 @@ export function centroProfile(w) {
   return { tile, h, color, trim, roof, formal, main, tower, plazaHotel, arcade, entrance, wing }
 }
 
-const arcadeDepth = 3.59
 const stairDepth = 1.08
 const arcadeColumns = Array.from({ length: 5 }, (_, i) => 128 * i)
 
@@ -717,25 +715,16 @@ export function colonnade(w) {
       circle(width / 2 - 0.689, 0.43, 0.115),
       ...[-0.52, 0, 0.52].map((dx) => circle(width / 2 - 2.137 + dx, 0.559, 0.437)),
     ]
-  if (w.front.mierReturn) {
-    const count = Math.ceil(width / 0.816)
-    const discs = []
-    for (let j = 0; j < count; j++)
-      for (const depth of [0.591, 1.691, returnWall - 0.572])
-        discs.push(circle(width * ((j + 0.5) / count - 0.5), depth, 0.643))
-    return discs
-  }
   if (w.front.arcade) {
     const r = Math.max(0.314, (width * 14) / 512)
     const discs = arcadeColumns.map((column) =>
-      circle(((256 - column) * width) / 512, arcadeDepth - 0.135, r),
+      circle(((256 - column) * width) / 512, ejePilar, r),
     )
+    // En Mier y Bolívar el arco lateral comparte el pilar exterior con
+    // Montes. Sólo se añade el machón contra el muro, dejando libre el paso.
     if (w.m > 2376 || w.m < 2313) {
-      const edge = w.m > 2376 ? width * 0.5 : -width * 0.5 - northBay
-      discs.push(circle(edge, 0.22, 0.253), circle(edge * 0.981, 3.36, 0.34))
-      if (w.m < 2313)
-        for (let k = 0; k < 5; k++)
-          discs.push(circle(edge + northBay * ((k + 0.5) / 5), -0.159, 0.381))
+      const side = w.m > 2376 ? 1 : -1
+      discs.push(circle(side * (width * 0.5 - 0.042), 0.212, 0.34))
     }
     for (let j = 0; j < 4; j++) {
       const n = 4 * Math.round((w.m - 2306) / 12.5) + j

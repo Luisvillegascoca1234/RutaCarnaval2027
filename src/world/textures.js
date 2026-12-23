@@ -698,7 +698,7 @@ function roadwayAtlas(rects) {
 export const plazaBays = [
   [2120.17, 25, 2.749, 1.36, [6, 11, 12, 17, 23]],
   [2212.95, 26, 2.661, 1.321, [1, 5, 9, 13, 17, 21, 24]],
-  [2309.91, 26, 2.782, 1.379, [2, 7, 8, 11, 12, 13, 16, 19, 20, 24]],
+  [2309.91, 26, 2.559, 1.379, [2, 7, 8, 11, 12, 13, 16, 19, 20, 24]],
 ]
 
 // Ground decals are one draw call, independent of both cars and carnival mode.
@@ -777,8 +777,10 @@ export function createStreetSurface(scene, marcasCentro) {
     stampAt(i % 4, ...montes((i - 2.5) * 0.79 - 0.1, 0), 0.407, 2.459, 0xe3dfd2)
   stampAt(0, ...montes(-0.1, -1.92), 4.7, 0.249, 0xebe7dc)
   const crossings = nodes.slice(1, 11).map((n) => n.meter - 8.5)
-  crossings.push(546.84, 669.71, 764.46, 1092.73, 2286.24, 2401.6)
+  crossings.push(546.84, 669.71, 764.46, 1092.73, 2401.6)
   for (const m of crossings) {
+    // Los pasos de las ochavas se trazan de bordillo a bordillo en pintarPlaza.
+    if (m > 2189 && m < 2392) continue
     if (Math.abs(m - 1681.8) < 0.5 || (m > 195 && m < 1495)) continue
     const { left, right } = profileAt(m)
     for (let i = -Math.floor((right - 0.61) / 0.837); i <= Math.floor((left - 0.61) / 0.837); i++)

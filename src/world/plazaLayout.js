@@ -46,19 +46,7 @@ export const EAST_YAW = atan2(0.99865, 0.05186)
 const round2 = (n) => Math.round(n * 100) / 100
 const pt = (u, v) => [round2(u), round2(v)]
 
-// Outer paved rim polygon flush ~0.20 m inside block[418] outer curbs (N, E, S)
-// and flush with west curb (u = -33.45, clearing Presidente Montes parked cars
-// at u = -33.655), with realistic ~4.5 x 4.5 m ochavas on all 4 corners.
-export const RIM = [
-  [-28.95, -39.89], // NW-N
-  [43.8, -40.42], // NE-N
-  [48.32, -35.9], // NE-E
-  [44.69, 34.4], // SE-E
-  [40.19, 38.86], // SE-S
-  [-28.95, 38.86], // SW-S
-  [-33.45, 34.36], // SW-W
-  [-33.45, -35.39], // NW-W
-]
+export { RIM } from './bordePlaza'
 
 function ellipseRing(cx, cz, rx, rz, n) {
   const ring = []
@@ -483,7 +471,14 @@ export const YUCCAS = [
   [20.0, 4.9, 2.55],
 ]
 
-// 10. Existing Bolivar traffic lights (untouched) & tall cobra streetlamps on all 4 curbs.
+// Un poste peatonal a un lado del rebaje, con cabezales hacia ambas cebras.
+export const SEMAFOROS_PEATONALES = [
+  [-29.05, -39.05, PI, -PI / 2],
+  [47.59, -35.75, PI, PI / 2],
+  [43.96, 34.17, 0, PI / 2],
+  [-32.72, 34.16, 0, -PI / 2],
+]
+
 export const TRAFFIC_LIGHTS = [
   [-31.39, 52.07, 1],
   [42.35, 52.1, -1],
@@ -533,6 +528,7 @@ export function collectPlazaLayout(centre) {
   for (const [u, v] of LAMPS) block(u, v, 0.21)
   for (const row of CURB_TREES) treeBlock(...row, true)
   for (const row of INTERIOR_TREES) treeBlock(...row, false)
+  for (const [u, v] of SEMAFOROS_PEATONALES) block(u, v, 0.095)
   for (const [u, v] of TRAFFIC_LIGHTS) block(u, v, 0.153)
   for (const [u, v] of STREETLAMP_POLES) block(u, v, 0.105)
   for (const [u, v] of KIOSKS) block(u, v, 1.05)

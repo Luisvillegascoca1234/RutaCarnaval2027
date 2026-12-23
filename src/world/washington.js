@@ -75,7 +75,8 @@ export const washington = [
     ], {
       aparcar: [],
       postes: [9.2, 44.5, 76.2],
-      semaforo: 'fin',
+      // El semáforo ya cuelga del pilar de la recova.
+      paso: 81.85,
       baldosas: true,
     }),
   ),

@@ -1,3 +1,5 @@
+import { ejePilar, frenteArco as D } from './aceraRecova'
+
 // Galerías de Presidente Montes. Se reconocen dos campañas de obra desde la
 // plaza. Los primeros arcos de Adolfo Mier dejan a la vista la cantería.
 // El resto tiene arquivoltas de yeso blanco y ménsulas pareadas.
@@ -7,11 +9,6 @@ const stone = 0xa59a83,
   gray = 0xa5aaa0,
   steel = 0x353537
 const pi = Math.PI
-const D = 3.59
-// One additional opening at the north end. Its return on Mier is recessed
-// relative to the face of the outer piers. Collisions use the same distances.
-export const northBay = 3.43
-export const returnWall = northBay - 0.061
 export const arcadeScale = 1.115
 const red = 0xc41f34,
   yellow = 0xf5bc20,
@@ -360,7 +357,7 @@ function topRail(box, q, L, h, d, warmSide) {
 function wrapping(q, w, L) {
   const Mier = w.m < 2313,
     Bolivar = w.m > 2376
-  const length = L + (Mier ? northBay - 1.584 : 0)
+  const length = Mier ? L - 1.584 : L
   const panel = (u, j) => {
     const a = L * 0.5 + 0.05 - (length + 0.1) * u
     const envelope = Math.sin(pi * u)
@@ -386,7 +383,7 @@ function wrapping(q, w, L) {
         flag[j],
       )
   if (Mier) {
-    const a = -L * 0.5 - northBay + 1.638
+    const a = -L * 0.5 + 1.638
     // Small embroidered shield in the centre of the yellow band.
     const x = a + 2.69
     const b = 5.575
@@ -548,37 +545,13 @@ function traffic(box, q, a, y, z, stop = false) {
   box(a, y + 0.47, z, 0.406, 0.083, 0.338, dark)
   box(a, y, z - 0.273, 0.082, 0.085, 0.38, dark)
 }
-function northCorner(box, q, L, h, d) {
-  const x = -(L + northBay) * 0.5
-  const a = x - northBay * 0.5
-  const localBox = (u, y, f, w, t, z, c) => box(x + u, y, f, w, t, z, c)
-  const offset = ([u, y, f]) => [x + u, y, f]
-  const localQuad = (u, v, w, z, c) => q(offset(u), offset(v), offset(w), offset(z), c)
-  box(x, 7.446, d / 2, northBay, 4.866, d, gray)
-  box(x, 5.067, 1.817, northBay, 0.143, 3.69, ivory)
-  box(x, 5.211, 1.84, northBay, 0.1, 3.836, white)
-  box(x - 0.639, 0.063, 1.816, northBay + 1.27, 0.138, 3.856, 0x8f877f)
-  for (let k = 0; k < 8; k++) {
-    for (let j = 0; j < 6; j++)
-      box(
-        a - 1.284 + (k + 0.5) * 0.592,
-        0.135,
-        0.277 + 0.592 * j,
-        0.583,
-        0.007,
-        0.586,
-        k < 2 ? 0xaeaa9e : 0x948f85,
-      )
-  }
-  box(a - 1.35, 0.075, 1.838, 0.184, 0.14, 3.786, 0xc3b8a6)
-  pier(box, q, a, d, true)
-  lower(box, q, x, northBay, D, true)
-  upperBay(box, q, x, northBay, d, true, 4)
-  topRail(localBox, localQuad, northBay, h, d, true)
-  endBay(box, q, L + northBay * 2, -1)
-  // The recessed entrance has a dark glazed double door and fanlight,
-  // visible through the first arch from the intersection looking west.
-  box(x, 2.512, -0.962, northBay, 5.024, 1.988, 0xa39a83)
+// El primer vano ya pertenece a la alineación de Montes. La puerta va al
+// fondo de ese vano y el arco lateral coincide con la fachada de Mier.
+function northCorner(box, q, L) {
+  const a = -L / 2
+  const x = a + L / 8
+  endBay(box, q, L, -1)
+  box(x, 2.534, 0.012, L / 4, 4.992, 0.046, 0xa39a83)
   box(x, 1.578, 0.065, 2.117, 3.127, 0.171, 0x39332e)
   for (const s of [-1, 1]) {
     const u = x + s * 0.49
@@ -602,8 +575,8 @@ function northCorner(box, q, L, h, d) {
   box(x, 3.056, 0.157, 2.138, 0.102, 0.166, ivory)
   // Enamel sign on the return pier. The corner of the side balcony
   // has a pair of gooseneck lamps just above the semaphore.
-  box(a + 0.435, 3.177, 3.705, 0.589, 0.34, 0.089, 0xe3a933)
-  for (let j = 0; j < 3; j++) face(q, a + 0.444, 3.071 + 0.071 * j, 3.756, 0.394, 0.027, 0x514333)
+  box(a + 0.435, 3.709, 3.621, 0.589, 0.34, 0.089, 0xe3a933)
+  for (let j = 0; j < 3; j++) face(q, a + 0.444, 3.603 + 0.071 * j, 3.669, 0.394, 0.027, 0x514333)
   for (const y of [6.333, 6.885]) {
     box(a - 0.263, y, 3.568, 0.502, 0.052, 0.057, 0x716b57)
     box(a - 0.471, y + 0.072, 3.558, 0.132, 0.182, 0.151, 0x504e41)
@@ -630,12 +603,20 @@ function endBay(box, q, L, s) {
     [9.692, 0.163, 0.322],
     [9.821, 0.1, 0.378],
   ]) {
-    sidebox(0, y, d * 0.382, 3.52, h, d * 1.21, white)
+    const largo = ejePilar + d
+    sidebox(s * (1.752 - largo / 2), y, d * 0.382, largo, h, d * 1.21, white)
   }
+  // Retorno del balcón hasta el montante común de las dos barandas.
+  const canto = s * (L / 2 + 0.558)
+  box(canto, 5.625, ejePilar + 0.539, 0.058, 0.932, 0.058, white)
+  for (const y of [5.219, 6.063]) {
+    box(canto - s * 0.319, y, ejePilar + 0.539, 0.64, 0.038, 0.054, white)
+    box(canto, y, ejePilar + 0.18, 0.054, 0.038, 0.72, white)
+  }
+  box(canto - s * 0.288, 5.138, ejePilar + 0.223, 0.61, 0.123, 0.655, ivory)
   if (old) {
     traffic(sidebox, sidequad, 1.664, 3.196, 0.554, true)
-    traffic(box, q, -L * 0.5 + northBay + 0.804, 3.077, 3.971)
-    box(-L * 0.5 + northBay + 0.363, 3.077, 3.734, 0.811, 0.062, 0.081, steel)
+    traffic(box, q, -L * 0.5 + 0.081, 3.028, 3.986)
     sidebox(-1.532, 3.966, 0.109, 0.461, 0.373, 0.076, 0x29444b)
     for (let j = 0; j < 4; j++)
       sidebox(-1.532, 3.868 + j * 0.044, 0.152, 0.344, 0.012, 0.011, 0xa9a288)
@@ -645,15 +626,6 @@ function endBay(box, q, L, s) {
       for (let j = 0; j < 3; j++)
         face(q, x, 3.069 + j * 0.074, 0.148, 0.411, 0.023, s === 1 ? 0xb1a581 : 0x533c2b)
     }
-    // Cables grapados al borde bajo del balcón.
-    for (let u = 0; u < 5; u++) {
-      const p = (k, v) => [
-        -L * 0.5 - 0.39 + 0.003 * u - v,
-        5.174 + 0.025 * u - 0.133 * Math.sin((k * pi) / 13),
-        3.783 - 0.839 * k,
-      ]
-      for (let j = 0; j < 13; j++) q(p(j, 0), p(j + 1, 0), p(j + 1, 0.016), p(j, 0.016), 0x312c26)
-    }
     box(-L * 0.5 + 0.352, 11.68, 3.266, 0.052, 3.589, 0.051, 0x88887d)
     roundPillar(q, -L * 0.5 + 0.352, 3.266, 13.442, 0.116, 0.084, 0.014, 0xb98d45)
   } else {
@@ -661,25 +633,9 @@ function endBay(box, q, L, s) {
   }
 }
 
-function lateral(w, rawBox, rawQuad) {
+function lateral(w, box, q) {
   const L = w.width,
     mier = w.u > 0
-  const reach = w.front.mierReturn ? returnWall : 0
-  const box = (a, b, d, u, h, z, c) => rawBox(a, b, d + reach, u, h, z, c)
-  const move = ([a, b, d]) => [a, b, d + reach]
-  const q = (a, b, c, d, t) => rawQuad(move(a), move(b), move(c), move(d), t)
-  if (reach) {
-    rawBox(0, 4.91, reach * 0.492, L, 9.82, reach * 1.021, 0xb3b099)
-    // Bring the sidewalk forward with the side elevation. Keep the lane
-    // open between the curb and the opposite bank.
-    rawBox(0, 0.061, reach + 0.144, L, 0.141, 2.602, 0x968e83)
-    for (let k = 0; k < 19; k++) {
-      const a = L * ((k + 0.5) / 19 - 0.5)
-      rawBox(a, 0.073, reach + 1.387, L / 19 - 0.012, 0.143, 0.183, 0xb8ad98)
-      for (let j = 0; j < 2; j++)
-        rawBox(a, 0.14, reach + 0.468 + j * 0.544, L / 19 - 0.011, 0.012, 0.533, 0xb4aea5)
-    }
-  }
   const hue = mier ? 0xc4bca9 : 0xc9c6b6
   box(0, 4.962, 0.048, L, 9.699, 0.183, hue)
   box(0, 0.66, 0.146, L, 1.095, 0.173, 0x6a6b67)
@@ -782,23 +738,26 @@ export function recova(w, p, rawBox, rawQuad) {
   const L = w.width,
     h = p.h / scale,
     width = L / 4,
-    d = D - 0.217
+    d = ejePilar
   const first = w.m < 2313,
     last = w.m > 2376
   const front = w.m < 2326
-  box(0, 7.446, d / 2, L + 0.016, 4.866, d, gray)
-  box(0, 5.067, 1.817, L, 0.143, 3.69, ivory)
-  box(0, 5.211, 1.84, L, 0.1, 3.836, white)
-  box(0, 0.064, D * 0.509, L, 0.133, D * 1.032, 0x97938b)
-  for (let j = 0; j < 6; j++) box(0, 0.133, 0.26 + j * 0.592, L, 0.004, 0.014, 0x625d58)
+  // El quiebro de Montes abre una junta entre la segunda y tercera
+  // crujía. La losa y el cuerpo superior llegan hasta la cara siguiente.
+  const junta = w.end && !last ? 2 * D * w.ingletes[1] : 0
+  box(junta / 2, 7.446, d / 2, L + junta + 0.016, 4.866, d, gray)
+  box(junta / 2, 5.067, 1.817, L + junta, 0.143, 3.69, ivory)
+  box(junta / 2, 5.211, 1.84, L + junta, 0.1, 3.836, white)
+  box(0, 0.103, D * 0.509, L, 0.023, D * 1.032, 0x97938b)
+  for (let j = 0; j < 6; j++) box(0, 0.116, 0.26 + j * 0.592, L, 0.004, 0.014, 0x625d58)
   for (let j = 0; j < 17; j++)
-    box(((j - 8) * L) / 17, 0.134, D * 0.507, 0.014, 0.004, D * 1.014, 0x68645f)
+    box(((j - 8) * L) / 17, 0.116, D * 0.507, 0.014, 0.004, D * 1.014, 0x68645f)
   for (let j = 0; j < 4; j++) {
     const a = L * ((j + 0.5) / 4 - 0.5)
     const n = 4 * Math.round((w.m - 2306) / 12.5) + j
     const exposed = n < 6
     const edge = a - width / 2
-    pier(box, q, edge, D - 0.216, n === 0 || n === 6)
+    pier(box, q, edge, ejePilar, n === 0 || n === 6)
     lower(box, q, a, width, D, exposed)
     upperBay(box, q, a, width, d, exposed, n % 5, n >= 6 && n !== 27)
     if (n > 0 && n % 5 !== 4 && n !== 13) newsstand(box, q, a, width, n)
@@ -827,9 +786,9 @@ export function recova(w, p, rawBox, rawQuad) {
   }
   topRail(box, q, L, h, d, front)
   wrapping(q, w, L)
-  if (first) northCorner(box, q, L, h, d)
+  if (first) northCorner(box, q, L)
   if (last) {
-    pier(box, q, L * 0.5, D - 0.216, true)
+    pier(box, q, L * 0.5, ejePilar, true)
     endBay(box, q, L, 1)
   }
   if (p.main) {

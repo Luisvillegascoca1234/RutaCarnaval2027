@@ -495,22 +495,9 @@ export function createCrossings(scene, masonry, festival) {
           box(0x399972, x - 0.768, 5.922 + s * 0.245, z + 1.407, 0.255, 0.032, 0.03)
         }
       }
-      for (let j = 0; j < 6; j++) {
-        let last
-        for (let i = 0; i <= 16; i++) {
-          const t = i / 16
-          const v = [
-            -19 + t * 38,
-            12.9 + j * 0.109 - 4.6 * t - (1.65 + 0.22 * j) * 4 * t * (1 - t),
-            8.8 - t * 5 + j * 0.23,
-          ]
-          if (last) beam(0x413632, last, v, 0.008)
-          last = v
-        }
-      }
       // Carrito junto a la acera de la calle Montes.
-      const x = 6.57,
-        z = -0.75
+      const x = 6.17,
+        z = -0.84
       block(x, z, 0.424)
       box(0xad5732, x, 0.75, z, 0.98, 0.91, 0.72)
       for (const y of [0.32, 0.63, 1.154])

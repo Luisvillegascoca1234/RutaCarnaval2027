@@ -12,7 +12,7 @@ import { createNorthPaint } from './norteSkins'
 import { createBolivarPaint } from './bolivarPintura'
 import { muralJacha, medianVillarroel } from './jardinJacha'
 import { arbolesSeis } from './arbolesSeis'
-import { puestoMier } from './montes'
+import { ubicarPuestoMier } from './montes'
 import { sample } from './path'
 import { flowerCarts } from './flowerCarts'
 import { estacionJacha, panelVillarroel, cartelCarnavalVillarroel, railLamps } from './nortePlazuela'
@@ -499,15 +499,7 @@ function buildCoreLandmarks(scene, project, festival, progressive) {
   const northPaint = createNorthPaint(scene, { progressive })
   const lamps = railLamps(track, add)
   flowerCarts(add)
-  const pm = sample(2294.8)
-  add(
-    {
-      x: pm.x + cos(pm.yaw) * 0.43 + sin(pm.yaw) * 7.8,
-      z: pm.z - sin(pm.yaw) * 0.43 + cos(pm.yaw) * 7.8,
-    },
-    pm.yaw,
-    puestoMier,
-  )
+  ubicarPuestoMier(add)
   arbolesSeis(add)
   add({ x: -82.25, z: 238.91 }, -0.054, estacionJacha, false, (holder) => {
     cleanups.push(muralJacha(holder))

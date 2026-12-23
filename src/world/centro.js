@@ -1,7 +1,7 @@
 import { bolivarTree } from './bolivarTree'
 import { monteLot } from './casasMontes'
 import { grille, mainGate } from './plataMetal'
-import { arcadePaint, recova, northBay, returnWall, arcadeScale } from './recova'
+import { arcadePaint, recova, arcadeScale } from './recova'
 // Interpretaciones de las fachadas del centro. La cuadrícula de 512 unidades
 // sirve tanto al dibujo de los cerramientos como al relieve arquitectónico.
 const styles = [
@@ -185,70 +185,9 @@ export function profile(w) {
   return { tile, h, color, trim, roof, formal, main, tower, plazaHotel, arcade, entrance, wing }
 }
 
-const arcadeDepth = 3.59
+export { colonnade as obstacles } from './archProfiles'
+
 const stairDepth = 1.08
-const columns = Array.from({ length: 5 }, (_, i) => 128 * i)
-
-// Static collision discs follow the same local wall coordinates as the mesh.
-// The walkway behind the columns and the intervals between them remain open.
-export function obstacles(w) {
-  if (!w.front || w.width < 4) return []
-  const { x, z, u, v, width } = w
-  const circle = (a, d, r) => ({ x: x + u * a + v * d, z: z + v * a - u * d, r })
-  if (w.front.feature === 'retorno') return [circle(width * 0.5 - 11.036, 1.407, 0.108)]
-  if (w.front.feature === 'bisa')
-    return [circle(width / 2 - 17.419, 1.205, 0.112), circle(width / 2 - 10.01, 0.589, 0.531)]
-  if (w.front.feature === 'matriz')
-    return [
-      circle(width / 2 - 0.689, 0.43, 0.115),
-      ...[-0.52, 0, 0.52].map((dx) => circle(width / 2 - 2.137 + dx, 0.559, 0.437)),
-    ]
-  if (w.front.mierReturn) {
-    const count = Math.ceil(width / 0.816)
-    const discs = []
-    for (let j = 0; j < count; j++)
-      for (const depth of [0.591, 1.691, returnWall - 0.572])
-        discs.push(circle(width * ((j + 0.5) / count - 0.5), depth, 0.643))
-    return discs
-  }
-  if (w.front.arcade) {
-    const r = Math.max(0.314, (width * 14) / 512)
-    const discs = columns.map((column) =>
-      circle(((256 - column) * width) / 512, arcadeDepth - 0.135, r),
-    )
-    if (w.m > 2376 || w.m < 2313) {
-      const edge = w.m > 2376 ? width * 0.5 : -width * 0.5 - northBay
-      discs.push(circle(edge, 0.22, 0.253), circle(edge * 0.981, 3.36, 0.34))
-      if (w.m < 2313)
-        for (let k = 0; k < 5; k++)
-          discs.push(circle(edge + northBay * ((k + 0.5) / 5), -0.159, 0.381))
-    }
-    // Only the table footprints project into the otherwise walkable gallery.
-    for (let j = 0; j < 4; j++) {
-      const n = 4 * Math.round((w.m - 2306) / 12.5) + j
-      if (n <= 0 || n % 5 === 4 || n === 13) continue
-      const a = width * ((j + 0.5) / 4 - 0.5)
-      for (const f of [-0.25, 0, 0.25]) discs.push(circle(a + (width * f) / 4, 0.654, 0.493))
-    }
-    return discs
-  }
-  if (w.front.facade === 'boutique')
-    return [circle(3.576, 1.387, 0.157), circle(-2.813, 1.372, 0.157)]
-  if (w.front.facade === 'academiaSide') return [circle(-0.593, 1.226, 0.157)]
-  if (w.front.plaza === 'bcp') return [circle(width * 0.5 - 7.401, 1.349, 0.21)]
-  if (w.front.entrance && !w.front.study) {
-    const size = (width * 245) / 512
-    const n = Math.ceil(size / 0.62)
-    const stairs = Array.from({ length: n }, (_, i) =>
-      circle(width * 0.167 + size * ((i + 0.5) / n - 0.5), stairDepth / 2, stairDepth / 2),
-    )
-    if (w.m > 2400 && w.m < 2412)
-      stairs.push(circle(5.123, 1.422, 0.157), circle(-2.422, 1.412, 0.157))
-    return stairs
-  }
-  return []
-}
-
 const bays = (n, gutter = 19) =>
   Array.from({ length: n }, (_, i) => gutter + ((i + 0.5) * (512 - 2 * gutter)) / n)
 const windows = [3, 4, 4, 4, 3, 4, 3, 5, 3, 3, 3, 4]
