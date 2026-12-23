@@ -35,6 +35,7 @@ export const elevar = (g, y0) => ({
   arch: (a, y, ...o) => g.arch(a, y + y0, ...o),
   railing: (a, y, ...o) => g.railing(a, y + y0, ...o),
   round: (a, lo, hi, ...o) => g.round(a, lo + y0, hi + y0, ...o),
+  arbol: (a, d, h, porte, o, y = 0) => g.arbol(a, d, h, porte, o, y + y0),
   plano: (...o) => elevar(g.plano(...o), y0),
 })
 // El mismo lienzo retirado q metros hacia el fondo del lote. alza sube el
@@ -52,6 +53,7 @@ export const retirar = (g, q, alza = 0) => ({
   arch: (a, y, d, ...o) => g.arch(a, y, d - q, ...o),
   railing: (a, y, d, ...o) => g.railing(a, y, d - q, ...o),
   round: (a, lo, hi, d, ...o) => g.round(a, lo, hi, d - q, ...o),
+  arbol: (a, d, ...o) => g.arbol(a, d - q, ...o),
   plano: (a, d, A, D) => g.plano(a, d - q, A, D - q),
 })
 // Cota del terreno bajo el punto (a, d) del lote.

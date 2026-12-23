@@ -490,9 +490,7 @@ function chaleOcreBolO(g,detalle){
       quad([a-.16,y-.12,f+.03],[a+.16,y-.12,f+.03],[a,y+.16,f+.03],[a,y+.16,f+.03],0xf4efe0)
     box(8.6,2.55,f-.6,2,.1,.7,0xb5aa98)
     // Árbol alto junto al hastial y setos.
-    g.round(6.6,0,1.4,-1.4,.12,0x5e4a38,.1,7)
-    g.round(6.6,1,3,-1.4,.6,0x46573a,.95,9)
-    g.round(6.6,3,5.2,-1.4,.95,0x4d5f3e,.1,9)
+    g.arbol(6.6,-1.4,5.2,'cipres',{radio:1})
     mata(g,11.6,-1.3,.6,1.5,0x4f6a38)
     mata(g,4.9,-2.4,.6,2.6,0x4a5f34)
   }else{

@@ -25,15 +25,17 @@ const revoltijo = (x, z) => {
 const RASGOS = {
   olmo: [0.72, 0.2, 0.75], olmoAlto: [0.8, 0.2, 0.75], mocho: [0.55, 0.2, 0.7], brote: [0.6, 0.3, 0.9], olmoVerde: [0.72, 0.15, 0.7], varal: [0, 0.15, 0.6],
   pino: [0.75, 0.05, 0.5], pinoAlto: [0.7, 0.05, 0.5], cipres: [0.6, 0.1, 0.6], cono: [0, 0.05, 0.4], kiswara: [0.12, 0.2, 0.75], quenua: [0.1, 0.2, 0.6],
-  frondoso: [0.85, 0.15, 0.7], bola: [0.9, 0.1, 0.6], palmera: [0, 0.4, 0.6],
+  frondoso: [0.85, 0.15, 0.7], bola: [0.9, 0.1, 0.6], palmera: [0, 0.4, 0.6], palma: [0, 0.3, 0.6],
 }
 const matriz = new T.Matrix4(), lugar = new T.Vector3(), giro = new T.Quaternion(), talla = new T.Vector3(), eje = new T.Vector3(0, 1, 0)
 
 // Una arboleda cuelga de su grupo como cualquier objeto. p, i, u y c siguen
 // la forma de los lotes de fachada para que grade.js pueda asentarla.
 export class Arboleda extends T.Object3D {
-  constructor() {
+  // muros: predios de la zona, para que ninguna copa atraviese una fachada.
+  constructor(muros) {
     super()
+    this.muros = muros
     this.name = 'Arboleda'
     this.p = []
     this.i = []
@@ -44,16 +46,41 @@ export class Arboleda extends T.Object3D {
     vivas.add(this)
     antesDelCuadro.add(repartir)
   }
-  plantar(x, y, z, h, especie, { cal, semilla = 0, ancho = 1, giro } = {}) {
+  plantar(x, y, z, h, especie, { cal, semilla = 0, ancho = 1, radio, giro } = {}) {
     if (!ESPECIES[especie]) throw new Error('Especie de árbol desconocida: ' + especie)
     this.p.push(x, y, z)
-    this.pies.push({ h, especie, cal, semilla, ancho, giro })
+    this.pies.push({ h, especie, cal, semilla, ancho, copa: radio, giro, muro: this.muros && muroCercano(this.muros, x, z) })
   }
   soltar() {
     vivas.delete(this)
     this.removeFromParent()
     if (!vivas.size) liberar()
     else if (bosque) bosque.cambio = true
+  }
+}
+
+// Fachada que el árbol tiene detrás: rumbo de salida [nx, nz], distancia y alto.
+function muroCercano(predios, x, z) {
+  let mejor = null
+  for (const { x: X, z: Z, u, v, width, h, front } of predios) {
+    const dx = x - X, dz = z - Z
+    if (dx * dx + dz * dz > 900 || Math.abs(dx * u + dz * v) > width / 2 + 0.8) continue
+    const d = dx * v - dz * u + (front?.retiro || 0)
+    if (d > 0 && d < 4.5 && !(mejor && mejor.d < d)) mejor = { nx: v, nz: -u, d, h: front?.h ?? h }
+  }
+  return mejor
+}
+// Los árboles de acera se podan por el lado de la casa y se vencen hacia la
+// calzada: e es la matriz del árbol, r el radio de su copa y h su altura.
+function apartar(e, { nx, nz, d, h: muro }, r, h) {
+  if (muro < h * 0.4) return
+  const sobra = r - (d - 0.35)
+  if (sobra <= 0) return
+  const vence = min(0.1, sobra / (h * 1.3)), k = max(0.42, 1 - max(0, sobra - vence * h * 0.65) / r)
+  for (let i = 0; i < 12; i += 4) {
+    const s = (k - 1) * (e[i] * nx + e[i + 2] * nz) + vence * e[i + 1]
+    e[i] += nx * s
+    e[i + 2] += nz * s
   }
 }
 
@@ -67,7 +94,13 @@ function preparar(a) {
     const { x, y, z } = lugar, r = revoltijo(x + q.semilla, z), especie = ESPECIES[q.especie]
     const [cal, m0, m1] = RASGOS[q.especie]
     q.modelo = floor(r() * especie.pies.length)
-    const vuelta = q.giro ?? r() * 2 * PI, grueso = q.ancho * (0.92 + 0.16 * r()), oval = 0.93 + 0.14 * r()
+    const vuelta = q.giro ?? r() * 2 * PI, oval = 0.93 + 0.14 * r()
+    let grueso = q.ancho * (0.92 + 0.16 * r())
+    // Una copa medida en la foto manda sobre la proporción de la especie.
+    if (q.copa) {
+      const mod = modelo(q.especie, q.modelo, isPhone() ? 0.6 : 1)
+      grueso = min(1.5, max(0.55, q.copa / (mod.radio * (q.h / mod.alto) ** 0.86)))
+    }
     q.x = x
     q.y = y
     q.z = z
@@ -76,12 +109,14 @@ function preparar(a) {
     giro.setFromAxisAngle(eje, vuelta)
     // Lejos no se distinguen los ejemplares: comparten modelo y llamada de dibujo.
     const comun = q.modelo % 2
-    q.formas = [q.modelo, q.modelo, comun, 0].map((i) => {
+    q.formas = [q.modelo, comun, 0, 0].map((i) => {
       const mod = modelo(q.especie, i, isPhone() ? 0.6 : 1), s = q.h / mod.alto
       // La altura se respeta. La copa engorda algo menos de lo que crece.
       const a0 = s ** 0.86 * grueso, a1 = a0 * oval
       if (i === q.modelo) q.radio = max(q.h * 0.5, mod.radio * max(a0, a1)) * 1.12
-      return { i, clave: q.especie + i, matriz: matriz.compose(lugar, giro, talla.set(a0 * ESCALA, s * ESCALA, a1 * ESCALA)).toArray() }
+      const e = matriz.compose(lugar, giro, talla.set(a0 * ESCALA, s * ESCALA, a1 * ESCALA)).toArray()
+      if (q.muro) apartar(e, q.muro, mod.radio * max(a0, a1), q.h)
+      return { i, clave: q.especie + i, matriz: e }
     })
     const pintado = q.cal === undefined ? r() < cal : q.cal
     const matiz = m0 + (m1 - m0) * r(), claro = 0.84 + 0.3 * r()
@@ -215,7 +250,7 @@ function repartir(escena, camara) {
     esfera.center.set(q.x, y + q.alto * 0.5, q.z)
     esfera.radius = q.radio + PASO + d * HOLGURA
     const visto = campo.intersectsSphere(esfera)
-    if (plano < SOMBRA) juego(q, 1).sombra.push(q)
+    if (plano < SOMBRA) juego(q, 2).sombra.push(q)
     if (!visto && plano > CERCA) continue
     const parte = q.parte = min(1, max(0.05, ((pleno * (q.alto / 6) ** 0.5) / max(d - q.radio * 0.5, 0.1)) ** 1.1))
     let n = NIVELES.length - 1
@@ -235,7 +270,7 @@ function repartir(escena, camara) {
     s.visible = j.sombra.length > 0
     if (s.visible) {
       s.userData.todos = j.sombra.length
-      llenar(s, 1, j.sombra, ninguno)
+      llenar(s, 2, j.sombra, ninguno)
     }
   }
 }

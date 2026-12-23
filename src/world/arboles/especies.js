@@ -102,7 +102,7 @@ function olmo(m, o = {}) {
       }
       for (let i = 0; i < 4 * m.calidad; i++) {
         const d = unidad(suma(suma(dir, m.azar(), 0.95), [0, 1, 0], 0.4)), l = m.entre(0.6, 1.25)
-        m.vara(suma(p, d, 0.05), d, l, l * m.entre(0.3, 0.42), HOJA.vara[i % 3], 0xd3c4ac, m.entre(0.6, 0.85), { sube: 0.3 })
+        m.vara(suma(p, d, 0.05), d, l, l * m.entre(0.3, 0.42), HOJA.vara[i % 3], 0xc0ae92, m.entre(0.6, 0.85), { sube: 0.3 })
       }
       continue
     }
@@ -119,7 +119,7 @@ function olmo(m, o = {}) {
     }
     for (let i = 0; i < n; i++) {
       const [d, l] = lanzar(i, n), prioridad = m.prioridad()
-      m.vara(suma(p, d, -0.04), d, l, l * m.entre(0.52, 0.72), HOJA.vara[i % 3], 0xe3d6c0, m.entre(0.72, 1.02), { sube: 0.2, prioridad })
+      m.vara(suma(p, d, -0.04), d, l, l * m.entre(0.52, 0.72), HOJA.vara[i % 3], 0xcbbb9f, m.entre(0.72, 1.02), { sube: 0.2, prioridad })
       // Brotes: hoja nueva suelta, casi amarilla, en la mitad alta.
       if (hoja) for (let k = 0; k < 4; k++) if (m.r() < hoja * 0.45) {
         const q = suma(p, unidad(suma(d, [0, 0.2, 0])), l * m.entre(0.42, 0.95)), t = m.entre(0.3, 0.5)
@@ -132,7 +132,7 @@ function olmo(m, o = {}) {
 
 // ——— Varas desde el pie ———
 // Pies múltiples sin desmochar, de copa alta y transparente.
-function varal(m) {
+function varal(m, i) {
   const pies = 3 + Math.floor(m.r() * 2), giro = m.r() * TAU, centro = [0, 4.7, 0], radios = [1.75, 2.75, 1.7]
   for (let i = 0; i < pies; i++) {
     const a = giro + (i * TAU) / pies + m.entre(-0.3, 0.3), pts = m.arco([cos(a) * 0.09, -0.2, sin(a) * 0.09], rumbo(a, m.entre(1.16, 1.36)), m.entre(4.6, 5.8), { n: 8, sube: 0.24, tuerce: 0.06 })
@@ -144,7 +144,12 @@ function varal(m) {
       m.tubo(r, [0.03 - k * 0.0022, 0.016, 0.004], { lados: 4, tono: 0xb8aa94, prioridad: m.prioridad(0.3) })
       for (let q = 0; q < 2.4 * m.calidad; q++) {
         const o = r[1 + (q % 3)], e = unidad(suma(r.fin, m.azar(), 0.62))
-        m.vara(o, e, l * m.entre(0.55, 0.85), l * m.entre(0.36, 0.5), HOJA.vara[(q + k) % 3], 0xd9ccb6, m.entre(0.66, 0.96), { sube: 0.24 })
+        m.vara(o, e, l * m.entre(0.55, 0.85), l * m.entre(0.36, 0.5), HOJA.vara[(q + k) % 3], 0xc4b599, m.entre(0.66, 0.96), { sube: 0.24 })
+        // El segundo ejemplar ya echó hoja menuda en las puntas.
+        if (i && k > 2) {
+          const c = suma(o, unidad(suma(e, [0, 1, 0], 0.4)), l * m.entre(0.35, 0.75)), t = m.entre(0.26, 0.38), a = unidad(cruz(e, m.azar()))
+          m.hoja(c, a.map((v) => v * t), e.map((v) => v * t), HOJA.menuda[(q + k) % 2], unidad(suma(resta(c, centro), [0, 1, 0])), m.r() < 0.5 ? 0xb5b86c : 0x9ea55c, m.entre(0.8, 1.05))
+        }
       }
     }
   }
@@ -297,6 +302,18 @@ function palmera(m) {
   }
 }
 
+// Palma de jardín: penacho de abanicos y falda de hojas secas que cuelga.
+function palma(m) {
+  const alto = 2.5, tip = [0.03, alto, 0]
+  m.tubo([[0, -0.1, 0], [0.04, alto * 0.5, 0.02], tip], [0.21, 0.17, 0.16], { lados: 10, tono: 0xa08a68, raiz: 0.12, corteza: 1, tapa: 0x8a7a52 })
+  const n = 46
+  for (let k = 0; k < n; k++) {
+    const t = k / n, alza = 1.25 - 2.35 * t, dir = rumbo(k * AUREO, alza), seca = t > 0.68, largo = (seca ? 0.66 : 1.12) * m.entre(0.88, 1.1)
+    const c = suma(tip, dir, 0.1 + largo * 0.55), lado = unidad(cruz(dir, [0, 1, 0])), n0 = unidad(cruz(lado, dir))
+    m.hoja(c, dir.map((v) => v * largo * 0.62), lado.map((v) => v * largo * 0.44), HOJA.aguja[k % 2], unidad(suma(n0, dir, 0.5)), seca ? 0xd8c08a : k % 3 ? 0xb4bd7c : 0x9caa68, seca ? 0.8 : 1, k % 2 ? 0 : m.prioridad(0.3))
+  }
+}
+
 // alto: medida del modelo. pies: semillas de los ejemplares distintos.
 export const ESPECIES = {
   olmo: { pies: [11, 29, 47], hacer: (m, i) => olmo(m, [{}, { brazos: 5, abre: 0.92, ancho: 2.9 }, { fuste: 2.55, brazos: 3, largo: 1.45, ancho: 2.35 }, { fuste: 1.95, radio: 0.21, brazos: 5, largo: 1, ancho: 2.75 }][i]) },
@@ -315,6 +332,7 @@ export const ESPECIES = {
   frondoso: { pies: [25, 65], hacer: (m, i) => frondoso(m, [{}, { ancho: 3.2, racimos: 16 }, { alto: 8.6, ancho: 2.6, fuste: 2.5 }][i]) },
   bola: { pies: [35, 73], hacer: (m, i) => bola(m, [{}, { radio: 1.14 }, { alto: 3.8, radio: 0.96 }][i]) },
   palmera: { pies: [45], hacer: palmera },
+  palma: { pies: [53], hacer: palma },
 }
 
 const modelos = new Map()

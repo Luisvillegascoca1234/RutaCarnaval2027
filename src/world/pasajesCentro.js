@@ -92,8 +92,6 @@ const MURAL = {
   plaqueX: -7.85,
   plaqueY: 1.54,
   plaqueZ: -30.2,
-  planterX: -2.05,
-  planterZ: -29.6,
 }
 
 function muralFrame({ box, beam }) {
@@ -182,7 +180,7 @@ function monumentoMujer({ box }, block) {
   box(bronzeHi, x, 0.98, z - 0.516, 0.36, 0.16, 0.012)
 }
 
-// Jardinera baja de piedra junto a la esquina NO de COTEOR (el arbolito frondoso va en muralPadilla.js).
+// Jardinera baja de piedra junto a la esquina NO de COTEOR (su arbolito va en arbolesSueltos.js).
 function cornerPlanter({ box }, block, x, z) {
   box(0xc7beb0, x, 0.21, z, 1.75, 0.42, 1.75)
   box(0xe2dacb, x, 0.44, z, 1.87, 0.08, 1.87)

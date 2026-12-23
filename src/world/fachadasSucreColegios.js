@@ -669,17 +669,9 @@ function jardinMur(g, detalle) {
   machones.slice(1).forEach((x, i) => cierro(g, detalle, machones[i] + .24, x - .24, i === 1 ? .1 : .85, 2.2, -.05, 0x4f9a72, { paso: .13 }))
 }
 
-// Árbol podado y sin hojas del invierno orureño.
+// Árbol podado del patio.
 export function ramas(g, x, d, h) {
-  const { box, line } = g, c = 0x7d6a58
-  box(x, h * .2, d, .26, h * .4, .26, c)
-  // Cada vara se bifurca tres veces; el abanico se abre también hacia la calle.
-  const vara = (x0, y0, d0, t, l, w, n) => {
-    const x1 = x0 + Math.sin(t) * l, y1 = y0 + Math.cos(t) * l, d1 = d0 + .28 * l * Math.sin(x0 * 9 + t * 13)
-    line(x0, y0, x1, y1, (d0 + d1) / 2, w, n > 1 ? c : 0x9a8674)
-    if (n) for (const s of lados) vara(x1, y1, d1, t + s * (.3 + .16 * Math.sin(t * 17 + n)), l * .68, w * .58, n - 1)
-  }
-  for (let k = 0; k < 6; k++) vara(x, h * .37, d, -.95 + k * .38, h * .2, .075, 3)
+  g.arbol(x, d, h, 'pruned')
 }
 
 // Casa blanca de cubierta en diente: dos cuerpos altos inclinados a los

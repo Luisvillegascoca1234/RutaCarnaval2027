@@ -19,6 +19,7 @@ export const correr = (g, dd, da = 0, dy = 0) => {
     line: (a, y, b, t, d, ...r) => g.line(a + da, y + dy, b + da, t + dy, d + dd, ...r),
     label: (t, a, y, d, ...r) => g.label(t, a + da, y + dy, d + dd, ...r),
     quad: (...q) => g.quad(...q.slice(0, 4).map(([a, y, d]) => [a + da, y + dy, d + dd]), q[4]),
+    arbol: (a, d, h, porte, o, y = 0) => g.arbol(a + da, d + dd, h, porte, o, y + dy),
   }
 }
 
@@ -91,17 +92,12 @@ export function mata(g, detalle, x, y0, d, r, h, c = 0x56683a, flor) {
   }
 }
 // Árbol frondoso de patio o de paseo.
-export function copa(g, detalle, x, y0, d, h, r, c = 0x5d7040) {
-  if (!detalle) {
-    g.round(x, y0, y0 + h * .5, d, .15, 0x6d5b49, .09, 7)
-    for (const s of lados) g.line(x, y0 + h * .34, x + s * r * .55, y0 + h * .62, d, .1, 0x6d5b49)
-  }
-  for (const [u, v, w, k, m, t] of [[0, 0, .42, .78, .58, 1], [.62, .28, .38, .55, .4, .92], [-.6, -.22, .4, .55, .42, 1.06], [.12, -.6, .46, .5, .38, .96], [-.24, .6, .36, .48, .36, 1.02]]) mata(g, detalle, x + r * u, y0 + h * w, d + r * v, r * k, h * m, tinte(c, t))
+export function copa(g, detalle, x, y0, d, h, r) {
+  if (!detalle) g.arbol(x, d, h, h < 3.6 ? 'bola' : 'frondoso', { radio: r }, y0)
 }
-// Conífera alta de copa irregular, de verde oscuro.
-export function conifera(g, detalle, x, d, h, r, c = 0x42553a) {
-  if (!detalle) g.round(x, 0, h * .8, d, .34, 0x6a5747, .1, 8)
-  for (const [u, v, w, k, m] of [[.1, .1, .2, 1, .3], [-.5, .3, .32, .7, .3], [.5, -.3, .38, .72, .3], [0, 0, .45, .82, .32], [-.3, -.3, .58, .55, .26], [.26, .24, .64, .5, .26], [0, 0, .76, .4, .26]]) mata(g, detalle, x + r * u, h * w, d + r * v, r * k, h * m, tinte(c, .9 + .25 * w))
+// Conífera alta de copa irregular.
+export function conifera(g, detalle, x, d, h, r) {
+  if (!detalle) g.arbol(x, d, h, 'cipres', { radio: r })
 }
 
 // Hiladas de ladrillo gambote con estructura de hormigón: [a0, a1, y0, y1].

@@ -1,4 +1,3 @@
-import { bolivarTree } from './bolivarTree'
 import { monteLot } from './casasMontes'
 import { grille, mainGate } from './plataMetal'
 import { arcadePaint, recova, arcadeScale } from './recova'
@@ -768,9 +767,6 @@ export function detail({ w, profile: p, box, quad }) {
     ledge(448, 0.32, 9, 0x766c64)
     ledge(119, 0.62, 9)
     if (p.entrance) {
-      // The pair of bare trees on Bolívar flank the BCP stairway.
-      bolivarTree(quad, 5.123, 1.422, 132)
-      bolivarTree(quad, -2.422, 1.412, 287)
       for (let k = 0; k < 2; k++) {
         const a = 171 + k * 159
         for (let j = 0; j < 9; j++) part(a, 378 + j * 7.672, 0.273, 13, 0.733, 0.041, 0x6584a7)

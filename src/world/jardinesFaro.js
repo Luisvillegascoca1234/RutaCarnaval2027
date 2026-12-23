@@ -55,15 +55,7 @@ function maceta(g,x,z,oval=false){
     }
     return
   }
-  g.tubo(x,h+1.139,z,.119,1.153,tronco)
-  for(let i=0;i<9;i++){
-    const [s,k,d]=p(i*m/9,2.771+Math.sin(i*4.711)*.223,.236)
-    g.viga([x,h+1.126,z],[s,k,d],.102,tronco)
-    g.globo(s,k,d,1.052,[0x757046,0x636849,0x60623d,0x717343][i%4],.794)
-    for(let v=1;v<=3;v++)g.globo(s+.866*Math.sin(v*1.83+i),k+.203*v-.3,d+.813*Math.cos(v*1.83+i),.187,
-      (v+i)%3?0x787549:flor)
-  }
-  g.globo(x,h+2.937,z,1.372,0x706e4a,.818)
+  g.arbol(x,h+.6,z,3.9,'frondoso',{radio:1.9})
 }
 
 function jardinAlto(g){

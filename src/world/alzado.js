@@ -123,5 +123,12 @@ export function alzado(w, models, paint, signs, text) {
       }
     }
   }
-  return { W,H,w,p:w.front,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
+  // Árbol del lote, de la biblioteca de arboles/. Sólo lo planta la celda, no
+  // el detalle que se añade de cerca.
+  function arbol(a, d, h, porte, o = {}, y = 0) {
+    if (!models.arboleda) return
+    const [x, , z] = pt(a, 0, d), [especie, alto] = models.reparto?.(x, z, h, porte) ?? ['olmo', h]
+    models.arboleda.plantar(x, y, z, alto, especie, o)
+  }
+  return { arbol,W,H,w,p:w.front,pt,plano,box,quad,panel,mosaico,band,line,label,arch,round,ring,frame,railing,flag,lamp,grille,r:random(w.seed) }
 }

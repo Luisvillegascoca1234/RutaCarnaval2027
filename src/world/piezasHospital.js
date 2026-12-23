@@ -57,7 +57,7 @@ export function sobre(g, y0) {
   return { ...g,
     box: (a, y, ...r) => g.box(a, y + y0, ...r), panel: (a, y, ...r) => g.panel(a, y + y0, ...r), quad: (a, b, c, d, col) => g.quad(q(a), q(b), q(c), q(d), col),
     line: (a, y, b, t, ...r) => g.line(a, y + y0, b, t + y0, ...r), round: (a, lo, hi, ...r) => g.round(a, lo + y0, hi + y0, ...r), ring: (a, y, ...r) => g.ring(a, y + y0, ...r),
-    railing: (a, y, ...r) => g.railing(a, y + y0, ...r), label: (t, a, y, ...r) => g.label(t, a, y + y0, ...r), lamp: (a, y, d) => g.lamp(a, y + y0, d), frame: (a, y, ...r) => g.frame(a, y + y0, ...r) }
+    railing: (a, y, ...r) => g.railing(a, y + y0, ...r), label: (t, a, y, ...r) => g.label(t, a, y + y0, ...r), lamp: (a, y, d) => g.lamp(a, y + y0, d), frame: (a, y, ...r) => g.frame(a, y + y0, ...r), arbol: (a, d, h, porte, o, y = 0) => g.arbol(a, d, h, porte, o, y + y0) }
 }
 
 // Cuarto de cilindro de una esquina. trozo recibe cada faceta como lienzo.
@@ -119,20 +119,7 @@ export function jardinera(g, detalle, a0, a1, d0, d1, alto = .55, { verja = true
   return y
 }
 
-// Ciprés de copa redonda y baja: ramas abiertas desde el pie, un núcleo
-// oscuro y mechones cortos que apuntan hacia fuera y hacia arriba.
+// Ciprés de copa redonda y baja.
 export function cipresRedondo(g, x, d, h, r) {
-  const { round, line, quad } = g, cy = h * .6, ry = h * .4, { cos, sin, PI, sqrt } = Math
-  round(x, -.3, h * .16, d, .46, 0x6d5946, .34, 8)
-  for (let k = 0; k < 7; k++) { const t = k * PI * 2 / 7; line(x, h * .08, x + cos(t) * r * .5, h * .36, d + sin(t) * r * .3, .2, k % 2 ? 0x6d5946 : 0x5c4a3b) }
-  const capas = [[-.86, .5], [-.6, .84], [-.2, .97], [.25, .95], [.62, .76], [.88, .46], [1, .08]]
-  capas.slice(1).forEach(([v, q], i) => round(x, cy + ry * capas[i][0] * .92, cy + ry * v * .92, d, r * capas[i][1] * .92, [0x36452c, 0x3c4d30, 0x435635][i % 3], r * q * .92, 12))
-  for (let i = 0, n = Math.round(230 * r); i < n; i++) {
-    // Reparto uniforme en espiral sobre el elipsoide.
-    const v = -.8 + 1.78 * (i + .5) / n, t = i * 2.39996 + g.r() * .5, c = sqrt(Math.max(0, 1 - v * v)), e = .9 + .14 * g.r()
-    const O = [x + cos(t) * c * r * e, cy + v * ry * e, d + sin(t) * c * r * e], l = .34 + .34 * g.r(), b = .13 + .12 * g.r(), giro = (g.r() - .5) * .9
-    const u = [cos(t + giro) * (.35 + .65 * c), .32 + .5 * Math.max(0, v), sin(t + giro) * (.35 + .65 * c)], w = [-sin(t), .25 * (g.r() - .5), cos(t)]
-    const P = (m, k) => O.map((o, j) => o + u[j] * l * m + w[j] * b * k)
-    quad(P(-.45, 0), P(.1, -1), P(1, 0), P(.1, 1), (v > .35 ? [0x81904c, 0x74853f, 0x8d9a56] : v > -.25 ? [0x64763e, 0x586b38, 0x708146] : [0x475932, 0x50633a, 0x3f502d])[i % 3])
-  }
+  g.arbol(x, d, h, 'cipres', { radio: r })
 }

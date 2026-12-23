@@ -22,23 +22,9 @@ export function enPatiosWashingtonNorte(x, z) {
   return s > 22 && s < 80 && t > -2 && t < 43
 }
 
-// Conífera vieja de copa ancha y abierta: tronco y masas de follaje desde la
-// fracción `pie` de la altura.
-const follaje = [0x3d5136, 0x4a5f3f, 0x34472f, 0x56693f]
+// Conífera vieja: con el pie despejado es un pino, y si no, un ciprés.
 function arbol(g, a, d, h, r, pie = .3) {
-  const { round, r: azar } = g, n = 22
-  round(a, 0, h * .7, d, .34, 0x5f4f3f, .16, 8)
-  // Masa central que tapa los huecos y racimos solapados alrededor.
-  round(a, h * (pie + .02), h * (pie + .24), d, r * .3, tinte(follaje[2], .8), r * .74, 9)
-  round(a, h * (pie + .24), h * .97, d, r * .74, tinte(follaje[0], .86), r * .12, 9)
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), ancho = r * Math.sin(.6 + 2.3 * t) * (i % 2 ? .7 : .44), q = i * 2.4 + azar() * .8
-    const k = r * (.44 - .2 * t) * (.85 + azar() * .4), c = follaje[Math.floor(azar() * 4)]
-    const x = a + Math.cos(q) * ancho, z = d + Math.sin(q) * ancho, y = h * (pie + .06 + (.88 - pie) * t) + azar() * .4
-    round(x, y - k * .8, y, z, k * .34, tinte(c, .78), k, 7)
-    round(x, y, y + k * .62, z, k, tinte(c, .92 + azar() * .1), k * .64, 7)
-    round(x, y + k * .62, y + k, z, k * .64, tinte(c, 1.04 + azar() * .1), k * .1, 7)
-  }
+  g.arbol(a, d, h, pie < .4 ? 'cipres' : 'pinoAlto', { radio: r })
 }
 
 export const fachadasColegioSucre = {

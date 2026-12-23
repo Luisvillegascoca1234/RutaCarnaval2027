@@ -384,34 +384,9 @@ function arbusto(g, x, d, h, r, tono = 0x355829) {
   }
 }
 
-// Árbol caducifolio podado de ramas finas y copa rala (como en la foto 12).
+// Árbol de copa rala junto a la verja (foto 12).
 function arbolPodado(g, x, d, h, copa) {
-  const { round, line, quad } = g, corteza = 0x5d4b3b
-  round(x, .16, h * .34, d, .21, corteza, .16, 7)
-  const paleta = [0x6e8546, 0x7e9350, 0x59703a, 0x899a58]
-  for (let k = 0; k < 8; k++) {
-    const t = k * 2.399 + .3, abre = copa * (.38 + .26 * ((k * 3) % 4) / 3), sube = h * (.68 + .26 * (k % 3) / 2)
-    const p = (u) => [x + Math.cos(t) * abre * u ** 1.35, h * .32 + (sube - h * .32) * u, d + Math.sin(t) * abre * u ** 1.35]
-    let a = p(0)
-    for (let i = 1; i <= 4; i++) {
-      const b = p(i / 4)
-      line(a[0], a[1], b[0], b[1], (a[2] + b[2]) / 2, .13 - .025 * i, corteza)
-      a = b
-    }
-    // Ramillas finas con racimos sueltos de follaje ligero (sin cilindros romos).
-    for (let j = 0; j < 2; j++) {
-      const [X, Y, D] = p(.72 + .24 * j), rr = copa * (.24 + .06 * j)
-      round(X, Y - rr * .38, Y, D, rr * .06, 0x526835, rr * .36, 6)
-      round(X, Y, Y + rr * .38, D, rr * .36, 0x627a41, rr * .06, 6)
-      for (let q = 0; q < 20; q++) {
-        const w = q * 2.399 + k * 1.3 + j, v = (q / 19) * 1.7 - .8, c = Math.sqrt(Math.max(.05, 1 - v * v))
-        const R = rr * (.7 + .65 * ((q * 5 + k) % 4) / 3), l = .2 + .1 * (q % 3), s = .08 + .03 * (q % 2)
-        const gx = Math.cos(w), gd = Math.sin(w), O = [X + gx * R * c, Y + rr * v * .9, D + gd * R * c]
-        const P = (e, m) => [O[0] - gd * e - gx * v * m, O[1] + c * m, O[2] + gx * e - gd * v * m]
-        quad(P(0, l), P(-s, 0), P(0, -l * .75), P(s, 0), paleta[(q + k) % 4])
-      }
-    }
-  }
+  g.arbol(x, d, h, 'frondoso', { radio: copa })
 }
 
 // Valla de estacas blancas con travesaños horizontales y pilares de esquina.

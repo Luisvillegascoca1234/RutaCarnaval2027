@@ -477,9 +477,9 @@ function streetDetails(models, wall, fronts, sides, mier, shops, market, center,
 }
 
 // Los árboles no se vuelcan en el lote de la celda: van a su arboleda.
-function plantar(lote, x, z, h, porte) {
+function plantar(lote, x, z, h, porte, alza = 0.05) {
   const [especie, alto] = lote.reparto?.(x, z, h, porte) ?? ['olmo', h]
-  lote.arboleda?.plantar(x, 0.05, z, alto, especie)
+  lote.arboleda?.plantar(x, alza, z, alto, especie)
 }
 
 // Mantener el sorteo histórico de cada fachada de la ruta. Al restaurar
@@ -651,6 +651,15 @@ export function createCityCore(scene, options = {}) {
         waitingChunks: null,
       })
     return cells.get(k)
+  }
+  // Predios de la celda y de las que la rodean.
+  const vecinos = ({ x, z }) => {
+    const lista = []
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+      const v = cells.get(Math.floor(x / size + i) + ':' + Math.floor(z / size + j))
+      if (v) lista.push(...v.items)
+    }
+    return lista
   }
   const paving = new Batch()
   const kerbs = new Batch()
@@ -1287,7 +1296,7 @@ export function createCityCore(scene, options = {}) {
       b = new Batch(),
       a = new Batch()
     // Hasta que llega el centro no hay árboles: la celda se rehace entonces.
-    b.arboleda = centro ? new centro.Arboleda() : { plantar: () => (c.sinArboles = true) }
+    b.arboleda = centro ? new centro.Arboleda(vecinos(c)) : { plantar: () => (c.sinArboles = true) }
     b.reparto = centro?.reparto
     const enLaderaSocavon = (w) => w.x < -1405 && w.x > -1485 && w.z > 840 && w.z < 895
     for (const w of c.items) {
@@ -1323,8 +1332,9 @@ export function createCityCore(scene, options = {}) {
     }
     c.group = new T.Group()
     if (centro) {
-      for (const [x, z, h, porte] of c.arboles || []) plantar(b, x, z, h, porte)
+      for (const arbol of c.arboles || []) plantar(b, ...arbol)
       c.arboleda = b.arboleda
+      c.arboleda.muros = null
       c.group.add(c.arboleda)
     }
     if (b.p.length) c.group.add(ajustada(b.mesh(material)))
