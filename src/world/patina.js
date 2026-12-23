@@ -8,29 +8,37 @@ const LADO = 512
 // deja fuera exactamente nueve décimas partes de la superficie.
 function nubes(r, base, octavas, caida) {
   const campo = new Float32Array(LADO * LADO)
+  const izq = new Uint16Array(LADO), der = new Uint16Array(LADO), peso = new Float32Array(LADO)
   for (let o = 0, n = base, fuerza = 1; o < octavas; o++, n *= 2, fuerza *= caida) {
-    const nudos = Float32Array.from({ length: n * n }, r)
+    const nudos = Float32Array.from({ length: n * n }, r), fila = new Float32Array(n)
     const paso = n / LADO
-    for (let y = 0; y < LADO; y++) {
+    for (let x = 0; x < LADO; x++) {
+      const u = x * paso, i = Math.floor(u), g = u - i
+      izq[x] = i
+      der[x] = (i + 1) % n
+      peso[x] = g * g * (3 - 2 * g)
+    }
+    for (let y = 0, q = 0; y < LADO; y++) {
       const v = y * paso, j = Math.floor(v), f = v - j, fy = f * f * (3 - 2 * f)
-      const a = (j % n) * n, b = ((j + 1) % n) * n
-      for (let x = 0; x < LADO; x++) {
-        const u = x * paso, i = Math.floor(u), g = u - i, fx = g * g * (3 - 2 * g), k = (i + 1) % n
-        const alto = nudos[a + i] + (nudos[a + k] - nudos[a + i]) * fx
-        const bajo = nudos[b + i] + (nudos[b + k] - nudos[b + i]) * fx
-        campo[y * LADO + x] += (alto + (bajo - alto) * fy) * fuerza
+      const a = j * n, b = ((j + 1) % n) * n
+      for (let i = 0; i < n; i++) fila[i] = (nudos[a + i] + (nudos[b + i] - nudos[a + i]) * fy) * fuerza
+      for (let x = 0; x < LADO; x++, q++) {
+        const alto = fila[izq[x]]
+        campo[q] += alto + (fila[der[x]] - alto) * peso[x]
       }
     }
   }
   let min = Infinity, max = -Infinity
-  for (const q of campo) {
-    if (q < min) min = q
-    if (q > max) max = q
+  for (let q = 0; q < campo.length; q++) {
+    if (campo[q] < min) min = campo[q]
+    if (campo[q] > max) max = campo[q]
   }
   const cuenta = new Uint32Array(4096), escala = 4095 / (max - min)
-  for (const q of campo) cuenta[((q - min) * escala) | 0]++
+  for (let q = 0; q < campo.length; q++) cuenta[((campo[q] - min) * escala) | 0]++
   for (let i = 1; i < 4096; i++) cuenta[i] += cuenta[i - 1]
-  return Uint8Array.from(campo, (q) => (cuenta[((q - min) * escala) | 0] * 255) / campo.length)
+  const bytes = new Uint8Array(campo.length)
+  for (let q = 0; q < campo.length; q++) bytes[q] = (cuenta[((campo[q] - min) * escala) | 0] * 255) / campo.length
+  return bytes
 }
 
 // Cuatro columnas de churretes. Cada uno nace de golpe bajo un reborde, se
