@@ -357,14 +357,23 @@ export function jardin(b, block, lamp) {
   box(0x3a322c, px, y0 + 0.9, pz + 0.24, 0.88, 0.32, 0.08, 0.34, 0)
   block(px, pz, 0.85)
 
-  // Cactus columnares andinos en las jardineras sur y este (visibles en las vistas de calle).
-  for (const [cx, cz, h] of [
-    [uBordeEste(12.5) - 0.8, 12.5, 2.75],
-    [uBordeEste(24.0) - 0.72, 24.0, 2.45],
-    [uBordeEste(-13.0) - 0.85, -13.0, 2.55],
+  // Cactus columnares andinos (cardones) en las jardineras sur y este.
+  for (const [cx, cz, h, ang] of [
+    [uBordeEste(12.5) - 0.8, 12.5, 2.55, 0.4],
+    [uBordeEste(24.0) - 0.72, 24.0, 2.25, -0.5],
+    [uBordeEste(-13.0) - 0.85, -13.0, 2.35, 0.9],
   ]) {
-    round(0x4f683a, cx, y0 + 0.42 + h * 0.5, cz, 0.13, h, 0.11, 8)
-    round(0x5c7542, cx, y0 + 0.42 + h, cz, 0.11, 0.18, 0.04, 8)
+    round(0x4a6536, cx, y0 + 0.42 + h * 0.5, cz, 0.115, h, 0.095, 8)
+    orb(0x5b7843, cx, y0 + 0.42 + h, cz, 0.098, 0.12, 0.098)
+    for (const s of [-1, 1]) {
+      const bh = y0 + 0.42 + h * (s > 0 ? 0.48 : 0.62)
+      const a = ang + (s > 0 ? 0 : PI * 0.85)
+      const rx = cx + sin(a) * 0.24,
+        rz = cz + cos(a) * 0.24
+      beam(0x4a6536, [cx, bh, cz], [rx, bh + 0.16, rz], 0.072, 6)
+      round(0x53703d, rx, bh + 0.52, rz, 0.075, 0.72, 0.064, 7)
+      orb(0x5e7c46, rx, bh + 0.88, rz, 0.068, 0.085, 0.068)
+    }
   }
 
   // Setos recortados bajos en el sector norte junto al mural.
@@ -396,7 +405,7 @@ export function jardin(b, block, lamp) {
 
   // Bancos de madera y hierro mirando al patio adoquinado.
   for (const [u, v, rot] of [
-    [9.0, -14.0, 0],
+    [6.4, -14.0, 0],
     [-1.2, -16.5, PI],
     [-1.4, -27.5, PI],
     [4.4, -9.5, PI / 2],
@@ -422,12 +431,12 @@ export function jardin(b, block, lamp) {
 
   // Pequeños árboles ornamentales podados dentro de las jardineras.
   for (const [u, v] of [
-    [11.4, -36.5],
-    [10.2, -19.5],
-    [7.4, -9.2],
+    [uBordeEste(-36.5) - 0.81, -36.5],
+    [uBordeEste(-19.5) - 0.81, -19.5],
+    [uBordeEste(-9.2) - 0.81, -9.2],
     [-3.35, -24.0],
     [-3.35, -13.0],
-    [uBordeEste(8.5) - 0.85, 8.5],
+    [uBordeEste(8.5) - 0.8, 8.5],
     [-3.4, 12.5],
   ]) {
     round(0x624837, u, y0 + 1.35, v, 0.14, 2.35, 0.06)
@@ -453,15 +462,15 @@ export function jardin(b, block, lamp) {
     block(u, v, 0.26)
   }
 
-  // Faroles de globo blanco a lo largo de la vereda oeste y el paseo central.
+  // Faroles de globo blanco a lo largo de la vereda oeste y las jardineras este.
   for (const [lx, lz] of [
     [-4.35, -40.0],
     [-4.35, -20.0],
     [-4.35, -2.5],
     [-4.35, 14.0],
     [-4.45, 28.0],
-    [12.2, -32.0],
-    [8.0, -10.0],
+    [uBordeEste(-32.0) - 0.81, -32.0],
+    [uBordeEste(-10.0) - 0.81, -10.0],
     [uBordeEste(10.0) - 0.8, 10.0],
     [uBordeEste(25.0) - 0.8, 25.0],
   ])

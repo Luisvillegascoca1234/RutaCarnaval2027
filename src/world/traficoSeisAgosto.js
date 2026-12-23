@@ -172,15 +172,15 @@ export function traficoSeisAgosto(cars, place, city) {
     }
   }
 
-  // 3. Vehículos circulando hacia el sur por la calzada oeste junto a Plazuela Jach'a Flores.
+  // 3. Vehículos circulando hacia el sur por el carril interior (este) de la
+  // calzada oeste junto a Plazuela Jach'a Flores, despejando los estacionados en el bordillo oeste.
   const yawO = -0.04
   const csO = Math.cos(yawO),
     snO = Math.sin(yawO)
   for (const [z, carrilX, kind, color, stripe] of [
-    [212, -1.65, 'sedan', 0xd8d5ca, 0x1b5c96],
-    [234, 1.55, 'taxi', 0xf3f2eb, 0x177049],
-    [256, -1.55, 'hatch', 0x2c384a, 0xb5302a],
-    [270.5, 1.5, 'compact', 0x9aa4ac, 0x1b5c96],
+    [224, 1.45, 'taxi', 0xf3f2eb, 0x177049],
+    [252, 1.45, 'hatch', 0x2c384a, 0xb5302a],
+    [270, 1.45, 'compact', 0x9aa4ac, 0x1b5c96],
   ]) {
     const x = -85.5 - (z - 191) * 0.04 + carrilX
     const mAprox = 200 + (z - 191)
