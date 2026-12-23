@@ -119,10 +119,7 @@ function lubricantesMontesinos(g,detalle){
   altos(g,detalle)
   if(p.calle==='PAGADOR'){
     chapas(g,detalle,.289*W,W-.036,2.192,.414)
-    if(detalle)for(let i=0;i<35;i++){
-      const x=W*(.319+.637*g.r())
-      g.panel(x,.521+g.r()*1.431,.428+g.r()*.012,.102+g.r()*.219,.424,cal,'afiches')
-    }
+    if(detalle)g.panel(W*.637,1.24,.432,W*.637,1.9,cal,'afiches')
   }else ypfb(g,detalle)
 }
 

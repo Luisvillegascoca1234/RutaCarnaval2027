@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { cajaLuz, colgante } from './potosiCasas'
 import { cal, hierro, lados, vano, zocalo } from './potosiNorteCasas'
@@ -36,10 +37,7 @@ function jerusalenPagador(g,detalle){
     band(H-.177,.167,.198,ocre)
     box(.998*W,5.497,.083,.082,2.155,.108,0x865038)
   }else{
-    for(let j=0;j<136;j++){
-      const x=.083+W*.173*r(),y=.512+5.278*r()
-      panel(x,y,.033,.231*r()+.024,.208*r()+.012,j%4?0xb6a286:0xc6ab8a)
-    }
+    desconches(g,.08,.1+W*.173,.5,5.8,28,0xb6a286,.033)
     for(const [a,b] of [[.241,.439],[.488,.96]]){
       const y=H-.281
       for(let j=0;j<8;j++)g.line(W*(a+(b-a)*j/8),y-.131*Math.sin(j*Math.PI/8),

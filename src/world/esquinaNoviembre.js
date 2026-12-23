@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { garabato, hierro, lados, vano, zocalo } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
 import { puertaVieja } from './octubreNortePiezas'
@@ -42,10 +43,7 @@ function tiendaEsquinaNoviembre(g,detalle){
       for(let i=0;i<8;i++)panel(W*.5+s*(W/2-.143),.424+.446*i,.273,.293,.032,base)
     }
   }else{
-    for(let j=0;j<25;j++){
-      const x=.113+g.r()*(W-.227),y=.338+g.r()*.471
-      g.line(x,y,x+.067,y+.174*g.r(),.033,.071,j%3?0xb4a290:0xd6c6aa)
-    }
+    desconches(g,.11,W-.11,.3,1,14,0xb4a290,.033)
   }
   if(apertura){
     const b=W-.71,x=W/2
@@ -108,10 +106,7 @@ function blancoPostigosNoviembre(g,detalle){
     g.mosaico(W*.5,4.351,.015,W,6.332,0xf4eee3,'estuco',3.129,3.19)
     for(const f of [.408,.929])box(W*f,1.166,.072,.582,.164,.154,cafe)
   }else{
-    for(let j=0;j<59;j++){
-      const a=.112+g.r()*.362*W,t=.247+g.r()*.78
-      g.quad([a-.087,t,.066],[a+.063,t,.066],[a+.13,t+.097,.066],[a-.094,t+.164,.066],j%2?0xcfc6ba:0xded8cd)
-    }
+    desconches(g,.11,.16+.362*W,.22,1.2,15,0xcfc6ba,.066)
     garabato(g,.581,W*.149,1.418,hierro,.064)
     cajaLuz(g,W*.656,2.031,.081)
     g.line(.18,6.886,.747*W,6.512,.129,.021,cafe)

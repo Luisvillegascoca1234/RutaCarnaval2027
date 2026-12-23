@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { faldon } from './pagadorSotomayorCubiertas'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
@@ -81,10 +82,7 @@ function casona(g,detalle,tipo){
     }
   }else{
     if(tipo==='desgaste'){
-      for(let j=0;j<33;j++){
-        const x=W*(.484+.0115*j),h=.347+.516*g.r()
-        panel(x,1.936+g.r()*.259,.031,.131,h,j%3?0x98aba6:0x93a5aa,'estuco')
-      }
+      desconches(g,W*.48,W*.87,1.5,2.65,22,0x98aba6,.031)
       g.label('4537',W*.9,2.173,.153,.354,.129,0xcbb9a4)
     }
     if(tipo==='tres'||tipo==='rosada'||tipo==='verde')garabato(g,W*.512,W*.691,1.273,tipo==='tres'?0x68534e:0x487455,.047)

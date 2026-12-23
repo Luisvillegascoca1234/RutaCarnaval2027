@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { cal, hierro, lados, nogal, garabato, vano, zocalo } from './potosiNorteCasas'
 import { cajaLuz } from './potosiCasas'
@@ -29,10 +30,7 @@ function casaLargaFlores(g,detalle) {
     for(const k of [.011,.294,.552,.831])garabato(g,k*W,(k+.071)*W,.828,0x8f8375,.065)
     cajaLuz(g,.589*W,1.232)
     for(const s of lados)box(.625*W+s*.603,1.514,.129,.139,2.888,.169,0xcaba9d)
-    for(let i=0;i<24;i++){
-      const x=g.r()*W
-      panel(x,.517+g.r()*.287,.051,.085+g.r()*.167,.058,0xa48d72)
-    }
+    desconches(g,.1,W-.1,.47,.86,14,0xa48d72,.051)
   }
 }
 

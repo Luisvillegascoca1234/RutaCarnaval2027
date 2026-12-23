@@ -7,13 +7,28 @@ import {
   centroFaro, giroFaro, surFaro, norteFaro, esteFaro, rasanteFaro,
   explanada, arranque, bajada, desniveles, terrenoFaro,
 } from './pisoConchupata'
-import { barrera, cal, guinda, pretil, rojo, sillares } from './piezasConchupata'
+import { barrera, cal, guinda, hierro, marfil, piedra, pretil, rojo, sillares, sombra } from './piezasConchupata'
+import * as M from './oeste/materia'
 import { limitesTerraza, terrazaDelFaro } from './terrazaFaro'
 import { faro } from './faro'
 
 const loseta=0xcabbab, rosa=0xbc8578, base=0xb4a48f, gris=0x928471
 const oeste=-61.17, remate=37.15, fin=18.946
 const punta=esteFaro(arranque-1e-6)
+// Colores de todas las piezas del paseo, por materia.
+export const materiaFaro={mapa:M.tabla(
+  [M.CAL,[cal,marfil,0xddcbb0,0xdecfb5,0xf0e7d8,0xf7f1e4,0xd9cdbd,0xd9cdb9]],
+  [M.ESTUCO,[rojo,guinda,0x8b3032,0xe0a344,0xf0bd60,0x79a2b4,0x648597,0x83a275,0x72432e]],
+  [M.LABRADA,[piedra,gris,0x9b907e,0xa19380,0x716858,0xd3c3aa,0xad9e84,0xbfae92,0x8b7e68,0xc9b388,0x928977,
+    0x666869,0x626365,0xbda991,0xb8a58f,0xb9ab9b,0xc5b4a2,0xc3ac99,0xbcb99e]],
+  [M.PIEDRA,[0x847866]],
+  [M.ROMBO,[loseta,rosa,base,0xc6b5a5,0xc2ad9b]],
+  [M.MADERA,[0xb78354,0xc89760,0x977046,0xb4a088,0xc5b091,0x978771,0x5a493a]],
+  [M.CHAPA,[hierro,sombra,0xa3a29c,0x535951,0x473c37,0x889594]],
+  [M.BRONCE,[0x544631,0x957447,0x695744,0x564537,0x40372f,0x746149,0x907854,0x5a4631,0x5e4734]],
+  [M.AGUA,[0xb5d5d4,0xb3d2d5,0x709397,0x769ca1]],
+  [M.TIERRA,[0x6f5643]],
+)}
 
 // Juntas y grecas de los paños en la plaza. Los escalones rojos de
 // cada dibujo unen los cuatro rombos en torno a una baldosa clara.
@@ -25,21 +40,6 @@ function dibujo(x,z,i,j){
   const u=Math.abs((i%12)-6), v=Math.abs((j%12)-6)
   if(u+v===6 || (u<3&&v<3&&(u+v>1)))return rosa
   return color
-}
-
-// Las juntas finas cruzan tanto las franjas rojas como los paños
-// claros. Cada diagonal es una sola cinta recortada al rectángulo.
-function juntas(g,x0,x1,z0,z1){
-  const tono=0xa29483, paso=.752
-  for(const signo of [-1,1]){
-    const a=signo>0?z0:-z1,b=signo>0?z1:-z0
-    for(let k=Math.ceil((x0+a)/paso);k*paso<x1+b;k++){
-      const h=k*paso
-      const punto=(x,t)=>[x,explanada+.007,signo*(h-x+t)]
-      const l=Math.max(x0,h-b),r=Math.min(x1,h-a)
-      g.paño(punto(l,0),punto(r,0),punto(r,.021),punto(l,.021),tono)
-    }
-  }
 }
 
 function pavimento(g){
@@ -65,9 +65,6 @@ function pavimento(g){
     }
     anterior=tramo
   }
-  juntas(g,-52,-21.216,-6.081,arranque)
-  juntas(g,10.952,28.089,-13.802,arranque)
-  juntas(g,-21.216,10.952,11.762,arranque)
   const recta=(x,z)=>[x,rasanteFaro(x,z),z]
   const panel=(a,b,z,t,c)=>g.paño(recta(a,z),recta(a,t),recta(b,t),recta(b,z),c)
   const cortes=[oeste,-60,-58,-56,-54,-52,-49,-46,-43,-40,-37,-34,-31,-28,-25,-22.91,
@@ -138,5 +135,5 @@ export function paseoConchupata(conjunto){
       monumentosFaro(g)
       faro(g)
     }
-  },{cotaAbsoluta:true})
+  },{cotaAbsoluta:true,materia:materiaFaro})
 }

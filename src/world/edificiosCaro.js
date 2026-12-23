@@ -1,3 +1,4 @@
+import { garabato } from './firmasAerosol'
 import {rotonda} from './esquinaCircular'
 import {ventana,alero} from './carpinteria'
 import {plantaBaja,banderola} from './localesCentro'
@@ -400,14 +401,7 @@ function tapialCaro(g,detalle) {
       const u=t=>H+.341+i*.146-.132*Math.sin(t*Math.PI)
       line(W*j/10,u(j/10),W*(j+1)/10,u((j+1)/10),.068,.021,hierro)
     }
-    for(const x of [W*.133,W*.814]){
-      let y=.853
-      for(let i=0;i<24;i++){
-        const a=x+(i-12)*.109,h=1.036+r()*.934
-        line(a,y,a+.11,h,.069,.032,i%3?azul:negro)
-        y=h
-      }
-    }
+    garabato(g,W*.74,W*.88,1.36,azul,.069)
   }
 }
 function blancaMontecinos(g,detalle){

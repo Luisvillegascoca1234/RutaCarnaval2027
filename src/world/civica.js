@@ -6,7 +6,7 @@ import * as T from 'three'
 import { isPhone, lazyCanvasTexture } from './gpuMemory'
 import { random } from './path'
 import { altitude, floorAtDatum, levelObject } from './grade'
-import { plazaPaverMap } from './socavonArt'
+import * as M from './oeste/materia'
 import { east, whitewash } from './civicaEast'
 import { civicaDetalles, standDetalles, resting } from './civicaDetalles'
 import { juninFloor } from './juninSlope'
@@ -67,7 +67,7 @@ function rearDeckWorldY(lx, lz, wx, wz) {
 function kit(parent) {
   const root = new T.Group()
   parent.add(root)
-  const mat = new T.MeshLambertMaterial()
+  const mat = M.acabar(new T.MeshLambertMaterial(), { instancia: true })
   const groups = {},
     q = new T.Quaternion(),
     m = new T.Matrix4(),
@@ -78,7 +78,8 @@ function kit(parent) {
     euler = new T.Euler(),
     c = new T.Color()
   function add(key, color, x, y, z, w, h, d) {
-    const a = (groups[key] ??= { data: [], colors: [] })
+    const a = (groups[key] ??= { data: [], colors: [], clases: [] })
+    a.clases.push(key === 'block' ? M.clasePieza(color, w, h, d) : 0)
     m.compose(p.set(x, y, z), q, s.set(w, h, d)).toArray(a.data, a.data.length)
     c.set(color).toArray(a.colors, a.colors.length)
   }
@@ -118,13 +119,20 @@ function kit(parent) {
     root.add(plane)
   }
   function finish({ noCull = false } = {}) {
-    for (const [key, { data, colors }] of Object.entries(groups)) {
+    for (const [key, { data, colors, clases }] of Object.entries(groups)) {
       const geo =
         key === 'block'
           ? new T.BoxGeometry()
           : key === 'round'
             ? new T.IcosahedronGeometry(0.5)
             : new T.CylinderGeometry(+key, 1, 1, 12)
+      // Cuatro bytes por pieza: el paso mínimo de atributo en Metal.
+      const paso = new Uint8Array(clases.length * 4)
+      for (let i = 0; i < clases.length; i++) paso[i * 4] = clases[i]
+      geo.setAttribute(
+        'clase',
+        new T.InterleavedBufferAttribute(new T.InstancedInterleavedBuffer(paso, 4), 1, 0),
+      )
       const mesh = new T.InstancedMesh(geo, mat, data.length / 16)
       mesh.castShadow = mesh.receiveShadow = true
       if (noCull) mesh.frustumCulled = false
@@ -646,12 +654,11 @@ function flood(g, x, z, n = 1, baseY = 0) {
 }
 
 // Elevated rear upper promenade connecting the grandstand crest seamlessly to Plaza del Folklore
-// at the single shared straight seam lx_civ = 38.5 (lz ∈ [9.4, 75.5]), sharing socavonArt's
-// plazaPaverMap(), identical CIV_YAW UVs (lx/3.6, lz/3.6) and yOff = +0.032 with atrio.js.
+// at the single shared straight seam lx_civ = 38.5 (lz ∈ [9.4, 75.5]), sharing the DAMERO
+// finish, identical CIV_YAW UVs in metres (lx, lz) and yOff = +0.032 with atrio.js.
 function rearPromenade(g, block) {
   const { box, post, oval, beam } = g,
     rnd = random(233)
-  const paving = plazaPaverMap()
 
   // Subdivided terrain-conforming rear deck spanning [X_TOP..X_REAR_SEAM] × [Z_STAIR_S0..75.5].
   const pos = [],
@@ -670,7 +677,7 @@ function rearPromenade(g, block) {
       const [wx, wz] = toWorld(lx, lz)
       const yLocal = rearDeckWorldY(lx, lz, wx, wz) - altitude(wx, wz) + 0.032
       pos.push(lx, yLocal, lz)
-      uvs.push(lx / 3.6, lz / 3.6)
+      uvs.push(lx, lz)
       if (i && j) {
         const k = j * (nx + 1) + i
         idx.push(k, k - 1, k - nx - 2, k, k - nx - 2, k - nx - 1)
@@ -684,13 +691,15 @@ function rearPromenade(g, block) {
   deckGeo.computeVertexNormals()
   const deckMesh = new T.Mesh(
     deckGeo,
-    new T.MeshLambertMaterial({
-      map: paving,
-      side: T.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
-    }),
+    M.acabar(
+      new T.MeshLambertMaterial({
+        side: T.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      }),
+      { clase: M.DAMERO, trama: true },
+    ),
   )
   deckMesh.receiveShadow = true
   g.root.add(deckMesh)

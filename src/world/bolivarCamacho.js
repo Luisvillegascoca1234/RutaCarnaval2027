@@ -1,5 +1,6 @@
 // Details of the last blocks of Bolívar, grouped by adjoining elevations.
 import { stencil } from './bolivar'
+import { HIERRO, MADERA } from './materia'
 import { tigo } from './oeste'
 import { vasquezProfile, vasquezDetail } from './vasquez'
 
@@ -50,8 +51,8 @@ export function camachoDetail({ w, profile, box, quad }) {
     quad([X(u), y, d], [X(v), y, d], [X(v), y + h, d], [X(u), y + h, d], c)
   const bar = (u, y, h, c, d = 0.25, b = 0.04) => box(X(u), y + h / 2, d, b, h, 0.052, c)
   const pale = 0xeee9de,
-    iron = 0x403a36,
-    wood = 0x783e2f
+    iron = HIERRO | 0x403a36,
+    wood = MADERA | 0x783e2f
   function window(u, v, y, h, n = 3, c = wood, d = 0.231, grill = false) {
     band(u - 0.006, v + 0.006, y - 0.062, h + 0.129, c, d - 0.049, 0.093)
     const t = (v - u) / n

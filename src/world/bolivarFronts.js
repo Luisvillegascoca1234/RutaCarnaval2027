@@ -1,3 +1,5 @@
+import { MADERA, MOLDURA } from './materia'
+
 // Bolívar. Centres of the lots on each side, rounded to the nearest metre.
 // Upper floor arrangement, number of bays, plaster and trim from street-level views.
 const south = {
@@ -200,8 +202,8 @@ export function upperFloor(w, p, box, q, bottom, stencil) {
   const base = Math.max(3.18, bottom - 0.03)
   const height = h - base
   box(0, base + height / 2, 0.03, L, height, 0.095, color)
-  line(h - 0.11, 0.21, 0.41, trim)
-  line(base + 0.025, 0.145, 0.32, trim)
+  line(h - 0.11, 0.21, 0.41, MOLDURA | trim)
+  line(base + 0.025, 0.145, 0.32, MOLDURA | trim)
   if (k === 'low') return
   const classic = k === 'pilaster',
     bayWindow = k === 'oriel',
@@ -218,14 +220,14 @@ export function upperFloor(w, p, box, q, bottom, stencil) {
     green || bata || m === 1738 || m === -1779
       ? 0xd4c9b8
       : m === -1843
-        ? 0x883636
+        ? MADERA | 0x883636
         : glass
           ? 0x15374a
           : strip
             ? 0x586167
             : bayWindow
-              ? 0x733d30
-              : 0x5b3f35
+              ? MADERA | 0x733d30
+              : MADERA | 0x5b3f35
   // The blue gallery is seen in profile for almost two blocks. Its party
   // wall remains unglazed except for narrow ventilation slits.
   if (glass && w.side > 0 && h > 20 && w.m > 1869 && w.m < 1877) {

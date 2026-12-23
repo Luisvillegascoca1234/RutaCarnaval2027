@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, garabato, hierro, lados, vano } from './potosiNorteCasas'
 import { rejas } from './edificiosPagador'
 import { cajaLuz } from './potosiCasas'
@@ -60,10 +61,7 @@ function dintel(g,x,b,t,c){
 
 function remiendo(g,a,b,y,h,tonos,n){
   const {panel,r}=g
-  for(let i=0;i<n;i++){
-    const x=a+(b-a)*r(),t=y+h*r()
-    panel(x,t,.044+r()*.005,.029+r()*.23,.022+r()*.138,tonos[Math.floor(tonos.length*r())])
-  }
+  desconches(g,a,b,y,y+h,n*.35,tonos[0],.046)
 }
 
 function tejaPotosi(g,detalle){

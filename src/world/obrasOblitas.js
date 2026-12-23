@@ -14,7 +14,7 @@ function calamina(g,detalle,a,b,y,colores){
     }else{
       for(let j=0;j<6;j++)panel(x+l*((j+.5)/6-.5),h/2+.123,d+.021,.014,h,0x676360)
       for(const s of [1.21,2.308])panel(x,s,.235,.036,.041,0x595348)
-      if(i%3)for(let j=0;j<9;j++)panel(x+l*(r()-.5),.395+r()*2.035,.242,.033+r()*.047,.051,0xb5a998)
+      if(i%4===1)panel(x,1.5+.3*r(),.242,l*.66,.6+.3*r(),0xe2dccf,'afiches')
     }
   }
 }

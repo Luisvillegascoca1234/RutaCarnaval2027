@@ -187,14 +187,8 @@ function tapiaYesoHerrera(g,detalle){
     for(const [a,b,y,h,c] of [[.475,.273,3.007,1.115,0xbfb6a0],[.764,.187,2.961,1.163,0xa48e79],[.877,.127,3.167,.851,0xd8cbb3]])
       panel(a*W,y,.026,b*W,h,c,'cemento')
   }else{
-    for(let i=0;i<57;i++){
-      const x=.35+r()*(W-.63),y=2.117+r()*1.433
-      panel(x,y,.037,.132+r()*.716,.043+r()*.093,i%3?0xb59f8b:0x938572)
-    }
-    for(let j=0;j<31;j++){
-      const a=.146+r()*(W-.282),h=.117+r()*.711
-      g.quad([a-.27,H-.119,.028],[a+.21,H-.128,.028],[a+.056,H-h,.028],[a-.07,H-h*.34,.028],0xa0856a)
-    }
+    desconches(g,.3,W-.3,2.1,3.58,22,0xb59f8b,.037)
+    desconches(g,.12,W-.12,H-.84,H-.12,16,0xa0856a,.028)
     for(const [a,b,c] of [[.21,.331,0x383835],[.492,.57,0x45747c],[.823,.923,0x725a46]])
       garabato(g,W*a,W*b,1.442,c,.072)
   }

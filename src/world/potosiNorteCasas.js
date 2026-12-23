@@ -1,4 +1,5 @@
 import { perfil, ventana } from './carpinteria'
+import { desconches } from './desconche'
 import { rejas } from './edificiosPagador'
 import { garabato } from './firmasAerosol'
 
@@ -68,8 +69,7 @@ export function viviendaPotosi(g,detalle){
       for(const s of lados)box(.554*W+2.094*s,1.746,.073,.24,3.322,.19,marco)
     }
     if(p.restos){
-      g.panel(W*.728,3.722,.017,1.329,.931,0xc0b7a5,'estuco')
-      for(let y=3.54;y<4;y+=.13)g.panel(W*.723,y,.022,.763+.436*g.r(),.032,0x8c8576)
+      desconches(g,W*.52,W*.94,3.35,4.1,3,0xb5aa97,.017)
       garabato(g,.178,W*.2,1.223,0x7e6d61)
     }
   }

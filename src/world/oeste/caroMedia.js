@@ -2,7 +2,6 @@ import { ventana } from '../carpinteria'
 import { random } from '../path'
 import { tigo } from '../octubreNortePiezas'
 import { tinte } from '../piezasBolivarEste'
-import { remiendo } from '../fachadasMurguiaColegios'
 import { cantos, caja, elige, pano, planta, porton, puerta, terreno } from './casas'
 
 // Acera norte de la Caro entre La Plata y la casa Puña, medida sobre la
@@ -20,10 +19,6 @@ function volumen(g, a0, a1, H0, H1, D, muro, lateral, techo, vuelo = 0) {
   quad([a1, y0, -D], [a0, y0, -D], [a0, H0, -D], [a1, H1, -D], lateral)
   quad([a0, y0, -D], [a0, y0, 0], [a0, H0, 0], [a0, H0, -D], lateral)
   if (techo !== undefined) quad([a0 - vuelo, H0 + .04, vuelo], [a1 + vuelo, H1 + .04, vuelo], [a1 + vuelo, H1 + .04, -D], [a0 - vuelo, H0 + .04, -D], techo)
-}
-// Manchas de revoque caído entre dos alturas.
-function manchas(g, r, a0, a1, y0, y1, n, tonos) {
-  for (let k = 0; k < n; k++) remiendo(g, a0 + .3 + (a1 - a0 - .6) * r(), y0 + (y1 - y0) * r(), .5 + 1.3 * r(), .3 + .7 * r(), elige(r, tonos), .02 + .001 * (k % 5), k * 7)
 }
 function reja(g, x, y, b, h, c, filas = 7) {
   for (let k = 0; k < filas; k++) g.panel(x, y - h / 2 + h * (k + .5) / filas, .17, b + .1, .035, c)
@@ -47,10 +42,11 @@ function ruinaCaroOe(g, detalle) {
   puerta(g, true, 3.4 * s, B + .08, .82, 2.55, 0xa8703f)
   cantos(g, r, 0, corte, T(0) - .1, B + 1.5, .012)
   for (const [a, A] of [[3.95 * s, 5.4 * s], [5.4 * s, 6.9 * s]]) cantos(g, r, a, A, min(T(a), T(A)) - .1, B + .75 - .12 * a, .012)
-  // Gran desconchado con la mampostería a la vista.
-  remiendo(g, 5.6 * s, B + 5.2, 3.4, 1.5, 0x7d6650, .022, 3); remiendo(g, 6.5 * s, B + 4.6, 1.8, .7, 0xa9835f, .024, 9)
-  manchas(g, r, corte, W, B + 2.4, B + 5.6, 7, [0x8f8377, 0xaa9f92, 0x877868])
-  g.line(5.9 * s, B + 4.3, W - .4, B + 1.1, .03, .035, sombra); g.line(W - .75 * s, B + 5.8, W - .1, B + .4, .345, .05, sombra)
+  // Dos grietas que buscan el camino entre los adobes.
+  for (const [a, y, b, t, d] of [[5.9 * s, B + 4.3, W - .4, B + 1.1, .03], [W - .75 * s, B + 5.8, W - .1, B + .4, .345]]) {
+    let [x0, y0] = [a, y]
+    for (let k = 1; k <= 12; k++) { const x = a + (b - a) * k / 12 + (k < 12 ? .3 * (r() - .5) : 0), Y = y + (t - y) * (k - .4 * (k % 2)) / 12; g.line(x0, y0, x, Y, d, .034 - .0018 * k, sombra); [x0, y0] = [x, Y] }
+  }
 }
 
 // Dos plantas grises con cintas blancas rotas, ventanas rojas y un ojo de buey.
@@ -64,9 +60,7 @@ function grisCaroOe(g, detalle) {
     for (const y of [L, L + 2.95]) caja(g, 0, W, y - .09, y + .09, 0, .1, 0xc9c2b5)
     g.panel(4.75 * s, L + 1.55, .05, .74, .74, 0x4b4a48); g.ring(4.75 * s, L + 1.55, .06, .37, .37, .09, 0x877c70, 16)
   } else {
-    manchas(g, r, 0, W, L + 1.9, L + 2.8, 9, [0x8c8073, 0xb6ab9d, 0x93826f])
-    manchas(g, r, 0, W, L + .2, L + .8, 5, [0x93877a, 0xb2a698])
-    manchas(g, r, 6.5 * s, W, L - 1.7, L - .3, 5, [0x7f776e, 0x9a9186])
+
     // Donde la cinta perdió el encalado.
     for (let k = 0; k < 7; k++) { const a = .4 + (W - 1.6) * r(); panel(a, k % 2 ? L : L + 2.95, .104, .5 + r(), .19, 0x9b9084) }
     panel(4.05 * s, L + 1.5, .07, .07, 3.7, 0x6b625a)
@@ -100,7 +94,6 @@ function cremaCaroOe(g, detalle) {
     for (const [x, y, b, h] of [[1.25 * s, B + 3.92, .74, 2.05], [1.35 * s, B + 1.03, 1.05, 2.1]]) g.panel(x, y + .04, -hondo + .03, b + .26, h + .16, ocre)
     for (const y of [B + 1.27, B + 4.42]) g.panel(4 * s, y, .02, 2, 1.12, ocre)
   } else {
-    manchas(g, r, x1, paso, B + 4.9, H - .3, 3, [tinte(crema, .9)]); manchas(g, r, 0, paso, B + 2, B + 3.4, 3, [tinte(crema, .88), 0xc7b48d])
     for (let k = 0; k < 8; k++) { g.box(x0 + .08 + .19 * k, B + 3.55, .3, .03, .5, .03, granate) }
     g.box(x0 + .75, B + 3.8, .3, 1.5, .04, .04, granate)
     g.panel(1.35 * s, B + 2.32, -hondo + .05, .34, .24, 0x51504c)
@@ -133,8 +126,6 @@ function adobeVentaOe(g, detalle) {
     caja(g, 2.6 * s, 4.3 * s, B + .78, B + 1.12, 0, .22, 0xa89a88)
     panel(7.55 * s, B + 3.35, .06, 1.1, 1.45, sombra); panel(7.55 * s, B + 3.35, .075, .98, .06, 0x6d5642)
   } else {
-    manchas(g, r, 0, W, T(W) + .4, B + 3.9, 26, [0x8c6f57, 0xb09478, 0x957a62, 0x7f6550])
-    manchas(g, r, .2, W, H - 1.6, H - .7, 7, [0xc0a182, 0xb1906f])
     for (let k = 0; k * .34 < W; k++) { const a = .1 + k * .34; quad([a - .06, H - .13, e + .02], [a + .06, H - .13, e + .02], [a + .06, H + 1.36, -D / 2], [a - .06, H + 1.36, -D / 2], tinte(teja, .72 + .3 * r())); if (k % 3 === 0) g.box(a, H - .3, .3, .09, .09, .62, 0x4e3b2e) }
     panel(6.6 * s, T(6.6 * s) + .95, .05, .42, .72, 0xb9bbb7); panel(6.75 * s, B + 2.7, .05, .16, 5.2, 0xb3aba0)
     // Junta de las tablas y restos de pintura verde.
@@ -166,7 +157,6 @@ function tigoCaroOe(g, detalle) {
     for (const [x, y, q] of [[2.4, A + 2.25, 1.25], [9, C + 2.05, 1], [13.05, T(13 * s) + 2.75, 1.02]]) { tigo(g, x * s, y, .056, q); g.ring(x * s, y, .076, q, q, .05, coco, 26) }
     for (const k of [0, 1, 2, 3]) { box((5.2 + .52 * k) * s, A + 1.5, .09, k === 3 ? .5 : .4, k === 3 ? .55 : .48, .16, 0x8f9596); panel((5.2 + .52 * k) * s, A + 1.55, .18, .2, .16, 0xd5d8d6) }
     g.line(6.75 * s, A + 1.8, 6.6 * s, A + 2.75, .06, .025, 0xd0d2d0); g.line(6.6 * s, A + 2.75, 5.5 * s, A + 2.8, .06, .025, 0xd0d2d0)
-    manchas(g, r, 0, W, T(W) + .1, T(W) + .8, 6, [0x7f8fb5, 0xa9aba6, 0x24409a]); manchas(g, r, m, W, A + 2.6, A + 3.4, 4, [0x26439d])
     panel(2.6 * s, T(2.6 * s) + .9, .05, .5, .6, 0xb9bfc6)
   }
   puerta(g, detalle, 4.35 * s, T(4.35 * s) + .1, 1.05, 2, granate)

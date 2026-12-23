@@ -82,8 +82,8 @@ function obraSaracho(g,detalle) {
       panel(a,h*.5+.053,d,b+.014,h,c,'metal')
       box(a,h+.047,d-.038,b,.049,.124,0x797a79)
     }else{
-      if(i%3===0)panel(a-.064,1.891,d+.027,b*.79,.868,0xb4aea6,'afiches')
-      for(let j=0;j<4;j++)panel(a+(r()-.5)*b,1.678+r()*.793,d+.038,.088,.129,0xbbb39f)
+      // Afiches a trechos: unos juntos, otros solos, y chapas limpias.
+      if(i%5<2)panel(a+(r()-.5)*.1,1.56+.36*r(),d+.027,Math.min(.7,b*.62),.62+.4*r(),0xe4ded2,'afiches')
     }
   }
 }
