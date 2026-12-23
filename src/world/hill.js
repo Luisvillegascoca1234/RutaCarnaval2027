@@ -18,11 +18,15 @@ const { min, max, abs, sin, cos, hypot, floor } = Math
 function relief(x0, z0, stride, n, m, fn) {
   const cols = n + 1
   const values = new Float32Array(cols * (m + 1))
+  // Fuera del cerro la malla baja lo que baja su perfil, y no siempre lo mismo: así
+  // corta la calle por el pie de la ladera y no por los escalones de la cuadrícula.
+  const bajo = new Float32Array(cols * (m + 1)).fill(-.45)
   for (let j = 0; j <= m; j++)
     for (let i = 0; i <= n; i++) {
       const x = x0 + stride * i, z = z0 + stride * j, h = fn(x, z, i, j)
       const fade = smooth((min(j, i, n - i, m - j) * stride) / 42)
       values[j * cols + i] = max(0, h * fade) * cerroLibre(x, z)
+      if (h < 0) bajo[j * cols + i] = clamp(h, -6, -.05)
     }
   function at(x, z) {
     const u = (x - x0) / stride,
@@ -44,12 +48,12 @@ function relief(x0, z0, stride, n, m, fn) {
     const a = (x - x0) / stride - i, b = (z - z0) / stride - j, k = i + j * cols
     const h = [k, k + 1, k + cols, k + cols + 1]
     if (!h.some((q) => values[q])) return -Infinity
-    const y = (q, u, v) => (values[q] || -.45) + altitude(x0 + (i + u) * stride, z0 + (j + v) * stride)
-    return a + b < 1
+    const y = (q, u, v) => (values[q] || bajo[q]) + altitude(x0 + (i + u) * stride, z0 + (j + v) * stride)
+    return max(altitude(x, z) - .45, a + b < 1
       ? y(k, 0, 0) * (1 - a - b) + y(k + 1, 1, 0) * a + y(k + cols, 0, 1) * b
-      : y(k + cols + 1, 1, 1) * (a + b - 1) + y(k + cols, 0, 1) * (1 - a) + y(k + 1, 1, 0) * (1 - b)
+      : y(k + cols + 1, 1, 1) * (a + b - 1) + y(k + cols, 0, 1) * (1 - a) + y(k + 1, 1, 0) * (1 - b))
   }
-  return { x0, z0, stride, n, m, cols, values, at, cota }
+  return { x0, z0, stride, n, m, cols, values, bajo, at, cota }
 }
 
 let galloCache = null
@@ -165,7 +169,7 @@ function levantarCordillera() {
 }
 
 function crags(field, mat, detail, matorral = 0) {
-  const { x0, z0, stride, n, m, cols, values } = field
+  const { x0, z0, stride, n, m, cols, values, bajo } = field
   const positions = [],
     colors = [],
     uv = [],
@@ -181,7 +185,7 @@ function crags(field, mat, detail, matorral = 0) {
         z = z0 + j * stride,
         k = j * cols + i,
         h = values[k]
-      positions.push(x, h || -0.45, z)
+      positions.push(x, h || bajo[k], z)
       const v = noise(x / 49, z / 44)
       uv.push((x + z * 0.31) / 77, (z - x * 0.283 + h * 0.726) / 64)
       const valley = clamp(
