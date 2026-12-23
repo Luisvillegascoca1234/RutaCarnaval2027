@@ -32,6 +32,9 @@ const sueltos = new Map([
   // tapia se quedaba sin acera.
   ['-978.902,673.273', [-978.62, 673.39]],
   ['-972.563,658.726', [-972.33, 658.95]],
+  // Cuello de la manzana de la avenida del Minero: se cruzaba veinte centímetros y al
+  // triangularla la baldosa tapaba la calzada.
+  ['-1486,615', [-1486, 615.1]],
 ])
 
 function encajar(ring, fuente) {
