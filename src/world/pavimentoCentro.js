@@ -35,9 +35,25 @@ export function rodaduras(ctx){
   }
 }
 
+// Dos aceras enfrentadas pueden declarar el mismo cruce, una con semáforo y otra con
+// un paso suelto, y salían dos cebras pegadas. Se queda la del semáforo.
+const cebras=new Map()
+{
+  const pintadas=[]
+  const reservar=(t,s,tipo)=>{
+    const [x,z]=t.punto(s,calzada(t,s).centro)
+    if(pintadas.some(q=>Math.hypot(q.x-x,q.z-z)<6.2 && Math.abs(q.dx*t.dx+q.dz*t.dz)>.9))return
+    pintadas.push({x,z,dx:t.dx,dz:t.dz})
+    cebras.set(t,{...cebras.get(t),[tipo]:true})
+  }
+  for(const t of tramos)if(t.semaforo && (t.semaforo==='inicio'?t.desde:t.hasta)!=='BOLÍVAR')
+    reservar(t,t.semaforo==='inicio'?.425:t.L-.425,'semaforo')
+  for(const t of tramos)if(t.paso)reservar(t,t.paso,'paso')
+}
+
 export function marcasCentro(stamp){
   for(const t of tramos){
-    const {punto,L,giro,lado,adoquin,principal,pagador,desde,hasta,z0}=t
+    const {punto,L,giro,lado,adoquin,principal,pagador,z0}=t
     const r=random(t.semilla)
     const pintar=(id,s,d,w,h,c=0xffffff,turn=0)=>stamp(id,...punto(s,d),giro+turn,w,h,c)
     const unico=lado==='O'||lado==='N'
@@ -50,7 +66,7 @@ export function marcasCentro(stamp){
       }
     }
     if(L>13)for(const s of [3.211+r()*3.65,L-2.746-r()*3.854])pintar(7,s,pieDeAcera(t,s)+.354,.36,.829)
-    if(t.paso){
+    if(cebras.get(t)?.paso){
       const {centro,semi}=calzada(t,t.paso)
       const n=Math.max(4,Math.floor((semi*2-.15)/.824))
       for(let i=0;i<n;i++)pintar(i%4,t.paso,centro+.824*(i-(n-1)/2),.451,2.649,0xebe5ce)
@@ -82,7 +98,7 @@ export function marcasCentro(stamp){
     }
     // Un solo juego de franjas por paso. Los semáforos de lados opuestos
     // de una misma intersección corresponden a dos pasos diferentes.
-    if(t.semaforo && (t.semaforo==='inicio'?desde:hasta)!=='BOLÍVAR'){
+    if(cebras.get(t)?.semaforo){
       const inicio=t.semaforo==='inicio'
       const s=inicio?.425:L-.425, {centro,semi}=calzada(t,s)
       const n=Math.max(4,Math.floor((semi*2-.21)/.812))

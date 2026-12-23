@@ -12,6 +12,7 @@ import { manzanasNoreste } from './noreste/trazado'
 import { desplazar } from './anchosMedidos'
 import { ajustarPostel } from './colegiosTrazado'
 import { desplazarSeisAgosto } from './anchosSeisAgosto'
+import { rematar } from './rematarAceras'
 
 // The mapped western frontage diverges from the track visible in the panoramas.
 // Keep the raw polygons intact and adjust the pavement and building together.
@@ -111,10 +112,24 @@ const medir = (ring, type) => {
   return final
 }
 
+const manzanas = [...blocks]
+for (const [type, ...rings] of [...manzanasMier, ...cinturon.blocks, ...manzanasNoreste])
+  manzanas.push([type, ...rings.map((ring) => medir(ring, type))])
+
+// Los picos y los lazos del bordillo se arreglan sobre el contorno ya definitivo.
+const muros = manzanas.flatMap(([type, ...rings]) => (type ? rings.flat() : []))
+const acabadas = manzanas.map(([type, ...rings]) => type ? [type, ...rings] : [type, ...rings.map((ring) => {
+  const fuente = originalRing(ring), [puntos, base] = rematar(ring, fuente, muros)
+  if (puntos.length === ring.length && puntos.every((p, i) => p === ring[i])) return ring
+  registrarOriginal(puntos, base)
+  if (anteriores.has(ring)) anteriores.set(puntos, anteriores.get(ring))
+  return puntos
+})])
+
 // Las manzanas que rodean la ciudad (scripts/cinturon.py) van al final: ni
 // las semillas ni las aceras de lo que ya existe cambian. Sólo se corrigen las
 // aristas que declara el trazado de su zona.
 export default {
   ...data,
-  blocks: [...blocks, ...[...manzanasMier, ...cinturon.blocks, ...manzanasNoreste].map(([type, ...rings]) => [type, ...rings.map((ring) => medir(ring, type))])],
+  blocks: acabadas,
 }

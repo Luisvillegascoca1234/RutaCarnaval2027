@@ -132,7 +132,7 @@ const plazas = new Map([
   ...suelosZonas,
 ])
 // Las plataformas elevadas sobre la calzada llevan además su bordillo.
-const conBordillo = new Set(suelosZonas.filter(([, , borde]) => borde).map(([id]) => id))
+const conBordillo = new Set(['-898.04,1696.06', '-968.39,1612.37', ...suelosZonas.filter(([, , borde]) => borde).map(([id]) => id)])
 const pavimentoJardin = (ring) => plazas.get(ring[0].join())
 
 function basicParcelar(ring, i) {
@@ -178,6 +178,8 @@ const v = new T.Vector3(),
   quat = new T.Quaternion(),
   sc = new T.Vector3()
 const euler = new T.Euler()
+
+const vistas = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [38 * Math.cos((k * Math.PI) / 4), 38 * Math.sin((k * Math.PI) / 4)])]
 
 // Geometry batched by neighbourhood to keep one draw call per material per block.
 class Batch {
@@ -686,6 +688,16 @@ export function createCityCore(scene, options = {}) {
   const detailVis = phone ? 96 : 178
   const letterVis = phone ? 94 : 168
   const detailReleaseDist = 135
+  // Una arista larga puede empezar en un cruce por el que se pasa y tener el medio
+  // fuera del paseo: basta con que se vea desde él para que lleve bordillo.
+  const aLaVista = (x, z, a, b, d) => {
+    const tramos = Math.max(1, Math.ceil(d / 9))
+    for (let k = 0; k <= tramos; k++) {
+      const X = x + ((a - x) * k) / tramos, Z = z + ((b - z) * k) / tramos
+      for (const [u, v] of vistas) if (centro.zonaPaseo(X + u, Z + v, nearest(X + u, Z + v).dist)) return true
+    }
+    return false
+  }
   const kerbEdge = (ring, source, i, outBatch, onlyCentro = false) => {
     const [x, z] = ring[i]
     const [a, b] = ring[(i + 1) % ring.length]
@@ -698,10 +710,10 @@ export function createCityCore(scene, options = {}) {
     const curva = source[i] === source[(i + 1) % source.length]
     const isCentro =
       n.dist > 54 &&
-      (curva || (centro ? centro.juntoAlFrente([x, z], [a, b], source[i], source[(i + 1) % source.length]) : false))
+      ((curva && (!centro || aLaVista(x, z, a, b, d))) || (centro ? centro.juntoAlFrente([x, z], [a, b], source[i], source[(i + 1) % source.length]) : false))
     const suelto =
-      n.dist > 54 && (!isCentro || n.meter > 2839) && !!centro &&
-      (centro.zonaPaseo((x + a) / 2, (z + b) / 2, n.dist) || enBordePagador((x + a) / 2, (z + b) / 2)) &&
+      (n.dist > 54 || n.meter > 2839) && (!isCentro || n.meter > 2839) && !!centro &&
+      (aLaVista(x, z, a, b, d) || enBordePagador((x + a) / 2, (z + b) / 2)) &&
       !enLosa((x + a) / 2 + v * 0.7, (z + b) / 2 - u * 0.7)
     if (!suelto && ((!isCentro && n.dist > 54) || n.meter > 2839)) return
     // En cada esquina las piezas se cortan a inglete con las de la arista vecina.
