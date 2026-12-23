@@ -30,17 +30,19 @@ export function cockade(q, x, y, d, r) {
 }
 
 // Toldo curvo de una sola bahía, con faldón festoneado.
-export function hood(q, x, y, r, c1, c2) {
+// `falda` es el vuelo que cuelga, `borde` su color y `gajo` cuántos listones
+// lleva cada paño de color; `alza` achata la cúpula de los toldos anchos.
+export function hood(q, x, y, r, c1, c2, { falda = 0.163, borde, gajo = 1, alza = 0.79 } = {}) {
   const pt = (i, j, h = 0) => [
     x + r * cos((i * PI) / 14) * cos((j * PI) / 10),
-    y + 0.79 * r * sin((j * PI) / 10) - h,
+    y + alza * r * sin((j * PI) / 10) - h,
     0.242 + Math.min(1.22, r) * sin((i * PI) / 14) * cos((j * PI) / 10),
   ]
   for (let i = 0; i < 14; i++) {
-    const tint = i % 2 ? c2 : c1
+    const tint = Math.floor(i / gajo) % 2 ? c2 : c1, vuelo = borde ?? tint
     for (let j = 0; j < 5; j++) q(pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1), tint)
-    q(pt(i, 0), pt(i + 1, 0), pt(i + 1, 0, 0.163), pt(i, 0, 0.163), tint)
-    q(pt(i, 0, 0.163), pt(i + 1, 0, 0.163), pt(i + 0.7, 0, 0.221), pt(i + 0.3, 0, 0.221), tint)
+    q(pt(i, 0), pt(i + 1, 0), pt(i + 1, 0, falda), pt(i, 0, falda), vuelo)
+    q(pt(i, 0, falda), pt(i + 1, 0, falda), pt(i + 0.7, 0, falda + 0.058), pt(i + 0.3, 0, falda + 0.058), vuelo)
   }
 }
 
