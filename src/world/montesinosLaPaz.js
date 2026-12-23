@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal,lados,puertaVieja } from './octubreNortePiezas'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
@@ -44,10 +45,7 @@ function dosPortadasMontesinos(g,detalle){
       panel(a,5.657+s*.219,.132,b,.034,nogal)
       box(a+s*.957,5.655,.082,.104,1.681,.136,0xd7cdbb)
     }
-    for(let j=0;j<13;j++){
-      const x=a+b*(r()-.5),h=.063+.298*r()
-      panel(x,4.917-h*.5,.028,.044+.061*r(),h,0xae9f8d)
-    }
+    desconches(g,a-b*.5,a+b*.5,4.55,4.93,7,0xae9f8d,.028)
   }
 }
 

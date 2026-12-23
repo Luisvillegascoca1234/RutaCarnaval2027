@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
 import { cal, hierro, lados, vano, garabato, zocalo } from './potosiNorteCasas'
@@ -28,7 +29,7 @@ function casaBlancaFlores(g,detalle){
   if(detalle){
     garabato(g,W*.647,W*.743,1.356,0x655345)
     garabato(g,W*.923,W*.982,1.284,0x655349)
-    for(let i=0;i<48;i++)panel(g.r()*W,3.535+g.r()*.233,.021,.157*g.r(),.071*g.r(),0xbdb5a4)
+    desconches(g,.1,W-.1,3.42,3.86,20,0xbdb5a4,.021)
   }
 }
 
@@ -92,7 +93,7 @@ function tapiaEsmeralda(g,detalle){
     box(W/2,H+.277,-2.255,W,1.069,1.446,0xc48563)
     g.mosaico(W/2,H+.427,-1.514,W,.728,0xd8ae9e,'ladrillo',2.017,1.45)
   }else{
-    for(let j=0;j<25;j++)panel(W*g.r(),H-.195-.073*g.r(),.043,.062+.134*g.r(),.122,0x977e65)
+    desconches(g,.1,W-.1,H-.36,H-.12,12,0x977e65,.043)
     for(let i=0;i<W/.315;i++){
       const a=(i+.5)*.315, y=H-.366-.194*Math.sin(a/W*Math.PI)
       g.quad([a-.083,y,.05],[a+.083,y,.05],[a,y-.161,.05],[a,y-.161,.05],
@@ -133,7 +134,7 @@ function muroHuari(g,detalle){
     for(let j=1;j<5;j++)g.ring(W*.497,1.855,.067,j*.071,j*.071,.023,0xd4a447,4)
     panel(W*.269,1.21,.099,W*.088,.612,cal,'afiches')
     for(const s of lados)box(.176*W+s*.192*W,1.582,.123,.153,3.174,.212,0x834838)
-    for(let j=0;j<26;j++)panel(W*g.r(),2.847-g.r()*.306,.019,.148,.036,0x977a5c)
+    desconches(g,.1,W-.1,2.48,2.92,14,0x977a5c,.019)
   }
 }
 

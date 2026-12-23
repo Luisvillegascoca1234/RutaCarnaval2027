@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { losasOchava } from './losasOchava'
 import { cubiertaOchava } from './cubiertaOchava'
 import { ventana } from './carpinteria'
@@ -123,11 +124,7 @@ function adobeAltoHerrera(g,detalle){
     panel(a,1.668,.043,2.489,3.156,0xad926d)
     box(W*.669,2.082,.093,.43,4.253,.233,0x9c886e)
   }else{
-    for(let j=0;j<58;j++){
-      const x=.17+r()*(W-.36),y=.812+r()*(H-.876)
-      g.quad([x-.221,y,.029],[x+.149,y-.092,.029],[x+.197,y+.12,.029],[x-.116,y+.177,.029],
-        j%2?0x816e5b:0xc3a884)
-    }
+    desconches(g,.12,W-.12,.8,H-.2,26,0xc3a884,.029)
     let x=W*.511
     for(let j=0;j<13;j++){
       const u=x+.267*(r()-.398)

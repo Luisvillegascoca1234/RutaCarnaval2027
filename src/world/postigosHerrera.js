@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, garabato, hierro, lados, vano, zocalo } from './potosiNorteCasas'
 import { ventana } from './carpinteria'
 import { puertaVieja } from './octubreNortePiezas'
@@ -118,10 +119,7 @@ function adobePostigos(g,detalle){
     g.frame(a,5.291,.177,b+.097,1.085,tiza,.067,.063)
     for(let i=0;i<3;i++)panel(a+(i-1)*b/3,5.117,.163,.041,.762,nogal)
   }
-  for(let j=0;j<51;j++){
-    const u=W-.154-r()*.827, v=H-r()*1.852
-    g.quad([u-.146,v,.026],[u,v-.122,.026],[u+.122,v-.036,.026],[u+.034,v+.084,.026],j%2?0x9f927f:0xb9ac92)
-  }
+  desconches(g,W-1.1,W-.1,H-1.9,H-.16,11,0xb9ac92,.026)
   for(const f of [.209,.534,.826])panel(W*f,3.052,.076,.249,.139,0x4d5049)
   g.label('SUCRE',.677*W,2.091,.047,.807,.205,0x716655)
   garabato(g,.042,W*.134,1.139,0x417889,.058)

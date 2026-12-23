@@ -95,10 +95,7 @@ function revoqueCurvo(g,detalle){
   }
   if(detalle) {
     garabato(g,.477*W,.655*W,1.077,0x827767,.038)
-    for(let j=0;j<36;j++){
-      const x=W*g.r(),y=3.529+g.r()*2.442
-      g.line(x,y,x+.221*(.5-g.r()),y+.236*g.r(),.023,.012+.046*g.r(),j%2?0xbcb5aa:0xc8b49a)
-    }
+    desconches(g,.1,W-.1,3.5,6,24,0xbcb5aa,.023)
   }
 }
 function adobeOchavado(g,detalle){

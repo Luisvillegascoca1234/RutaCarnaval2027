@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { garabato, lados } from './potosiNorteCasas'
 import { cubiertaOchava } from './cubiertaOchava'
 import { losasOchava } from './losasOchava'
@@ -49,10 +50,7 @@ function ochavaDeCal(g,detalle){
     perfil.losa(.864,.079,.098,vino,0)
     perfil.losa(H-.272,.248,.131,0x76533e,0)
   }else{
-    for(let j=0;j<Math.ceil(5*W);j++){
-      const x=.128+(W-.256)*g.r(),y=.077+g.r()*.657
-      panel(x,y,.032,.037+g.r()*.097,.026+g.r()*.047,j%2?0xb17b66:0xa06554)
-    }
+    desconches(g,.12,W-.12,.06,.76,18,0xb17b66,.032)
   }
   if(giro){
     postigoVino(g,detalle,W*.516,W*.657,true,false)
@@ -70,7 +68,7 @@ function ochavaDeCal(g,detalle){
     postigoVino(g,detalle,W*.644,1.522,false,false)
     if(detalle){
       garabato(g,.048*W,.493*W,1.339,0x766959)
-      for(let j=0;j<32;j++)panel(.196+W*.437*g.r(),.938+1.416*g.r(),.026,.153*g.r(),.058,0xbfad98)
+      desconches(g,.19,.24+W*.437,.92,2.4,13,0xbfad98,.026)
       box(W-.188,H*.5,.104,.081,H,.099,0x857263)
     }
   }else{
@@ -80,10 +78,7 @@ function ochavaDeCal(g,detalle){
       panel(W*.125,1.448,.023,.234*W,1.261,0xb0a794,'afiches')
       panel(W*.124,1.337,.027,.251*W,1.036,0x877b69,'estuco')
     }else{
-      for(let j=0;j<46;j++){
-        const x=.11+W*.224*g.r(),y=.963+1.071*g.r()
-        panel(x,y,.044,.102+g.r()*.106,.066+g.r()*.073,j%2?0x869275:0xbcb39b)
-      }
+      desconches(g,.1,.16+W*.224,.94,2.06,11,0xbcb39b,.044)
       panel(.18*W,1.216,.054,.457,.431,0xb4aca5,'afiches')
       panel(.814,3.573,.092,1.075,.297,0x38444b)
       label('HERRERA',.536,3.574,.106,.494,.119,cal)

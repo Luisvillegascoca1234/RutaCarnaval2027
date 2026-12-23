@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { cal, lados, hierro, garabato, zocalo } from './potosiNorteCasas'
 import { cajaLuz, chapas } from './potosiCasas'
 import { calamina } from './rodriguezPiezas'
@@ -115,10 +116,7 @@ function cortinasRojas(g,detalle){
   box(a+.511,1.207,.188,.119,.053,.11,piedra)
   garabato(g,1.172,a-.867,1.157,0x806d59,.044)
   garabato(g,x+2.51,W-.873,.866,0x796352,.042)
-  for(let j=0;j<59;j++){
-    const u=g.r()*W
-    panel(u,H-.37-g.r()*.331,.026,.043+g.r()*.162,.051,0xae9980)
-  }
+  desconches(g,.1,W-.1,H-.72,H-.35,18,0xae9980,.026)
 }
 
 // El solar se ve por encima del cerramiento. Dejar el aire entre los

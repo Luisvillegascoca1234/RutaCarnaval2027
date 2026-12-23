@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import {garabato,vano,lados} from './potosiNorteCasas'
 
 // Dos pintadas distintas en los tapiales, a ambos lados de la puerta
@@ -137,10 +138,7 @@ function tapialAroma(g,detalle) {
       const a=.285+i*W*.19
       garabato(g,a,a+.816,i%2?.639:H-.284,azul?0x517a90:0x3c828b,.083)
     }
-    for(let j=0;j<W*2;j++){
-      const h=.044+.202*g.r()
-      panel(.181+g.r()*(W-.457),.521+.042*g.r(),.103,.063+g.r()*.183,h,0xaca294,'estuco')
-    }
+    desconches(g,.18,W-.27,.36,.72,W*2,0xaca294,.103)
   }
 }
 export const muralesAroma={tapialAroma}

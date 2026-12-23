@@ -39,11 +39,25 @@ for (const [tipo, ring, fuente] of trazo) {
     aristas[tipo].push({ x, z, L, ux: (a - x) / L, uz: (b - z) / L, giro, u, v, quieta: !(u[0] || u[1] || v[0] || v[1]) })
   })
 }
+// Reparto grueso, para no recorrer todas las aristas de la ciudad en cada casilla.
+const R = PATIO + C * 0.71, G = 40, gruesas = aristas.map((as) => {
+  const m = new Map()
+  for (const e of as) {
+    const a = e.x + e.ux * e.L, b = e.z + e.uz * e.L
+    for (let i = Math.floor((Math.min(e.x, a) - R) / G); i <= Math.floor((Math.max(e.x, a) + R) / G); i++)
+      for (let j = Math.floor((Math.min(e.z, b) - R) / G); j <= Math.floor((Math.max(e.z, b) + R) / G); j++) {
+        const id = i * 8192 + j
+        if (m.has(id)) m.get(id).push(e)
+        else m.set(id, [e])
+      }
+  }
+  return m
+})
 const cercanas = (x, z) => {
   const i = Math.floor(x / C), j = Math.floor(z / C), id = i * 8192 + j
   if (casillas.has(id)) return casillas.get(id)
-  const X = (i + 0.5) * C, Z = (j + 0.5) * C, R = PATIO + C * 0.71
-  const l = aristas.map((as) => as.filter((e) => {
+  const X = (i + 0.5) * C, Z = (j + 0.5) * C, g = Math.floor(X / G) * 8192 + Math.floor(Z / G)
+  const l = gruesas.map((m) => (m.get(g) || []).filter((e) => {
     const s = Math.max(0, Math.min(e.L, (X - e.x) * e.ux + (Z - e.z) * e.uz))
     return Math.hypot(e.x + e.ux * s - X, e.z + e.uz * s - Z) < R
   }))

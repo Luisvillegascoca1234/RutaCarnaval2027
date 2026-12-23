@@ -17,11 +17,7 @@ function revoque(g,detalle){
     g.mosaico(W/2,1.81,.009,W,3.205,0xdcd5c2,'estuco',1.569,1.853)
     return
   }
-  for(let i=0;i<26;i++){
-    const x=.101+(W-.202)*r()
-    const h=r()*.64
-    panel(x,H-.085-h/2,.032,.027+r()*.106,h,0x9b8772)
-  }
+  desconches(g,.1,W-.1,H-.72,H-.08,16,0x9b8772,.032)
   desconches(g,.139,W-.139,.35,3.33,26,0xc2b293,.045)
 }
 

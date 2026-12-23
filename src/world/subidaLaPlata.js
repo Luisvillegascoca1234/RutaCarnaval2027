@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { cal,garabato,hierro,lados,vano,zocalo } from './potosiNorteCasas'
 import { rejas } from './edificiosPagador'
@@ -26,7 +27,7 @@ function azulLaPlata(g,detalle){
     panel(a,2.935,.097,1.353,.763,0x326e50)
     g.label('VECINO',a,3.183,.115,1.066,.129,cal)
     for(let k=0;k<4;k++)panel(a,3.017-.096*k,.116,1.033+.072*g.r(),.041,0xccc8ac)
-    for(let i=0;i<28;i++)panel(g.r()*W,.235+g.r()*.421,.049,.036+.208*g.r(),.18*g.r(),0x8b7c68)
+    desconches(g,.1,W-.1,.12,.72,14,0x8b7c68,.049)
   }
   ventana(g,detalle,W*.522,1.845,1.224,1.431,madera,'cortina',.056)
   if(detalle)rejas(g,W*.522,1.845,.22,1.294,1.482,hierro)

@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { losasOchava } from './losasOchava'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
@@ -82,7 +83,7 @@ function rosadaLaPaz(g,detalle){
     box(W*.33,3.491,.273,W*.69,.089,.649,crema)
     g.band(H-.134,.163,.299,gris)
   }else{
-    for(let i=0;i<36;i++)panel(W*(.676+.286*r()),H-.414-r()*.69,.048,.048+r()*.326,.043+r()*.079,crema)
+    desconches(g,W*.676,W*.985,H-1.12,H-.39,13,crema,.048)
     for(const f of [.062,.575])cajaLuz(g,W*f,1.406,.049)
   }
   for(const f of [.105,.545])puertaVieja(g,detalle,W*f,1.032,2.775,nogal,.063)
@@ -109,10 +110,7 @@ function muroDelVentanuco(g,detalle){
     losa(H-.154,.155,.071,piedra,0)
     losa(.839,.094,.082,0x938676,0)
   }else{
-    for(let i=0;i<Math.floor(W*1.852);i++){
-      const x=.061+r()*(W-.12),h=.142+r()*.641
-      g.quad([x-.167,H-.164,.034],[x+.092,H-.171,.034],[x+.028,H-h,.034],[x-.031,H-h*.912,.034],0xa99980)
-    }
+    desconches(g,.06,W-.06,H-.8,H-.17,W*2,0xa99980,.034)
   }
   if(p.ochava){
     puertaVieja(g,detalle,W/2,1.137,2.663,0x853831,.082,4)

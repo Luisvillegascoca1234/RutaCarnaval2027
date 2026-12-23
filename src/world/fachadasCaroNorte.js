@@ -149,7 +149,7 @@ function turquesaCarN(g, detalle) {
   if (!ochava) casaJunM(g, detalle)
   if (!detalle) {
     plintoRoca(g, 0, W, ochava ? .5 : .85)
-    for (let k = 0; k < W * 4; k++) { const x = r() * (W - .6), y = .6 + r() * 3.6; quad([x, y, .014], [x + .2 + r() * .4, y + .04, .014], [x + .3, y + .24 + r() * .2, .014], [x + .04, y + .2, .014], tinte(k % 4 ? turquesa : 0xa08a72, .9 + r() * .2)) }
+    desconches(g,.1,W-.1,.6,4.3,W*2.4,0xa08a72,.014)
   }
   if (ochava) {
     if (!detalle) {

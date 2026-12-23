@@ -1,3 +1,4 @@
+import { desconches } from './desconche'
 import { ventana } from './carpinteria'
 import { lados,cal,hierro,puertaVieja } from './octubreNortePiezas'
 import { garabato, vano } from './potosiNorteCasas'
@@ -18,10 +19,7 @@ function alfeizaresHerrera(g,detalle){
       box(x,H-.051,.142,.107,.084,.344,0x515457)
     }
   }else{
-    for(let j=0;j<48;j++){
-      const x=.127+r()*(W-.294),y=H-.388-r()*.612
-      g.quad([x-.117,y,.022],[x-.069,y-.093,.022],[x+.069,y+.062,.022],[x+.167,y+.137,.022],0xadaba2)
-    }
+    desconches(g,.12,W-.12,H-1.02,H-.4,12,0xadaba2,.022)
     garabato(g,.205*W,.381*W,1.762,0x656767,.056)
     garabato(g,.037*W,.121*W,1.149,0x645d5e,.061)
     g.line(W-.07,H-.294,.17,H-.481,.142,.019,hierro)
