@@ -19,5 +19,6 @@ export const acerasEste = [
   ...raikaNorte, ...raikaTerminal, ...raikaLeon, ...raikaNoviembre, ...raikaHerrera,
   ...brasil, ...brasilEste, ...rodriguez, ...leon, ...noviembre, ...herrera, ...aroma, ...talleres,
   ...aromaA, ...aromaB, ...enero, ...leonBrasil, ...paralelas, ...villarroel, ...rotonda, ...estimadas, ...mediasCuadras,
-  ...cinturonEste,
+  // El límite oriental se ve y no se pisa: sin desgaste menudo.
+  ...cinturonEste.map((a) => ({ ...a, predios: a.predios.map((p) => ({ ...p, lejano: 1 })) })),
 ]
