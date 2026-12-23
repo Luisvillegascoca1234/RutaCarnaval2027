@@ -11,6 +11,7 @@ export {
 export { parcelar, surveyedLots } from './cuadras'
 export {
   calleCentro,
+  menudoCentro,
   chunksForLots,
   loadCentroChunk,
   preloadAllCentro,
