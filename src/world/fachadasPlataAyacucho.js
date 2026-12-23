@@ -1,5 +1,7 @@
 import { bandera, cal, desconchado, doble, hierro, losa, marino, medido, ovalo, pintadas, pretil, tinte } from './piezasPlataMercado'
-import { jirones, pegada } from './cercosCalle'
+import { pegada } from './cercosCalle'
+import { CARTEL } from './materia'
+import { random } from './path'
 
 // La Plata entre Ayacucho y Junín. La acera oeste se mide desde Junín y la
 // este desde Ayacucho.
@@ -30,13 +32,13 @@ const vueltaPilPlaM = medido(0, 11, (e) => {
 
 // Edificio blanco de antepechos de balaustres, retirado sobre una placita.
 const balaustresBlancosPlaM = medido(11, 25.4, (e) => {
-  const blanco = 0xeae5de, sombraB = 0xc6c0b6, r = 1.05, rp = 4.2, fondo = 13, piso = 2.85, y1 = 3.45, top = 14.1
+  const blanco = 0xeae5de, sombraB = 0xc6c0b6, r = 1.05, rp = 3.3, fondo = 13, piso = 2.85, y1 = 3.45, top = 14.1
   losa(e, 11, 25.4, rp + .1, 0xb0a99c); e.caja(11, 25.4, 0, y1, -fondo, -rp, 0xe6e3da); e.caja(11, 25.4, y1 - .15, 12.6, -fondo, -r - .02, blanco)
   // Bajos de azulejo blanco con locales y cortinas metálicas.
   e.en(-rp, (m) => {
     m.trama(11, 25.4, .1, 3.3, 0xe9e8e2, 'azulejos', 2, 2)
     for (const [a, b] of [[11.6, 13.1], [13.5, 14.5], [14.8, 15.8], [16.3, 17.8]]) m.persiana(a, b, 2.9, 0x8d8a80, a > 13.2 && a < 16 ? .12 : .9)
-    m.pano(18, 21, .1, 3, 0x3a3430, .014); m.tienda(18.1, 20.9, 2.75, 0x8f8a80, 'oficina'); m.rotulo(18, 20.9, 2.78, 3.12, 0xd8a03a, [['ABOGADOS', .2, 0xb5302c]], .1); m.pano(17.85, 18.3, .9, 2.5, 0xc83a34, .06)
+    m.pano(18, 21, .1, 3, 0x3a3430, .014); m.tienda(18.1, 20.9, 2.75, 0x8f8a80, 'oficina'); m.rotulo(18, 20.9, 2.78, 3.12, 0xd8a03a, [['ABOGADOS', .2, 0xb5302c]], .1); m.pano(17.8, 18.1, .95, 2.6, CARTEL | 0xe9e6dc, .06); m.vertical('FOTOCOPIAS', 17.95, 1, 2.55, .13, 0xc2302b, .07)
     m.ventana(21.6, 23.8, 1.05, 2.85, 0xc9ccca, { tile: 'cristal', hojas: 3 }); m.puerta(24.2, 24.95, 2.7, 0xa86e36, { montante: .5 })
     for (const s of [11.3, 13.3, 14.65, 16.05, 21.3, 24]) m.caja(s - .12, s + .12, .1, 3.3, 0, .14, 0xd9d6cd)
   })
@@ -172,8 +174,22 @@ const municipalRosaPlaM = medido(59.2, 87.7, (e) => {
     // Años de afiches arrancados: quedan tiras que siguen la onda y, abajo, los
     // últimos que se pegaron.
     m.fino(() => {
-      const tintas = [0x6f6a9c, 0x5b84a6, 0xa5667c, 0x8fa9bd, 0xb9a9c0, 0xc08a6a]
-      for (const [y, semilla] of [[.72, 61], [1.68, 67]]) jirones(m.g, m.X(61.6), m.X(81.9), y, 1.05, .05, { semilla, tintas, densidad: 30 })
+      const tintas = [0x5d5590, 0x4a7296, 0x8d4a6c, 0x6f93ad, 0x54406a, 0xa9784e]
+      // En cada valle de la onda, tiras largas de punta irregular: tupidas donde
+      // se pegó una tanda sobre otra y ralas donde la chapa quedó a la vista.
+      const r = random(61), papel = [0xd9d8d1, 0xc9c8c6, 0xe2dfd6]
+      for (let k = 0; k < 145; k++) {
+        const s = 61.57 + k * .14, tupido = .55 + .45 * Math.sin(k * .31 + 1.3 * Math.sin(k * .11)), d = .046 + (Math.floor((s - 61.5) / .82) % 3) * .02 - .04
+        for (let y = .12 + .3 * r(); y < 2.2;) {
+          const h = .06 + .3 * r() ** 1.7, b = .022 + .045 * r()
+          if (r() < .5 + .45 * tupido) {
+            const c = CARTEL | (r() < .42 ? papel[k % 3] : tintas[Math.floor(r() * tintas.length)]), x = s + (r() - .5) * .05, j = () => (r() - .5) * .03, z = d + .012
+            const p = (u, v) => [m.X(x + u), v, z]
+            m.g.quad(p(-b / 2 + j() * .4, y + .05 * r()), p(b / 2 + j() * .4, y), p(b / 2 + j(), y + h - .06 * r()), p(-b / 2 + j(), y + h), tinte(c, .8 + .25 * r()))
+          }
+          y += h + .01 + .08 * r()
+        }
+      }
       pegada(m.g, m.X(68.6), m.X(71), .5, 1, .056, [[0x3f6aa3, 0xf0eee6, 0xc9a58b], [0xd9d3c4, 0x4d5a66]], { semilla: 71, b: .48, h: .62, falta: .1, mezcla: true })
       pegada(m.g, m.X(75.4), m.X(77.2), .6, 1, .056, [[0xb7503f, 0xf0e6c8, 0xc9a58b]], { semilla: 73, b: .48, h: .62, falta: .2 })
     })

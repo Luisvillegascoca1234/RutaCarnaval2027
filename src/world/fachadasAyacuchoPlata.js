@@ -185,8 +185,8 @@ const gonzalesAyaM = medido(61.6, 76.4, (e) => {
     e.cara([[a, 3.55, .2], [b, 3.55, .2], [b, 3.55, db], [a, 3.55, da]], 0x8c7550)
   }
   e.rotulo(72.7, 74.4, 2.05, 2.82, 0xf0bf35, [['MEGA', .22, 0xc22c2a, .2], ['DELICIA', .27, 0xc22c2a, -.1]], .14); e.tijera(72.85, 74.25, 2, 0xeeeeea)
-  e.pano(71.95, 72.5, .9, 2.4, 0x9a2947, .215); e.vertical('LLAMADAS', 72.22, .95, 2.35, .16, claro, .225)
-  e.pano(68.4, 68.98, 1, 1.95, 0xd88fb0, .215); e.pano(74.6, 76.3, .85, 2.6, 0xe5d06d, .212); e.garabato(74.8, 76, 1.6, 0x3a3f44, .23)
+  e.pano(71.95, 72.5, .9, 2.4, 0x9a2947, .222); e.vertical('LLAMADAS', 72.22, .95, 2.35, .16, claro, .232)
+  e.pano(68.4, 68.98, 1, 1.95, 0xd88fb0, .215); e.pano(71.8, 72.72, .85, 2.55, 0xd8c986, .207); e.garabato(71.86, 72.66, .98, 0x3a3f44, .212)
   e.banderola(65.6, 3.55, 4.6, .5, 1.95, 0x49509a, [['BILLAR', .24, 0xd8443c, .34], ['POOL', .24, 0xd8443c, .05], ['GONZALES', .18, 0xd8443c, -.24]], { marco: 0xd9d6cc })
   e.banderola(66.05, 2.7, 3.45, .5, 1.9, 0x6cab9a, [["MAKITO'S", .32, 0xf0d342]], { marco: 0xd9d6cc })
 })
