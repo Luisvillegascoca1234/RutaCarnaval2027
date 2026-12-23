@@ -193,7 +193,7 @@ class Batch {
   u = []
   i = []
   finos = []
-  // Con muestra no hay materia, y el tinte puede pasar de 1 para aclararla.
+  // Con muestra, el tinte puede pasar de 1 para aclararla y no lleva materia propia.
   quad(a, b, c, d, color = white, left, right = 1, bot = 0, top = 1) {
     const n = this.p.length / 3
     this.p.push(...a, ...b, ...c, ...d)
@@ -229,10 +229,8 @@ class Batch {
     for (const i of this.finos) this.i.push(i)
     g.setIndex(this.i)
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
-    if (mat.map) {
-      g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
-      g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
-    } else coloresConMateria(g, this.c)
+    coloresConMateria(g, this.c, !!mat.map)
+    if (mat.map) g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2))
     g.computeVertexNormals()
     const mesh = new T.Mesh(g, mat)
     mesh.receiveShadow = true
