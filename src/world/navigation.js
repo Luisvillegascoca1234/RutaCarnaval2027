@@ -104,7 +104,8 @@ function sidestep(a, b, blocked, heightAt = null) {
   const dz = b.z - a.z
   const length = Math.hypot(dx, dz)
   if (!length) return
-  for (const offset of [0.4, -0.4, 0.8, -0.8]) {
+  // The widest pair goes round a lamp post with a parked car beside it.
+  for (const offset of [0.4, -0.4, 0.8, -0.8, 1.6, -1.6]) {
     const corner = {
       x: (a.x + b.x) / 2 - (dz * offset) / length,
       z: (a.z + b.z) / 2 + (dx * offset) / length,

@@ -1,8 +1,13 @@
 // Último repaso del contorno de las aceras, cuando ya se han medido los anchos y
 // cortado las ochavas. Un bordillo de verdad no acaba en punta de cuchillo: donde
-// dos calles se juntan en cuña la acera termina en media luna. Tampoco se cruza
+// dos calles se juntan en cuña la acera termina en media luna, y en las demás esquinas
+// el bordillo y su cuneta doblan en curva en vez de quebrarse. Tampoco se cruza
 // consigo mismo, que es lo que pasa cuando un desplazamiento sobrepasa un rincón.
 const RADIO = 0.85, AGUDO = Math.cos((62 * Math.PI) / 180), LAZO = 14
+// Esquinas corrientes: a partir de qué giro se redondean y con qué radio.
+const ESQUINA = Math.cos((143 * Math.PI) / 180), VUELTA = 2.2
+// La recova apoya sus pilares en la esquina misma de la acera.
+const EN_PICO = new Set(['-1154.89,1208.51'])
 
 const area = (r) => r.reduce((s, [x, z], i) => {
   const [a, b] = r[(i + 1) % r.length]
@@ -73,16 +78,16 @@ function sinLazos(ring, fuente) {
 
 function redondear(ring, fuente, muros) {
   const n = ring.length, giro = Math.sign(area(ring))
-  const puntos = [], base = []
+  const puntos = [], base = [], desde = EN_PICO.has(fuente[0].join()) ? AGUDO : ESQUINA
   ring.forEach((p, i) => {
     const antes = ring[(i + n - 1) % n], luego = ring[(i + 1) % n]
     const A = Math.hypot(antes[0] - p[0], antes[1] - p[1]), B = Math.hypot(luego[0] - p[0], luego[1] - p[1])
     const u = [(antes[0] - p[0]) / A, (antes[1] - p[1]) / A], v = [(luego[0] - p[0]) / B, (luego[1] - p[1]) / B]
     const cos = u[0] * v[0] + u[1] * v[1], convexo = (v[0] * u[1] - v[1] * u[0]) * giro > 0
-    if (A > 0.3 && B > 0.3 && convexo && cos > AGUDO && !sueltos.has(fuente[i].join())) {
+    if (A > 0.3 && B > 0.3 && convexo && cos > desde && !sueltos.has(fuente[i].join())) {
       const medio = Math.acos(Math.min(1, cos)) / 2, tan = Math.tan(medio)
       const eje = [u[0] + v[0], u[1] + v[1]], E = Math.hypot(...eje)
-      for (let radio = Math.min(RADIO, 0.45 * Math.min(A, B) * tan); radio > 0.12; radio /= 2) {
+      for (let radio = Math.min(cos > AGUDO ? RADIO : VUELTA, 0.45 * Math.min(A, B) * tan); radio > 0.12; radio /= 2) {
         const lejos = radio / Math.sin(medio), c = [p[0] + (eje[0] / E) * lejos, p[1] + (eje[1] / E) * lejos]
         // La nariz no puede comerse la acera que rodea la esquina de una casa.
         if (muros.some(([x, z]) => {
@@ -94,7 +99,7 @@ function redondear(ring, fuente, muros) {
         let arco = Math.atan2(b[1] - c[1], b[0] - c[0]) - ini
         while (arco > Math.PI) arco -= 2 * Math.PI
         while (arco < -Math.PI) arco += 2 * Math.PI
-        const pasos = 5
+        const pasos = cos > AGUDO ? 5 : Math.max(2, Math.round(Math.abs(arco) / 0.42))
         for (let k = 0; k <= pasos; k++) {
           puntos.push([c[0] + radio * Math.cos(ini + (arco * k) / pasos), c[1] + radio * Math.sin(ini + (arco * k) / pasos)])
           base.push(fuente[i])
