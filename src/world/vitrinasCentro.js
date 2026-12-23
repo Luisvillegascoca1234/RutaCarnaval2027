@@ -451,9 +451,9 @@ export function pintarVitrina(c, nombre, r) {
       rect(0, 358, LADO, 2.4, '#f0cf8d')
     },
     optica() {
-      sala('#cfd6d6', '#eef2f1', true)
+      sala('#98a4a7', '#b6c0c2', true)
       for (const [i, y] of [88, 130, 172, 214, 256].entries()) {
-        rect(6, y - 32, LADO - 12, 34, grad(0, y - 32, 0, y, '#ffffff', '#dfe8ea'))
+        rect(6, y - 32, LADO - 12, 34, grad(0, y - 32, 0, y, '#a3afb3', '#c3cdcf'))
         for (let x = 14; x < LADO - 46; x += 52) {
           const sol = (i + floor(x / 52)) % 3 === 0, aro = pick(['#1d1c20', '#5b3421', '#8a2532', '#1f3c66', '#a88b4c', '#50565c'])
           const redonda = r() < .4, Y = y - 13
@@ -473,7 +473,7 @@ export function pintarVitrina(c, nombre, r) {
         rect(6, y + 2, LADO - 12, 3.4, '#9fb6bc')
         rect(6, y + 5.4, LADO - 12, 5, '#2438403d')
       }
-      mostrador(280, '#3d5d6b', '#eef6f7', '#e2ebec')
+      mostrador(280, '#3d5d6b', '#cfdadc', '#b4c0c3')
       for (let x = 20; x < LADO - 40; x += 46) {
         figura([[x + 3, 322], [x + 34, 322], [x + 38, 344], [x, 344]], pick(['#6b2f35', '#2d4a68', '#2b2b2f', '#8a6a42', '#3c6456']))
         rect(x + 6, 328, 26, 2, '#ffffff59')

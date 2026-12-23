@@ -1,13 +1,16 @@
 import { altitude } from '../grade'
 import { lados, remate, tejado, tinte, vano, zocalo } from '../mierPetotPiezas'
-import { M, pared, pilar } from './acabados'
+import { isPhone } from '../gpuMemory'
+import { REVOQUE } from '../materia'
+import { M, adobes, pared, pilar } from './acabados'
 
 // Alzado de las casas corrientes de la zona a partir de la línea que las
 // describe (ver lotes.js). Elementos, separados por espacios:
 //   v w b o x p q g t c e l m   vanos  tipo s[,s..][:anchoxalto][@base][#color][!marcas]
 //       ventana, con reja, pavés, hueco, tapiado, puerta, puerta de chapa, portón
 //       de chapa, portón de tablas, cortina, tienda, balconera, muro cortina
-//       marcas: m recercado, d cornisa, p alféizar, u púas
+//       marcas: m recercado, d cornisa, p alféizar, u púas,
+//       r tienda de ropa y bordados en lugar de abarrotes
 //   f y[,y..][#color]           cantos de losa          k s[,s..][#color]  columnas
 //   z alto[#color][p|m|s|b]     zócalo                  i a-b:y0-y1[#color][L|A|C]  paño
 //   n y:vuelo[:a-b]             planta volada; lo que tenga base por encima va delante
@@ -92,15 +95,33 @@ function lienzo(g, a0, a1, y0, y1, tipo, color, d) {
   else if (t) g.mosaico((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c, t[0], t[1], t[2])
   else g.panel((a0 + a1) / 2, (y0 + y1) / 2, d, a1 - a0, y1 - y0, c)
 }
-// El barro del revoque se cae por paños y deja las hiladas de adobe a la vista.
-function caidos(g, a0, a1, H, color, d) {
+// El barro del revoque se cae y deja los adobes a la vista: bloques pardos de
+// dos palmos, con el canto del revoque mordido y en sombra por arriba, como en
+// Soria Galvarro 5043 y La Paz 494. Las lagunas del pie descansan en `suelo`.
+const ADOBE = [0xa5896c, 0x97795e, 0xae9478]
+function caidos(g, a0, a1, H, color, d, suelo = .02) {
   // Azar propio: el del predio reparte los vanos igual en las dos pasadas.
   let k = 0
   const q = () => { const t = Math.sin(g.p.s0 * 3.7 + g.W * 1.3 + ++k * 12.9) * 4375.8; return t - Math.floor(t) }
+  const N = isPhone() ? 10 : 14, barro = REVOQUE | tinte(color, .8), sombra = REVOQUE | tinte(color, .42)
   for (let a = a0 + .3 + q(), n = 0; a < a1 - 1.2 && n < 6; a += 3 + 5 * q(), n++) {
-    const b = Math.min(a1 - a - .1, 1 + 2 * q()), h = Math.min(H * .5, .5 + 1.2 * q()), y = n % 3 ? .02 : Math.max(.02, H - h - .15), c = tinte(color, .92)
-    pared(g, a, a + b, y, y + h, d, M.ladrillo, c)
-    if (n % 3) pared(g, a + b * .1, a + b * .7, y + h, y + h * 1.28, d, M.ladrillo, c)
+    const b = Math.min(a1 - a - .1, 1.1 + 1.7 * q()), h = Math.min((H - suelo) * .5, .6 + 1.1 * q()), pie = n % 3 > 0
+    const x = a + b / 2, y = pie ? suelo + h * (.2 + .15 * q()) : H - h * .5 - .12, f = [q() * 6.28, q() * 6.28, q() * 6.28], c = ADOBE[n % 3]
+    const p = Array.from({ length: N }, (_, i) => {
+      const t = 2 * Math.PI * i / N, r = .4 + .06 * Math.sin(2 * t + f[0]) + .06 * Math.sin(3 * t + f[1]) + .04 * Math.sin(5 * t + f[2]) + .09 * (q() - .5)
+      return [Math.cos(t) * r * b, Math.sin(t) * r * h]
+    })
+    // El contorno se corta en el suelo o en el zócalo.
+    const en = ([u, v], e = 1, z = d) => [x + u * e, Math.max(suelo, y + v * e), z]
+    for (let i = 0; i < N; i += 2) {
+      const [r, s, t] = [p[i], p[i + 1], p[(i + 2) % N]]
+      g.quad(en([0, 0]), en(r), en(s), en(t), barro)
+      adobes(g, [en([0, 0], 1, d + .005), en(r, .88, d + .005), en(s, .88, d + .005), en(t, .88, d + .005)], c)
+    }
+    for (let i = 0; i < N / 2; i++) {
+      const r = p[i], s = p[i + 1], l = (v) => .035 * Math.sin(Math.PI * v * 2 / N), baja = ([u, v], e) => [u * .97, v * .97 - e]
+      if (y + Math.min(r[1], s[1]) > suelo + .05) g.quad(en(baja(r, l(i)), 1, d + .01), en(baja(s, l(i + 1)), 1, d + .01), en(baja(s, 0), 1, d + .01), en(baja(r, 0), 1, d + .01), sombra)
+    }
   }
 }
 const prisma = (g, a0, a1, y0, y1, d0, d1, c) => g.box((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2, a1 - a0, y1 - y0, Math.abs(d1 - d0), c)
@@ -130,6 +151,7 @@ function abertura(g, detalle, v) {
   if (marcas.includes('d')) o.dintel = true
   if (marcas.includes('p')) o.poyo = 0xb5afa2
   if (marcas.includes('u')) o.puas = true
+  if (marcas.includes('r')) o.tile = 'ropa'
   if (tipo === 'chapa' && b > 1.4) o.hojas = b > 3 ? 4 : 2
   vano(g, detalle, [tipo, a / g.W, b, h, c, y0, o])
 }
@@ -339,11 +361,11 @@ export function casaNe(g, detalle) {
       // Cerramiento sin casa: muro de doble cara con su albardilla.
       prisma(g, 0, W, 0, alto, -.02, -.24, tinte(colorBaseJ, .92))
       lienzo(g, 0, W, 0, alto, tipo, colorBaseJ, -.004)
-      if (tipo === 'T') { caidos(g, 0, W, alto, p.color, .008); box(W / 2, alto + .05, -.12, W, .12, .42, 0x8b765c) }
+      if (tipo === 'T') { caidos(g, 0, W, alto, p.color, .008, o.zocalo?.[0]); box(W / 2, alto + .05, -.12, W, .12, .42, 0x8b765c) }
       if (tipo === 'M' || tipo === 'U') box(W / 2, alto + .03, -.12, W, .07, .32, hormigon)
     } else {
       lienzo(g, 0, W, 0, o.vuelo ? o.vuelo[0] : H, tipo, p.color, tipo === 'A' ? 0 : .006)
-      if (tipo === 'A') caidos(g, 0, W, H, p.color, .009)
+      if (tipo === 'A') caidos(g, 0, W, H, p.color, .009, o.zocalo?.[0])
     }
   } else if (tipo === 'Z') {
     for (let a = .12; a < W; a += .24) panel(a, H / 2, .012, .05, H, tinte(p.color, a % .48 < .24 ? .72 : 1.15))

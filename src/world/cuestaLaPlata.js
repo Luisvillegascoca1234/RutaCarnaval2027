@@ -3,10 +3,21 @@ import { jardinPlata } from './agavesLaPlata'
 import { centroSaludPlata, limitesCentroSalud, rotuloSalud } from './centroSaludPlata'
 import { anchoBanda, baseCuesta, lomo, nivelCuesta, seccionesCuesta, seccionCuesta, sueloCuesta } from './pisoCuesta'
 import { barrera, cal, pretil, roca, sillares } from './piezasConchupata'
+import * as M from './oeste/materia'
 
 const gris=0x90887b, acera=0xc5b9a6, arena=0xc0aa85
 const caucho=0x615c53, amarillo=0xe0b452
 const filas=seccionesCuesta
+// El muro y la peña dicen su clase al dibujarse; lo demás va por su color.
+const materia={mapa:M.tabla(
+  [M.CAL,[cal,0xe5ded0,0xcabea9,0xe7ded1]],
+  [M.ESTUCO,[0x973c35,0x995e49]],
+  [M.HORMIGON,[gris,acera,arena,0xb9aa99,0xac9676,0xb1afa3,0xb09e83,0xb4a389]],
+  [M.MORTERO,[0x968570]],
+  [M.LABRADA,[0x92714e,0xa18862,0xa88a64]],
+  [M.MADERA,[0x844333,0x554137]],
+  [M.CALAMINA,[0xb8b5ab,0xd6d2c8,0xa09080,0x95958e]],
+)}
 
 function pavimento(g){
   secciones().forEach((b,j,todas)=>{
@@ -40,9 +51,10 @@ function pared(g,a,b){
   const c=nivelCuesta(s,d),l=nivelCuesta(x,z),p=c+alto(d),q=l+alto(z)
   const hondo=Math.min(sueloCuesta(s+.5,d),sueloCuesta(x+.5,z))-.38
   const inclinar=([u,y,v])=>[u,y+(q-p)*(v-d)/(z-d),v]
-  const cara={paño:(A,B,C,D,col)=>g.paño(inclinar(A),inclinar(D),inclinar(C),inclinar(B),col)}
+  const cara={materia:g.materia,paño:(A,B,C,D,col,clase)=>g.paño(inclinar(A),inclinar(B),inclinar(C),inclinar(D),col,clase)}
   const inicio=[s,d],fin=[x,z]
-  sillares(cara,inicio,fin,Math.min(hondo,hondo+p-q),p,Math.round(d*213),d> -8.9,.405)
+  // De sur a norte, para que las piedras den a la calle y no al cerro.
+  sillares(cara,fin,inicio,Math.min(hondo,hondo+p-q),p,Math.round(d*213),d> -8.9,.405)
   const perfil=(r,y)=>[r[0]-.245,y,r[1]]
   pretil(g,perfil(inicio,p+.051),perfil(fin,q+.051),.424,.161,arena)
   pretil(g,perfil(inicio,p-.071),perfil(fin,q-.071),.371,Math.max(p-c,q-l)+.122,0xac9676)
@@ -121,5 +133,5 @@ export function cuestaLaPlata(conjunto){
       centroSaludPlata(g)
       jardinPlata(g)
     }
-  },{cotaAbsoluta:true,inscripciones:letreros})
+  },{cotaAbsoluta:true,inscripciones:letreros,materia})
 }
