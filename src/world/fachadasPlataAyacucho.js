@@ -1,4 +1,5 @@
 import { bandera, cal, desconchado, doble, hierro, losa, marino, medido, ovalo, pintadas, pretil, tinte } from './piezasPlataMercado'
+import { jirones, pegada } from './cercosCalle'
 
 // La Plata entre Ayacucho y Junín. La acera oeste se mide desde Junín y la
 // este desde Ayacucho.
@@ -166,9 +167,16 @@ const municipalRosaPlaM = medido(59.2, 87.7, (e) => {
     for (let i = 0; i < 25; i++) {
       const a = 61.5 + i * .82, b = a + .83, d = (i % 3) * .02
       m.caja(a, b, 0, 2.4 + ((i * 5) % 4) * .05, d - .05, d, tonos[i % 5])
-      m.fino(() => { for (let k = 0; k < 6; k++) m.pano(a + k * .14, a + .05 + k * .14, .03, 2.38, tinte(tonos[i % 5], .8), d + .004); for (let k = 0; k < 6; k++) { const s = a + m.g.r() * .6, y = .35 + m.g.r() * 1.7; m.pano(s, s + .14 + m.g.r() * .2, y, y + .1 + m.g.r() * .25, [0xe3e3dc, 0xc9704a, 0x7aa3c4, 0xd9b54a, 0xa35a62, 0xd9d6cf][(i + k) % 6], d + .01 + k * .0006) } })
+      m.fino(() => { for (let k = 0; k < 6; k++) m.pano(a + k * .14, a + .05 + k * .14, .03, 2.38, tinte(tonos[i % 5], .8), d + .004); })
     }
-    m.fino(() => { for (const s of [68.7, 69.9, 73, 73.9]) for (let j = 0; j < 2; j++) for (let k = 0; k < 3; k++) m.pano(s + k * .3, s + .27 + k * .3, .75 + j * .42, 1.12 + j * .42, 0x9fc0dc, .055); for (const s of [62.5, 65.4, 68.4, 71.2, 75.2, 79]) { m.pano(s, s + .55, 1.05, 1.5, 0xc44a52, .054); m.pano(s + .05, s + .5, 1.2, 1.35, 0xe9e6de, .058) } })
+    // Años de afiches arrancados: quedan tiras que siguen la onda y, abajo, los
+    // últimos que se pegaron.
+    m.fino(() => {
+      const tintas = [0x6f6a9c, 0x5b84a6, 0xa5667c, 0x8fa9bd, 0xb9a9c0, 0xc08a6a]
+      for (const [y, semilla] of [[.72, 61], [1.68, 67]]) jirones(m.g, m.X(61.6), m.X(81.9), y, 1.05, .05, { semilla, tintas, densidad: 30 })
+      pegada(m.g, m.X(68.6), m.X(71), .5, 1, .056, [[0x3f6aa3, 0xf0eee6, 0xc9a58b], [0xd9d3c4, 0x4d5a66]], { semilla: 71, b: .48, h: .62, falta: .1, mezcla: true })
+      pegada(m.g, m.X(75.4), m.X(77.2), .6, 1, .056, [[0xb7503f, 0xf0e6c8, 0xc9a58b]], { semilla: 73, b: .48, h: .62, falta: .2 })
+    })
   })
   e.caja(59.4, 60.05, 0, 2.95, .05, .4, 0x8a7d70)
 })

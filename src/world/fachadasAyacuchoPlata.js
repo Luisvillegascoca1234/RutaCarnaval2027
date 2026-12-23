@@ -1,4 +1,5 @@
-import { CHAPA, MOLDURA } from './materia'
+import { desconches } from './desconche'
+import { CHAPA, MOLDURA, VIDRIO } from './materia'
 import { hierro, medido, tinte } from './piezasAyacuchoMercado'
 
 // Ayacucho entre Presidente Montes y La Plata, las dos aceras. Abscisas desde
@@ -86,7 +87,7 @@ const casonaTigoAyaM = medido(13.9, 36, (e) => {
   e.fino(() => { for (const [s, y] of [[24.95, 2.45], [29.35, 2.45], [28.8, 4.1]]) e.g.ring(e.X(s), y, .05, y > 4 ? .42 : .2, y > 4 ? .3 : .2, .025, claro, 18) })
   // Revoque desconchado, con el arco de Winny y Jag Sport.
   e.pano(29.7, 36, .04, 5.2, 0xcbb29c, .012, 'estuco')
-  e.fino(() => { for (let i = 0; i < 26; i++) { const s = i < 13 ? 29.8 + e.g.r() * 1.7 : 34.8 + e.g.r() * .9, y = .4 + e.g.r() * 3.6; e.pano(s, s + .15 + e.g.r() * .35, y, y + .1 + e.g.r() * .4, [0x9d8770, 0xb7a08a, 0xe0d2c0][i % 3], .016 + i * .0005) } })
+  e.fino(() => { for (const [a, b, n, c] of [[29.8, 31.7, 16, 0xa89681], [34.75, 35.8, 40, 0xb5ab9c]]) { desconches(e.g, e.X(a), e.X(b), .3, 1.9, n, c, .017); desconches(e.g, e.X(a), e.X(b), 2.3, 4.2, n / 2, 0xb39d86, .017) } })
   e.arco(31.85, 34.55, 3.6, 4.2, { arranque: 3.72, rim: .16, marco: 0xbba68d, reja: 0x5f574d, tile: 'cristal' })
   e.persiana(31.95, 34.45, 2.5, 0x72807c)
   e.rotulo(31.8, 33.2, 2.52, 3.68, 0xa9cbdc, [['WINNY', .4, 0x1f4f8c, .1], ['Moda y estilo', .14, 0x1f4f8c, -.32]], .14)
@@ -241,7 +242,7 @@ const parqueoAyaM = medido(-1.3, 62, (e) => {
   // Segunda planta: oficinas, rendijas y lamas de vidrio.
   for (const [a, b] of [[1.7, 6.7], [7.1, 10]]) banda(a, b, 5.2, 6.5, 0x8a93a0, 'espejo', ocre, 0xcfcabb)
   const apaisada = (a, b, y0, y1, alfeizar) => {
-    e.pano(a, b, y0, y1, 0xa9b4b2, .016, 'espejo'); e.pano(a, b, y1 - .12, y1, 0x24221d, .021); e.caja(a - .08, b + .08, y0 - .16, y0 - .02, 0, .2, MOLDURA | alfeizar)
+    e.pano(a, b, y0, y1, VIDRIO | 0x23262a, .016); e.pano(a, b, y1 - .12, y1, 0x24221d, .021); e.caja(a - .08, b + .08, y0 - .16, y0 - .02, 0, .2, MOLDURA | alfeizar)
     e.fino(() => { e.marco(a, b, y0, y1, .05, CHAPA | 0x8d8a7c, .05); for (const s of [.34, .67]) e.pano(a + (b - a) * s - .02, a + (b - a) * s + .02, y0, y1, CHAPA | 0x8d8a7c, .04) })
   }
   for (const [a, b] of [[10.7, 13.9], [14.4, 17.6]]) { apaisada(a, b, 6.02, 6.42, ocre); apaisada(a, b, 2.62, 3.12, 0xf0e8c8) }
@@ -286,10 +287,33 @@ const parqueoAyaM = medido(-1.3, 62, (e) => {
 // Cerca de calaminas viejas sobre un solar vacío.
 const calaminasAyaM = medido(62, 71.7, (e) => {
   const tonos = [0x8fa79a, 0x9aa79d, 0xa3aca4, 0x86a095, 0xb2ab9f, 0xa98f7e, 0x9d6f5c, 0x96a89f, 0xa88273, 0x8f9f96, 0xb4bab2]
+  // El óxido baja de los clavos por los canales y sube desde el suelo, primero
+  // como un velo sobre la pintura y luego franco. La orilla sigue de canal en canal.
+  const { r } = e.g, moho = [0x7d5340, 0x6b4636, 0x8c5f48]
+  const vela = (c, m, k) => [16, 8, 0].reduce((q, n) => q | Math.round((c >> n & 255) * (1 - k) + (m >> n & 255) * k) << n, 0)
+  const oxida = (a, b, y, sale, c) => {
+    const q = (b - a) / 14, alto = .1 + .4 * r() ** 2
+    for (const [k, t, d] of [[.4, 1, .007], [.8, .42, .011]]) {
+      let u = alto * t * (.6 + r())
+      for (let i = 0; i < 14; i++) {
+        const s = a + i * q, v = Math.max(.02, alto * t * (.55 + .9 * r()))
+        e.cara([[s, .02, sale + d], [s + q, .02, sale + d], [s + q, v, sale + d], [s, u, sale + d]], CHAPA | vela(c, moho[i % 3], k)); u = v
+      }
+    }
+    for (let i = 0; i < 7; i++) {
+      if (r() > .55) continue
+      const s = a + (2 * i + 1) * q, z = r() < .65 ? y - .16 : y * .53, l = .25 + 1.1 * r() ** 2, w = q * (.3 + .25 * r()), d = sale + .007
+      for (const [k, t, n] of [[.32, 1, 0], [.6, .45, .004]]) {
+        const p = z - l * t, m = z - l * t * .5
+        e.cara([[s - w * .55, p + .05, d + n], [s + w * .5, p, d + n], [s + w * .85, m, d + n], [s - w * .9, m, d + n]], CHAPA | vela(c, moho[i % 3], k * .75))
+        e.cara([[s - w * .9, m, d + n], [s + w * .85, m, d + n], [s + w * .8, z, d + n], [s - w * .7, z + .02, d + n]], CHAPA | vela(c, moho[i % 3], k))
+      }
+    }
+  }
   for (let i = 0; i < 11; i++) {
     const a = 62 + i * 9.7 / 11, b = a + 9.7 / 11, y = 2.62 + ((i * 7) % 5) * .1, sale = (i % 3) * .022
     e.caja(a, b + .03, 0, y, -.1 + sale, sale, tonos[i])
-    e.fino(() => { for (let k = 0; k < 7; k++) e.pano(a + (k + .5) * (b - a) / 7 - .018, a + (k + .5) * (b - a) / 7 + .018, .02, y, tinte(tonos[i], k % 2 ? .78 : 1.1), sale + .004); for (let k = 0; k < 9; k++) { const s = a + e.g.r() * .6, z = .3 + e.g.r() * (y - .7); e.pano(s, s + .06 + e.g.r() * .16, z, z + .08 + e.g.r() * .3, [0x99654f, 0xc9cbc0, 0x7d6a5c][k % 3], sale + .006) } })
+    e.fino(() => { for (let k = 0; k < 7; k++) e.pano(a + (k + .5) * (b - a) / 7 - .018, a + (k + .5) * (b - a) / 7 + .018, .02, y, tinte(tonos[i], k % 2 ? .78 : 1.1), sale + .004); oxida(a, b, y, sale, tonos[i]) })
   }
   for (const s of [65.4, 68.2]) e.pano(s, s + .6, 1.5, 1.95, 0xdedbd2, .06)
   for (let i = 0; i < 5; i++) e.caja(62.6 + i * 2.1, 62.72 + i * 2.1, 0, 3, -.24, -.12, 0x7a6550)

@@ -2,6 +2,7 @@ import {ventana,balcon} from './carpinteria'
 import {banderola,plantaBaja} from './localesCentro'
 import {local,puerta,cortina} from './predios'
 import {patino} from './casaPatino'
+import {HIERRO,CHAPA} from './materia'
 import {colegioBethania,capillaBethania} from './bethania'
 
 const cal=0xf6f3ea, arena=0xc4b693, humo=0xd5d0c5, rojo=0xb02227, azul=0x1f3961, hier=0x37332f
@@ -181,7 +182,8 @@ function esquinaNaranja(g,detalle){
   const {W,H,p,band,box,panel}=g
   const n=p.ochava?1:Math.round(W/4.18),b=W/n
   if(!detalle){
-    band(.517,.815,.161,0x756557)
+    // El zócalo queda por debajo de los alféizares.
+    band(.24,.46,.161,0x756557)
     // En 2022 la esquina NE de 6 de Octubre y Ayacucho luce crema con franja roja viva.
     band(3.55,.86,.78,0xd92d27)
     for(const h of [6.863,10.328,13.769])band(h,.537,.169,0xf1ece0)
@@ -312,7 +314,7 @@ function donato(g,detalle){
   const {W,H,p,box,panel,label,quad,line,band}=g
   const esquina=p.ochava
   const n=esquina?4:Math.round(W/3.008),b=W/n, fin=p.calle==='AYACUCHO'?n-1:0
-  const crema=0xe2d9c7, vidrio=0x476cb9
+  const crema=0xe2d9c7, vidrio=0x7f9fd6, perfil=CHAPA|0x5b4437, forja=HIERRO|0x1e3157
   if(!detalle){
     band(.565,.881,.071,0xa2a099)
     band(H-.462,1.013,.281,crema)
@@ -340,17 +342,35 @@ function donato(g,detalle){
       box(Math.max(.115,j*b),faja?9.457:6.026,.128,.243,faja?3.23:10.128,.241,crema)
       if(!esquina){
         const porton=j===fin
-        panel(x,porton?2.038:2.521,.053,porton?b*.929:b*.711,porton?3.765:1.789,porton?0xa39481:0x929fbf,porton?'cochera':'visillo')
+        if(porton)panel(x,2.038,.053,b*.929,3.765,0xa39481,'cochera')
+        else{
+          panel(x,2.5,.03,b*.55,1.5,vidrio,'cristal')
+          box(x,1.7,.1,b*.63,.1,.2,cal)
+        }
       }
       const ancho=faja?b:b*.762
-      panel(x,6.427,.089,ancho,1.726,vidrio,'espejo')
-      panel(x,9.593,.057,faja?b-.134:b*.758,1.84,vidrio,'espejo')
+      panel(x,6.427,.089,ancho,1.726,vidrio,'cristal')
+      panel(x,9.593,.057,faja?b-.134:b*.758,1.84,vidrio,'cristal')
       box(x,5.542,.115,ancho,.104,.221,cal)
       box(x,8.62,.115,b,.097,.226,cal)
     }else{
-      if(!esquina)for(let k=-5;k<=5;k++)panel(x+k*b*.064,2.52,.124,.04,1.793,azul)
-      for(const f of [-1,1])panel(x+f*b*.166,6.417,.104,.043,1.753,0x4b524f)
-      panel(x,6.921,.109,b*.764,.048,0x414551)
+      if(!esquina&&j!==fin){
+        g.frame(x,2.5,.09,b*.55-.1,1.4,perfil,.055,.06)
+        for(const f of lados)panel(x+f*b*.09,2.5,.06,.04,1.42,perfil)
+        // Reja volada con las puntas por encima y dos pletinas.
+        const a=b*.33, vuelo=.27
+        for(let k=-7;k<=7;k++)panel(x+k*a/7,2.52,vuelo,.022,1.86,forja)
+        for(const y of [1.86,3.1]){
+          box(x,y,vuelo,2*a+.05,.05,.02,forja)
+          for(const f of lados)box(x+f*a,y,vuelo/2,.03,.05,vuelo,forja)
+        }
+        for(const f of lados)for(const d of [.09,.18])panel(x+f*a,2.52,d,.02,1.7,forja)
+      }
+      for(const [y,h,t] of [[6.427,1.726,faja?b:b*.762],[9.593,1.84,faja?b-.134:b*.758]]){
+        for(const f of lados)panel(x+f*t*.17,y,.104,.045,h,perfil)
+        for(const f of lados)panel(x+f*(t/2-.03),y,.104,.06,h,perfil)
+        for(const f of lados)panel(x,y+f*(h/2-.03),.105,t,.06,perfil)
+      }
     }
   }
 }
