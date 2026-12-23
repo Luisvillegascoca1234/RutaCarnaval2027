@@ -149,77 +149,6 @@ export function antena(g,detalle,x,y){
 
 // Facultad de Ciencias Económicas, Financieras y Administrativas. El
 // ala de los paños verticales está al este del acceso de Cochabamba 444.
-function fcefa(g,detalle){
-  const {W,H,p,band,box,panel,frame,ring,label}=g
-  const b=W*.299, ala=W-b
-  const eje=b+2.336
-  if(!detalle) {
-    band(.336,.439,.17,granito)
-    const m=Math.ceil(W/2.37)
-    for(let i=0;i<m;i++){
-      const a=(i+.5)*W/m
-      for(let j=0;j<2;j++)panel(a,1.379+j*2.517,.035,W/m,2.542,j?0xcfc8b7:0xaaa8a0,'piedra')
-    }
-    box(b+ala/2,4.514,.241,ala,1.204,.539,ceniza)
-    box(b+ala/2,3.896,.234,ala,.127,.617,cal)
-    for(const y of [5.143,8.509,11.899,H-.154])box(b+ala/2,y,.31,ala,.161,.758,cal)
-    panel(eje,1.803,.073,2.735,3.268,0x2d2521)
-    panel(eje,1.769,.077,2.434,2.998,0x5c4b37,'oficina')
-    frame(eje,1.803,.339,2.736,3.268,0xc0a78b,.219,.346)
-    box(eje,3.654,.307,3.49,.122,.716,cal)
-    ring(eje,3.997,.557,.006,.006,.471,0x922e29,18)
-    ring(eje,3.997,.586,.395,.395,.099,cal,18)
-    for(const s of lados)box(eje+s*.811,1.768,.118,.086,3.171,.077,nogal)
-    for(let i=0;i<2;i++)box(eje,.166+i*.127,.406-i*.114,3.056,.141,.721-i*.247,granito)
-  }else{
-    const texto='FACULTAD DE CIENCIAS ECONÓMICAS FINANCIERAS Y ADMINISTRATIVAS'
-    label(texto,b+ala*.557,4.476,.566,ala*.836,.449,0x62533e)
-    label(texto,b+ala*.557-.016,4.522,.569,ala*.836,.448,0xd5bf90)
-    label('UTO',eje,4.12,.595,.623,.165,cal)
-    label('F E',eje,3.862,.594,.56,.188,cal)
-    label('444',eje+1.71,3.563,.471,.51,.202,0x426250)
-  }
-  antena(g,detalle,b*.398,H)
-  for(let i=0;i<4;i++){
-    const x=b*(i+.5)/4
-    if(!detalle){
-      box(x,H-.158,.297,b/4,.196,.554,cal)
-      box(x,9.477,.128,b/4-.251,10.668,.239,0xdbc8ae)
-      for(let k=0;k<3;k++)frame(x,4.948+3.229*k,.378,b/4-.841,.785,cal,.122,.146)
-    }
-    for(let j=0;j<3;j++)ventana(g,detalle,x,6.552+j*3.218,b/4-.605,2.211,0x645248,'cortina',.26,2)
-  }
-  const n=Math.round(ala/.896)
-  for(let j=0;j<3;j++){
-    const y=6.429+j*3.39,h=j===2?1.907:2.355
-    for(let i=0;i<n;i++){
-      const x=b+(i+.5)*ala/n
-      if(!detalle){
-        const color=j===2?0xeaf2e7:i>n*.5?0xe1ded1:0xc59189
-        panel(x,y,.336,ala/n,h,color,j===2?'cristal':'visillo')
-      }else{
-        panel(x-ala/(2*n),y,.383,.044,h,cal)
-        if(i%4===0){
-          panel(x,y-h*.26,.389,ala/n,.051,ceniza)
-          panel(x,y-h*.446,.388,ala/n,.066,metal)
-          box(x,y-h*.482,.476,ala/n,.041,.248,cal)
-        }
-      }
-    }
-    if(detalle)for(const y1 of [-.134,.283])panel(b+ala/2,y+y1*h,.405,ala,.043,cal)
-  }
-  for(const [inicio,ancho,n] of [[0,b,4],[b+4.475,ala-4.475,9]]){
-    for(let i=0;i<n;i++){
-      const x=inicio+(i+.5)*ancho/n,h=1.602,B=ancho/n*.696
-      ventana(g,detalle,x,2.463,B,h,nogal,'cortina',.081,3)
-      if(detalle){
-        ring(x,2.448,.225,.379,.539,.033,persiana,16)
-        for(const k of lados)ring(x+k*B*.316,2.679,.22,.164,.392,.028,persiana)
-      }
-    }
-  }
-}
-
 function fundacion(g,detalle){
   const {W,H,panel,box,band,label,line}=g
   const n=Math.ceil(W/4.877),b=W/n
@@ -257,7 +186,10 @@ function esquinaFacultad(g,detalle){
   const n=p.ochava?1:Math.round(W/3.928), b=W/n
   if(!detalle){
     band(.647,1.104,.124,0xc58369)
-    for(const y of [4.273,7.532,H-.146])band(y,.182,.246,ceniza)
+    for(const y of [4.273,7.532])band(y,.182,.246,ceniza)
+    band(H-.27,.54,.26,0xd9ab8c)
+    // Pilastras crema entre paños, como en el tramo de la Potosí.
+    if(!p.ochava)for(let i=0;i<=n;i++)box(Math.min(W-.18,Math.max(.18,i*b)),(H+.35)/2,.1,.36,H-.35,.2,0xe0d2b0)
   }
   for(let i=0;i<n;i++){
     const x=b*(i+.5)
@@ -275,7 +207,7 @@ function esquinaFacultad(g,detalle){
     }
   }
 }
-export const edificiosUniversidad={federacion,casonaCochabamba,biblioteca,fcefa,fundacion,esquinaFacultad,mutual,coralCochabamba,avenidaCochabamba}
+export const edificiosUniversidad={federacion,casonaCochabamba,biblioteca,fundacion,esquinaFacultad,mutual,coralCochabamba,avenidaCochabamba}
 
 function mutual(g,detalle) {
   const {W,H,p,box,band,panel,label,ring,railing}=g

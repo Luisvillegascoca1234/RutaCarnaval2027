@@ -375,6 +375,8 @@ export function interior(models, faces, lot, leaves, cylinder) {
   // Talleres y patios comunicados del recinto original de la FNI.
   if (x > -796 && x < -686 && z > 1745 && z < 1812) return
   if (x > -746 && x < -681 && z > 1712 && z < 1744) return
+  // La torre de Economía y el solar de al lado enseñan la medianera entera.
+  if(x> -634 && x< -618 && z>1058 && z<1068)return
   // Fachadas del solar de calamina y el patio del 480 sobre Aroma.
   if(z>240 && z<264 && (x> -640 && x< -587 || x> -485 && x< -447))return
   if(z>272 && z<295 && x> -616 && x< -561)return
