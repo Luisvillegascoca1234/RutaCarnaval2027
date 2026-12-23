@@ -3,7 +3,8 @@
 // Coordinates are in Santuario local metres (+x NNW along facade, +z ENE across plaza).
 import { random } from './path'
 import { altitude, divideGrade, levelObject } from './grade'
-import { atrioTileMap, plazaPaverMap, asphaltMap, unescoPlaqueMap } from './socavonArt'
+import { unescoPlaqueMap } from './socavonArt'
+import * as M from './oeste/materia'
 import { buildAceraColegio, buildColegioSocavon, colegioBlocked, COLEGIO_COTA } from './colegioSocavon'
 
 const { PI, cos, sin, hypot, abs, max, min, floor, atan2 } = Math
@@ -133,26 +134,27 @@ function buildGradedStrip(T, gridPts, uScale, vScale, yOff, material, name) {
 }
 
 function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
-  const tileTex = atrioTileMap()
-  const paverTex = plazaPaverMap()
-  const asphTex = asphaltMap()
-  const polyMat = (map, color = 0xffffff, factor = -1) => {
-    const m = new T.MeshLambertMaterial({
-      map,
-      color,
-      side: T.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: factor,
-      polygonOffsetUnits: factor,
-    })
+  // La trama va en metros: el sombreador dibuja la losa a su tamaño.
+  const firme = (clase, color = 0xffffff, factor = -1) => {
+    const m = M.acabar(
+      new T.MeshLambertMaterial({
+        color,
+        side: T.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: factor,
+        polygonOffsetUnits: factor,
+      }),
+      { clase, trama: true },
+    )
     disposables.push(m)
     return m
   }
-  disposables.push(tileTex, paverTex, asphTex)
-  const tileMat = polyMat(tileTex, 0xffffff, -2)
-  const paverMat = polyMat(paverTex, 0xffffff, -1)
-  const asphMat = polyMat(asphTex, 0xffffff, -1)
-  const curbMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const tileMat = firme(M.OCTAVO, 0xffffff, -2)
+  const paverMat = firme(M.DAMERO)
+  const asphMat = firme(M.ASFALTO, 0x66676a)
+  const curbMat = M.acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), {
+    clase: M.PINTURA,
+  })
   disposables.push(curbMat)
 
   // 1. Curved perimeter beige-tiled sidewalk hugging the outer toe of the curved granite steps
@@ -161,8 +163,8 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
   const curbPos = [],
     curbCol = [],
     curbIdx = []
-  const blueCurb = new T.Color(0x1f6fd6),
-    curbTop = new T.Color(0x3a84e3)
+  const blueCurb = new T.Color(0x1f5fb4),
+    curbTop = new T.Color(0x2f6fc0)
   const nSeg = 52
   // La escalinata pierde peldaños enteros según sube la plaza; la acera sigue la
   // media para que su bordillo no haga un diente en cada uno.
@@ -247,7 +249,7 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
       curbIdx.push(p + 3, p, base, p + 3, base, base + 3) // inner lip
     }
   }
-  parent.add(buildGradedStrip(T, walkRows, 3.2, 3.2, 0.055, tileMat, 'Vereda curva del Atrio'))
+  parent.add(buildGradedStrip(T, walkRows, 1, 1, 0.055, tileMat, 'Vereda curva del Atrio'))
   divideGrade(curbPos, curbIdx, null, curbCol)
   const cg = new T.BufferGeometry()
   cg.setAttribute('position', new T.Float32BufferAttribute(curbPos, 3))
@@ -295,7 +297,7 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
     }
     promRows.push(row)
   }
-  parent.add(buildGradedStrip(T, promRows, 3.6, 3.6, 0.032, paverMat, 'Explanada Monumento al Minero'))
+  parent.add(buildGradedStrip(T, promRows, 1, 1, 0.032, paverMat, 'Explanada Monumento al Minero'))
 
   // 3. Unified East Balcony Checkered Promenade in CIV coordinates:
   //    Butt-joints civica.js strictly at lx_civ = 38.5 and promRows strictly at lz_civ = 31.0,
@@ -311,7 +313,7 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
     }
     eastRows.push(row)
   }
-  parent.add(buildGradedStrip(T, eastRows, 3.6, 3.6, 0.032, paverMat, 'Paseo este Plaza del Folklore'))
+  parent.add(buildGradedStrip(T, eastRows, 1, 1, 0.032, paverMat, 'Paseo este Plaza del Folklore'))
 
   // 4. Central Weathered Gray Asphalt Roadway framed cleanly inside the L-shaped checkered promenade:
   //    Butt-joints eastRows at lx_civ = 47.0 and promRows at lz_civ = 31.0; hugs the curved Atrio blue curb west.
@@ -327,7 +329,7 @@ function buildPlazaPaving(T, parent, toWorld, zTop, stepRunAt, disposables) {
     }
     asphRows.push(row)
   }
-  parent.add(buildGradedStrip(T, asphRows, 9.0, 9.0, 0.024, asphMat, 'Calzada Plaza del Folklore'))
+  parent.add(buildGradedStrip(T, asphRows, 1, 1, 0.024, asphMat, 'Calzada Plaza del Folklore'))
 
   // 5. Crisp pale limestone curb border (#C9C2B6) cleanly framing the asphalt / checkered promenade L-seam
   const borderPos = [],
@@ -673,7 +675,7 @@ export function buildPlazaEnsemble(T, root, origin, az, { zTop, stepRunAt, layer
   propsGroup.position.set(origin.x, 0, origin.z)
   propsGroup.rotation.y = az
   propsGroup.name = 'Mobiliario Plaza del Folklore'
-  const propMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const propMat = M.acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { pie: 0 })
   disposables.push(propMat)
   const pg = layer(propsGroup, propMat, 'Postes, faroles y quioscos')
   const rng = random(765155)
@@ -693,7 +695,7 @@ export function buildPlazaEnsemble(T, root, origin, az, { zTop, stepRunAt, layer
   mineroGroup.position.set(origin.x, 0, origin.z)
   mineroGroup.rotation.y = az
   mineroGroup.name = 'Monumento al Minero (1962)'
-  const mineroMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const mineroMat = M.acabar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { pie: 0 })
   disposables.push(mineroMat)
   const mg = layer(mineroGroup, mineroMat, 'Esculturas y bocamina El Minero')
   buildMonumentoMinero(mg)

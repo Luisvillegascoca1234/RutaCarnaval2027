@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { altitude, floorAtDatum, levelObject } from './grade.js'
+import * as M from './oeste/materia'
 import { juninCorner, juninCornerFloor, juninCornerBlocked } from './juninCorner.js'
 import { juninSlope, juninFloor, boundary } from './juninSlope.js'
 
@@ -34,6 +35,13 @@ const glass = 0x31404c
 const caveDark = 0x221b18
 const stones = [0x9b8c7c, 0xa99a89, 0x8e7e6f, 0xb2a392, 0x958676, 0xa39382]
 const signs = [-1, 1]
+
+const MATERIA = M.tabla(
+  [M.ESTUCO, [mustard, mustardLight, mustardShadow, cream, white]],
+  [M.CANTERA, [sandstone, stoneDark, ...stones]],
+  [M.CHAPA, [roofRose, roofRidge, 0xc8747c]],
+  [M.MADERA, [walnut]],
+)
 
 let datumsCache = null
 function getDatums() {
@@ -195,7 +203,7 @@ function workshop() {
     g.computeVertexNormals()
     const mesh = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
     mesh.castShadow = mesh.receiveShadow = true
-    return mesh
+    return M.materializar(mesh, MATERIA, { pie: 0.1, cornisa: 11.4 })
   }
   return { box, beam, wall, quad, finish }
 }
