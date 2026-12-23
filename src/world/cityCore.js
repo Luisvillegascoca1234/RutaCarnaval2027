@@ -1562,7 +1562,7 @@ export function createCityCore(scene, options = {}) {
     }
     if (c.details) c.details.visible = d < detailVis
     if (c.panels) c.panels.visible = d < detailVis
-    if (c.piel) c.piel.visible = d < detailVis * 0.65
+    if (c.piel) c.piel.visible = d < detailVis * 0.45
     if (c.letters) c.letters.visible = d < letterVis
   }
 
