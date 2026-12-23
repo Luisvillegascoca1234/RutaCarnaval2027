@@ -21,11 +21,13 @@ export function fichaAcabado(color, i, caja) {
 }
 
 const corto = () => (isCoarse() ? '#define CORTO\n' : '')
-// Lo que es igual en toda la pieza viaja plano: medidas y, en el cuarto número,
-// materia + 16 si es caja + sorteo. El teléfono sólo interpola cuatro más: el
-// punto de la pieza y su altura en la plaza.
+// Lo que es igual en toda la pieza viaja junto: medidas y, en el cuarto número,
+// materia + 16 si es caja + sorteo. Sin `flat`: donde falta el ajuste de vértice
+// de `walk.js`, Metal rehace los índices y la plaza tarda el doble. El sorteo va
+// entre .05 y .95 para que interpolar no cambie la parte entera. El teléfono sólo
+// recibe cuatro números más: el punto de la pieza y su altura en la plaza.
 const paso = `
-flat varying vec4 vFicha;
+varying vec4 vFicha;
 #ifdef CORTO
 varying vec4 vPunto;
 #define vPieza vPunto.xyz
@@ -75,7 +77,7 @@ float brillo=0., dureza=30.;
 {
   int ficha=int(vFicha.w), clase=ficha&15;
   bool caja=ficha>15;
-  float s=(vFicha.w-float(ficha))/.9;
+  float s=(vFicha.w-float(ficha)-.05)/.9;
   vec3 vTalla=vFicha.xyz, l=vPieza, c=diffuseColor.rgb;
   #ifdef CORTO
   vec3 p=vec3(l.x+s*31.,vPunto.w,l.z+s*17.);
@@ -204,7 +206,7 @@ export function acabadoPlaza(mat, instancias) {
           tallaP=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
           sitioP=(instanceMatrix*vec4(position,1.)).xyz;
         #endif
-        vFicha=vec4(tallaP,floor(acabado.x*255.+.5)+16.*step(.5,acabado.z)+.9*acabado.y);
+        vFicha=vec4(tallaP,floor(acabado.x*255.+.5)+16.*step(.5,acabado.z)+.05+.9*acabado.y);
         vPieza=position*tallaP;
         #ifdef CORTO
           vPunto.w=sitioP.y;
@@ -228,7 +230,7 @@ export function acabadoPlaza(mat, instancias) {
           #endif`,
         )
   }
-  mat.customProgramCacheKey = () => 'plaza-acabados-2' + corto() + (instancias ? '-piezas' : '')
+  mat.customProgramCacheKey = () => 'plaza-acabados-3' + corto() + (instancias ? '-piezas' : '')
   return mat
 }
 
