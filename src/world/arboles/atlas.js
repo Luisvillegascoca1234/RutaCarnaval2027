@@ -3,12 +3,18 @@ import { isPhone, lazyCanvasTexture } from '../gpuMemory'
 import { random } from '../path'
 
 // Un solo lienzo para todos los árboles de la ciudad. Dos tiras de corteza a
-// la izquierda, que se repiten hacia arriba, y doce ramilletes: tres varas de
-// olmo, dos de hoja ancha, tres de hoja menuda, dos de aguja y dos de ciprés.
+// la izquierda, que se repiten hacia arriba, y nueve ramilletes: dos de hoja
+// ancha, tres de hoja menuda, dos de aguja y dos de ciprés.
 // Los tonos son casi neutros: el verde lo pone la malla.
 export const LADO = 1024
 export const CORTEZA = { olmo: 0, conifera: 1 }
-export const HOJA = { vara: [0, 1, 2], ancha: [3, 4], menuda: [5, 6, 11], aguja: [7, 8], cipres: [9, 10] }
+export const HOJA = { ancha: [3, 4], menuda: [5, 6, 11], aguja: [7, 8], cipres: [9, 10] }
+// Lo que ocupa el dibujo en su casilla de 256: [x0, x1, y0, y1]. El marco vacío
+// también cuesta al pintar, así que la malla lo deja fuera.
+export const RECORTE = {
+  3: [31, 251, 24, 250], 4: [7, 240, 12, 236], 5: [3, 253, 7, 253], 6: [3, 253, 32, 253], 7: [15, 238, 20, 253],
+  8: [13, 236, 26, 253], 9: [18, 250, 25, 253], 10: [3, 253, 6, 253], 11: [3, 253, 12, 253],
+}
 // Las coordenadas van en enteros de 16 bits; textura.repeat las devuelve a 0-1.
 export const PASO_UV = 4096
 const { sin, cos, PI, min, max, sqrt } = Math
@@ -95,34 +101,6 @@ function placa(c, x, y, a, b) {
   c.bezierCurveTo(x + a * 1.2, y - b * 0.7, x + a, y + b * 0.6, x + a * 0.2, y + b)
   c.bezierCurveTo(x - a, y + b * 0.8, x - a * 1.2, y - b * 0.5, x, y - b)
   c.fill()
-}
-
-// Vara de olmo: escoba abierta desde el pie, con ramillas alternas.
-function vara(c, r) {
-  const rama = (x, y, a, l, w, nivel) => {
-    const pasos = nivel ? 5 : 11
-    let u = x, v = y, ang = a
-    const curva = (r() - 0.5) * 0.05 - (ang * 0.2) / pasos
-    for (let i = 0; i < pasos; i++) {
-      ang += curva + (i % 2 ? 1 : -1) * 0.045 * r()
-      const p = u + (sin(ang) * l) / pasos, q = v - (cos(ang) * l) / pasos, t = i / pasos
-      c.strokeStyle = gris(116 + 74 * t + 34 * nivel + r() * 22, 1, 0.955, 0.875)
-      c.lineWidth = max(1.05, w * (1 - 0.68 * t))
-      c.beginPath()
-      c.moveTo(u, v)
-      c.lineTo(p, q)
-      c.stroke()
-      if (nivel < 2 && i > (nivel ? 0 : 1) && r() < 0.86) {
-        const lado = i % 2 ? 1 : -1
-        rama(p, q, ang + lado * (0.3 + 0.36 * r()), l * (nivel ? 0.4 : 0.34 - 0.14 * t) * (0.6 + 0.7 * r()), w * 0.5, nivel + 1)
-      }
-      u = p
-      v = q
-    }
-  }
-  c.lineCap = 'round'
-  const n = 3
-  for (let i = 0; i < n; i++) rama((i - 1) * 3, 0, ((i + 0.5) / n - 0.5) * 0.94 + (r() - 0.5) * 0.14, 170 + 48 * r(), 3.7, 0)
 }
 
 function hoja(c, x, y, a, l, ancho, luz, r) {
@@ -288,7 +266,7 @@ function ciprés(c, r) {
 
 function pintar(c) {
   c.clearRect(0, 0, LADO, LADO)
-  for (let n = 0; n < 12; n++) {
+  for (let n = 3; n < 12; n++) {
     const r = random(9176 + n * 331)
     c.save()
     const x = 256 + (n % 3) * 256, y = Math.floor(n / 3) * 256
@@ -296,8 +274,7 @@ function pintar(c) {
     c.rect(x + 3, y + 3, 250, 250)
     c.clip()
     c.translate(x + 128, y + 250)
-    if (n < 3) vara(c, r)
-    else if (n < 5) ramillete(c, r, 11, 17, 0.27, 104)
+    if (n < 5) ramillete(c, r, 11, 17, 0.27, 104)
     else if (n < 7 || n === 11) ramita(c, r)
     else if (n < 9) aguja(c, r)
     else ciprés(c, r)

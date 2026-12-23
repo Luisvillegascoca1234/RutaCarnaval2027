@@ -12,15 +12,13 @@ const azar = (x, z) => {
 }
 
 // Olmo de acera. mocho es la parte de la calle recién podada, con el brote en
-// los muñones; fuera de las calles con nombre propio, uno de cada cuarenta no
-// llegó a brotar.
-function olmo(x, z, h, tipo, mocho = 0.06, seco = 0) {
+// los muñones.
+function olmo(x, z, h, tipo, mocho = 0.06) {
   const alto = min(8.8, max(tipo === 'olmoAlto' ? 6.6 : 4.6, h * 0.93)), t = azar(z, x)
-  if (t < seco) return ['seco', alto]
-  if (t < seco + mocho) return ['mocho', min(6.4, alto)]
+  if (t < mocho) return ['mocho', min(6.4, alto)]
   return [tipo ?? (alto > 7.4 ? 'olmoAlto' : 'olmo'), alto]
 }
-const comun = (x, z, h) => olmo(x, z, h, undefined, 0.06, 0.025)
+const comun = (x, z, h) => olmo(x, z, h)
 
 const porte = {
   bare: comun,

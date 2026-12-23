@@ -23,7 +23,7 @@ const revoltijo = (x, z) => {
 
 // Proporción de pies encalados y matiz de cada especie: [cal, desde, hasta].
 const RASGOS = {
-  olmo: [0.72, 0.1, 0.95], olmoAlto: [0.8, 0.1, 0.8], mocho: [0.55, 0.4, 1], seco: [0.6, 0.3, 0.7], varal: [0, 0.3, 0.9],
+  olmo: [0.72, 0.1, 0.95], olmoAlto: [0.8, 0.1, 0.8], mocho: [0.55, 0.4, 1], varal: [0, 0.3, 0.9],
   pino: [0.75, 0.05, 0.5], pinoAncho: [0.8, 0.05, 0.55], pinoAlto: [0.7, 0.05, 0.5], cipres: [0.6, 0.1, 0.7], cono: [0, 0.05, 0.4], kiswara: [0.12, 0.2, 0.8],
   frondoso: [0.85, 0, 0.75], bola: [0.9, 0.1, 0.6], palmera: [0, 0.4, 0.6], palma: [0, 0.3, 0.6],
 }
@@ -126,6 +126,7 @@ function preparar(a) {
   return true
 }
 
+const porCercania = (a, b) => a.lejos - b.lejos
 function visibleEn(o, escena) {
   for (; o; o = o.parent) {
     if (o === escena) return true
@@ -142,6 +143,8 @@ function malla(geometria, material) {
   m.castShadow = false
   m.receiveShadow = true
   m.matrixAutoUpdate = false
+  // Tras los edificios, que tapan muchas copas y ahorran pintarlas.
+  m.renderOrder = 1
   m.name = 'Árboles'
   return m
 }
@@ -254,6 +257,7 @@ function repartir(escena, camara) {
     const parte = q.parte = min(1, max(0.05, ((pleno * (q.alto / 6) ** 0.5) / max(d - q.radio * 0.5, 0.1)) ** 1.1))
     let n = NIVELES.length - 1
     while (n && NIVELES[n] < min(0.9, parte * 1.17)) n--
+    q.lejos = d
     juego(q, n).listas[n][visto ? 0 : 1].push(q)
   }
   for (const j of bosque.claves.values()) {
@@ -263,7 +267,7 @@ function repartir(escena, camara) {
       if (!total) continue
       m.userData.vistos = m.count = vistos.length
       m.userData.todos = total
-      llenar(m, n, vistos, otros)
+      llenar(m, n, vistos.sort(porCercania), otros)
     }
     const s = j.mallaSombra
     s.visible = j.sombra.length > 0

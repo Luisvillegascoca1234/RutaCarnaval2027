@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { random } from '../path'
-import { LADO, PASO_UV } from './atlas'
+import { LADO, PASO_UV, RECORTE } from './atlas'
 
 const { sin, cos, PI, hypot, min, max, round, floor, ceil } = Math
 export const suma = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
@@ -128,43 +128,21 @@ export class Modelo {
     return (desde + (1 - desde) * this.r()) * PRIORIDAD_MAXIMA + 0.004
   }
   // Ramillete de hojas: un plano alabeado con centro c y semiejes a (ancho)
-  // y b (hacia la punta). La normal es la de la masa de la copa.
+  // y b (hacia la punta), recortado a lo que ocupa su dibujo. La normal es la
+  // de la masa de la copa.
   hoja(c, a, b, tesela, normal, tono, luz, prioridad = this.prioridad()) {
-    const x = 256 + (tesela % 3) * 256 + 5, y = floor(tesela / 3) * 256 + 5
+    const x = 256 + (tesela % 3) * 256, y = floor(tesela / 3) * 256, [x0, x1, y0, y1] = RECORTE[tesela]
     a = a.map((v) => v * this.talla)
     b = b.map((v) => v * this.talla)
     const e = cruz(a, b), l = hypot(...e) || 1, comba = (0.2 * hypot(...a)) / l
     const giro = this.r() < 0.5 ? -1 : 1, color = lineal(tono), idx = []
-    for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    for (const [u, v] of giro > 0 ? [[x0, y1], [x1, y1], [x1, y0], [x0, y0]] : [[x1, y1], [x0, y1], [x0, y0], [x1, y0]]) {
+      const s = (giro * (u - 128)) / 123, t = (128 - v) / 123
       const off = suma(suma([a[0] * s, a[1] * s, a[2] * s], b, t), e, s * t * comba)
-      idx.push(this.vertice(suma(c, off), off, unidad(suma(normal, off, 0.42 / (hypot(...off) || 1))), color, luz * (t > 0 ? 1.1 : 0.8),
-        (x + (s * giro > 0 ? 246 : 0)) / LADO, 1 - (y + (t > 0 ? 0 : 246)) / LADO, prioridad))
+      idx.push(this.vertice(suma(c, off), off, unidad(suma(normal, off, 0.42 / (hypot(...off) || 1))), color, luz * (0.95 + 0.15 * t),
+        (x + u) / LADO, 1 - (y + v) / LADO, prioridad))
     }
     this.grupo([idx[0], idx[1], idx[2], idx[0], idx[2], idx[3]], prioridad)
-  }
-  // Vara con ramillas, sujeta por el pie y curvada hacia arriba.
-  // Al alejarse sólo cambia de ancho: el alto de la copa no debe variar.
-  vara(p, dir, largo, ancho, tesela, tono, luz, { sube = 0.3, prioridad = this.prioridad(), normal } = {}) {
-    const x = 256 + (tesela % 3) * 256 + 5, y = floor(tesela / 3) * 256 + 5, color = lineal(tono)
-    const d = unidad(dir), g = this.r() * PI, w0 = perpendicular(d), w1 = cruz(d, w0)
-    const w = suma([w0[0] * cos(g), w0[1] * cos(g), w0[2] * cos(g)], w1, sin(g))
-    ancho *= this.talla
-    const giro = this.r() < 0.5 ? -1 : 1, filas = [], n = normal || unidad(suma(d, [0, 0.8, 0]))
-    let q = p, e = d
-    for (let i = 0; i < 3; i++) {
-      const pareja = []
-      for (const s of [-1, 1]) {
-        const k = suma(q, w, (s * ancho) / 2), off = resta(k, q)
-        pareja.push(this.vertice(k, off, unidad(suma(n, w, s * 0.35)), color, luz * [0.62, 0.92, 1.12][i],
-          (x + (s * giro > 0 ? 246 : 0)) / LADO, 1 - (y + 246 - 123 * i) / LADO, prioridad))
-      }
-      filas.push(pareja)
-      q = suma(q, e, largo / 2)
-      e = unidad(suma(e, [0, 1, 0], sube))
-    }
-    const caras = []
-    for (let i = 0; i < 2; i++) caras.push(filas[i][0], filas[i][1], filas[i + 1][0], filas[i + 1][0], filas[i][1], filas[i + 1][1])
-    this.grupo(caras, prioridad)
   }
   // Atributos compactos (28 bytes por vértice) comunes a todos los niveles.
   terminar(nombre) {

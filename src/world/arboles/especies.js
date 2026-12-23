@@ -44,10 +44,10 @@ function masa(m, c, radios, n, talla, { teselas, tono, copa, piso = -0.55, luz =
 // ——— Olmo desmochado ———
 // El árbol de las aceras de Oruro: fuste grueso y brazos cortos con cabezas
 // nudosas de tantas podas. En verano las varas se cargan de hoja y la copa se
-// cierra; seco enseña la escoba desnuda y corte, los muñones recién podados.
+// cierra; corte enseña los muñones recién podados, ya con su brote.
 function olmo(m, o = {}) {
-  const { alto = 6.6, fuste = 2.2, radio = 0.185, brazos = 4, largo = 1.15, abre = 0.8, ancho = 2.6, corte = 0, porte = 0, seco = 0, tono = [0x93ab58, 0xb4bf68] } = o
-  const madera = 0xc6bbae, clara = 0xc8bca6
+  const { alto = 6.6, fuste = 2.2, radio = 0.185, brazos = 4, largo = 1.15, abre = 0.8, ancho = 2.6, corte = 0, porte = 0, tono = [0x93ab58, 0xb4bf68] } = o
+  const madera = 0xc6bbae
   const giro = m.r() * TAU, lean = rumbo(m.r() * TAU, 0), inclina = m.entre(0.08, 0.46)
   const eje = (t) => [lean[0] * inclina * t * t + 0.05 * sin(t * 5 + giro), -0.22 + (fuste + 0.22) * t, lean[2] * inclina * t * t + 0.05 * cos(t * 4 + giro)]
   // El brazo central continúa el fuste, así no queda corte en la cruz.
@@ -87,13 +87,13 @@ function olmo(m, o = {}) {
   }
 
   // Racimos por toda la copa: uno oscuro por dentro y otro mayor, claro, encima.
-  if (!seco && !corte) {
+  if (!corte) {
     const n = porte ? 19 : 16
     for (let i = 0; i < n; i++) {
       const y = -0.62 + (1.52 * (i + 0.5)) / n, a = giro + i * AUREO, q = sqrt(1 - y * y) * m.entre(0.6, 0.76), g = ancho * m.entre(0.34, 0.45)
       const c = suma(centro, [cos(a) * q * radios[0], y * 0.74 * radios[1], sin(a) * q * radios[2]])
-      masa(m, c, [g * 0.7, g * 0.56, g * 0.7], 10, 0.84, { teselas: HOJA.menuda, tono, copa: centro, piso: -0.8, dentro: 0.2, luz: 0.72, claros: 0.05 })
-      masa(m, c, [g, g * 0.8, g], 40, 0.64, { escama: 0.3, teselas: HOJA.menuda, tono, copa: centro, piso: -0.8, dentro: 0.46, luz: 0.97, salida: 1, claros: 0.2 })
+      masa(m, c, [g * 0.7, g * 0.56, g * 0.7], 6, 0.84, { teselas: HOJA.menuda, tono, copa: centro, piso: -0.8, dentro: 0.2, luz: 0.72, claros: 0.05 })
+      masa(m, c, [g, g * 0.8, g], 30, 0.64, { escama: 0.3, teselas: HOJA.menuda, tono, copa: centro, piso: -0.8, dentro: 0.46, luz: 0.97, salida: 1, claros: 0.2 })
     }
   }
 
@@ -109,20 +109,12 @@ function olmo(m, o = {}) {
       masa(m, c, [g, g * 0.86, g], 34, 0.52, { escama: 0.15, teselas: HOJA.menuda, tono, copa: suma(centro, [0, -0.6, 0]), piso: -0.6, dentro: 0.25, luz: 1, salida: 1, claros: 0.3 })
       continue
     }
-    const varas = seco ? 13 : 3, tubos = Math.round((seco ? 5 : 3) * lateral * m.calidad)
-    const lanzar = () => {
+    const tubos = Math.round(3 * lateral * m.calidad)
+    for (let i = 0; i < tubos; i++) {
       const d = unidad(suma(suma(dir, m.azar(), 1.08), [0, 1, 0], 0.26 + 0.34 * porte))
       if (d[1] < -0.16) d[1] = -0.05
-      const l = min(3, hasta(p, d, centro, radios)) * (seco ? m.entre(0.76, 1.08) : m.entre(0.6, 0.86))
-      return [unidad(d), max(0.7, l)]
-    }
-    for (let i = 0; i < tubos; i++) {
-      const [d, l] = lanzar(), pts = m.arco(suma(p, d, 0.04), d, l * 0.94, { n: 4, sube: 0.34, tuerce: 0.07 })
-      m.tubo(pts, seco ? [0.017, 0.012, 0.004] : [0.03, 0.02, 0.006], { lados: 3, tono: seco ? clara : 0x9a8d78, prioridad: m.prioridad(0.45), sombra: 0.86 })
-    }
-    for (let i = 0; i < varas * lateral * m.calidad; i++) {
-      const [d, l] = lanzar()
-      m.vara(suma(p, d, -0.04), d, l, l * m.entre(0.52, 0.72), HOJA.vara[i % 3], seco ? 0xcbbb9f : 0x9d957a, m.entre(0.72, 1.02), { sube: 0.2 })
+      const l = max(0.7, min(3, hasta(p, d, centro, radios)) * m.entre(0.6, 0.86)), u = unidad(d)
+      m.tubo(m.arco(suma(p, u, 0.04), u, l * 0.94, { n: 4, sube: 0.34, tuerce: 0.07 }), [0.03, 0.02, 0.006], { lados: 3, tono: 0x9a8d78, prioridad: m.prioridad(0.45), sombra: 0.86 })
     }
   }
 }
@@ -168,8 +160,8 @@ function pino(m, { alto = 10.6, ancho = 2.8, desde = 0.24, ralo = 0, vieja = 0 }
       if (vieja) {
         // Almohadas anchas y aplastadas que se tocan unas con otras.
         const g = m.entre(0.86, 1.2) * (0.72 + 0.3 * perfil)
-        masa(m, suma(r[5], [0, 0.1, 0]), [g, g * 0.5, g], 15, 1.02, { teselas: HOJA.aguja, tono, copa, piso: -0.6, dentro: 0.25, luz: 0.92, salida: 1, claros: 0.16 })
-        if (l > 1.5) masa(m, suma(r[3], [0, 0.16, 0]), [g * 0.9, g * 0.44, g * 0.9], 10, 0.98, { teselas: HOJA.aguja, tono, copa, piso: -0.5, dentro: 0.25, luz: 0.76, claros: 0.08 })
+        masa(m, suma(r[5], [0, 0.1, 0]), [g, g * 0.5, g], 11, 1.02, { teselas: HOJA.aguja, tono, copa, piso: -0.6, dentro: 0.25, luz: 0.92, salida: 1, claros: 0.16 })
+        if (l > 1.5) masa(m, suma(r[3], [0, 0.16, 0]), [g * 0.9, g * 0.44, g * 0.9], 6, 0.98, { teselas: HOJA.aguja, tono, copa, piso: -0.5, dentro: 0.25, luz: 0.76, claros: 0.08 })
         continue
       }
       // Ramillas sólo en la mitad de fuera: el arranque queda desnudo.
@@ -182,7 +174,7 @@ function pino(m, { alto = 10.6, ancho = 2.8, desde = 0.24, ralo = 0, vieja = 0 }
       }
     }
   }
-  masa(m, eje(0.955), vieja ? [1.15, 0.7, 1.15] : [0.34, 0.6, 0.34], vieja ? 26 : 8, 0.9, { teselas: HOJA.aguja, tono, copa, piso: -0.8, dentro: 0.2, luz: 0.95 })
+  masa(m, eje(0.955), vieja ? [1.15, 0.7, 1.15] : [0.34, 0.6, 0.34], vieja ? 18 : 8, 0.9, { teselas: HOJA.aguja, tono, copa, piso: -0.8, dentro: 0.2, luz: 0.95 })
   // Tocones secos bajo la copa.
   for (let i = 0; i < 5; i++) {
     const p = eje(m.entre(0.2, desde + 0.08)), a = m.r() * TAU
@@ -210,8 +202,8 @@ function cipres(m, { alto = 10, ancho = 3.6, brazos = 7 } = {}) {
       const q = m.arco(p, e, s, { n: 3, sube: 0.16, tuerce: 0.08 })
       m.tubo(q, [0.045, 0.03, 0.01], { lados: 4, tono: 0x8c7664, corteza: 1, prioridad: m.prioridad(0.24), sombra: 0.8 })
       const g = 0.46 + 0.24 * s
-      masa(m, suma(q[3], [0, 0.06, 0]), [g * 1.12, g * 0.5, g * 1.12], 8, 1.02, { teselas: HOJA.cipres, tono, copa, piso: -0.45, dentro: 0.3, luz: 0.86, salida: 1, claros: 0.2 })
-      if (s > 0.9) masa(m, suma(q[1], [0, 0.1, 0]), [g * 0.8, g * 0.4, g * 0.8], 4, 0.9, { teselas: HOJA.cipres, tono, copa, dentro: 0.3, luz: 0.66 })
+      masa(m, suma(q[3], [0, 0.06, 0]), [g * 1.12, g * 0.5, g * 1.12], 6, 1.02, { teselas: HOJA.cipres, tono, copa, piso: -0.45, dentro: 0.3, luz: 0.86, salida: 1, claros: 0.2 })
+      if (s > 0.9) masa(m, suma(q[1], [0, 0.1, 0]), [g * 0.8, g * 0.4, g * 0.8], 2, 0.9, { teselas: HOJA.cipres, tono, copa, dentro: 0.3, luz: 0.66 })
     }
   }
 }
@@ -272,8 +264,8 @@ function frondoso(m, { alto = 8, ancho = 2.9, fuste = 2.1, radio = 0.19, tono = 
     const r = m.arco(p, suma(unidad(d), [0, -0.12, 0]), l * 0.98, { n: 4, sube: 0.3, tuerce: 0.1 })
     m.tubo(r, [radio * 0.44 * (1.1 - s * 0.6), radio * 0.26, 0.014], { lados: 6, tono: 0xab9d8c, prioridad: i % 2 ? 0.1 : 0.02, sombra: 0.86 })
     const g = ancho * m.entre(0.36, 0.47)
-    masa(m, r[4], [g * 0.7, g * 0.55, g * 0.7], 16, 0.8, { teselas: HOJA.menuda, tono, copa, piso: -0.8, dentro: 0.2, luz: luz * 0.78, claros: 0.05 })
-    masa(m, r[4], [g, g * 0.78, g], 50, 0.62, { escama: 0.3, teselas: HOJA.menuda, tono, copa, piso: -0.75, dentro: 0.5, luz, salida: 1, claros: 0.16 })
+    masa(m, r[4], [g * 0.7, g * 0.55, g * 0.7], 9, 0.8, { teselas: HOJA.menuda, tono, copa, piso: -0.8, dentro: 0.2, luz: luz * 0.78, claros: 0.05 })
+    masa(m, r[4], [g, g * 0.78, g], 37, 0.62, { escama: 0.3, teselas: HOJA.menuda, tono, copa, piso: -0.75, dentro: 0.5, luz, salida: 1, claros: 0.16 })
   }
 }
 
@@ -318,8 +310,6 @@ export const ESPECIES = {
   olmo: { pies: [31, 49, 77], hacer: (m, i) => olmo(m, [{ ancho: 2.7 }, { fuste: 2.45, largo: 1, ancho: 2.5, brazos: 5 }, { fuste: 2, radio: 0.2, largo: 1.05, ancho: 2.9, brazos: 5 }][i]) },
   olmoAlto: { pies: [7, 19], hacer: (m, i) => olmo(m, { alto: 8.8, fuste: [2.4, 2.8][i], radio: 0.2, brazos: [4, 5][i], largo: 2.2, abre: 0.62, ancho: 2.75, porte: 0.5, tono: [0x8aa556, 0xacba62] }) },
   mocho: { pies: [13, 37], hacer: (m, i) => olmo(m, { alto: 5.6, fuste: [2.1, 2.4][i], radio: 0.2, brazos: 4, largo: 1.4, ancho: 2.1, corte: 1, tono: [0xa3b95e, 0xc3cc70] }) },
-  // El que no brotó: uno suelto de vez en cuando.
-  seco: { pies: [11], hacer: (m) => olmo(m, { seco: 1 }) },
   varal: { pies: [5, 23], hacer: varal },
   pino: { pies: [3, 31], hacer: (m, i) => pino(m, [{}, { ancho: 2.3, desde: 0.28 }][i]) },
   pinoAncho: { pies: [43, 71], hacer: (m, i) => pino(m, { alto: [10.4, 11][i], ancho: [3.9, 3.6][i], desde: [0.36, 0.32][i], vieja: 1 }) },
