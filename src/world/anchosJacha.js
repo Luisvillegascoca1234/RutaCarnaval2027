@@ -24,8 +24,8 @@ const entradas = [
   // Frente este entre Villarroel y Aroma (bloques #547/#548):
   // En las fotos y aéreas la calzada este mide ~10,8–11,2 m del murete al bordillo
   // y la acera ~4,5–4,9 m. El juego dejaba ~4 m de asfalto sobrante por este lado.
-  [0, '-65.22,280.59', '-42.21,198.33', 3.9, 4.0],
-  [1, '-63.36,279.5', '-41.15,200.1', 3.6, 3.6],
+  [0, '-65.22,280.59', '-42.21,198.33', 4.1, 4.3],
+  [1, '-63.36,279.5', '-41.15,200.1', 4.0, 4.1],
 
   // Frente este entre Aroma y la transversal (bloques #545/#546):
   // Empalma en línea continua el borde real de Aroma (norte) con la avenida de 29 m

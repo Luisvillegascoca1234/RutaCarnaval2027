@@ -48,16 +48,21 @@ const entradas = [
   [0, '-155.52,143.72', '-158.37,144', 0.7, 0.7],
   [0, '-164.87,173.01', '-89.98,186.2', 0.7, 0.7],
   [0, '62.13,192.39', '-38.34,165.18', 0.6, 0.6],
+  // La nave del molino empieza unos 2 m más al este que el plano; así su costado a la
+  // Raika Bakovic sigue en línea con las casas de la 6 de Agosto (Bing z19, Esri 2025).
+  [0, '-38.34,165.18', '-8.81,54.8', -1.2, 0],
+  [1, '-36.51,164.12', '-7.73,56.57', -2.2, 0],
   [0, '-42.21,198.33', '53.89,219.87', 0.6, 0.6],
 
-  // Tramo 5: Raika Bakovic – Av. Brasil (bordillo norte frente a SeLA).
-  [0, '162.97,220.04', '69.46,194.39', 0.5, 0.5],
+  // Tramo 5: Raika Bakovic – Av. Brasil. El frente de SeLA se adelanta hacia la Av.
+  // Brasil para seguir en línea con el esqueleto (aérea Bing z19).
+  [0, '162.97,220.04', '69.46,194.39', 0.9, 0.5],
+  [1, '162.9,218.47', '71.34,193.35', 0.6, 0],
 
   // Tramo 6: Av. Brasil – Tejerina y Tejerina – Borde Este.
-  // Se arriman el esqueleto (norte) y la explanada sur (donde anchosMedidos había
-  // corrido el bordillo al sur) y se ensanchan las dos losas de mediana de ~4,5–6 m a ~10,1 m.
+  // El esqueleto conserva su muro, retirado tras una acera ancha. Se arriman su bordillo
+  // y la explanada sur (donde anchosMedidos había corrido el bordillo al sur) y se ensanchan las dos losas de mediana de ~4,5–6 m a ~10,1 m.
   [0, '225.12,236.54', '184.25,226.6', 1.4, 1.4],
-  [1, '223.8,234.67', '185.24,225.29', 1.4, 1.4],
   [0, '184.24,256.72', '279.23,280.18', 2.0, 2.0],
   [1, '185.43,258.55', '277.36,281.23', 1.4, 1.4],
   // Mediana 1 (Brasil – Tejerina): ensanche principalmente hacia el sur (5,6 m).
