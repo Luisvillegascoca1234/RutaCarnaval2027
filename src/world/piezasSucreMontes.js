@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { ventana } from './carpinteria'
 import { rejas } from './edificiosPagador'
+import { garabato } from './firmasAerosol'
 
 // Piezas del corredor de Sucre (Camacho–Presidente Montes) y Presidente
 // Montes (Bolívar–Sucre). Los vanos se anotan con la abscisa medida en la
@@ -14,11 +15,11 @@ export const bolivia = [0xc22b32, 0xf2c230, 0x1e7d4b]
 // la media lineal de la muestra deja el paño en el tono pedido: así caben la
 // madera clara, el ladrillo pintado o el rosado sin tocar el atlas.
 const medias = {
-  madera: [.1554, .0514, .026], porton: [.1693, .0583, .0269], ladrillo: [.5385, .2017, .1222],
-  metal: [.4189, .4069, .3884], cortinaMetal: [.3723, .3611, .3496], cochera: [.3789, .3676, .3518],
-  piedra: [.6476, .6199, .575], estuco: [.8964, .8785, .8448], cemento: [.8975, .8799, .8463],
-  azulejos: [.751, .7308, .6874], baldosa: [.7442, .7241, .6802], visillo: [.266, .2444, .21],
-  cortina: [.1062, .1084, .108], cristal: [.0304, .0418, .056],
+  madera: [.222, .0756, .0337], porton: [.2123, .0739, .0338], ladrillo: [.4035, .2175, .155],
+  metal: [.3816, .3792, .3738], cortinaMetal: [.435, .4218, .3971], cochera: [.4366, .4166, .3937],
+  piedra: [.6769, .6559, .6052], estuco: [.8957, .872, .8318], cemento: [.8851, .869, .8367],
+  azulejos: [.7717, .7619, .7222], baldosa: [.6648, .6279, .5666], visillo: [.3425, .3311, .2974],
+  cortina: [.1738, .1606, .1375], cristal: [.0391, .0543, .0725],
 }
 const tonos = new Map()
 export function tono(color, muestra) {
@@ -209,28 +210,6 @@ export function mastil(g, x, y, alto = 2, vuelo = .55) {
   g.flag(x + .06, y + alto - .45, .2 + vuelo * .4, 1.1, .7, bolivia)
 }
 
-// Pintada ilegible de aerosol: un trazo quebrado de ancho constante.
-// Firmas de aerosol: trazos sueltos sin lectura. No hay S ni K y nunca se
-// repite el trazo anterior, para que el azar no componga siglas.
-const trazos = [
-  [[0, 0], [.1, .9], [.55, 1], [.6, .55], [.1, .5]], [[.1, .8], [.45, 1], [.7, .6], [.3, .3], [.75, .05], [.95, .3]],
-  [[.35, 1], [0, .5], [.35, 0], [.75, .5], [.35, 1], [.9, 1.15]], [[0, 1], [.1, 0], [.4, .6], [.7, 0], [.8, 1]],
-  [[0, .1], [.25, .95], [.35, .3], [.65, .9], [.8, -.1]], [[0, .5], [.6, .65], [.35, 1], [.05, .5], [.4, 0], [.8, .25]],
-]
-function garabato(g, x, y, b, h, c, semilla, d) {
-  let k = semilla * 7919 + 13
-  const r = () => (k = (k * 16807) % 2147483647) / 2147483647
-  for (let i = 0; i < 4; i++) r()
-  const n = Math.max(2, Math.min(7, Math.round(b / h * 1.3))), paso = b / n
-  let u0 = Math.floor(r() * trazos.length)
-  for (let i = 0; i < n; i++) {
-    u0 = (u0 + 1 + Math.floor(r() * (trazos.length - 1))) % trazos.length
-    const t = trazos[u0], e = .7 + r() * .45, y0 = y - h * .5 + (r() - .5) * h * .25
-    const pts = t.map(([u, v]) => [x - b * .5 + paso * (i + u * 1.15 + (r() - .5) * .16), y0 + h * v * e])
-    for (let q = 1; q < pts.length; q++) g.line(...pts[q - 1], ...pts[q], d, .03, c)
-  }
-  if (r() < .55) g.line(x - b * .5, y - h * .68, x + b * .45, y - h * .56, d, .03, c)
-}
 // Arbusto de vereda.
 function mata(g, x, h, d) {
   g.round(x, 0, h * .55, d, .24, 0x5d7a3f, .4, 8)
@@ -342,7 +321,7 @@ export function casaSucM(g, detalle) {
     for (const [texto, a, y, b, h, c, giro = 0] of p.pintadas || []) label(texto, en(a), y, salida(en(a), y) + .035, b, h, c, 0, giro)
     for (const [a0, a1, y, h, c, d] of p.verjas || []) g.railing(en((a0 + a1) / 2), y, d, en(a1) - en(a0), h, c)
     for (const [a, h, d = .5] of p.matas || []) mata(g, en(a), h, d)
-    for (const [i, [a, y, b, h, c = 0x35312f]] of (p.garabatos || []).entries()) garabato(g, en(a), y, b, h, c, i + p.o * 3 + 1, salida(en(a), y) + .035)
+    for (const [a, y, b, , c = 0x35312f] of p.garabatos || []) garabato(g, en(a) - b / 2, en(a) + b / 2, y, c, salida(en(a), y) + .035)
     if (p.mastil) mastil(g, en(p.mastil[0]), p.mastil[1])
   }
   for (const [a0, a1, y, o = {}] of p.arcos || []) portada(g, detalle, en(a0), en(a1), y, o)
