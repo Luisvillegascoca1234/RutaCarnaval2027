@@ -145,9 +145,9 @@ export function conjuntosBorde(conjunto) {
 // Coches parados junto al bordillo, con la numeración de grupo que sigue a la de mobiliario.js.
 export function aparcadosBorde(aparcado, n) {
   for (const [a, b, s, d, tipo, color] of [
-    [[438.63, 325.52], [400.76, 315.74], 12, 4.6, 'wagon', 0xe9e8e2],
-    [[498.96, 341.11], [448.89, 328.18], 14, 3.6, 'wagon', 0xeceae2],
-    [[498.96, 341.11], [448.89, 328.18], 30, 3.6, 'sedan', 0xe6e5df],
+    [[438.63, 325.52], [400.76, 315.74], 12, 4.9, 'wagon', 0xe9e8e2],
+    [[498.96, 341.11], [448.89, 328.18], 14, 4.9, 'wagon', 0xeceae2],
+    [[498.96, 341.11], [448.89, 328.18], 30, 4.9, 'sedan', 0xe6e5df],
     [[386.07, 370.97], [376.01, 413.7], 24, 3, 'sedan', 0x4a5a6c],
     [[256.42, 876.69], [288.48, 885.14], 19.4, 3, 'sedan', 0xa8323a],
     [[395.61, 526.2], [446.57, 539.38], 28.6, 3.2, 'wagon', 0xa8323a],
