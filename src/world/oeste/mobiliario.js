@@ -1,5 +1,6 @@
 import { seguirTrazado } from '../seguirMuro'
 import { altitude } from '../grade'
+import { enAcera } from '../enAcera'
 import { caserioOeste } from './caserio'
 import { plazuelasOeste } from './plazuelas'
 
@@ -54,7 +55,7 @@ export function conjuntosOeste(conjunto, piezas) {
   bocaDeGradas(conjunto)
   let previo
   for (const [i, poste] of lista(postes).entries()) {
-    const unido = poste.endsWith('-'), [X, Z, g] = (unido ? poste.slice(0, -1) : poste).split(',').map(Number), [x, z] = seguirTrazado(X, Z)
+    const unido = poste.endsWith('-'), [X, Z, g] = (unido ? poste.slice(0, -1) : poste).split(',').map(Number), [x, z] = alBordillo(...seguirTrazado(X, Z), g)
     tendido(conjunto, x, z, g, unido && previo, i)
     previo = [x, z, g]
   }
@@ -64,6 +65,18 @@ export function conjuntosOeste(conjunto, piezas) {
   }
   cancha(conjunto)
   plazuelasOeste(conjunto, altitude)
+}
+
+// El poste va en la acera, a un paso del bordillo. Los leídos en la foto que caen
+// en la calzada o dentro de una casa se corren de frente hasta ese sitio.
+function alBordillo(x, z, g) {
+  const u = Math.cos(g), v = Math.sin(g), pisa = (d) => enAcera(x + u * d, z + v * d)
+  for (let d = 0; d < 4; d += .1) {
+    if (pisa(0) ? pisa(d) : !pisa(-d)) continue
+    const corre = pisa(0) ? (d > 1.6 || d < .3 ? d - .4 : 0) : -d - .3
+    return pisa(corre) ? [x + u * corre, z + v * corre] : [x, z]
+  }
+  return [x, z]
 }
 
 function tendido(conjunto, x, z, g, previo, i) {
